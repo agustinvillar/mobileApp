@@ -86,7 +86,6 @@ export class CloseTableCheckoutPage {
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
   allOtherOrders: Array<Order>;
-  payingForAll: boolean = false;
   cutleryPriceTotal?: number = 0;
   tosToPay: number = 0;
 
@@ -468,12 +467,11 @@ export class CloseTableCheckoutPage {
       let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
         return ord.status != Enums.orderStatus.Cancelado;
       }).length
-      debugger;
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
         this.culteryPrice = Number(this.store.culteryPrice);
       }
       let hasCultery =  this.culteryPrice > 0 && this.booking && this.booking.cutleryPriceCharged && this.booking.userId == this.tableOpening.userId;
-      if (this.payingForAll) {
+      if (this.tableOpening.payingForAll) {
         this.tosToPay = this.tableProvider.calculateTotalToPayFamilyPayingForAll(this.tableFamily,  this.culteryPrice);
         this.totalToPay = this.tableFamily.totalToPay;
         this.cutleryPriceTotal =  this.culteryPrice * this.tosToPay;
@@ -517,11 +515,11 @@ export class CloseTableCheckoutPage {
 
   payForAll() {
     this.loadingProvider.present();
-    if (!this.payingForAll) {
+    if (!this.tableOpening.payingForAll) {
       let modal = this.modalCtrl.create(ModalPayForAllPage, { tableOpeningFamily: this.tableFamily, tableOpening: this.tableOpening });
       modal.onDidDismiss((data) => {
         if (data) {
-          this.payingForAll = true;
+          this.tableOpening.payingForAll = true;
           this.tableFamily = data.tableFamily;
           this.calculateTotalToPay();
         }
@@ -529,7 +527,7 @@ export class CloseTableCheckoutPage {
       modal.present();
     } else {
       this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
-        this.payingForAll = false;
+        this.tableOpening.payingForAll = false;
         this.loadingProvider.dismiss();
         this.calculateTotalToPay();
       });

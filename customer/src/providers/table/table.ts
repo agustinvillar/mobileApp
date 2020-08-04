@@ -80,7 +80,6 @@ export class TableProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    debugger;
     if (cutleryPrice || tableOpening.culteryPrice && !culteryAlreadyCharged) {
       totalToPay += Number(cutleryPrice);
     } else {
@@ -313,6 +312,7 @@ export class TableProvider {
           let family = doc.data();
           family.tableOpenings.forEach(to => {
             to.paidByOther = to.id != tableOpening.id && paid;
+            to.payingForAll = to.id == tableOpening.id && paid;
           });
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,

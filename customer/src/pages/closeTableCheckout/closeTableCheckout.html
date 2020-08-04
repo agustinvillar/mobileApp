@@ -161,8 +161,8 @@
             <button ion-button outline class="button-with-icon">
               <ion-row (tap)="payForAll()" tappable>
                 <ion-col>
-                  <span *ngIf="!payingForAll">Pagar por todos</span>
-                  <span *ngIf="payingForAll">Pagar mí cuenta</span>
+                  <span *ngIf="!tableOpening.payingForAll">Pagar por todos</span>
+                  <span *ngIf="tableOpening.payingForAll">Pagar mí cuenta</span>
                 </ion-col>
                 <ion-col class="icon-col">
                   <ion-icon name="ios-arrow-forward"></ion-icon>
@@ -227,7 +227,7 @@
             </ion-col>
           </ion-row>
         </div>
-        <div *ngIf="payingForAll">
+        <div *ngIf="tableOpening.payingForAll">
           <div *ngFor="let tableOp of tableFamily.tableOpenings">
             <div *ngFor="let order of tableOp.orders">
               <div *ngIf="order.status != 'cancelado'">
@@ -247,7 +247,7 @@
             </div>
           </div>
         </div>
-        <div *ngIf="!payingForAll">
+        <div *ngIf="!tableOpening.payingForAll">
           <div *ngFor="let order of tableOpening.orders">
             <div *ngIf="order.status != 'cancelado'">
               <div *ngFor="let item of order.items">

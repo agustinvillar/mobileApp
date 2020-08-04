@@ -168,7 +168,7 @@ export class MyApp {
       this.checkVersionCompatibility();
       networkProvider.initializeNetwork();
       this.checkLocationPermission();
-      this.startLocationInterval();      
+      this.startLocationInterval();
       settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
@@ -216,7 +216,7 @@ export class MyApp {
           }
         }
       })
-      
+
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -228,9 +228,9 @@ export class MyApp {
         } else {
           // no auth
           this.user = null;
-          this.events.publish("gotTestingQuestion");   
+          this.events.publish("gotTestingQuestion");
           this.initGuestProviders();
-          this.loadingProvider.dismiss();  
+          this.loadingProvider.dismiss();
           this.nav.setRoot(LoginPage);
         }
         settingsProvider.serverStatus();
@@ -587,24 +587,24 @@ export class MyApp {
             if (tableFamily.pending && !openedTable.paymentId) {
               this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
-              debugger;
               this.loadingProvider.dismiss();
               return;
-            }else if (openedTable.paidByOther && !openedTable.closed) {
+            } else if (openedTable.payingForAll && !openedTable.closed) {
+              this.loadingProvider.present();
+              this.nav.setRoot(CloseTableCheckoutPage, { store: store })
+            } else if (openedTable.paidByOther && !openedTable.closed) {
               this.loadingProvider.present();
               this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
-                debugger;
                 this.loadingProvider.dismiss();
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-                debugger;
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {
               if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
-                
+
                 this.loadingProvider.dismiss();
               } else {
                 this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
@@ -619,7 +619,7 @@ export class MyApp {
       this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
       this.tableProvider.stopSubscriptionToTableFamily();
-      this.loadingProvider.dismiss();      
+      this.loadingProvider.dismiss();
       this.redirectAfterLogin();
     }
   }
@@ -766,8 +766,8 @@ export class MyApp {
   }
 
   initGuestProviders() {
-    this.categoryProvider.init();    
-    this.newCategoryProvider.init(); 
+    this.categoryProvider.init();
+    this.newCategoryProvider.init();
   }
 
   redirectAfterLogin() {
@@ -777,7 +777,7 @@ export class MyApp {
       let redirectToLanding = true;
       const loginViews = [LoginPage, LoginWithMailPage, RegisterPage];
       this.nav.getViews().forEach(view => {
-        if (loginViews.indexOf(view.component) !== -1) { 
+        if (loginViews.indexOf(view.component) !== -1) {
           this.nav.removeView(view);
         } else if (view.component != LandingPage) {
           redirectToLanding = false;
