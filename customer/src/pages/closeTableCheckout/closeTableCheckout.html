@@ -256,7 +256,7 @@
           </ion-row>
 
           <ion-row *ngIf="totalToPayWithPropina>0 && propinaCalcuada > 0">
-            <ion-col>Servicio</ion-col>
+            <ion-col>Propina</ion-col>
             <ion-col class="unset-grow">${{ propinaCalcuada }}</ion-col>
           </ion-row>
         </div>
@@ -270,7 +270,7 @@
 
         <div *ngIf="this.surchargeEnabled">
           <ion-row>
-            <ion-col>Costo Menoo</ion-col>
+            <ion-col>Adicional por servicio</ion-col>
             <ion-col class="unset-grow">${{ this.surcharge }}</ion-col>
           </ion-row>
         </div>
