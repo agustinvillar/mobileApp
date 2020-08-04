@@ -237,7 +237,7 @@
             *ngIf="totalToPayWithPropina>0 && culteryPrice > 0 && (!booking || !booking.cutleryPriceCharged || booking.userId != tableOpening.userId )">
             <ion-col>Costo por cubiertos</ion-col>
             <ion-col class="unset-grow">
-              ${{ culteryPrice }}
+              ${{ tableOpening.culteryPrice }}
             </ion-col>
           </ion-row>
 

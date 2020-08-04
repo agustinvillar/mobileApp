@@ -120,8 +120,7 @@ export class CloseTableCheckoutPage {
       this.tableOpening = this.moroseDebt.tableOp;
       this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100));
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
-        // this.tableOpening.culteryPricePerHead = this.culteryPrice;
+        this.tableOpening.culteryPrice = Number(this.store.cutlery ? this.store.culteryPrice : 0);
       }
       this.calculateTotalToPay();
       this.dismiss();
@@ -143,7 +142,8 @@ export class CloseTableCheckoutPage {
         }
         this.rut = "";
         if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-          this.culteryPrice = Number(this.store.cutlery ? this.store.culteryPrice : 0);
+          this.tableOpening.culteryPrice = Number(this.store.cutlery ? this.store.culteryPrice : 0);
+          this.culteryPrice = this.tableOpening.culteryPrice;
         }
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
