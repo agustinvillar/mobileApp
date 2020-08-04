@@ -96,7 +96,7 @@ export class UserProvider {
   }
 
   calculateDistanceEveryFiveMinutes() {
-    this.commonCodeProvider.setInterval(() => {
+   setInterval(() => {
       if (this.currentUser) {
         this.updateUserPosition().then(res => {
           this.storeProvider.calculateDistance(this.currentUser.lat, this.currentUser.long);
