@@ -1,5 +1,5 @@
-export const DEPLOY_VERSION = '1.0.32';
-export const PROD_VERSION = '1.0.8';
+export const DEPLOY_VERSION = '1.0.35';
+export const PROD_VERSION = '1.1.0';
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_STORE_LOGO = 'assets/img/ionic.png';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
@@ -34,7 +34,6 @@ export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
 //DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION
 export const API_URL = 'https://menooservices.com/';
-
 export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
 //TOGGLE TO TESTING
