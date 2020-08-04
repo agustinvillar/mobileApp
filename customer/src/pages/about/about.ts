@@ -28,7 +28,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
-import { ERROR_TAKEAWAY_UNAVAILABLE } from '../../providers/errors';
+import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 declare var google: any;
 
@@ -327,13 +327,25 @@ export class AboutPage {
   }
 
   checkTakeAwayAvailability() {
-    let indexOfWeek = moment().day();
-    this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
-      && this.store.categoryStore
-      && this.store.categoryStore.length > 0
-      && this.store.availability;
-    if (!this.isTakeAwayOpen && this.navigation != 0 && this.showSign) this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info')
-    this.showSign = false;
+    this.generalProvider.getServerTime().then(time => {
+      let indexOfWeek = moment().day();
+      this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
+        && this.store.categoryStore
+        && this.store.categoryStore.length > 0
+        && this.store.availability;
+      if(this.navigation != 0 && this.showSign) {
+        if (!this.isTakeAwayOpen) {
+          this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info');
+        }
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        let shift = this.commonCodeProvider.checkShift(this.store, now, true);
+        if(this.isTakeAwayOpen && !shift.currentOpen && shift.open <= now){
+          this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+          this.isTakeAwayOpen = false;
+        }
+        this.showSign = false;
+      }
+    });
   }
 
   createBooking(store) {
