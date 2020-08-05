@@ -406,6 +406,7 @@ export class CloseTableCheckoutPage {
 
   calculateTotalToPay() {
     debugger;
+    this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
     this.tableOpening.culteryPriceAmount = 0;
     this.tableOpening.cutleryPriceTotal = 0;
     if (this.tableFamily) {
