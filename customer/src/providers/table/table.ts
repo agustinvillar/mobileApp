@@ -75,7 +75,6 @@ export class TableProvider {
   }
 
 
-
   calculateTotalToPay(tableOpening: TableOpening, cutleryPrice?, book?) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
@@ -110,10 +109,10 @@ export class TableProvider {
     tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
-      tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
+      tableOpening.totalToPayWithPropina = totalToPay + tableOpening.tipAmount;
     } else if (tableOpening.tipPercentage) {
       tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
-      tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
+      tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
     }
     tableOpening.totalToPay = totalToPay;
   }

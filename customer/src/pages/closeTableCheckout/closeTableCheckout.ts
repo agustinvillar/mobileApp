@@ -35,6 +35,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { LandingPage } from '../landing/landing';
 import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
+import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION } from '../../providers/errors';
 
 
 @Component({
@@ -98,7 +99,7 @@ export class CloseTableCheckoutPage {
     this.surcharge = this.settingsProvider.getSurcharge();
   }
 
-  ionViewWillEnter() {
+  ionViewDidEnter() {
     this.loadingProvider.present();
     let storeId;
     this.store = this.navParasm.get('store');
@@ -139,7 +140,6 @@ export class CloseTableCheckoutPage {
     this.orderProvider.subscribeFamilyOrders(this.tableFamily.id);
 
     this.subscribeAllOrders = this.orderProvider.familyOrdersSubject.subscribe(res => {
-      this.loading.present();
       this.orderProvider.getFamilyOrders(this.tableFamily, res);
       this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(res);
       if (this.prevOrders) {
@@ -195,10 +195,21 @@ export class CloseTableCheckoutPage {
     this.platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
         if (this.nav.canGoBack()) {
-          this.nav.pop();
+          if(this.tableOpening.payingForAll){
+            this.swalBackNavigationCancelPayForAll();
+          }else{
+            this.nav.pop();
+          }
         }
       }
     });
+  }
+  
+  ionViewCanLeave(){
+    if(this.tableOpening.payingForAll){
+      this.swalBackNavigationCancelPayForAll();
+    }
+    return !this.tableOpening.payingForAll;
   }
 
   validateNum() {
@@ -405,7 +416,6 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
-    debugger;
     this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
     this.tableOpening.culteryPriceAmount = 0;
     this.tableOpening.cutleryPriceTotal = 0;
@@ -455,7 +465,11 @@ export class CloseTableCheckoutPage {
     if (selectTable) {
       selectTable.addEventListener('click', (ev) => {
         this.platform.registerBackButtonAction(() => {
-          this.select.close();
+          if(this.tableOpening.payingForAll){
+            this.swalBackNavigationCancelPayForAll();
+          }else{
+            this.select.close();
+          }
         });
       });
     }
@@ -568,6 +582,33 @@ export class CloseTableCheckoutPage {
   }
   swalSelectPaymentMethod() {
     this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
+  }
+
+  swalBackNavigationCancelPayForAll(){
+    this.swalProvider.showConfirm(
+      'Ok', 
+      'btnNewAccOk', 
+      'volver', 
+      'btnNewAccCancel',
+      ERROR_PAY_FOR_ALL_NAVIGATION_TITLE,
+      ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION,
+      'info'
+    );             
+    let btn = document.getElementById("btnNewAccOk");
+    btn.addEventListener("click", () => {
+      this.loadingProvider.present();
+      Swal.close();
+      this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
+        this.tableOpening.payingForAll = false;
+        this.loadingProvider.dismiss();
+        this.nav.pop();
+      });
+    });
+    let btn2 = document.getElementById("btnNewAccCancel");
+    btn2.addEventListener("click", () =>  {
+      Swal.close();
+      this.select.close();
+    });
   }
 
   joinOptions(options) {

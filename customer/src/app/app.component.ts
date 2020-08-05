@@ -590,9 +590,9 @@ export class MyApp {
               this.nav.setRoot(HomeSelectorPage);
               this.loadingProvider.dismiss();
               return;
-            } else if (openedTable.payingForAll && !openedTable.closed) {
+            } else if (openedTable.payingForAll && !openedTable.closed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
               this.loadingProvider.present();
-              this.nav.setRoot(CloseTableCheckoutPage, { store: store })
+              this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
             } else if (openedTable.paidByOther && !openedTable.closed) {
               this.loadingProvider.present();
               this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
