@@ -449,6 +449,7 @@ export class UserProvider {
       });
 
     }).catch(e => {
+      alert(e)
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.currentUser.email,
@@ -474,7 +475,7 @@ export class UserProvider {
 
   // login with google
   loginWithGoogle() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
+    return firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
       return firebase.auth().getRedirectResult();
     }).then(function(result) {
       // This gives you a Google Access Token.
@@ -489,6 +490,7 @@ export class UserProvider {
       });
       // ...
     }).catch(e => {
+      alert(e)
       // const error: ErrorLog = {
       //   error: JSON.stringify(e),
       //   userId: this.currentUser.email,
