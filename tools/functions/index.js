@@ -350,10 +350,12 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
     let val = 2018000001;
     return transaction.get(bookingSettingDocRef).then(function(bookingDoc){
       if(!bookingDoc.exists){
-        bookingSettingDocRef.set({bookingNumber: val});
+        bookingSettingDocRef.set({bookingNumber: val, printed: true});
       }
-      var newVal = bookingDoc.data().bookingNumber + 1;
-      transaction.update(bookingSettingDocRef, {bookingNumber: newVal});
+      else{
+        var newVal = bookingDoc.data().bookingNumber + 1;
+        transaction.update(bookingSettingDocRef, {bookingNumber: newVal});
+      }
     })
   })
 
