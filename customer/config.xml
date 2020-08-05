@@ -143,8 +143,8 @@
     <allow-navigation href="http://192.168.1.45:8100" />
     <allow-navigation href="http://192.168.1.42:8100" />
     <universal-links>
-        <host name="DYNAMIC_LINK_DOMAIN" scheme="https://morficustomer0ce86dae.page.link" />
-        <host name="AUTH_DOMAIN" scheme="comemosya.firebaseapp.com">
+        <host name="morficustomer0ce86dae.page.link/d38h" scheme="https" />
+        <host name="comemosya.firebaseapp.com" scheme="https">
             <path url="/__/auth/callback" />
         </host>
     </universal-links>
