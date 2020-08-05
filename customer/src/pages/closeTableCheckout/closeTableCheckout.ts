@@ -1,3 +1,4 @@
+import { SettingsProvider } from './../../providers/settings/settings';
 import { PaymentOrderType, PaymentType } from './../../providers/enums';
 import { Store, PAYMENT_PROVIDER } from './../../models/store';
 import { PaymentProvider } from './../../providers/payment/payment';
@@ -32,6 +33,7 @@ import { NotificationUserProvider } from '../../providers/notificationUser/notif
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
+import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { LandingPage } from '../landing/landing';
 
 
@@ -83,15 +85,22 @@ export class CloseTableCheckoutPage {
   fingerPrintSessionId: string;
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
+  surcharge: number;
+  surchargeEnabled: boolean;
+  discounts: Discount[];
+  loadingDiscounts: boolean;
+
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
+    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
+    private settingsProvider: SettingsProvider
   ) {
-
+    this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
+    this.surcharge = this.settingsProvider.getSurcharge();
   }
 
   ionViewWillEnter() {
@@ -111,8 +120,7 @@ export class CloseTableCheckoutPage {
       this.tableOpening = this.moroseDebt.tableOp;
       this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100));
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
-        // this.tableOpening.culteryPricePerHead = this.culteryPrice;
+        this.tableOpening.culteryPrice = Number(this.store.cutlery ? this.store.culteryPrice : 0);
       }
       this.calculateTotalToPay();
       this.dismiss();
@@ -134,8 +142,8 @@ export class CloseTableCheckoutPage {
         }
         this.rut = "";
         if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-          this.culteryPrice = Number(this.store.culteryPrice);
-          // this.tableOpening.culteryPricePerHead = this.culteryPrice;
+          this.tableOpening.culteryPrice = Number(this.store.cutlery ? this.store.culteryPrice : 0);
+          this.culteryPrice = this.tableOpening.culteryPrice;
         }
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
@@ -178,7 +186,7 @@ export class CloseTableCheckoutPage {
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", e => {
               this.notificationUserProvider.deleteNotification(noti);
-              this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+              this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
             })
           }
         }
@@ -250,7 +258,9 @@ export class CloseTableCheckoutPage {
   }
 
   payAmount() {
-    return this.tableOpening.totalToPay + this.propinaCalcuada;
+    return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ?
+      this.tableOpening.totalToPay + this.propinaCalcuada + this.surcharge
+      : this.tableOpening.totalToPay + this.propinaCalcuada;
   }
 
   payWithCash(isPOS?: boolean) {
@@ -340,7 +350,8 @@ export class CloseTableCheckoutPage {
     } else {
       this.propinaCalcuada = Number(this.propina.toFixed(2));
     }
-    this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada;
+
+    this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada + this.surcharge;
   }
 
   setTip(tip: number, tipType: Enums.tipType) {
@@ -474,6 +485,16 @@ export class CloseTableCheckoutPage {
     }
   }
 
+  totalDiscounts(): number {
+    let totalDiscounts = 0.0
+    if (this.discounts) {
+      for (const discount of this.discounts) {
+        totalDiscounts += discount.Amount;
+      }
+    }
+    return totalDiscounts;
+  }
+
   ionViewDidLoad() {
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
     if (selectTable) {
@@ -488,14 +509,14 @@ export class CloseTableCheckoutPage {
   payDebt() {
     if (!this.validateCards())
       return false;
-
+    const amount = this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ? this.totalToPay + this.surcharge : this.totalToPay;
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.paymentProvider.getPaymentModal({
-        amount: this.totalToPay,
+        amount: amount,
         type: PaymentOrderType.DEUDA,
         entityId: this.user.debt.tableOp.id,
-        store: { id: this.user.debt.tableOp.storeId },
+        store: this.store,
         fingerPrint: this.fingerPrintSessionId,
         card: this.selectedCard
       }, paymentId => {
@@ -696,6 +717,9 @@ export class CloseTableCheckoutPage {
     modal.present();
   }
   onChangePaymentMethod() {
+    if (this.payMethod !== PaymentType.TARJETA) {
+      this.discounts = [];
+    }
     this.showTip = this.store && (
       (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
       (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted) ||
@@ -712,6 +736,14 @@ export class CloseTableCheckoutPage {
   selectCreditCard() {
     this.payMethod = PaymentType.TARJETA;
     this.onChangePaymentMethod();
+    this.discounts = [];
+    this.loadingDiscounts = true;
+    this.paymentProvider.getDiscounts(this.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
+      this.discounts = discounts;
+      this.loadingDiscounts = false;
+    }).catch(() => {
+      this.loadingDiscounts = false;
+    });
   }
   dismiss() {
     if (!this.tableOpening.confirmationCash || !(this.tableOpening.confirmationCash && !this.tableOpening.cashPaymentConfirmed)) {

@@ -19,14 +19,21 @@ import { PROD_VERSION } from '../constants';
 @Injectable()
 export class SettingsProvider {
   private serverstatus: boolean;
-  private numbers: Array<number>;
   private bookingTimeLimitFromNow: number;
   private defaultTAMaring: number;
   private minAllowedVersion: string
-
+  private surcharge : number;
+  private surchargeEnabled : boolean;
   constructor(public afs: AngularFirestore, public events: Events) {
+    this.listenConstants();
   }
 
+  listenConstants() {
+    this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
+      this.surcharge = res.surcharge;
+      this.surchargeEnabled = res.surchargeEnabled;
+    });
+  }
 
   getConstantsOnce() {
     return new Promise((resolve) => {
@@ -57,8 +64,18 @@ export class SettingsProvider {
     return this.bookingTimeLimitFromNow;
   }
 
+  getSurchargeEnabled() {
+    return this.surchargeEnabled;
+  }
+
   getDefaultTAMaring() {
     return this.defaultTAMaring;
+  }
+
+  getSurcharge() {
+    if (this.surchargeEnabled == undefined) return 0;
+    if (this.surchargeEnabled == false) return 0;
+    return this.surcharge;
   }
 
   serverStatus() {

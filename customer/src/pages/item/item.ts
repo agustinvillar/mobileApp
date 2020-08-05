@@ -83,7 +83,9 @@ export class ItemPage {
         }
       })
     }
-    this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.item);
+    if (this.recommendedItems.length == 0) {
+      this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.item);
+    }
   }
 
   checkIfItsEditing(store) {

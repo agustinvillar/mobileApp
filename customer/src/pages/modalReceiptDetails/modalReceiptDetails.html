@@ -15,13 +15,13 @@
           <ion-col class="img-col">
             <img src="assets/icon/calendar_swal_icon.svg">
           </ion-col>
-          <ion-col>{{ getDate(datePayment) }}</ion-col>
+          <ion-col>{{ getDate() }}</ion-col>
         </ion-row>
         <ion-row>
           <ion-col class="img-col">
             <img src="assets/icon/clock_swal_icon.svg">
           </ion-col>
-          <ion-col>{{ getTime(datePayment) }}</ion-col>
+          <ion-col>{{ getTime() }}</ion-col>
         </ion-row>
         <ion-row *ngIf="isTableOpening">
           <ion-col>Mesa #{{ opening.tableNumber}}</ion-col>
@@ -83,23 +83,27 @@
             -${{ opening.subTotal * opening.offerCupon.discountPercent / 100 }}
           </ion-col>
         </ion-row>
+        <ion-row *ngFor="let discount of myPayment.discounts">
+          <ion-col>{{ discount.name }}:</ion-col>
+          <ion-col class="unset-grow">-${{ discount.amount }}</ion-col>
+        </ion-row>
         <ion-row *ngIf="opening.culteryPrice && opening.culteryPrice > 0">
-            <ion-col>Costo de cubierto:</ion-col>
-            <ion-col class="unset-grow nowrap">
-              ${{ opening.culteryPrice }}
-            </ion-col>
-          </ion-row>
+          <ion-col>Costo de cubierto:</ion-col>
+          <ion-col class="unset-grow nowrap">
+            ${{ opening.culteryPrice }}
+          </ion-col>
+        </ion-row>
         <ion-row *ngIf="opening.propina > 0">
-          <ion-col>Servicio:</ion-col>
+          <ion-col>Propina:</ion-col>
           <ion-col class="unset-grow">${{ opening.propina }}</ion-col>
         </ion-row>
-        <ion-row *ngIf="opening.totalToPayWithPropina" class="total-row">
-          <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ opening.totalToPayWithPropina }}</ion-col>
+        <ion-row *ngIf="myPayment.surcharge > 0">
+          <ion-col>Adicional por servicio:</ion-col>
+          <ion-col class="unset-grow">${{ myPayment.surcharge }}</ion-col>
         </ion-row>
-        <ion-row *ngIf="!opening.totalToPayWithPropina" class="total-row">
+        <ion-row  class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ opening.totalToPay }}</ion-col>
+          <ion-col class="unset-grow">${{ myPayment.totalToPay }}</ion-col>
         </ion-row>
       </div>
     </div>
