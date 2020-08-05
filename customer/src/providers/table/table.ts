@@ -85,6 +85,7 @@ export class TableProvider {
     }
     if (cutleryPrice || tableOpening.culteryPrice && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
       totalToPay += Number(cutleryPrice);
+      tableOpening.culteryPrice = cutleryPrice;
     } else {
       tableOpening.culteryPrice = 0;
     }
