@@ -217,7 +217,7 @@ export class CloseTableCheckoutPage {
 
   payAmount() {
     return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ?
-      this.tableOpening.totalToPay + this.tableOpening.propina. + this.surcharge
+      this.tableOpening.totalToPay + this.tableOpening.propina + this.surcharge
       : this.tableOpening.totalToPay + this.tableOpening.propina;
   }
 
@@ -405,6 +405,7 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
+    debugger;
     this.tableOpening.culteryPriceAmount = 0;
     this.tableOpening.cutleryPriceTotal = 0;
     if (this.tableFamily) {
@@ -605,7 +606,7 @@ export class CloseTableCheckoutPage {
     this.onChangePaymentMethod();
     this.discounts = [];
     this.loadingDiscounts = true;
-    this.paymentProvider.getDiscounts(this.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
+    this.paymentProvider.getDiscounts(this.tableOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
       this.loadingDiscounts = false;
     }).catch(() => {

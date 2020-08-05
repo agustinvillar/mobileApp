@@ -276,9 +276,9 @@
             <ion-col class="align-center">{{promotionalCode.code}}</ion-col>
             <ion-col class="align-end nowrap">-${{discountAmmount}}</ion-col>
           </ion-row>
-          <ion-row *ngIf="tableOpening && tableOpening.totalToPayWithPropina && tableOpening.totalToPayWithPropina>0">
-            <ion-col>Servicio del local</ion-col>
-            <ion-col class="unset-grow">${{ tableOpening.totalToPayWithPropina }}</ion-col>
+          <ion-row *ngIf="tableOpening && tableOpening.propina && tableOpening.propina>0">
+            <ion-col>Propina</ion-col>
+            <ion-col class="unset-grow">${{ tableOpening.propina }}</ion-col>
           </ion-row>
         </div>
 
@@ -308,7 +308,7 @@
     <div margin-bottom *ngIf="tableOpening">
       <ion-row text-end>
         <ion-col>
-          <h2>total: $ {{tableOpening.totalToPayWithPropina - this.totalDiscounts()}}</h2>
+          <h2>total: $ {{tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge}}</h2>
         </ion-col>
       </ion-row>
     </div>
