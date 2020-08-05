@@ -1,3 +1,4 @@
+import { SettingsProvider } from './../../providers/settings/settings';
 import { PaymentOrderType, PaymentType } from './../../providers/enums';
 import { Store, PAYMENT_PROVIDER } from './../../models/store';
 import { PaymentProvider } from './../../providers/payment/payment';
@@ -31,6 +32,7 @@ import { NotificationUserProvider } from '../../providers/notificationUser/notif
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
+import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { LandingPage } from '../landing/landing';
 import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
 
@@ -60,7 +62,6 @@ export class CloseTableCheckoutPage {
   propina: any = 0;
   propinaCustom: any = '';
   tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
-  propinaCalcuada: number = 0;
   promotionalCode: any;
   discountAmmount: number = 0;
   rut: string;
@@ -79,8 +80,10 @@ export class CloseTableCheckoutPage {
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
   allOtherOrders: Array<Order>;
-
-
+  surcharge: number;
+  surchargeEnabled: boolean;
+  discounts: Discount[];
+  loadingDiscounts: boolean;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -88,9 +91,11 @@ export class CloseTableCheckoutPage {
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
+    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
+    private settingsProvider: SettingsProvider
   ) {
-
+    this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
+    this.surcharge = this.settingsProvider.getSurcharge();
   }
 
   ionViewWillEnter() {
@@ -211,7 +216,9 @@ export class CloseTableCheckoutPage {
   }
 
   payAmount() {
-    return this.tableOpening.totalToPay + this.propinaCalcuada;
+    return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ?
+      this.tableOpening.totalToPay + this.tableOpening.propina. + this.surcharge
+      : this.tableOpening.totalToPay + this.tableOpening.propina;
   }
 
   payWithCash(isPOS?: boolean) {
@@ -228,7 +235,7 @@ export class CloseTableCheckoutPage {
       entityId: this.tableOpening.id,
       store: this.store,
       card: this.selectedCard,
-      service: this.propinaCalcuada,
+      service: this.tableOpening.propina,
       fingerPrint: this.fingerPrintSessionId
     }, paymentId => {
       this.commonCodeProvider.buttonClickedFalse();
@@ -431,6 +438,16 @@ export class CloseTableCheckoutPage {
     }
   }
 
+  totalDiscounts(): number {
+    let totalDiscounts = 0.0
+    if (this.discounts) {
+      for (const discount of this.discounts) {
+        totalDiscounts += discount.Amount;
+      }
+    }
+    return totalDiscounts;
+  }
+
   ionViewDidLoad() {
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
     if (selectTable) {
@@ -562,10 +579,14 @@ export class CloseTableCheckoutPage {
         this.cards = data.cards;
         this.selectedCard = undefined;
       }
+      this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
   }
   onChangePaymentMethod() {
+    if (this.payMethod !== PaymentType.TARJETA) {
+      this.discounts = [];
+    }
     this.showTip = this.store && (
       (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
       (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted) ||
@@ -582,6 +603,14 @@ export class CloseTableCheckoutPage {
   selectCreditCard() {
     this.payMethod = PaymentType.TARJETA;
     this.onChangePaymentMethod();
+    this.discounts = [];
+    this.loadingDiscounts = true;
+    this.paymentProvider.getDiscounts(this.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
+      this.discounts = discounts;
+      this.loadingDiscounts = false;
+    }).catch(() => {
+      this.loadingDiscounts = false;
+    });
   }
   dismiss() {
     this.hideLoader();
