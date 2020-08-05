@@ -346,18 +346,29 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   console.log('Received booking', context.params.bookingId);
 
   // set order number
-  var bookingSettingDocRef = admin.firestore().collection('settings').doc('booking');
-  bookingSettingDocRef.get().then(doc => {
+  return admin.databaseName.runTransaction(function(transaction) {
     let val = 2018000001;
-    if (doc.exists) {
-      val = doc.data().bookingNumber + 1;
-      bookingSettingDocRef.update({bookingNumber: val, printed: true});
-    } else {
-      bookingSettingDocRef.set({bookingNumber: val});
-    }
-    snap.ref.set({bookingNumber: val}, {merge: true});
-  });
-});
+    return transaction.get(bookingSettingDocRef).then(function(bookingDoc){
+      if(!bookingDoc.exists){
+        bookingSettingDocRef.set({bookingNumber: val});
+      }
+      var newVal = bookingDoc.data().bookingNumber + 1;
+      transaction.update(bookingSettingDocRef, {bookingNumber: newVal});
+    })
+  })
+
+  // var bookingSettingDocRef = admin.firestore().collection('settings').doc('booking');
+  // bookingSettingDocRef.get().then(doc => {
+  //   let val = 2018000001;
+  //   if (doc.exists) {
+  //     val = doc.data().bookingNumber + 1;
+  //     bookingSettingDocRef.update({bookingNumber: val, printed: true});
+  //   } else {
+  //     bookingSettingDocRef.set({bookingNumber: val});
+  //   }
+  //   snap.ref.set({bookingNumber: val}, {merge: true});
+//   });
+ });
 
 
   // send notifications to store
