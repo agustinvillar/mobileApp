@@ -1,14 +1,13 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, Platform } from 'ionic-angular';
-import { TableProvider } from "../../providers/table/table";
-import { StoreProvider } from "../../providers/store/store";
-import { TableOpening } from "../../models/tableOpening";
-import { StoreFeedback } from "../../models/storeFeedback";
-import { HomePage } from "../home/home";
 import moment from 'moment';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { SwalProvider } from '../../providers/swal/swal';
+import { StoreFeedback } from "../../models/storeFeedback";
+import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { StoreProvider } from "../../providers/store/store";
+import { SwalProvider } from '../../providers/swal/swal';
+import { TableProvider } from "../../providers/table/table";
 import { UserProvider } from '../../providers/user/user';
 import { LandingPage } from '../landing/landing';
 

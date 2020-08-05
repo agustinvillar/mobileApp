@@ -1,6 +1,6 @@
-import { User } from "./user";
 import { TableOpening } from "./tableOpening";
 import { TakeAwayOpening } from "./takeAwayOpening";
+import { User } from "./user";
 
 export class Payment {
   id?: string;

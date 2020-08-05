@@ -1,15 +1,15 @@
-import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { Bookings } from "../../models/bookings";
-import { Store } from '../../models/store';
-import moment from 'moment';
 import firebase from 'firebase';
-import { Table } from '../../models/table';
-import * as Enums from '../enums';
-import { DEFAULT_STORE_LOGO } from '../constants';
+import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
+import { Bookings } from "../../models/bookings";
 import { Cart } from '../../models/cart';
+import { Store } from '../../models/store';
+import { Table } from '../../models/table';
+import { DEFAULT_STORE_LOGO } from '../constants';
+import * as Enums from '../enums';
+import { GeneralProvider } from './../API/general/general';
 
 /*
  Generated class for the OrderProvider provider.

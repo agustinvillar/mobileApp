@@ -1,12 +1,12 @@
-import {Injectable} from '@angular/core';
+import { Injectable } from '@angular/core';
 // import {ApiService} from './api.service';
-import {Firebase} from "@ionic-native/firebase";
-import {Platform} from "ionic-angular";
+import { Firebase } from "@ionic-native/firebase";
+import { Platform } from "ionic-angular";
+import { ErrorLog } from '../models/ErrorLog';
+import { User } from '../models/user';
+import { GeneralProvider } from './API/general/general';
 import { LogProvider } from './log/log';
 import { UserProvider } from './user/user';
-import { GeneralProvider } from './API/general/general';
-import { User } from '../models/user';
-import { ErrorLog } from '../models/ErrorLog';
 
 @Injectable()
 export class MessagingProvider {

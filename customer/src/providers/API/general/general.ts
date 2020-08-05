@@ -1,11 +1,11 @@
-import { API_URL } from "./../../constants";
-import { Injectable } from "@angular/core";
-import moment from "moment";
-import { Events } from "ionic-angular";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
-import { JsonWebToken } from "../../../models/jwt";
+import { Injectable } from "@angular/core";
 import { Storage } from "@ionic/storage";
+import { Events } from "ionic-angular";
+import moment from "moment";
+import { JsonWebToken } from "../../../models/jwt";
 import { CommonCodeProvider } from "../../commonCode/commonCode";
+import { API_URL } from "./../../constants";
 
 /*
   Generated class for the ChatProvider provider.

@@ -12,25 +12,25 @@ export class Order {
   status?: Enums.orderStatus;
   madeAt?: string;
   orderNumber?: string;
-  userName?:string;
+  userName?: string;
   createdAt?: number;
   updatedAt?: number;
   items: Array<CartItem>;
   isReviewed?: boolean;
   tableOpeningFamilyId?: string;
-  tableOpeningId?:string;
+  tableOpeningId?: string;
   takeAwayHour?: string;
   orderType: string;
   guestComment?: string;
   bookingId?: any;
-  orderDate?:string;
-  cancelSource?:Enums.cancelSource;
-  paymentId?:string;
-  closed?:boolean;
+  orderDate?: string;
+  cancelSource?: Enums.cancelSource;
+  paymentId?: string;
+  closed?: boolean;
   store: {
     id: string,
     name: string,
-    logoImage?:string,
+    logoImage?: string,
   }
-  
+
 }

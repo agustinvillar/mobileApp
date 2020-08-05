@@ -1,34 +1,30 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform, ModalController } from 'ionic-angular';
-import { Cart } from "../../models/cart";
-import { CartProvider } from "../../providers/cart/cart";
-import { TableOpening } from "../../models/tableOpening";
-import { TableProvider } from "../../providers/table/table";
-import { ItemProvider } from "../../providers/item/item";
-import { LogProvider } from '../../providers/log/log';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { Extra } from '../../models/extra';
-import { ErrorLog } from '../../models/ErrorLog';
-import { SettingsProvider } from '../../providers/settings/settings';
-import { OrderProvider } from '../../providers/order/order';
-import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
-import { StoreProvider } from '../../providers/store/store';
-import { UserProvider } from '../../providers/user/user';
-import { User } from '../../models/user';
+import { MenuController, ModalController, NavController, NavParams, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
-import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
-import { ExtrasModalPage } from '../extrasModal/extrasModal';
-import { SwalProvider } from '../../providers/swal/swal';
-import * as Enums from '../../providers/enums';
+import { Cart } from "../../models/cart";
+import { ErrorLog } from '../../models/ErrorLog';
+import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { HomePage } from '../home/home';
-import { LoadingProvider } from '../../providers/loading/loading';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { User } from '../../models/user';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { GeneralProvider } from '../../providers/API/general/general';
 import { BookingProvider } from '../../providers/booking/booking';
+import { CartProvider } from "../../providers/cart/cart";
+import * as Enums from '../../providers/enums';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
-import { LandingPage } from '../landing/landing';
+import { ItemProvider } from "../../providers/item/item";
+import { LoadingProvider } from '../../providers/loading/loading';
+import { LogProvider } from '../../providers/log/log';
+import { OrderProvider } from '../../providers/order/order';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { StoreProvider } from '../../providers/store/store';
+import { SwalProvider } from '../../providers/swal/swal';
+import { TableProvider } from "../../providers/table/table";
+import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
+import { UserProvider } from '../../providers/user/user';
+import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
+import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 
 @Component({
   selector: 'page-cart',
@@ -58,7 +54,7 @@ export class CartPage {
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
     private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public bookingProvider:BookingProvider
+    public bookingProvider: BookingProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -74,14 +70,14 @@ export class CartPage {
       }
     });
 
-    if(this.bookingRef){
-      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
-        let books:any = res;
-        let found = books.find(b=>{
+    if (this.bookingRef) {
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+        let books: any = res;
+        let found = books.find(b => {
           return this.bookingRef == b.id;
         })
-        if(found && found.bookingState == Enums.bookingStatus.Cancelada){
-          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+        if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
           this.nav.popToRoot();
         }
       })
@@ -114,7 +110,7 @@ export class CartPage {
   }
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      if(this.nav.canGoBack()){
+      if (this.nav.canGoBack()) {
         this.nav.pop();
       }
     })
@@ -178,42 +174,42 @@ export class CartPage {
       }
       if (!this.currentTableOpening.closed) {
         this.generalProvider.getServerIncrementalAndDate().then(increDate => {
-            this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-              try {
-                this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName,logoImage, orderNum).then(() => {
-                  this.hideLoader();
-                  this.swalProvider.showInfo(
-                    "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
-                    "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
-                    "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
-                    "success"
-                  );
-                  this.cartProvider.emptyCart();
-                  if (!this.currentTableOpening.closed) {
-                    this.nav.setRoot(
-                      TableOpeningLandingPage,
-                      { store: this.store, tableOpening: this.currentTableFamily }
-                    );
-                  }
-                });
-                this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, storeId, storeName)
-                this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage)
-                this.storeProvider.updateTableNotification(this.store, address)
-                this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-              } catch (e) {
-                const error: ErrorLog = {
-                  error: JSON.stringify(e),
-                  userId: this.user.email,
-                  page: "CheckoutPage",
-                  function: "buy L164",
-                  module: "mobileApp"
-                }
-                this.logProvider.addError(error);
-                this.logProvider.logErrors(error);
-                this.logProvider.sendErrorViaEmail(error);
+          this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
+            try {
+              this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName, logoImage, orderNum).then(() => {
                 this.hideLoader();
+                this.swalProvider.showInfo(
+                  "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
+                  "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
+                  "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
+                  "success"
+                );
+                this.cartProvider.emptyCart();
+                if (!this.currentTableOpening.closed) {
+                  this.nav.setRoot(
+                    TableOpeningLandingPage,
+                    { store: this.store, tableOpening: this.currentTableFamily }
+                  );
+                }
+              });
+              this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, storeId, storeName)
+              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage)
+              this.storeProvider.updateTableNotification(this.store, address)
+              this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
+            } catch (e) {
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "CheckoutPage",
+                function: "buy L164",
+                module: "mobileApp"
               }
-            })
+              this.logProvider.addError(error);
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
+              this.hideLoader();
+            }
+          })
         });
       }
     } catch (e) {
@@ -241,7 +237,7 @@ export class CartPage {
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
       takeAwayOpening.orders = [];
-      
+
       if (this.isBooking) {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {
@@ -310,7 +306,7 @@ export class CartPage {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
-    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
+    if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     this.hideLoader();
   }
   hideLoader() {

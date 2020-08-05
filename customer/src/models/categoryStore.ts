@@ -1,7 +1,7 @@
 import { NewCategory } from "./newCategory";
 
 export class CategoryStore {
-  id?:string;
+  id?: string;
   categoryId: string;
   storeId: string;
   name: string;

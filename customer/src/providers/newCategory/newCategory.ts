@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { NewCategory } from "../../models/newCategory";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Observable } from "rxjs/Observable";
+import { NewCategory } from "../../models/newCategory";
 
 /*
   Generated class for the CategoryProvider provider.

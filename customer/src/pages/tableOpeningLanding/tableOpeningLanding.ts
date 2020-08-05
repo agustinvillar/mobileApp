@@ -1,35 +1,33 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, MenuController, Platform } from 'ionic-angular';
-import { CartPage } from "../cart/cart";
-import { CategoriesPage } from "../categories/categories";
-import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
+import { Events, MenuController, NavController, NavParams, Platform, ToastController } from 'ionic-angular';
+import { Subscription } from 'rxjs';
+import Swal from 'sweetalert2';
+import { Cart } from "../../models/cart";
+import { Order } from "../../models/order";
+import { TableOpening } from "../../models/tableOpening";
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { User } from "../../models/user";
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { CartProvider } from '../../providers/cart/cart';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import * as Enums from '../../providers/enums';
+import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { LogProvider } from '../../providers/log/log';
 import { OrderProvider } from "../../providers/order/order";
 import { StoreProvider } from "../../providers/store/store";
+import { SwalProvider } from '../../providers/swal/swal';
 import { TableProvider } from "../../providers/table/table";
 import { UserProvider } from "../../providers/user/user";
-import { User } from "../../models/user";
-import { Cart } from "../../models/cart";
-import { TableOpening } from "../../models/tableOpening";
-import { Order } from "../../models/order";
-import { ToastController } from 'ionic-angular';
-import Swal from 'sweetalert2'
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { ShareTablePage } from '../shareTable/shareTable';
+import { CartPage } from "../cart/cart";
+import { CategoriesPage } from "../categories/categories";
 import { CloseTablePage } from '../closeTable/closeTable';
-import { CartProvider } from '../../providers/cart/cart';
-import { ModalGuestsPage } from '../modalGuests/modalGuests';
-import { LogProvider } from '../../providers/log/log';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { OrdersPage } from '../orders/orders';
-import * as Enums from '../../providers/enums';
-import { SwalProvider } from '../../providers/swal/swal';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { HomeSelectorPage } from '../homeSelector/homeSelector';
-import { Subscription } from 'rxjs';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
+import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
 import { LandingPage } from '../landing/landing';
+import { ModalGuestsPage } from '../modalGuests/modalGuests';
+import { OrdersPage } from '../orders/orders';
+import { ShareTablePage } from '../shareTable/shareTable';
 
 
 @Component({

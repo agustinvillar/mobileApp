@@ -1,18 +1,16 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
-import { Store } from "../../models/store";
-import { Events } from 'ionic-angular';
 import firebase from 'firebase';
-import { CommonCodeProvider } from '../commonCode/commonCode';
-import { GeneralProvider } from '../API/general/general';
-import { SettingsProvider } from '../../providers/settings/settings';
+import { Events } from 'ionic-angular';
 import moment from 'moment';
-import { DaySchedule } from '../../models/daySchedule';
 import { BehaviorSubject, Subscription } from 'rxjs';
+import { DaySchedule } from '../../models/daySchedule';
 import { Interval } from '../../models/interval';
-import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
-import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
-import { TWENTY_FOUR } from './../../providers/constants';
+import { Store } from "../../models/store";
+import { SettingsProvider } from '../../providers/settings/settings';
+import { GeneralProvider } from '../API/general/general';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { INTERVAL_MINUTES, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, ZERO_HOURS } from './../../providers/constants';
 
 
 @Injectable()

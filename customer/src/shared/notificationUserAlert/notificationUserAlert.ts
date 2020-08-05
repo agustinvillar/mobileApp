@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
 import { App } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { NotificationUserProvider } from "../../providers/notificationUser/notificationUser";
-import { NotificationUser } from "../../models/notificationUser";
-import { NotificationConfirmButton } from '../../models/notificationConfirmButton';
 import Swal from 'sweetalert2';
+import { NotificationConfirmButton } from '../../models/notificationConfirmButton';
+import { NotificationUser } from "../../models/notificationUser";
 import { OrdersPage } from '../../pages/orders/orders';
 import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
-import { SwalProvider } from '../../providers/swal/swal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { NotificationUserProvider } from "../../providers/notificationUser/notificationUser";
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({ 
   selector: 'notificationUserAlert',

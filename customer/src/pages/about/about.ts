@@ -1,35 +1,33 @@
-import { Component } from '@angular/core';
-import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController } from 'ionic-angular';
-import { NavController, NavParams, Platform } from 'ionic-angular';
-import { Cart } from "../../models/cart";
-import { CartProvider } from "../../providers/cart/cart";
-import { UserProvider, ViewTypes } from "../../providers/user/user";
-import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
-import { MapPage } from '../map/map';
-import { BookingCreationPage } from "../bookingCreation/bookingCreation";
-import Swal from 'sweetalert2'
+import { Component, ViewChild } from '@angular/core';
+import { MenuController, ModalController, Navbar, NavController, NavParams, Platform } from 'ionic-angular';
 import * as moment from 'moment';
-import { Store } from '../../models/store';
-import { Item } from '../../models/item';
-import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { PhotosmodalPage } from '../photosmodal/photosmodal';
-import { StoreProvider } from '../../providers/store/store';
-import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
-import { ItemProvider } from '../../providers/item/item';
-import { ItemPage } from '../item/item';
-import { CartPage } from '../cart/cart';
-import { SwalProvider } from '../../providers/swal/swal';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG } from "../../providers/constants";
-import { CategoryProvider } from '../../providers/category/category';
+import Swal from 'sweetalert2';
+import { Cart } from "../../models/cart";
+import { Item } from '../../models/item';
 import { Promotions } from '../../models/promotions';
-import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
+import { Store } from '../../models/store';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { CartProvider } from "../../providers/cart/cart";
+import { CategoryProvider } from '../../providers/category/category';
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
+import { CATEGORY_ROUTE, DEFAULT_GALLERY_IMG, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
+import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, ERROR_TAKEAWAY_UNAVAILABLE } from '../../providers/errors';
+import { ItemProvider } from '../../providers/item/item';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { StoreProvider } from '../../providers/store/store';
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider, ViewTypes } from "../../providers/user/user";
+import { BookingCreationPage } from "../bookingCreation/bookingCreation";
+import { CartPage } from '../cart/cart';
 import { HomePage } from '../home/home';
-import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
+import { ItemPage } from '../item/item';
 import { LoginPage } from '../login/login';
+import { MapPage } from '../map/map';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
+import { PhotosmodalPage } from '../photosmodal/photosmodal';
+import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 declare var google: any;
 
 
@@ -74,7 +72,7 @@ export class AboutPage {
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
-  recommendedItems: Array<Item> = [];  
+  recommendedItems: Array<Item> = [];
 
   readonly filters = {
     info: 'info',
@@ -103,7 +101,7 @@ export class AboutPage {
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.applyNavigation();
-    this.cart = this.cartProvider.get();    
+    this.cart = this.cartProvider.get();
   }
 
   setFavoriteProperty() {
@@ -185,7 +183,7 @@ export class AboutPage {
         this.store = restoExist;
         this.storeChecks();
         this.checkIfItsEditing(this.store);
-        this.initItemsSubs();        
+        this.initItemsSubs();
       } else {
         this.nav.pop();
       }
@@ -226,7 +224,7 @@ export class AboutPage {
 
         let aux: any = res;
         this.menu = [];
-        this.store.categoryStore.sort(function(a, b) {
+        this.store.categoryStore.sort(function (a, b) {
           let nameA = a.name.toUpperCase(); // ignore upper and lowercase
           let nameB = b.name.toUpperCase(); // ignore upper and lowercase
           if (nameA < nameB) {
@@ -269,7 +267,7 @@ export class AboutPage {
             }
           }
         }
-        this.cartProvider.refreshCart();      
+        this.cartProvider.refreshCart();
         if (this.navigation != 0 && this.recommendedItems.length == 0) {
           this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
         }
@@ -335,13 +333,13 @@ export class AboutPage {
         && this.store.categoryStore
         && this.store.categoryStore.length > 0
         && this.store.availability;
-      if(this.navigation != 0 && this.showSign) {
+      if (this.navigation != 0 && this.showSign) {
         if (!this.isTakeAwayOpen) {
           this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info');
         }
         let now = moment(time, 'YYYY-MM-DD HH:mm');
         let shift = this.commonCodeProvider.checkShift(this.store, now, true);
-        if(this.isTakeAwayOpen && !shift.currentOpen && shift.open <= now){
+        if (this.isTakeAwayOpen && !shift.currentOpen && shift.open <= now) {
           this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
           this.isTakeAwayOpen = false;
         }
@@ -355,7 +353,6 @@ export class AboutPage {
     this.user ? this.nav.push(BookingCreationPage, { store: store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
-  //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
   giveOptions(store) {
     Swal({
       type: 'info',
@@ -485,7 +482,7 @@ export class AboutPage {
 
   viewItem(item) {
     if (!this.isTakeAwayOpen) return;
-    
+
     this.user = this.userProvider.getCurrentUser();
     if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
 
@@ -499,7 +496,7 @@ export class AboutPage {
 
   goToCart() {
     this.user = this.userProvider.getCurrentUser();
-    this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
+    this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
   onImageLoad(e) {

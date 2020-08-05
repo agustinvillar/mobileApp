@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
+import firebase from 'firebase';
+import { BehaviorSubject, Subscription } from 'rxjs';
 import { Item } from "../../models/item";
 import { ItemReview } from "../../models/item-review";
-import firebase from 'firebase';
-import { Subscription, BehaviorSubject } from 'rxjs';
-import { CommonCodeProvider } from '../commonCode/commonCode';
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
 
 @Injectable()

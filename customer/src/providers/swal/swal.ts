@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import Swal from 'sweetalert2'
-import { Store } from '../../models/store';
+import Swal from 'sweetalert2';
 import { OfferCupon } from '../../models/offerCupon';
+import { Store } from '../../models/store';
 
 @Injectable()
 export class SwalProvider {

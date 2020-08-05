@@ -1,61 +1,53 @@
-import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController, Events, ModalController, Nav, NavController } from 'ionic-angular';
-import { FcmProvider } from '../providers/fcm/fcm';
-import { MobileAccessibility } from '@ionic-native/mobile-accessibility'
-import { ViewChild } from '@angular/core';
-import { StatusBar } from '@ionic-native/status-bar';
+import { Component, ViewChild } from '@angular/core';
 import { Firebase } from '@ionic-native/firebase';
-import Swal from 'sweetalert2'
-declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID } from '../providers/constants';
-
-// import provider
-import { UserProvider } from "../providers/user/user";
-import { BehaviorSubject, Subscription } from "rxjs/Rx";
-import { MessagingProvider } from "../providers/messagingProvider";
-
-// import pages
-import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
-import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
-import { OfferPage } from '../pages/offer/offer';
-import { HelpPage } from '../pages/help/help';
-import { SettingPage } from '../pages/setting/setting';
-import { LoginPage } from '../pages/login/login';
-import { OrdersPage } from '../pages/orders/orders';
-import { Push, PushObject, PushOptions } from '@ionic-native/push';
-import { SettingsProvider } from '../providers/settings/settings';
-
-import { AngularFireAuth } from 'angularfire2/auth';
-import { TableProvider } from '../providers/table/table';
-import { StoreProvider } from '../providers/store/store';
-import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
-import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
-import { CloseTablePage } from '../pages/closeTable/closeTable';
-import { SplashPage } from '../pages/splash/splash';
-import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
 import { Market } from '@ionic-native/market';
-import { LogProvider } from '../providers/log/log';
-import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
-import { GeneralProvider } from '../providers/API/general/general';
-import { ErrorLog } from '../models/ErrorLog';
-import { SwalProvider } from '../providers/swal/swal';
-import { CartProvider } from '../providers/cart/cart';
-import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
-import { CommonCodeProvider } from '../providers/commonCode/commonCode';
-import { CategoryProvider } from '../providers/category/category';
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
+import { Push, PushObject, PushOptions } from '@ionic-native/push';
+import { StatusBar } from '@ionic-native/status-bar';
+import { AngularFireAuth } from 'angularfire2/auth';
+import { Events, MenuController, ModalController, Nav, NavController, Platform, ToastController } from 'ionic-angular';
+import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
 import moment from 'moment';
-import { IntervalsProvider } from '../providers/intervals/intervals';
-import { BookingProvider } from '../providers/booking/booking';
-import { NetworkProvider } from '../providers/network/network';
-import { ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE } from '../providers/errors';
-import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { BehaviorSubject, Subscription } from "rxjs/Rx";
+import Swal from 'sweetalert2';
+import { ErrorLog } from '../models/ErrorLog';
+import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
+import { HelpPage } from '../pages/help/help';
+import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
+import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { LandingPage } from '../pages/landing/landing';
+import { LocationerrorPage } from '../pages/locationerror/locationerror';
+import { LoginPage } from '../pages/login/login';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
+import { OfferPage } from '../pages/offer/offer';
+import { OrdersPage } from '../pages/orders/orders';
 import { RegisterPage } from '../pages/register/register';
+import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
+import { SettingPage } from '../pages/setting/setting';
+import { SplashPage } from '../pages/splash/splash';
+import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
+import { GeneralProvider } from '../providers/API/general/general';
+import { BookingProvider } from '../providers/booking/booking';
+import { CartProvider } from '../providers/cart/cart';
+import { CategoryProvider } from '../providers/category/category';
+import { CommonCodeProvider } from '../providers/commonCode/commonCode';
+import { DENIED, DENIED_ALWAYS, DENIED_ONCE, KOMMUNICATE_APP_ID, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
+import { ERROR_APP_UNAVAILABLE, ERROR_CHECK_NETWORK } from '../providers/errors';
+import { FcmProvider } from '../providers/fcm/fcm';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { LoadingProvider } from '../providers/loading/loading';
+import { LogProvider } from '../providers/log/log';
+import { MessagingProvider } from "../providers/messagingProvider";
+import { NetworkProvider } from '../providers/network/network';
+import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { SettingsProvider } from '../providers/settings/settings';
+import { StoreProvider } from '../providers/store/store';
+import { SwalProvider } from '../providers/swal/swal';
+import { TableProvider } from '../providers/table/table';
+import { UserProvider } from "../providers/user/user";
+declare var kommunicate: any;
 
-// end import pages
 
 @Component({
   templateUrl: './app.html',
@@ -168,7 +160,7 @@ export class MyApp {
       this.checkVersionCompatibility();
       networkProvider.initializeNetwork();
       this.checkLocationPermission();
-      this.startLocationInterval();      
+      this.startLocationInterval();
       settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
@@ -216,7 +208,7 @@ export class MyApp {
           }
         }
       })
-      
+
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -228,9 +220,9 @@ export class MyApp {
         } else {
           // no auth
           this.user = null;
-          this.events.publish("gotTestingQuestion");   
+          this.events.publish("gotTestingQuestion");
           this.initGuestProviders();
-          this.loadingProvider.dismiss();  
+          this.loadingProvider.dismiss();
           this.nav.setRoot(LoginPage);
         }
         settingsProvider.serverStatus();
@@ -309,7 +301,6 @@ export class MyApp {
                   }
                   this.user = user;
                   user.emailVerified = true;
-                  // this.userProvider.update(user);
                   this.userProvider.verifyEmailDotNet();
                   this.userProvider.setLoggedIn();
                 }
@@ -317,7 +308,6 @@ export class MyApp {
               } else {
                 this.user = user;
                 user.emailVerified = true;
-                // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
                 this.userProvider.setLoggedIn();
                 if (this.firstLoadCheck || this.checkMorose) {
@@ -459,7 +449,7 @@ export class MyApp {
       Diagnostic.getLocationAuthorizationStatus().then(success => {
         if (success == DENIED_ALWAYS) {
           this.nav.setRoot(LocationerrorPage);
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+          this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         }
         else {
           Diagnostic.requestLocationAuthorization().then(() => {
@@ -468,14 +458,14 @@ export class MyApp {
           }, err => {
             this.nav.setRoot(LocationerrorPage);
           });
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+          this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         }
       })
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
       this.nav.setRoot(LocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
   }
   activateLocationSwalIos() {
@@ -484,10 +474,10 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
+    btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300); });
   }
   activateGPS() {
     this.enteredSwal = true;
@@ -507,7 +497,7 @@ export class MyApp {
           this.nav.setRoot(LocationerrorPage);
         }
       });
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
   }
 
@@ -612,7 +602,7 @@ export class MyApp {
       this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
       this.tableProvider.stopSubscriptionToTableFamily();
-      this.loadingProvider.dismiss();      
+      this.loadingProvider.dismiss();
       this.redirectAfterLogin();
     }
   }
@@ -729,13 +719,13 @@ export class MyApp {
       this.swalProvider.showClearCart();
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
       });
     } else {
       this.proceedOpenPage(page);
@@ -759,8 +749,8 @@ export class MyApp {
   }
 
   initGuestProviders() {
-    this.categoryProvider.init();    
-    this.newCategoryProvider.init(); 
+    this.categoryProvider.init();
+    this.newCategoryProvider.init();
   }
 
   redirectAfterLogin() {
@@ -770,7 +760,7 @@ export class MyApp {
       let redirectToLanding = true;
       const loginViews = [LoginPage, LoginWithMailPage, RegisterPage];
       this.nav.getViews().forEach(view => {
-        if (loginViews.indexOf(view.component) !== -1) { 
+        if (loginViews.indexOf(view.component) !== -1) {
           this.nav.removeView(view);
         } else if (view.component != LandingPage) {
           redirectToLanding = false;
@@ -786,7 +776,6 @@ export class MyApp {
     this.nav.push(LoginPage);
   }
 
-  // logout
   logout() {
     return this.userProvider.logout().then(() => {
       this.loadingProvider.dismiss();

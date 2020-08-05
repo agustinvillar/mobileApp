@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
-import { NavController, Platform } from 'ionic-angular';
-import { UserProvider } from "../../providers/user/user";
-import { LoadingProvider } from "../../providers/loading/loading";
-import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
-import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AngularFireAuth } from 'angularfire2/auth';
-import { passRegex, emailPattern, namePattern } from '../../providers/constants';
-import { SwalProvider } from '../../providers/swal/swal';
-import { LoginPage } from '../login/login';
-import { GeneralProvider } from '../../providers/API/general/general';
+import { NavController, Platform } from 'ionic-angular';
 import moment from 'moment';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { emailPattern, namePattern, passRegex } from '../../providers/constants';
+import { LoadingProvider } from "../../providers/loading/loading";
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider } from "../../providers/user/user";
+import { LoginPage } from '../login/login';
+import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
 
 
 @Component({

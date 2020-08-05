@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, Platform } from 'ionic-angular';
-import { PaymentProvider } from "../../providers/payment/payment";
-import { Payment } from "../../models/payment";
-import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { NavController, Platform, ViewController } from 'ionic-angular';
 import * as moment from 'moment';
-import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
+import { Payment } from "../../models/payment";
+import { LoadingProvider } from '../../providers/loading/loading';
+import { PaymentProvider } from "../../providers/payment/payment";
 import { LandingPage } from '../landing/landing';
+import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 
 
 @Component({
@@ -15,16 +15,16 @@ import { LandingPage } from '../landing/landing';
 })
 export class ModalReceiptsPage {
   myPayments: Array<Payment>;
-  subscription:Subscription;
+  subscription: Subscription;
 
   constructor(
     public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     public platform: Platform, public loadingProvider: LoadingProvider
   ) {
-    platform.registerBackButtonAction(() =>{
-      if(this.nav.canGoBack()){
+    platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
         this.nav.pop();
-      }else{
+      } else {
         this.nav.setRoot(LandingPage)
       }
     })
@@ -35,14 +35,14 @@ export class ModalReceiptsPage {
     return payment.tableOpening ? payment.tableOpening : payment.taOpening;
   }
 
-  getDate(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("DD/MM/YYYY");
+  getDate(date: string) {
+    return moment(date, "YYYY-MM-DD HH:mm").format("DD/MM/YYYY");
   }
-  getTime(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("HH:mm");
+  getTime(date: string) {
+    return moment(date, "YYYY-MM-DD HH:mm").format("HH:mm");
   }
-  seeReceipt(payment: Payment){
-    this.nav.push(ModalReceiptDetailsPage, {payment: payment});
+  seeReceipt(payment: Payment) {
+    this.nav.push(ModalReceiptDetailsPage, { payment: payment });
   }
   dismiss() {
     this.viewCtrl.dismiss();

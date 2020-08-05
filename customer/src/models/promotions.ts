@@ -1,8 +1,8 @@
 import { Image } from "./image";
 
-export class Promotions{
+export class Promotions {
     id?: number;
-    storeId:string;
+    storeId: string;
     title?: string;
     active?: boolean;
     date?: string;

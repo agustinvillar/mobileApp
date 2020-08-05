@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { NavParams, ViewController, Platform, NavController } from 'ionic-angular';
-import { SettingsProvider } from '../../providers/settings/settings';
+import { NavController, NavParams, Platform, ViewController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { LandingPage } from '../landing/landing';
-import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { UserProvider } from '../../providers/user/user';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -67,7 +67,7 @@ export class FiltersPage {
   user: User;
 
   constructor(
-    public viewCtrl: ViewController, params: NavParams,private platform: Platform, public navCtrl: NavController, 
+    public viewCtrl: ViewController, params: NavParams, private platform: Platform, public navCtrl: NavController,
     public settingProvider: SettingsProvider, public userProvider: UserProvider
   ) {
     this.user = this.userProvider.getCurrentUser();
@@ -124,7 +124,6 @@ export class FiltersPage {
     }
   }
 
-  // hide modal
   dismiss() {
     this.viewCtrl.dismiss('dismiss');
     if (this.serviceSubscription) this.serviceSubscription.unsubscribe();
@@ -151,7 +150,6 @@ export class FiltersPage {
     }
   }
 
-  // apply and hide modal
   applyFilter() {
     this.checkPriceFilter();
     let data = { 'availability': this.filterAvailable, 'open': this.filterOpen, 'calification': '4', 'sort': this.sort, 'priceRange': this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters };

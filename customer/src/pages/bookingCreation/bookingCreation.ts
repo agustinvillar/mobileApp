@@ -1,28 +1,27 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform, Modal } from 'ionic-angular';
-import { BookingProvider } from "../../providers/booking/booking";
-import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
-import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
+import { CalendarModal, CalendarModalOptions, CalendarResult, DayConfig } from "ion2-calendar";
+import { Modal, ModalController, NavController, NavParams, Platform } from 'ionic-angular';
 import moment from 'moment';
-import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
-import { ModalController } from 'ionic-angular';
-import Swal from 'sweetalert2'
-import { Store } from '../../models/store';
-import { StoreProvider } from '../../providers/store/store';
-import { HomePage } from '../home/home';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { SettingsProvider } from '../../providers/settings/settings';
-import { UserProvider } from '../../providers/user/user';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
-import * as Enums from '../../providers/enums';
 import { Subscription } from 'rxjs';
-import { HoursModalPage } from '../hoursModal/hoursModal';
-import { SwalProvider } from '../../providers/swal/swal';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { INTERVAL_MINUTES } from '../../providers/constants';
+import Swal from 'sweetalert2';
+import { Store } from '../../models/store';
 import { User } from '../../models/user';
-import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { BookingProvider } from "../../providers/booking/booking";
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
+import { INTERVAL_MINUTES } from '../../providers/constants';
+import * as Enums from '../../providers/enums';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { StoreProvider } from '../../providers/store/store';
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider } from '../../providers/user/user';
+import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
+import { HomePage } from '../home/home';
+import { HoursModalPage } from '../hoursModal/hoursModal';
 import { LandingPage } from '../landing/landing';
+import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 
 
 @Component({
@@ -74,14 +73,9 @@ export class BookingCreationPage {
         this.initAvailableCustomers();
       }
     });
-    // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
-
-    /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
-        this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-    let _daysConfig: DayConfig[] = [];
     this.generalProvider.getServerTime().then(time => {
       let today = moment(time, 'YYYY-MM-DD HH:mm');
       let currentYear = today.year();
@@ -261,7 +255,6 @@ export class BookingCreationPage {
         let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
         if (closedDay && closedDay.length > 0) {
           for (let day of closedDay) {
-            let dayofdate = moment(date).day();
             if (moment(date).day() == day) {
               flag = false;
               this._daysConfig.push({
@@ -375,7 +368,7 @@ export class BookingCreationPage {
           }
         });
       } else {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); 
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         this.createBooking(this.customerNumber, this.store);
       }
 
@@ -383,15 +376,14 @@ export class BookingCreationPage {
 
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
   }
 
-  createBooking(guestQuantity, store) {    
+  createBooking(guestQuantity, store) {
     this.commonCodeProvider.clickButtonCall(() => {
       this.loadingProvider.present('Creando reserva...');
       let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
-      
       this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
         this.generalProvider.getServerTime().then(t => {
           this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,

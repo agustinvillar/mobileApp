@@ -1,7 +1,6 @@
-
 export class CustomDate {
-    day:string;
-    state:boolean;
+  day: string;
+  state: boolean;
 
   constructor() {
   }

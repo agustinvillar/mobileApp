@@ -1,24 +1,24 @@
 import { Component } from '@angular/core';
-import { ViewController, ModalController, NavController, Platform, AlertController, Events, MenuController } from 'ionic-angular';
-import { ModalqrPage } from '../modalqr/modalqr';
-import { TableProvider } from '../../providers/table/table';
-import { LandingPage } from '../landing/landing';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { SwalProvider } from '../../providers/swal/swal';
-import { GeneralProvider } from '../../providers/API/general/general';
-import moment from 'moment';
-import { TableOpening } from '../../models/tableOpening';
-import { StoreProvider } from '../../providers/store/store';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { User } from '../../models/user';
-import { UserProvider } from '../../providers/user/user';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { HelpPage } from '../help/help';
-import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_STORE_IS_EDITING } from '../../providers/errors';
+import { AlertController, Events, MenuController, ModalController, NavController, Platform, ViewController } from 'ionic-angular';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
+import moment from 'moment';
 import { Bookings } from '../../models/bookings';
+import { TableOpening } from '../../models/tableOpening';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { User } from '../../models/user';
+import { GeneralProvider } from '../../providers/API/general/general';
 import { BookingProvider } from '../../providers/booking/booking';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_STORE_IS_EDITING, ERROR_STORE_NOT_INPRODUCTION, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE } from '../../providers/errors';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { StoreProvider } from '../../providers/store/store';
+import { SwalProvider } from '../../providers/swal/swal';
+import { TableProvider } from '../../providers/table/table';
+import { UserProvider } from '../../providers/user/user';
+import { EnterCodePage } from '../enterCode/enterCode';
+import { HelpPage } from '../help/help';
+import { LandingPage } from '../landing/landing';
+import { ModalqrPage } from '../modalqr/modalqr';
 
 
 @Component({
@@ -45,7 +45,7 @@ export class ModalJoinTablePage {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-    this.events.subscribe('dismissJoinTable', res => {
+    this.events.subscribe('dismissJoinTable', () => {
       this.dismiss();
     })
     this.platform.registerBackButtonAction(() => {
@@ -94,7 +94,7 @@ export class ModalJoinTablePage {
       try {
         this.barcodeData = data.barcodeData;
         if (this.barcodeData.text) {
-          this.tableProvider.getTableByQRCode(this.barcodeData.text, this.preSelectedStore).then(res => {
+          this.tableProvider.getTableByQRCode(this.barcodeData.text, this.preSelectedStore).then(() => {
             this.showOpenLoader();
           }, e => {
             if (e == ERROR_WRONG_STORE) {
@@ -148,7 +148,7 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        !store.inProduction?this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error'):this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
+        !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
     });
   }

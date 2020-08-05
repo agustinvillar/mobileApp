@@ -1,19 +1,19 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
+import { AlertController, NavController, NavParams, Platform } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 import { Item } from "../../models/item";
-import { Store } from "../../models/store";
-import { CartProvider } from "../../providers/cart/cart";
-import { ItemProvider } from "../../providers/item/item";
-import { SwalProvider } from '../../providers/swal/swal';
 import { ItemVariable } from '../../models/itemVariable';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
-import { Subscription } from 'rxjs';
-import { StoreProvider } from '../../providers/store/store';
-import { ERROR_CART_ADD_ITEM_STORE, ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { Store } from "../../models/store";
 import { BookingProvider } from '../../providers/booking/booking';
-import * as Enums from '../../providers/enums';
-import { LoadingProvider } from '../../providers/loading/loading';
+import { CartProvider } from "../../providers/cart/cart";
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import * as Enums from '../../providers/enums';
+import { ERROR_BOOKING_WAS_CANCELED, ERROR_CART_ADD_ITEM_STORE } from '../../providers/errors';
+import { ItemProvider } from "../../providers/item/item";
+import { LoadingProvider } from '../../providers/loading/loading';
+import { StoreProvider } from '../../providers/store/store';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({
@@ -40,7 +40,7 @@ export class ItemPage {
   bookingSubscription: Subscription;
   hasImage: boolean;
   priceTotal: number;
-  recommendedItems: Array<Item> = [];  
+  recommendedItems: Array<Item> = [];
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
@@ -48,14 +48,13 @@ export class ItemPage {
     public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider) {
     this.loadingProvider.dismiss();
     this.item = navParams.get('item');
-    
     this.hasImage = this.itemProvider.hasImage(this.item);
     this.priceTotal = this.item.price;
     for (let opt of this.item.options) {
       if (opt.active || opt.active == undefined) {
         this.hasActiveOptions = true;
       }
-    }    
+    }
     this.initSelectedOptions();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -156,7 +155,7 @@ export class ItemPage {
     if (option.checked == true) {
       this.selectedOptions[index].push(option);
     } else {
-      this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
+      this.selectedOptions[index] = this.selectedOptions[index].filter(function (opt) {
         return opt.name !== option.name;
       });
     }
@@ -175,7 +174,7 @@ export class ItemPage {
       } else
         this.selectedOptions[index].push(option);
     } else {
-      this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
+      this.selectedOptions[index] = this.selectedOptions[index].filter(function (opt) {
         return opt.name !== option.name;
       });
       list[radioBPos].checked = false;
@@ -185,11 +184,10 @@ export class ItemPage {
 
   updatePriceTotal() {
     this.priceTotal = this.item.price;
-    
     this.selectedOptions.forEach(options => {
       if (Array.isArray(options)) {
         options.forEach(option => {
-          this.priceTotal += +option.price;       
+          this.priceTotal += +option.price;
         });
       }
     });
@@ -248,7 +246,7 @@ export class ItemPage {
   checkRequiredOption(option: ItemVariable, index: number) {
     if (this.selectedOptions[index].length == 0 && (option.active == undefined || option.active)) {
       throw ("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
-    } 
+    }
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
@@ -256,11 +254,11 @@ export class ItemPage {
       throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
     }
     let aux: any = option.selectMinQty;
-    if (option.selectMinQty && aux != '' &&this.selectedOptions[index].length < option.selectMinQty && (option.active==undefined || option.active)) {
+    if (option.selectMinQty && aux != '' && this.selectedOptions[index].length < option.selectMinQty && (option.active == undefined || option.active)) {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
     aux = option.selectMaxQty;
-    if (option.selectMaxQty && aux != '' && this.selectedOptions[index].length > option.selectMaxQty && (option.active==undefined || option.active)) {
+    if (option.selectMaxQty && aux != '' && this.selectedOptions[index].length > option.selectMaxQty && (option.active == undefined || option.active)) {
 
       throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }

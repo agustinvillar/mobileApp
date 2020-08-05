@@ -1,17 +1,16 @@
-import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { Order } from "../../models/order";
-import { TableOpening } from "../../models/tableOpening";
-import moment from 'moment';
-import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
-import { OrderFamily } from '../../models/orderFamily';
-import { Item } from '../../models/item';
+import moment from 'moment';
+import { BehaviorSubject } from 'rxjs';
 import { CartItem } from '../../models/cart-item';
+import { Order } from "../../models/order";
+import { OrderFamily } from '../../models/orderFamily';
+import { TableOpening } from "../../models/tableOpening";
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import * as Enums from '../enums';
 import { StoreProvider } from '../store/store';
-import { BehaviorSubject, Subscription } from 'rxjs';
+import { GeneralProvider } from './../API/general/general';
 
 
 @Injectable()

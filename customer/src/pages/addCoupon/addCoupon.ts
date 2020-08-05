@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { MenuController, Platform, NavController } from 'ionic-angular';
-import { User } from "../../models/user";
+import { MenuController, NavController, Platform } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 import { OfferCupon } from "../../models/offerCupon";
-import { UserProvider } from "../../providers/user/user";
+import { User } from "../../models/user";
+import { LoadingProvider } from '../../providers/loading/loading';
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import { SwalProvider } from '../../providers/swal/swal';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { Subscription } from 'rxjs';
+import { UserProvider } from "../../providers/user/user";
 import { LandingPage } from '../landing/landing';
 
 

@@ -1,28 +1,28 @@
-import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { OrderProvider } from "../../providers/order/order";
-import { Order } from "../../models/order";
-import { MenuController, NavParams, Events, NavController, Platform } from 'ionic-angular';
-import { Subscription } from 'rxjs';
-import * as Enums from '../../providers/enums';
-import Swal from 'sweetalert2'
-import { SwalProvider } from '../../providers/swal/swal';
+import { Events, MenuController, NavController, NavParams, Platform } from 'ionic-angular';
 import moment from 'moment';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { TableProvider } from '../../providers/table/table';
-import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { Subscription } from 'rxjs';
+import Swal from 'sweetalert2';
 import { Bookings } from '../../models/bookings';
-import { CategoriesPage } from '../categories/categories';
-import { Store } from '../../models/store';
-import { StoreProvider } from '../../providers/store/store';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
-import { BookingProvider } from '../../providers/booking/booking';
-import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
-import { LandingPage } from '../landing/landing';
+import { Order } from "../../models/order";
 import { Payment } from '../../models/payment';
+import { Store } from '../../models/store';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { BookingProvider } from '../../providers/booking/booking';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO, TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT } from '../../providers/constants';
+import * as Enums from '../../providers/enums';
+import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { OrderProvider } from "../../providers/order/order";
+import { StoreProvider } from '../../providers/store/store';
+import { SwalProvider } from '../../providers/swal/swal';
+import { TableProvider } from '../../providers/table/table';
+import { CategoriesPage } from '../categories/categories';
+import { LandingPage } from '../landing/landing';
+import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { PaymentProvider } from './../../providers/payment/payment';
 
 
 @Component({

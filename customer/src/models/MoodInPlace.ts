@@ -1,6 +1,6 @@
 export class MoodInPlace {
-    Options:string[];
-  
+    Options: string[];
+
     constructor() {
     }
 }

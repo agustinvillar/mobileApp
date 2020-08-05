@@ -1,4 +1,3 @@
-
 import { Extra } from "./extra";
 import { CartItem } from "./cart-item";
 
@@ -8,16 +7,16 @@ export class OrderFamily {
   total?: number;
   address: string;
   madeAt?: string;
-  userName?:string;
+  userName?: string;
   createdAt?: number;
   tableOpeningFamilyId?: string;
   takeAwayHour?: string;
-  bookingId?:string;
-  items:Array<CartItem>;
+  bookingId?: string;
+  items: Array<CartItem>;
   orderType: string;
-  orderDate?:string;
-  storeId?:string;
-  storeName?:string;
-  printed?:boolean;
-  extras?:Array<Extra>;
+  orderDate?: string;
+  storeId?: string;
+  storeName?: string;
+  printed?: boolean;
+  extras?: Array<Extra>;
 }

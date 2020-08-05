@@ -1,16 +1,16 @@
-import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, Events, MenuController, Platform, ModalController } from 'ionic-angular';
-import { ViewTypes, UserProvider } from '../../providers/user/user';
+import { Events, MenuController, ModalController, NavController, Platform } from 'ionic-angular';
+import Swal from 'sweetalert2';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
-import Swal from 'sweetalert2'
-import { SelectBookingPage } from '../selectBooking/selectBooking';
-import { SwalProvider } from '../../providers/swal/swal';
-import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { LoginPage } from '../login/login';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
+import { SelectBookingPage } from '../selectBooking/selectBooking';
+import { HomePage } from './../home/home';
 
 @Component({
   selector: 'page-landing',
@@ -25,10 +25,10 @@ export class LandingPage {
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
-    public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
+    public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
     public commonCodeProvider: CommonCodeProvider
   ) {
-    this.events.subscribe("bookingIsClose", book => {
+    this.events.subscribe("bookingIsClose", () => {
       this.checkBook();
     })
     if (this.userProvider.isLoggedIn()) {
@@ -84,7 +84,7 @@ export class LandingPage {
             Swal.close();
             this.swalInprogress = false;
           });
-          return false; //handled click
+          return false;
         };
         let btn2 = document.getElementById("btnShowBookingsDismiss");
         btn2.addEventListener("click", () => {
@@ -96,7 +96,6 @@ export class LandingPage {
   }
 
   booking() {
-    //Reservar mesa
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCartEnter();
@@ -124,13 +123,11 @@ export class LandingPage {
   }
 
   scheduledDish() {
-    //Plato programado
     this.userProvider.setNavigation(ViewTypes.BOOKING);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
   }
 
   eatInRestaurant() {
-    //Comer en restaurante
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCartEnter();

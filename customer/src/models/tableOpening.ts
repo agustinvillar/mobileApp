@@ -6,12 +6,12 @@ export class TableOpening {
   userId?: string;
   storeId?: string;
   userName?: string;
-  userEmail?:string;
+  userEmail?: string;
   openedAt?: string;
   closedAt?: string;
   closed?: boolean;
   totalToPay?: number;
-  totalToPayWithPropina?:number;
+  totalToPayWithPropina?: number;
   offerCupon?: OfferCupon;
   propina?: number;
   discountAmmount?: number;
@@ -22,9 +22,9 @@ export class TableOpening {
   orders?: Array<Order>;
   tableNumber?: number;
   payWithPOS?: boolean;
-  paymentId?:string;
-  culteryPrice?:number;
-  promotionalCode?:OfferCupon;
-  tipAmount?:number;
-  tipPercentage?:number;
+  paymentId?: string;
+  culteryPrice?: number;
+  promotionalCode?: OfferCupon;
+  tipAmount?: number;
+  tipPercentage?: number;
 }

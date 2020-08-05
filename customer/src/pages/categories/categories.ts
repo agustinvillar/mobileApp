@@ -1,27 +1,27 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform } from 'ionic-angular';
-import { TableProvider } from "../../providers/table/table";
-import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
-import { Item } from "../../models/item";
-import { CartPage } from "../cart/cart";
-import Swal from 'sweetalert2'
 import { DocumentReference } from '@firebase/firestore-types';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { Cart } from '../../models/cart';
-import { CartProvider } from '../../providers/cart/cart';
-import { StoreProvider } from "../../providers/store/store";
+import { MenuController, NavController, NavParams, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { ItemProvider } from '../../providers/item/item';
-import { ItemPage } from '../item/item';
-import { SwalProvider } from '../../providers/swal/swal';
-import { HomePage } from '../home/home';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { DEFAULT_IMG_PLACEHOLDER, CATEGORY_ROUTE, DEFAULT_ITEM_THUMB } from '../../providers/constants';
-import { CategoryProvider } from '../../providers/category/category';
+import Swal from 'sweetalert2';
+import { Cart } from '../../models/cart';
+import { Item } from "../../models/item";
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
 import { BookingProvider } from '../../providers/booking/booking';
+import { CartProvider } from '../../providers/cart/cart';
+import { CategoryProvider } from '../../providers/category/category';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../providers/enums';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { ItemProvider } from '../../providers/item/item';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { StoreProvider } from "../../providers/store/store";
+import { SwalProvider } from '../../providers/swal/swal';
+import { TableProvider } from "../../providers/table/table";
+import { CartPage } from "../cart/cart";
+import { HomePage } from '../home/home';
+import { ItemPage } from '../item/item';
 
 
 @Component({
@@ -32,7 +32,7 @@ export class CategoriesPage {
   readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
-  
+
   store: any;
   isTakeAway: boolean = false;
   isBooking: boolean;
@@ -48,8 +48,8 @@ export class CategoriesPage {
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
-  storeId:string;
-  recommendedItems: Array<Item> = [];  
+  storeId: string;
+  recommendedItems: Array<Item> = [];
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -102,10 +102,10 @@ export class CategoriesPage {
     this.categoryItemsSubscription.push(
       this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
         if (res.length === 0) { return; }
-        
+
         let aux: any = res;
         this.menu = [];
-        this.store.categoryStore.sort(function(a, b) {
+        this.store.categoryStore.sort(function (a, b) {
           let nameA = a.name.toUpperCase(); // ignore upper and lowercase
           let nameB = b.name.toUpperCase(); // ignore upper and lowercase
           if (nameA < nameB) {
@@ -198,7 +198,7 @@ export class CategoriesPage {
           this.confirmLeaving();
         }
         else {
-          if(this.nav.canGoBack()){
+          if (this.nav.canGoBack()) {
             this.nav.pop();
           }
         }
@@ -218,13 +218,13 @@ export class CategoriesPage {
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
   }
 

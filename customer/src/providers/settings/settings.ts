@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { Events } from 'ionic-angular';
-import { settings } from '../../models/settings';
-import { platformstatus } from '../../models/platformstatus';
-import { ShareTableNumber } from '../../models/shareTableNumber';
 import firebase from 'firebase';
+import { Events } from 'ionic-angular';
 import { Constants } from '../../models/constants';
-import { ServicesProvided } from '../../models/ServicesProvided';
 import { MoodInPlace } from '../../models/MoodInPlace';
+import { platformstatus } from '../../models/platformstatus';
+import { ServicesProvided } from '../../models/ServicesProvided';
+import { settings } from '../../models/settings';
+import { ShareTableNumber } from '../../models/shareTableNumber';
 import { PROD_VERSION } from '../constants';
 
 /*

@@ -1,7 +1,7 @@
 import { Image } from "./image";
 import { ItemReview } from "./item-review";
-import { NewCategory } from "./newCategory";
 import { ItemVariable } from "./itemVariable";
+import { NewCategory } from "./newCategory";
 
 export class Item {
   id?: string;
@@ -22,7 +22,7 @@ export class Item {
   options: Array<ItemVariable>;
   review?: Array<ItemReview>;
   isActive: boolean;
-  recommended?:boolean;
+  recommended?: boolean;
   constructor() {
   }
 }

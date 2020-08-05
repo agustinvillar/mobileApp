@@ -1,28 +1,24 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { TableOpening } from "../../models/tableOpening";
-import { Table } from "../../models/table";
-import { Store } from '../../models/store';
-import { StoreProvider } from "../store/store";
-import { Observable } from "rxjs/Observable";
+import { AngularFirestore } from "angularfire2/firestore";
+import * as firebase from 'firebase/app';
 import { Events } from 'ionic-angular';
 import moment from 'moment';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { OrderProvider } from '../order/order';
-import { ActivityLog } from '../../models/activityLog';
-import { CommonCodeProvider } from '../commonCode/commonCode';
-import { User } from '../../models/user';
-import * as firebase from 'firebase/app';
-import { BookingProvider } from '../booking/booking';
-import { GeneralProvider } from '../API/general/general';
-import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
-import { LogProvider } from '../log/log';
-import { ErrorLog } from '../../models/ErrorLog';
-import * as Enums from '../../providers/enums';
 import { BehaviorSubject, Subscription } from 'rxjs';
-import { Order } from '../../models/order';
-import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE } from '../errors';
+import { ActivityLog } from '../../models/activityLog';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
+import { Order } from '../../models/order';
+import { Store } from '../../models/store';
+import { TableOpening } from "../../models/tableOpening";
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { User } from '../../models/user';
+import * as Enums from '../../providers/enums';
+import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
+import { GeneralProvider } from '../API/general/general';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE } from '../errors';
+import { LogProvider } from '../log/log';
+import { OrderProvider } from '../order/order';
+import { StoreProvider } from "../store/store";
 
 @Injectable()
 export class TableProvider {

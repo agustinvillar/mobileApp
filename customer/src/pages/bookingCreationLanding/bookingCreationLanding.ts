@@ -1,22 +1,17 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
-import { CategoriesPage } from "../categories/categories";
-import { CloseTablePage } from "../closeTable/closeTable";
+import { DocumentReference } from '@firebase/firestore-types';
+import { AlertController, NavController, NavParams, Platform } from 'ionic-angular';
+import Swal from 'sweetalert2';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
-import { DocumentReference } from '@firebase/firestore-types';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SwalProvider } from '../../providers/swal/swal';
+import { CategoriesPage } from "../categories/categories";
+import { CloseTablePage } from "../closeTable/closeTable";
 import { LandingPage } from '../landing/landing';
 import { SelectBookingPage } from '../selectBooking/selectBooking';
-import { SwalProvider } from '../../providers/swal/swal';
-import Swal from 'sweetalert2'
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-bookingCreationLanding',
   templateUrl: 'bookingCreationLanding.html'
@@ -55,13 +50,13 @@ export class BookingCreationLandingPage {
 
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.nav.setRoot(LandingPage);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
       });
     }
     else {

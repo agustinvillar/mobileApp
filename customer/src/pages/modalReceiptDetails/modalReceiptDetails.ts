@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { NavParams, ModalController } from 'ionic-angular';
-import { Payment } from "../../models/payment";
+import { Screenshot } from '@ionic-native/screenshot';
+import { ModalController, NavParams } from 'ionic-angular';
 import * as moment from 'moment';
+import { Payment } from "../../models/payment";
 import * as Enums from '../../providers/enums';
 import { ModalShareReceiptPage } from '../modal-share-receipt/modal-share-receipt';
-import { Screenshot } from '@ionic-native/screenshot';
 
 
 @Component({

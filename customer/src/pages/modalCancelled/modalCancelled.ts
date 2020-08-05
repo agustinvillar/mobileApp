@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Platform, NavParams } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 import { LandingPage } from '../landing/landing';
 
 @Component({
@@ -12,10 +12,10 @@ export class ModalCancelledPage {
   pageTitle: string;
 
   constructor(public navCtrl: NavController, public platform: Platform, public navParams: NavParams) {
-    this.platform.registerBackButtonAction(() =>{
-      if(this.navCtrl.canGoBack()){
+    this.platform.registerBackButtonAction(() => {
+      if (this.navCtrl.canGoBack()) {
         this.navCtrl.pop();
-      }else{
+      } else {
         this.navCtrl.setRoot(LandingPage)
       }
     })
@@ -23,7 +23,7 @@ export class ModalCancelledPage {
     this.setImage();
   }
 
-  setImage() {    
+  setImage() {
     switch (this.type) {
       case 'booking':
         this.pageTitle = 'reserva cancelada';

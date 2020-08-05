@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
 import { SocialSharing } from '@ionic-native/social-sharing';
+import { NavController, NavParams, ViewController } from 'ionic-angular';
 import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({

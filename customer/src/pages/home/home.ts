@@ -1,44 +1,43 @@
-import { NewCategory } from '../../models/newCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
-import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
-import { AboutPage } from "../about/about";
-import { CategoriesPage } from "../categories/categories";
-import { StoreProvider } from "../../providers/store/store";
-import { UserProvider, ViewTypes } from "../../providers/user/user";
-import { TableProvider } from "../../providers/table/table";
+import { Geolocation } from '@ionic-native/geolocation';
+import { AlertController, Events, MenuController, ModalController, NavController, Platform } from 'ionic-angular';
+import moment from 'moment';
+import { Subscription } from 'rxjs';
+import Swal from 'sweetalert2';
+import { CategoryStore } from '../../models/categoryStore';
+import { Item } from '../../models/item';
+import { NewCategory } from '../../models/newCategory';
+import { Order } from '../../models/order';
+import { Store } from "../../models/store";
+import { Table } from '../../models/table';
+import { TableOpening } from "../../models/tableOpening";
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { User } from "../../models/user";
+import { GeneralProvider } from '../../providers/API/general/general';
+import { BookingProvider } from '../../providers/booking/booking';
+import { CartProvider } from '../../providers/cart/cart';
 import { CategoryProvider } from "../../providers/category/category";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
-import { MapPage } from '../map/map';
-import { User } from "../../models/user";
-import { Store } from "../../models/store";
-import { TableOpening } from "../../models/tableOpening";
-import moment from 'moment';
-import { Events } from 'ionic-angular';
-import { Table } from '../../models/table';
-import Swal from 'sweetalert2'
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { FiltersPage } from '../filters/filters';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { OrderProvider } from '../../providers/order/order';
-import { Order } from '../../models/order';
-import { ModalOrderPage } from '../modal-order/modal-order';
+import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { ItemProvider } from '../../providers/item/item';
-import { BookingProvider } from '../../providers/booking/booking';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { SettingsProvider } from '../../providers/settings/settings';
-import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
-import { Item } from '../../models/item';
-import { CategoryStore } from '../../models/categoryStore';
-import { Subscription } from 'rxjs';
-import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
-import { CartProvider } from '../../providers/cart/cart';
+import { OrderProvider } from '../../providers/order/order';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { StoreProvider } from "../../providers/store/store";
+import { SwalProvider } from '../../providers/swal/swal';
+import { TableProvider } from "../../providers/table/table";
+import { UserProvider, ViewTypes } from "../../providers/user/user";
+import { AboutPage } from "../about/about";
+import { CategoriesPage } from "../categories/categories";
+import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
+import { FiltersPage } from '../filters/filters';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
-import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import { MapPage } from '../map/map';
+import { ModalOrderPage } from '../modal-order/modal-order';
+import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 
 @Component({
   selector: 'page-home',
@@ -47,19 +46,16 @@ import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 
 export class HomePage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
-  
-  // slides for slider
+
   public slides = [
     "assets/img/slider/fruit2.jpg",
     "assets/img/slider/sushi2.jpg",
     "assets/img/slider/entree3.jpg"
   ];
-
   photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
   filtered: string = "";
   rest: Store;
   filteredNames: string = "";
-  // list of restaurant
   user: User;
   orders: Order;
   currentTA: Array<Order>
@@ -71,11 +67,9 @@ export class HomePage {
   eating: any;
   staturord: any;
   tA: TakeAwayOpening;
-  
   storesInList: any;
   filteredStoreList: any;
   processedStoreList: any;
-
   storesWithType: any;
   searchTerm: String = '';
   staticStoreProvider: any;
@@ -95,15 +89,11 @@ export class HomePage {
   tables: Array<Table>;
   listWithFilter: any;
   itemList: any;
-
-
-  //lisf of filters applied
   isOpenFilter: boolean = false;
   hasAvailabilityFilter: boolean = false;
   orderFilter: string = "Nombre";
   filterFavorites: boolean = false;
   filtersArray = ['hola', 'manola'];
-
   filterOpen: boolean = false;
   filterClose: boolean = false;
   filterName: boolean = false;
@@ -122,21 +112,16 @@ export class HomePage {
     upper: 2500,
     lower: 100
   }
-
   servicesFilters: string[];
   moodFilters: string[];
-
   ClosefilterButtonColor: string = '#ffa07a';
   ClosefilterButtonTextColor: string = '#ffffff';
   StarfilterButtonColor: string = '#ffa07a';
   StarfilterButtonTextColor: string = '#ffffff';
-
   OpenfilterButtonColor: string = '#ffa07a';
   OpenfilterButtonTextColor: string = '#ffffff';
-
   AvailablefilterButtonColor: string = '#ffa07a';
   AvailablefilterButtonTextColor: string = '#ffffff';
-
   TAfilterButtonColor: string = '#ffa07a';
   TAfilterButtonTextColor: string = '#ffffff';
   celiacfilterButtonColor: string = '#ffa07a';
@@ -160,33 +145,27 @@ export class HomePage {
   navigation: number = 0;
   arrayBookings: any;
   currentOrderSubscription: Subscription;
-
   filters = [
     {
       id: 'sn7X0Q96ylTtErwQvf08',
       img: 'assets/img/pizza_img.svg',
-      // img: 'assets/img/categories/Originals/pizza.jpeg',
       title: 'pizza'
     },
     {
       id: 'Two0skoQf9YVAKyKRlKI',
       img: 'assets/img/sushi_img.svg',
-      // img: 'assets/img/categories/Originals/sushi.jpg',
       title: 'sushi'
     },
     {
       id: 'xgf3ohWGBw3bDlGAe78Z',
       img: 'assets/img/drink_img.svg',
-      // img: 'assets/img/categories/Originals/drink.jpg',
       title: 'bebida'
     }
   ];
   selectedFilters: Array<boolean> = [];
-
   storesSubscription: Subscription;
   itemsSubscription: Subscription;
   loaderDelay: boolean = false;
-
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
@@ -238,10 +217,7 @@ export class HomePage {
     this.showLoader();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");
-
     this.viewType = this.userProvider.getNavigation();
-
-    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
     this.applyNavigation();
     this.user = this.userProvider.getCurrentUser();
     if (this.user) {
@@ -373,7 +349,6 @@ export class HomePage {
     let hasAll = true;
     let hasOne = false;
     this.filteredStoreList = this.filteredStoreList.filter(
-      //Cambiar esta funcion por los metodos que trae javascript.
       (store) => {
         for (let j = 0; j < this.categoriesFiltered.length; j++) {
           hasOne = false;
@@ -470,7 +445,6 @@ export class HomePage {
       this.setDelay();
       if (data != null) {
         if (data != "dismiss") {
-
           this.filterAvailable = data.availability;
           this.filterOpen = data.open;
           this.priceRange = data.priceRange;
@@ -491,7 +465,7 @@ export class HomePage {
     filterModal.present();
   }
 
-  async initStores() {    
+  async initStores() {
     this.itemList = this.itemProvider.getAllMemoryNoStore();
     this.applyViewToRestosList();
     this.setStoreUserData();
@@ -506,7 +480,6 @@ export class HomePage {
 
   setStoreUserData() {
     return this.storesInList.forEach((value, key) => {
-      // TODO limit by 6 cats
       this.loadValuesForStore(this.storesInList[key]);
       if (this.user && this.user.favorites && this.user.favorites.length > 0) {
         this.storesInList[key].isFav = this.user.favorites.includes(value.id);
@@ -514,7 +487,6 @@ export class HomePage {
       this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
     });
   }
-
 
   userInBlacklist(storeId: String) {
     return (this.user && this.user.blacklistedInStores) ? this.user.blacklistedInStores.indexOf(storeId) !== -1 : false;
@@ -571,15 +543,13 @@ export class HomePage {
 
   loadValuesForStore(store) {
     store.costPerPersonSign = this.sign(store.costPerPerson)
-    //check photo
     if (store.photo == undefined) {
       store.photo = this.photoUndefined;
     }
   }
 
   orderByName() {
-    // sort by name
-    this.filteredStoreList.sort(function(a, b) {
+    this.filteredStoreList.sort(function (a, b) {
       let nameA = a.name.toUpperCase(); // ignore upper and lowercase
       let nameB = b.name.toUpperCase(); // ignore upper and lowercase
       if (nameA < nameB) {
@@ -593,27 +563,26 @@ export class HomePage {
   }
 
   orderByDistance() {
-    this.filteredStoreList.sort(function(a, b) {
+    this.filteredStoreList.sort(function (a, b) {
       return a.distanceFromUser - b.distanceFromUser;
     });
   }
 
 
   orderByScore() {
-    this.filteredStoreList.sort(function(a, b) {
+    this.filteredStoreList.sort(function (a, b) {
       return b.rating - a.rating;
     });
   }
 
   orderByPrice() {
-    this.filteredStoreList.sort(function(a, b) {
+    this.filteredStoreList.sort(function (a, b) {
       return a.costPerPerson - b.costPerPerson;
     });
   }
 
   triggerInput(ev: any) {
     // Reset items back to all of the items
-    //this.initStores(this.staticStoreProvider,this.staticCategoryProvider);
     // set val to the value of the searchbar
     let val = ev.target.value;
     this.searchTerm = val;
@@ -622,9 +591,6 @@ export class HomePage {
 
   searchByWord() {
     if (this.searchTerm && this.searchTerm.trim() != '') {
-      // this.storesInList =  this.storesInList.filter((store) => {
-      //   return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1  ) ;
-      // });
       this.filterBySearchTerm(this.searchTerm);
     }
   }
@@ -686,12 +652,10 @@ export class HomePage {
 
   bookmark(store) {
     if (store.isFav) {
-      //remove
       let newFav = this.user.favorites.filter(e => e !== store.id);
       this.user.favorites = newFav;
     }
     else {
-      //add
       this.user.favorites.push(store.id);
     }
     store.isFav = !store.isFav;
@@ -711,7 +675,7 @@ export class HomePage {
   orderByRating() {
     this.StarfilterButtonColor = "#ffffff";
     this.StarfilterButtonTextColor = "#ffa07a";
-    this.filteredStoreList.sort(function(a, b) {
+    this.filteredStoreList.sort(function (a, b) {
       if (a.rating > b.rating) { return -1 }
       if (a.rating < b.rating) { return 1 }
       return 0;
@@ -809,7 +773,7 @@ export class HomePage {
     if (!sBW) {
       this.showLoader();
     }
-    await this.applyFilters();    
+    await this.applyFilters();
     this.hideLoader();
   }
 
@@ -972,10 +936,10 @@ export class HomePage {
     if (this.searchTerm) {
       this.searchByWord();
     }
-    
+
     if (!filterApplied) {
       await this.sortStoresByDistance();
-    }    
+    }
     this.processedStoreList = this.filteredStoreList;
     this.checkEmptyList();
   }
@@ -1084,7 +1048,7 @@ export class HomePage {
       if (this.currentTA[i].status != "servido") {
         if (this.daynow == this.tanow && hours > -12) {
           this.arrayTakeAway.push(this.currentTA[i]);
-          this.arrayTakeAway.sort(function(a, b) {
+          this.arrayTakeAway.sort(function (a, b) {
             if (a.takeAwayHour > b.takeAwayHour) {
               return 1;
             }

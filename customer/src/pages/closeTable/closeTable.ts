@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController } from 'ionic-angular';
-import { User } from "../../models/user";
-import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { TableOpening } from "../../models/tableOpening";
-import { LandingPage } from '../landing/landing';
-import { SwalProvider } from '../../providers/swal/swal';
-import { UserProvider } from '../../providers/user/user';
-import { TableProvider } from '../../providers/table/table';
-import { PaymentProvider } from '../../providers/payment/payment';
-import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { MenuController, NavController, NavParams } from 'ionic-angular';
 import { Platform } from 'ionic-angular/platform/platform';
+import { TableOpening } from "../../models/tableOpening";
+import { User } from "../../models/user";
+import { PaymentProvider } from '../../providers/payment/payment';
+import { SwalProvider } from '../../providers/swal/swal';
+import { TableProvider } from '../../providers/table/table';
+import { UserProvider } from '../../providers/user/user';
+import { LandingPage } from '../landing/landing';
+import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { ReviewStorePage } from '../reviewStore/reviewStore';
 
 
 @Component({
@@ -45,12 +45,12 @@ export class CloseTablePage {
     this.store = this.navParams.get('store');
     this.tableOpening = this.navParams.get('tableOpening');
     if (!this.store) {
-      if(this.nav.getPrevious().data){
+      if (this.nav.getPrevious().data) {
         this.store = this.nav.getPrevious().data.store;
       }
     }
     if (!this.tableOpening) {
-      if(this.nav.getPrevious().data){
+      if (this.nav.getPrevious().data) {
         this.tableOpening = this.nav.getPrevious().data.tableOpening;
       }
     }

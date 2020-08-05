@@ -6,7 +6,7 @@ export class TakeAwayOpening {
   id?: string;
   userId: string;
   storeId: string;
-  observations?:string
+  observations?: string
   createdAt?: string;
   takeAwayHour?: string;
   orders?: Array<Order>;
@@ -15,9 +15,9 @@ export class TakeAwayOpening {
   payMethod?: string;
   subTotal?: number;
   extras?: Array<Extra>;
-  userName:string;
+  userName: string;
   discountAmmount?: number;
   storeLogoImage?: string;
-  paymentId?:string;
-  culteryPrice?:number;
+  paymentId?: string;
+  culteryPrice?: number;
 }

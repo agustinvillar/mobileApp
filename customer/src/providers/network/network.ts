@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
+import { Network } from '@ionic-native/network';
 import { AlertController, Events } from 'ionic-angular';
 import { ConnectionStatus } from '../enums';
-import { Network } from '@ionic-native/network';
 
 @Injectable()
 export class NetworkProvider {

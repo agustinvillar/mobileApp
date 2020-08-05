@@ -1,9 +1,9 @@
-import { GeneralProvider } from './../API/general/general';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { ErrorLog } from '../../models/ErrorLog';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { API_URL } from '../constants';
+import { GeneralProvider } from './../API/general/general';
 
 /*
   Generated class for the CategoryProvider provider.

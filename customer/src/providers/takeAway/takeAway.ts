@@ -1,12 +1,10 @@
-import { SettingsProvider } from './../settings/settings';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { TakeAwayOpening } from "../../models/takeAwayOpening";
-import { Store } from '../../models/store';
 import moment from 'moment';
-import { User } from '../../models/user';
-import * as Enums from '../enums';
 import { Cart } from '../../models/cart';
+import { Store } from '../../models/store';
+import { TakeAwayOpening } from "../../models/takeAwayOpening";
+import * as Enums from '../enums';
 
 @Injectable()
 export class TakeAwayOpeningProvider {

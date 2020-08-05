@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, NavParams, Platform } from 'ionic-angular';
-import { HomePage } from "../home/home";
-import { NewCategory } from "../../models/newCategory";
-import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
+import { NavController, NavParams, Platform, ViewController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
+import { NewCategory } from "../../models/newCategory";
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
+import { HomePage } from "../home/home";
 
 @Component({
   selector: 'page-filterByCategory',
@@ -12,7 +12,7 @@ import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 })
 export class FilterByCategoryPage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
-  
+
   categoriesSelected: Array<NewCategory>;
   categories: Array<NewCategory>;
   categoriesInList: Array<NewCategory>;
@@ -22,22 +22,22 @@ export class FilterByCategoryPage {
 
   constructor(public nav: NavController, public newCategoryProvider: NewCategoryProvider,
     public viewCtrl: ViewController, public navParams: NavParams, private platform: Platform) {
-      platform.registerBackButtonAction(() =>{
-        viewCtrl.dismiss();
-      })
-      this.categoriesSelected = navParams.get('categoriesFiltered');
-      this.filtered = navParams.get('filter');
-      this.subscription = newCategoryProvider.all().subscribe(categories => {
+    platform.registerBackButtonAction(() => {
+      viewCtrl.dismiss();
+    })
+    this.categoriesSelected = navParams.get('categoriesFiltered');
+    this.filtered = navParams.get('filter');
+    this.subscription = newCategoryProvider.all().subscribe(categories => {
       this.categories = categories.filter(category => {
         return category.storesWithCat && category.storesWithCat.length > 0;
       });
       this.categoriesInList = this.categories;
-      if(this.filtered && this.filtered!=""){
+      if (this.filtered && this.filtered != "") {
         this.addToFilter(this.filtered);
       }
     });
   }
-  ionViewWillLave(){
+  ionViewWillLave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
   }
   toogleFilter(categoryId: string) {

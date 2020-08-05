@@ -1,11 +1,11 @@
-import { LandingPage } from './../landing/landing';
-import { Component,ViewChild  } from '@angular/core';
-import { NavController,Slides  } from 'ionic-angular';
-import { UserProvider } from "../../providers/user/user";
+import { Component, ViewChild } from '@angular/core';
+import { NavController, Slides } from 'ionic-angular';
+import Swal from 'sweetalert2';
 import { User } from "../../models/user";
-import Swal from 'sweetalert2'
-import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { UserProvider } from "../../providers/user/user";
+import { LandingPage } from './../landing/landing';
 
 
 @Component({
@@ -15,7 +15,6 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
 export class HomeSelectorPage {
-  // list of restaurant
   public slidesData = [
     {
       img: "tutorial_1.svg",
@@ -38,26 +37,25 @@ export class HomeSelectorPage {
       description: "Hacé tu pedido para la hora que vos quieras y pasá a buscarla, ahora tu comida espera por vos."
     }
   ];
-
   @ViewChild('slides') slides: Slides;
   slidesImgIndex = 0;
   user: User;
   showTutorial: boolean = true;
 
   constructor(
-    public nav: NavController,public userProvider: UserProvider, loadingProvider:LoadingProvider,
+    public nav: NavController, public userProvider: UserProvider, loadingProvider: LoadingProvider,
     public commonCodeProvider: CommonCodeProvider
   ) {
     this.user = userProvider.getCurrentUser();
     this.showTutorial = (this.user && this.user.firstLogin) || (!this.user && this.commonCodeProvider.showGuestTutorial());
-    if (!this.showTutorial) {            
-      this.goHome(); 
+    if (!this.showTutorial) {
+      this.goHome();
     }
     loadingProvider.dismiss();
   }
 
-  goToHome(){
-        Swal({
+  goToHome() {
+    Swal({
       title: '<strong>Abrir una Mesa</strong>',
       type: 'info',
       html:
@@ -72,8 +70,8 @@ export class HomeSelectorPage {
 
   }
 
-  goToTAHome(){
-        Swal({
+  goToTAHome() {
+    Swal({
       title: '<strong>Take Away</strong>',
       type: 'info',
       html:
@@ -85,53 +83,44 @@ export class HomeSelectorPage {
       confirmButtonAriaLabel: 'Thumbs up, great!',
       confirmButtonColor: '#f14c13',
     });
-    // this.nav.setRoot(HomePage);
   }
 
-  goToBookings(){
+  goToBookings() {
     Swal({
-    title: '<strong>Reservar una Mesa</strong>',
-    type: 'info',
-    html:
-      '¿Buscás reservar mesa en un restaurante? Seleccionalo en la lista, y haz tu reserva. ¡También podes pre ordenar tu plato!',
-    showCloseButton: true,
-    focusConfirm: false,
-    confirmButtonText:
-      '<i class="fa fa-thumbs-up"></i> Genial!',
-    confirmButtonAriaLabel: 'Thumbs up, great!',
-    confirmButtonColor: '#f14c13',
-  });
-    // this.nav.setRoot(SelectBookingPage);
-  }
-
-  goToBookingOrder(){
-  //     Swal({
-  //   type: 'error',
-  //   title: '<strong>Oops...</strong>',
-  //   html: 'De momento no se puede reservar plato!',
-  //   showConfirmButton: false,
-  //   timer: 1500
-  // });
-      Swal({
-    title: '<strong>Reservar Plato</strong>',
-    type: 'info',
-    html:
-      'En Menoo podes reservar un plato siempre que tengas una reserva, de manera que tu plato estará pronto al momento que llegues al restaurante.',
-    showCloseButton: true,
-    focusConfirm: false,
-    confirmButtonText:
-      '<i class="fa fa-thumbs-up"></i> Genial!',
-    confirmButtonAriaLabel: 'Thumbs up, great!',
-    confirmButtonColor: '#f14c13',
+      title: '<strong>Reservar una Mesa</strong>',
+      type: 'info',
+      html:
+        '¿Buscás reservar mesa en un restaurante? Seleccionalo en la lista, y haz tu reserva. ¡También podes pre ordenar tu plato!',
+      showCloseButton: true,
+      focusConfirm: false,
+      confirmButtonText:
+        '<i class="fa fa-thumbs-up"></i> Genial!',
+      confirmButtonAriaLabel: 'Thumbs up, great!',
+      confirmButtonColor: '#f14c13',
     });
   }
 
-  next(){
-    if (this.slides.isEnd()){
+  goToBookingOrder() {
+    Swal({
+      title: '<strong>Reservar Plato</strong>',
+      type: 'info',
+      html:
+        'En Menoo podes reservar un plato siempre que tengas una reserva, de manera que tu plato estará pronto al momento que llegues al restaurante.',
+      showCloseButton: true,
+      focusConfirm: false,
+      confirmButtonText:
+        '<i class="fa fa-thumbs-up"></i> Genial!',
+      confirmButtonAriaLabel: 'Thumbs up, great!',
+      confirmButtonColor: '#f14c13',
+    });
+  }
+
+  next() {
+    if (this.slides.isEnd()) {
       this.userProvider.removeFirstLogin();
       this.nav.setRoot(LandingPage);
     }
-    else{
+    else {
       this.slidesImgIndex++;
       this.slides.slideNext();
     }
@@ -142,7 +131,7 @@ export class HomeSelectorPage {
     this.nav.setRoot(LandingPage);
   }
 
-  goHome(){
+  goHome() {
     this.nav.setRoot(LandingPage);
   }
 }

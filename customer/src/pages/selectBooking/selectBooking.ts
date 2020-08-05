@@ -1,33 +1,33 @@
 import { Component } from '@angular/core';
-import { NavController, MenuController, Events, Platform, ModalController } from 'ionic-angular';
-import { BookingProvider } from "../../providers/booking/booking";
-import { StoreProvider } from "../../providers/store/store";
-import { TableProvider } from "../../providers/table/table";
-import { MapPage } from "../map/map";
-import { AboutPage } from "../about/about";
-import { TableOpening } from "../../models/tableOpening";
-import { Bookings } from "../../models/bookings";
-import { UserProvider } from "../../providers/user/user";
-import { CategoriesPage } from '../categories/categories';
+import { Events, MenuController, ModalController, NavController, Platform } from 'ionic-angular';
 import moment from 'moment';
-import Swal from 'sweetalert2'
-import { Store } from '../../models/store';
-import { BookingDebt } from '../../models/bookingDebt';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { SettingsProvider } from '../../providers/settings/settings';
-import * as Enums from '../../providers/enums';
-import { SwalProvider } from '../../providers/swal/swal';
-import { BOOKING_DEBT_AMOUNT, NOT_SHOW_STORE_BEYOND } from './../../providers/constants';
-import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
-import { LoadingProvider } from '../../providers/loading/loading';
-import { OrdersPage } from '../orders/orders';
-import { PaymentProvider } from '../../providers/payment/payment';
-import { OrderProvider } from '../../providers/order/order';
 import { Subscription } from 'rxjs';
+import Swal from 'sweetalert2';
+import { BookingDebt } from '../../models/bookingDebt';
+import { Bookings } from "../../models/bookings";
+import { Store } from '../../models/store';
+import { TableOpening } from "../../models/tableOpening";
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { BookingProvider } from "../../providers/booking/booking";
 import { CartProvider } from '../../providers/cart/cart';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import * as Enums from '../../providers/enums';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { OrderProvider } from '../../providers/order/order';
+import { PaymentProvider } from '../../providers/payment/payment';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { StoreProvider } from "../../providers/store/store";
+import { SwalProvider } from '../../providers/swal/swal';
+import { TableProvider } from "../../providers/table/table";
+import { UserProvider } from "../../providers/user/user";
+import { AboutPage } from "../about/about";
+import { CategoriesPage } from '../categories/categories';
+import { MapPage } from "../map/map";
+import { ModalCancelledPage } from '../modalCancelled/modalCancelled';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
+import { OrdersPage } from '../orders/orders';
+import { BOOKING_DEBT_AMOUNT, NOT_SHOW_STORE_BEYOND } from './../../providers/constants';
 
 
 @Component({

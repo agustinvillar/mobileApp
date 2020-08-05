@@ -1,22 +1,22 @@
-import { Card } from './../../models/card';
-import { PaymentProvider } from './../../providers/payment/payment';
-import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import * as firebase from 'firebase';
+import { AlertController, Events, MenuController, ModalController, NavController, Platform } from 'ionic-angular';
+import { Subscription } from 'rxjs';
+import Swal from 'sweetalert2';
 import { User } from "../../models/user";
+import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { LogProvider } from '../../providers/log/log';
+import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from "../../providers/user/user";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
-import * as firebase from 'firebase';
-import { LogProvider } from '../../providers/log/log';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { ErrorLog } from './../../models/ErrorLog';
-import Swal from 'sweetalert2';
-import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { Subscription } from 'rxjs';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
+import { Card } from './../../models/card';
+import { ErrorLog } from './../../models/ErrorLog';
+import { PaymentProvider } from './../../providers/payment/payment';
 
 @Component({
   selector: 'page-setting',

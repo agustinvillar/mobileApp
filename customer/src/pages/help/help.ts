@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
-import { NavController, MenuController, Platform, NavParams } from 'ionic-angular';
-import { ShareAppPage } from "../shareApp/shareApp";
+import { MenuController, NavController, NavParams, Platform } from 'ionic-angular';
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
-import { HelpTakeAwayPage } from '../helpTakeAway/helpTakeAway';
-import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
-import { HelpBooking } from '../helpBooking/helpBooking';
-import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
+import { DEPLOY_VERSION } from '../../providers/constants';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { DEPLOY_VERSION} from '../../providers/constants';
+import { HelpBooking } from '../helpBooking/helpBooking';
+import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
+import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
+import { HelpTakeAwayPage } from '../helpTakeAway/helpTakeAway';
+import { ShareAppPage } from "../shareApp/shareApp";
 
 @Component({
   selector: 'page-help',
@@ -20,24 +20,24 @@ export class HelpPage {
   size: number;
   store: Store;
   categoryPicture: any;
-  isTakeAway:any;
+  isTakeAway: any;
   showDescription: number = 0;
   faq: Array<any> = faqQuestions.data;
   deployVersion: string;
-  
+
   constructor(
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
     public navParams: NavParams, public platform: Platform
   ) {
-   
+
     menuCtrl.enable(false);
     this.deployVersion = DEPLOY_VERSION;
     this.initFAQ();
   }
 
   ionViewWillEnter() {
-    this.platform.registerBackButtonAction(() =>{
-      if(this.nav.canGoBack()){
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
         this.nav.pop();
       }
     })
@@ -52,26 +52,26 @@ export class HelpPage {
   }
 
   toggleDescription(name: number) {
-    this.showDescription= (this.showDescription !== name) ? name : 0;
+    this.showDescription = (this.showDescription !== name) ? name : 0;
   }
 
-  goToShare(){
+  goToShare() {
     this.nav.push(ShareAppPage);
   }
 
-  goToHelpTakeAway(){
+  goToHelpTakeAway() {
     this.nav.push(HelpTakeAwayPage);
   }
 
-  goToHelpOpenTable(){
+  goToHelpOpenTable() {
     this.nav.push(HelpOpenTable);
   }
 
-  goToHelpBooking(){
+  goToHelpBooking() {
     this.nav.push(HelpBooking);
   }
 
-  goToHelpEatOnArrival(){
+  goToHelpEatOnArrival() {
     this.nav.push(HelpEatOnArrival);
   }
 }

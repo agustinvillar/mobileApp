@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
+import { INTERVAL_MINUTES, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, ZERO_HOURS } from './../../providers/constants';
 
 @Injectable()
 export class CommonCodeProvider {

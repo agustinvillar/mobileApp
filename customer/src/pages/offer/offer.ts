@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, MenuController, Platform, NavController } from 'ionic-angular';
-import { User } from "../../models/user";
+import { MenuController, NavController, NavParams, Platform, ViewController } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 import { OfferCupon } from "../../models/offerCupon";
-import { UserProvider } from "../../providers/user/user";
+import { User } from "../../models/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import { SwalProvider } from '../../providers/swal/swal';
-import { HelpPage } from '../help/help';
+import { UserProvider } from "../../providers/user/user";
 import { AddCouponPage } from '../addCoupon/addCoupon';
-import { Subscription } from 'rxjs';
+import { HelpPage } from '../help/help';
 import { LandingPage } from '../landing/landing';
 
 
@@ -60,7 +60,6 @@ export class OfferPage {
     this.swalProvider.showCouponDescription(cupon);
   }
 
-  // apply and hide modal
   selectCupon(cupon: OfferCupon) {
     if (this.fromCheckout) {
       this.selectedCupon = cupon;

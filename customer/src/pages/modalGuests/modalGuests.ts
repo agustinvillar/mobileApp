@@ -1,17 +1,10 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, Platform, Nav } from 'ionic-angular';
+import { Nav, NavParams, Platform, ViewController } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
-import { Subscription } from 'rxjs';
 
 
-
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-modalGuests',
   templateUrl: 'modalGuests.html',
@@ -57,8 +50,8 @@ export class ModalGuestsPage {
       this.viewCtrl.dismiss();
     })
   }
-  ionViewWillLeave(){
-    if (this.subscription)  this.subscription.unsubscribe();
+  ionViewWillLeave() {
+    if (this.subscription) this.subscription.unsubscribe();
   }
 
 }

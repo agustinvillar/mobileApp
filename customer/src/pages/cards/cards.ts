@@ -1,15 +1,15 @@
-import { MercadoPagoAddCardPage } from './../mpCardAdd/mpCardAdd';
-import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
-import { ErrorLog } from './../../models/ErrorLog';
-import { LoadingProvider } from './../../providers/loading/loading';
-import { UserProvider } from './../../providers/user/user';
 import { Component } from '@angular/core';
-import { NavController, ViewController, ModalController, AlertController, Platform } from 'ionic-angular';
+import { AlertController, ModalController, NavController, Platform, ViewController } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
-import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
+import { ErrorLog } from './../../models/ErrorLog';
+import { LoadingProvider } from './../../providers/loading/loading';
+import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
+import { UserProvider } from './../../providers/user/user';
+import { MercadoPagoAddCardPage } from './../mpCardAdd/mpCardAdd';
 
 @Component({
   selector: 'page-cards',
@@ -68,7 +68,6 @@ export class CardsPage {
     });
   }
 
-  // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
     if (this.subscription) { this.subscription.unsubscribe(); }
