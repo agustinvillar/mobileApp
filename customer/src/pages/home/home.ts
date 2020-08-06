@@ -95,6 +95,7 @@ export class HomePage {
   tables: Array<Table>;
   listWithFilter: any;
   itemList: any;
+  isFifteenDaysOld: boolean;
 
 
   //lisf of filters applied
@@ -293,6 +294,17 @@ export class HomePage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+  showNewStoreSign(store: Store){
+    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
+    let nowDate = moment(now, 'YYYY-MM-DD');
+    let date = moment(store.createdAt, 'YYYY-MM-DD');
+    let diffDays = moment.duration(nowDate.diff(date)).asDays();
+    if(diffDays < 15 && store.rating == 0){
+      return true;
+    }
+    return false;
   }
 
   // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
