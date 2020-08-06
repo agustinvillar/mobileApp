@@ -206,10 +206,11 @@ export class CloseTableCheckoutPage {
   }
   
   ionViewCanLeave(){
-    if(!closed && this.tableOpening.payingForAll){
+    if(!this.tableOpening.closed && this.tableOpening.payingForAll){
       this.swalBackNavigationCancelPayForAll();
+    }else{
+      return true;
     }
-    return !this.tableOpening.payingForAll;
   }
 
   validateNum() {
