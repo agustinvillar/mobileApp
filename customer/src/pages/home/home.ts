@@ -38,6 +38,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
+import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 
 @Component({
   selector: 'page-home',
@@ -45,6 +46,8 @@ import { Geolocation } from '@ionic-native/geolocation';
 })
 
 export class HomePage {
+  readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  
   // slides for slider
   public slides = [
     "assets/img/slider/fruit2.jpg",

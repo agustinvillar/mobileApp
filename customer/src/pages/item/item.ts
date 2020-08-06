@@ -13,6 +13,7 @@ import { ERROR_CART_ADD_ITEM_STORE, ERROR_BOOKING_WAS_CANCELED } from '../../pro
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 
 
 @Component({
@@ -21,6 +22,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 })
 export class ItemPage {
   readonly RECOMMENDED_QUANTITY: number = 5;
+  readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
 
   item: Item;
   store: Store;
@@ -84,7 +86,9 @@ export class ItemPage {
         }
       })
     }
-    this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.item);
+    if (this.recommendedItems.length == 0) {
+      this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.item);
+    }
   }
 
   checkIfItsEditing(store) {
@@ -276,5 +280,9 @@ export class ItemPage {
       isBooking: this.isBooking,
       bookingRef: this.bookingRef
     })
+  }
+
+  onImageLoad(e) {
+    e.target.className = "background-secondary";
   }
 }

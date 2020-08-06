@@ -55,6 +55,7 @@ const STATUS_REFUND = "REFUNDED";
 
 const CREDIT_CARD = 'Tarjeta de Crédito';
 const CASH = 'Efectivo';
+const GEOPAY = 2;
 
 /**
  * When an image is uploaded in the Storage bucket We generate a thumbnail automatically using
@@ -381,7 +382,8 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const displayName = original.user.name; // The display name of the user.
   const orders = taOrTo.orders;
   const restaurant = orders[0].store.name;
-  const time = original.paymentDate;
+  const paymentDate = new Date(original.paymentDate);    
+  const time = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
   const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=f4abbe26-25b2-4bf8-b020-75d7da35ec2c";
   const logoLink = "https://www.menoo.com.uy/"
   const color ="#ff5809";
@@ -395,10 +397,8 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   var item;
   var itemPrice = 0;
   var variations = "";
-  // if(original.rut!=undefined && original.rut!=""){
-  //     body+= tableCol1 +`Rut: `+ tableCol2+ original.rut+`</td></tr>`;
-  // }
-  body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U`+ taOrTo.totalToPay+`</strong><br><br></td> </tr>`;
+
+  body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U${original.totalToPay}</strong><br><br></td> </tr>`;
   if(taOrTo.offerCupon!=null){
     body+=  tableCol1 +`Descuentos:<span style="color:#F55330;"> $U`+taOrTo.discountAmmount+`</span></td></tr>`;
     body+=  tableCol1 +`Código de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
@@ -443,7 +443,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
 
   if(flag){
-    var culteryPrice = taOrTo.culteryPricePerHead;
+    var culteryPrice = parseFloat(taOrTo.culteryPrice);
     var cultery = culteryPrice!= null && culteryPrice > 0;
     var customerQuant = taOrTo.guestQuantity;
     if(original.tableOpening!=undefined){
@@ -454,15 +454,34 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
     if(cultery && culteryPrice>0){
       if(customerQuant>1){
-        body+=  tableCol1 +`costo por cubiertos `+customerQuant+` unidades`+tableCol2+` $U`+(culteryPrice*customerQuant)+`</td></tr>`;
+        body+=  tableCol1 +`Costo por cubiertos `+customerQuant+` unidades`+tableCol2+` $U`+(culteryPrice*customerQuant)+`</td></tr>`;
       }else{
-        body+=  tableCol1 +`costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
+        body+=  tableCol1 +`Costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
       }
     }
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
-        body+=  tableCol1 +`servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
+        body+=  tableCol1 +`Propina:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
     }
-    body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr>`;
+
+    if(original.surcharge && original.surcharge > 0){
+      body += tableCol1 + `Adicional por servicio: ${tableCol2}$U${original.surcharge}</td></tr>`;
+    }
+
+    if(original.discounts && original.discounts.length > 0){
+      for (let i = 0; i < original.discounts.length; i++) {
+        const discount = original.discounts[i];
+        body += tableCol1 + `${discount.name}: ${tableCol2}-$U${discount.amount}</td></tr>`;
+      }
+    }
+
+    body+= `<hr color="#C8C1BF" align="left" width="100%" size="2">`;
+
+    if(original.provider == GEOPAY){
+      body+=`${tableCol1}<div style='font-size:8px;font-style: italic'>* ${restaurant}: $U${original.restoAmount}</div>`;
+      body+=`<div style='font-size:8px;font-style: italic'>* Menoo: $U${original.menooAmount}</div>`;
+    }
+
+    body+= tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U${original.totalToPay}</b></span></td></tr>`;
     
     var payMethodText;
     if (original.paymentType === CASH) {
@@ -475,6 +494,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       body+=tableCol1 +`Método de pago:`+ tableCol2 +`<span>`+payMethodText+`</span></td></tr>`;
     }
 
+    
     const mailOptions = {
       from: `${APP_NAME} <noreply@menoo.com.uy>`,
       to: email,
@@ -524,7 +544,8 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
   if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND) {
     const email = newValue.user.email;
     const name = (newValue && newValue.user) ? newValue.user.name : "";
-    const date = newValue.paymentDate;    
+    const paymentDate = new Date(newValue.paymentDate);    
+    const date = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
     const totalToPay = newValue.totalToPay;    
 
     let store = ""; 
