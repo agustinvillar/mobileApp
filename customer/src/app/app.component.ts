@@ -11,7 +11,7 @@ import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
-import { BehaviorSubject, Subscription } from "rxjs/Rx";
+import { BehaviorSubject, Subscription } from "rxjs";
 import { MessagingProvider } from "../providers/messagingProvider";
 
 // import pages
@@ -54,6 +54,7 @@ import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
+import 'rxjs/add/operator/map'
 
 // end import pages
 

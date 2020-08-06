@@ -56,7 +56,6 @@ import { AdminNotificationBadgesProvider } from '../providers/adminNotificationB
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 import { SwalProvider } from '../providers/swal/swal';
-import { Facebook } from '@ionic-native/facebook';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -372,8 +371,7 @@ import { PipesModule } from '../pipes/pipes.module';
     MercadoPagoProvider,
     PaymentProvider,
     IntervalsProvider,
-    NetworkProvider,
-    Facebook
+    NetworkProvider
     /* import services */
   ]
 })

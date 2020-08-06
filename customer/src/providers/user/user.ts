@@ -23,7 +23,6 @@ import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
-import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../swal/swal';
 import { firebaseConfig } from '../../app/app.module';
 import { Geolocation } from '@ionic-native/geolocation';
@@ -31,7 +30,8 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
-import { Facebook } from '@ionic-native/facebook';
+import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
+import Swal from 'sweetalert2'
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY
@@ -60,7 +60,7 @@ export class UserProvider {
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, private facebook: Facebook
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -88,7 +88,7 @@ export class UserProvider {
   logoutDotNet() {
     this.events.subscribe('LogoutDotNet', () => {
       if(!this.isRegistering){
-        this.swalProvider.showInfo('La sesión ha expirado', 'error');
+        this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
       }
       this.hideLoader();
       this.logout();
@@ -118,21 +118,21 @@ export class UserProvider {
           observer.next();
         }).catch(e => {
           if (e.statusText == 'Unknown Error') {
-            this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
+            this.swalProvider.showInfo(ERROR_LOGIN, 'error');
             this.hideLoader()
             return;
           }
-          this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
+          this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
           this.hideLoader();
         });
       }).catch(e => {
         if (e.statusText == 'Unknown Error') {
           this.hideLoader();
-          this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
+          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
           return;
         }
         this.storage.remove('token');
-        this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
+        this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
         this.hideLoader();
       });
     });
@@ -432,61 +432,44 @@ export class UserProvider {
     });
   }
 
-  // login with facebook
   loginWithFacebook() {   
-    this.facebook.login(['email']).then(response => {
-      const facebookCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
-
-      firebase.auth().signInWithCredential(facebookCredential).then((success) => {
-        alert("Firebase success: " + JSON.stringify(success));
-        // success.displayName
-        // success.photoURL
-        // success.email
-      }).catch((error) => {
-        alert("Firebase failure: " + JSON.stringify(error));
-        if (error.code == 'auth/account-exists-with-different-credential') {
-          this.swalProvider.showInfo('Ya existe una cuenta asociada a '+error.email, 'error');
-          let facebookCred = error.credential;
-          // If you already know there is an existing Google account, link Facebook credential to Google account.
-          return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-            return result.user.linkWithCredential(facebookCred);
-          });
-        }
-      });
-
-    }).catch((error) => { alert(error) });
+    this.oAuthLogin(new firebase.auth.FacebookAuthProvider());
   }
 
-  // login with google
-  loginWithGoogle() {
-    alert(window.location)
-    return firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
-      return firebase.auth().getRedirectResult();
-    }).then(function(result) {
-      // This gives you a Google Access Token.
-      // You can use it to access the Google API.
-      var token = result.credential.accessToken;
-      // The signed-in user info.
-      this.createUserIfNotExist(result.user.id, {
-        email: result.user.email,
-        name: result.user.displayName,
-        photoUrl: result.user.photoURL,
-        firstLogin: true
-      });
-      // ...
-    }).catch(e => {
-      alert(e)
-      // const error: ErrorLog = {
-      //   error: JSON.stringify(e),
-      //   userId: this.currentUser.email,
-      //   page: "UserProvider",
-      //   function: "loginWithGoogle L415",
-      //   module: "mobileApp"
-      // }
-      // this.logProvider.addError(error)
-      // this.logProvider.logErrors(error);
-      // this.logProvider.sendErrorViaEmail(error);
-    });
+  loginWithGoogle() {    
+    this.oAuthLogin(new firebase.auth.GoogleAuthProvider());
+  }
+
+  async oAuthLogin(provider, accountLinkCredential = null) {
+    this.loadingProvider.present();
+    try {
+      await firebase.auth().signInWithRedirect(provider);
+      let result = await firebase.auth().getRedirectResult();
+      console.log(result)
+
+      if (accountLinkCredential) { result.user.linkWithCredential(accountLinkCredential); }
+      this.hideLoader();
+    } catch(error) {
+      this.hideLoader();
+      console.log(error)
+      if (error.code == 'auth/account-exists-with-different-credential') {
+        this.linkFbWithGoogle(error);                    
+      } else {
+        this.swalProvider.showInfo(ERROR_LOGIN, 'error')
+      }
+    }    
+  }
+
+  linkFbWithGoogle(error) {
+    this.swalProvider.showInfo(
+      'Ya existe una cuenta asociada a ' + error.email + '.<br>Ingresa con Google para continuar.', 
+      'warning'
+    );
+    let btnCloseSwal = document.getElementById("btnCloseSwal");
+    btnCloseSwal.addEventListener("click", () => {
+      Swal.close();
+      this.oAuthLogin(new firebase.auth.GoogleAuthProvider(), error.credential);     
+    });    
   }
 
   // create new user if not exist
