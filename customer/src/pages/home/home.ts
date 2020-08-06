@@ -889,8 +889,7 @@ export class HomePage {
     this.filterCount = 0;
     this.isFiltered();
     let filterApplied = false;
-
-    this.filteredStoreList = this.storesInList;
+    this.filteredStoreList = this.storesInList.filter(s=>s.IMMAuthorization==true);
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
