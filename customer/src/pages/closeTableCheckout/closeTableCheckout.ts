@@ -206,7 +206,7 @@ export class CloseTableCheckoutPage {
   }
   
   ionViewCanLeave(){
-    if(this.tableOpening.payingForAll){
+    if(!closed && this.tableOpening.payingForAll){
       this.swalBackNavigationCancelPayForAll();
     }
     return !this.tableOpening.payingForAll;
