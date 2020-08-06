@@ -268,7 +268,7 @@ export class CloseTableCheckoutPage {
 
   executeCloseTableTransaction(closed, paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening);
-    this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.culteryPrice, true)
+    this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.culteryPrice, this.tableOpening.payingForAll)
       .then(() => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
