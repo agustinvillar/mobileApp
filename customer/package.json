@@ -58,6 +58,7 @@
     "cordova-plugin-add-swift-support": "2.0.2",
     "cordova-plugin-androidx": "^1.0.2",
     "cordova-plugin-androidx-adapter": "^1.1.0",
+    "cordova-plugin-background-mode": "^0.7.3",
     "cordova-plugin-browsertab": "0.2.0",
     "cordova-plugin-buildinfo": "2.0.2",
     "cordova-plugin-cocoapod-support": "1.6.2",
@@ -189,7 +190,8 @@
       "cordova-plugin-market": {},
       "cordova-plugin-localization-strings": {
         "TRANSLATION_PATH": "translations/app/"
-      }
+      },
+      "cordova-plugin-background-mode": {}
     },
     "platforms": [
       "browser"
