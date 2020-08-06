@@ -186,7 +186,9 @@
         "FACEBOOK_ANDROID_SDK_VERSION": "5.13.0"
       },
       "cordova-plugin-market": {},
-      "cordova-plugin-localization-strings": {}
+      "cordova-plugin-localization-strings": {
+        "TRANSLATION_PATH": "translations/app/"
+      }
     },
     "platforms": [
       "browser"

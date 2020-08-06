@@ -18,7 +18,7 @@ import { NotificationProvider } from "../notification/notification";
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
 import { Events } from 'ionic-angular';
-import { Observable, Subscription } from 'rxjs';
+import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage';
@@ -31,7 +31,7 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
-
+import { Facebook } from '@ionic-native/facebook';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY
@@ -60,7 +60,7 @@ export class UserProvider {
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, private facebook: Facebook
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -433,48 +433,33 @@ export class UserProvider {
   }
 
   // login with facebook
-  loginWithFacebook() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
-      return firebase.auth().getRedirectResult();
-    }).then(function(result) {
-      // This gives you a Google Access Token.
-      // You can use it to access the Google API.
-      var token = result.credential.accessToken;
-      // The signed-in user info.
-      this.createUserIfNotExist(result.user.id, {
-        email: result.user.email,
-        name: result.user.displayName,
-        photoUrl: result.user.photoURL,
-        firstLogin: true
+  loginWithFacebook() {   
+    this.facebook.login(['email']).then(response => {
+      const facebookCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
+
+      firebase.auth().signInWithCredential(facebookCredential).then((success) => {
+        alert("Firebase success: " + JSON.stringify(success));
+        // success.displayName
+        // success.photoURL
+        // success.email
+      }).catch((error) => {
+        alert("Firebase failure: " + JSON.stringify(error));
+        if (error.code == 'auth/account-exists-with-different-credential') {
+          this.swalProvider.showInfo('Ya existe una cuenta asociada a '+error.email, 'error');
+          let facebookCred = error.credential;
+          // If you already know there is an existing Google account, link Facebook credential to Google account.
+          return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
+            return result.user.linkWithCredential(facebookCred);
+          });
+        }
       });
 
-    }).catch(e => {
-      alert(e)
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.currentUser.email,
-        page: "UserProvider",
-        function: "loginWithFacebook L366",
-        module: "mobileApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
-
-      if (e.code == 'auth/account-exists-with-different-credential') {
-        // Save Facebook credential.
-        let facebookCred = e.credential;
-        // If you already know there is an existing Google account.
-        return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-          // Link Facebook credential to Google account.
-          return result.user.linkWithCredential(facebookCred);
-        });
-      }
-    });
+    }).catch((error) => { alert(error) });
   }
 
   // login with google
   loginWithGoogle() {
+    alert(window.location)
     return firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
       return firebase.auth().getRedirectResult();
     }).then(function(result) {
