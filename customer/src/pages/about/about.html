@@ -329,7 +329,8 @@
                 <img [src]="recommended.thumbnail" (load)="onImageLoad($event)"/>
               </div>
               <p class="recommended-name">{{ recommended.name }}</p>
-              <p class="recommended-price">${{ recommended.price }}</p>
+              <p class="recommended-price" *ngIf="navigation!=2 || !recommended.priceTA || recommended.priceTA<=0">${{ recommended.price }}</p> 
+              <p class="recommended-price" *ngIf="navigation==2 && recommended.priceTA && recommended.priceTA>0">${{ recommended.priceTA }}</p>
             </ion-col>
           </ion-row>
         </div>
