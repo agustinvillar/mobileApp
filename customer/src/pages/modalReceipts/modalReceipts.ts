@@ -27,8 +27,17 @@ export class ModalReceiptsPage {
       }else{
         this.nav.setRoot(LandingPage)
       }
-    })
+    });
     this.myPayments = paymentProvider.getAll();
+    this.orderPayments();
+  }
+
+  orderPayments(){
+    this.myPayments = this.myPayments.sort(function(a, b) {
+      if (moment(a.paymentDate) < moment(b.paymentDate)) { return 1 }
+      if (moment(a.paymentDate) > moment(b.paymentDate)) { return -1 }
+      return 0;
+    })
   }
 
   getOpening(payment: Payment) {
@@ -36,10 +45,10 @@ export class ModalReceiptsPage {
   }
 
   getDate(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("DD/MM/YYYY");
+    return moment(date).format("DD/MM/YYYY");
   }
   getTime(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("HH:mm");
+    return moment(date).format("HH:mm");
   }
   seeReceipt(payment: Payment){
     this.nav.push(ModalReceiptDetailsPage, {payment: payment});

@@ -29,6 +29,8 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { LandingPage } from '../landing/landing';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { Discount } from '../../providers/API/model/PaymentForEmail';
 
 
 @Component({
@@ -71,6 +73,10 @@ export class PageDebtCheckoutPage {
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
   allOtherOrders: Array<Order>;
+  surcharge: number;
+  surchargeEnabled: boolean;
+  discounts: Discount[];
+  loadingDiscounts: boolean;
 
 
 
@@ -81,9 +87,11 @@ export class PageDebtCheckoutPage {
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
+    public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
+    private settingsProvider: SettingsProvider
   ) {
-
+    this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
+    this.surcharge = this.settingsProvider.getSurcharge();
   }
 
   ionViewWillEnter() {
@@ -142,7 +150,9 @@ export class PageDebtCheckoutPage {
   }
 
   payAmount() {
-    return this.tableOpening.totalToPay;
+    return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ?
+      this.tableOpening.totalToPay + this.tableOpening.propina + this.surcharge
+      : this.tableOpening.totalToPay + this.tableOpening.propina;
   }
 
   payWithCash(isPOS?: boolean) {
@@ -150,6 +160,16 @@ export class PageDebtCheckoutPage {
     this.tableProvider.transactionConfirmationCash(this.tableOpening, this.tableOpening.culteryPrice, isPOS, this.booking).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
     });
+  }
+
+  totalDiscounts(): number {
+    let totalDiscounts = 0.0
+    if (this.discounts) {
+      for (const discount of this.discounts) {
+        totalDiscounts += discount.Amount;
+      }
+    }
+    return totalDiscounts;
   }
 
   payWithCreditCard() {
@@ -179,7 +199,7 @@ export class PageDebtCheckoutPage {
   }
 
   executeCloseTableTransaction(closed, paymentId) {
-    this.orderProvider.batchSendPendingToServed(this.tableOpening);
+    this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
     this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.tableOpening.culteryPrice)
       .then(() => {
         this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
@@ -470,7 +490,16 @@ export class PageDebtCheckoutPage {
 
   selectCreditCard() {
     this.payMethod = PaymentType.TARJETA;
+    this.discounts = [];
+    this.loadingDiscounts = true;
+    this.paymentProvider.getDiscounts(this.tableOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
+      this.discounts = discounts;
+      this.loadingDiscounts = false;
+    }).catch(() => {
+      this.loadingDiscounts = false;
+    });
   }
+
   dismiss() {
     this.hideLoader();
   }

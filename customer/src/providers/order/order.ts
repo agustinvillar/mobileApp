@@ -77,6 +77,89 @@ export class OrderProvider {
       });
   }
 
+
+  getFamilyOrdersQuery(famId) {
+    let ta;
+    let tas = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('userId', '==', this.userId)
+    collection.where('tableOpeningFamilyId', '==', famId)
+
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
+      });
+    });
+  }
+
+
+
+  getOrdersForTable(tableOpeningId: string) {
+    this.tableOrders = [];
+    for (let order of this.allOrders) {
+      if (order.tableOpeningId == tableOpeningId) {
+        this.tableOrders.push(order);
+      }
+    }
+    return this.tableOrders;
+  }
+
+  getFamilyOrders(family: TableOpeningFamily, familyOrders) {
+    for (let to of family.tableOpenings) {
+      to.orders = familyOrders.filter(o => {
+        return o.tableOpeningId == to.id;
+      });
+    }
+  }
+
+  getCurrenOrderList() {
+    let ta;
+    let tas = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('userId', '==', this.userId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
+      });
+    });
+  }
+
+  getCurrentTA(userId) {
+    return this.afs.collection<Order>('orders',
+      ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
+      });
+  }
+  getCurrentTAList(userId) {
+    let ta;
+    let tas = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('userId', '==', userId).where('orderType', '==', 'TakeAway');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
+      });
+    });
+  }
+
+
   filterOtherPeopleOrders(orders) {
     return orders.filter(o => {
       return o.userId != this.userId
@@ -227,14 +310,14 @@ export class OrderProvider {
     }
   }
 
-  batchSendPendingToServed(tOpening) {
+  batchSendPendingToServed(orders) {
     let orderRef;
     let batch = firebase.firestore().batch();
-    this.cancelPendingOrders(tOpening);
+    this.cancelPendingOrders(orders);
     let order;
-    if (tOpening.orders && tOpening.orders.length > 0) {
-      for (let i = 0; i < tOpening.orders.length; i++) {
-        order = tOpening.orders[i];
+    if (orders && orders.length > 0) {
+      for (let i = 0; i < orders.length; i++) {
+        order = orders[i];
         orderRef = this.afs.doc<Order>('orders/' + order.id)
         batch.update(orderRef.ref, order);
       }
@@ -242,10 +325,9 @@ export class OrderProvider {
     return batch.commit();
   }
 
-  cancelPendingOrders(to: TableOpening) {
-    for (let order of to.orders) {
+  cancelPendingOrders(orders) {
+    for (let order of orders) {
       if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
-        to.totalToPay += order.total;
         if (order.status == Enums.orderStatus.Preparando) {
           order.status = Enums.orderStatus.Servido;
           order.cancelSource = Enums.cancelSource.pending
@@ -253,66 +335,6 @@ export class OrderProvider {
       }
       order.closed = true;
     }
-  }
-
-
-  getOrdersForTable(tableOpeningId: string) {
-    this.tableOrders = [];
-    for (let order of this.allOrders) {
-      if (order.tableOpeningId == tableOpeningId) {
-        this.tableOrders.push(order);
-      }
-    }
-    return this.tableOrders;
-  }
-
-  getFamilyOrders(family: TableOpeningFamily, familyOrders) {
-    for (let to of family.tableOpenings) {
-      to.orders = familyOrders.filter(o => {
-        return o.tableOpeningId == to.id;
-      });
-    }
-  }
-
-  getCurrenOrderList() {
-    let ta;
-    let tas = [];
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('userId', '==', this.userId);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          ta = doc.data();
-          ta.id = doc.id;
-          tas.push(ta);
-        });
-        resolve(tas);
-      });
-    });
-  }
-
-  getCurrentTA(userId) {
-    return this.afs.collection<Order>('orders',
-      ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
-      });
-  }
-  getCurrentTAList(userId) {
-    let ta;
-    let tas = [];
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('userId', '==', userId).where('orderType', '==', 'TakeAway');
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          ta = doc.data();
-          ta.id = doc.id;
-          tas.push(ta);
-        });
-        resolve(tas);
-      });
-    });
   }
 
   // mark order as reviewed

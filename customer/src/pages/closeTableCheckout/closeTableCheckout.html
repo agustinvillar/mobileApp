@@ -264,10 +264,14 @@
         <div>
           <ion-row
             *ngIf="tableOpening && (tableOpening.totalToPayWithPropina && tableOpening.culteryPrice > 0 || tableOpening.cutleryPriceTotal >0 )  && (!booking || !booking.cutleryPriceCharged || booking.userId != tableOpening.userId )">
-            <ion-col>Costo por cubiertos <span *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span></ion-col>
+            <ion-col>Costo por cubiertos <span
+                *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>
+            </ion-col>
             <ion-col class="unset-grow">
-              <span *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">${{ tableOpening.cutleryPriceTotal }}</span>
-              <span *ngIf="!tableOpening || !tableOpening.culteryPriceAmount || 1>=tableOpening.culteryPriceAmount">${{ culteryPrice }}</span>
+              <span
+                *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">${{ tableOpening.cutleryPriceTotal }}</span>
+              <span
+                *ngIf="!tableOpening || !tableOpening.culteryPriceAmount || 1>=tableOpening.culteryPriceAmount">${{ culteryPrice }}</span>
             </ion-col>
           </ion-row>
 
@@ -289,13 +293,13 @@
           </ion-row>
         </div>
 
-          <div *ngIf="this.loadingDiscounts" class="content-margin">
-            <ion-row padding-left>
-              <ion-col class="text-light"> cargando descuentos...<ion-spinner name="crescent" color="primary">
-                </ion-spinner>
-              </ion-col>
-            </ion-row>
-          </div>
+        <div *ngIf="this.loadingDiscounts" class="content-margin">
+          <ion-row padding-left>
+            <ion-col class="text-light"> cargando descuentos...<ion-spinner name="crescent" color="primary">
+              </ion-spinner>
+            </ion-col>
+          </ion-row>
+        </div>
         <div *ngIf="this.discounts">
           <ion-row *ngFor="let discount of this.discounts">
             <ion-col>{{discount.Name}}</ion-col>

@@ -60,7 +60,7 @@ export class CloseTableCheckoutPage {
   payMethod: Enums.PaymentType;
   payMethods = Enums.PaymentType;
   tiposPropina = Enums.tipType;
-  propina: any = 0;
+  propina: any = 10;
   propinaCustom: any = '';
   tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
   promotionalCode: any;
@@ -85,6 +85,7 @@ export class CloseTableCheckoutPage {
   surchargeEnabled: boolean;
   discounts: Discount[];
   loadingDiscounts: boolean;
+  payAllOrders?: Array<Order> = [];
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -135,7 +136,7 @@ export class CloseTableCheckoutPage {
         }
       }
     });
-    
+
     if (this.subscribeAllOrders) this.subscribeAllOrders.unsubscribe();
     this.orderProvider.subscribeFamilyOrders(this.tableFamily.id);
 
@@ -195,20 +196,20 @@ export class CloseTableCheckoutPage {
     this.platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
         if (this.nav.canGoBack()) {
-          if(this.tableOpening.payingForAll){
+          if (this.tableOpening.payingForAll) {
             this.swalBackNavigationCancelPayForAll();
-          }else{
+          } else {
             this.nav.pop();
           }
         }
       }
     });
   }
-  
-  ionViewCanLeave(){
-    if(!this.tableOpening.closed && this.tableOpening.payingForAll){
+
+  ionViewCanLeave() {
+    if (!this.tableOpening.closed && this.tableOpening.payingForAll) {
       this.swalBackNavigationCancelPayForAll();
-    }else{
+    } else {
       return true;
     }
   }
@@ -235,7 +236,7 @@ export class CloseTableCheckoutPage {
 
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
-    this.tableProvider.transactionConfirmationCash(this.tableOpening,this.culteryPrice, isPOS, this.booking).then(suc => {
+    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, isPOS, this.booking).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
     });
   }
@@ -267,7 +268,7 @@ export class CloseTableCheckoutPage {
   }
 
   executeCloseTableTransaction(closed, paymentId) {
-    this.orderProvider.batchSendPendingToServed(this.tableOpening);
+    this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll?this.payAllOrders:this.tableOpening.orders);
     this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.culteryPrice, this.tableOpening.payingForAll)
       .then(() => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
@@ -316,6 +317,7 @@ export class CloseTableCheckoutPage {
 
   setTip(tip: number, tipType: Enums.tipType) {
     if (!tip) { tip = 0; }
+    debugger;
     this.propina = tip;
     this.tipoPropina = tipType;
     this.calculateTotalToPay();
@@ -376,6 +378,7 @@ export class CloseTableCheckoutPage {
         this.loading.present('Esperando confirmación del restaurante ...', false);
         this.payWithCash(false);
       } else if (this.payMethod == Enums.PaymentType.TARJETA) {
+        this.loading.present();
         this.tableOpening.payMethod = this.payMethod.toString();
         this.payWithCreditCard();
       } else if (this.payMethod == Enums.PaymentType.POS) {
@@ -417,6 +420,7 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
+    debugger;
     this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
     this.tableOpening.culteryPriceAmount = 0;
     this.tableOpening.cutleryPriceTotal = 0;
@@ -425,10 +429,17 @@ export class CloseTableCheckoutPage {
         return ord.status != Enums.orderStatus.Cancelado;
       }).length
       if (this.tableOpening.payingForAll) {
-        this.tableProvider.calculateTotalToPayForAll(this.tableFamily,this.tableOpening,Number(this.culteryPrice),this.booking);
+        this.payAllOrders = [];
+        this.tableFamily.tableOpenings.forEach(to => {
+          if (!to.closed && to.orders) {
+            this.commonCodeProvider.concatArray(this.payAllOrders, to.orders);
+          }
+        });
+        this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice), this.booking);
+        this.tableOpening.orders = this.payAllOrders;
       } else {
         if (nonCanceledOrders > 0) {
-          this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening,Number(this.culteryPrice), this.booking);
+          this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.booking);
         } else {
           this.tableOpening.totalToPay = 0;
           this.tableOpening.totalToPayWithPropina = 0;
@@ -466,9 +477,9 @@ export class CloseTableCheckoutPage {
     if (selectTable) {
       selectTable.addEventListener('click', (ev) => {
         this.platform.registerBackButtonAction(() => {
-          if(this.tableOpening.payingForAll){
+          if (this.tableOpening.payingForAll) {
             this.swalBackNavigationCancelPayForAll();
-          }else{
+          } else {
             this.select.close();
           }
         });
@@ -585,16 +596,16 @@ export class CloseTableCheckoutPage {
     this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
   }
 
-  swalBackNavigationCancelPayForAll(){
+  swalBackNavigationCancelPayForAll() {
     this.swalProvider.showConfirm(
-      'Ok', 
-      'btnNewAccOk', 
-      'volver', 
+      'Ok',
+      'btnNewAccOk',
+      'volver',
       'btnNewAccCancel',
       ERROR_PAY_FOR_ALL_NAVIGATION_TITLE,
       ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION,
       'info'
-    );             
+    );
     let btn = document.getElementById("btnNewAccOk");
     btn.addEventListener("click", () => {
       this.loadingProvider.present();
@@ -606,7 +617,7 @@ export class CloseTableCheckoutPage {
       });
     });
     let btn2 = document.getElementById("btnNewAccCancel");
-    btn2.addEventListener("click", () =>  {
+    btn2.addEventListener("click", () => {
       Swal.close();
       this.select.close();
     });

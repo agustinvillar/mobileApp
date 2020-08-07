@@ -10,6 +10,7 @@ export class TableOpening {
   openedAt?: string;
   closedAt?: string;
   closed?: boolean;
+  tableFamilyId?:string;
   totalToPay?: number;
   totalToPayWithPropina?:number;
   offerCupon?: OfferCupon;

@@ -100,18 +100,20 @@ export class TableProvider {
         totalToPay = 0;
       }
     }
+    debugger;
     this.calculateTip(tableOpening, totalToPay);
     return totalToPay;
   }
 
   calculateTip(tableOpening, totalToPay) {
+    debugger;
     tableOpening.propina = 0;
     tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
       tableOpening.totalToPayWithPropina = totalToPay + tableOpening.tipAmount;
     } else if (tableOpening.tipPercentage) {
-      tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
+      tableOpening.propina = Number((totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
       tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
     }
     tableOpening.totalToPay = totalToPay;
@@ -511,6 +513,7 @@ export class TableProvider {
           });
           if (bookId) tableOpeningFamily.bookingId = bookId;
           tableOpeningFamily.closed = false;
+          tableOpening.tableFamilyId = tableOpeningFamily.id;
           tableOpeningFamily.tableOpenings.push(tableOpening);
           tableOpeningFamily.guestQuantity++;
           tableOpeningFamily.newUser = true;
@@ -613,6 +616,7 @@ export class TableProvider {
           tableOpeningFamily.activeGuestQuantity = 1;
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
+          tableOpening.tableFamilyId = docRef.id;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
           return t.set(docRef, data2);

@@ -113,6 +113,13 @@ export class CommonCodeProvider {
     }
     return array1;
   }
+  
+  concatArray(array1, array2) {
+    for (let item of array2) {
+      array1.push(JSON.parse(JSON.stringify(item)));
+    }
+    return array1;
+  }
 
   cloneArray(array1) {
     let array2 = [];
