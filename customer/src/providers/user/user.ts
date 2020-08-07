@@ -38,6 +38,8 @@ export enum ViewTypes {
 }
 @Injectable()
 export class UserProvider {
+  readonly OAUTH_APPLE = 'apple.com';
+
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   public currentUser: User;
@@ -440,15 +442,14 @@ export class UserProvider {
     this.oAuthLogin(new firebase.auth.GoogleAuthProvider());
   }
 
-  loginWithApple() {    
-    let provider = new firebase.auth.OAuthProvider('apple.com');
-    provider.setCustomParameters({ locale: 'es' });
-    this.oAuthLogin(provider);
+  loginWithApple() {        
+    this.oAuthLogin(new firebase.auth.OAuthProvider(this.OAUTH_APPLE));
   }
 
   async oAuthLogin(provider, accountLinkCredential = null) {
     this.loadingProvider.present();
     try {
+      provider.setCustomParameters({ locale: 'es' });
       await firebase.auth().signInWithRedirect(provider);
       let result = await firebase.auth().getRedirectResult();
       console.log(result)
@@ -459,23 +460,36 @@ export class UserProvider {
       console.log(error);
       this.hideLoader();
       if (error.code == 'auth/account-exists-with-different-credential') {
-        this.linkFbWithGoogle(error);                    
+        this.linkFbToAccount(error);                    
       } else {
         this.swalProvider.showInfo(ERROR_LOGIN, 'error')
       }
     }    
   }
 
-  linkFbWithGoogle(error) {
+  linkFbToAccount(error) {
+    let provider = this.getEmailProviderData(error.email);    
     this.swalProvider.showInfo(
-      'Ya existe una cuenta asociada a ' + error.email + '.<br>Ingresa con Google para continuar.', 
+      'Ya existe una cuenta asociada a ' + provider.email + '.<br>Ingresa con '+ provider.name +' para continuar.', 
       'warning'
     );
     let btnCloseSwal = document.getElementById("btnCloseSwal");
     btnCloseSwal.addEventListener("click", () => {
       Swal.close();
-      this.oAuthLogin(new firebase.auth.GoogleAuthProvider(), error.credential);     
+      this.oAuthLogin(provider.firebaseProvider, error.credential);     
     });    
+  }
+
+  getEmailProviderData(email) {
+    let provider : any = { email : email };
+    if (provider.email.split('@').pop() === 'icloud.com') {
+      provider.name = 'Apple';
+      provider.firebaseProvider = new firebase.auth.OAuthProvider(this.OAUTH_APPLE);
+    } else {
+      provider.name = 'Google';
+      provider.firebaseProvider = new firebase.auth.GoogleAuthProvider();
+    }
+    return provider;
   }
 
   // create new user if not exist
