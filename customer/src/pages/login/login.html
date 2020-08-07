@@ -15,19 +15,20 @@
     </ion-row>
   </ion-grid>
   <div text-center class="footer-fixed">
-    <button class="login-button white-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
+    <p class="continue-text">ingresa con:</p>
+    <button class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
       <ion-icon name="logo-apple"></ion-icon>
-      <div class="full-width">continuar con Apple</div>
+      <div class="full-width">Apple</div>
     </button>
-    <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
-      <ion-icon name="logo-facebook"></ion-icon>
-      <div class="full-width">continuar con Facebook</div>
-    </button> 
-    <button class="login-button white-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
+    <button class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
       <img src="assets/icon/google-icon.svg">
-      <div class="full-width">continuar con Google</div>
+      <div class="full-width">Google</div>
     </button>   
-    <ion-row margin-bottom>
+    <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
+      <img src="assets/icon/facebook-icon.svg">
+      <div class="full-width">Facebook</div>
+    </button> 
+    <ion-row class="bottom-links">
       <ion-col>
         <span class="link" (tap)="loginWithMail()" tappable>ingresar con email</span>
         <span class="separator"> | </span>      

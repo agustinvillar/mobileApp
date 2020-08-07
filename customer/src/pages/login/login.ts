@@ -48,5 +48,7 @@ export class LoginPage {
     this.userProvider.loginWithGoogle();
   }
 
-  loginWithApple() {}
+  loginWithApple() {
+    this.userProvider.loginWithApple();
+  }
 }

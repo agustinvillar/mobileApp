@@ -440,6 +440,12 @@ export class UserProvider {
     this.oAuthLogin(new firebase.auth.GoogleAuthProvider());
   }
 
+  loginWithApple() {    
+    let provider = new firebase.auth.OAuthProvider('apple.com');
+    provider.setCustomParameters({ locale: 'es' });
+    this.oAuthLogin(provider);
+  }
+
   async oAuthLogin(provider, accountLinkCredential = null) {
     this.loadingProvider.present();
     try {
