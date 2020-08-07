@@ -54,6 +54,8 @@ import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
+import { NewsProvider } from '../providers/news/news';
 
 // end import pages
 
@@ -154,7 +156,7 @@ export class MyApp {
     public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public newsProvider: NewsProvider
   ) {
     platform.ready().then(() => {
       if (mobileAccessibility) {
@@ -316,6 +318,7 @@ export class MyApp {
                 this.loadingProvider.dismiss();
               } else {
                 this.user = user;
+                this.checkNewNews(authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
@@ -405,6 +408,21 @@ export class MyApp {
     })
   }
 
+
+  checkNewNews(userId){
+    this.newsProvider.getNewsByUser(userId).subscribe(n=>{
+      if(n && n.length > 0){
+        this.showNewsModal(n);
+      }
+    })
+  }
+  showNewsModal(news){
+    if(moment(moment.now()).isSameOrAfter(moment(news.dateFrom), 'days') || moment(moment.now()).isSameOrBefore(moment(news.dateTo), 'days')){
+      let newsModal = this.modalCtrl.create(NewsmodalPage, {news: news}, {cssClass: 'newsModal'});
+      this.newsProvider.updateSended(news[0]);
+      newsModal.present();
+    }
+  }
 
 
   menuClosed() {
