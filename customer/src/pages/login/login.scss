@@ -46,15 +46,15 @@ page-login,
           justify-content: start;
         }
         img {
-          width: 2rem;
+          width: 2.1rem;
+        }
+        ion-icon {
+          font-size: 1.5em;
         }
       }
       .facebook-button {
-        color: white;
-        background-color: color($colors, 'facebook-blue');
-        border-color: color($colors, 'facebook-blue');
         img {
-          width: 2.2rem;
+          width: 2.3rem;
         }
       }
 
