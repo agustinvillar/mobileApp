@@ -100,13 +100,11 @@ export class TableProvider {
         totalToPay = 0;
       }
     }
-    debugger;
     this.calculateTip(tableOpening, totalToPay);
     return totalToPay;
   }
 
   calculateTip(tableOpening, totalToPay) {
-    debugger;
     tableOpening.propina = 0;
     tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
@@ -417,11 +415,7 @@ export class TableProvider {
                 return to.id != tableOpening.id;
               });
               family.tableOpenings.push(tableOpening);
-              if(allPaid){
-                this.calculateTotalToPayForAll(family,tableOpening,culteryPrice)
-              }else{
-                this.calculateTotalToPayFamily(family, culteryPrice);
-              }
+              this.calculateTotalToPayFamily(family, culteryPrice);
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));
               if (closed) {

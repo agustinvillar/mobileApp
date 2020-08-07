@@ -271,6 +271,7 @@ export class CloseTableCheckoutPage {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll?this.payAllOrders:this.tableOpening.orders);
     this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.culteryPrice, this.tableOpening.payingForAll)
       .then(() => {
+        if(this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
@@ -317,7 +318,6 @@ export class CloseTableCheckoutPage {
 
   setTip(tip: number, tipType: Enums.tipType) {
     if (!tip) { tip = 0; }
-    debugger;
     this.propina = tip;
     this.tipoPropina = tipType;
     this.calculateTotalToPay();
@@ -420,29 +420,29 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
-    debugger;
-    this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
-    this.tableOpening.culteryPriceAmount = 0;
-    this.tableOpening.cutleryPriceTotal = 0;
-    if (this.tableFamily) {
-      let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
-        return ord.status != Enums.orderStatus.Cancelado;
-      }).length
-      if (this.tableOpening.payingForAll) {
-        this.payAllOrders = [];
-        this.tableFamily.tableOpenings.forEach(to => {
-          if (!to.closed && to.orders) {
-            this.commonCodeProvider.concatArray(this.payAllOrders, to.orders);
-          }
-        });
-        this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice), this.booking);
-        this.tableOpening.orders = this.payAllOrders;
-      } else {
-        if (nonCanceledOrders > 0) {
-          this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.booking);
+    if(!this.tableOpening.closed){
+      this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
+      this.tableOpening.culteryPriceAmount = 0;
+      this.tableOpening.cutleryPriceTotal = 0;
+      if (this.tableFamily) {
+        let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
+          return ord.status != Enums.orderStatus.Cancelado;
+        }).length
+        if (this.tableOpening.payingForAll) {
+          this.payAllOrders = [];
+          this.tableFamily.tableOpenings.forEach(to => {
+            if (!to.closed && to.orders) {
+              this.commonCodeProvider.concatArray(this.payAllOrders, to.orders);
+            }
+          });
+          this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice), this.booking);
         } else {
-          this.tableOpening.totalToPay = 0;
-          this.tableOpening.totalToPayWithPropina = 0;
+          if (nonCanceledOrders > 0) {
+            this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.booking);
+          } else {
+            this.tableOpening.totalToPay = 0;
+            this.tableOpening.totalToPayWithPropina = 0;
+          }
         }
       }
     }
