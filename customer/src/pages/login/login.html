@@ -16,7 +16,7 @@
   </ion-grid>
   <div text-center class="footer-fixed">
     <p class="continue-text">ingresa con:</p>
-    <button class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
+    <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
       <ion-icon name="logo-apple"></ion-icon>
       <div class="full-width">Apple</div>
     </button>

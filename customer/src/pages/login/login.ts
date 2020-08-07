@@ -12,6 +12,7 @@ export class LoginPage {
   email: any;
   password: any;
   loginNeeded: boolean = false;
+  showAppleLogin: boolean;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController, 
@@ -19,6 +20,7 @@ export class LoginPage {
   ) {
     this.loginNeeded = this.navParams.get('loginNeeded');
     this.menuCtrl.swipeEnable(false);    
+    this.showAppleLogin = this.platform.is('ios');    
   }
 
 

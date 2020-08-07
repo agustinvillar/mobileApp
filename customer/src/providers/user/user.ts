@@ -456,8 +456,8 @@ export class UserProvider {
       if (accountLinkCredential) { result.user.linkWithCredential(accountLinkCredential); }
       this.hideLoader();
     } catch(error) {
+      console.log(error);
       this.hideLoader();
-      console.log(error)
       if (error.code == 'auth/account-exists-with-different-credential') {
         this.linkFbWithGoogle(error);                    
       } else {
