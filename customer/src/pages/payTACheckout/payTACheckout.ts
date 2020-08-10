@@ -125,10 +125,10 @@ export class PayTACheckoutPage {
             this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
             this.nav.popToRoot();
           }
-        })
+        });
       });
     } else {
-      this.orderHour = this.store.takeAwayMargin ? moment().add(this.store.takeAwayMargin, 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
+      this.orderHour = Number(this.store.takeAwayMargin) ? this.generalProvider.getCalculatedTime().add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') :  this.generalProvider.getCalculatedTime().add(30, 'minutes').format('HH:mm');
       this.generateHourValues(this.orderHour);
     }
 
@@ -141,7 +141,6 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-    this.orderHour = "";
   }
 
   ngOnInit() {
