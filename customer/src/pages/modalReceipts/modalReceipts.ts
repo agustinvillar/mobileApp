@@ -35,11 +35,11 @@ export class ModalReceiptsPage {
     return payment.tableOpening ? payment.tableOpening : payment.taOpening;
   }
 
-  getDate(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("DD/MM/YYYY");
+  getDate(date){
+    return moment(date).format("DD/MM/YYYY");
   }
-  getTime(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("HH:mm");
+  getTime(date){
+    return moment(date).format("HH:mm");
   }
   seeReceipt(payment: Payment){
     this.nav.push(ModalReceiptDetailsPage, {payment: payment});
