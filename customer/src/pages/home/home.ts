@@ -39,6 +39,7 @@ import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+const FIFTEEN_DAYS = 15;
 
 @Component({
   selector: 'page-home',
@@ -298,10 +299,8 @@ export class HomePage {
 
   showNewStoreSign(store: Store){
     let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
-    let nowDate = moment(now, 'YYYY-MM-DD');
-    let date = moment(store.createdAt, 'YYYY-MM-DD');
-    let diffDays = moment.duration(nowDate.diff(date)).asDays();
-    if(diffDays < 15 && store.rating == 0){
+    let diffDays = moment.duration((moment(now, 'YYYY-MM-DD')).diff(moment(store.createdAt, 'YYYY-MM-DD'))).asDays();
+    if(diffDays < FIFTEEN_DAYS && store.rating == 0){
       return true;
     }
     return false;
