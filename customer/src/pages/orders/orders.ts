@@ -103,7 +103,7 @@ export class OrdersPage {
     });
 
     //DO CLEAR ON VIEW LEAVE
-    this.canCancelInterval = this.commonCodeProvider.setInterval(() => {
+    this.canCancelInterval = setInterval(() => {
       this.canCancel();
     }, 10000);
   }
@@ -155,7 +155,7 @@ export class OrdersPage {
     menu.swipeEnable(true);
   }
   ionViewDidLeave() {
-    this.canCancelInterval.clear();
+    clearInterval(this.canCancelInterval);
   }
 
   goBack() {
