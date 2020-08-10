@@ -22,6 +22,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
+import { Payment } from '../../models/payment';
 
 
 @Component({
@@ -35,6 +36,7 @@ export class OrdersPage {
   public filteredOrders: Array<Order>;
   public filteredTakeAwayOrders: Array<Order>;
   public filteredTableOrders: Array<Order>;
+  payments: Payment[];
   ordersSub: Subscription;
   orderDiff: any;
   orderStatus = Enums.orderStatus;
@@ -63,11 +65,11 @@ export class OrdersPage {
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider
   ) {
     this.store = this.navParams.get('store');
-
     this.booking = this.navParams.get('booking');
-
+    this.payments = this.paymentProvider.getAll();
     this.ordersSub = this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
+      this.getAmountsFromPayments();
       this.filterAllOrders();
       if (this.booking) {
         this.isBooking = true;
@@ -86,7 +88,7 @@ export class OrdersPage {
         let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
         if (tableFam && !tableFam.closed) {
           this.isTable = true;
-          this.filteredOrders = this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening().id).sort(function(a, b) {
+          this.filteredOrders = this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening().id).sort(function (a, b) {
             if (a.orderDate > b.orderDate) { return -1 }
             if (a.orderDate < b.orderDate) { return 1 }
             return 0;
@@ -183,7 +185,7 @@ export class OrdersPage {
     this.canDeleteOrder();
     if (this.orders) {
       this.timeNow = this.generalProvider.getCalculatedTime();
-      this.orders = this.orders.sort(function(a, b) {
+      this.orders = this.orders.sort(function (a, b) {
         if (a.orderDate > b.orderDate) { return -1 }
         if (a.orderDate < b.orderDate) { return 1 }
         return 0;
@@ -199,6 +201,19 @@ export class OrdersPage {
     }
   }
 
+  getAmountsFromPayments() {
+    return new Promise<void>(resolve => {
+      this.orders.forEach(order => {
+        const payments = this.payments.filter(p => {
+          return p.taOpening ? p.taOpening.id == order.tableOpeningId
+            : p.tableOpening.id == order.tableOpeningId;
+        });
+        if (payments.length == 1)
+          order.total = payments[0].totalToPay;
+      });
+      return resolve();
+    });
+  }
 
   canCancel() {
     this.timeNow = this.generalProvider.getCalculatedTime();
@@ -237,10 +252,10 @@ export class OrdersPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300));
   }
 
   cancelOrder(order: Order) {

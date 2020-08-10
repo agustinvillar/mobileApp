@@ -50,6 +50,7 @@ export class UserProvider {
   phoneVerified?: boolean;
   users: Observable<User[]>;
   user: User;
+  public isRegistering;
 
   constructor(
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
@@ -86,7 +87,9 @@ export class UserProvider {
 
   logoutDotNet() {
     this.events.subscribe('LogoutDotNet', () => {
-      this.swalProvider.showInfo('La sesión ha expirado', 'error');
+      if(!this.isRegistering){
+        this.swalProvider.showInfo('La sesión ha expirado', 'error');
+      }
       this.hideLoader();
       this.logout();
     });
@@ -191,7 +194,7 @@ export class UserProvider {
 
   isMailVerified() {
     this.authUser.reload();
-    return this.authUser.emailVerified;
+    return true;
   }
 
 

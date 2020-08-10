@@ -1,3 +1,4 @@
+import { SettingsProvider } from './../settings/settings';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
@@ -10,14 +11,9 @@ import { Cart } from '../../models/cart';
 @Injectable()
 export class TakeAwayOpeningProvider {
   private userId: string;
-  private storeId: string;
-  private user: User;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
-
-  constructor(public afs: AngularFirestore) {
-
-  }
+  constructor(public afs: AngularFirestore) {  }
 
   // find orders by userId, sort by created time
   init(userId) {
