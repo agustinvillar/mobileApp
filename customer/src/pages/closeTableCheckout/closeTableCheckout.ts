@@ -103,6 +103,9 @@ export class CloseTableCheckoutPage {
 
   ionViewWillEnter(){
     if(!this.propina) this.propina = 10;
+    if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
+      this.culteryPrice = Number(this.store.culteryPrice);
+    }
   }
 
   ionViewDidEnter() {
