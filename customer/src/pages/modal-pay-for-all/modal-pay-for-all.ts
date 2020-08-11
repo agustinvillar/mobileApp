@@ -107,13 +107,14 @@ export class ModalPayForAllPage {
     });
     let btn2 = document.getElementById("btnAceptPayForAll");
     btn2.addEventListener("click", () => {
+      this.loadingProvider.present();
+      Swal.close();
       this.tableProvider.transactionPayAll(this.tableOpening, true).then(res=>{
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
-        Swal.close();
       }, err=>{
-        Swal.close();
         this.swalProvider.showInfo(err, 'error');
         this.viewCtrl.dismiss();
+        this.loadingProvider.dismiss();
       });
     });
   }

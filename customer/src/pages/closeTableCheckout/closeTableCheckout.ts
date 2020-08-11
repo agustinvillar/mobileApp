@@ -518,6 +518,7 @@ export class CloseTableCheckoutPage {
       });
       modal.present();
     } else {
+      this.loadingProvider.present();
       this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
         this.tableOpening.payingForAll = false;
         this.loadingProvider.dismiss();
