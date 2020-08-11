@@ -92,6 +92,7 @@ export class MyApp {
   subscription: Subscription;
   bookingSubscription: Subscription;
   storeSubscription: Subscription;
+  isOAuthLogin: boolean = false;
 
   public pages = [
     {
@@ -219,22 +220,7 @@ export class MyApp {
       })
       
       afAuth.authState.subscribe(authData => {
-        // if user logged in
-        if (authData) {
-          this.generalProvider.getJsonWebToken().then(res => {
-            this.mainFlow(authData);
-          }, err => {
-            this.logout();
-          });
-        } else {
-          // no auth
-          this.user = null;
-          this.events.publish("gotTestingQuestion");   
-          this.initGuestProviders();
-          this.loadingProvider.dismiss();  
-          this.nav.setRoot(LoginPage);
-        }
-        settingsProvider.serverStatus();
+        this.tryToAuthenticate(authData);
       });
     });
     events.subscribe('photo:Updated', (userphoto) => {
@@ -243,6 +229,36 @@ export class MyApp {
     this.events.subscribe('user:logout', () => {
       this.logout();
     });
+    this.events.subscribe('user:oAuthLoginStart', () => {
+      this.isOAuthLogin = true;
+    });
+    this.events.subscribe('user:oAuthLoginEnd', () => {
+      let oAuthSub = afAuth.authState.subscribe(authData => {
+        oAuthSub.unsubscribe();
+        this.isOAuthLogin = false;
+        this.tryToAuthenticate(authData);
+      });
+    });
+  }
+
+  tryToAuthenticate(authData) {
+    if (!this.isOAuthLogin) { 
+      if (authData) {
+        this.generalProvider.getJsonWebToken().then(res => {
+          this.mainFlow(authData);
+        }, err => {
+          this.logout();
+        });
+      } else {
+        // no auth
+        this.user = null;
+        this.events.publish("gotTestingQuestion");   
+        this.initGuestProviders();
+        this.loadingProvider.dismiss();  
+        this.nav.setRoot(LoginPage);
+      }
+      this.settingsProvider.serverStatus();
+    }
   }
 
   mainFlow(authData) {

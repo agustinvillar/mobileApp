@@ -457,32 +457,27 @@ export class UserProvider {
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLoginStart");
+
       provider.setCustomParameters({ locale: 'es' });
       await firebase.auth().signInWithRedirect(provider);
       let result = await firebase.auth().getRedirectResult();
       if (accountLinkCredential) { await result.user.linkWithCredential(accountLinkCredential); }
       
       this.oAuthAuthenticateInDotNet(result.user, source).then(token => {
-        console.log('TOKENNNN', token)
-        // this.events.publish("user:oAuthLoginEnd");
+        this.events.publish("user:oAuthLoginEnd");
         this.updateUserPosition();
-        this.hideLoader();
       }).catch(e => {
-        // this.events.publish("user:oAuthLoginEnd");
-        console.log('ERROR:: ', JSON.stringify(e))
+        this.events.publish("user:oAuthLoginEnd");
+        this.storage.remove('token');
+        this.hideLoader();
         if (e.statusText == 'Unknown Error') {
-          this.hideLoader();
           return this.swalProvider.showInfo(ERROR_LOGIN, 'error');
         }
-        this.storage.remove('token');
         this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
-        this.hideLoader();
       });      
 
     } catch(error) {
-      // this.events.publish("user:oAuthLoginEnd");
-      console.log('2ERROR:: ', JSON.stringify(error))
-      console.log(error);
+      this.events.publish("user:oAuthLoginEnd");
       this.hideLoader();
       if (error.code == 'auth/account-exists-with-different-credential') {
         this.linkFbToAccount(error, source);                    
@@ -561,8 +556,8 @@ export class UserProvider {
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
       const url = API_URL + 'api/Login/Authenticate';
       const body = { Email: email, Password: password };
-      this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
-        this.storage.set('token', JSON.stringify(response));
+      this.http.post<JsonWebToken>(url, body, options).subscribe(async response => {
+        await this.storage.set('token', JSON.stringify(response));
         return resolve(response.AccessToken)
       }, error => {
         return reject(error);
@@ -582,10 +577,8 @@ export class UserProvider {
         UserType: this.USER_TYPE_CUSTOMER,
         RegisterFrom: source
       };
-      console.log('BODY',JSON.stringify(body))
-      this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
-        console.log('FEDE TOKENNN', JSON.stringify(response))
-        this.storage.set('token', JSON.stringify(response));
+      this.http.post<JsonWebToken>(url, body, options).subscribe(async response => {
+        await this.storage.set('token', JSON.stringify(response));
         return resolve(response.AccessToken)
       }, error => {
         return reject(error);
