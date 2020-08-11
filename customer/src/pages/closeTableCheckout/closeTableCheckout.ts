@@ -103,9 +103,6 @@ export class CloseTableCheckoutPage {
 
   ionViewWillEnter(){
     if(!this.propina) this.propina = 10;
-    if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-      this.culteryPrice = Number(this.store.culteryPrice);
-    }
   }
 
   ionViewDidEnter() {
@@ -121,6 +118,7 @@ export class CloseTableCheckoutPage {
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableFamily = res;
       this.tableOpening = this.tableProvider.getCurrentTableOpening();
+      this.calculateTotalToPay();
       if(this.tableOpening.payingForAll) this.loadingProvider.dismiss();
       if (this.tableFamily.bookingId) {
         this.bookingProvider.getBooking(this.tableFamily.bookingId).then(res => {
@@ -523,7 +521,6 @@ export class CloseTableCheckoutPage {
       this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
         this.tableOpening.payingForAll = false;
         this.loadingProvider.dismiss();
-        this.calculateTotalToPay();
       });
     }
   }
