@@ -145,6 +145,7 @@ export class ItemPage {
       if (this.guestComment == undefined || this.guestComment == null) {
         this.guestComment = '';
       }
+      if(this.item.priceTA && this.item.priceTA != 0) this.item.priceTA = Number(this.item.priceTA);
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking));
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
