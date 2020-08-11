@@ -21,7 +21,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import * as Enums from '../../providers/enums';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
-import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE } from '../errors';
+import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE, ERROR_PAY_FOR_ALL_ALREADY_PAYING } from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 
 @Injectable()
@@ -313,7 +313,7 @@ export class TableProvider {
   }
 
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string, culteryPrice) {
-    return this.transactionUpdateTableOpeningTotalAndMessage(tableOpening, totalToPay, itemMessage, culteryPrice?culteryPrice:0);
+    return this.transactionUpdateTableOpeningTotalAndMessage(tableOpening, totalToPay, itemMessage, culteryPrice ? culteryPrice : 0);
   }
   //TRANSACTIONS
 
@@ -324,8 +324,27 @@ export class TableProvider {
         .then(doc => {
           let family = doc.data();
           family.tableOpenings.forEach(to => {
+            if (to.id != tableOpening.id && to.payingForAll) {
+              throw to.userName + ERROR_PAY_FOR_ALL_ALREADY_PAYING;
+            }
             to.paidByOther = to.id != tableOpening.id && paid;
             to.payingForAll = to.id == tableOpening.id && paid;
+          });
+          return t.update(documentReference.ref, {
+            tableOpenings: family.tableOpenings,
+          })
+        });
+    });
+  }
+
+  transactionIsOnPayPage(tableOpening, paying) {
+    return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let family = doc.data();
+          family.tableOpenings.forEach(t => {
+            if (t.id == tableOpening.id) t.isPayingFlow = paying;
           });
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,
@@ -340,18 +359,19 @@ export class TableProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let family = doc.data();
-          family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.id != tableOpening.id;
-          });
+
           let posPay = false;
           if (isPOS) { posPay = true; }
-          tableOpening.confirmationCash = true;
-          tableOpening.cashPaymentConfirmed = false;
-          tableOpening.payWithPOS = posPay;
-          if (!tableOpening.payingForAll) {
-            this.calculateTotalToPayFamily(family, culteryPrice, booking);
-          }
-          family.tableOpenings.push(tableOpening);
+          family.tableOpenings.forEach(to => {
+            if (to.id == tableOpening.id) {
+              to.confirmationCash = true;
+              to.cashPaymentConfirmed = false;
+              to.payWithPOS = posPay;
+              if (!to.payingForAll) {
+                this.calculateTotalToPayFamily(family, culteryPrice, booking);
+              }
+            }
+          });
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,
             totalToPay: family.totalToPay,

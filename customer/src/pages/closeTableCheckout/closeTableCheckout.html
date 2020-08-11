@@ -149,7 +149,7 @@
           </ion-col>
         </ion-row>
         <ion-row
-          *ngIf="tableFamily && tableFamily.tableOpenings.length > 0 && allOtherOrders && allOtherOrders.length > 0"
+          *ngIf="tableFamily && tableFamily.tableOpenings.length > 0 && canPayForAll && allOtherOrders && allOtherOrders.length > 0"
           class="payAll-button-container" text-right margin-bottom>
           <ion-col class="icon-col">
             <button ion-button outline class="button-with-icon">

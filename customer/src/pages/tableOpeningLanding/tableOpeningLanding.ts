@@ -91,12 +91,11 @@ export class TableOpeningLandingPage {
         try {
           this.tableOpeningFamily = res;
           if( this.tableOpeningFamily){
-         
             this.tableOpened = this.tableProvider.getCurrentTableOpening();
             if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
               this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
               this.events.publish('dismissJoinTable');
-              if(!this.tableOpened.paidByOther){
+              if(!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash){
                 this.hideLoader();
               };
               this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;

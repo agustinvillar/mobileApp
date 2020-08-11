@@ -162,7 +162,7 @@ export class OrderProvider {
 
   filterOtherPeopleOrders(orders) {
     return orders.filter(o => {
-      return o.userId != this.userId
+      return o.userId != this.userId && !o.closed
     })
   }
 

@@ -9,6 +9,7 @@ import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableOpening } from '../../models/tableOpening';
+import { Subscription } from 'rxjs';
 
 /**
  * Generated class for the ModalPayForAllPage page.
@@ -27,6 +28,8 @@ export class ModalPayForAllPage {
   shownDescriptions: Array<string> = [];
   loaded;
   tableOpening:TableOpening;
+  orderSubscription:Subscription;
+  familySubscription:Subscription;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public userProvider: UserProvider, public viewCtrl: ViewController,
@@ -36,16 +39,34 @@ export class ModalPayForAllPage {
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.tableOpening = this.navParams.get('tableOpening');
     this.userId = this.userProvider.getUid();
-    this.orderProvider.familyOrdersSubject.subscribe(res => {
+
+    this.orderSubscription = this.orderProvider.familyOrdersSubject.subscribe(res => {
       this.orderProvider.getFamilyOrders(this.tableOpeningFamily, res);
       this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(res);
       this.loaded = true;
       this.loadingProvider.dismiss();
     });
+
+    this.familySubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      if(!this.checkIfIcanStillPay(res)){
+        Swal.close();
+        this.viewCtrl.dismiss();
+      }
+    });
   }
 
-  ionViewDidLoad() {
+  ionViewDidLeave() {
+    this.familySubscription.unsubscribe();
+    this.orderSubscription.unsubscribe();
+  }
 
+
+  checkIfIcanStillPay(tableOpeningFamily){
+    let canPayForAll = false;
+    for(let to of tableOpeningFamily.tableOpenings){
+      if(to.id != this.tableOpening.id) canPayForAll = canPayForAll || (!to.closed && !to.confirmationCash && !to.isPayingFlow);
+    }
+    return canPayForAll;
   }
 
 
@@ -89,6 +110,10 @@ export class ModalPayForAllPage {
       this.tableProvider.transactionPayAll(this.tableOpening, true).then(res=>{
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
         Swal.close();
+      }, err=>{
+        Swal.close();
+        this.swalProvider.showInfo(err, 'error');
+        this.viewCtrl.dismiss();
       });
     });
   }
