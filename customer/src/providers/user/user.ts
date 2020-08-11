@@ -42,8 +42,11 @@ export class UserProvider {
   readonly GOOGLE_SOURCE_ID = 1;
   readonly FACEBOOK_SOURCE_ID = 2;
   readonly APPLE_SOURCE_ID = 3;
+
   readonly OAUTH_GOOGLE = 'google.com';
   readonly OAUTH_APPLE = 'apple.com';
+  readonly OAUTH_PASSWORD = 'password';
+
   readonly USER_TYPE_CUSTOMER = 2;
 
   private userCollection: AngularFirestoreCollection<User>;
@@ -454,14 +457,20 @@ export class UserProvider {
     this.oAuthLogin(new firebase.auth.OAuthProvider(this.OAUTH_APPLE), this.APPLE_SOURCE_ID);
   }
 
-  async oAuthLogin(provider, source: number, accountLinkCredential = null) {
+  async oAuthLogin(provider, source: number, accountLinkCredential = null, userWithPassword = null) {
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLogin", true);
 
-      provider.setCustomParameters({ locale: 'es' });
-      await firebase.auth().signInWithRedirect(provider);
-      let result = await firebase.auth().getRedirectResult();
+      let result;
+      if (!userWithPassword) {
+        provider.setCustomParameters({ locale: 'es' });
+        await firebase.auth().signInWithRedirect(provider);
+        result = await firebase.auth().getRedirectResult();
+      } else {
+        result = await firebase.auth().signInWithEmailAndPassword(userWithPassword.email, userWithPassword.password);
+      }
+
       if (accountLinkCredential) { await result.user.linkWithCredential(accountLinkCredential); }
       
       this.oAuthAuthenticateInDotNet(result.user, source).then(token => {
@@ -493,10 +502,16 @@ export class UserProvider {
     let provider = this.getProviderToLink(providers[0]);    
 
     if (!provider) { 
-      this.swalProvider.showInfo(
-        'Ya existe una cuenta asociada a ' + error.email + '. Intenta con otro método.', 
-        'error'
-      ); 
+      this.swalProvider.showInput(
+        'Ya existe una cuenta asociada a ' + error.email + '<br>Ingresa tu contraseña o intenta con otro método.',
+        'password',
+        'contraseña',
+        'warning'
+      ).then(result => {
+        if (result.value) {
+          this.oAuthLogin(null, source, error.credential, { email: error.email, password: result.value });     
+        }
+      });
     } else {
       this.swalProvider.showInfo(
         'Ya existe una cuenta asociada a ' + error.email + '.<br>Ingresa con '+ provider.name +' para continuar.', 
@@ -511,7 +526,7 @@ export class UserProvider {
   }
 
   getProviderToLink(providerName) {
-    if (providerName === 'password') { return false; }
+    if (providerName === this.OAUTH_PASSWORD) { return false; }
 
     let provider: any = {};
     if (providerName === this.OAUTH_GOOGLE) {

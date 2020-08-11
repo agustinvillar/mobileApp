@@ -974,6 +974,16 @@ ion-segment {
       }
     }
   }
+  .swal2-input {
+    font-family: Poppins;
+    font-size: 1.4rem !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    background: color($colors, secondary);
+    padding: 1rem !important;
+    height: 4.5rem !important;
+  }
 
   .swal2-actions {
     width: 75%; 
@@ -1001,9 +1011,6 @@ ion-segment {
       color: color($colors, primary) !important;
       background: color($colors, white) !important;
       border: solid 1px color($colors, primary) !important;
-    }
-    .swal2-cancel {
-      background: color($colors, light) !important;
     }
   }
 }
