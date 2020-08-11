@@ -367,6 +367,7 @@ export class TableProvider {
               to.confirmationCash = true;
               to.cashPaymentConfirmed = false;
               to.payWithPOS = posPay;
+              to.paidByOther = false;
               if (!to.payingForAll) {
                 this.calculateTotalToPayFamily(family, culteryPrice, booking);
               }
