@@ -456,7 +456,7 @@ export class UserProvider {
   async oAuthLogin(provider, source: number, accountLinkCredential = null) {
     this.loadingProvider.present();
     try {
-      this.events.publish("user:oAuthLoginStart");
+      this.events.publish("user:oAuthLogin", true);
 
       provider.setCustomParameters({ locale: 'es' });
       await firebase.auth().signInWithRedirect(provider);
@@ -464,10 +464,10 @@ export class UserProvider {
       if (accountLinkCredential) { await result.user.linkWithCredential(accountLinkCredential); }
       
       this.oAuthAuthenticateInDotNet(result.user, source).then(token => {
-        this.events.publish("user:oAuthLoginEnd");
+        this.events.publish("user:oAuthLogin", false);
         this.updateUserPosition();
       }).catch(e => {
-        this.events.publish("user:oAuthLoginEnd");
+        this.events.publish("user:oAuthLogin", false);
         this.storage.remove('token');
         this.hideLoader();
         if (e.statusText == 'Unknown Error') {
@@ -477,7 +477,7 @@ export class UserProvider {
       });      
 
     } catch(error) {
-      this.events.publish("user:oAuthLoginEnd");
+      this.events.publish("user:oAuthLogin", false);
       this.hideLoader();
       if (error.code == 'auth/account-exists-with-different-credential') {
         this.linkFbToAccount(error, source);                    

@@ -55,6 +55,7 @@ import { LandingPage } from '../pages/landing/landing';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
 import 'rxjs/add/operator/map'
+import { take } from 'rxjs/operators';
 
 // end import pages
 
@@ -229,12 +230,11 @@ export class MyApp {
     this.events.subscribe('user:logout', () => {
       this.logout();
     });
-    this.events.subscribe('user:oAuthLoginStart', () => {
-      this.isOAuthLogin = true;
-    });
-    this.events.subscribe('user:oAuthLoginEnd', () => {
-      let oAuthSub = afAuth.authState.subscribe(authData => {
-        oAuthSub.unsubscribe();
+
+    this.events.subscribe('user:oAuthLogin', inLoginProcess => {
+      if (inLoginProcess) { return this.isOAuthLogin = true; }
+      
+      afAuth.authState.pipe(take(1)).subscribe(authData => {
         this.isOAuthLogin = false;
         this.tryToAuthenticate(authData);
       });
