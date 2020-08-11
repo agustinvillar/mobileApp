@@ -100,7 +100,6 @@ export class RegisterPage {
          this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
         this.userProvider.getUserById(authData.user.uid).subscribe(user =>{
           this.generalProvider.getServerTime().then(time =>{
-            alert(authData.user.uid)
             user.id = authData.user.uid;
             user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
             this.userProvider.updateFromId(user);

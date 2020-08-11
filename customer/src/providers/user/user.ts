@@ -38,7 +38,12 @@ export enum ViewTypes {
 }
 @Injectable()
 export class UserProvider {
+  readonly APP_SOURCE_ID = 0;
+  readonly GOOGLE_SOURCE_ID = 1;
+  readonly FACEBOOK_SOURCE_ID = 2;
+  readonly APPLE_SOURCE_ID = 3;
   readonly OAUTH_APPLE = 'apple.com';
+  readonly USER_TYPE_CUSTOMER = 2;
 
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
@@ -190,6 +195,8 @@ export class UserProvider {
       "Password": password,
       "Email": email,
       "UserType": 2,
+      "RegisterFrom": this.APP_SOURCE_ID,
+      "UId": null
     };
     return this.http.post<any>(url, body, options).toPromise();
   }
@@ -435,39 +442,57 @@ export class UserProvider {
   }
 
   loginWithFacebook() {   
-    this.oAuthLogin(new firebase.auth.FacebookAuthProvider());
+    this.oAuthLogin(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID);
   }
 
   loginWithGoogle() {    
-    this.oAuthLogin(new firebase.auth.GoogleAuthProvider());
+    this.oAuthLogin(new firebase.auth.GoogleAuthProvider(), this.GOOGLE_SOURCE_ID);
   }
 
   loginWithApple() {        
-    this.oAuthLogin(new firebase.auth.OAuthProvider(this.OAUTH_APPLE));
+    this.oAuthLogin(new firebase.auth.OAuthProvider(this.OAUTH_APPLE), this.APPLE_SOURCE_ID);
   }
 
-  async oAuthLogin(provider, accountLinkCredential = null) {
+  async oAuthLogin(provider, source: number, accountLinkCredential = null) {
     this.loadingProvider.present();
     try {
+      this.events.publish("user:oAuthLoginStart");
       provider.setCustomParameters({ locale: 'es' });
       await firebase.auth().signInWithRedirect(provider);
       let result = await firebase.auth().getRedirectResult();
-      console.log(result)
+      if (accountLinkCredential) { await result.user.linkWithCredential(accountLinkCredential); }
+      
+      this.oAuthAuthenticateInDotNet(result.user, source).then(token => {
+        console.log('TOKENNNN', token)
+        // this.events.publish("user:oAuthLoginEnd");
+        this.updateUserPosition();
+        this.hideLoader();
+      }).catch(e => {
+        // this.events.publish("user:oAuthLoginEnd");
+        console.log('ERROR:: ', JSON.stringify(e))
+        if (e.statusText == 'Unknown Error') {
+          this.hideLoader();
+          return this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+        }
+        this.storage.remove('token');
+        this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
+        this.hideLoader();
+      });      
 
-      if (accountLinkCredential) { result.user.linkWithCredential(accountLinkCredential); }
-      this.hideLoader();
     } catch(error) {
+      // this.events.publish("user:oAuthLoginEnd");
+      console.log('2ERROR:: ', JSON.stringify(error))
       console.log(error);
       this.hideLoader();
       if (error.code == 'auth/account-exists-with-different-credential') {
-        this.linkFbToAccount(error);                    
+        this.linkFbToAccount(error, source);                    
       } else {
         this.swalProvider.showInfo(ERROR_LOGIN, 'error')
       }
     }    
   }
 
-  linkFbToAccount(error) {
+  linkFbToAccount(error, source: number) {
     let provider = this.getEmailProviderData(error.email);    
     this.swalProvider.showInfo(
       'Ya existe una cuenta asociada a ' + provider.email + '.<br>Ingresa con '+ provider.name +' para continuar.', 
@@ -476,7 +501,7 @@ export class UserProvider {
     let btnCloseSwal = document.getElementById("btnCloseSwal");
     btnCloseSwal.addEventListener("click", () => {
       Swal.close();
-      this.oAuthLogin(provider.firebaseProvider, error.credential);     
+      this.oAuthLogin(provider.firebaseProvider, source, error.credential);     
     });    
   }
 
@@ -543,6 +568,40 @@ export class UserProvider {
         return reject(error);
       });
     });
+  }
+
+  oAuthAuthenticateInDotNet(user: any, source: number) {
+    return new Promise<string>((resolve, reject) => {
+      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      const url = API_URL + 'api/Login/CreateUser';
+      const body = { 
+        UId: user.uid,
+        UserName: this.getDataFromAccounts(user, 'displayName'),
+        Email: this.getDataFromAccounts(user, 'email'),
+        PhotoUrl: this.getDataFromAccounts(user, 'photoURL'),
+        UserType: this.USER_TYPE_CUSTOMER,
+        RegisterFrom: source
+      };
+      console.log('BODY',JSON.stringify(body))
+      this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
+        console.log('FEDE TOKENNN', JSON.stringify(response))
+        this.storage.set('token', JSON.stringify(response));
+        return resolve(response.AccessToken)
+      }, error => {
+        return reject(error);
+      });
+    });
+  }
+
+  // look for data in all social accounts linked to the user
+  getDataFromAccounts(user, key: string) {
+    if (user[key] !== null) { return user[key]; }
+
+    let returnData = null;
+    user.providerData.forEach(providerData => {
+      if (providerData[key] !== null) { returnData = providerData[key]; }
+    });
+    return returnData;
   }
 
   removeCurrentFamilyFromUser() {
