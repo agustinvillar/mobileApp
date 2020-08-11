@@ -236,6 +236,8 @@ export class AboutPage {
             return 1;
           }
           return 0;
+        }).filter(cat => {
+          return cat.isActive != false;
         });
         for (let category of this.store.categoryStore) {
           if (category.customCategory) {
