@@ -117,6 +117,8 @@ export class CloseTableCheckoutPage {
     
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableFamily = res;
+      let orders = this.orderProvider.getFamOrdersMemory();
+      this.orderProvider.getFamilyOrders(this.tableFamily, orders);
       this.tableOpening = this.tableProvider.getCurrentTableOpening();
       this.calculateTotalToPay();
       if(this.tableOpening.payingForAll) this.loadingProvider.dismiss();
@@ -150,7 +152,7 @@ export class CloseTableCheckoutPage {
 
     this.subscribeAllOrders = this.orderProvider.familyOrdersSubject.subscribe(res => {
       this.orderProvider.getFamilyOrders(this.tableFamily, res);
-      this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(res);
+      this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableFamily, this.tableOpening);
       if (this.prevOrders) {
         let prevCancAmount = this.prevOrders.filter(or => {
           return or.status == Enums.orderStatus.Cancelado;

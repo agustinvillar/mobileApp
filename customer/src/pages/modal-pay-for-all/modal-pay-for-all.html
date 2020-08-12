@@ -11,7 +11,8 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <ion-row *ngIf="loaded && (!tableOpeningFamily || tableOpeningFamily.tableOpenings.length < 1 || !allOtherOrders || allOtherOrders.length == 0)"
+    <ion-row
+      *ngIf="loaded && (!tableOpeningFamily || tableOpeningFamily.tableOpenings.length < 1 || !allOtherOrders || allOtherOrders.length == 0)"
       class="no-info-container">
       <ion-col align-self-center>
         <ion-row justify-content-center>
@@ -28,7 +29,17 @@
       *ngIf="tableOpeningFamily && tableOpeningFamily.tableOpenings.length > 0 && allOtherOrders && allOtherOrders.length>0"
       class="cards-container flex-stretch">
       <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings">
-        <div *ngIf="tableOpening.userId != userId && !tableOpening.closed && !tableOpening.confirmationCash && !tableOpening.paymentId && !tableOpening.cashPaymentConfirmed">
+        <div
+          *ngIf="tableOpening.userId != userId || (tableOpening.confirmationCash || tableOpening.isPayingFlow)">
+          <h1>{{tableOpening.userName}}</h1>
+          <ion-card>
+              <ion-item>
+                  <ion-col>Pagando...</ion-col>
+              </ion-item>
+            </ion-card>
+        </div>
+        <div
+          *ngIf="tableOpening.userId != userId && tableOpening.orders && tableOpening.orders.length > 0 && !tableOpening.closed && !tableOpening.confirmationCash && !tableOpening.paymentId && !tableOpening.cashPaymentConfirmed && !tableOpening.isPayingFlow">
           <h1>{{tableOpening.userName}}</h1>
           <ion-card *ngFor="let order of tableOpening.orders">
             <ion-item>

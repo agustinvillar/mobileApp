@@ -223,7 +223,7 @@
         </div>
         <div *ngIf="tableOpening.payingForAll">
           <div *ngFor="let tableOp of tableFamily.tableOpenings">
-            <div *ngIf="!tableOp.closed">
+            <div *ngIf="!tableOp.closed && !tableOp.isPayingFlow">
               <div *ngFor="let order of tableOp.orders">
                 <div *ngIf="order.status != 'cancelado'">
                   <div *ngFor="let item of order.items">

@@ -134,7 +134,7 @@ export class TableProvider {
     let totalToPayWithPropina = 0;
     let cutleryAmount = 0;
     for (let tableOpening of family.tableOpenings) {
-      if (!tableOpening.closed) {
+      if (!tableOpening.closed && !tableOpening.isPayingFlow) {
         totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
         if (culteryPrice > 0 && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
           cutleryAmount++;
@@ -344,7 +344,10 @@ export class TableProvider {
         .then(doc => {
           let family = doc.data();
           family.tableOpenings.forEach(t => {
-            if (t.id == tableOpening.id) t.isPayingFlow = paying;
+            if (t.id == tableOpening.id){
+              t.isPayingFlow = paying
+              t.paidByOther = false;
+            }
           });
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,

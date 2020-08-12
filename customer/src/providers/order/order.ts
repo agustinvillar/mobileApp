@@ -13,6 +13,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { StoreProvider } from '../store/store';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
 
 @Injectable()
@@ -23,12 +24,14 @@ export class OrderProvider {
   public familyOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject([]);
   public tableOrders: Array<Order> = [];
   public allOrders: Array<Order> = [];
+  public famOrders:Array<Order> = [];
 
   private orderCollection: AngularFirestoreCollection<Order>;
   private famOrdersSubscription: Subscription;
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
+    public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public commonCodeProvider:CommonCodeProvider) { }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -58,8 +61,13 @@ export class OrderProvider {
 
   subscribeFamilyOrders(famId) {
     this.famOrdersSubscription = this.allFamilyOrders(famId).subscribe(res => {
+      this.famOrders = res;
       this.familyOrdersSubject.next(res);
     })
+  }
+
+  getFamOrdersMemory(){
+    return this.famOrders;
   }
 
   unsubscribeFamilyOrders() {
@@ -159,11 +167,15 @@ export class OrderProvider {
     });
   }
 
-
-  filterOtherPeopleOrders(orders) {
-    return orders.filter(o => {
-      return o.userId != this.userId && !o.closed
-    })
+  filterOtherPeopleOrders(tableOpeningFamily, tableOpening){
+   let allOtherOrders = [];
+   debugger;
+    tableOpeningFamily.tableOpenings.forEach(to=>{
+      if(to.id != tableOpening.id && !to.closed && !to.confirmationCash && !to.isPayingFlow){
+        this.commonCodeProvider.concatArray(allOtherOrders, to.orders);
+      }
+    });
+    return allOtherOrders;
   }
 
   addOrderFamily(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,

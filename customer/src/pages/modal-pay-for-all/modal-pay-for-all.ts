@@ -10,6 +10,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableOpening } from '../../models/tableOpening';
 import { Subscription } from 'rxjs';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 /**
  * Generated class for the ModalPayForAllPage page.
@@ -34,20 +35,25 @@ export class ModalPayForAllPage {
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public userProvider: UserProvider, public viewCtrl: ViewController,
     public orderProvider: OrderProvider, public tableProvider: TableProvider,
-    public swalProvider: SwalProvider, public loadingProvider: LoadingProvider) {
+    public swalProvider: SwalProvider, public loadingProvider: LoadingProvider,
+    public commonCodeProvider:CommonCodeProvider) {
     this.loaded = false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.tableOpening = this.navParams.get('tableOpening');
     this.userId = this.userProvider.getUid();
 
     this.orderSubscription = this.orderProvider.familyOrdersSubject.subscribe(res => {
-      this.orderProvider.getFamilyOrders(this.tableOpeningFamily, res);
-      this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(res);
+    
+      this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableOpeningFamily, this.tableOpening);
       this.loaded = true;
       this.loadingProvider.dismiss();
     });
 
     this.familySubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      let orders = this.orderProvider.getFamOrdersMemory();
+      this.tableOpeningFamily = res; 
+      this.orderProvider.getFamilyOrders(this.tableOpeningFamily, orders);
+      this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableOpeningFamily, this.tableOpening);
       if(!this.checkIfIcanStillPay(res)){
         Swal.close();
         this.viewCtrl.dismiss();
