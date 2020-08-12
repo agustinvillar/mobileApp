@@ -230,7 +230,7 @@ export class CloseTableCheckoutPage {
     if (this.prevFamily && this.tableOpening.payingForAll) {
       this.prevFamily.tableOpenings.forEach(oldTo => {
         this.tableFamily.tableOpenings.forEach(newTo => {
-          if (oldTo.id == newTo.id && newTo.id != this.tableOpening.id) {
+          if (oldTo.id == newTo.id && newTo.id != this.tableOpening) {
             if (oldTo.isPayingFlow && !newTo.isPayingFlow && oldTo.isPayingFlow != newTo.isPayingFlow && !newTo.closed) {
               name = newTo.userName;
             }
@@ -481,9 +481,11 @@ export class CloseTableCheckoutPage {
             }
           });
           this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice), this.booking);
+          this.evaluateIfDiscountsApply();
         } else {
           if (nonCanceledOrders > 0) {
             this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.booking);
+            this.evaluateIfDiscountsApply();
           } else {
             this.tableOpening.totalToPay = 0;
             this.tableOpening.totalToPayWithPropina = 0;
@@ -702,6 +704,13 @@ export class CloseTableCheckoutPage {
     this.onChangePaymentMethod();
     this.discounts = [];
     this.loadingDiscounts = true;
+    this.getDiscounts();
+  }
+  dismiss() {
+    this.hideLoader();
+  }
+
+  getDiscounts(){
     this.paymentProvider.getDiscounts(this.tableOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
       this.loadingDiscounts = false;
@@ -709,8 +718,13 @@ export class CloseTableCheckoutPage {
       this.loadingDiscounts = false;
     });
   }
-  dismiss() {
-    this.hideLoader();
+
+  evaluateIfDiscountsApply(){
+    if( this.payMethod == PaymentType.TARJETA && this.selectedCard && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY){
+      this.getDiscounts();
+    }
   }
+
 }
+
 declare var kommunicate: any;
