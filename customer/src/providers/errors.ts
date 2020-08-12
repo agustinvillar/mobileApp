@@ -1,9 +1,13 @@
+export const ERROR_CHECK_NETWORK = 'Por favor, verifique su conexión a Internet antes de continuar utilizando Menoo.';
+export const ERROR_APP_UNAVAILABLE = 'Menoo no está disponible en éste momento, intente más tarde.';
+
 export const ERROR_TRANSACTION_CANT_READ_FAMILY = "No se pudo abrir mesa. Hay un problema con la mesa.";
 export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.";
 
 export const ERROR_INVALID_CODE = "Código Inválido. Vuelve a intentarlo o espera unos segundos.";
 export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por cerrar.";
 export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";
+export const ERROR_STORE_IS_EDITING = "El restaurante no está disponible momentáneamente.";
 export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';
 export const ERROR_WRONG_STORE = 'La mesa que esta escaneando no corresponde al restaurante que seleccionó';
 
@@ -12,6 +16,7 @@ export const ERROR_CART_ADD_ITEM_GENERIC = 'No se pudo agregar el producto.';
 export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
 
 export const ERROR_BOOKING_WAS_CANCELED = 'Lo sentimos, la reserva fue cancelada.';
+export const ERROR_MUST_INDICATE_TIME = "Debe indicar una hora para retirar el pedido.";
 
 export const ERROR_TAKEAWAY_UNAVAILABLE = 'Lo sentimos, el restaurante está cerrado.';
 export const ERROR_INVALID_PHONE = 'Por favor, ingrese un número de teléfono con formato:<br> +598 xx xxx xxx ó 09x xxx xxx';
@@ -20,6 +25,3 @@ export const ERROR_TRY_AGAIN = 'Por favor, vuelva intentarlo más tarde. Nuestro
 export const ERROR_REDIRECTION_FAILED = 'Hubo un problema, por favor reinicie la aplicación.';
 
 export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontro el código.';
-
-
-

@@ -1,7 +1,7 @@
 import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
-import { API_URL, DEPLOY_VERSION } from './../constants';
+import { API_URL, DEPLOY_VERSION, BOOKING_PROXIMITY_MIN_LIMIT, BOOKING_PROXIMITY_MAX_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -50,14 +50,18 @@ export class UserProvider {
   phoneVerified?: boolean;
   users: Observable<User[]>;
   user: User;
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
+  public isRegistering;
+
+  constructor(
+    public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider) {
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider
+  ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -66,14 +70,14 @@ export class UserProvider {
   }
 
   verifyNumber(phoneNumber: string, code: string) {
-    return this.generalProvider.getJsonWebToken().then(token => {      
+    return this.generalProvider.getJsonWebToken().then(token => {
       return this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
         Phone: phoneNumber,
         Code: code,
         Email: this.currentUser.email
       }, {
-        headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
-      }).toPromise();
+          headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
+        }).toPromise();
     });
   }
 
@@ -83,7 +87,9 @@ export class UserProvider {
 
   logoutDotNet() {
     this.events.subscribe('LogoutDotNet', () => {
-      this.swalProvider.showInfo('La sesión ha expirado', 'error');
+      if(!this.isRegistering){
+        this.swalProvider.showInfo('La sesión ha expirado', 'error');
+      }
       this.hideLoader();
       this.logout();
     });
@@ -91,11 +97,11 @@ export class UserProvider {
 
   calculateDistanceEveryFiveMinutes() {
     this.commonCodeProvider.setInterval(() => {
-      this.updateUserPosition().then(res => {
-        if(this.currentUser){
-          this.storeProvider.calculateDistance(this.currentUser);
-        }
-      });
+      if (this.currentUser) {
+        this.updateUserPosition().then(res => {
+          this.storeProvider.calculateDistance(this.currentUser.lat, this.currentUser.long);
+        });
+      }
     }, 1000 * 60);
   }
 
@@ -111,7 +117,7 @@ export class UserProvider {
           this.updateUserPosition();
           observer.next();
         }).catch(e => {
-          if(e.statusText == 'Unknown Error'){
+          if (e.statusText == 'Unknown Error') {
             this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
             this.hideLoader()
             return;
@@ -120,7 +126,7 @@ export class UserProvider {
           this.hideLoader();
         });
       }).catch(e => {
-        if(e.statusText == 'Unknown Error'){
+        if (e.statusText == 'Unknown Error') {
           this.hideLoader();
           this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
           return;
@@ -188,7 +194,7 @@ export class UserProvider {
 
   isMailVerified() {
     this.authUser.reload();
-    return this.authUser.emailVerified;
+    return true;
   }
 
 
@@ -321,8 +327,8 @@ export class UserProvider {
           booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
           let now = this.generalProvider.getCalculatedTime();
           let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
-          let bookDateSubstracted = moment(booking.bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
-          let bookDateAdded = moment(booking.bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
+          let bookDateSubstracted = moment(booking.bookingDate).subtract(BOOKING_PROXIMITY_MIN_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
+          let bookDateAdded = moment(booking.bookingDate).add(BOOKING_PROXIMITY_MAX_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
           if (now.isAfter(bookDateAdded)) {
             store = this.storeProvider.findStoreById(booking.store.id);
             this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
@@ -331,7 +337,7 @@ export class UserProvider {
               this.addNotAssistedBooking();
             });
           }
-          booking.canCancel = bookDate.diff(now, 'minutes') > 60;
+          booking.canCancel = bookDate.diff(now, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT;
           if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
             booking.bookingDisabled = true;
           }
@@ -428,9 +434,9 @@ export class UserProvider {
 
   // login with facebook
   loginWithFacebook() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function () {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
       return firebase.auth().getRedirectResult();
-    }).then(function (result) {
+    }).then(function(result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;
@@ -468,9 +474,9 @@ export class UserProvider {
 
   // login with google
   loginWithGoogle() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function () {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
       return firebase.auth().getRedirectResult();
-    }).then(function (result) {
+    }).then(function(result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;
@@ -557,8 +563,10 @@ export class UserProvider {
 
   updateUserPosition() {
     return this.geolocation.getCurrentPosition().then((resp) => {
-      this.currentUser.lat = resp.coords.latitude;
-      this.currentUser.long = resp.coords.longitude;
+      if (this.currentUser) {
+        this.currentUser.lat = resp.coords.latitude;
+        this.currentUser.long = resp.coords.longitude;
+      }
     });
   }
   updateUserPositionWithUser(user) {

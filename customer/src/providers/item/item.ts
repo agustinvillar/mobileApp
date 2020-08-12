@@ -1,25 +1,25 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { Item } from "../../models/item";
-import { CartItem } from "../../models/cart-item";
 import { ItemReview } from "../../models/item-review";
 import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 
-/*
- Generated class for the ItemProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class ItemProvider {
-  private itemCollection: AngularFirestoreCollection<Item>;
+  private allItems: Array<Item>;
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
-  items:Array<Item>;
+  public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
+  items: Array<Item>;
 
-  constructor(public afs: AngularFirestore) {
-    this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
+  constructor(public afs: AngularFirestore, private commonProvider: CommonCodeProvider) {
+    this.allSnapshot().subscribe(res => {
+      this.allItems = res;
+      this.subsToAllItemSubject.next(res);
+    })
   }
 
   subToStoreItems(storeId) {
@@ -47,8 +47,12 @@ export class ItemProvider {
     }
   }
 
-  getAllMemory(){
+  getAllMemory() {
     return this.items;
+  }
+
+  getAllMemoryNoStore() {
+    return this.allItems;
   }
 
   // get all items
@@ -69,6 +73,16 @@ export class ItemProvider {
         resolve(items);
       });
     });
+  }
+
+  allSnapshot() {
+    return this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Item;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    })
   }
 
   // get item by category id
@@ -126,6 +140,36 @@ export class ItemProvider {
 
   get(id: string) {
     return this.afs.doc<Item>('items/' + id).valueChanges();
+  }
+
+  getRecommended(quantity: number, currentItem?: Item) {
+    let recommendedItems = this.items.filter(item => {
+      let filterItem = currentItem ? (currentItem.id != item.id) : true;
+      return this.hasImage(item) && item.recommended && filterItem;
+    });
+
+    if (recommendedItems.length > 0)
+      return this.commonProvider.getRandomItems(recommendedItems, quantity);
+    else
+      return this.getByMostSold(quantity, currentItem);
+  }
+
+  getByMostSold(quantity?: number, currentItem?: Item) {
+    let mostSoldItems = this.items.filter(item => {
+      let filterItem = currentItem ? (currentItem.id != item.id) : true;
+      return this.hasImage(item) && filterItem;
+    });
+
+    mostSoldItems.sort((a, b) => {
+      if (a.soldCount > b.soldCount) { return -1 }
+      if (a.soldCount < b.soldCount) { return 1 }
+      return 0;
+    });
+    return quantity ? mostSoldItems.slice(0, quantity) : mostSoldItems;
+  }
+
+  hasImage(item: Item) {
+    return item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB;
   }
 
 }

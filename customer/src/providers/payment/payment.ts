@@ -21,7 +21,7 @@ import firebase from 'firebase';
 import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import { PayGeoPayPage } from '../../pages/pay-geo-pay/pay-geo-pay';
 import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
-import { PaymentForEmail } from '../API/model/PaymentForEmail';
+import { PaymentForEmail, Discount } from '../API/model/PaymentForEmail';
 import { ModalController, Modal } from 'ionic-angular';
 import * as Enums from '../../providers/enums';
 
@@ -60,17 +60,16 @@ export class PaymentProvider {
   getCurrentUser() {
     return this.currentUser;
   }
-  
+
   add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
     let tot = tableOpening.totalToPay;
     if (debt) {
       tot = debt;
     }
     this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+      let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
       let topening = JSON.parse(JSON.stringify(tableOpening));
-      topening.orders = topening.orders.filter(o=>{
+      topening.orders = topening.orders.filter(o => {
         return o.status != Enums.orderStatus.Cancelado;
       });
       this.getPaymentInfo(paymentId).then(pay => {
@@ -80,13 +79,22 @@ export class PaymentProvider {
           tableOpening: topening,
           mailSended: false,
           status: "Confirmed",
-          totalToPay: tot,
+          totalToPay: pay.Amount,
           paymentDate: createdAt,
           rut: rut,
           type: "tableOpening",
           payMethod: pay.CardBrand,
           paymentType: pay.PaymentMethod,
-          paymentId:paymentId,
+          paymentId: paymentId,
+          provider: pay.Provider,
+          menooPercent: pay.MenooPercent,
+          restoPercent: pay.RestoPercent,
+          restoAmount: pay.RestoAmount,
+          menooAmount: pay.MenooAmount,
+          surcharge: pay.Surcharge,
+          discounts: pay.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          })
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
@@ -112,16 +120,14 @@ export class PaymentProvider {
 
   addBookingDebt(user: User, debt: number, payMethod, paymentId: number) {
     this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-
+      let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
       this.getPaymentInfo(paymentId).then(payment => {
         this.afs.collection<Payment>('payments').add({
           userId: this.userId,
           user: user,
           mailSended: false,
           status: "Confirmed",
-          totalToPay: debt,
+          totalToPay: payment.Amount,
           paymentDate: createdAt,
           type: "bookingDebt",
           payMethod: payment.CardBrand,
@@ -130,7 +136,16 @@ export class PaymentProvider {
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
           lastFourDigits: payment.Card.LastFourDigits,
-          paymentId:paymentId,
+          paymentId: paymentId,
+          provider: payment.Provider,
+          menooPercent: payment.MenooPercent,
+          restoPercent: payment.RestoPercent,
+          restoAmount: payment.RestoAmount,
+          menooAmount: payment.MenooAmount,
+          surcharge: payment.Surcharge,
+          discounts: payment.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          })
         }).catch((err) => { throw err; });
       }).catch(e => {
         const error: ErrorLog = {
@@ -149,8 +164,7 @@ export class PaymentProvider {
 
   addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
     this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+      let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
       let topening = JSON.parse(JSON.stringify(taOpening));
       this.getPaymentInfo(paymentId).then(payment => {
         this.afs.collection<Payment>('payments').add({
@@ -159,7 +173,7 @@ export class PaymentProvider {
           taOpening: topening,
           mailSended: false,
           status: "Confirmed",
-          totalToPay: taOpening.totalToPay,
+          totalToPay: payment.Amount,
           paymentDate: createdAt,
           type: "takeAway",
           payMethod: payment.CardBrand,
@@ -168,7 +182,16 @@ export class PaymentProvider {
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
           lastFourDigits: payment.Card.LastFourDigits,
-          paymentId:paymentId,
+          paymentId: paymentId,
+          provider: payment.Provider,
+          menooPercent: payment.MenooPercent,
+          restoPercent: payment.RestoPercent,
+          restoAmount: payment.RestoAmount,
+          menooAmount: payment.MenooAmount,
+          surcharge: payment.Surcharge,
+          discounts: payment.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          })
         }).catch(error => { throw error; })
       }).catch((e) => {
         const error: ErrorLog = {
@@ -198,9 +221,9 @@ export class PaymentProvider {
   getAll() {
     return this.payments;
   }
-  getPaymentByTableOpeningId(tableOpeningId) {    
+  getPaymentByTableOpeningId(tableOpeningId) {
     for (let payment of this.payments) {
-      if (payment.tableOpening && payment.tableOpening.id == tableOpeningId) {        
+      if (payment.tableOpening && payment.tableOpening.id == tableOpeningId) {
         return payment;
       } else if (payment.taOpening && payment.taOpening.id == tableOpeningId) {
         return payment;
@@ -338,4 +361,14 @@ export class PaymentProvider {
     return this.mercadopago.getCards();
   }
 
+  getDiscounts(total: number, bin: string, storeId: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/Discounts';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('total', total.toString()).append('bin', bin).append('storeId', storeId)
+      };
+      return this.http.get<Discount[]>(url, options).toPromise();
+    });
+  }
 }

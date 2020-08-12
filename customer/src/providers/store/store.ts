@@ -14,12 +14,7 @@ import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 
-/*
- Generated class for the StoreProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class StoreProvider {
   storeInUse: any;
@@ -34,7 +29,6 @@ export class StoreProvider {
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
 
     this.events.subscribe("gotTestingQuestion", () => {
-      this.events.unsubscribe("gotTestingQuestion");
       this.storesSubject = new BehaviorSubject<Array<Store>>([]);
       this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
         this.stores = stores;
@@ -43,10 +37,10 @@ export class StoreProvider {
     });
   }
 
-  calculateDistance(user) {
-    if (this.stores && user.lat && user.long) {
+  calculateDistance(userLat, userLong) {
+    if (this.stores && userLat && userLong) {
       this.stores.forEach(store => {
-        this.setStoreDistance(store, user);
+        this.setStoreDistance(store, userLat, userLong);
       });
     }
   }
@@ -180,9 +174,9 @@ export class StoreProvider {
     });
   }
 
-  setStoreDistance(store, user) {
+  setStoreDistance(store, userLat, userLong) {
     //calculate distance from user
-    let distanceCalulated = this.commonCodeProvider.distance(user.lat, user.long, store.lat, store.long);
+    let distanceCalulated = this.commonCodeProvider.distance(userLat, userLong, store.lat, store.long);
     store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
   }
 

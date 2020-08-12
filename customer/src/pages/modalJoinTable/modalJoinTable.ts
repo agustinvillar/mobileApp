@@ -116,7 +116,7 @@ export class ModalJoinTablePage {
   openTable(table, time) {
     this.storeProvider.getStoreById(table.storeId).then(res => {
       let store: any = res;
-      if (store.inProduction) {
+      if (store.inProduction && !store.isEditing) {
         if (this.getIfOpen(store, time)) {
           this.userProvider.updateUserPosition().then(() => {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -145,7 +145,7 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error');
+        !store.inProduction?this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error'):this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
     });
   }

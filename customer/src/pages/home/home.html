@@ -83,13 +83,13 @@
 
     <!-- STORES LIST -->
     <ion-list *ngIf="!noStoresInList" no-lines class="cards-container">
-      <div *ngFor="let store of storesInList">
+      <div *ngFor="let store of processedStoreList">
         <ion-card (click)="seeDetails(store)">
           <ion-item>
             <ion-thumbnail item-start>
               <ion-row *ngIf="store.logoImage">
                 <img [src]="store.logoImage" (load)="store.loaded = true" [hidden]="!store.loaded" />
-                <img src="{{ 'assets/img/categories/imagen de carga.png' }}" [hidden]="store.loaded">
+                <img src="{{ DEFAULT_IMG_PLACEHOLDER }}" [hidden]="store.loaded">
               </ion-row>
               <ion-row *ngIf="!store.logoImage">
                 <img src="'assets/img/ionic.png'">
