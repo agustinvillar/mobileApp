@@ -230,7 +230,7 @@ export class CloseTableCheckoutPage {
     if (this.prevFamily && this.tableOpening.payingForAll) {
       this.prevFamily.tableOpenings.forEach(oldTo => {
         this.tableFamily.tableOpenings.forEach(newTo => {
-          if (oldTo.id == newTo.id) {
+          if (oldTo.id == newTo.id && newTo.id != this.tableOpening.id) {
             if (oldTo.isPayingFlow && !newTo.isPayingFlow && oldTo.isPayingFlow != newTo.isPayingFlow && !newTo.closed) {
               name = newTo.userName;
             }

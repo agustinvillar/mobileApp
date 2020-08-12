@@ -134,7 +134,7 @@ export class TableProvider {
     let totalToPayWithPropina = 0;
     let cutleryAmount = 0;
     for (let tableOpening of family.tableOpenings) {
-      if (!tableOpening.closed && !tableOpening.isPayingFlow) {
+      if (!tableOpening.closed && (tableOpening.id == tableOpeningPaying.id || !tableOpening.isPayingFlow)) {
         totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
         if (culteryPrice > 0 && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
           cutleryAmount++;
@@ -346,7 +346,7 @@ export class TableProvider {
           let someonPayingForAll = false;
           let tToChange;
           family.tableOpenings.forEach(t => {
-            if(t.payingForAll && !t.closed) someonPayingForAll = true;
+            if(t.id != tableOpening.id && t.payingForAll && !t.closed) someonPayingForAll = true;
             if (t.id == tableOpening.id){
               tToChange = t;
               t.isPayingFlow = paying
@@ -378,8 +378,12 @@ export class TableProvider {
               to.cashPaymentConfirmed = false;
               to.payWithPOS = posPay;
               to.paidByOther = false;
+              if(tableOpening.tipAmount) to.tipAmount = tableOpening.tipAmount;
+              if(tableOpening.tipPercentage) to.tipPercentage = tableOpening.tipPercentage;
               if (!to.payingForAll) {
                 this.calculateTotalToPayFamily(family, culteryPrice, booking);
+              }else{
+                this.calculateTotalToPayForAll(family,to,culteryPrice, booking);
               }
             }
           });
