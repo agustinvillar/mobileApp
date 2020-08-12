@@ -5,7 +5,6 @@ export class Category {
   thumbnail?: string;
   itemCount?: number;
   fileName: string;
-  isActive?: boolean;
 
   constructor() {
   }
