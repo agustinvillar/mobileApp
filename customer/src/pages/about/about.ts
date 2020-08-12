@@ -284,7 +284,7 @@ export class AboutPage {
     this.isOpen = result.status != false;
     this.openText = result.text;
     this.store.hasAvailability = this.checkStoreHasAvailability();
-    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
+    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time);
     this.checkTakeAwayAvailability();
   }
 
@@ -341,7 +341,9 @@ export class AboutPage {
         }
         let now = moment(time, 'YYYY-MM-DD HH:mm');
         let shift = this.commonCodeProvider.checkShift(this.store, now, true);
-        if(this.isTakeAwayOpen && !shift.currentOpen && shift.open <= now){
+        let firstOpenVsNow = shift.closes > now;
+        let secondShiftVsNow = shift.secondCloses && shift.secondCloses > now;
+        if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
           this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
           this.isTakeAwayOpen = false;
         }

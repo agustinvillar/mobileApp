@@ -54,6 +54,9 @@
               <ion-row>
                 <ion-col><h3>{{ option.title }}</h3></ion-col>
               </ion-row>
+              <ion-row *ngIf="option.description && option.description!=''">
+                <ion-col>{{ option.description }}</ion-col>
+              </ion-row>
               <div *ngFor="let opt of option.options, let j = index">
 
                 <ion-row *ngIf="item.options[i].selectMultiple && item.options[i].optionalSelect && (opt.active || opt.active == undefined)" class="option-row">               

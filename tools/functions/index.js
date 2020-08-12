@@ -31,6 +31,7 @@ const os = require('os');
 const fs = require('fs');
 
 const nodemailer = require('nodemailer');
+const { database } = require('firebase-admin');
 const mailTransport = nodemailer.createTransport({
   service: 'gmail',
   host: 'smtp.gmail.com',
@@ -148,35 +149,35 @@ const GEOPAY = 2;
 
 //daily backup
 exports.scheduledFirestoreExport = functions.pubsub
-                                            .schedule('0 4 * * *')
-                                            .timeZone('America/Montevideo')
-                                            .onRun((context) => {
-  
-  const projectId = process.env.GCP_PROJECT || process.env.GCLOUD_PROJECT;
-  const databaseName =
-    client.databasePath(projectId, '(default)');
+  .schedule('0 4 * * *')
+  .timeZone('America/Montevideo')
+  .onRun((context) => {
 
-  return client.exportDocuments({
-    name: databaseName,
-    outputUriPrefix: bucket,
-    // Leave collectionIds empty to export all collections
-    // or set to a list of collection IDs to export,
-    // collectionIds: ['users', 'posts']
-    collectionIds: []
+    const projectId = process.env.GCP_PROJECT || process.env.GCLOUD_PROJECT;
+    const databaseName =
+      client.databasePath(projectId, '(default)');
+
+    return client.exportDocuments({
+      name: databaseName,
+      outputUriPrefix: bucket,
+      // Leave collectionIds empty to export all collections
+      // or set to a list of collection IDs to export,
+      // collectionIds: ['users', 'posts']
+      collectionIds: []
     })
-  .then(responses => {
-    const response = responses[0];
-    console.log(`Operation Name: ${response['name']}`);
-    return response;
-  })
-  .catch(err => {
-    console.error(err);
-    throw new Error('Export operation failed');
+      .then(responses => {
+        const response = responses[0];
+        console.log(`Operation Name: ${response['name']}`);
+        return response;
+      })
+      .catch(err => {
+        console.error(err);
+        throw new Error('Export operation failed');
+      });
   });
-});
 
 // listen for new order created then calculate order value
-exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate((snap, context) => {  
+exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate((snap, context) => {
   // Grab the current value of what was written to the Realtime Database
   const data = snap.data();
   const userId = data.userId;
@@ -184,32 +185,32 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
   const content = data.content;
   const payload = {
     notification: {
-        title: title,
-        body: content,
+      title: title,
+      body: content,
     }
   }
 
-  const devicesRef  =  admin.firestore().collection('devices').where('userId', '==', userId);
-  return new Promise((resolve, reject)=>{
+  const devicesRef = admin.firestore().collection('devices').where('userId', '==', userId);
+  return new Promise((resolve, reject) => {
     devicesRef.get()
-    .then(snapshot => {
-      if (snapshot.empty) {
-        reject("tooo mal");
-      }
-      var tokens = [];
-      snapshot.forEach(doc => {
-        const token =  doc.data().token;
-        tokens.push( token )
+      .then(snapshot => {
+        if (snapshot.empty) {
+          reject("tooo mal");
+        }
+        var tokens = [];
+        snapshot.forEach(doc => {
+          const token = doc.data().token;
+          tokens.push(token)
+        });
+        resolve(admin.messaging().sendToDevice(tokens, payload));
+      })
+      .catch(err => {
+        reject(err);
       });
-      resolve(admin.messaging().sendToDevice(tokens, payload));
-    })
-    .catch(err => {
-      reject(err);
-    });
   })
 });
 
-exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((snap, context) => {  
+exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((snap, context) => {
   // Grab the current value of what was written to the Realtime Database
   const original = snap.data();
 
@@ -234,7 +235,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
     itemDocRef.get().then(function (snapshot) {
       if (snapshot.exists) {
         soldCount = snapshot.data().soldCount ? snapshot.data().soldCount + item.quantity : item.quantity;
-        itemDocRef.update({soldCount: soldCount});
+        itemDocRef.update({ soldCount: soldCount });
       }
     });
   });
@@ -245,12 +246,12 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
   });
   // write total to firebase
   // should convert total to float
-  return snap.ref.set({total: total.toFixed(2) / 1}, {merge: true});
+  return snap.ref.set({ total: total.toFixed(2) / 1 }, { merge: true });
 });
 
 
 // listen to order update
-exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((change, context) => {  
+exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((change, context) => {
   // Grab the current value of what was written to the Realtime Database
   const newValue = change.after.data();
   // Grab previous value for comparison
@@ -262,13 +263,13 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
     if (previousValue.status) {
       admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
         orderId: context.params.orderId
-      });      
+      });
     }
   }
 });
 
 // listen to item created
-exports.itemOnCreate = functions.firestore.document('items/{itemId}').onCreate((snap, context) => {  
+exports.itemOnCreate = functions.firestore.document('items/{itemId}').onCreate((snap, context) => {
   // Grab the current value of what was written to the Realtime Database
   const original = snap.data();
 
@@ -276,7 +277,7 @@ exports.itemOnCreate = functions.firestore.document('items/{itemId}').onCreate((
 });
 
 // listen to item deleted
-exports.itemOnDelete = functions.firestore.document('items/{itemId}').onDelete((snap, context) => {  
+exports.itemOnDelete = functions.firestore.document('items/{itemId}').onDelete((snap, context) => {
   // Grab the current value of what was written to the Realtime Database
   const original = snap.data();
 
@@ -284,10 +285,10 @@ exports.itemOnDelete = functions.firestore.document('items/{itemId}').onDelete((
 });
 
 // listen for item review then update item & store rating
-exports.calRate = functions.firestore.document('items/{itemId}/reviews/{reviewId}').onCreate((snap, context) => {  
+exports.calRate = functions.firestore.document('items/{itemId}/reviews/{reviewId}').onCreate((snap, context) => {
   // Grab the current value of what was written to the Realtime Database
   const original = snap.data();
-  
+
   var itemDocRef = admin.firestore().collection('items').doc(context.params.itemId);
 
   // calculate avg rating for item
@@ -336,46 +337,47 @@ var updateItemCount = function (storeId) {
 
   return admin.firestore().collection('items').where('storeId', '==', storeId).get().then(function (docs) {
     itemCount = docs.size;
-    return storeDocRef.update({itemCount: itemCount});
+    return storeDocRef.update({ itemCount: itemCount });
   });
 
 }
 
 // listen for new booking created and notify
-exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').onCreate((snap, context) => {  
+exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').onCreate((snap, context) => {
   // log record detail
   console.log('Received booking', context.params.bookingId);
 
   // set order number
   var bookingSettingDocRef = admin.firestore().collection('settings').doc('booking');
-  bookingSettingDocRef.get().then(doc => {
-    let val = 2018000001;
-    if (doc.exists) {
-      val = doc.data().bookingNumber + 1;
-      bookingSettingDocRef.update({bookingNumber: val, printed: true});
-    } else {
-      bookingSettingDocRef.set({bookingNumber: val});
-    }
-    snap.ref.set({bookingNumber: val}, {merge: true});
-  });
-});
 
-
+  return admin.firestore().runTransaction(transaction => {
+    return transaction.get(bookingSettingDocRef).then(doc => {
+      let val = 2018000001;
+      if (doc.exists) {
+        val = doc.data().bookingNumber + 1;
+        transaction.update(bookingSettingDocRef, { bookingNumber: val, printed: true });
+      } else {
+        bookingSettingDocRef.set({ bookingNumber: val });
+      }
+      snap.ref.set({ bookingNumber: val }, { merge: true });
+    })
+  })
   // send notifications to store
   // admin.firestore().collection('notifications').doc(original.store.id).collection('orders').add({
   //   orderId: event.params.orderId
   // });
+});
 
 
-exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate((snap, context) => {  
+exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate((snap, context) => {
   // Grab the current value of what was written to the Realtime Database
   const original = snap.data();
 
   //check if it's a tableOpening or a TakeAwayOpening
   var taOrTo = "";
-  if(original.tableOpening!=undefined){
-    taOrTo =original.tableOpening;
-  }else{
+  if (original.tableOpening != undefined) {
+    taOrTo = original.tableOpening;
+  } else {
     taOrTo = original.taOpening;
   }
   const email = original.user.email; // The email of the user.
@@ -386,11 +388,11 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const time = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
   const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=f4abbe26-25b2-4bf8-b020-75d7da35ec2c";
   const logoLink = "https://www.menoo.com.uy/"
-  const color ="#ff5809";
+  const color = "#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
   var detail = `Aquí está el comprobante generado por la orden en: ${restaurant} el ${time}`;
-  var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
-  var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
+  var tableCol1 = ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
+  var tableCol12 = ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
   var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
   var body = `<!DOCTYPE html><html><head> <meta charset="utf-8"> <meta http-equiv="x-ua-compatible" content="ie=edge"> <title>Email Receipt</title> <meta name="viewport" content="width=device-width, initial-scale=1"> <style type="text/css"> body, table, td, a { -ms-text-size-adjust: 100%; /* 1 */ -webkit-text-size-adjust: 100%; /* 2 */ } table, td { mso-table-rspace: 0pt; mso-table-lspace: 0pt; } img { -ms-interpolation-mode: bicubic; } a[x-apple-data-detectors] { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; color: inherit !important; text-decoration: none !important; } div[style*="margin: 16px 0;"] { margin: 0 !important; } body { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; } table { border-collapse: collapse !important; } a { color: #1a82e2; } img { height: auto; line-height: 100%; text-decoration: none; border: 0; outline: none; } </style></head><body style="background-color: ${color}"> <div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;"> </div> <table border="0" cellpadding="0" cellspacing="0" width="100%"> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${color};"> <tr> <td align="center" valign="top" style="padding: 36px 24px;"><a href=${logoLink}> <img src=${logo} alt="Logo" border="0" width="200" style="display: block; width: 200px; max-width: 200px; min-width: 48px;"></a> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-bottom: 0%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; border-top: 3px solid #d4dadf;"> <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">${header}</h1> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top: 5%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <p style="margin: 0;">${detail}</p> </td> </tr> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10%; padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <div style=" border: 1px solid #C8C1BF;padding: 3%;"> <h3>TOTAL</h3> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
   var flag = false;
@@ -404,42 +406,42 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     body+=  tableCol1 +`Código de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
   }
 
-  body+=`</table></div></td><tr><td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
+  body += `</table></div></td><tr><td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
 
   for (var i = 0; i < orders.length; i++) {
 
-    if(orders[i].status==STATUS_SERVED || original.taOpening!=undefined){
+    if (orders[i].status == STATUS_SERVED || original.taOpening != undefined) {
       flag = true;
-      for (var j = 0; j < orders[i].items.length; j++){
+      for (var j = 0; j < orders[i].items.length; j++) {
         item = orders[i].items[j];
         itemPrice = item.subTotal;
         //check the variations of the order.item, if there is any, set the html string to var to add to body later (to keep hierarchy in the table).
         //this is done first because I need to discount the price from the subtotal, since its already added beforehand and I need the original number.
-        if(orders[i].items[j].options!=null){
-          for(var h = 0; h< item.options.length;h++){
-            variations+=  tableCol12 +` -`+ item.options[h].name+tableCol2+` $U`+ item.options[h].price+`</td></tr>`;
+        if (orders[i].items[j].options != null) {
+          for (var h = 0; h < item.options.length; h++) {
+            variations += tableCol12 + ` -` + item.options[h].name + tableCol2 + ` $U` + item.options[h].price + `</td></tr>`;
             itemPrice -= item.options[h].price;
           }
-        }else{
-          variations="";
+        } else {
+          variations = "";
         }
         //adds the rows to body, now with the price updated!
-        body+=  tableCol1 +  item.name+` x`+item.quantity+tableCol2+` $U`+itemPrice+`</td></tr>`;
-        body+= variations;
+        body += tableCol1 + item.name + ` x` + item.quantity + tableCol2 + ` $U` + itemPrice + `</td></tr>`;
+        body += variations;
       }
     }
   }
   const extras = taOrTo.extras;
   var extrasString = "";
-  if(extras!=null){
+  if (extras != null) {
     for (var i = 0; i < extras.length; i++) {
-          if(extras[i].price>0){
-            extrasString+=  tableCol1 +extras[i].name+tableCol2+` $U`+extras[i].price+`</td></tr>`;
-         }
+      if (extras[i].price > 0) {
+        extrasString += tableCol1 + extras[i].name + tableCol2 + ` $U` + extras[i].price + `</td></tr>`;
       }
+    }
   }
-  if(extrasString!=""){
-    body+= tableCol1 + `<b>Extras:</b></td></tr>` +extrasString;
+  if (extrasString != "") {
+    body += tableCol1 + `<b>Extras:</b></td></tr>` + extrasString;
   }
 
   if(flag){
@@ -488,11 +490,11 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     if (original.paymentType === CASH) {
       payMethodText = original.paymentType;
     } else if (original.paymentType === CREDIT_CARD) {
-      payMethodText = original.payMethod.toUpperCase() + " terminada en " + original.lastFourDigits;  
+      payMethodText = original.payMethod.toUpperCase() + " terminada en " + original.lastFourDigits;
     }
-    
+
     if (payMethodText) {
-      body+=tableCol1 +`Método de pago:`+ tableCol2 +`<span>`+payMethodText+`</span></td></tr>`;
+      body += tableCol1 + `Método de pago:` + tableCol2 + `<span>` + payMethodText + `</span></td></tr>`;
     }
 
     
@@ -513,7 +515,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   return null;
 });
 
-exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{resetPasswordId}').onCreate((snap, context) => {  
+exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{resetPasswordId}').onCreate((snap, context) => {
   // Grab the current value of what was written to the Realtime Database
   const original = snap.data();
 
@@ -535,7 +537,7 @@ exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{res
 });
 
 // listen to payment update
-exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').onUpdate((change, context) => {  
+exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').onUpdate((change, context) => {
   // Grab the current value of what was written to the Realtime Database
   const newValue = change.after.data();
   // Grab previous value for comparison
@@ -549,7 +551,7 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
     const date = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
     const totalToPay = newValue.totalToPay;    
 
-    let store = ""; 
+    let store = "";
     if (newValue.taOpening && newValue.taOpening.orders) {
       store = newValue.taOpening.orders[0].store.name;
     } else if (newValue.tableOpening && newValue.tableOpening.orders) {

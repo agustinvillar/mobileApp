@@ -61,7 +61,10 @@ export class CommonCodeProvider {
         let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
         message += " o entre las " + secondShiftWithMargins.nowPlusLimit.format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.format('HH:mm');
       }
-    } else {
+    } else if(shift.secondOpen > moment()){
+      let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
+      message += " o entre las " + secondShiftWithMargins.nowPlusLimit.format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.format('HH:mm');
+    }else{
       message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
     }
     return { result: result, message: message };
