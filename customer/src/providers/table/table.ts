@@ -343,12 +343,19 @@ export class TableProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let family = doc.data();
+          let someonPayingForAll = false;
+          let tToChange;
           family.tableOpenings.forEach(t => {
+            if(t.payingForAll && !t.closed) someonPayingForAll = true;
             if (t.id == tableOpening.id){
+              tToChange = t;
               t.isPayingFlow = paying
               t.paidByOther = false;
             }
           });
+          if(someonPayingForAll){
+            tToChange.paidByOther = true;
+          }
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,
           })

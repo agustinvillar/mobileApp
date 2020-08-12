@@ -29,15 +29,18 @@
       *ngIf="tableOpeningFamily && tableOpeningFamily.tableOpenings.length > 0 && allOtherOrders && allOtherOrders.length>0"
       class="cards-container flex-stretch">
       <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings">
-        <div
-          *ngIf="tableOpening.userId != userId || (tableOpening.confirmationCash || tableOpening.isPayingFlow)">
+        <div *ngIf="tableOpening.userId != userId && (tableOpening.confirmationCash || tableOpening.isPayingFlow)">
           <h1>{{tableOpening.userName}}</h1>
           <ion-card>
-              <ion-item>
-                  <ion-col>Pagando...</ion-col>
-              </ion-item>
-            </ion-card>
+            <ion-item>
+              <h1>
+                <ion-icon name="ios-cash" color="primary" style="font-size: 30px;"></ion-icon> Pagando...
+              </h1>
+            </ion-item>
+          </ion-card>
         </div>
+      </div>
+      <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings">
         <div
           *ngIf="tableOpening.userId != userId && tableOpening.orders && tableOpening.orders.length > 0 && !tableOpening.closed && !tableOpening.confirmationCash && !tableOpening.paymentId && !tableOpening.cashPaymentConfirmed && !tableOpening.isPayingFlow">
           <h1>{{tableOpening.userName}}</h1>

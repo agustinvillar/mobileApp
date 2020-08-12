@@ -26,5 +26,6 @@ export const ERROR_REDIRECTION_FAILED = 'Hubo un problema, por favor reinicie la
 export const ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION = 'si abandona esta pantalla se olvidará su elección de pagar por todos, permitiendo a los demás integrantes seguir pidiendo.';
 export const ERROR_PAY_FOR_ALL_NAVIGATION_TITLE = '¿Desea dejar de pagar por todos?';
 export const ERROR_PAY_FOR_ALL_ALREADY_PAYING= ' ya está pagando por todos';
+export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED= 'ahora también estás pagando por ';
 
 

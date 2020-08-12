@@ -169,7 +169,6 @@ export class OrderProvider {
 
   filterOtherPeopleOrders(tableOpeningFamily, tableOpening){
    let allOtherOrders = [];
-   debugger;
     tableOpeningFamily.tableOpenings.forEach(to=>{
       if(to.id != tableOpening.id && !to.closed && !to.confirmationCash && !to.isPayingFlow){
         this.commonCodeProvider.concatArray(allOtherOrders, to.orders);

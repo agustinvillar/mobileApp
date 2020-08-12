@@ -26,16 +26,15 @@ import * as Enums from '../../providers/enums';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import { Card } from '../../models/card';
-import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { NotificationUserProvider } from '../../providers/notificationUser/notificationUser';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
-import { LandingPage } from '../landing/landing';
 import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
-import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION } from '../../providers/errors';
+import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED } from '../../providers/errors';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -86,7 +85,8 @@ export class CloseTableCheckoutPage {
   discounts: Discount[];
   loadingDiscounts: boolean;
   payAllOrders?: Array<Order> = [];
-  canPayForAll:boolean = false;
+  canPayForAll: boolean = false;
+  prevFamily: TableOpeningFamily;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -101,8 +101,8 @@ export class CloseTableCheckoutPage {
     this.surcharge = this.settingsProvider.getSurcharge();
   }
 
-  ionViewWillEnter(){
-    if(!this.propina) this.propina = 10;
+  ionViewWillEnter() {
+    if (!this.propina) this.propina = 10;
   }
 
   ionViewDidEnter() {
@@ -114,14 +114,16 @@ export class CloseTableCheckoutPage {
     }
     this.user = this.userProvider.getCurrentUser();
 
-    
+
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
       this.tableFamily = res;
       let orders = this.orderProvider.getFamOrdersMemory();
       this.orderProvider.getFamilyOrders(this.tableFamily, orders);
       this.tableOpening = this.tableProvider.getCurrentTableOpening();
+      this.checkIfSomeoneJoinedPayForAll();
       this.calculateTotalToPay();
-      if(this.tableOpening.payingForAll) this.loadingProvider.dismiss();
+      if (this.tableOpening.payingForAll) this.loadingProvider.dismiss();
       if (this.tableFamily.bookingId) {
         this.bookingProvider.getBooking(this.tableFamily.bookingId).then(res => {
           let aux: any = res;
@@ -187,8 +189,7 @@ export class CloseTableCheckoutPage {
           })
         }
       }
-    })
-
+    });
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
@@ -224,12 +225,33 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  checkIfIcanStillPay(){
-    this.canPayForAll = false;
-    for(let to of this.tableFamily.tableOpenings){
-      if(to.id != this.tableOpening.id) this.canPayForAll = this. canPayForAll || (!to.closed && !to.confirmationCash && !to.isPayingFlow);
+  checkIfSomeoneJoinedPayForAll() {
+    let name;
+    if (this.prevFamily && this.tableOpening.payingForAll) {
+      this.prevFamily.tableOpenings.forEach(oldTo => {
+        this.tableFamily.tableOpenings.forEach(newTo => {
+          if (oldTo.id == newTo.id) {
+            if (oldTo.isPayingFlow && !newTo.isPayingFlow && oldTo.isPayingFlow != newTo.isPayingFlow && !newTo.closed) {
+              name = newTo.userName;
+            }
+            if (oldTo.confirmationCash && !oldTo.cashPaymentConfirmed && !newTo.confirmationCash && !newTo.cashPaymentConfirmed) {
+              name = newTo.userName;
+            }
+          }
+        });
+      });
+      if (name) {
+        this.swalProvider.showInfo(MSG_PAY_FOR_ALL_NEW_TABLE_JOINED + name, 'error');
+      }
     }
-    if(this.tableOpening.payingForAll && !this.canPayForAll){
+  }
+
+  checkIfIcanStillPay() {
+    this.canPayForAll = false;
+    for (let to of this.tableFamily.tableOpenings) {
+      if (to.id != this.tableOpening.id) this.canPayForAll = this.canPayForAll || (!to.closed && !to.confirmationCash && !to.isPayingFlow);
+    }
+    if (this.tableOpening.payingForAll && !this.canPayForAll) {
       this.tableProvider.transactionPayAll(this.tableOpening, false);
     }
   }
@@ -262,7 +284,7 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCreditCard() {
-    this.tableProvider.transactionIsOnPayPage(this.tableOpening, true).then(res=>{
+    this.tableProvider.transactionIsOnPayPage(this.tableOpening, true).then(res => {
       const modal = this.paymentProvider.getPaymentModal({
         amount: this.payAmount(),
         type: PaymentOrderType.TABLE_OPENING,
@@ -291,10 +313,10 @@ export class CloseTableCheckoutPage {
   }
 
   executeCloseTableTransaction(closed, paymentId) {
-    this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll?this.payAllOrders:this.tableOpening.orders);
+    this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
     this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.culteryPrice, this.tableOpening.payingForAll)
       .then(() => {
-        if(this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
+        if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
@@ -443,7 +465,7 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
-    if(!this.tableOpening.closed){
+    if (!this.tableOpening.closed) {
       this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
       this.tableOpening.culteryPriceAmount = 0;
       this.tableOpening.cutleryPriceTotal = 0;
