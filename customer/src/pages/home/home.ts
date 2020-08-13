@@ -1,6 +1,6 @@
 import { NewCategory } from '../../models/newCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
+import { NavController, ModalController, AlertController, MenuController, Platform, NavParams } from 'ionic-angular';
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
@@ -36,11 +36,11 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
-import { Market } from '../../models/market';
-import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import { Market } from '../../models/market';
+const FIFTEEN_DAYS = 15;
 
 @Component({
   selector: 'page-home',
@@ -97,6 +97,7 @@ export class HomePage {
   tables: Array<Table>;
   listWithFilter: any;
   itemList: any;
+  isFifteenDaysOld: boolean;
 
 
   //lisf of filters applied
@@ -163,6 +164,9 @@ export class HomePage {
   arrayBookings: any;
   currentOrderSubscription: Subscription;
 
+  pageFirstLoad: boolean = true;
+  marketPlace: Market;
+
   filters = [
     {
       id: 'sn7X0Q96ylTtErwQvf08',
@@ -188,8 +192,6 @@ export class HomePage {
   storesSubscription: Subscription;
   itemsSubscription: Subscription;
   loaderDelay: boolean = false;
-  pageFirstLoad: boolean = true;
-  marketPlace: Market;
 
 
   constructor(
@@ -248,6 +250,7 @@ export class HomePage {
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.userProvider.getNavigation();
+
     this.marketPlace = this.navParams.get('market');
     if (this.marketPlace) {
       this.pageTitle = this.marketPlace.marketName;
@@ -281,9 +284,6 @@ export class HomePage {
         this.navCtrl.setRoot(LandingPage)
       }
     });
-    let menu = this.menuCtrl.get('myMenu')
-    menu.swipeEnable(true);
-    this.menuCtrl.enable(true);
     this.events.subscribe('menu:closed', () => {
       this.platform.registerBackButtonAction(() => {
         if (this.navCtrl.canGoBack()) {
@@ -294,18 +294,32 @@ export class HomePage {
       });
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
+      this.menuCtrl.enable(true);
     });
     this.events.subscribe('menu:opened', () => {
       this.platform.registerBackButtonAction(() => {
         this.menuCtrl.close();
       });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+      this.menuCtrl.enable(true);
     });
-    this.marketPlace = this.navParams.get('market');
-    if (this.marketPlace) {
-      this.pageTitle = this.marketPlace.marketName;
-    }
   }
 
+  ionViewDidEnter() {
+    this.menuCtrl.enable(true);
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+  }
+
+  showNewStoreSign(store: Store){
+    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
+    let diffDays = moment.duration((moment(now, 'YYYY-MM-DD')).diff(moment(store.createdAt, 'YYYY-MM-DD'))).asDays();
+    if(diffDays < FIFTEEN_DAYS && store.rating == 0){
+      return true;
+    }
+    return false;
+  }
 
   // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
   setDelay() {
@@ -317,7 +331,7 @@ export class HomePage {
   }
 
   viewRestaurant(store) {
-    this.nav.push(CategoriesPage, { store: store, isTakeAway: false });
+    this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace });
   }
 
   seeDetails(store) {
@@ -336,7 +350,7 @@ export class HomePage {
           Swal.close();
         });
       } else {
-        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace });
+        this.nav.push(AboutPage, { store: store, user: this.user });
       }
       this.hideLoader();
     }).catch(() => {
@@ -467,7 +481,7 @@ export class HomePage {
     } else {
       newStoreArray = this.storesInList.filter(e => !e.isResto && !e.isTakeAway && e.isMarket);
     }
-    return newStoreArray;
+    return newStoreArray;	  
   }
 
   showStoresByCategories() {
@@ -909,14 +923,12 @@ export class HomePage {
 
   async applyFilters() {
     this.filterCount = 0;
-    this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-    if (this.marketPlace) {
-      this.storesInList = this.storesInList.filter(store => { return store.market && store.market.id == this.marketPlace.id });
-    }
-    this.checkUserPositionAndApplyView();
     this.isFiltered();
     let filterApplied = false;
 
+    if (this.marketPlace) {
+      this.storesInList = this.storesInList.filter(store => { return store.market && store.market.id == this.marketPlace.id });
+    }
     this.filteredStoreList = this.storesInList;
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
@@ -996,13 +1008,9 @@ export class HomePage {
       this.ApplyMoodFilters();
       filterApplied = true;
     }
-    if (!filterApplied) {
-      this.sortStoresByDistance();
-    }
     if (this.searchTerm) {
       this.searchByWord();
     }
-    
     if (!filterApplied) {
       await this.sortStoresByDistance();
     }    
