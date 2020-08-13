@@ -330,33 +330,24 @@ export class HomePage {
     this.loaderDelay = true;
   }
 
-  viewRestaurant(store) {
-    this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace });
-  }
-
   seeDetails(store) {
     this.showLoader();
-    this.generalProvider.getServerTime().then(() => {
-      if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
-        this.swalProvider.showClearCartEnter();
-        let btn = document.getElementById("btnTakeAwayEnterConfirm");
-        btn.addEventListener("click", () => {
-          Swal.close();
-          this.cartProvider.emptyCart();
-          this.nav.push(AboutPage, { store: store, user: this.user });
-        });
-        let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-        btn2.addEventListener("click", () => {
-          Swal.close();
-        });
-      } else {
-        this.nav.push(AboutPage, { store: store, user: this.user });
-      }
-      this.hideLoader();
-    }).catch(() => {
-      this.swalProvider.showInfo('hubo un problema, vuelva a intentarlo', 'error');
-      this.hideLoader();
-    });
+    if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
+      this.swalProvider.showClearCartEnter();
+      let btn = document.getElementById("btnTakeAwayEnterConfirm");
+      btn.addEventListener("click", () => {
+        Swal.close();
+        this.cartProvider.emptyCart();
+        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
+      });
+      let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
+      btn2.addEventListener("click", () => {
+        Swal.close();
+      });
+    } else {
+      this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
+    }
+    this.hideLoader();
   }
 
   goToMap() {
