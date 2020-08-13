@@ -331,6 +331,7 @@ export class HomePage {
   }
 
   viewRestaurant(store) {
+    debugger;
     this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace });
   }
 

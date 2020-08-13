@@ -110,16 +110,7 @@
             <ion-col>
               {{ openText }}
             </ion-col>
-            <!-- <ion-col class="icon-col" (click)="toggleDescription('openingTime')" tappable>
-              <ion-icon *ngIf="showDescription == 'openingTime'" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription !== 'openingTime'" name="ios-arrow-down"></ion-icon>
-            </ion-col> -->
           </ion-row>
-          <!-- <ion-row *ngIf="showDescription == 'openingTime'">
-            <ion-col></ion-col>
-          </ion-row>    -->
-
-          <!-- ADDRESS -->
           <ion-row (click)="toggleDescription('address')" tappable>
             <ion-col class="text-bold">
               El lugar:
@@ -358,7 +349,7 @@
               <ion-col class="unset-grow">${{ item.price }}</ion-col>
             </ion-row>
           </div>
-          <div *ngIf="navigation==2">
+          <div *ngIf="navigation==2 || navigation==3 ">
             <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
               <ion-item>
                 <ion-thumbnail no-margin item-start [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
