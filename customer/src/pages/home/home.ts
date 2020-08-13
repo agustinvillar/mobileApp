@@ -505,13 +505,9 @@ export class HomePage {
     filterModal.present();
   }
 
-  initStores() {
-    this.storesInList = this.stores
-    this.categoriesFiltered = new Array<NewCategory>();
-    this.itemProvider.all(this.itemList).then(items => {
-      this.itemList = items;
-    });
-    this.loadClosedOpenStatusForRestos();
+  async initStores() {    
+    this.itemList = this.itemProvider.getAllMemoryNoStore();
+    this.applyViewToRestosList();
     this.setStoreUserData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
