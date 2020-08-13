@@ -46,7 +46,8 @@
             </div>
           </div>
           <div padding-bottom>
-            <span class="pull-right text-08Gray">${{ item.price }} x {{ item.quantity }}</span>
+            <span *ngIf="currentTA.orderType!=TakeAway || !item.priceTA || item.priceTA<=0" class="pull-right text-08Gray">${{ item.price }} x {{ item.quantity }}</span>
+            <span *ngIf="currentTA.orderType==TakeAway && item.priceTA && item.priceTA>0" class="pull-right text-08Gray">${{ item.priceTA }} x {{ item.quantity }}</span>
             <div class="clear"></div>
           </div>
         </div>
