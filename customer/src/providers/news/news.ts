@@ -27,12 +27,6 @@ export class NewsProvider {
     })
   }
 
-  updateSended(menews){
-    return this.afs.collection<NewsMessage>('NewsMessages', ref=> ref.where('userId', '==', menews.userId)).ref.doc(menews.id).update({
-      sended: true
-    })
-  }
-
   deleteNewForUser(menews){
     return this.afs.collection<NewsMessage>('NewsMessages', ref=> ref.where('userId', '==', menews.userId)).ref.doc(menews.id).delete();
   }

@@ -419,7 +419,6 @@ export class MyApp {
   showNewsModal(news){
     if(moment(moment.now()).isSameOrAfter(moment(news.dateFrom), 'days') || moment(moment.now()).isSameOrBefore(moment(news.dateTo), 'days')){
       let newsModal = this.modalCtrl.create(NewsmodalPage, {news: news}, {cssClass: 'newsModal'});
-      this.newsProvider.updateSended(news[0]);
       newsModal.present();
     }
   }
