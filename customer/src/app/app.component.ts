@@ -417,7 +417,7 @@ export class MyApp {
     })
   }
   showNewsModal(news){
-    if(moment(moment.now()).isSameOrAfter(moment(news.dateFrom), 'days') || moment(moment.now()).isSameOrBefore(moment(news.dateTo), 'days')){
+    if(moment(moment.now(), 'YYYY-MM-DD').isSameOrAfter(moment(news.dateFrom, 'YYYY-MM-DD'), 'days') || moment(moment.now(), 'YYYY-MM-DD').isSameOrBefore(moment(news.dateTo, 'YYYY-MM-DD'), 'days')){
       let newsModal = this.modalCtrl.create(NewsmodalPage, {news: news}, {cssClass: 'newsModal'});
       news.forEach(n=>{
         this.newsProvider.updateSended(n);
