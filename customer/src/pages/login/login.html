@@ -31,8 +31,8 @@
     <ion-row class="bottom-links">
       <ion-col>
         <span class="link" (tap)="loginWithMail()" tappable>ingresar con email</span>
-        <span class="separator"> | </span>      
-        <span  *ngIf="!loginNeeded" class="link" (tap)="guestAccess()" tappable>seguir como invitado</span>
+        <span *ngIf="!loginNeeded" class="separator"> | </span>      
+        <span *ngIf="!loginNeeded" class="link" (tap)="guestAccess()" tappable>seguir como invitado</span>
       </ion-col>
     </ion-row> 
   </div>
