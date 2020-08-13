@@ -151,15 +151,8 @@ export class PageDebtCheckoutPage {
 
   payAmount() {
     return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ?
-      this.tableOpening.totalToPay + this.tableOpening.propina + this.surcharge
-      : this.tableOpening.totalToPay + this.tableOpening.propina;
-  }
-
-  payWithCash(isPOS?: boolean) {
-    this.disableBackButton = true;
-    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.tableOpening.culteryPrice, isPOS, this.booking).then(suc => {
-      this.commonCodeProvider.buttonClickedFalse();
-    });
+    this.totalToPay + this.surcharge
+      : this.totalToPay;
   }
 
   totalDiscounts(): number {
@@ -170,27 +163,6 @@ export class PageDebtCheckoutPage {
       }
     }
     return totalDiscounts;
-  }
-
-  payWithCreditCard() {
-    const modal = this.paymentProvider.getPaymentModal({
-      amount: this.payAmount(),
-      type: PaymentOrderType.TABLE_OPENING,
-      entityId: this.tableOpening.id,
-      store: this.store,
-      card: this.selectedCard,
-      service: 0,
-      fingerPrint: this.fingerPrintSessionId
-    }, paymentId => {
-      this.commonCodeProvider.buttonClickedFalse();
-      this.swalPaymentApproved();
-      this.closeTableAndGoHome(paymentId);
-    }, () => {
-      this.commonCodeProvider.buttonClickedFalse();
-      this.dismiss();
-      this.swalPaymentDeclined();
-    });
-    modal.present();
   }
 
   closeTableAndGoHome(paymentId) {
@@ -244,30 +216,6 @@ export class PageDebtCheckoutPage {
     return true;
   }
 
-  closeTable() {
-    this.commonCodeProvider.clickButtonCall(() => {
-      if (!this.validateCards())
-        return false;
-
-      if (this.payMethod == undefined) {
-        this.swalSelectPaymentMethod();
-        this.hideLoader();
-        this.commonCodeProvider.buttonClickedFalse();
-        return false;
-      }
-      this.cartProvider.clearCart();
-
-      if (this.store) {
-        this.tableOpening.storeLogoImage = this.store.logoImage;
-      }
-      this.calculateTotalToPay();
-      if (this.payMethod == Enums.PaymentType.TARJETA) {
-        this.tableOpening.payMethod = this.payMethod.toString();
-        this.payWithCreditCard();
-      }
-    })
-  }
-
   backToStart() {
     this.nav.push(HomePage);
   }
@@ -315,7 +263,7 @@ export class PageDebtCheckoutPage {
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.paymentProvider.getPaymentModal({
-        amount: this.totalToPay,
+        amount: this.payAmount(),
         type: PaymentOrderType.DEUDA,
         entityId: this.user.debt.tableOp.id,
         store: { id: this.user.debt.tableOp.storeId },
