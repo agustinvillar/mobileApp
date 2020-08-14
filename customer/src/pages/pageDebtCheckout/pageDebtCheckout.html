@@ -22,7 +22,7 @@
         <ion-col>
           <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
             <ion-label>tarjeta</ion-label>
-            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
+            <ion-radio [value]="payMethods.TARJETA" item-right></ion-radio>
           </ion-item>
         </ion-col>
       </ion-row>
