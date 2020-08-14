@@ -317,6 +317,9 @@ export class CloseTableCheckoutPage {
     this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.culteryPrice, this.tableOpening.payingForAll)
       .then(() => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
+        if (this.store) {
+          this.tableOpening.storeLogoImage = this.store.logoImage;
+        }
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
@@ -415,9 +418,6 @@ export class CloseTableCheckoutPage {
         this.tableOpening.discountAmmount = 0;
       }
       this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
-      if (this.store) {
-        this.tableOpening.storeLogoImage = this.store.logoImage;
-      }
       this.calculateTotalToPay();
       if (this.payMethod == Enums.PaymentType.EFECTIVO) {
         this.loading.present('Esperando confirmación del restaurante ...', false);
