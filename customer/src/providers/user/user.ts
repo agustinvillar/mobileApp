@@ -455,7 +455,7 @@ export class UserProvider {
   }
 
   loginWithFacebook() {  
-    this.platform.is('iOS') ? this.loginWithFacebookNative() : this.loginWithFacebookFirebase();
+    this.platform.is('ios') ? this.loginWithFacebookNative() : this.loginWithFacebookFirebase();
   }
 
   async loginWithFacebookFirebase() {
@@ -463,7 +463,7 @@ export class UserProvider {
     try {
       this.events.publish("user:oAuthLogin", true);
       const result = await firebase.auth().signInWithPopup(new firebase.auth.FacebookAuthProvider());
-      this.loginDotNet(result.user, this.FACEBOOK_SOURCE_ID);
+      this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
     } catch (error) {
       if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
         this.currentFbCredential = error.credential;
@@ -481,7 +481,7 @@ export class UserProvider {
       this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
       const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
       
-      this.loginDotNet(result.user, this.FACEBOOK_SOURCE_ID);
+      this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
     } catch(error) {
       if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
         return this.linkFbToExistingAccount(error.email);
@@ -503,7 +503,7 @@ export class UserProvider {
       if (linkAccounts) {
         return result;
       } else {
-        this.loginDotNet(result.user, this.APPLE_SOURCE_ID);
+        this.loginDotNetOAuth(result.user, this.APPLE_SOURCE_ID);
       }
     } catch(error) {
       this.showLoginError(error);
@@ -523,7 +523,7 @@ export class UserProvider {
         if (input.value) {
           const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, input.value);
           await existingAccount.user.linkWithCredential(this.currentFbCredential);
-          this.loginDotNet(existingAccount.user, this.FACEBOOK_SOURCE_ID);
+          this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
         }
       });
 
@@ -544,12 +544,12 @@ export class UserProvider {
           existingAccount = await this.loginWithApple(true);
         }
         await existingAccount.user.linkWithCredential(this.currentFbCredential);
-        this.loginDotNet(existingAccount.user, this.FACEBOOK_SOURCE_ID);
+        this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
       });    
     }
   }
 
-  async loginDotNet(user, source) {
+  async loginDotNetOAuth(user, source) {
     try {
       await this.oAuthAuthenticateInDotNet(user, source);
       this.events.publish("user:oAuthLogin", false);
@@ -647,13 +647,20 @@ export class UserProvider {
 
   // look for data in all social accounts linked to the user
   getDataFromAccounts(user, key: string) {
-    if (user[key] !== null) { return user[key]; }
-
+    if (user[key]) { 
+      return key == 'photoURL' ? this.checkFacebookPhoto(user[key]) : user[key]; 
+    }
+    
     let returnData = null;
     user.providerData.forEach(providerData => {
-      if (providerData[key] !== null) { returnData = providerData[key]; }
+      if (providerData[key]) { returnData = providerData[key]; }
     });
-    return returnData;
+    return key == 'photoURL' ? this.checkFacebookPhoto(returnData) : returnData; 
+  }
+
+  checkFacebookPhoto(photoUrl: string) {
+    if (!photoUrl) { photoUrl = ''; }
+    return photoUrl.startsWith('https://graph.facebook.com') ? photoUrl+"?width=512&height=512" : photoUrl;
   }
 
   removeCurrentFamilyFromUser() {
