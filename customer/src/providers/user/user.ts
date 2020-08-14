@@ -451,21 +451,48 @@ export class UserProvider {
     });
   }
 
-  loginWithGoogle() {    
-  }
-
   loginWithFacebook() {  
-    this.platform.is('ios') ? this.loginWithFacebookNative() : this.loginWithFacebookFirebase();
+    this.platform.is('ios') ? 
+      this.loginWithFacebookNative() : 
+      this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID, true);
   }
 
-  async loginWithFacebookFirebase() {
+  async loginWithGoogle(linkAccounts: boolean = false) {    
+    let popUpLogin = this.platform.is('ios') ? false : true;
+    return await this.loginWithFirebaseOAuth(
+      new firebase.auth.GoogleAuthProvider(), 
+      this.GOOGLE_SOURCE_ID, 
+      popUpLogin, 
+      linkAccounts
+    )
+  }
+
+  async loginWithApple(linkAccounts: boolean = false) {
+    return await this.loginWithFirebaseOAuth(
+      new firebase.auth.OAuthProvider(this.OAUTH_APPLE), 
+      this.APPLE_SOURCE_ID, 
+      false, 
+      linkAccounts
+    );
+  }
+
+  async loginWithFirebaseOAuth(provider, source: number, popUpLogin: boolean, linkAccounts: boolean = false) {
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLogin", true);
-      const result = await firebase.auth().signInWithPopup(new firebase.auth.FacebookAuthProvider());
-      this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
+
+      let result;
+      if (popUpLogin) {
+        result = await firebase.auth().signInWithPopup(provider);
+      } else {
+        provider.setCustomParameters({ locale: 'es' });
+        await firebase.auth().signInWithRedirect(provider);
+        result = await firebase.auth().getRedirectResult();
+      }
+
+      return linkAccounts ? result : this.loginDotNetOAuth(result.user, source);
     } catch (error) {
-      if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
+      if (source === this.FACEBOOK_SOURCE_ID && error.code === this.ACCOUNT_CREDENTIAL_ERROR) {
         this.currentFbCredential = error.credential;
         return this.linkFbToExistingAccount(error.email);
       }
@@ -488,26 +515,6 @@ export class UserProvider {
       }
       this.showLoginError(error);
     }
-  }
-
-  async loginWithApple(linkAccounts: boolean = false) {
-    this.loadingProvider.present();
-    try {
-      this.events.publish("user:oAuthLogin", true);      
-      
-      let provider = new firebase.auth.OAuthProvider(this.OAUTH_APPLE);
-      provider.setCustomParameters({ locale: 'es' });
-      await firebase.auth().signInWithRedirect(provider);
-      const result = await firebase.auth().getRedirectResult();
-
-      if (linkAccounts) {
-        return result;
-      } else {
-        this.loginDotNetOAuth(result.user, this.APPLE_SOURCE_ID);
-      }
-    } catch(error) {
-      this.showLoginError(error);
-    }    
   }
 
   async linkFbToExistingAccount(email: string) {
@@ -539,7 +546,7 @@ export class UserProvider {
         Swal.close();
         let existingAccount;
         if (providers[0] === this.OAUTH_GOOGLE) {
-          existingAccount = await this.loginWithGoogle();
+          existingAccount = await this.loginWithGoogle(true);
         } else if (providers[0] === this.OAUTH_APPLE) {
           existingAccount = await this.loginWithApple(true);
         }
