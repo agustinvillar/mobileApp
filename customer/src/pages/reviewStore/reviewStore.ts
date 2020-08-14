@@ -89,15 +89,17 @@ export class ReviewStorePage {
 
     if(this.navParams.get("takeAwayOpening")){
       this.userId = takeAwayProvider.getUserId();
-      // let date = takeAwayOpening.createdAt.split(" ");
-      // this.takeAwayDate = date[0];
-      // this.takeAwayHour = date[1];
+      let date: string[];
+      date = takeAwayOpening.orderDate.split(" ");
+      this.openingDate = date[0];
+      this.openingHour = date[1];
     }
     else if(this.navParams.get("tableOpening")){
       this.userId = tableProvider.getUserId();
-      // let date = tableOpening.createdAt.split(" ");
-      // this.openingDate = date[0];
-      // this.openingHour = date[1];
+      let date: string[];
+      date = tableOpening.openedAt.split(" ");
+      this.openingDate = date[0];
+      this.openingHour = date[1];
     }
   }
 

@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
-import moment from 'moment';
+import moment, { Moment } from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
@@ -25,6 +25,7 @@ import { LandingPage } from '../landing/landing';
 import { Payment } from '../../models/payment';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
+import { daysInMonth } from 'ionic-angular/umd/util/datetime-util';
 
 
 @Component({
@@ -57,6 +58,7 @@ export class OrdersPage {
   store: Store;
   canCancelInterval: any;
   bookingSubscription: Subscription;
+
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
@@ -218,15 +220,25 @@ export class OrdersPage {
     });
   }
 
+  aMonthPassed(order){
+    let orderDate = moment(order.orderDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
+    let duration = moment.duration(moment(now, 'YYYY-MM-DD HH:mm').diff(moment(orderDate, 'YYYY-MM-DD HH:mm'))).asMonths();
+    if (duration <= 1){
+      return true;
+    }
+    return false;
+  }
+
   feedback(order) {
-      let subscriptionStore = this.storeProvider.get(order.store.id).subscribe(st => {
-        let subscription = this.orderProvider.getOrder(order.id).subscribe(ta => {
-        this.nav.push(ReviewStorePage, { store: st, takeAwayOpening: ta});
+    let subscriptionStore = this.storeProvider.get(order.store.id).subscribe(st => {
+      let subscription = this.orderProvider.getOrder(order.id).subscribe(ta => {
+        this.nav.push(ReviewStorePage, { store: st, takeAwayOpening: ta });
         subscription.unsubscribe();
       });
       subscriptionStore.unsubscribe();
     });
-    
+
   }
 
   canCancel() {
