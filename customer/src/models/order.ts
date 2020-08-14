@@ -1,5 +1,6 @@
 import { CartItem } from "./cart-item";
 import * as Enums from '../providers/enums';
+import { StoreFeedback } from "./storeFeedback";
 
 export class Order {
   id?: string;
@@ -30,7 +31,7 @@ export class Order {
   store: {
     id: string,
     name: string,
-    logoImage?:string,
+    logoImage?:string
   }
   
 }

@@ -259,6 +259,10 @@ export class OrderProvider {
       ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
       });
   }
+
+  getOrder(orderId){
+    return this.afs.doc<Order>('orders/' + orderId).valueChanges();
+  }
   getCurrentTAList(userId) {
     let ta;
     let tas = [];
@@ -276,7 +280,7 @@ export class OrderProvider {
       });
     });
   }
-
+  
   // mark order as reviewed
   review(orderId) {
     return this.afs.doc('orders/' + orderId).update({ 'isReviewed': true });

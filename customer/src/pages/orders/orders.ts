@@ -23,6 +23,8 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { Payment } from '../../models/payment';
+import { ReviewStorePage } from '../reviewStore/reviewStore';
+import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 
 
 @Component({
@@ -62,7 +64,8 @@ export class OrdersPage {
     public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
-    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider,
+    public takeAwayProvider: TakeAwayOpeningProvider
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -213,6 +216,17 @@ export class OrdersPage {
       });
       return resolve();
     });
+  }
+
+  feedback(order) {
+      let subscriptionStore = this.storeProvider.get(order.store.id).subscribe(st => {
+        let subscription = this.orderProvider.getOrder(order.id).subscribe(ta => {
+        this.nav.push(ReviewStorePage, { store: st, takeAwayOpening: ta});
+        subscription.unsubscribe();
+      });
+      subscriptionStore.unsubscribe();
+    });
+    
   }
 
   canCancel() {

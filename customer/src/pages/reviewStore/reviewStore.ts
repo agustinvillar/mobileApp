@@ -11,6 +11,8 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import { LandingPage } from '../landing/landing';
+import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
 
 @Component({
@@ -35,6 +37,9 @@ export class ReviewStorePage {
   tableOpeningFamily: TableOpeningFamily;
   openingDate: string;
   openingHour: string;
+  takeAwayDate: string;
+  takeAwayHour: string;
+  takeAwayOpeningVar: TakeAwayOpening;
   scores = [
     {
       textM: 'Pésimo',
@@ -69,11 +74,10 @@ export class ReviewStorePage {
   ];
 
   constructor(
-    public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
+    public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
     private swalProvider: SwalProvider, public userProvider:UserProvider
   ) {
-    this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -81,10 +85,20 @@ export class ReviewStorePage {
       this.myDate = currentTime;
     });
     let tableOpening = this.navParams.get("tableOpening");
-    let date: string[];
-    date = tableOpening.openedAt.split(" ");
-    this.openingDate = date[0];
-    this.openingHour = date[1];
+    let takeAwayOpening = this.navParams.get("takeAwayOpening");
+
+    if(this.navParams.get("takeAwayOpening")){
+      this.userId = takeAwayProvider.getUserId();
+      // let date = takeAwayOpening.createdAt.split(" ");
+      // this.takeAwayDate = date[0];
+      // this.takeAwayHour = date[1];
+    }
+    else if(this.navParams.get("tableOpening")){
+      this.userId = tableProvider.getUserId();
+      // let date = tableOpening.createdAt.split(" ");
+      // this.openingDate = date[0];
+      // this.openingHour = date[1];
+    }
   }
 
   calculateStoreScore() {
