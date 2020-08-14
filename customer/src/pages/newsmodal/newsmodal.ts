@@ -14,7 +14,7 @@ export class NewsmodalPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public newsProvider: NewsProvider,
     private viewCtrl: ViewController) {
-    this.menews = navParams.get('news')[0];
+    this.menews = navParams.get('news');
   }
 
   deleteNew(){

@@ -416,14 +416,16 @@ export class MyApp {
       }
     })
   }
+  
   showNewsModal(news){
-    if(moment(moment.now(), 'YYYY-MM-DD').isSameOrAfter(moment(news.dateFrom, 'YYYY-MM-DD'), 'days') || moment(moment.now(), 'YYYY-MM-DD').isSameOrBefore(moment(news.dateTo, 'YYYY-MM-DD'), 'days')){
-      let newsModal = this.modalCtrl.create(NewsmodalPage, {news: news}, {cssClass: 'newsModal'});
-      news.forEach(n=>{
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    news.forEach(n=>{
+    if(moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'),null,'[]')){
+      let newsModal = this.modalCtrl.create(NewsmodalPage, {news: n}, {cssClass: 'newsModal'});
         this.newsProvider.updateSended(n);
-      })
       newsModal.present();
     }
+  })
   }
 
 
