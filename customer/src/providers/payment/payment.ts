@@ -118,54 +118,10 @@ export class PaymentProvider {
           this.logProvider.sendErrorViaEmail(error);
         });
       });
-      }).catch(e => {
-      });
+    }).catch(e => {
     });
   }
 
-  addBookingDebt(user: User, debt: number, payMethod, paymentId: number) {
-    this.generalProvider.getServerTime().then(time => {
-      let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
-      this.getPaymentInfo(paymentId).then(payment => {
-        this.afs.collection<Payment>('payments').add({
-          userId: this.userId,
-          user: user,
-          mailSended: false,
-          status: "Confirmed",
-          totalToPay: payment.Amount,
-          paymentDate: createdAt,
-          type: "bookingDebt",
-          payMethod: payment.CardBrand,
-          paymentType: payment.PaymentMethod,
-          expirationMonth: payment.Card.ExpirationMonth,
-          expirationYear: payment.Card.ExpirationYear,
-          firstSixDigits: payment.Card.FirstSixDigits,
-          lastFourDigits: payment.Card.LastFourDigits,
-          paymentId: paymentId,
-          provider: payment.Provider,
-          menooPercent: payment.MenooPercent,
-          restoPercent: payment.RestoPercent,
-          restoAmount: payment.RestoAmount,
-          menooAmount: payment.MenooAmount,
-          surcharge: payment.Surcharge,
-          discounts: payment.Discounts.map(d => {
-            return { amount: d.Amount, name: d.Name }
-          })
-        }).catch((err) => { throw err; });
-      }).catch(e => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "PaymentProvider",
-          function: "addBookingDebt L97",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-    });
-  }
 
   addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
     this.getPaymentItemsFirebase(paymentId).then(res => {
@@ -213,9 +169,30 @@ export class PaymentProvider {
           this.logProvider.sendErrorViaEmail(error);
         });
       });
-      }).catch(e => {
-      });
-    });
+    })
+  }
+
+
+  getPaymentItemsFirebase(paymentId) {
+    let payment;
+    const db = firebase.firestore();
+    const collection = db.collection('payments');
+    const query = collection.where('paymentId', '==', paymentId);
+    return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
+      return query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          payment = doc.data();
+          payment.id = doc.id;
+        })
+        !payment ? reject() :
+          resolve({
+            payment: payment,
+            entity: payment.type == Enums.PaymentOrderType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
+          });
+      }).catch(err => {
+        return reject(err);
+      })
+    })
   }
 
   all() {
