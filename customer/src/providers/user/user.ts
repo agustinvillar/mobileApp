@@ -17,7 +17,7 @@ import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
-import { Events } from 'ionic-angular';
+import { Events, Platform } from 'ionic-angular';
 import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
@@ -75,7 +75,8 @@ export class UserProvider {
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public Facebook: Facebook
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public Facebook: Facebook,
+    public platform: Platform
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -168,12 +169,13 @@ export class UserProvider {
     return this.afAuth.auth.sendPasswordResetEmail(email);
   }
 
-  logout() {
+  async logout() {
     this.storage.remove('token');
     this.currentUser = null;
     this.destroyProviders();
     this.loggedIn = false;
-    return this.afAuth.auth.signOut();
+    await this.afAuth.auth.signOut();
+    this.Facebook.logout().catch(e => console.log('Error logout from Facebook', e));
   }
 
   getCurrentUser() {
@@ -452,7 +454,26 @@ export class UserProvider {
   loginWithGoogle() {    
   }
 
-  async loginWithFacebook(){
+  loginWithFacebook() {  
+    this.platform.is('iOS') ? this.loginWithFacebookNative() : this.loginWithFacebookFirebase();
+  }
+
+  async loginWithFacebookFirebase() {
+    this.loadingProvider.present();
+    try {
+      this.events.publish("user:oAuthLogin", true);
+      const result = await firebase.auth().signInWithPopup(new firebase.auth.FacebookAuthProvider());
+      this.loginDotNet(result.user, this.FACEBOOK_SOURCE_ID);
+    } catch (error) {
+      if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
+        this.currentFbCredential = error.credential;
+        return this.linkFbToExistingAccount(error.email);
+      }
+      this.showLoginError(error);
+    }
+  }
+
+  async loginWithFacebookNative(){
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLogin", true);
@@ -465,9 +486,7 @@ export class UserProvider {
       if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
         return this.linkFbToExistingAccount(error.email);
       }
-      this.events.publish("user:oAuthLogin", false);
-      console.log("Login error: " + JSON.stringify(error));
-      this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+      this.showLoginError(error);
     }
   }
 
@@ -487,9 +506,7 @@ export class UserProvider {
         this.loginDotNet(result.user, this.APPLE_SOURCE_ID);
       }
     } catch(error) {
-      this.events.publish("user:oAuthLogin", false);
-      this.hideLoader();
-      this.swalProvider.showInfo(ERROR_LOGIN, 'error')
+      this.showLoginError(error);
     }    
   }
 
@@ -545,6 +562,13 @@ export class UserProvider {
         this.swalProvider.showInfo(ERROR_LOGIN, 'error') : 
         this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
     }
+  }
+
+  showLoginError(error) {
+    this.events.publish("user:oAuthLogin", false);
+    this.hideLoader();
+    console.log("Login error: " + JSON.stringify(error));
+    this.swalProvider.showInfo(ERROR_LOGIN, 'error');
   }
 
   // create new user if not exist
