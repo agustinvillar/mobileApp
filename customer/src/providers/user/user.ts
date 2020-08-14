@@ -32,6 +32,7 @@ import moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
 import Swal from 'sweetalert2'
+import { Facebook } from '@ionic-native/facebook';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY
@@ -46,6 +47,7 @@ export class UserProvider {
   readonly OAUTH_GOOGLE = 'google.com';
   readonly OAUTH_APPLE = 'apple.com';
   readonly OAUTH_PASSWORD = 'password';
+  readonly ACCOUNT_CREDENTIAL_ERROR = 'auth/account-exists-with-different-credential';
 
   readonly USER_TYPE_CUSTOMER = 2;
 
@@ -63,6 +65,8 @@ export class UserProvider {
   user: User;
   public isRegistering;
 
+  currentFbCredential: firebase.auth.OAuthCredential;
+
   constructor(
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
@@ -71,7 +75,7 @@ export class UserProvider {
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public Facebook: Facebook
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -445,98 +449,102 @@ export class UserProvider {
     });
   }
 
-  loginWithFacebook() {   
-    this.oAuthLogin(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID);
-  }
-
   loginWithGoogle() {    
-    this.oAuthLogin(new firebase.auth.GoogleAuthProvider(), this.GOOGLE_SOURCE_ID);
   }
 
-  loginWithApple() {        
-    this.oAuthLogin(new firebase.auth.OAuthProvider(this.OAUTH_APPLE), this.APPLE_SOURCE_ID);
-  }
-
-  async oAuthLogin(provider, source: number, accountLinkCredential = null, userWithPassword = null) {
+  async loginWithFacebook(){
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLogin", true);
-
-      let result;
-      if (!userWithPassword) {
-        provider.setCustomParameters({ locale: 'es' });
-        await firebase.auth().signInWithRedirect(provider);
-        result = await firebase.auth().getRedirectResult();
-      } else {
-        result = await firebase.auth().signInWithEmailAndPassword(userWithPassword.email, userWithPassword.password);
-      }
-
-      if (accountLinkCredential) { await result.user.linkWithCredential(accountLinkCredential); }
+      const response = await this.Facebook.login(['email']);
+      this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
+      const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
       
-      this.oAuthAuthenticateInDotNet(result.user, source).then(token => {
-        this.events.publish("user:oAuthLogin", false);
-        this.updateUserPosition();
-      }).catch(e => {
-        this.events.publish("user:oAuthLogin", false);
-        this.storage.remove('token');
-        this.hideLoader();
-        if (e.statusText == 'Unknown Error') {
-          return this.swalProvider.showInfo(ERROR_LOGIN, 'error');
-        }
-        this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
-      });      
+      this.loginDotNet(result.user, this.FACEBOOK_SOURCE_ID);
+    } catch(error) {
+      if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
+        return this.linkFbToExistingAccount(error.email);
+      }
+      this.events.publish("user:oAuthLogin", false);
+      console.log("Login error: " + JSON.stringify(error));
+      this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+    }
+  }
 
+  async loginWithApple(linkAccounts: boolean = false) {
+    this.loadingProvider.present();
+    try {
+      this.events.publish("user:oAuthLogin", true);      
+      
+      let provider = new firebase.auth.OAuthProvider(this.OAUTH_APPLE);
+      provider.setCustomParameters({ locale: 'es' });
+      await firebase.auth().signInWithRedirect(provider);
+      const result = await firebase.auth().getRedirectResult();
+
+      if (linkAccounts) {
+        return result;
+      } else {
+        this.loginDotNet(result.user, this.APPLE_SOURCE_ID);
+      }
     } catch(error) {
       this.events.publish("user:oAuthLogin", false);
       this.hideLoader();
-      if (error.code == 'auth/account-exists-with-different-credential') {
-        this.linkToExistingAccount(error, source);                    
-      } else {
-        this.swalProvider.showInfo(ERROR_LOGIN, 'error')
-      }
+      this.swalProvider.showInfo(ERROR_LOGIN, 'error')
     }    
   }
 
-  async linkToExistingAccount(error, source: number) {
-    let providers = await firebase.auth().fetchSignInMethodsForEmail(error.email);
-    let provider = this.getProviderToLink(providers[0]);    
+  async linkFbToExistingAccount(email: string) {
+    let providers = await firebase.auth().fetchSignInMethodsForEmail(email);
 
-    if (!provider) { 
+    if (providers[0] === this.OAUTH_PASSWORD) { 
       this.swalProvider.showInput(
-        'Ya existe una cuenta asociada a ' + error.email + '<br>Ingresa tu contraseña o intenta con otro método.',
+        'Ya existe una cuenta asociada a ' + email + '<br>Ingresa tu contraseña o intenta con otro método.',
         'password',
         'contraseña',
         'warning'
-      ).then(result => {
-        if (result.value) {
-          this.oAuthLogin(null, source, error.credential, { email: error.email, password: result.value });     
+      ).then(async input => {
+        if (input.value) {
+          const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, input.value);
+          await existingAccount.user.linkWithCredential(this.currentFbCredential);
+          this.loginDotNet(existingAccount.user, this.FACEBOOK_SOURCE_ID);
         }
       });
+
     } else {
+      const providerName = providers[0] === this.OAUTH_GOOGLE ? 'Google' : 'Apple';
       this.swalProvider.showInfo(
-        'Ya existe una cuenta asociada a ' + error.email + '.<br>Ingresa con '+ provider.name +' para continuar.', 
+        'Ya existe una cuenta asociada a ' + email + '.<br>Ingresa con '+ providerName +' para continuar.', 
         'warning'
       );
+
       let btnCloseSwal = document.getElementById("btnCloseSwal");
-      btnCloseSwal.addEventListener("click", () => {
+      btnCloseSwal.addEventListener("click", async() => {
         Swal.close();
-        this.oAuthLogin(provider.firebaseProvider, source, error.credential);     
+        let existingAccount;
+        if (providers[0] === this.OAUTH_GOOGLE) {
+          existingAccount = await this.loginWithGoogle();
+        } else if (providers[0] === this.OAUTH_APPLE) {
+          existingAccount = await this.loginWithApple(true);
+        }
+        await existingAccount.user.linkWithCredential(this.currentFbCredential);
+        this.loginDotNet(existingAccount.user, this.FACEBOOK_SOURCE_ID);
       });    
     }
   }
 
-  getProviderToLink(providerName) {
-    if (providerName === this.OAUTH_PASSWORD) { return false; }
-
-    let provider: any = {};
-    if (providerName === this.OAUTH_GOOGLE) {
-      provider.name = 'Google';
-      provider.firebaseProvider = new firebase.auth.GoogleAuthProvider();
-    } else if (providerName === this.OAUTH_APPLE) {
-      provider.name = 'Apple';
-      provider.firebaseProvider = new firebase.auth.OAuthProvider(this.OAUTH_APPLE);
+  async loginDotNet(user, source) {
+    try {
+      await this.oAuthAuthenticateInDotNet(user, source);
+      this.events.publish("user:oAuthLogin", false);
+      this.updateUserPosition();      
+    } catch (error) {
+      this.events.publish("user:oAuthLogin", false);
+      this.storage.remove('token');
+      this.hideLoader();
+      error.statusText == 'Unknown Error' ? 
+        this.swalProvider.showInfo(ERROR_LOGIN, 'error') : 
+        this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
     }
-    return provider;
   }
 
   // create new user if not exist
