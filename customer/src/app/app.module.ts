@@ -137,6 +137,8 @@ import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
 import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
+import { NewsProvider } from '../providers/news/news';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -210,6 +212,7 @@ import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     OrdersPage,
+    NewsmodalPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalGuestsPage,
@@ -275,6 +278,7 @@ import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
+    NewsmodalPage,
     BookingCreationPage,
     BookingCreationLandingPage,
     PromotionmodalPage,
@@ -377,7 +381,8 @@ import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout
     MercadoPagoProvider,
     PaymentProvider,
     IntervalsProvider,
-    NetworkProvider
+    NetworkProvider,
+    NewsProvider
     /* import services */
   ]
 })
