@@ -134,7 +134,7 @@ export class TableProvider {
     let totalToPayWithPropina = 0;
     let cutleryAmount = 0;
     for (let tableOpening of family.tableOpenings) {
-      if (!tableOpening.closed && (tableOpening.id == tableOpeningPaying.id || !tableOpening.isPayingFlow)) {
+      if (!tableOpening.closed && (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash))) {
         totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
         if (culteryPrice > 0 && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
           cutleryAmount++;

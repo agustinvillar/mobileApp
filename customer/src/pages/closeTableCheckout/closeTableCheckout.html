@@ -222,23 +222,20 @@
           </ion-row>
         </div>
         <div *ngIf="tableOpening.payingForAll">
-          <div *ngFor="let tableOp of tableFamily.tableOpenings">
-            <div *ngIf="!tableOp.closed && !tableOp.isPayingFlow">
-              <div *ngFor="let order of tableOp.orders">
-                <div *ngIf="order.status != 'cancelado'">
-                  <div *ngFor="let item of order.items">
-                    <ion-row>
-                      <ion-col>{{ item.name }}</ion-col>
-                      <ion-col class="unset-grow text-price">
-                        <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
-                        ${{ item.subTotal }}
-                      </ion-col>
-                    </ion-row>
-                    <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
-                      <ion-col>{{ joinOptions(item.options) }}</ion-col>
-                    </ion-row>
-                  </div>
-                </div>
+
+          <div *ngFor="let order of payAllOrders">
+            <div *ngIf="order.status != 'cancelado'">
+              <div *ngFor="let item of order.items">
+                <ion-row>
+                  <ion-col>{{ item.name }}</ion-col>
+                  <ion-col class="unset-grow text-price">
+                    <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
+                    ${{ item.subTotal }}
+                  </ion-col>
+                </ion-row>
+                <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
+                  <ion-col>{{ joinOptions(item.options) }}</ion-col>
+                </ion-row>
               </div>
             </div>
           </div>

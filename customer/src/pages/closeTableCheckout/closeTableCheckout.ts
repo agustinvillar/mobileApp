@@ -477,7 +477,7 @@ export class CloseTableCheckoutPage {
         if (this.tableOpening.payingForAll) {
           this.payAllOrders = [];
           this.tableFamily.tableOpenings.forEach(to => {
-            if (!to.closed && to.orders) {
+            if (!to.closed && !to.confirmationCash && !to.isPayingFlow && to.orders) {
               this.commonCodeProvider.concatArray(this.payAllOrders, to.orders);
             }
           });
