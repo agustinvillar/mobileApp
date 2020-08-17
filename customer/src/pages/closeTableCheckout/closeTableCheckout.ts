@@ -87,6 +87,7 @@ export class CloseTableCheckoutPage {
   payAllOrders?: Array<Order> = [];
   canPayForAll: boolean = false;
   prevFamily: TableOpeningFamily;
+  totalToPay:number = 0;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -491,6 +492,7 @@ export class CloseTableCheckoutPage {
             this.tableOpening.totalToPayWithPropina = 0;
           }
         }
+        this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + this.surcharge).toFixed(2));
       }
     }
   }

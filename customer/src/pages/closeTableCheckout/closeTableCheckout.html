@@ -309,10 +309,10 @@
       </div>
     </div>
 
-    <div margin-bottom *ngIf="tableOpening">
+    <div margin-bottom *ngIf="tableOpening && totalToPay > 0">
       <ion-row text-end>
         <ion-col>
-          <h2>total: $ {{(tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge).toFixed(2)}}</h2>
+          <h2>total: $ {{totalToPay}}</h2>
         </ion-col>
       </ion-row>
     </div>
