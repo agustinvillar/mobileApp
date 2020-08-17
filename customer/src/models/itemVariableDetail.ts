@@ -3,6 +3,7 @@ export class ItemVariableDetail {
     name:string;
     price:number;
     checked?:boolean;
+    description?: string;
   
     constructor() {
     }
