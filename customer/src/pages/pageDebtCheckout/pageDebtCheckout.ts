@@ -128,10 +128,12 @@ export class PageDebtCheckoutPage {
           this.tableOpening.culteryPrice = restoExist.culteryPrice;
         }
         this.calculateTotalToPay();
+        this.loadingProvider.dismiss();
         this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
         this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
       }
     });
+
     this.platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
         if (this.nav.canGoBack()) {
