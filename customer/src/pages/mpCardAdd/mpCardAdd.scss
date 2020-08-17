@@ -13,6 +13,13 @@ page-mpCardAdd {
     .help-text {
       font-size: 1.2rem;
     }
+    ion-datetime {
+      margin: 0;
+      padding-left: 0 !important;
+      background: none;
+      text-align: left;
+      font-size: 1.4rem;
+    }
   }
   
   .credit-card-box {

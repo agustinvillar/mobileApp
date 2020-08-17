@@ -9,30 +9,33 @@
     </ion-navbar>
   </ion-header>
 
-  <ion-content *ngIf="user && user!=null">
+  <ion-content>
     <ion-list>
-      <button 
-        *ngFor="let page of pages" 
-        ion-item detail-none
-        menuClose 
-        [class.large-text]="page.role =='title'" 
-        [class.add-margin-bottom]="page.role =='end-group'" 
-        (click)="openPage(page)"
-      >
-        <span item-left class="icon-box-size">
-          <img src="{{ 'assets/icon/' + page.icon }}">
-        </span>
-        {{ page.title }}
-        <ion-badge danger item-right *ngIf="page.count">{{ page.count }}</ion-badge>
-      </button>
-      <button ion-item detail-none menuClose (click)="logout()">
+      <div *ngFor="let page of pages">
+        <button           
+          *ngIf="user || page.noAuth"
+          ion-item detail-none
+          menuClose 
+          [class.large-text]="page.role =='title'" 
+          [class.add-margin-bottom]="page.role =='end-group'" 
+          (click)="openPage(page)"
+        >
+          <span item-left class="icon-box-size">
+            <img src="{{ 'assets/icon/' + page.icon }}">
+          </span>
+          {{ page.title }}
+          <ion-badge danger item-right *ngIf="page.count">{{ page.count }}</ion-badge>
+        </button>
+      </div>
+
+      <button *ngIf="!user" ion-item detail-none menuClose (click)="login()">
         <span item-left class="icon-box-size">
           <img src="assets/icon/logout_white_icon.svg">
         </span>
-        <span class="underline" >Salir</span>
+        <span class="underline" >Iniciar sesión</span>
       </button>
     </ion-list>    
-    <notificationUserAlert *ngIf="user.notificationsEnabled && !checkMorose"></notificationUserAlert>
+    <notificationUserAlert *ngIf="user && user.notificationsEnabled && !checkMorose"></notificationUserAlert>
   </ion-content>
 
 </ion-menu>

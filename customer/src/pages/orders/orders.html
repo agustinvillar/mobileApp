@@ -64,7 +64,7 @@
             *ngIf="orderFilter == filters.takeAway && order.status == orderStatus.Servido && !isBooking && !isTable"
             text-center color="white" class="background-servida">
             <ion-item>
-              órden servida
+              orden servida
               <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
                 (click)="deleteOrder(order)">
             </ion-item>
@@ -81,7 +81,7 @@
           <ion-card-header *ngIf="order.status == orderStatus.Cancelado" text-center color="white"
             class="background-cancelada">
             <ion-item>
-              órden cancelada
+              orden cancelada
               <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
                 (click)="deleteOrder(order)">
             </ion-item>
@@ -90,7 +90,7 @@
             *ngIf="orderFilter == filters.restaurant && order.status == orderStatus.Servido && order.orderType == orderTypes.Mesa"
             text-center color="white" class="background-servida">
             <ion-item>
-              órden servida
+              orden servida
               <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
                 (click)="deleteOrder(order)">
             </ion-item>
@@ -99,7 +99,7 @@
             *ngIf="orderFilter == filters.restaurant && order.status == orderStatus.Preparando && order.orderType == orderTypes.Mesa"
             text-center color="white" class="background-preparando">
             <ion-item>
-              órden en preparacion
+              orden en preparacion
               <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
                 (click)="deleteOrder(order)">
             </ion-item>
@@ -108,7 +108,7 @@
             *ngIf="orderFilter == filters.restaurant && order.status == orderStatus.Pendiente && order.orderType == orderTypes.Mesa"
             text-center color="white" class="background-primary">
             <ion-item>
-              órden pendiente
+              orden pendiente
               <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
                 (click)="deleteOrder(order)">
             </ion-item>
@@ -143,7 +143,8 @@
               <ion-row class="text-bold">
                 <ion-col>{{ item.name }}</ion-col>
                 <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span>
-                  ${{ item.price }}
+                  <ion-col *ngIf="orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0">${{ item.price }}</ion-col>
+                  <ion-col *ngIf="orderFilter == filters.takeAway && item.priceTA && item.priceTA>0">${{ item.priceTA }}</ion-col>
                 </ion-col>
               </ion-row>
               <div margin-left>
@@ -180,7 +181,7 @@
   </ion-grid>
   <ion-row class="footer-fixed" *ngIf="isBooking">
     <button (click)="editOrder()" ion-button block color="primary">
-      Agregar órden
+      Agregar orden
     </button>
   </ion-row>
 </ion-content>

@@ -16,7 +16,7 @@ export class ModalReceiptDetailsPage {
   myPayment: Payment;
   opening: any;
   isTableOpening: boolean;
-  datePayment: string;
+  datePayment: moment.Moment;
 
   constructor(public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot) {
     this.myPayment = this.navParams.get('payment');
@@ -27,25 +27,25 @@ export class ModalReceiptDetailsPage {
       this.opening = this.myPayment.taOpening;
       this.isTableOpening = false;
     }
-    this.datePayment =  moment(this.myPayment.paymentDate,"YYYY-MM-DD HH:mm").format("DD/MM/YYYY HH:mm");
+    this.datePayment = moment(this.myPayment.paymentDate);
   }
 
   joinOptions(options) {
     return options.map(option => option.name).join(", ");
   }
 
-  getDate(date: string){
-    return moment(date,"DD/MM/YYYY HH:mm").format("DD/MM/YYYY");
+  getDate() {
+    return this.datePayment.format("DD/MM/YYYY");
   }
-  getTime(date: string){
-    return moment(date,"DD/MM/YYYY HH:mm").format("HH:mm");
+  getTime() {
+    return this.datePayment.format("HH:mm");
   }
 
-  shareReceipt(){
-    this.screenshot.URI(80).then(photo=>{
+  shareReceipt() {
+    this.screenshot.URI(80).then(photo => {
       let modal = this.modalCtrl.create(
-        ModalShareReceiptPage, 
-        {photoShare: photo}, 
+        ModalShareReceiptPage,
+        { photoShare: photo },
         { cssClass: "modal-auto-height" }
       );
       modal.present();

@@ -1,7 +1,7 @@
 import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
-import { API_URL, DEPLOY_VERSION } from './../constants';
+import { API_URL, DEPLOY_VERSION, BOOKING_PROXIMITY_MIN_LIMIT, BOOKING_PROXIMITY_MAX_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -18,7 +18,7 @@ import { NotificationProvider } from "../notification/notification";
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
 import { Events } from 'ionic-angular';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage';
@@ -29,6 +29,8 @@ import { firebaseConfig } from '../../app/app.module';
 import { Geolocation } from '@ionic-native/geolocation';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { StoreProvider } from '../store/store';
+import moment from 'moment';
+import * as Enums from '../../providers/enums';
 
 
 export enum ViewTypes {
@@ -45,23 +47,38 @@ export class UserProvider {
   public navigation: ViewTypes;
   secondaryApp: firebase.app.App;
 
+  phoneVerified?: boolean;
   users: Observable<User[]>;
   user: User;
+  public isRegistering;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
+  constructor(
+    public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider) {
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider
+  ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
-    this.updateUserPosition();
     this.logoutDotNet();
     this.calculateDistanceEveryFiveMinutes();
+  }
+
+  verifyNumber(phoneNumber: string, code: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      return this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
+        Phone: phoneNumber,
+        Code: code,
+        Email: this.currentUser.email
+      }, {
+          headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
+        }).toPromise();
+    });
   }
 
   setNavigation(ViewTypes) {
@@ -70,7 +87,9 @@ export class UserProvider {
 
   logoutDotNet() {
     this.events.subscribe('LogoutDotNet', () => {
-      this.swalProvider.showInfo('La sesión ha expirado', 'error');
+      if(!this.isRegistering){
+        this.swalProvider.showInfo('La sesión ha expirado', 'error');
+      }
       this.hideLoader();
       this.logout();
     });
@@ -78,9 +97,11 @@ export class UserProvider {
 
   calculateDistanceEveryFiveMinutes() {
     this.commonCodeProvider.setInterval(() => {
-      this.updateUserPosition().then(res => {
-        this.storeProvider.calculateDistance(this.currentUser);
-      });
+      if (this.currentUser) {
+        this.updateUserPosition().then(res => {
+          this.storeProvider.calculateDistance(this.currentUser.lat, this.currentUser.long);
+        });
+      }
     }, 1000 * 60);
   }
 
@@ -93,12 +114,23 @@ export class UserProvider {
     return Observable.create(observer => {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
+          this.updateUserPosition();
           observer.next();
         }).catch(e => {
+          if (e.statusText == 'Unknown Error') {
+            this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
+            this.hideLoader()
+            return;
+          }
           this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
           this.hideLoader();
         });
       }).catch(e => {
+        if (e.statusText == 'Unknown Error') {
+          this.hideLoader();
+          this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
+          return;
+        }
         this.storage.remove('token');
         this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
         this.hideLoader();
@@ -162,7 +194,7 @@ export class UserProvider {
 
   isMailVerified() {
     this.authUser.reload();
-    return this.authUser.emailVerified;
+    return true;
   }
 
 
@@ -174,6 +206,11 @@ export class UserProvider {
     this.currentUser = user;
     this.updateUserDotNet(user);
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
+  }
+
+  updateFromId(user: User) {
+    this.currentUser = user;
+    return this.afs.doc<User>('customers/' + user.id).update(user);
   }
 
   updateUserDotNet(user: User) {
@@ -279,6 +316,46 @@ export class UserProvider {
     this.notificationProvider.init(authData.uid);
   }
 
+  bookingChecks(pageName) {
+    let bookings = this.bookingProvider.getBookings();
+    this.bookingProvider.bookingCloseToNow = null;
+    let store;
+    if (bookings) {
+      for (let booking of bookings) {
+        if (booking.bookingState == Enums.bookingStatus.Aceptada) {
+          let distanceCalulated = this.commonCodeProvider.distance(this.currentUser.lat, this.currentUser.long, booking.store.lat, booking.store.long);
+          booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
+          let now = this.generalProvider.getCalculatedTime();
+          let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
+          let bookDateSubstracted = moment(booking.bookingDate).subtract(BOOKING_PROXIMITY_MIN_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
+          let bookDateAdded = moment(booking.bookingDate).add(BOOKING_PROXIMITY_MAX_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
+          if (now.isAfter(bookDateAdded)) {
+            store = this.storeProvider.findStoreById(booking.store.id);
+            this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
+              this.orderProvider.cancelBookingOrders(booking);
+              this.bookingProvider.caduceBooking(booking.id);
+              this.addNotAssistedBooking();
+            });
+          }
+          booking.canCancel = bookDate.diff(now, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT;
+          if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
+            booking.bookingDisabled = true;
+          }
+          else {
+            booking.bookingDisabled = false;
+            this.bookingProvider.bookingCloseToNow = booking;
+            if (pageName != 'SelectBookingPage') this.events.publish("bookingIsClose", booking);
+          }
+        } else {
+          booking.bookingDisabled = true;
+          booking.canCancel = false;
+        }
+      }
+    }
+  }
+
+
+
   destroyProviders() {
     this.cartProvider.clearCart();
     this.orderProvider.destroy();
@@ -311,13 +388,13 @@ export class UserProvider {
         this.addVersion(versions);
         write = true;
       }
-      if(write){
+      if (write) {
         this.afs.doc('customerVersions/' + this.authUser.uid).set({
           versions: versions,
           email: this.authUser.email,
         });
       }
-    },err=>{
+    }, err => {
     })
   }
 
@@ -334,14 +411,14 @@ export class UserProvider {
     const document = db.doc('customerVersions/' + this.authUser.uid);
     return new Promise((resolve, reject) => {
       return document.get().then(doc => {
-        if(doc.exists){
+        if (doc.exists) {
           versions = doc.data();
           versions.id = doc.id;
           resolve(versions);
-        }else{
+        } else {
           resolve(false);
         }
-      }).catch(err=>{
+      }).catch(err => {
         resolve(false);
       })
     });
@@ -437,6 +514,11 @@ export class UserProvider {
   getUid() {
     return this.authUser.uid;
   }
+
+  getUserById(id) {
+    return this.afs.doc<User>('customers/' + id).valueChanges();
+  }
+
   getCurrentTakeAway() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges().subscribe(snapshot => {
       this.events.publish('takea', snapshot.didTakeAway);
@@ -481,15 +563,17 @@ export class UserProvider {
 
   updateUserPosition() {
     return this.geolocation.getCurrentPosition().then((resp) => {
-      this.currentUser.lat = resp.coords.latitude;
-      this.currentUser.long = resp.coords.longitude;
+      if (this.currentUser) {
+        this.currentUser.lat = resp.coords.latitude;
+        this.currentUser.long = resp.coords.longitude;
+      }
     });
   }
   updateUserPositionWithUser(user) {
     return this.geolocation.getCurrentPosition().then((resp) => {
       this.currentUser.lat = resp.coords.latitude;
       this.currentUser.long = resp.coords.longitude;
-      user.lat =  this.currentUser.lat;
+      user.lat = this.currentUser.lat;
       user.long = this.currentUser.long;
     });
   }

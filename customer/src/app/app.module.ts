@@ -5,6 +5,7 @@ import { NgModule } from '@angular/core';
 import { IonicImageViewerModule } from 'ionic-img-viewer';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
+import { SendCodePhonePage } from '../pages/verify-number-phone/verify-number-phone';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
@@ -62,10 +63,8 @@ import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { CartPage } from '../pages/cart/cart';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
-import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
 import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
 import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
-import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
@@ -121,7 +120,6 @@ import { NotificationUserAlert } from '../shared/notificationUserAlert/notificat
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
-import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { GeoPayProvider } from '../providers/geo-pay/geo-pay';
 import { PayMercadoPagoPage } from '../pages/pay-mercado-pago/pay-mercado-pago';
@@ -133,9 +131,15 @@ import { ModalShareReceiptPage } from '../pages/modal-share-receipt/modal-share-
 import { Screenshot } from '@ionic-native/screenshot';
 import { SocialSharing } from '@ionic-native/social-sharing';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DatePipe } from '../pipes/date/date';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { NetworkProvider } from '../providers/network/network';
+import { Market } from '@ionic-native/market';
+import { PipesModule } from '../pipes/pipes.module';
+import { NewsProvider } from '../providers/news/news';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 
 // AF2 Settings
+//DEPLOY CHANGES
 //TOGGLE TO TESTING
  
   /*export const firebaseConfig = {
@@ -158,8 +162,8 @@ import { DatePipe } from '../pipes/date/date';
 
 @NgModule({
   declarations: [
+    SendCodePhonePage,
     MyApp,
-    DatePipe,
     AboutPage,
     forgotPasswordPage,
     ModalqrPage,
@@ -167,10 +171,8 @@ import { DatePipe } from '../pipes/date/date';
     ModalOrderPage,
     SelectBookingPage,
     NetworkunavailablePage,
-    BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
-    TableOpeningPage,
     CloseTablePage,
     CloseTableCheckoutPage,
     StoreMapPage,
@@ -179,7 +181,6 @@ import { DatePipe } from '../pipes/date/date';
     ModalbookorderPage,
     ChatDetailPage,
     ChatsPage,
-    AdministratebookPage,
     ResetpasswordPage,
     FiltersPage,
     FavoritePage,
@@ -209,6 +210,7 @@ import { DatePipe } from '../pipes/date/date';
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     OrdersPage,
+    NewsmodalPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalGuestsPage,
@@ -238,7 +240,8 @@ import { DatePipe } from '../pipes/date/date';
       iconMode: 'md',
       swipeBackEnabled: false,
       scrollAssist: false,
-      autoFocusAssist: false
+      autoFocusAssist: false,
+      navExitApp: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),
@@ -254,11 +257,13 @@ import { DatePipe } from '../pipes/date/date';
     IonicStorageModule.forRoot({
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
-    })
+    }),
+    PipesModule
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
   entryComponents: [
+    SendCodePhonePage,
     MyApp,
     AboutPage,
     ModalOrderPage,
@@ -269,10 +274,9 @@ import { DatePipe } from '../pipes/date/date';
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
-    BookingOpeningPage,
+    NewsmodalPage,
     BookingCreationPage,
     BookingCreationLandingPage,
-    TableOpeningPage,
     PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
@@ -280,7 +284,6 @@ import { DatePipe } from '../pipes/date/date';
     FiltersPage,
     CloseTablePage,
     CloseTableCheckoutPage,
-    AdministratebookPage,
     ChatDetailPage,
     ChatsPage,
     MapPage,
@@ -337,6 +340,7 @@ import { DatePipe } from '../pipes/date/date';
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
+    Market,
     Screenshot,
     CategoryStoreProvider,
     ItemProvider,
@@ -370,6 +374,9 @@ import { DatePipe } from '../pipes/date/date';
     GeoPayProvider,
     MercadoPagoProvider,
     PaymentProvider,
+    IntervalsProvider,
+    NetworkProvider,
+    NewsProvider
     /* import services */
   ]
 })

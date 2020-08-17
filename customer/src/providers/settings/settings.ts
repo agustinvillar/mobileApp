@@ -8,6 +8,7 @@ import firebase from 'firebase';
 import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/ServicesProvided';
 import { MoodInPlace } from '../../models/MoodInPlace';
+import { PROD_VERSION } from '../constants';
 
 /*
   Generated class for the SettingsProvider provider.
@@ -18,27 +19,63 @@ import { MoodInPlace } from '../../models/MoodInPlace';
 @Injectable()
 export class SettingsProvider {
   private serverstatus: boolean;
-  private numbers: Array<number>;
   private bookingTimeLimitFromNow: number;
   private defaultTAMaring: number;
-
+  private minAllowedVersion: string
+  private surcharge : number;
+  private surchargeEnabled : boolean;
   constructor(public afs: AngularFirestore, public events: Events) {
+    this.listenConstants();
   }
 
+  listenConstants() {
+    this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
+      this.surcharge = res.surcharge;
+      this.surchargeEnabled = res.surchargeEnabled;
+    });
+  }
 
   getConstantsOnce() {
-    return this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
-      this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
-      this.defaultTAMaring = res.defaultTAMaring;
-    });
+    return new Promise((resolve) => {
+      this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
+        this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
+        this.defaultTAMaring = res.defaultTAMaring;
+        //DEPLOY CHANGES
+        // //toggle IOS
+        // this.minAllowedVersion = res.IOS_VERSION;
+        // //toggle HUAWEI
+        // this.minAllowedVersion = res.HUAWEI_VERSION;
+        //toggle ANDROID
+        this.minAllowedVersion = res.ANDROID_VERSION;
+        resolve();
+      });
+    })
+  }
+
+  getCurrentMinVersion() {
+    let splitCurrentVersionArray = PROD_VERSION.split('.');
+    let minAllowedArray = this.minAllowedVersion.split('.');
+    let current = splitCurrentVersionArray[0] + splitCurrentVersionArray[1] + splitCurrentVersionArray[2]
+    let min = minAllowedArray[0] + minAllowedArray[1] + minAllowedArray[2];
+    return Number(current) >= Number(min);
   }
 
   getConstantBookingTimeLimit() {
     return this.bookingTimeLimitFromNow;
   }
 
+  getSurchargeEnabled() {
+    return this.surchargeEnabled;
+  }
+
   getDefaultTAMaring() {
     return this.defaultTAMaring;
+  }
+
+  getSurcharge() {
+    if (this.surchargeEnabled == undefined) return 0;
+    if (this.surchargeEnabled == false) return 0;
+    return this.surcharge;
   }
 
   serverStatus() {
@@ -119,11 +156,11 @@ export class SettingsProvider {
         throw err;
       });
   }
-  
-  getServicesProvided(){
+
+  getServicesProvided() {
     return this.afs.collection('settings').doc<ServicesProvided>('ServicesProvided').valueChanges();
   }
-  getMoodInPlace(){
+  getMoodInPlace() {
     return this.afs.collection('settings').doc<MoodInPlace>('Ambience').valueChanges();
   }
 }

@@ -3,7 +3,6 @@ import { NavController, MenuController, Events, Platform, ModalController } from
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
-import { BookingOpeningPage } from "../bookingOpening/bookingOpening";
 import { MapPage } from "../map/map";
 import { AboutPage } from "../about/about";
 import { TableOpening } from "../../models/tableOpening";
@@ -16,10 +15,9 @@ import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
-import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
+import { BOOKING_DEBT_AMOUNT, NOT_SHOW_STORE_BEYOND } from './../../providers/constants';
 import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
 import { LoadingProvider } from '../../providers/loading/loading';
 import { OrdersPage } from '../orders/orders';
@@ -29,6 +27,7 @@ import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { CartProvider } from '../../providers/cart/cart';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 
 
 @Component({
@@ -37,7 +36,6 @@ import { CartProvider } from '../../providers/cart/cart';
 })
 export class SelectBookingPage {
   bookings: Array<Bookings>;
-  canCancelBookingInterval: any;
   filteredBookings: Array<Bookings>;
   store: Store;
   // list of restaurant
@@ -53,6 +51,7 @@ export class SelectBookingPage {
   bookingFilter: string = this.filters.futuras;
   hourLengthInMinutes = 60;
   thirtyMinutesInMilliseconds = 1800000;
+  distanceBeyond: number = NOT_SHOW_STORE_BEYOND;
 
   constructor(
     public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
@@ -60,25 +59,12 @@ export class SelectBookingPage {
     public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider: CommonCodeProvider, public cartProvider:CartProvider
+    public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider
   ) {
-    events.subscribe('menu:closed', () => {
-      platform.registerBackButtonAction(() => {
-        this.navCtrl.pop();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-    events.subscribe('menu:opened', () => {
-      platform.registerBackButtonAction(() => {
-        this.menuCtrl.close();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
     this.loadingProvider.present('Cargando reservas...');
     this.user = userProvider.getCurrentUser();
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
+      this.userProvider.bookingChecks('SelectBookingPage');
       this.bookings = res;
       this.getBookings();
     })
@@ -100,6 +86,24 @@ export class SelectBookingPage {
     if (this.subscription) this.subscription.unsubscribe();
   }
 
+  ionViewWillEnter() {
+    this.userProvider.bookingChecks('SelectBookingPage');
+    this.events.subscribe('menu:closed', () => {
+      this.platform.registerBackButtonAction(() => {
+        this.navCtrl.pop();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    this.events.subscribe('menu:opened', () => {
+      this.platform.registerBackButtonAction(() => {
+        this.menuCtrl.close();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+  }
+
   filterBookings() {
     if (this.bookings) {
       let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY-MM-DD HH:mm');
@@ -110,7 +114,6 @@ export class SelectBookingPage {
         else
           return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
       });
-
       if (this.bookingFilter == this.filters.futuras) {
         this.filteredBookings.sort(function(a, b) {
           if (a.bookingDate > b.bookingDate) { return 1 }
@@ -128,53 +131,12 @@ export class SelectBookingPage {
         if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
         return 0;
       });
-      this.filteredBookings.forEach(book =>{
-        book.canCancel = false;
-        this.generalProvider.getServerTime().then(time =>{
-          let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-          let bookingDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-          if(bookingDate.diff(timeNow, 'minutes') > 60){
-            book.canCancel = true;
-          }
-        });
-      })
-     this.canCancelBookingInterval = setInterval(()=>{
-       this.canCancelBooking();
-     }, 10000)
-     this.canCancelBookingInterval;
     }
   }
 
   async getBookings() {
     this.filterDeteledBookings();
     this.filterBookings();
-
-    for (let booking of this.bookings) {
-      let distanceCalulated = this.commonCodeProvider.distance(this.user.lat, this.user.long, booking.store.lat, booking.store.long);
-      booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
-      let now = this.generalProvider.getCalculatedTime();
-      let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
-      let bookDateSubstracted = moment(booking.bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
-      let bookDateAdded = moment(booking.bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
-      if (booking.bookingState == Enums.bookingStatus.Aceptada && (now.isAfter(bookDateAdded))) {
-        await this.storeProvider.getStoreAsync(booking.store.id).then(async st => {
-          let store: any = st;
-          await this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
-            // this.addDebt(this.bookings[i], customer);
-            this.orderProvider.cancelBookingOrders(booking);
-            this.bookingsProvider.caduceBooking(booking.id);
-            // this.userProvider.updateCustomerDebt(customer);
-            this.userProvider.addNotAssistedBooking();
-          })
-        });
-      }
-      if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
-        booking.bookingDisabled = true;
-      }
-      else if (booking.bookingState == Enums.bookingStatus.Aceptada) {
-        booking.bookingDisabled = false;
-      }
-    }
     this.loadingProvider.dismiss();
   }
 
@@ -208,21 +170,23 @@ export class SelectBookingPage {
     this.loadingProvider.dismiss();
   }
 
-  ionViewDidLeave(){
-    clearInterval(this.canCancelBookingInterval);
+  ionViewDidLeave() {
+
   }
 
   confirmBookingOrStay(store, booking) {
-    this.swalProvider.showManageBooking();
-    let btn = document.getElementById("btnBookingConfirm");
-    btn.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      this.bookingsProvider.updateStayConfirmed(booking.id);
-    });
+    this.swalProvider.showManageBooking(booking.stayConfirmed);
+    if (!booking.stayConfirmed) {
+      let btn = document.getElementById("btnBookingConfirm");
+      btn.addEventListener("click", () => {
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.bookingsProvider.updateStayConfirmed(booking.id);
+      });
+    }
     let btn2 = document.getElementById("btnBookingOpen");
     btn2.addEventListener("click", () => {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
+      this.nav.push(ModalJoinTablePage, { storeId: store.id, booking: booking });
     });
     let btn3 = document.getElementById("btnBookingDismiss");
     btn3.addEventListener("click", () => {
@@ -241,26 +205,10 @@ export class SelectBookingPage {
   // opens the booking
   confirmBooking(store, booking) {
     this.storeProvider.getStore(store.id);
-    this.nav.push(BookingOpeningPage, { store: store, booking: booking });
-  }
-
-  canCancelBooking(){
-    this.filteredBookings.forEach(book =>{
-      this.generalProvider.getServerTime().then(time =>{
-        let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-        let bookingDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-        if(bookingDate.diff(timeNow, 'minutes') > 60){
-          book.canCancel = true;
-        }
-        else{
-          book.canCancel = false;
-        }
-      });
-    })
+    this.nav.push(ModalJoinTablePage, { storeId: store.id });
   }
 
   deleteBooking(booking) {
-
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
@@ -270,7 +218,7 @@ export class SelectBookingPage {
         );
         this.loadingProvider.dismiss();
       } else {
-        if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada) {
+        if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada || booking.bookingState == Enums.bookingStatus.asistida) {
           this.loadingProvider.present('Eliminando...');
           this.bookingsProvider.deleteBooking(booking.id);
           this.loadingProvider.dismiss();
@@ -287,7 +235,7 @@ export class SelectBookingPage {
             let swal = this.swalProvider.showCancelBooking(debt);
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
-              setTimeout(function () { Swal.close(); }, 300);
+              setTimeout(function() { Swal.close(); }, 300);
               this.loadingProvider.dismiss();
             });
             let btn2 = document.getElementById("btnBookingConfirm");

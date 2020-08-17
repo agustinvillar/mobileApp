@@ -19,12 +19,14 @@
     <div class="order-by-container">
       <p class="filter-title">Ordenar por:</p>
       <ion-row radio-group [(ngModel)]="sort">
-        <ion-col col-6 *ngFor="let sort of sorts">
-          <ion-item >
-            <ion-radio name="sortSelected" value="{{ sort.sortName }}" item-left></ion-radio>
-            <ion-label>{{ sort.name }}</ion-label>
-          </ion-item>
-        </ion-col>
+        <div col-6 *ngFor="let sort of sorts">
+          <ion-col col-6 *ngIf="user || !sort.auth">
+            <ion-item >
+              <ion-radio name="sortSelected" value="{{ sort.sortName }}" item-left></ion-radio>
+              <ion-label>{{ sort.name }}</ion-label>
+            </ion-item>
+          </ion-col>
+        </div>
       </ion-row>
     </div>
 
@@ -66,37 +68,51 @@
       </ion-item>
     </div>   
 
-    <ion-row *ngIf="servicesProvided && servicesProvided.length != 0">
-      <ion-col>
-        <p class="filter-title">Servicios:</p>
-      </ion-col>
-      <ion-col class="icon-col-arrow" (click)="showServices = !showServices" tappable>
-        <ion-icon *ngIf="showServices" name="ios-arrow-up"></ion-icon>
-        <ion-icon *ngIf="!showServices" name="ios-arrow-down"></ion-icon>
-      </ion-col>
-      <ion-col *ngIf="showServices">
-        <ion-item *ngFor="let service of servicesProvided">
-          <ion-checkbox color="white" checked="false" (ionChange)="addServiceFilter(service)"></ion-checkbox>
-          <ion-label >{{service.toLowerCase()}}</ion-label>
-        </ion-item>
-      </ion-col>
-    </ion-row>
+    <div class="expandable-filter">
+      <ion-row 
+        *ngIf="servicesProvided && servicesProvided.length != 0" 
+        (click)="showServices = !showServices" tappable 
+      >
+        <ion-col>
+          <p class="filter-title">Servicios:</p>
+        </ion-col>
+        <ion-col class="arrow-col">
+          <ion-icon *ngIf="showServices" name="ios-arrow-up"></ion-icon>
+          <ion-icon *ngIf="!showServices" name="ios-arrow-down"></ion-icon>
+        </ion-col>
+      </ion-row>
+      <ion-row *ngIf="showServices">
+        <ion-col>
+          <ion-item *ngFor="let service of servicesProvided">
+            <ion-checkbox color="white" checked="false" (ionChange)="addServiceFilter(service)"></ion-checkbox>
+            <ion-label >{{service.toLowerCase()}}</ion-label>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </div>
 
-    <ion-row *ngIf="moodInPlace && moodInPlace.length != 0">
-      <ion-col>
-        <p class="filter-title">Ambiente:</p>
-      </ion-col>
-      <ion-col class="icon-col-arrow" (click)="showMood = !showMood" tappable>
-        <ion-icon *ngIf="showMood" name="ios-arrow-up"></ion-icon>
-        <ion-icon *ngIf="!showMood" name="ios-arrow-down"></ion-icon>
-      </ion-col>
-      <ion-col *ngIf="showMood">
-        <ion-item *ngFor="let mood of moodInPlace">
-          <ion-checkbox color="white" checked="false" (ionChange)="addMoodFilter(mood)"></ion-checkbox>
-          <ion-label>{{mood.toLowerCase()}}</ion-label>
-        </ion-item>
-      </ion-col>
-    </ion-row>
+    <div class="expandable-filter">
+      <ion-row 
+        *ngIf="moodInPlace && moodInPlace.length != 0" 
+        (click)="showMood = !showMood" tappable 
+      >
+          <ion-col>
+            <p class="filter-title">Ambiente:</p>
+          </ion-col>
+          <ion-col class="arrow-col">
+            <ion-icon *ngIf="showMood" name="ios-arrow-up"></ion-icon>
+            <ion-icon *ngIf="!showMood" name="ios-arrow-down"></ion-icon>
+          </ion-col>
+      </ion-row>
+      <ion-row *ngIf="showMood">
+        <ion-col>
+          <ion-item *ngFor="let mood of moodInPlace">
+            <ion-checkbox color="white" checked="false" (ionChange)="addMoodFilter(mood)"></ion-checkbox>
+            <ion-label>{{mood.toLowerCase()}}</ion-label>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </div>
   </ion-grid>
   
   <ion-row class="results-button-container" margin-bottom>

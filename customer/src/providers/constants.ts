@@ -1,9 +1,11 @@
-export const DEPLOY_VERSION = '1.0.1';
-
+export const DEPLOY_VERSION = '1.0.25';
+//DEPLOY CHANGES
+export const PROD_VERSION = '1.0.4';
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
-export let DEFAULT_CAT_THUMB = 'assets/img/categories/defaultImage.png';
-export let DEFAULT_ITEM_THUMB = 'assets/img/categories/defaultImage.png';
 export let DEFAULT_STORE_LOGO = 'assets/img/ionic.png';
+export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
+export let DEFAULT_GALLERY_IMG = 'assets/img/no_gallery_img.svg';
+export let DEFAULT_IMG_PLACEHOLDER = 'assets/img/categories/imagen_de_carga.png';
 export let BOOKING_DEBT_AMOUNT = 150;
 export let DENIED_ONCE = 'DENIED_ONCE';
 export let DENIED_ALWAYS = 'DENIED_ALWAYS';
@@ -18,16 +20,22 @@ export const TWENTY_FOUR = '24:00';
 export const INTERVAL_MINUTES = 15;
 export const SIXTY_MINUTES = 60;
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
-export const NOT_SHOW_STORE_BEYOND = 120; // 4 km
+export const NOT_SHOW_STORE_BEYOND = 4; // 4 km
+export const NOT_OPEN_TABLE_BEYOND = 0.1; // 100 mts
 export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
 export const CATEGORY_ROUTE = "../assets/img/categories/";
 export const DISTANCE_ERROR = 0.05;
+export const RETRY_ACCOUNT_VERIFICATION = 10;
+export const BOOKING_PROXIMITY_MIN_LIMIT= 15;
+export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
+
+//DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION
-// export const API_URL = 'https://menooservices.com/';
-// export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
+//export const API_URL = 'https://menooservices.com/';
+//export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
 //TOGGLE TO TESTING
 export const API_URL = 'https://testing.menooservices.com/';

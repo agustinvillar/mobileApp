@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Firebase } from '@ionic-native/firebase';
 import { Platform } from 'ionic-angular';
 import { AngularFirestore } from 'angularfire2/firestore';
+import firebase from 'firebase';
 
 
 @Injectable()
@@ -22,22 +23,31 @@ export class FcmProvider {
   
     if (this.platform.is('ios')) {
       token = await this.firebaseNative.getToken();
-      await this.firebaseNative.grantPermission();
+      let permission = await this.firebaseNative.hasPermission();          
+      if (!permission) {
+        await this.firebaseNative.grantPermission();
+      }
     } 
     
     return this.saveTokenToFirestore(token, userId)
   }
 
   private saveTokenToFirestore(token, userId) {
-    if (!token) return;
-
-    const devicesRef = this.afs.collection('devices')
-  
+    if (!token) return; 
+    
     const docData = { 
       token,
       userId: userId,
-    }
+    };    
   
-    return devicesRef.doc(token).set(docData)
+    const db = firebase.firestore();
+    const devicesRef = db.collection('devices');
+    return devicesRef.where('userId', '==', userId).get().then(snapshot => {
+      snapshot.forEach(doc => {
+        db.collection('devices').doc(doc.id).delete();
+      });
+      return devicesRef.doc(token).set(docData);
+    });
   }
+
 }

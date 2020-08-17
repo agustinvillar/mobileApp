@@ -14,19 +14,14 @@ import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 
-/*
- Generated class for the StoreProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class StoreProvider {
   storeInUse: any;
   currentStore: Store;
   stores: Array<Store>;
   firstLoad: boolean = true;
-  storesSubject: BehaviorSubject<Array<Store>>;
+  public storesSubject: BehaviorSubject<Array<Store>> = new BehaviorSubject<Array<Store>>([]);
   allStores: Array<Store>;
   private storesSubscription: Subscription;
 
@@ -34,7 +29,6 @@ export class StoreProvider {
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
 
     this.events.subscribe("gotTestingQuestion", () => {
-      this.events.unsubscribe("gotTestingQuestion");
       this.storesSubject = new BehaviorSubject<Array<Store>>([]);
       this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
         this.stores = stores;
@@ -43,10 +37,12 @@ export class StoreProvider {
     });
   }
 
-  calculateDistance(user){
-    this.stores.forEach(store=>{
-      this.setStoreDistance(store,user);
-    });
+  calculateDistance(userLat, userLong) {
+    if (this.stores && userLat && userLong) {
+      this.stores.forEach(store => {
+        this.setStoreDistance(store, userLat, userLong);
+      });
+    }
   }
 
   getStoreById(id) {
@@ -147,6 +143,12 @@ export class StoreProvider {
     return this.storeInUse;
   }
 
+  findStoreById(stoId) {
+    return this.stores ? this.stores.find(sto => {
+      return sto.id == stoId;
+    }) : null;
+  }
+
   async getStoreAsync(id: string) {
     let store;
     const db = firebase.firestore();
@@ -160,14 +162,22 @@ export class StoreProvider {
     });
   }
 
-  setStoreDistance(store, user) {
+  setStoreDistance(store, userLat, userLong) {
     //calculate distance from user
-    let distanceCalulated = this.commonCodeProvider.distance(user.lat, user.long, store.lat, store.long);
+    let distanceCalulated = this.commonCodeProvider.distance(userLat, userLong, store.lat, store.long);
     store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
   }
 
   update(store: Store) {
     return this.afs.doc('stores/' + store.id).update(store);
+  }
+
+  updateReviewRating(store: Store) {
+    return this.afs.doc('stores/' + store.id).update({
+      storeFeedbacks: store.storeFeedbacks,
+      feedbackCount: store.feedbackCount,
+      rating: store.rating
+    });
   }
 
   updateTableNotification(store: Store, tableNum: number) {

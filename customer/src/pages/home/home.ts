@@ -35,8 +35,11 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { NOT_SHOW_STORE_BEYOND, ZERO_HOURS, TWENTY_THREE_FORTY_FIVE } from "../../providers/constants";
-import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
+import { LandingPage } from '../landing/landing';
+import { LoginPage } from '../login/login';
+import { Geolocation } from '@ionic-native/geolocation';
+import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+const FIFTEEN_DAYS = 15;
 
 @Component({
   selector: 'page-home',
@@ -44,6 +47,8 @@ import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 })
 
 export class HomePage {
+  readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  
   // slides for slider
   public slides = [
     "assets/img/slider/fruit2.jpg",
@@ -67,8 +72,11 @@ export class HomePage {
   eating: any;
   staturord: any;
   tA: TakeAwayOpening;
-  stores: any;
+  
   storesInList: any;
+  filteredStoreList: any;
+  processedStoreList: any;
+
   storesWithType: any;
   searchTerm: String = '';
   staticStoreProvider: any;
@@ -88,6 +96,7 @@ export class HomePage {
   tables: Array<Table>;
   listWithFilter: any;
   itemList: any;
+  isFifteenDaysOld: boolean;
 
 
   //lisf of filters applied
@@ -152,7 +161,7 @@ export class HomePage {
   arrayTakeAway: any;
   navigation: number = 0;
   arrayBookings: any;
-  currentOrderSubscription:Subscription;
+  currentOrderSubscription: Subscription;
 
   filters = [
     {
@@ -177,9 +186,8 @@ export class HomePage {
   selectedFilters: Array<boolean> = [];
 
   storesSubscription: Subscription;
+  itemsSubscription: Subscription;
   loaderDelay: boolean = false;
-
-  pageFirstLoad: boolean = true;
 
 
   constructor(
@@ -189,56 +197,14 @@ export class HomePage {
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider,
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider
-  ) {
-    this.showLoader();
-    this.loaderDelay = false;
-    platform.registerBackButtonAction(() => {
-      nav.pop();
-    });
-    events.subscribe('menu:closed', () => {
-      platform.registerBackButtonAction(() => {
-        this.navCtrl.pop();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-    events.subscribe('menu:opened', () => {
-      platform.registerBackButtonAction(() => {
-        this.menuCtrl.close();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-    this.today = moment(moment.now()).format("DD [de] MMM");
-
-    this.viewType = this.userProvider.getNavigation();
-
-    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
-    this.user = userProvider.getCurrentUser();
-    this.applyNavigation();
-    this.getCurrentOrder();
-
-    this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
-      this.stores = stores;
-      this.initStores();
-    });
-
-    this.events.subscribe("userUpdated", () => {
-      this.user = userProvider.getCurrentUser();
-      this.initStores();      
-    });
-    this.initButtonFilters();
-  }
+    public cartProvider: CartProvider, public geolocation: Geolocation
+  ) { }
 
   showLoader() {
     this.loadingProvider.present('Cargando restaurantes...');
   }
   hideLoader() {
     this.loadingProvider.dismiss();
-  }
-  showOpenLoader() {
-    this.loadingProvider.present('Procesando código...');
   }
 
   applyNavigation() {
@@ -263,23 +229,81 @@ export class HomePage {
       this.selectedFilters[filter.id] = false;
     });
   }
-  activateFilter(id: string) {
+  toggleFilter(id: string) {
+    let toggleValue = !this.selectedFilters[id];
     this.initButtonFilters();
-    this.selectedFilters[id] = true;
+    this.selectedFilters[id] = toggleValue;
+    return toggleValue;
   }
 
   ionViewWillEnter() {
-    // refresh distances on returning to home
-    this.pageFirstLoad = false;
+    this.showLoader();
+    this.loaderDelay = false;
+    this.today = moment(moment.now()).format("DD [de] MMM");
 
-    this.initFavoriteFilter();
+    this.viewType = this.userProvider.getNavigation();
+
+    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
+    this.applyNavigation();
+    this.user = this.userProvider.getCurrentUser();
+    if (this.user) {
+      this.getCurrentOrder();
+    }
+    this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
+      this.storesInList = stores;
+      this.initStores();
+    });
+    this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
+      this.itemList = res;
+    })
+    this.events.subscribe("userUpdated", () => {
+      this.user = this.userProvider.getCurrentUser();
+      this.initStores();
+    });
+    this.categoriesFiltered = new Array<NewCategory>();
+
+    this.initButtonFilters();
     this.setDelay();
+    this.platform.registerBackButtonAction(() => {
+      if (this.navCtrl.canGoBack()) {
+        this.navCtrl.pop();
+      } else {
+        this.navCtrl.setRoot(LandingPage)
+      }
+    });
+    this.events.subscribe('menu:closed', () => {
+      this.platform.registerBackButtonAction(() => {
+        if (this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        } else {
+          this.navCtrl.setRoot(LandingPage)
+        }
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    this.events.subscribe('menu:opened', () => {
+      this.platform.registerBackButtonAction(() => {
+        this.menuCtrl.close();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
   }
 
-  ionViewDidEnter() {  
+  ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+  showNewStoreSign(store: Store){
+    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
+    let diffDays = moment.duration((moment(now, 'YYYY-MM-DD')).diff(moment(store.createdAt, 'YYYY-MM-DD'))).asDays();
+    if(diffDays < FIFTEEN_DAYS && store.rating == 0){
+      return true;
+    }
+    return false;
   }
 
   // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
@@ -298,24 +322,20 @@ export class HomePage {
   seeDetails(store) {
     this.showLoader();
     this.generalProvider.getServerTime().then(() => {
-      if (this.getIfOpen(store) || this.navigation != 1) {
-        if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
-          this.swalProvider.showClearCartEnter();
-          let btn = document.getElementById("btnTakeAwayEnterConfirm");
-          btn.addEventListener("click", () => {
-            Swal.close();
-            this.cartProvider.emptyCart();
-            this.nav.push(AboutPage, { store: store, user: this.user });
-          });
-          let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-          btn2.addEventListener("click", () => {
-            Swal.close();
-          });
-        } else {
+      if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
+        this.swalProvider.showClearCartEnter();
+        let btn = document.getElementById("btnTakeAwayEnterConfirm");
+        btn.addEventListener("click", () => {
+          Swal.close();
+          this.cartProvider.emptyCart();
           this.nav.push(AboutPage, { store: store, user: this.user });
-        }
-      } else if (this.navigation == 1) {
-        this.swalProvider.showInfo('el restaurante acaba de cerrar', 'error');
+        });
+        let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
+        btn2.addEventListener("click", () => {
+          Swal.close();
+        });
+      } else {
+        this.nav.push(AboutPage, { store: store, user: this.user });
       }
       this.hideLoader();
     }).catch(() => {
@@ -330,8 +350,8 @@ export class HomePage {
 
   filterByFav() {
     if (this.filterFavorites) {
-      this.storesInList = this.storesInList.filter((store) => {
-        if(!this.user || !this.user.favorites || this.user.favorites.length == 0) return false;
+      this.filteredStoreList = this.filteredStoreList.filter((store) => {
+        if (!this.user || !this.user.favorites || this.user.favorites.length == 0) return false;
         return this.user.favorites.includes(store.id);
       });
     }
@@ -344,8 +364,12 @@ export class HomePage {
 
     filterModal.onDidDismiss(categories => {
       this.setDelay();
-      this.platform.registerBackButtonAction(()=>{
-        this.nav.pop();
+      this.platform.registerBackButtonAction(() => {
+        if (this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        } else {
+          this.navCtrl.setRoot(LandingPage)
+        }
       })
       this.categoriesFiltered = categories;
       this.filterSingleCategory = false;
@@ -359,7 +383,7 @@ export class HomePage {
   filterBySelectedCategories() {
     let hasAll = true;
     let hasOne = false;
-    this.storesInList = this.storesInList.filter(
+    this.filteredStoreList = this.filteredStoreList.filter(
       //Cambiar esta funcion por los metodos que trae javascript.
       (store) => {
         for (let j = 0; j < this.categoriesFiltered.length; j++) {
@@ -389,18 +413,22 @@ export class HomePage {
   }
 
   filterByButton(data) {
-    this.activateFilter(data);
-    this.filterSingleCategory = true;
     this.filterCategories = false;
-    if (data != this.filtered) {
+
+    if (this.toggleFilter(data)) {
+      this.filterSingleCategory = true;
       this.filtered = data;
+      this.filterBySingleCat();
+    } else {
+      this.categoriesFiltered = [];
+      this.filterSingleCategory = false;
+      this.filtered = "";
     }
-    this.filterBySingleCat();
-    this.resetFilters();
+    this.resetFilters(false);
   }
 
   filterBySingleCat() {
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       if (store.categoryStore) {
         return (store.categoryStore.find((cat: CategoryStore) =>
           (!cat.customCategory && cat.categoryId === this.filtered)
@@ -431,10 +459,10 @@ export class HomePage {
   filterStoresByType() {
     let newStoreArray = [];
     if (this.navigation != 2) {
-      newStoreArray = this.storesInList.filter(e => e.isResto);
+      newStoreArray = this.filteredStoreList.filter(e => e.isResto);
     }
     else {
-      newStoreArray = this.storesInList.filter(e => !e.isResto && e.isTakeAway);
+      newStoreArray = this.filteredStoreList.filter(e => !e.isResto && e.isTakeAway);
     }
     return newStoreArray;
   }
@@ -453,9 +481,12 @@ export class HomePage {
       this.setDelay();
       if (data != null) {
         if (data != "dismiss") {
-          this.filterPriceRange = data.price;
+
+          this.filterAvailable = data.availability;
+          this.filterOpen = data.open;
           this.priceRange = data.priceRange;
-          this.filterFavorites = data.favorite
+          if (this.priceRange.upper != 2500 || this.priceRange.lower != 100)
+            this.filterPriceRange = true;
           this.filterHyper = data.hyper;
           this.filterDiabetic = data.diabetic;
           this.filterCeliac = data.celiac;
@@ -471,49 +502,61 @@ export class HomePage {
     filterModal.present();
   }
 
-  initStores() {
-    this.storesInList = this.stores;
-    this.categoriesFiltered = new Array<NewCategory>();
-    this.itemProvider.all(this.itemList).then(items => {
-      this.itemList = items;
-    });
-    this.loadClosedOpenStatusForRestos();
+  async initStores() {    
+    this.itemList = this.itemProvider.getAllMemoryNoStore();
+    this.applyViewToRestosList();
     this.setStoreUserData();
-    this.applyFilters();
+    await this.checkUserPositionAndApplyView();
+    await this.applyFilters();
     this.hideLoader();
   }
 
   checkEmptyList() {
-    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
+    this.noStoresInList = this.processedStoreList == undefined || this.processedStoreList.length == 0;
   }
 
   setStoreUserData() {
-    return this.stores.forEach((value, key) => {
+    return this.storesInList.forEach((value, key) => {
       // TODO limit by 6 cats
-      this.loadValuesForStore(this.stores[key]);
-
-      if (this.user.favorites && this.user.favorites.length > 0) {
-        this.stores[key].isFav = this.user.favorites.includes(value.id);
+      this.loadValuesForStore(this.storesInList[key]);
+      if (this.user && this.user.favorites && this.user.favorites.length > 0) {
+        this.storesInList[key].isFav = this.user.favorites.includes(value.id);
       }
+      this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
     });
   }
 
+
   userInBlacklist(storeId: String) {
-    if (this.user.blacklistedInStores) { return this.user.blacklistedInStores.indexOf(storeId) !== -1; }
-    return false;
+    return (this.user && this.user.blacklistedInStores) ? this.user.blacklistedInStores.indexOf(storeId) !== -1 : false;
+  }
+
+  async checkUserPositionAndApplyView() {
+    this.user = this.userProvider.getCurrentUser();
+
+    if (this.user) {
+      if (!this.user.long || !this.user.lat) {
+        await this.userProvider.updateUserPosition();
+        this.user = this.userProvider.getCurrentUser();
+      }
+      this.storeProvider.calculateDistance(this.user.lat, this.user.long);
+    } else {
+      let userLocation = await this.geolocation.getCurrentPosition();
+      this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
+    }
   }
 
   applyViewToRestosList() {
-    let indexOfWeek = moment().day();
+    this.storesInList = this.storesInList.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto 
-            && !store.disableBookings 
-            && !this.userInBlacklist(store.id) 
-            && store.categoryStore 
+          return (store.isResto
+            && !store.disableBookings
+            && !this.userInBlacklist(store.id)
+            && store.categoryStore
             && store.categoryStore.length > 0);
         });
         break;
@@ -522,38 +565,18 @@ export class HomePage {
         this.pageTitle = "Busca tu restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto 
-            && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND 
-            && this.getIfOpen(store) 
-            && store.daysSchedule[indexOfWeek].open 
-            && store.categoryStore 
-            && store.categoryStore.length>0 
-            && store.tables 
-            && store.tables.length>0);
+          return store.isResto;
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Busca tu comida o tu restaurante";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
-
-        let calculatedTime = this.generalProvider.getCalculatedTime().format('HH:mm');
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway 
-            && store.daysSchedule[indexOfWeek].open 
-            && store.categoryStore 
-            && store.categoryStore.length > 0 
-            && this.commonCodeProvider.checkTaTime(moment(),store,calculatedTime).message!=ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY);
+          return store.isTakeAway
         });
         break;
       }
-    }
-    this.checkEmptyList();
-  }
-
-  loadClosedOpenStatusForRestos() {
-    for (let store of this.storesInList) {
-      store.canIopen = this.getIfOpen(store);
     }
   }
 
@@ -567,7 +590,7 @@ export class HomePage {
 
   orderByName() {
     // sort by name
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       let nameA = a.name.toUpperCase(); // ignore upper and lowercase
       let nameB = b.name.toUpperCase(); // ignore upper and lowercase
       if (nameA < nameB) {
@@ -581,20 +604,20 @@ export class HomePage {
   }
 
   orderByDistance() {
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       return a.distanceFromUser - b.distanceFromUser;
     });
   }
 
 
   orderByScore() {
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       return b.rating - a.rating;
     });
   }
 
   orderByPrice() {
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       return a.costPerPerson - b.costPerPerson;
     });
   }
@@ -605,7 +628,7 @@ export class HomePage {
     // set val to the value of the searchbar
     let val = ev.target.value;
     this.searchTerm = val;
-    this.resetFilters();
+    this.resetFilters(true);
   }
 
   searchByWord() {
@@ -617,7 +640,7 @@ export class HomePage {
     }
   }
 
-  filterBySearchTerm(searchTerm: String) {
+  async filterBySearchTerm(searchTerm: String) {
     let aux = this.itemList.filter((item: Item) => {
       // fix para items viejos con category como Object en vez de String
       let category;
@@ -633,7 +656,7 @@ export class HomePage {
         || this.compareSearchStrings(item.description, searchTerm)
         || (item.customCategory && this.searchInCategoryFilters(item, searchTerm));
     });
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       let ret
       for (let au of aux) {
         ret = ret || (au.storeId == store.id);
@@ -669,7 +692,7 @@ export class HomePage {
 
   onCancelSearch(ev: any) {
     this.searchTerm = "";
-    this.resetFilters();
+    this.resetFilters(false);
   }
 
   bookmark(store) {
@@ -687,21 +710,8 @@ export class HomePage {
   }
 
   restauratsMap() {
-    this.nav.push(MapPage, { stores: this.stores });
+    this.nav.push(MapPage, { stores: this.processedStoreList });
   }
-
-  /* 
-        orderByCloserQuick(){
-          this.storesInList = this.stores;
-          if(this.activeChipFilter!="close"){
-            this.orderByCloser();
-            this.activeChipFilter = "close";
-          }else{
-            this.resetSortActive();
-          }
-          this.searchOnFilter();
-        } */
-
 
   orderByCloser() {
     this.ClosefilterButtonColor = "#ffffff";
@@ -712,7 +722,7 @@ export class HomePage {
   orderByRating() {
     this.StarfilterButtonColor = "#ffffff";
     this.StarfilterButtonTextColor = "#ffa07a";
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       if (a.rating > b.rating) { return -1 }
       if (a.rating < b.rating) { return 1 }
       return 0;
@@ -723,7 +733,7 @@ export class HomePage {
   onlyOpen() {
     this.OpenfilterButtonColor = "#ffffff";
     this.OpenfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (this.getIfOpen(store));
     });
   }
@@ -736,7 +746,7 @@ export class HomePage {
   onlyAvailable() {
     this.AvailablefilterButtonColor = "#ffffff";
     this.AvailablefilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return this.getIfOpen(store);
     });
   }
@@ -744,7 +754,7 @@ export class HomePage {
   onlyTakeAway() {
     this.TAfilterButtonColor = "#ffffff";
     this.TAfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (store.isTakeAway);
     });
   }
@@ -752,7 +762,7 @@ export class HomePage {
   OrderByCeliac() {
     this.celiacfilterButtonColor = "#ffffff";
     this.celiacfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (store.isCeliac);
     });
   }
@@ -760,7 +770,7 @@ export class HomePage {
   OrderByHypertense() {
     this.hypertensefilterButtonColor = "#ffffff";
     this.hypertensefilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (store.isHyperTense);
     });
   }
@@ -768,7 +778,7 @@ export class HomePage {
   OrderByPromotion() {
     this.promotionfilterButtonColor = "#ffffff";
     this.promotionfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       if (store.hasActivePromotions) {
         for (let i = 0; i < store.promotions.length; i++) {
           if (moment(store.promotions[i].dateFrom.i).isSameOrAfter(moment(moment.now())) && moment(moment.now()).isSameOrBefore(moment(store.promotions[i].dateTo.i))) {
@@ -780,7 +790,7 @@ export class HomePage {
   }
 
   filterByPriceRange() {
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return store.costPerPerson <= this.priceRange.upper && store.costPerPerson >= this.priceRange.lower;
     });
   }
@@ -788,14 +798,14 @@ export class HomePage {
   OrderByDiabetic() {
     this.diabeticfilterButtonColor = "#ffffff";
     this.diabeticfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (store.isDiabetic);
     });
   }
 
   searchOnFilter() {
     if (this.searchTerm && this.searchTerm.trim() != '') {
-      this.storesInList = this.storesInList.filter((store) => {
+      this.filteredStoreList = this.filteredStoreList.filter((store) => {
         return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1);
       });
     }
@@ -803,19 +813,18 @@ export class HomePage {
 
   evaluateFilters(filter) {
     this.setCurrentFilter(filter);
-    this.resetFilters();
+    this.resetFilters(false);
   }
 
-  resetFilters() {
-    this.filterCount = 0;
-    this.resetChipFilters();
-    this.orderByDistance();
-    this.applyFilters();
-    this.searchByWord();
-    this.checkEmptyList();
+  async resetFilters(sBW: boolean) {
+    if (!sBW) {
+      this.showLoader();
+    }
+    await this.applyFilters();    
+    this.hideLoader();
   }
 
-  deleteAllFilters() {
+  async deleteAllFilters() {
     this.categoriesFiltered = [];
     this.filterCategories = false;
     this.filterSingleCategory = false;
@@ -837,7 +846,7 @@ export class HomePage {
     }
     this.servicesFilters = [];
     this.moodFilters = [];
-    this.resetFilters();
+    await this.resetFilters(false);
     this.initButtonFilters();
   }
 
@@ -846,10 +855,15 @@ export class HomePage {
     switch (filter) {
       case "fav": {
         this.filterFavorites = !this.filterFavorites;
+        this.filterName = false;
+        this.filterStar = false;
+        this.filterClose = false;
+        this.filterPrice = false;
         break;
       }
       case "name": {
         this.filterName = !this.filterName;
+        this.filterFavorites = false;
         this.filterStar = false;
         this.filterClose = false;
         this.filterPrice = false;
@@ -857,6 +871,7 @@ export class HomePage {
       }
       case "price": {
         this.filterPrice = !this.filterPrice;
+        this.filterFavorites = false;
         this.filterStar = false;
         this.filterClose = false;
         this.filterName = false;
@@ -864,6 +879,7 @@ export class HomePage {
       }
       case "star": {
         this.filterStar = !this.filterStar;
+        this.filterFavorites = false;
         this.filterClose = false;
         this.filterPrice = false;
         this.filterName = false;
@@ -871,136 +887,143 @@ export class HomePage {
       }
       case "close": {
         this.filterClose = !this.filterClose;
+        this.filterFavorites = false;
         this.filterStar = false;
         this.filterPrice = false;
         this.filterName = false;
         break;
       }
-      case "open": {
-        this.filterOpen = !this.filterOpen;
-
-        break;
-      }
-      case "available": {
-        this.filterAvailable = !this.filterAvailable;
-
-        break;
-      }
-      case "celiac": {
-        this.filterCeliac = !this.filterCeliac;
-
-        break;
-      }
-      case "diabetic": {
-        this.filterDiabetic = !this.filterDiabetic;
-
-        break;
-      }
-      case "hyper": {
-        this.filterHyper = !this.filterHyper;
-
-        break;
-      }
-      case "promotion": {
-        this.filterPromotion = !this.filterPromotion;
-      }
     }
   }
 
-  applyFilters() {    
+  async applyFilters() {
     this.filterCount = 0;
-    this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-    this.applyViewToRestosList();
     this.isFiltered();
+    let filterApplied = false;
+
+    this.filteredStoreList = this.storesInList;
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterCategories) {
+    if (this.filterCategories) {
       this.filterBySelectedCategories();
       this.filterCount += this.categoriesFiltered.length;
+      filterApplied = true;
     }
-    else if (this.filterPriceRange) {
+    if (this.filterPriceRange) {
       this.filterByPriceRange();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterAvailable) {
+    if (this.filterAvailable) {
       this.onlyAvailable();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterName) {
+    if (this.filterName) {
       this.orderByName();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterPrice) {
+    if (this.filterPrice) {
       this.orderByPrice();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterFavorites) {
+    if (this.filterFavorites) {
       this.filterByFav();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterCeliac) {
+    if (this.filterCeliac) {
       this.OrderByCeliac();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterClose) {
+    if (this.filterClose) {
       this.orderByCloser();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterDiabetic) {
+    if (this.filterDiabetic) {
       this.OrderByDiabetic();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterHyper) {
+    if (this.filterHyper) {
       this.OrderByHypertense();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterOpen) {
+    if (this.filterOpen) {
       this.onlyOpen();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterStar) {
+    if (this.filterStar) {
       this.orderByRating();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterPromotion) {
+    if (this.filterPromotion) {
       this.OrderByPromotion();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if(this.servicesFilters && this.servicesFilters.length > 0){
-      this.AppliServicesFilters();
+    if (this.servicesFilters && this.servicesFilters.length > 0) {
+      this.ApplyServicesFilters();
+      filterApplied = true;
     }
-    else if(this.moodFilters && this.moodFilters.length > 0){
-      this.AppliMoodFilters();
+    if (this.moodFilters && this.moodFilters.length > 0) {
+      this.ApplyMoodFilters();
+      filterApplied = true;
     }
-    else{
-      this.sortStoresByDistance();
+    if (this.searchTerm) {
+      this.searchByWord();
     }
+    
+    if (!filterApplied) {
+      await this.sortStoresByDistance();
+    }    
+    this.processedStoreList = this.filteredStoreList;
     this.checkEmptyList();
   }
 
-  private sortStoresByDistance() {
-    this.storesInList = this.storesInList.sort((a, b) => {
-      let distanceA = this.commonCodeProvider.distance(this.user.lat, this.user.long, a.lat, a.long);
-      let distanceb = this.commonCodeProvider.distance(this.user.lat, this.user.long, b.lat, b.long);
-      if (distanceA < distanceb) {
-        return -1;
+  async sortStoresByDistance() {
+    let userDistance;
+    if (this.user) {
+      userDistance = {
+        lat: this.user.lat,
+        long: this.user.long
       }
-      if (distanceA > distanceb) {
-        return 1;
+    } else {
+      let userLocation = await this.geolocation.getCurrentPosition();
+      userDistance = {
+        lat: userLocation.coords.latitude,
+        long: userLocation.coords.longitude
       }
-      return 0;
-    });
+    }
+
+    if (userDistance.lat && userDistance.long) {
+      this.filteredStoreList = this.filteredStoreList.sort((a, b) => {
+        let distanceA = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, a.lat, a.long);
+        let distanceb = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, b.lat, b.long);
+        if (distanceA < distanceb) return -1;
+        if (distanceA > distanceb) return 1;
+        return 0;
+      });
+    }
   }
 
-  AppliServicesFilters() {
+  ApplyServicesFilters() {
     this.servicesFilters.forEach(service => {
-      this.storesInList = this.storesInList.filter((store) => {
-        let ret:boolean = false;
-        if(!store.services || store.services.length == 0) return false;
+      this.filteredStoreList = this.filteredStoreList.filter((store) => {
+        let ret: boolean = false;
+        if (!store.services || store.services.length == 0) return false;
         store.services.forEach(s => {
-          if(s == service || s == (" "+service+" ")) ret = true;
+          if (s == service || s == (" " + service + " ")) ret = true;
         });
         return ret;
       });
@@ -1008,13 +1031,13 @@ export class HomePage {
     this.filterCount += this.servicesFilters.length;
   }
 
-  AppliMoodFilters() {
+  ApplyMoodFilters() {
     this.moodFilters.forEach(mood => {
-      this.storesInList = this.storesInList.filter((store) => {
-        let ret:boolean = false;
-        if(!store.moodInPlace || store.moodInPlace.length == 0) return false;
+      this.filteredStoreList = this.filteredStoreList.filter((store) => {
+        let ret: boolean = false;
+        if (!store.moodInPlace || store.moodInPlace.length == 0) return false;
         store.moodInPlace.forEach(m => {
-          if(m == mood || m == (" "+mood+" ")) ret = true;
+          if (m == mood || m == (" " + mood + " ")) ret = true;
         });
         return ret;
       });
@@ -1044,9 +1067,9 @@ export class HomePage {
     this.promotionfilterButtonColor = "#ffa07a";
     this.promotionfilterButtonTextColor = "#ffffff";
   }
-  
+
   getCurrentOrder() {
-    if(this.currentOrderSubscription)this.currentOrderSubscription.unsubscribe();
+    if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
     this.currentOrderSubscription = this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
       this.orderProvider.getCurrentTAList(this.userProvider.getUid()).then(res => {
         let orders: any = res;
@@ -1119,21 +1142,16 @@ export class HomePage {
   }
 
   joinTable() {
-    this.modalCtrl.create(ModalJoinTablePage).present();
+    this.user = this.userProvider.getCurrentUser();
+    this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
-  ionViewWillLeave() {
+  ionViewDidLeave() {
     this.events.unsubscribe("userUpdated");
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if(this.storesSubscription) this.storesSubscription.unsubscribe();
-    if(this.currentOrderSubscription)this.currentOrderSubscription.unsubscribe();
-  }
-  
-  initFavoriteFilter() {
-    if (this.filterFavorites){
-      this.filterByFav();
-      this.checkEmptyList();
-    }
+    if (this.storesSubscription) this.storesSubscription.unsubscribe();
+    if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
+    if (this.itemsSubscription) this.itemsSubscription.unsubscribe();
   }
 }

@@ -1,23 +1,41 @@
-<ion-header no-border>
-  <ion-navbar hideBackButton>
-    <ion-title *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'">{{ item.name }}</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="goBack()">
-        <img src="assets/icon/close_icon.svg"/>
-      </button>
-    </ion-buttons>
-  </ion-navbar>
-</ion-header>
-
-<ion-content no-bounce has-bouncing="false" forceOverscroll="false">  
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">    
   <ion-grid>
-    <div class="main-img-container">
-      <ion-row *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'">
-        <ion-col>
-          <img imageViewer (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
+    <div *ngIf="!hasImage">
+      <ion-row margin-top>
+        <ion-col class="item-close-button">
+          <img src="assets/icon/close_icon.svg" (click)="goBack()"/>
         </ion-col>
       </ion-row>
     </div>
+
+    <div *ngIf="hasImage" class="main-img-container" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+      <ion-row class="img-row" [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}">
+        <ion-col class="img-content">
+          <ion-row>
+            <ion-col class="item-photo-title">{{ item.name }}</ion-col>
+            <ion-col class="item-close-button">
+              <img src="assets/icon/close_icon_white.svg" (click)="goBack()"/>
+            </ion-col>
+          </ion-row>
+        </ion-col>
+      </ion-row>
+    </div>
+
+    <div class="info-container">
+      <ion-row *ngIf="!hasImage">
+        <ion-col>
+          <h1>{{ item.name }}</h1>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col> 
+        <ion-col *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col><p class="item-description">{{ item.description }}</p></ion-col>
+      </ion-row>
+    </div>
+
     <div class="selections-container">
       <ion-row>
         <ion-col><h3>Cantidad:</h3></ion-col>
@@ -30,71 +48,69 @@
         </ion-col>
       </ion-row>
 
-      <div *ngIf="item.options && item.options.length > 0" margin-bottom>
-        <ion-row>
-          <ion-col><h3>Extras:</h3></ion-col>
-        </ion-row>
-        <ion-row>
-          <ion-item *ngFor="let option of item.options, let i = index">
+      <div *ngIf="item.options && item.options.length > 0 && hasActiveOptions">
+        <ion-row *ngFor="let option of item.options, let i = index" class="option-container">        
+          <ion-item *ngIf="option.active || option.active == undefined">
             <ion-label class="options-text">
               <ion-row>
-                <ion-col><h3>{{ option.title }}</h3></ion-col>
+                <h1>{{ option.title }}</h1>
+              </ion-row>
+              <ion-row *ngIf="option.description && option.description!=''">
+                <p style="padding-left: 5px; white-space: pre-wrap;">{{ option.description }}</p>
               </ion-row>
               <div *ngFor="let opt of option.options, let j = index">
+                <ion-item *ngIf="item.options[i].selectMultiple && item.options[i].optionalSelect && (opt.active || opt.active == undefined)">
+                  <ion-label>
+                    <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
+                    <p style="padding-left: 5px; white-space: pre-wrap;" *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                  </ion-label>
+                  <ion-checkbox                       
+                        [(ngModel)]="opt.checked"
+                        (click)="multiSelectOptions(i, opt)"
+                        color="white" 
+                        item-right>
+                      </ion-checkbox>
+                </ion-item>
+                
+                <ion-item *ngIf="item.options[i].selectMultiple && !item.options[i].optionalSelect && (opt.active || opt.active == undefined)">
+                  <ion-label>
+                    <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
+                    <p style="padding-left: 5px; white-space: pre-wrap;" *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                  </ion-label>
+                  <ion-checkbox                       
+                        [(ngModel)]="opt.checked"
+                        (click)="multiSelectOptions(i, opt)"
+                        color="white" 
+                        item-right>
+                      </ion-checkbox>
+                </ion-item>
 
-                <ion-row *ngIf="item.options[i].selectMultiple && item.options[i].optionalSelect" class="option-row">               
-                  <ion-col>{{ opt.name }}</ion-col>
-                  <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
-                  <ion-col class="unset-grow">
-                    <ion-checkbox                       
-                      [(ngModel)]="opt.checked"
-                      (click)="multiSelectOptions(i, opt)"
-                      color="white" 
-                      item-right>
-                    </ion-checkbox>
-                  </ion-col>
-                </ion-row>  
+                <ion-item *ngIf="!item.options[i].selectMultiple && !item.options[i].optionalSelect && (opt.active || opt.active == undefined)" 
+                [(ngModel)]="selectedOptions[i]" 
+                radio-group 
+                class="option-row">
+                  <ion-label>
+                    <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
+                    <p style="padding-left: 5px; white-space: pre-wrap;" *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                  </ion-label>
+                  <ion-radio [value]="{ name:opt.name, price:opt.price }"></ion-radio>
+                </ion-item>
 
-                <ion-row *ngIf="item.options[i].selectMultiple && !item.options[i].optionalSelect" class="option-row">
-                  <ion-col>{{ opt.name }}</ion-col>
-                  <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
-                  <ion-col class="unset-grow">
-                    <ion-checkbox                       
-                      [(ngModel)]="opt.checked"
-                      (click)="multiSelectOptions(i, opt)"
-                      color="white" 
-                      item-right>
-                    </ion-checkbox>
-                  </ion-col>
-                </ion-row>  
-
-                <ion-row *ngIf="!item.options[i].selectMultiple && !item.options[i].optionalSelect" 
-                  [(ngModel)]="selectedOptions[i]" 
-                  radio-group 
-                  class="option-row"
-                >
-                  <ion-col>{{ opt.name }}</ion-col>
-                  <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
-                  <ion-col class="unset-grow">
-                    <ion-radio [value]="{ name:opt.name, price:opt.price }"></ion-radio>
-                  </ion-col>
-                </ion-row>   
-
-                <ion-row *ngIf="!item.options[i].selectMultiple && item.options[i].optionalSelect" class="option-row">     
-                  <ion-col>{{ opt.name }}</ion-col>
-                  <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
-                  <ion-col class="unset-grow">
-                    <ion-checkbox                       
-                      [(ngModel)]="opt.checked"
-                      (click)="onlyOneSelectOptions(i, opt, option.options, j)"
-                      color="white" 
-                      item-right>
-                    </ion-checkbox>
-                  </ion-col>
-                </ion-row>   
+                <ion-item *ngIf="!item.options[i].selectMultiple && item.options[i].optionalSelect && (opt.active || opt.active == undefined)">
+                  <ion-label>
+                    <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
+                    <p style="padding-left: 5px; white-space: pre-wrap;" *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                  </ion-label>
+                  <ion-checkbox                       
+                        [(ngModel)]="opt.checked"
+                        (click)="onlyOneSelectOptions(i, opt, option.options, j)"
+                        color="white" 
+                        item-right>
+                      </ion-checkbox>
+                </ion-item>
               </div>
             </ion-label>
-          </ion-item>                              
+          </ion-item>     
         </ion-row>
       </div>
 
@@ -103,15 +119,37 @@
       </ion-row>
       <ion-row class="comments-container" text-center margin-bottom>
         <ion-col>
-          <ion-textarea [(ngModel)]="guestComment"></ion-textarea>
+          <ion-textarea 
+            [(ngModel)]="guestComment" 
+            placeholder="Podés agregar alguna aclaración a tu plato"
+          >
+          </ion-textarea>
         </ion-col>
-      </ion-row>      
+      </ion-row>        
+    </div>
+
+    <div *ngIf="!hasImage && recommendedItems.length > 0" class="recommended-container">
+      <ion-row>
+        <ion-col><h3>Sugerencias del restaurante:</h3></ion-col>
+      </ion-row>
+      <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
+        <ion-col *ngFor="let recommended of recommendedItems" (click)="viewRecommended(recommended)">
+          <div class="recommended-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+            <img [src]="recommended.thumbnail" (load)="onImageLoad($event)"/>
+          </div>
+          <p class="recommended-name">{{ recommended.name }}</p>
+          <p class="recommended-price">${{ recommended.price }}</p>
+        </ion-col>
+      </ion-row>
     </div>
   </ion-grid>
 
   <ion-row class="footer-fixed add-button-container">
     <ion-col>
-      <button (click)="addCart()" ion-button color="primary">añadir plato</button>
+      <button (click)="addCart()" ion-button block color="primary">
+        añadir plato
+        <span margin-left>(${{ priceTotal }})</span>
+      </button>
     </ion-col>
   </ion-row>
 </ion-content>

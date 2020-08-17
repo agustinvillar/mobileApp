@@ -15,6 +15,7 @@ export class Item {
   name: string;
   price?: number;
   priceWithDiscount?: number;
+  priceTA?: number;
   stock?: number;
   soldCount?: number;
   rating?: number;
@@ -23,7 +24,7 @@ export class Item {
   options: Array<ItemVariable>;
   review?: Array<ItemReview>;
   isActive: boolean;
-  loaded?:boolean;
+  recommended?:boolean;
   constructor() {
   }
 }

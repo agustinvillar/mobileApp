@@ -23,7 +23,8 @@ export class Bookings {
   storeThumbnail: string;
   stayConfirmed?: boolean;
   bookingDisabled?: boolean;
-  tableOpened?:string;
+  cutleryPriceCharged?:boolean;
+  tableFamilyId?:string;
   orders: Array<Order>;
   observations: string;
 }

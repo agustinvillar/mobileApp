@@ -6,11 +6,11 @@ import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import Swal from 'sweetalert2'
 import { SelectBookingPage } from '../selectBooking/selectBooking';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { LoginPage } from '../login/login';
 
 @Component({
   selector: 'page-landing',
@@ -19,74 +19,80 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 export class LandingPage {
   user: User;
   blockBook: boolean;
+  swalInprogress: boolean = false;
 
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
-    private generalProvider: GeneralProvider, public modalCtrl: ModalController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider, public commonCodeProvider:CommonCodeProvider
+    public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
+    public commonCodeProvider: CommonCodeProvider
   ) {
-
-    this.userProvider.getCurrent().take(1).subscribe(usu => {
-      this.user = usu;
-      this.blockBook = false;
+    this.events.subscribe("bookingIsClose", book => {
       this.checkBook();
-    });
-    events.subscribe('menu:opened', () => {
-      platform.registerBackButtonAction(() => {
-        this.menuCtrl.close().then(() => {
-          platform.registerBackButtonAction(() => {
-            this.platform.exitApp();
-          })
-        });
+    })
+    if (this.userProvider.isLoggedIn()) {
+      this.userProvider.getCurrent().take(1).subscribe(usu => {
+        this.user = usu;
+        this.blockBook = false;
       });
-    });
-    events.subscribe('menu:closed', () => {
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
+    }
   }
 
   ionViewDidEnter() {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+    this.events.subscribe('menu:closed', () => {
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
   }
   ionViewWillEnter() {
     let menu = this.menuCtrl.get();
     menu.swipeEnable(true);
     this.menuCtrl.enable(true);
     this.platform.registerBackButtonAction(() => {
-      this.platform.exitApp();
-    })
+      if (this.navCtrl.canGoBack()) {
+        this.navCtrl.pop();
+      }
+    });
+    this.events.subscribe('menu:opened', () => {
+      this.platform.registerBackButtonAction(() => {
+        if (this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        }
+      });
+    });
   }
-  ionViewWillLeave(){
+  ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
   }
 
   checkBook() {
-    this.generalProvider.getServerTime().then(time => {
-      this.bookingProvider.checkForCloseBooking(this.userProvider.getUid(), time).then(res => {
-        if (res) {
-          let book: any = res;
-          if (book.stayConfirmed != true) {
-            this.blockBook = true;
-            this.swalProvider.showUpcomingBooking();
-
-            let btn = document.getElementById("btnShowBookingsConfirm");
-            btn.addEventListener("click", () => {
-              this.navCtrl.push(SelectBookingPage);
-              this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
-            });
-            let btn2 = document.getElementById("btnShowBookingsDismiss");
-            btn2.addEventListener("click", () => {
-              this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
-            });
-          }
-        }
-      });
-    });
+    let book = this.bookingProvider.bookingCloseToNow;
+    if (book && !this.swalInprogress) {
+      if (book.stayConfirmed != true) {
+        this.swalInprogress = true;
+        this.blockBook = true;
+        this.swalProvider.showUpcomingBooking();
+        let btn = document.getElementById("btnShowBookingsConfirm");
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          btn.addEventListener("click", () => {
+            this.navCtrl.push(SelectBookingPage);
+            Swal.close();
+            this.swalInprogress = false;
+          });
+          return false; //handled click
+        };
+        let btn2 = document.getElementById("btnShowBookingsDismiss");
+        btn2.addEventListener("click", () => {
+          Swal.close();
+          this.swalInprogress = false;
+        });
+      }
+    }
   }
 
   booking() {
@@ -103,7 +109,6 @@ export class LandingPage {
       let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
       btn2.addEventListener("click", () => {
         Swal.close();
-
       });
     } else {
       this.proceedBooking()
@@ -158,6 +163,7 @@ export class LandingPage {
   }
 
   joinTable() {
-    this.modalCtrl.create(ModalJoinTablePage).present();
+    this.user = this.userProvider.getCurrentUser();
+    this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 }
