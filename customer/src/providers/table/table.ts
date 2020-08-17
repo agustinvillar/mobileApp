@@ -337,9 +337,15 @@ export class TableProvider {
     });
   }
 
-  transactionIsOnPayPage(tableOpening, paying) {
+  transactionIsOnPayPage(tableOpening, paying, fam?) {
     return firebase.firestore().runTransaction(t => {
-      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
+      let id;
+      if(this.currentTableFamily){
+        id = this.currentTableFamily.id;
+      }else if(fam){
+        id = fam.id;
+      }
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id);
       return t.get(documentReference.ref)
         .then(doc => {
           let family = doc.data();

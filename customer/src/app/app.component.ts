@@ -627,9 +627,11 @@ export class MyApp {
             } else if (this.tableProvider.getFirstTimeHeard()) {
               if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
-
                 this.loadingProvider.dismiss();
               } else {
+                if(openedTable.isPayingFlow){
+                  this.tableProvider.transactionIsOnPayPage(openedTable, false);
+                }
                 this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
               }
             }
