@@ -6,6 +6,7 @@ import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { Store } from '../../models/store';
 
 
 @Injectable()
@@ -61,7 +62,7 @@ export class ItemProvider {
     items = [];
     const db = firebase.firestore();
     const collection = db.collection('items');
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       collection.get().then(snapshot => {
         snapshot.forEach(doc => {
           item = doc.data();
@@ -95,7 +96,7 @@ export class ItemProvider {
       .where('storeId', '==', storeId)
       .where('isActive', '==', true)
       .orderBy(orderBy, orderDirection)
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           if (doc.data()) {
@@ -119,7 +120,7 @@ export class ItemProvider {
     let query = collection.where('storeId', '==', storeId)
       .where('isActive', '==', true)
       .orderBy(orderBy, orderDirection)
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           item = doc.data();
@@ -142,23 +143,34 @@ export class ItemProvider {
     return this.afs.doc<Item>('items/' + id).valueChanges();
   }
 
-  getRecommended(quantity: number, currentItem?: Item) {
+  getRecommended(quantity: number, store: Store, currentItem?: Item) {
     let recommendedItems = this.items.filter(item => {
-      let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      return this.hasImage(item) && item.recommended && filterItem;
+        let filterItem = currentItem ? (currentItem.id != item.id) : true;
+        return this.hasImage(item) && item.recommended && filterItem && this.categoryIsActive(item, store);
     });
 
     if (recommendedItems.length > 0)
       return this.commonProvider.getRandomItems(recommendedItems, quantity);
     else
-      return this.getByMostSold(quantity, currentItem);
+      return this.getByMostSold(store, quantity, currentItem);
   }
 
-  getByMostSold(quantity?: number, currentItem?: Item) {
+  categoryIsActive(item: Item, store: Store) : boolean{
+    if(!store.categoryStore) return false;
+    for (let i = 0; i < store.categoryStore.length; i++) {
+      if(store.categoryStore[i].id == item.categoryId || store.categoryStore[i].categoryId == item.categoryId){
+        if(store.categoryStore[i].isActive === false) return false;
+          return true;
+      }
+    }
+    return false;
+  }
+
+  getByMostSold(store: Store, quantity?: number, currentItem?: Item) {
     let mostSoldItems = this.items.filter(item => {
-      let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      return this.hasImage(item) && filterItem;
-    });
+        let filterItem = currentItem ? (currentItem.id != item.id) : true;
+        return this.hasImage(item) && filterItem && this.categoryIsActive(item, store);
+  });
 
     mostSoldItems.sort((a, b) => {
       if (a.soldCount > b.soldCount) { return -1 }
