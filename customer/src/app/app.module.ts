@@ -135,6 +135,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
+import { NewsProvider } from '../providers/news/news';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -208,6 +210,7 @@ import { PipesModule } from '../pipes/pipes.module';
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     OrdersPage,
+    NewsmodalPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalGuestsPage,
@@ -271,6 +274,7 @@ import { PipesModule } from '../pipes/pipes.module';
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
+    NewsmodalPage,
     BookingCreationPage,
     BookingCreationLandingPage,
     PromotionmodalPage,
@@ -371,7 +375,8 @@ import { PipesModule } from '../pipes/pipes.module';
     MercadoPagoProvider,
     PaymentProvider,
     IntervalsProvider,
-    NetworkProvider
+    NetworkProvider,
+    NewsProvider
     /* import services */
   ]
 })
