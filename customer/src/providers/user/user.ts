@@ -33,6 +33,7 @@ import * as Enums from '../../providers/enums';
 import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
 import Swal from 'sweetalert2'
 import { Facebook } from '@ionic-native/facebook';
+import { GooglePlus } from '@ionic-native/google-plus';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY
@@ -76,7 +77,7 @@ export class UserProvider {
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public Facebook: Facebook,
-    public platform: Platform
+    public platform: Platform, public googlePlus: GooglePlus
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -176,6 +177,7 @@ export class UserProvider {
     this.loggedIn = false;
     await this.afAuth.auth.signOut();
     this.Facebook.logout().catch(e => console.log('Error logout from Facebook', e));
+    this.googlePlus.logout().catch(e => console.log('Error logout from Google', e));
   }
 
   getCurrentUser() {
@@ -457,7 +459,27 @@ export class UserProvider {
       this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID, true);
   }
 
-  async loginWithGoogle(linkAccounts: boolean = false) {    
+  async loginWithGoogle(linkAccounts: boolean = false) {
+    this.loadingProvider.present();
+    try {
+      this.events.publish("user:oAuthLogin", true);
+      const res = await this.googlePlus.login({
+        'webClientId': '713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com',
+        'offline': true
+      });
+      console.log("GOOGLE LOGIN: ", JSON.stringify(res));
+      const googleCredential = firebase.auth.GoogleAuthProvider.credential(res.idToken);
+      console.log("googleCredential: ", JSON.stringify(googleCredential));
+      const result = await firebase.auth().signInWithCredential(googleCredential);
+      console.log("Firebase success: " + JSON.stringify(result));
+      return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
+    } catch (error) {
+      console.log('ERROR GOOGLE::', error)
+      this.showLoginError(error);
+    }
+  }
+
+  async loginWithGoogle2(linkAccounts: boolean = false) {    
     let popUpLogin = this.platform.is('ios') ? false : true;
     return await this.loginWithFirebaseOAuth(
       new firebase.auth.GoogleAuthProvider(), 
