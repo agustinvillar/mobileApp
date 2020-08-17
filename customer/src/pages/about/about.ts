@@ -279,7 +279,7 @@ export class AboutPage {
           }
         }
         this.cartProvider.refreshCart();      
-        if (this.navigation != 0 && this.recommendedItems.length == 0) {
+        if (this.recommendedItems.length == 0) {
           this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
         }
         this.hideLoader();
@@ -495,7 +495,7 @@ export class AboutPage {
   }
 
   viewItem(item) {
-    if (!this.isTakeAwayOpen) return;
+    if (!this.isTakeAwayOpen || this.navigation !== 2) return;
     
     this.user = this.userProvider.getCurrentUser();
     if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });

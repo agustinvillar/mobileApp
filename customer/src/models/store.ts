@@ -83,7 +83,7 @@ export class Store {
   takeAwayQR?:string;
   takeAwayCode?:string;
   createdAt?: string;
-  
+
   constructor() {
   }
 }

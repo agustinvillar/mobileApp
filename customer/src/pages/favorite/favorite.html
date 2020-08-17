@@ -31,6 +31,7 @@
         <h2>{{ item.name }}</h2>
         <div>
           <h2 class="price pull-left">
+            <!--Si se empieza a utilizar esta pagina hay que mostrar tem.priceTA si viene desde TA-->
             <span ion-text color="primary">${{ item.price }}</span>
           </h2>
           <button ion-button color="primary" class="button-cart pull-right" (click)="addCart(item)">
