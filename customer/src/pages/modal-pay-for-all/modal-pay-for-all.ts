@@ -11,6 +11,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { TableOpening } from '../../models/tableOpening';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES } from '../../providers/errors';
 
 /**
  * Generated class for the ModalPayForAllPage page.
@@ -56,6 +57,7 @@ export class ModalPayForAllPage {
       this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableOpeningFamily, this.tableOpening);
       if(!this.checkIfIcanStillPay(res)){
         Swal.close();
+        this.swalProvider.showInfo(ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES, 'error');
         this.viewCtrl.dismiss();
       }
     });

@@ -11,20 +11,6 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <ion-row
-      *ngIf="loaded && (!tableOpeningFamily || tableOpeningFamily.tableOpenings.length < 1 || !allOtherOrders || allOtherOrders.length == 0)"
-      class="no-info-container">
-      <ion-col align-self-center>
-        <ion-row justify-content-center>
-          <img src="assets/img/unavailabe_image.svg" />
-        </ion-row>
-        <ion-row text-center>
-          <ion-col>
-            <h2>no hay platos para hacerse cargo</h2>
-          </ion-col>
-        </ion-row>
-      </ion-col>
-    </ion-row>
     <ion-list
       *ngIf="tableOpeningFamily && tableOpeningFamily.tableOpenings.length > 0 && allOtherOrders && allOtherOrders.length>0"
       class="cards-container flex-stretch">
