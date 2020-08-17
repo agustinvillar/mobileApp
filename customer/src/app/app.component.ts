@@ -56,6 +56,7 @@ import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { NewsProvider } from '../providers/news/news';
+import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 
 // end import pages
 
