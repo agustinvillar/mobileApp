@@ -71,10 +71,15 @@ console.log('sendTableClosedSR: ', body)
     });
   }
 
-  sendOrderToStoreSR(store: Store, tableNumber: Number, orders: Array<ItemSoftRestaurant>) {
+  sendOrderToStoreSR(store: Store, tableNumber: Number, orders: Array<ItemSoftRestaurant>, observations: String) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendOrder';
-      const body = { storeId: Number(store.softId), tableNumber: tableNumber, orders: orders };
+      const body = { 
+        storeId: Number(store.softId), 
+        tableNumber: tableNumber, 
+        notes: observations,
+        orders: orders
+      };
 console.log('sendOrderToStoreSR: ', body)
       const options = {
         headers: new HttpHeaders()

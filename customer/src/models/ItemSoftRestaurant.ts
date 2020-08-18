@@ -6,6 +6,7 @@ export class ItemSoftRestaurant {
   price?: number;
   quantity?: number;
   variations?: Array<ItemSoftRestaurant>;
+  notes?: String;
   constructor() {
   }
 }
