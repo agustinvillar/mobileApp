@@ -167,8 +167,8 @@
                 class="link-lg">
                 ver recibo
               </ion-col>
-              <ion-col (tap)="feedback(order)" class="link-lg" *ngIf="order.orderType==orderTypes.TakeAway && order.status==orderStatus.Pronto && 
-              aMonthPassed(order)">calificar pedido</ion-col>
+              <button ion-button outline *ngIf="order.orderType==orderTypes.TakeAway && order.status==orderStatus.Pronto && 
+              aMonthPassed(order)" (click)="feedback(order)">calificar pedido</button>
             </ion-row>
           </div>
           <div
