@@ -495,22 +495,25 @@ export class AboutPage {
   }
 
   viewItem(item) {
-    if (!this.isTakeAwayOpen || this.navigation < 2 || this.navigation > 3 ) return;
-    
-    this.user = this.userProvider.getCurrentUser();
-    if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
-
-    this.loadingProvider.present();
-    this.nav.push(ItemPage, {
-      item: item,
-      store: this.store,
-      isTakeAway: true
-    })
+    if((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3 )&& 
+    this.commonCodeProvider.storeIsOpen(this.store, this.generalProvider.getCalculatedTime()).status)){
+      this.user = this.userProvider.getCurrentUser();
+      if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
+      this.loadingProvider.present();
+      this.nav.push(ItemPage, {
+        item: item,
+        store: this.store,
+        isTakeAway: this.navigation==2
+      })
+    }
   }
 
   goToCart() {
-    this.user = this.userProvider.getCurrentUser();
-    this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store, immediateTA: this.immediateTA, market:this.marketPlace }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
+    if((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3 )&& 
+    this.commonCodeProvider.storeIsOpen(this.store, this.generalProvider.getCalculatedTime()).status)){
+      this.user = this.userProvider.getCurrentUser();
+      this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store, immediateTA: this.immediateTA, market:this.marketPlace }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
+    }
   }
 
   onImageLoad(e) {
