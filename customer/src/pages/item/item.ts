@@ -13,6 +13,7 @@ import { ERROR_CART_ADD_ITEM_STORE, ERROR_BOOKING_WAS_CANCELED } from '../../pro
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 
 
 @Component({
@@ -21,6 +22,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 })
 export class ItemPage {
   readonly RECOMMENDED_QUANTITY: number = 5;
+  readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
 
   item: Item;
   store: Store;
@@ -48,7 +50,6 @@ export class ItemPage {
     this.item = navParams.get('item');
     
     this.hasImage = this.itemProvider.hasImage(this.item);
-    this.priceTotal = this.item.price;
     for (let opt of this.item.options) {
       if (opt.active || opt.active == undefined) {
         this.hasActiveOptions = true;
@@ -59,6 +60,10 @@ export class ItemPage {
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
+    if(this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA>0) 
+      this.priceTotal = this.item.priceTA;
+    else 
+      this.priceTotal = this.item.price;
     this.checkAvailableItem();
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -81,7 +86,9 @@ export class ItemPage {
         }
       })
     }
-    this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.item);
+    if (this.recommendedItems.length == 0) {
+      this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.item);
+    }
   }
 
   checkIfItsEditing(store) {
@@ -138,7 +145,8 @@ export class ItemPage {
       if (this.guestComment == undefined || this.guestComment == null) {
         this.guestComment = '';
       }
-      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment);
+      if(this.item.priceTA && this.item.priceTA != 0) this.item.priceTA = Number(this.item.priceTA);
+      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking));
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
     } catch (error) {
@@ -180,7 +188,8 @@ export class ItemPage {
   }
 
   updatePriceTotal() {
-    this.priceTotal = this.item.price;
+    if(this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA>0) this.priceTotal = this.item.priceTA;
+    else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA<=0) this.priceTotal = this.item.price;
     
     this.selectedOptions.forEach(options => {
       if (Array.isArray(options)) {
@@ -273,5 +282,9 @@ export class ItemPage {
       isBooking: this.isBooking,
       bookingRef: this.bookingRef
     })
+  }
+
+  onImageLoad(e) {
+    e.target.className = "background-secondary";
   }
 }

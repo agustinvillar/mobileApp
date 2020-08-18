@@ -3,20 +3,15 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { Store } from '../../models/store';
 import moment from 'moment';
-import { User } from '../../models/user';
 import * as Enums from '../enums';
-import { ApiStoreProvider } from '../API/apiStoreProvider';
 import { Cart } from '../../models/cart';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
   private userId: string;
-  private storeId: string;
-  private user: User;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
-
-  constructor(public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider) {}
+  constructor(public afs: AngularFirestore) {  }
 
   // find orders by userId, sort by created time
   init(userId) {

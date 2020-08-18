@@ -23,6 +23,17 @@ body {
   float: right;
 }
 
+.newsModal{
+  height: 100% !important;
+  width: 95% !important;
+  margin-top: 60%;
+  margin-left: 2%;
+}
+
+.background-secondary {
+  background-color: color($colors, secondary);
+}
+
 .iconHeart {
     font-size: 2.2em;
 }

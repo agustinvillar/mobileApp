@@ -79,6 +79,7 @@ export class Store {
   merchantId? : string;
   paymentProvider? : PAYMENT_PROVIDER;
   isLoaded?: boolean;
+  createdAt?: string;
 
   constructor() {
   }

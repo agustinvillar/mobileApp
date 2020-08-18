@@ -37,9 +37,11 @@ export class CloseTablePage {
     this.consumption = this.navParams.get('consumption');
     this.tableOpening = this.navParams.get('tableOpening');
     if (!this.store) {
-      this.store = this.nav.getPrevious().data.store;
+      if(this.nav.getPrevious().data){
+        this.store = this.nav.getPrevious().data.store;
+      }
     }
-    if (!this.tableOpening) {
+    if (!this.tableOpening && this.nav.getPrevious().data) {
       this.tableOpening = this.nav.getPrevious().data.tableOpening;
     } 
     if (this.tableOpening && !this.tableOpening.payMethod && this.store.softIntegrated && this.store.softName && this.store.softId) {

@@ -17,7 +17,7 @@
         <ion-col no-padding>
           <!-- value="{{takeAwayOpening.takeAwayHour}}"  -->
           <ion-datetime displayFormat="HH:mm" doneText="aceptar" cancelText="cancelar" [(ngModel)]="orderHour"
-            (ionChange)="checkTime()" [hourValues]="hourValues" placeholder="retirar pedido a las 13:30 hrs" required
+            (ionChange)="checkTime()" [hourValues]="hourValues" placeholder="Ej: 13:00 hrs" required
             text-center>
           </ion-datetime>
         </ion-col>
@@ -60,7 +60,7 @@
                 <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
                 <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
               </ion-label>
-              <ion-radio [value]="card" item-right></ion-radio>
+              <ion-radio [value]="card" item-right (ionSelect)="selectCreditCard()"></ion-radio>
             </ion-item>
             <ion-row *ngIf="this.selectedCard == card" padding-left margin-bottom>
               <ion-col>
@@ -176,11 +176,30 @@
           <ion-col class="align-end nowrap">-${{discountAmmount}}</ion-col>
         </ion-row>
       </div>
+      <div *ngIf="this.surchargeEnabled">
+        <ion-row padding-left>
+          <ion-col>Adicional por servicio</ion-col>
+          <ion-col class="align-end nowrap">$ {{this.surcharge}}</ion-col>
+        </ion-row>
+      </div>
+      <div *ngIf="this.discounts">
+        <ion-row *ngFor="let discount of this.discounts" padding-left>
+          <ion-col>{{discount.Name}}</ion-col>
+          <ion-col class="unset-grow">-${{ discount.Amount }}</ion-col>
+        </ion-row>
+      </div>
+      <div class="content-margin" *ngIf="this.loadingDiscounts">
+        <ion-row padding-left>
+          <ion-col class="text-light">
+            calculando descuentos ...<ion-spinner name="crescent" color="primary"></ion-spinner>
+          </ion-col>
+        </ion-row>
+      </div>
     </div>
     <div margin-bottom>
       <ion-row text-end>
         <ion-col>
-          <h2>total: $ {{takeAwayOpening.totalToPay}}</h2>
+          <h2>total: $ {{takeAwayOpening.totalToPay + this.surcharge - this.totalDiscounts()}}</h2>
         </ion-col>
       </ion-row>
     </div>

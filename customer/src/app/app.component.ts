@@ -55,6 +55,8 @@ import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
+import { NewsProvider } from '../providers/news/news';
 
 // end import pages
 
@@ -150,7 +152,7 @@ export class MyApp {
     public push: Push, public firebase: Firebase, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public newsProvider: NewsProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
@@ -317,6 +319,7 @@ export class MyApp {
                 this.loadingProvider.dismiss();
               } else {
                 this.user = user;
+                this.checkNewNews(authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
@@ -406,6 +409,25 @@ export class MyApp {
     })
   }
 
+
+  checkNewNews(userId){
+    this.newsProvider.getNewsByUser(userId).subscribe(n=>{
+      if(n && n.length > 0){
+        this.showNewsModal(n);
+      }
+    })
+  }
+  
+  showNewsModal(news){
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    news.forEach(n=>{
+    if(moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'),null,'[]')){
+      let newsModal = this.modalCtrl.create(NewsmodalPage, {news: n}, {cssClass: 'newsModal'});
+        this.newsProvider.updateSended(n);
+      newsModal.present();
+    }
+  })
+  }
 
 
   menuClosed() {

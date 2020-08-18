@@ -23,12 +23,12 @@ import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
-import { ERROR_TAKEAWAY_UNAVAILABLE } from '../../providers/errors';
+import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 declare var google: any;
 
@@ -39,6 +39,10 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
+  readonly RECOMMENDED_QUANTITY: number = 5;
+  readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
+  readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
 
   user: any;
   store: Store;
@@ -69,8 +73,7 @@ export class AboutPage {
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
-
-
+  recommendedItems: Array<Item> = [];  
 
   readonly filters = {
     info: 'info',
@@ -99,7 +102,7 @@ export class AboutPage {
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.applyNavigation();
-    this.cart = this.cartProvider.get();
+    this.cart = this.cartProvider.get();    
   }
 
   setFavoriteProperty() {
@@ -173,13 +176,6 @@ export class AboutPage {
     }
   }
   ionViewWillEnter() {
-    //reset images placeholders
-    if (this.menu) {
-      this.menu.forEach(category => {
-        if (category.items) category.items.forEach(item => item.loaded = false);
-      })
-    }
-
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -188,7 +184,7 @@ export class AboutPage {
         this.store = restoExist;
         this.storeChecks();
         this.checkIfItsEditing(this.store);
-        this.initItemsSubs();
+        this.initItemsSubs();        
       } else {
         this.nav.pop();
       }
@@ -221,57 +217,64 @@ export class AboutPage {
     this.showDescription = (this.showDescription !== name) ? name : '';
   }
 
-  async initItemsSubs() {
+  initItemsSubs() {
     let catego;
-    await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
-      let aux: any = res;
-      this.menu = [];
-      this.store.categoryStore.sort(function(a, b) {
-        let nameA = a.name.toUpperCase(); // ignore upper and lowercase
-        let nameB = b.name.toUpperCase(); // ignore upper and lowercase
-        if (nameA < nameB) {
-          return -1;
-        }
-        if (nameA > nameB) {
-          return 1;
-        }
-        return 0;
-      });
-      for (let category of this.store.categoryStore) {
-        if (category.customCategory) {
-          let items = aux.sort((a, b) => {
-            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
-          }).filter(item => {
-            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
-          })
-          if (items.length > 0) {
-            this.menu.push({
-              name: category.name,
-              fileName: category.thumbnail,
-              items: items
-            });
+    this.categoryItemsSubscription.push(
+      this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+        if (res.length === 0) { return; }
+
+        let aux: any = res;
+        this.menu = [];
+        this.store.categoryStore.sort(function(a, b) {
+          let nameA = a.name.toUpperCase(); // ignore upper and lowercase
+          let nameB = b.name.toUpperCase(); // ignore upper and lowercase
+          if (nameA < nameB) {
+            return -1;
           }
-        } else {
-          let items = aux.sort((a, b) => {
-            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
-          }).filter(item => {
-            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
-          })
-          catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId || cat.id == category.id;
-          });
-          if (items.length > 0) {
-            this.menu.push({
-              name: category.name,
-              fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
-              items: items
+          if (nameA > nameB) {
+            return 1;
+          }
+          return 0;
+        });
+        for (let category of this.store.categoryStore) {
+          if (category.customCategory) {
+            let items = aux.sort((a, b) => {
+              return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+            }).filter(item => {
+              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+            })
+            if (items.length > 0) {
+              this.menu.push({
+                name: category.name,
+                fileName: category.thumbnail,
+                items: items
+              });
+            }
+          } else {
+            let items = aux.sort((a, b) => {
+              return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+            }).filter(item => {
+              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+            })
+            catego = this.categoryProvider.getCategories().find(cat => {
+              return cat.id == category.categoryId || cat.id == category.id;
             });
+            if (items.length > 0) {
+              this.menu.push({
+                name: category.name,
+                fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
+                items: items
+              });
+            }
           }
         }
-      }
-      this.cartProvider.refreshCart();
-      this.hideLoader();
-    }))
+        this.cartProvider.refreshCart();      
+        if (this.recommendedItems.length == 0) {
+          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+        }
+        this.hideLoader();
+      })
+    )
   }
 
   storeChecks() {
@@ -280,7 +283,7 @@ export class AboutPage {
     this.isOpen = result.status != false;
     this.openText = result.text;
     this.store.hasAvailability = this.checkStoreHasAvailability();
-    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
+    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time);
     this.checkTakeAwayAvailability();
   }
   checkIfItsEditing(store: Store) {
@@ -323,13 +326,27 @@ export class AboutPage {
   }
 
   checkTakeAwayAvailability() {
-    let indexOfWeek = moment().day();
-    this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
-      && this.store.categoryStore
-      && this.store.categoryStore.length > 0
-      && this.store.availability;
-    if (!this.isTakeAwayOpen && this.navigation != 0 && this.showSign) this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info')
-    this.showSign = false;
+    this.generalProvider.getServerTime().then(time => {
+      let indexOfWeek = moment().day();
+      this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
+        && this.store.categoryStore
+        && this.store.categoryStore.length > 0
+        && this.store.availability;
+      if(this.navigation != 0 && this.showSign) {
+        if (!this.isTakeAwayOpen) {
+          this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info');
+        }
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        let shift = this.commonCodeProvider.checkShift(this.store, now, true);
+        let firstOpenVsNow = shift.closes > now;
+        let secondShiftVsNow = shift.secondCloses && shift.secondCloses > now;
+        if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
+          this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+          this.isTakeAwayOpen = false;
+        }
+        this.showSign = false;
+      }
+    });
   }
 
   createBooking(store) {
@@ -466,7 +483,7 @@ export class AboutPage {
   }
 
   viewItem(item) {
-    if (!this.isTakeAwayOpen) return;
+    if (!this.isTakeAwayOpen || this.navigation !== 2) return;
     
     this.user = this.userProvider.getCurrentUser();
     if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
@@ -482,5 +499,9 @@ export class AboutPage {
   goToCart() {
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
+  }
+
+  onImageLoad(e) {
+    e.target.className = "background-secondary";
   }
 }

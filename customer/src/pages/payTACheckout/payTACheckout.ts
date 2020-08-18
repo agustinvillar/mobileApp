@@ -31,7 +31,8 @@ import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
+import { Discount } from '../../providers/API/model/PaymentForEmail';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -64,7 +65,7 @@ export class PayTACheckoutPage {
   showCards: boolean;
   subscription: Subscription;
   bookingSubscription: Subscription;
-  orderHour: string;
+  orderHour: string = "";
   openTime: any;
   closesTime: any;
   errorText: string;
@@ -73,16 +74,24 @@ export class PayTACheckoutPage {
   selectedCard: Card;
   entityId: string;
   fingerPrintSessionId: string;
+  surcharge: number;
+  surchargeEnabled: boolean;
   cutleryPriceCharged: any;
   appliedCultery:any;
+  discounts: Discount[];
+  loadingDiscounts : boolean;
 
-  constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
-    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider) {
+    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider
+  ) {
+    this.surcharge = this.settingsProvider.getSurcharge();
+    this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -119,10 +128,10 @@ export class PayTACheckoutPage {
             this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
             this.nav.popToRoot();
           }
-        })
+        });
       });
     } else {
-      this.orderHour = this.store.takeAwayMargin ? moment().add(this.store.takeAwayMargin, 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
+      this.orderHour = Number(this.store.takeAwayMargin) ? this.generalProvider.getCalculatedTime().add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') :  this.generalProvider.getCalculatedTime().add(30, 'minutes').format('HH:mm');
       this.generateHourValues(this.orderHour);
     }
 
@@ -166,8 +175,13 @@ export class PayTACheckoutPage {
 
   payWithCard() {
     this.loadingProvider.dismiss();
+
+    const total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
+      this.takeAwayOpening.totalToPay
+      : this.takeAwayOpening.totalToPay + this.surcharge;
+
     const modal = this.paymentProvider.getPaymentModal({
-      amount: this.takeAwayOpening.totalToPay,
+      amount: total,
       type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
       entityId: this.entityId,
       store: this.store,
@@ -305,7 +319,7 @@ export class PayTACheckoutPage {
       }
       this.checkTime().then(res => {
         let checkTime = res;
-        if (this.isBooking || (this.orderHour && checkTime)) {
+        if (this.isBooking || (this.orderHour && this.orderHour != "" && checkTime)) {
           this.takeAwayOpening.takeAwayHour = this.orderHour;
           this.takeAwayOpening.userName = this.user.name;
 
@@ -328,6 +342,8 @@ export class PayTACheckoutPage {
             this.payWithCard();
           }
         } else {
+          if(!this.orderHour || this.orderHour == "") 
+            this.errorText = ERROR_MUST_INDICATE_TIME;
           this.commonCodeProvider.buttonClickedFalse();
           this.swalProvider.showInfo(this.errorText, 'error');
         }
@@ -380,6 +396,7 @@ export class PayTACheckoutPage {
         this.cards = data.cards;
         this.selectedCard = undefined;
       }
+      this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
   }
@@ -475,5 +492,24 @@ export class PayTACheckoutPage {
     btn2.addEventListener("click", () => {
       Swal.close();
     });
+  }
+  selectCreditCard(){
+    this.discounts = [];
+    this.loadingDiscounts = true;
+    this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
+      this.discounts = discounts;
+      this.loadingDiscounts = false;
+    }).catch(()=>{
+      this.loadingDiscounts = false;
+    });
+  }
+  totalDiscounts(): number {
+    let totalDiscounts = 0.0
+    if (this.discounts) {
+      for (const discount of this.discounts) {
+        totalDiscounts += discount.Amount;
+      }
+    }
+    return totalDiscounts;
   }
 }

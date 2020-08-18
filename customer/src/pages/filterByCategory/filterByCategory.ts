@@ -4,13 +4,15 @@ import { HomePage } from "../home/home";
 import { NewCategory } from "../../models/newCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { Subscription } from 'rxjs';
-
+import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 
 @Component({
   selector: 'page-filterByCategory',
   templateUrl: 'filterByCategory.html'
 })
 export class FilterByCategoryPage {
+  readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  
   categoriesSelected: Array<NewCategory>;
   categories: Array<NewCategory>;
   categoriesInList: Array<NewCategory>;

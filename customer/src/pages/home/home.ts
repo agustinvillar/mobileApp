@@ -38,6 +38,8 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
+import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+const FIFTEEN_DAYS = 15;
 
 @Component({
   selector: 'page-home',
@@ -45,6 +47,8 @@ import { Geolocation } from '@ionic-native/geolocation';
 })
 
 export class HomePage {
+  readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  
   // slides for slider
   public slides = [
     "assets/img/slider/fruit2.jpg",
@@ -92,6 +96,7 @@ export class HomePage {
   tables: Array<Table>;
   listWithFilter: any;
   itemList: any;
+  isFifteenDaysOld: boolean;
 
 
   //lisf of filters applied
@@ -290,6 +295,15 @@ export class HomePage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+  showNewStoreSign(store: Store){
+    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
+    let diffDays = moment.duration((moment(now, 'YYYY-MM-DD')).diff(moment(store.createdAt, 'YYYY-MM-DD'))).asDays();
+    if(diffDays < FIFTEEN_DAYS && store.rating == 0){
+      return true;
+    }
+    return false;
   }
 
   // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
