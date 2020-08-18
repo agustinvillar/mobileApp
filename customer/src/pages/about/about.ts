@@ -181,6 +181,7 @@ export class AboutPage {
       }
       case ViewTypes.MARKET_PLACE: {
         this.navigation = 3;
+        this.infoFilter = this.filters.menu;
         break;
       }
     }
