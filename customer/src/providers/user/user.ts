@@ -1,7 +1,7 @@
 import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
-import { API_URL, DEPLOY_VERSION, BOOKING_PROXIMITY_MIN_LIMIT, BOOKING_PROXIMITY_MAX_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from './../constants';
+import { GOOGLE_LOGIN_OPTIONS, API_URL, DEPLOY_VERSION, BOOKING_PROXIMITY_MIN_LIMIT, BOOKING_PROXIMITY_MAX_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -76,7 +76,7 @@ export class UserProvider {
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public Facebook: Facebook,
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
     public platform: Platform, public googlePlus: GooglePlus
   ) {
     this.userCollection = this.afs.collection<User>('customers');
@@ -176,8 +176,10 @@ export class UserProvider {
     this.destroyProviders();
     this.loggedIn = false;
     await this.afAuth.auth.signOut();
-    this.Facebook.logout().catch(e => console.log('Error logout from Facebook', e));
+
     this.googlePlus.logout().catch(e => console.log('Error logout from Google', e));
+    const fbStatus = await this.facebook.getLoginStatus();
+    if (fbStatus.status === 'connected') { this.facebook.logout().catch(e => console.log('Error logout from Facebook', e)); }
   }
 
   getCurrentUser() {
@@ -463,15 +465,9 @@ export class UserProvider {
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLogin", true);
-      const res = await this.googlePlus.login({
-        'webClientId': '713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com',
-        'offline': true
-      });
-      console.log("GOOGLE LOGIN: ", JSON.stringify(res));
+      const res = await this.googlePlus.login(GOOGLE_LOGIN_OPTIONS);
       const googleCredential = firebase.auth.GoogleAuthProvider.credential(res.idToken);
-      console.log("googleCredential: ", JSON.stringify(googleCredential));
       const result = await firebase.auth().signInWithCredential(googleCredential);
-      console.log("Firebase success: " + JSON.stringify(result));
       return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
     } catch (error) {
       console.log('ERROR GOOGLE::', error)
@@ -479,7 +475,7 @@ export class UserProvider {
     }
   }
 
-  async loginWithGoogle2(linkAccounts: boolean = false) {    
+  async loginWithGoogleFirebase(linkAccounts: boolean = false) {    
     let popUpLogin = this.platform.is('ios') ? false : true;
     return await this.loginWithFirebaseOAuth(
       new firebase.auth.GoogleAuthProvider(), 
@@ -526,7 +522,7 @@ export class UserProvider {
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLogin", true);
-      const response = await this.Facebook.login(['email']);
+      const response = await this.facebook.login(['email']);
       this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
       const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
       
