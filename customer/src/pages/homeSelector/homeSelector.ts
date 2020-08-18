@@ -1,11 +1,14 @@
 import { LandingPage } from './../landing/landing';
 import { Component,ViewChild  } from '@angular/core';
-import { NavController,Slides  } from 'ionic-angular';
+import { NavController,Slides, ViewController, ModalController  } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
 import Swal from 'sweetalert2'
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
+import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({
@@ -39,14 +42,16 @@ export class HomeSelectorPage {
     }
   ];
 
+  tearmsAndConditionsWereRead: boolean = false;
+
   @ViewChild('slides') slides: Slides;
   slidesImgIndex = 0;
   user: User;
   showTutorial: boolean = true;
 
   constructor(
-    public nav: NavController,public userProvider: UserProvider, loadingProvider:LoadingProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public nav: NavController,public userProvider: UserProvider, public loadingProvider:LoadingProvider, private modalController : ModalController,
+    public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, private swalProvider: SwalProvider
   ) {
     this.user = userProvider.getCurrentUser();
     this.showTutorial = (this.user && this.user.firstLogin) || (!this.user && this.commonCodeProvider.showGuestTutorial());
@@ -128,8 +133,12 @@ export class HomeSelectorPage {
 
   next(){
     if (this.slides.isEnd()){
-      this.userProvider.removeFirstLogin();
-      this.nav.setRoot(LandingPage);
+      if(this.tearmsAndConditionsWereRead){
+        this.userProvider.removeFirstLogin();
+        this.nav.setRoot(LandingPage);
+      } else {
+        this.swalProvider.showInfo('Se deben leer los términos y condiciones para continuar', 'error');
+      }
     }
     else{
       this.slidesImgIndex++;
@@ -138,11 +147,23 @@ export class HomeSelectorPage {
   }
 
   skip() {
-    this.user ? this.userProvider.removeFirstLogin() : this.commonCodeProvider.guestTutorialShown();
-    this.nav.setRoot(LandingPage);
+    if(this.tearmsAndConditionsWereRead){
+      this.user ? this.userProvider.removeFirstLogin() : this.commonCodeProvider.guestTutorialShown();
+      this.nav.setRoot(LandingPage);
+    } else {
+      this.swalProvider.showInfo('Se deben leer los términos y condiciones para continuar', 'error');
+    }
   }
 
   goHome(){
     this.nav.setRoot(LandingPage);
+  }
+
+  termsAndConditions(){
+    const modal = this.modalController.create(TermsAndConditions);
+    modal.onDidDismiss((loaded: boolean) => {
+      this.tearmsAndConditionsWereRead = loaded;
+    });
+    modal.present();
   }
 }
