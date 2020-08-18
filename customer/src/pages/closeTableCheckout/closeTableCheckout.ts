@@ -321,6 +321,7 @@ export class CloseTableCheckoutPage {
         if (this.store) {
           this.tableOpening.storeLogoImage = this.store.logoImage;
         }
+        if(this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
