@@ -889,7 +889,14 @@ export class HomePage {
     this.filterCount = 0;
     this.isFiltered();
     let filterApplied = false;
-    this.filteredStoreList = this.storesInList.filter(s=>s.IMMAuthorization==true);
+    this.filteredStoreList = this.storesInList.filter(s => {
+      if(s.IMMAuthorization){
+        let date = moment(s.IMMAuthorization, 'YYYY/MM/DD');
+        let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY/MM/DD');
+        if(date >= now) return true;
+      }
+      return false;
+    });
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
