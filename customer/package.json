@@ -25,12 +25,13 @@
     "@angular/platform-browser-dynamic": "5.0.0",
     "@angular/tsc-wrapped": "^4.4.6",
     "@ionic-native/barcode-scanner": "^4.20.0",
+    "@ionic-native/browser-tab": "^4.20.0",
     "@ionic-native/core": "4.3.3",
     "@ionic-native/date-picker": "^4.9.0",
     "@ionic-native/facebook": "^4.20.0",
     "@ionic-native/firebase": "^4.20.0",
     "@ionic-native/geolocation": "^4.7.0",
-    "@ionic-native/google-plus": "^4.7.0",
+    "@ionic-native/google-plus": "^4.20.0",
     "@ionic-native/in-app-browser": "^4.20.0",
     "@ionic-native/keyboard": "^4.20.0",
     "@ionic-native/location-accuracy": "^5.26.0",
@@ -71,7 +72,7 @@
     "cordova-plugin-facebook4": "^6.4.0",
     "cordova-plugin-firebasex": "^7.0.2",
     "cordova-plugin-geolocation": "^2.4.3",
-    "cordova-plugin-googleplus": "^5.3.2",
+    "cordova-plugin-googleplus": "^8.5.0",
     "cordova-plugin-inappbrowser": "^3.2.0",
     "cordova-plugin-ionic-webview": "^4.2.1",
     "cordova-plugin-localization-strings": "3.2.1",
@@ -92,6 +93,7 @@
     "firebase": "^7.4.0",
     "gradle": "^1.0.9",
     "hoek": "^4.2.1",
+    "install": "^0.13.0",
     "ion-multi-picker": "^2.1.2",
     "ion2-calendar": "^2.2.0",
     "ionic-angular": "3.9.2",
@@ -107,7 +109,7 @@
     "ngx-qrcode2": "0.0.9",
     "ngx-qrcode3": "^0.3.0",
     "nodemailer": "^5.1.1",
-    "npm": "^6.4.1",
+    "npm": "^6.14.8",
     "phonegap-plugin-barcodescanner": "^8.1.0",
     "phonegap-plugin-mobile-accessibility": "^1.0.5",
     "phonegap-plugin-multidex": "^1.0.0",
@@ -195,7 +197,8 @@
       },
       "cordova-plugin-background-mode": {},
       "cordova-plugin-googleplus": {
-        "REVERSED_CLIENT_ID": "com.googleusercontent.apps.713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b"
+        "REVERSED_CLIENT_ID": "com.googleusercontent.apps.713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b",
+        "PLAY_SERVICES_VERSION": "15.0.1"
       }
     },
     "platforms": [
