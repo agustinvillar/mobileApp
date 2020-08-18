@@ -23,7 +23,7 @@ export class ApiStoreProvider {
         tableNumber: tableNumber, 
         guestQuantity: tableCapacity 
       }
-console.log('sendTableOpeningSR: ', body)            
+console.log('sendTableOpeningSR: ', JSON.stringify(body))            
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')
@@ -51,7 +51,7 @@ console.log('sendTableOpeningSR: ', body)
         tableNumber: tableNumber, 
         tableOpeningId: tableOpeningId 
       }
-console.log('sendTableClosedSR: ', body)      
+console.log('sendTableClosedSR: ', JSON.stringify(body))      
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')
@@ -80,7 +80,7 @@ console.log('sendTableClosedSR: ', body)
         notes: observations,
         orders: orders
       };
-console.log('sendOrderToStoreSR: ', body)
+console.log('sendOrderToStoreSR: ', JSON.stringify(body))
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')
@@ -110,7 +110,7 @@ console.log('sendOrderToStoreSR: ', body)
         formapago: payMethod, 
         efectivo: (payMethod == PaymentType.EFECTIVO)
       };
-console.log('sendPaymentToSR: ', body)      
+console.log('sendPaymentToSR: ', JSON.stringify(body))      
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')
