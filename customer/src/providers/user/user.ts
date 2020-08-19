@@ -439,9 +439,8 @@ export class UserProvider {
     }).then(function(result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
-      var token = result.credential.accessToken;
       // The signed-in user info.
-      this.createUserIfNotExist(result.user.id, {
+      this.createUserIfNotExist(result.user.uid, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
@@ -479,9 +478,8 @@ export class UserProvider {
     }).then(function(result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
-      var token = result.credential.accessToken;
       // The signed-in user info.
-      this.createUserIfNotExist(result.user.id, {
+      this.createUserIfNotExist(result.user.uid, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,

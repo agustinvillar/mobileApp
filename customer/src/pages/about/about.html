@@ -352,9 +352,10 @@
                 <span class="text-bold">{{ item.name }}</span>
                 <span> ({{ item.description }})</span>
               </ion-col> 
-              <ion-col class="unset-grow" *ngIf="(item.promotions > 0 && item.promotions.activated) || (category.promotion && category.promotion.activated)">${{ item.priceWithDiscount }}</ion-col>
-              <ion-col *ngIf="navigation!=2 || !item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col> 
-              <ion-col *ngIf="navigation==2 && item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col> 
+              <ion-col class="item-price" *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (!item.priceTA || item.priceTA<=0)">${{ item.priceWithDiscount }}</ion-col>
+              <ion-col class="item-price" *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activate)) && (item.priceTA && item.priceTA > 0)">${{ item.priceWithDiscountTA }}</ion-col>
+              <ion-col [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'" *ngIf="navigation!=2 || !item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col> 
+              <ion-col [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'" *ngIf="navigation==2 && item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col> 
             </ion-row>
           </div>
           <div *ngIf="navigation==2">
@@ -384,9 +385,10 @@
                   <div class="store-description">
                     <ion-row>
                       <ion-col>{{ item.description }}</ion-col>
-                      <ion-col class="item-price" *ngIf="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)">${{ item.priceWithDiscount }}</ion-col>
-                      <ion-col *ngIf="!item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col> 
-                      <ion-col *ngIf="item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col> 
+                      <ion-col class="item-price" *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (!item.priceTA || item.priceTA<=0)">${{ item.priceWithDiscount }}</ion-col>
+                      <ion-col class="item-price" *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activate)) && (item.priceTA && item.priceTA > 0)">${{ item.priceWithDiscountTA }}</ion-col>
+                      <ion-col [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'" *ngIf="!item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col> 
+                      <ion-col [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'" *ngIf="item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col> 
                     </ion-row>  
                   </div>
                 </ion-label>
