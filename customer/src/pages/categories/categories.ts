@@ -145,7 +145,7 @@ export class CategoriesPage {
           }
         }
         this.cartProvider.refreshCart();
-        this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store);
+        this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
         this.hideLoader();
       })
     )
