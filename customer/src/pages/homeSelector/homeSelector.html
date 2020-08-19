@@ -1,6 +1,5 @@
 <ion-header *ngIf="showTutorial" no-border>
   <ion-navbar hideBackButton text-end>
-    <p class="skip-link" (tap)="termsAndConditions()" tappable>Ver términos y condiciones</p>
     <p class="skip-link" (tap)="skip()" tappable>omitir</p>
   </ion-navbar>
 </ion-header>
@@ -22,5 +21,6 @@
         </ion-row>                    
       </ion-slide>
     </ion-slides>
+    <p class="skip-link terms" (tap)="termsAndConditions()" tappable>Ver términos y condiciones</p>
   </ion-grid>
 </ion-content>
