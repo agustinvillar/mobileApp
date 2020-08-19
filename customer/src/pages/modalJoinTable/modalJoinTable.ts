@@ -16,7 +16,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
 import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_STORE_IS_EDITING } from '../../providers/errors';
-import { NavParams } from 'ionic-angular/navigation/nav-params';
+import { NavParams } from 'ionic-angular';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 

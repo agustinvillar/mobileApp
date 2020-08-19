@@ -9,7 +9,7 @@ import { UserProvider } from '../../providers/user/user';
 import { TableProvider } from '../../providers/table/table';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
-import { Platform } from 'ionic-angular/platform/platform';
+import { Platform } from 'ionic-angular';
 
 
 @Component({
