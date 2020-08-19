@@ -44,7 +44,7 @@ export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43
 export const GOOGLE_WEB_CLIENT_ID = '713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com';
 export const GOOGLE_LOGIN_OPTIONS = {
   'webClientId': GOOGLE_WEB_CLIENT_ID,
-  'offline': true
+  'offline': false
 };
 
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{6,18}$/;
