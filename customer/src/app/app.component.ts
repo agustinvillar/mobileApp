@@ -280,6 +280,7 @@ export class MyApp {
               );
             })
           } else {
+            this.loadingProvider.present();
             this.userProvider.setCurrentUser(user);
             if (this.firstLoadCheck) {
               this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -299,8 +300,7 @@ export class MyApp {
             }
 
             if (this.firstLoad) {
-              this.categoryProvider.init();
-              this.loadingProvider.present();
+              this.categoryProvider.init();              
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
               this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
