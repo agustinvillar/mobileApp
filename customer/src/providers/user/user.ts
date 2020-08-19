@@ -494,15 +494,16 @@ export class UserProvider {
     );
   }
 
-  async loginWithFirebaseOAuth(provider, source: number, popUpLogin: boolean, linkAccounts: boolean = false) {
-    this.loadingProvider.present();
+  async loginWithFirebaseOAuth(provider, source: number, popUpLogin: boolean, linkAccounts: boolean = false) { 
     try {
       this.events.publish("user:oAuthLogin", true);
 
       let result;
       if (popUpLogin) {
         result = await firebase.auth().signInWithPopup(provider);
+        this.loadingProvider.present();
       } else {
+        this.loadingProvider.present();
         provider.setCustomParameters({ locale: 'es' });
         await firebase.auth().signInWithRedirect(provider);
         result = await firebase.auth().getRedirectResult();
