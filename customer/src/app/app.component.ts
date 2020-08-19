@@ -629,8 +629,8 @@ export class MyApp {
       this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
       this.tableProvider.stopSubscriptionToTableFamily();
-      this.loadingProvider.dismiss();      
       this.redirectAfterLogin();
+      this.loadingProvider.dismiss();      
     }
   }
 
