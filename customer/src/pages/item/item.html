@@ -66,30 +66,30 @@
                 <p style="padding-left: 5px; white-space: pre-wrap;">{{ option.description }}</p>
               </ion-row>
               <div *ngFor="let opt of option.options, let j = index">
-                <div *ngIf="(opt.active || opt.active == undefined)">
-                  <ion-col>
-                    <ion-item *ngIf="option.selectMultiple">
+                <div *ngIf="(opt.active || opt.active == undefined)" class="individual-options">
+                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.seletedUnique" radio-group
+                    class="option-row">
+                    <ion-label>
+                      <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
+                      <p style="padding-left: 5px; white-space: pre-wrap;"
+                        *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                    </ion-label>
+                    <ion-radio [value]="{ name:opt.name, price:opt.price }"></ion-radio>
+                  </ion-item>
+                  <ion-row *ngIf="option.selectMultiple">
+                    <ion-col class="optionColLeft">
                       <ion-label>
                         <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
                         <p style="padding-left: 5px; white-space: pre-wrap;"
                           *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                       </ion-label>
-                    </ion-item>
-                    <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.seletedUnique" radio-group
-                      class="option-row">
-                      <ion-label>
-                        <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
-                        <p style="padding-left: 5px; white-space: pre-wrap;"
-                          *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
-                      </ion-label>
-                      <ion-radio [value]="{ name:opt.name, price:opt.price }"></ion-radio>
-                    </ion-item>
-                  </ion-col>
-                  <ion-col *ngIf="option.selectMultiple">
-                    <img (click)="removeOption(opt, option)" src="assets/icon/substract_icon.svg" tappable>
-                    <span>{{ opt.qty }}</span>
-                    <img (click)="addOption(opt, option)" src="assets/icon/add_icon.svg" tappable>
-                  </ion-col>
+                    </ion-col>
+                    <ion-col class="optionColRight">
+                      <img (click)="removeOption(opt, option)" src="assets/icon/substract_icon.svg" tappable>
+                      <span>{{ opt.qty }}</span>
+                      <img (click)="addOption(opt, option)" src="assets/icon/add_icon.svg" tappable>
+                    </ion-col>
+                  </ion-row>
                 </div>
               </div>
             </ion-label>
