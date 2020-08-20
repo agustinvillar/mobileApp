@@ -487,7 +487,6 @@ export class UserProvider {
       const result = await firebase.auth().signInWithCredential(googleCredential);
       return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
     } catch (error) {
-      console.log('ERROR GOOGLE::', error)
       this.showLoginError(error);
     }
   }
