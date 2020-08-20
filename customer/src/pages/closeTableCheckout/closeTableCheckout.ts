@@ -87,7 +87,7 @@ export class CloseTableCheckoutPage {
   payAllOrders?: Array<Order> = [];
   canPayForAll: boolean = false;
   prevFamily: TableOpeningFamily;
-  totalToPay:number = 0;
+  totalToPay: number = 0;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -119,26 +119,28 @@ export class CloseTableCheckoutPage {
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
       this.tableFamily = res;
-      let orders = this.orderProvider.getFamOrdersMemory();
-      this.orderProvider.getFamilyOrders(this.tableFamily, orders);
       this.tableOpening = this.tableProvider.getCurrentTableOpening();
-      this.checkIfSomeoneJoinedPayForAll();
-      this.calculateTotalToPay();
-      if (this.tableOpening.payingForAll) this.loadingProvider.dismiss();
-      if (this.tableFamily.bookingId) {
-        this.bookingProvider.getBooking(this.tableFamily.bookingId).then(res => {
-          let aux: any = res;
-          this.booking = aux;
-          this.calculateTotalToPay();
+      if (!this.tableFamily.closed && !this.tableOpening.closed) {
+        let orders = this.orderProvider.getFamOrdersMemory();
+        this.orderProvider.getFamilyOrders(this.tableFamily, orders);
+        this.checkIfSomeoneJoinedPayForAll();
+        this.calculateTotalToPay();
+        if (this.tableOpening.payingForAll && !this.tableOpening.paidByOther) this.loadingProvider.dismiss();
+        if (this.tableFamily.bookingId) {
+          this.bookingProvider.getBooking(this.tableFamily.bookingId).then(res => {
+            let aux: any = res;
+            this.booking = aux;
+            this.calculateTotalToPay();
+            this.dismiss();
+          })
+        } else {
           this.dismiss();
-        })
-      } else {
-        this.dismiss();
-      }
-      this.checkIfIcanStillPay();
-      this.rut = "";
-      if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.culteryPrice = Number(this.store.culteryPrice);
+        }
+        this.checkIfIcanStillPay();
+        this.rut = "";
+        if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
+          this.culteryPrice = Number(this.store.culteryPrice);
+        }
       }
       if (this.tableOpening.confirmationCash) {
         this.disableBackButton = true;
@@ -242,7 +244,7 @@ export class CloseTableCheckoutPage {
         });
       });
       if (name) {
-        this.swalProvider.showInfo(MSG_PAY_FOR_ALL_NEW_TABLE_JOINED + name, 'error');
+        this.swalProvider.showInfo(MSG_PAY_FOR_ALL_NEW_TABLE_JOINED + name, 'info');
       }
     }
   }
@@ -321,7 +323,7 @@ export class CloseTableCheckoutPage {
         if (this.store) {
           this.tableOpening.storeLogoImage = this.store.logoImage;
         }
-        if(this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
+        if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
@@ -478,7 +480,7 @@ export class CloseTableCheckoutPage {
         if (this.tableOpening.payingForAll) {
           this.payAllOrders = [];
           this.tableFamily.tableOpenings.forEach(to => {
-            if (!to.closed && !to.confirmationCash && !to.isPayingFlow && to.orders) {
+            if (!to.closed && (to.id == this.tableOpening.id || (!to.confirmationCash && !to.isPayingFlow)) && to.orders) {
               this.commonCodeProvider.concatArray(this.payAllOrders, to.orders);
             }
           });
@@ -713,7 +715,7 @@ export class CloseTableCheckoutPage {
     this.hideLoader();
   }
 
-  getDiscounts(){
+  getDiscounts() {
     this.paymentProvider.getDiscounts(this.tableOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
       this.loadingDiscounts = false;
@@ -722,8 +724,8 @@ export class CloseTableCheckoutPage {
     });
   }
 
-  evaluateIfDiscountsApply(){
-    if( this.payMethod == PaymentType.TARJETA && this.selectedCard && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY){
+  evaluateIfDiscountsApply() {
+    if (this.payMethod == PaymentType.TARJETA && this.selectedCard && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
       this.getDiscounts();
     }
   }
