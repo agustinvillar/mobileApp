@@ -41,11 +41,7 @@ export class OfferPage {
     }
     this.fromCheckout = this.navParams.get('fromCheckout');
     this.platform.registerBackButtonAction(() => {
-      if (this.nav.canGoBack()) {
-        this.nav.pop();
-      } else {
-        this.nav.setRoot(LandingPage)
-      }
+      this.dismiss();
     });
   }
   ionViewWillLeave() {

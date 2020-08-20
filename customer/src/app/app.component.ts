@@ -54,7 +54,9 @@ import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
-import 'rxjs/add/operator/map'
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
+import { NewsProvider } from '../providers/news/news';
+import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
 
 // end import pages
@@ -157,7 +159,7 @@ export class MyApp {
     public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public newsProvider: NewsProvider
   ) {
     platform.ready().then(() => {
       if (mobileAccessibility) {
@@ -333,6 +335,7 @@ export class MyApp {
                 this.loadingProvider.dismiss();
               } else {
                 this.user = user;
+                this.checkNewNews(authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
@@ -422,6 +425,25 @@ export class MyApp {
     })
   }
 
+
+  checkNewNews(userId){
+    this.newsProvider.getNewsByUser(userId).subscribe(n=>{
+      if(n && n.length > 0){
+        this.showNewsModal(n);
+      }
+    })
+  }
+  
+  showNewsModal(news){
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    news.forEach(n=>{
+    if(moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'),null,'[]')){
+      let newsModal = this.modalCtrl.create(NewsmodalPage, {news: n}, {cssClass: 'newsModal'});
+        this.newsProvider.updateSended(n);
+      newsModal.present();
+    }
+  })
+  }
 
 
   menuClosed() {

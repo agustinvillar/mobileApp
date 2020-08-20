@@ -135,8 +135,10 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
-import { Facebook } from '@ionic-native/facebook'
-import { GooglePlus } from '@ionic-native/google-plus'
+import { Facebook } from '@ionic-native/facebook';
+import { GooglePlus } from '@ionic-native/google-plus';
+import { NewsProvider } from '../providers/news/news';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -210,6 +212,7 @@ import { GooglePlus } from '@ionic-native/google-plus'
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     OrdersPage,
+    NewsmodalPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalGuestsPage,
@@ -273,6 +276,7 @@ import { GooglePlus } from '@ionic-native/google-plus'
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
+    NewsmodalPage,
     BookingCreationPage,
     BookingCreationLandingPage,
     PromotionmodalPage,
@@ -375,7 +379,8 @@ import { GooglePlus } from '@ionic-native/google-plus'
     IntervalsProvider,
     NetworkProvider,
     Facebook,
-    GooglePlus
+    GooglePlus,
+    NewsProvider
     /* import services */
   ]
 })
