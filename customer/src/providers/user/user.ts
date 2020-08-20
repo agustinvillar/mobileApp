@@ -455,7 +455,13 @@ export class UserProvider {
     });
   }
 
-  async loginWithFacebook(){
+  loginWithFacebook(){
+    this.platform.is('ios') ? 
+      this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID) :
+      this.loginWithFacebookNative(); 
+  }
+
+  async loginWithFacebookNative(){
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLogin", true);
