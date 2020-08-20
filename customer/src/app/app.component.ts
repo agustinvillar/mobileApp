@@ -244,6 +244,7 @@ export class MyApp {
   }
 
   tryToAuthenticate(authData) {
+    this.loadingProvider.present();
     if (!this.isOAuthLogin) { 
       if (authData) {
         this.generalProvider.getJsonWebToken().then(res => {
