@@ -42,7 +42,7 @@ export class HomeSelectorPage {
     }
   ];
 
-  tearmsAndConditionsWereRead: boolean = false;
+  tearmsAndConditionsWereAcepted: boolean = false;
 
   @ViewChild('slides') slides: Slides;
   slidesImgIndex = 0;
@@ -133,7 +133,7 @@ export class HomeSelectorPage {
 
   next(){
     if (this.slides.isEnd()){
-      if(this.tearmsAndConditionsWereRead){
+      if(this.tearmsAndConditionsWereAcepted){
         this.userProvider.removeFirstLogin();
         this.nav.setRoot(LandingPage);
       } else {
@@ -147,7 +147,7 @@ export class HomeSelectorPage {
   }
 
   skip() {
-    if(this.tearmsAndConditionsWereRead){
+    if(this.tearmsAndConditionsWereAcepted){
       this.user ? this.userProvider.removeFirstLogin() : this.commonCodeProvider.guestTutorialShown();
       this.nav.setRoot(LandingPage);
     } else {
@@ -161,9 +161,6 @@ export class HomeSelectorPage {
 
   termsAndConditions(){
     const modal = this.modalController.create(TermsAndConditions);
-    modal.onDidDismiss((loaded: boolean) => {
-      this.tearmsAndConditionsWereRead = loaded;
-    });
     modal.present();
   }
 }
