@@ -175,7 +175,8 @@ export class ItemPage {
       if (options.seletedUnique) {
         this.optionsToSave.push({
           name: options.seletedUnique.name,
-          price: options.seletedUnique.price
+          price: options.seletedUnique.price,
+          qty:1,
         });
       } else {
         options.options.forEach(option => {
@@ -183,7 +184,7 @@ export class ItemPage {
             this.optionsToSave.push({
               name: option.name,
               price: option.price,
-              qty:option.qty,
+              qty: option.qty,
             });
           }
         });
@@ -300,16 +301,21 @@ export class ItemPage {
 
   addToQuanityArray() {
     if (this.dishesQuantity.length > 1) {
-      this.dishesQuantity.push({show:false});
+      this.dishesQuantity.push({ show: false });
     } else {
       this.dishesQuantity[0].show = false;
-      this.dishesQuantity.push({show:false});
+      this.dishesQuantity.push({ show: false });
     }
   }
 
-  substractQuantityArray(){
-    if(this.dishesQuantity.length > 1){
-      this.dishesQuantity.splice(this.dishesQuantity.length-1, 1);
+  refreshPrice(option) {
+    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) this.priceTotal = this.item.priceTA + Number(option.price);
+    else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) this.priceTotal = this.item.price + Number(option.price);
+  }
+
+  substractQuantityArray() {
+    if (this.dishesQuantity.length > 1) {
+      this.dishesQuantity.splice(this.dishesQuantity.length - 1, 1);
     }
   }
 
