@@ -273,7 +273,7 @@ export class AboutPage {
         }
         this.cartProvider.refreshCart();      
         if (this.navigation != 0 && this.recommendedItems.length == 0) {
-          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore);
         }
         this.hideLoader();
       })

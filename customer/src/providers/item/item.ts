@@ -6,6 +6,7 @@ import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { CategoryStore } from '../../models/categoryStore';
 
 
 @Injectable()
@@ -142,22 +143,40 @@ export class ItemProvider {
     return this.afs.doc<Item>('items/' + id).valueChanges();
   }
 
-  getRecommended(quantity: number, currentItem?: Item) {
+  getRecommended(quantity: number, categories?: CategoryStore[], currentItem?: Item) {
     let recommendedItems = this.items.filter(item => {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      return this.hasImage(item) && item.recommended && filterItem;
+      let result = this.hasImage(item) && item.recommended && filterItem;
+      if(result) {
+        for (let index = 0; index < categories.length; index++) {
+          if(categories[index].id == item.id || categories[index].id == item.categoryId){
+            if(categories[index].isActive) return true;
+            return false;
+          }
+        }
+      }
+      return false;
     });
 
     if (recommendedItems.length > 0)
       return this.commonProvider.getRandomItems(recommendedItems, quantity);
     else
-      return this.getByMostSold(quantity, currentItem);
+      return this.getByMostSold(categories, quantity, currentItem);
   }
 
-  getByMostSold(quantity?: number, currentItem?: Item) {
+  getByMostSold(categories?: CategoryStore[], quantity?: number, currentItem?: Item) {
     let mostSoldItems = this.items.filter(item => {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      return this.hasImage(item) && filterItem;
+      let result = this.hasImage(item) && filterItem;
+      if(result) {
+        for (let index = 0; index < categories.length; index++) {
+          if(categories[index].id == item.id || categories[index].id == item.categoryId){
+            if(categories[index].isActive) return true;
+            return false;
+          }
+        }
+      }
+      return false;
     });
 
     mostSoldItems.sort((a, b) => {
