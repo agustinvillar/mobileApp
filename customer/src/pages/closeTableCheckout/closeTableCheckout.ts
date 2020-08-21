@@ -702,7 +702,7 @@ export class CloseTableCheckoutPage {
   }
 
   joinOptions(options) {
-    return options.map(option => option.name).join(", ");
+    return options.map(option => {option.qty>1?option.name + " x "+option.qty:option.name}).join(", ");
   }
 
   addCard() {

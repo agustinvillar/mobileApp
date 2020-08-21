@@ -138,7 +138,7 @@ export class ItemPage {
     this.itemOptions.forEach(options => {
       options.options.forEach(option => {
         if (option.qty > 0) {
-          this.priceTotal += +option.price * option.qty;
+          this.priceTotal += +(option.price * option.qty);
         }
       });
     });
@@ -182,7 +182,8 @@ export class ItemPage {
           if (option.qty > 0) {
             this.optionsToSave.push({
               name: option.name,
-              price: option.price
+              price: option.price,
+              qty:option.qty,
             });
           }
         });
@@ -270,6 +271,7 @@ export class ItemPage {
       opt.qty++;
       option.selectedSoFar++;
     }
+    this.updatePriceTotal();
   }
 
   removeOption(opt, option) {
@@ -277,6 +279,7 @@ export class ItemPage {
       opt.qty--;
       option.selectedSoFar--;
     }
+    this.updatePriceTotal();
   }
 
   addQuantity() {
@@ -286,6 +289,7 @@ export class ItemPage {
     this.addToQuanityArray();
     this.updatePriceTotal();
   }
+
   substractQuantity() {
     if (this.quantity > 1) {
       this.quantity--;
