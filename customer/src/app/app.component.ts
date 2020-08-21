@@ -244,7 +244,6 @@ export class MyApp {
   }
 
   tryToAuthenticate(authData) {
-    this.loadingProvider.present();
     if (!this.isOAuthLogin) { 
       if (authData) {
         this.generalProvider.getJsonWebToken().then(res => {
@@ -282,8 +281,7 @@ export class MyApp {
                 'warning'
               );
             })
-          } else {
-            this.loadingProvider.present();
+          } else {            
             this.userProvider.setCurrentUser(user);
             if (this.firstLoadCheck) {
               this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -303,6 +301,7 @@ export class MyApp {
             }
 
             if (this.firstLoad) {
+              this.loadingProvider.present();
               this.categoryProvider.init();              
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
