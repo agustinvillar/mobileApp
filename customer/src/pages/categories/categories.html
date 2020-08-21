@@ -59,7 +59,8 @@
                 <div class="store-description">
                   <ion-row>
                     <ion-col>{{ item.description }}</ion-col>
-                    <ion-col class="item-price">${{ item.price }}</ion-col>
+                    <ion-col *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col> 
+                    <ion-col *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col>
                   </ion-row>  
                 </div>
               </ion-label>

@@ -78,6 +78,7 @@ export class Store {
   paymentProvider? : PAYMENT_PROVIDER;
   isLoaded?: boolean;
   IMMAuthorization?: string;
+  createdAt?: string;
 
   constructor() {
   }

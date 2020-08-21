@@ -28,7 +28,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
-import { ERROR_TAKEAWAY_UNAVAILABLE } from '../../providers/errors';
+import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 declare var google: any;
 
@@ -270,7 +270,9 @@ export class AboutPage {
           }
         }
         this.cartProvider.refreshCart();      
-        this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+        if (this.recommendedItems.length == 0) {
+          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+        }
         this.hideLoader();
       })
     )
@@ -282,7 +284,7 @@ export class AboutPage {
     this.isOpen = result.status != false;
     this.openText = result.text;
     this.store.hasAvailability = this.checkStoreHasAvailability();
-    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
+    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time);
     this.checkTakeAwayAvailability();
   }
 
@@ -327,13 +329,27 @@ export class AboutPage {
   }
 
   checkTakeAwayAvailability() {
-    let indexOfWeek = moment().day();
-    this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
-      && this.store.categoryStore
-      && this.store.categoryStore.length > 0
-      && this.store.availability;
-    if (!this.isTakeAwayOpen && this.navigation != 0 && this.showSign) this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info')
-    this.showSign = false;
+    this.generalProvider.getServerTime().then(time => {
+      let indexOfWeek = moment().day();
+      this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
+        && this.store.categoryStore
+        && this.store.categoryStore.length > 0
+        && this.store.availability;
+      if(this.navigation != 0 && this.showSign) {
+        if (!this.isTakeAwayOpen) {
+          this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info');
+        }
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        let shift = this.commonCodeProvider.checkShift(this.store, now, true);
+        let firstOpenVsNow = shift.closes > now;
+        let secondShiftVsNow = shift.secondCloses && shift.secondCloses > now;
+        if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
+          this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+          this.isTakeAwayOpen = false;
+        }
+        this.showSign = false;
+      }
+    });
   }
 
   createBooking(store) {
@@ -470,7 +486,7 @@ export class AboutPage {
   }
 
   viewItem(item) {
-    if (!this.isTakeAwayOpen) return;
+    if (!this.isTakeAwayOpen || this.navigation !== 2) return;
     
     this.user = this.userProvider.getCurrentUser();
     if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });

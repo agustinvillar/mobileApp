@@ -52,16 +52,19 @@ export class CommonCodeProvider {
         result = false;
       } else {
         result = shiftWithMargins.nowPlusLimit < takeAwayHour && shiftWithMargins.storeCloseWithCloseMargin > takeAwayHour;
-        message = "El horario debe estar entre las " + shiftWithMargins.nowPlusLimit.format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.format('HH:mm');
+        message = "El horario debe estar entre las " + shiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
       }
     } else if (shift.open > moment()) {
       shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.closes, store, shift.open);
-      message = "El horario debe estar entre las " + shiftWithMargins.nowPlusLimit.format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.format('HH:mm');
+      message = "El horario debe estar entre las " + shiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
       if (shift.secondOpen) {
         let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
-        message += " o entre las " + secondShiftWithMargins.nowPlusLimit.format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.format('HH:mm');
+        message += " o entre las " + secondShiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
       }
-    } else {
+    } else if(shift.secondOpen > moment()){
+      let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
+      message += " o entre las " + secondShiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
+    }else{
       message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
     }
     return { result: result, message: message };
