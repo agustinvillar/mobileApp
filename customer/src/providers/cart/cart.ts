@@ -79,10 +79,22 @@ export class CartProvider {
     // if item can not be found, add item object to cart
     if (!itemFound) {
       let subtotal;
-      if(itemIsTA && item.priceTA && item.priceTA>0)
+      if(itemIsTA && item.priceTA && item.priceTA>0){
+        if(item.promotions && item.promotions.activated){
+        subtotal = item.priceWithDiscountTA;
+        }
+        else{
         subtotal = item.priceTA;
-      else 
-        subtotal = item.price;
+        }
+      }
+      else{
+        if(item.promotions && item.promotions.activated){
+          subtotal = item.priceWithDiscount;
+        }
+        else{
+          subtotal = item.price;
+        }
+      }
       if (options && options.length) {
         options.forEach(opt => {
           subtotal += Number(opt.price);
@@ -99,16 +111,29 @@ export class CartProvider {
         };
       }
       let price;
-      if(itemIsTA && item.priceTA && item.priceTA>0)
-        price = item.priceTA;
-      else
-        price = item.price;
+      if(itemIsTA && item.priceTA && item.priceTA>0){
+        if(item.promotions && item.promotions.activated){
+          price = item.priceWithDiscountTA;
+        }
+        else{
+          price = item.priceTA;
+        }
+      }
+      else{
+        if(item.promotions && item.promotions.activated){
+          price = item.priceWithDiscount
+        }
+        else{
+          price = item.price;
+        }
+      }
       this.cart.items.push(
         {
           id: item.id,
           name: item.name,
           guestComment: guestComment,
           priceWithDiscount: item.priceWithDiscount,
+          priceWithDiscountTA: item.priceWithDiscountTA,
           price: price,
           quantity: quantity,
           thumbnail: item.thumbnail,
@@ -182,8 +207,13 @@ export class CartProvider {
   calculateCart() {
     let total = 0;
     this.cart.items.map(item => {
-     if(item.priceWithDiscount){
+     if(item.promotions && item.promotions.activated){
+       if(item.priceWithDiscountTA){
+         item.subTotal = item.priceWithDiscountTA * item.quantity;
+       }
+       else{
         item.subTotal = item.priceWithDiscount * item.quantity;
+       }
       }
       else{
         item.subTotal = item.subTotal * item.quantity
