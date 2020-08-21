@@ -200,16 +200,10 @@ export class ItemPage {
   checkAvailableItem() {
     this.itemSubscription = this.itemProvider.get(this.item.id).subscribe(
       it => {
-        if (!it.isActive || (this.store.categoryStore.findIndex(c => c.id == it.categoryId || c.categoryId == it.categoryId) == -1)) {
+        if (!it.isActive) {
           this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
           this.cartProvider.refreshCart();
           this.nav.pop();
-        } else {
-          for (let i = 0; i < this.store.categoryStore.length; i++) {
-            if(this.store.categoryStore[i].id == it.categoryId || this.store.categoryStore[i].categoryId == it.categoryId){
-              if(this.store.categoryStore[i].isActive === false) this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
-            }
-          }
         }
       }
     );
