@@ -26,6 +26,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import * as Enums from '../../providers/enums';
+import { Market } from '../../models/market';
 
 @Component({
   selector: 'page-cart',
@@ -48,6 +49,8 @@ export class CartPage {
   subscription: Subscription;
   orderSwal: any;
   bookingSubscription: Subscription;
+  immediateTA?:boolean;
+  marketPlace:Market;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
@@ -59,9 +62,11 @@ export class CartPage {
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
+    this.immediateTA = this.navParams.get('immediateTA');
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
     this.isBooking = this.navParams.get('isBooking');
+    this.marketPlace = this.navParams.get('market');
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
       if (!this.isTakeAway) {
@@ -253,7 +258,7 @@ export class CartPage {
           cart: this.cart,
           isBooking: this.isBooking,
           bookingRef: this.bookingRef,
-          guestComment: this.guestComment
+          guestComment: this.guestComment,
         });
       } else {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
@@ -262,7 +267,9 @@ export class CartPage {
           takeAwayOpening: this.takeAwayOpening,
           cart: this.cart,
           bookingRef: this.bookingRef,
-          guestComment: this.guestComment
+          guestComment: this.guestComment,
+          immediateTA:this.immediateTA,
+          market:this.marketPlace
         });
       }
       this.hideLoader();

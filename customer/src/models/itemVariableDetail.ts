@@ -5,6 +5,7 @@ export class ItemVariableDetail {
     checked?:boolean;
     softId?: string;
     description?: string;
+    qty?:number;
   
     constructor() {
     }

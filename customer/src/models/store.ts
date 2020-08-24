@@ -5,6 +5,7 @@ import { Extra } from "./extra";
 import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
 import { Promotions } from "./promotions";
+import { Market } from "./market";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -79,6 +80,11 @@ export class Store {
   merchantId? : string;
   paymentProvider? : PAYMENT_PROVIDER;
   isLoaded?: boolean;
+  isMarket?:boolean;
+  market?:Market;
+  takeAwayQR?:string;
+  takeAwayCode?:string;
+  IMMAuthorization?: string;
   createdAt?: string;
 
   constructor() {

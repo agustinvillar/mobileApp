@@ -28,6 +28,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
+import { Market } from 'ionic-native';
 import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 declare var google: any;
@@ -73,6 +74,8 @@ export class AboutPage {
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
+  immediateTA: boolean;
+  marketPlace: Market;
   recommendedItems: Array<Item> = [];  
 
   readonly filters = {
@@ -95,6 +98,8 @@ export class AboutPage {
     this.alertPresented = false;
     this.store = this.navParams.get('store');
     this.user = this.navParams.get('user');
+    this.marketPlace = this.navParams.get('market');
+    this.immediateTA = this.navParams.get('immediateTA');
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
     }
@@ -170,6 +175,11 @@ export class AboutPage {
       }
       case ViewTypes.TAKE_AWAY: {
         this.navigation = 2;
+        this.infoFilter = this.filters.menu;
+        break;
+      }
+      case ViewTypes.MARKET_PLACE: {
+        this.navigation = 3;
         this.infoFilter = this.filters.menu;
         break;
       }
@@ -483,22 +493,25 @@ export class AboutPage {
   }
 
   viewItem(item) {
-    if (!this.isTakeAwayOpen || this.navigation !== 2) return;
-    
-    this.user = this.userProvider.getCurrentUser();
-    if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
-
-    this.loadingProvider.present();
-    this.nav.push(ItemPage, {
-      item: item,
-      store: this.store,
-      isTakeAway: true
-    })
+    if((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3 )&& 
+    this.commonCodeProvider.storeIsOpen(this.store, this.generalProvider.getCalculatedTime()).status)){
+      this.user = this.userProvider.getCurrentUser();
+      if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
+      this.loadingProvider.present();
+      this.nav.push(ItemPage, {
+        item: item,
+        store: this.store,
+        isTakeAway: this.navigation==2
+      })
+    }
   }
 
   goToCart() {
-    this.user = this.userProvider.getCurrentUser();
-    this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
+    if((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3 )&& 
+    this.commonCodeProvider.storeIsOpen(this.store, this.generalProvider.getCalculatedTime()).status)){
+      this.user = this.userProvider.getCurrentUser();
+      this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store, immediateTA: this.immediateTA, market:this.marketPlace }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
+    }
   }
 
   onImageLoad(e) {

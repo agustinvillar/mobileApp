@@ -31,6 +31,7 @@ import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { Market } from '../../models/market';
 import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 
@@ -74,6 +75,8 @@ export class PayTACheckoutPage {
   selectedCard: Card;
   entityId: string;
   fingerPrintSessionId: string;
+  immediateTA?:boolean;
+  marketPlace:Market;
   surcharge: number;
   surchargeEnabled: boolean;
   cutleryPriceCharged: any;
@@ -95,8 +98,10 @@ export class PayTACheckoutPage {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
+    this.immediateTA = this.navParams.get('immediateTA');
     this.guestComment = this.navParams.get('guestComment');
     this.tableOpening = navParams.get('tableOpening');
+    this.marketPlace = this.navParams.get('market');
     this.user = userProvider.getCurrentUser();
     this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
     this.isBooking = this.navParams.get('isBooking');
@@ -131,8 +136,14 @@ export class PayTACheckoutPage {
         });
       });
     } else {
-      this.orderHour = Number(this.store.takeAwayMargin) ? this.generalProvider.getCalculatedTime().add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') :  this.generalProvider.getCalculatedTime().add(30, 'minutes').format('HH:mm');
-      this.generateHourValues(this.orderHour);
+      if(this.immediateTA){
+        this.orderHour = moment().format('HH:mm');
+      }else{
+        this.orderHour = "";
+        this.orderHour =  Number(this.store.takeAwayMargin) ? moment().add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
+        this.generateHourValues(this.orderHour);
+      }
+   
     }
 
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -144,7 +155,7 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-    this.orderHour = "";
+  
   }
 
   ngOnInit() {
@@ -161,7 +172,7 @@ export class PayTACheckoutPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-      this.nav.push(HomePage);
+      this.nav.push(HomePage, {market:this.marketPlace});
     }
   }
 
@@ -319,7 +330,7 @@ export class PayTACheckoutPage {
       }
       this.checkTime().then(res => {
         let checkTime = res;
-        if (this.isBooking || (this.orderHour && this.orderHour != "" && checkTime)) {
+        if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
           this.takeAwayOpening.takeAwayHour = this.orderHour;
           this.takeAwayOpening.userName = this.user.name;
 
@@ -352,7 +363,7 @@ export class PayTACheckoutPage {
   }
 
   backToStart() {
-    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market:this.marketPlace });
   }
 
   public handleRefusalToSetEmail(dismissMethod: string): void {
@@ -447,7 +458,9 @@ export class PayTACheckoutPage {
   }
 
   joinOptions(options) {
-    return options.map(option => option.name).join(", ");
+    return options.map(option => {
+     return option.qty>1?option.name + " x "+option.qty:option.name
+    }).join(", ");
   }
 
   deleteCard() {
