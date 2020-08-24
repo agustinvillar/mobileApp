@@ -11,7 +11,15 @@ export class ItemVariable {
   selectMinQty?: number;
   options?: Array<ItemVariableDetail>;
   description?: string;
+  flavor?:any;
+  fixedQty?:number;
+  allowsRepetition?:boolean;
+  maxNumQty?:number;
+  selectedSoFar?:number; 
+  seletedUnique?:ItemVariableDetail;
+
 
   constructor() {
   }
+
 }

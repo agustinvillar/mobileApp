@@ -139,6 +139,7 @@ import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
+import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -230,7 +231,8 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
-    PageDebtCheckoutPage
+    PageDebtCheckoutPage,
+    TermsAndConditions
   ],
   imports: [
     HttpModule,
@@ -332,7 +334,8 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
-    PageDebtCheckoutPage
+    PageDebtCheckoutPage,
+    TermsAndConditions
   ],
   providers: [
     LocationAccuracy,

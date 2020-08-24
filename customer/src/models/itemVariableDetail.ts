@@ -4,6 +4,7 @@ export class ItemVariableDetail {
     price:number;
     checked?:boolean;
     description?: string;
+    qty?:number;
   
     constructor() {
     }
