@@ -504,7 +504,9 @@ export class CloseTableCheckoutPage {
             this.tableOpening.totalToPayWithPropina = 0;
           }
         }
-        this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + (this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0)).toFixed(2));
+        debugger;
+        let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
+        this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge.toFixed(2));
       }
     }
   }

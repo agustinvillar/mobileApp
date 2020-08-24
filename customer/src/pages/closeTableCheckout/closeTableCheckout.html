@@ -283,7 +283,7 @@
           </ion-row>
         </div>
 
-        <div *ngIf="this.surchargeEnabled">
+        <div *ngIf="this.payMethod == Enums.PaymentType.TARJETA && this.surchargeEnabled">
           <ion-row>
             <ion-col>Adicional por servicio</ion-col>
             <ion-col class="unset-grow">${{ this.surcharge }}</ion-col>
