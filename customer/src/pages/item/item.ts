@@ -176,7 +176,7 @@ export class ItemPage {
         this.optionsToSave.push({
           name: options.seletedUnique.name,
           price: options.seletedUnique.price,
-          softId: options.softId || '',
+          softId: options.seletedUnique.softId || '',
           qty:1,
         });
       } else {

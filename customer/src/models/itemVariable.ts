@@ -17,7 +17,6 @@ export class ItemVariable {
   maxNumQty?:number;
   selectedSoFar?:number; 
   seletedUnique?:ItemVariableDetail;
-  softId?: string;
 
 
   constructor() {
