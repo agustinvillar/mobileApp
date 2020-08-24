@@ -118,14 +118,6 @@ export class OrderProvider {
     return this.tableOrders;
   }
 
-  getFamilyOrders(family: TableOpeningFamily, familyOrders) {
-    for (let to of family.tableOpenings) {
-      to.orders = familyOrders.filter(o => {
-        return o.tableOpeningId == to.id;
-      });
-    }
-  }
-
   getCurrenOrderList() {
     let ta;
     let tas = [];

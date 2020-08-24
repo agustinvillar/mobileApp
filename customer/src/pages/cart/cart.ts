@@ -197,7 +197,7 @@ export class CartPage {
                   }
                 });
                 this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, storeId, storeName)
-                this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.culteryPrice)
+                this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
                 this.storeProvider.updateTableNotification(this.store, address)
                 this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
               } catch (e) {

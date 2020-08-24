@@ -3,6 +3,8 @@ import moment from 'moment';
 import { Store } from '../../models/store';
 import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import * as Enums from '../enums';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -373,5 +375,15 @@ export class CommonCodeProvider {
     }
     return result;
   }
+
+
+  getFamilyOrders(family: TableOpeningFamily, familyOrders) {
+    for (let to of family.tableOpenings) {
+      to.orders = familyOrders.filter(o => {
+        return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
+      });
+    }
+  }
+
 
 }

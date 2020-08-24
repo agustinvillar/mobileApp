@@ -53,7 +53,7 @@ export class ModalPayForAllPage {
     this.familySubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       let orders = this.orderProvider.getFamOrdersMemory();
       this.tableOpeningFamily = res; 
-      this.orderProvider.getFamilyOrders(this.tableOpeningFamily, orders);
+      this.commonCodeProvider.getFamilyOrders(this.tableOpeningFamily, orders);
       this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableOpeningFamily, this.tableOpening);
       if(!this.checkIfIcanStillPay(res)){
         Swal.close();
