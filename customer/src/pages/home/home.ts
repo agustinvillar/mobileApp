@@ -920,7 +920,14 @@ export class HomePage {
     if (this.marketPlace) {
       this.storesInList = this.storesInList.filter(store => { return store.market && store.market.id == this.marketPlace.id });
     }
-    this.filteredStoreList = this.storesInList;
+    this.filteredStoreList = this.storesInList.filter(s => {
+      if(s.IMMAuthorization){
+        let date = moment(s.IMMAuthorization, 'YYYY/MM/DD');
+        let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY/MM/DD');
+        if(date >= now) return true;
+      }
+      return false;
+    });
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
