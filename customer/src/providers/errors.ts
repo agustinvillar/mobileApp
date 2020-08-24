@@ -24,4 +24,4 @@ export const ERROR_TRY_AGAIN = 'Por favor, vuelva intentarlo más tarde. Nuestro
 
 export const ERROR_REDIRECTION_FAILED = 'Hubo un problema, por favor reinicie la aplicación.';
 
-export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontro el código.';
+export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontró el código.';
