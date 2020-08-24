@@ -44,4 +44,7 @@ export const data: Array<any> = [
     title: '¿Cómo abrir una mesa?',
     description: 'Presiona el botón “unirte a mesa”, escanea el código QR ubicado en la mesa para abrirla y comenzar a pedir.'
   },  
+  {
+    title: 'Ver términos y condiciones'
+  },  
 ];

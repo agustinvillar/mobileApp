@@ -14,12 +14,16 @@
     <div class="questions-container">
       
       <div *ngFor="let question of faq" class="question-row">
-        <ion-row (click)="toggleDescription(question.id)" tappable>
+        <ion-row  *ngIf="question.title != 'Ver términos y condiciones'" (click)="toggleDescription(question.id)" tappable>
           <ion-col><h2>{{ question.title }}</h2></ion-col>
           <ion-col class="unset-grow">
             <ion-icon *ngIf="showDescription == question.id" name="ios-arrow-up"></ion-icon>
             <ion-icon *ngIf="showDescription !== question.id" name="ios-arrow-down"></ion-icon>
           </ion-col>
+        </ion-row>
+
+        <ion-row  *ngIf="question.title == 'Ver términos y condiciones'" (click)="goToTermAndConditions()" tappable>
+          <ion-col><h2>{{ question.title }}</h2></ion-col>
         </ion-row>
 
         <ion-row *ngIf="showDescription == question.id">

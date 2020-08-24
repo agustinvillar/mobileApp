@@ -31,6 +31,7 @@ export const DISTANCE_ERROR = 0.05;
 export const RETRY_ACCOUNT_VERIFICATION = 10;
 export const BOOKING_PROXIMITY_MIN_LIMIT= 15;
 export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
+export const TERMS_AND_CONDITIONS_URL = "https://help.menoo.com.uy/article/Terminos-y-Condiciones";
 
 //DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION
