@@ -23,3 +23,5 @@ export const ERROR_INVALID_PHONE = 'Por favor, ingrese un número de teléfono c
 export const ERROR_TRY_AGAIN = 'Por favor, vuelva intentarlo más tarde. Nuestro equipo técnico está trabajando para solucionar el problema';
 
 export const ERROR_REDIRECTION_FAILED = 'Hubo un problema, por favor reinicie la aplicación.';
+
+export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontró el código.';

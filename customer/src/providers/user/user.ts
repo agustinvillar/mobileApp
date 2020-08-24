@@ -34,7 +34,7 @@ import * as Enums from '../../providers/enums';
 
 
 export enum ViewTypes {
-  BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY
+  BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
 }
 @Injectable()
 export class UserProvider {
