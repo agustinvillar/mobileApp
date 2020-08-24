@@ -56,7 +56,6 @@ export class GeoPayAddCardPage extends AddCardPage {
             this.finish();
           }
         });
-
       });
 
 

@@ -137,6 +137,7 @@ import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
+import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -227,6 +228,7 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
     PayGeoPayPage,
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
+    TermsAndConditions
   ],
   imports: [
     HttpModule,
@@ -327,6 +329,7 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
     PayGeoPayPage,
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
+    TermsAndConditions
   ],
   providers: [
     LocationAccuracy,
