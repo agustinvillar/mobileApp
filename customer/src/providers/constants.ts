@@ -34,12 +34,12 @@ export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
 
 //DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION
-export const API_URL = 'https://menooservices.com/';
-export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
+// export const API_URL = 'https://menooservices.com/';
+// export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
 //TOGGLE TO TESTING
-// export const API_URL = 'https://testing.menooservices.com/';
-// export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
+export const API_URL = 'https://testing.menooservices.com/';
+export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
 
 export const GOOGLE_WEB_CLIENT_ID = '713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com';
 export const GOOGLE_LOGIN_OPTIONS = {
