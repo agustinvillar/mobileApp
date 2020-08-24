@@ -290,7 +290,7 @@ export class CloseTableCheckoutPage {
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
     this.listenToSubscription = false;
-    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice,this.orderProvider.getFamOrdersMemory(), isPOS, this.booking).then(suc => {
+    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), isPOS, this.booking).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
       this.listenToSubscription = true;
     });
@@ -504,7 +504,7 @@ export class CloseTableCheckoutPage {
             this.tableOpening.totalToPayWithPropina = 0;
           }
         }
-        this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + this.surcharge).toFixed(2));
+        this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + (this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0)).toFixed(2));
       }
     }
   }
