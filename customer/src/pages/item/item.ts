@@ -172,11 +172,11 @@ export class ItemPage {
 
   addSelections(index: number) {
     this.itemOptions.forEach(options => {
-      if (options.seletedUnique) {
+      if (options.selectedUnique) {
         this.optionsToSave.push({
-          name: options.seletedUnique.name,
-          price: options.seletedUnique.price,
-          softId: options.seletedUnique.softId || '',
+          name: options.selectedUnique.name,
+          price: options.selectedUnique.price,
+          softId: options.selectedUnique.softId || '',
           qty:1,
         });
       } else {
@@ -200,7 +200,7 @@ export class ItemPage {
     option.selectMultiple ? option.fixedQty ? num = option.fixedQty : option.selectMinQty ? num = option.selectMinQty : num = 1 : num = 1;
     itemStr = num > 1 ? 'items' : 'ítem';
     let aux;
-    if ((option.active == undefined || option.active) && !option.seletedUnique) {
+    if ((option.active == undefined || option.active) && !option.selectedUnique) {
       let qty = this.countSelected(option.options);
       if (!option.optionalSelect) {
         if (qty < itemStr) {

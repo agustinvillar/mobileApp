@@ -67,14 +67,14 @@
               </ion-row>
               <div *ngFor="let opt of option.options, let j = index">
                 <div *ngIf="(opt.active || opt.active == undefined)" class="individual-options">
-                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.seletedUnique" radio-group
+                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.selectedUnique" radio-group
                     class="option-row">
                     <ion-label>
                       <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
                       <p style="padding-left: 5px; white-space: pre-wrap;"
                         *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                     </ion-label>
-                    <ion-radio [value]="{ name:opt.name, price:opt.price }" (ionSelect)="refreshPrice(opt)" ></ion-radio>
+                    <ion-radio [value]="{ name:opt.name, price:opt.price, softId:opt.softId }" (ionSelect)="refreshPrice(opt)" ></ion-radio>
                   </ion-item>
                   <ion-row *ngIf="option.selectMultiple">
                     <ion-col class="optionColLeft">
