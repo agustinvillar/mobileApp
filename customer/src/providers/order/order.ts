@@ -186,6 +186,7 @@ export class OrderProvider {
         orderDate: orderDate,
         orderNumber: orderNum,
         status: status,
+        isReviewed: false,
         store: {
           id: storeId,
           name: storeName,
@@ -285,6 +286,7 @@ export class OrderProvider {
   review(orderId) {
     return this.afs.doc('orders/' + orderId).update({ 'isReviewed': true });
   }
+
   setPaymentIdToOrders(orders: Array<Order>, paymentId) {
     let batch = firebase.firestore().batch();
     let docRef;

@@ -93,6 +93,7 @@ export class ReviewStorePage {
       date = takeAwayOpening.orderDate.split(" ");
       this.openingDate = date[0];
       this.openingHour = date[1];
+      takeAwayOpening.isReviewed = true;
     }
     else if(this.navParams.get("tableOpening")){
       this.userId = tableProvider.getUserId();

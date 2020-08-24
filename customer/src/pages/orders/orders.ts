@@ -25,7 +25,6 @@ import { LandingPage } from '../landing/landing';
 import { Payment } from '../../models/payment';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
-import { daysInMonth } from 'ionic-angular/umd/util/datetime-util';
 
 
 @Component({
@@ -58,6 +57,7 @@ export class OrdersPage {
   store: Store;
   canCancelInterval: any;
   bookingSubscription: Subscription;
+  reviewed: boolean;
 
 
   constructor(
@@ -233,6 +233,7 @@ export class OrdersPage {
   feedback(order) {
     let subscriptionStore = this.storeProvider.get(order.store.id).subscribe(st => {
       let subscription = this.orderProvider.getOrder(order.id).subscribe(ta => {
+        order.isReviewed = true;
         this.nav.push(ReviewStorePage, { store: st, takeAwayOpening: ta });
         subscription.unsubscribe();
       });
