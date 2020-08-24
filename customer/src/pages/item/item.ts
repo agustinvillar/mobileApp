@@ -61,10 +61,10 @@ export class ItemPage {
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
-    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0)
-      this.priceTotal = this.item.priceTA;
-    else
-      this.priceTotal = this.item.price;
+    if(this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA>0) 
+      this.priceTotal = Number(this.item.priceTA);
+    else 
+      this.priceTotal =  Number(this.item.price);
     this.checkAvailableItem();
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -142,7 +142,7 @@ export class ItemPage {
         }
       });
     });
-    this.priceTotal *= this.quantity;
+    this.priceTotal *= Number(this.quantity);
   }
 
   // check si el plato sigue activo
