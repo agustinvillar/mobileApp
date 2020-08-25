@@ -68,33 +68,32 @@ export class LoginWithMailPage {
   login() {
     try {
       this.validateForm();
-            this.loadingProvider.present('Ingresando...');
-            this.userProvider.login(this.email, this.password).subscribe(authData => {
-            }, error => {
-              this.loadingProvider.dismiss();
-              this.swalProvider.showInfo(
-                "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
-                'error'
-              );
-            });
-          }
-          catch (error) {
+      this.loadingProvider.present('Ingresando...');
+      this.userProvider.login(this.email, this.password).subscribe(authData => {
+      }, error => {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo(
+          "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
+          'error'
+        );
+      });
+    }
+    catch (error) {
       this.swalProvider.showInfo(error, 'error');
+    }
+  }
+
+  disableLogin() {
+    try {
+      this.validateForm();
+      return false;
+    } catch(e) {
+      return true;
     }
   }
 
   databaseError(){    
     this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente mas tarde.', 'error');
-  }
-
-  // login with facebook
-  loginWithFacebook() {
-    this.userProvider.loginWithFacebook();
-  }
-
-  // login with google
-  loginWithGoogle() {
-    this.userProvider.loginWithGoogle();
   }
 
   ionViewWillLeave(){
