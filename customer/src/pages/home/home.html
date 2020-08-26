@@ -15,25 +15,27 @@
       (ionInput)="triggerInput($event)" (ionClear)="onCancelSearch($event)" margin-bottom>
     </ion-searchbar>
 
-    <ion-row class="categories-container">
-      <ion-col *ngFor="let filter of filters">
-        <div (tap)="filterByButton(filter.id)" class="category-button"
-          [ngClass]="selectedFilters[filter.id] ? 'background-primary' : ''" tappable>
-          <div class="category-image">
-            <img [src]="filter.img" [alt]="filter.title">
+    <div>
+      <ion-row class="categories-container">
+        <ion-col *ngFor="let filter of filters">
+          <div (tap)="filterByButton(filter.id)" class="category-button"
+            [ngClass]="selectedFilters[filter.id] ? 'background-primary' : ''" tappable>
+            <div class="category-image">
+              <img [src]="filter.img" [alt]="filter.title">
+            </div>
+            <span class="category-title">{{ filter.title }}</span>
           </div>
-          <span class="category-title">{{ filter.title }}</span>
-        </div>
-      </ion-col>
-      <ion-col>
-        <div class="category-button" (tap)="showCategoriesFilters()" tappable>
-          <div class="category-image-options">
-            <img src="assets/icon/more_icon.svg" alt="más opciones">
+        </ion-col>
+        <ion-col>
+          <div class="category-button" (tap)="showCategoriesFilters()" tappable>
+            <div class="category-image-options">
+              <img src="assets/icon/more_icon.svg" alt="más opciones">
+            </div>
+            <span class="category-title">más <br>opciones</span>
           </div>
-          <span class="category-title">más <br>opciones</span>
-        </div>
-      </ion-col>
-    </ion-row>
+        </ion-col>
+      </ion-row>
+    </div>
 
     <div class="filters-container">
       <ion-row>
