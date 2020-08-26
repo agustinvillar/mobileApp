@@ -52,8 +52,6 @@ export class CartProvider {
   // add item to cart
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean) {
     let itemFound = false;
-    let cartItem;
-
     if(!item.priceWithDiscount){
       item.priceWithDiscount = item.price;
     }
@@ -86,41 +84,9 @@ export class CartProvider {
       let subtotal;
       if(itemIsTA && item.priceTA && item.priceTA>0){
         subtotal = item.priceTA;
-        if(item.promotions && item.promotions.activated){
-        subtotal = item.priceWithDiscountTA;
-        }
-        else{
-          this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
-            st.categoryStore.forEach(cat=>{
-              if(cat.id == item.categoryId){
-                if(cat.promotions && cat.promotions.activated){
-                  if(item.priceWithDiscountTA){
-                    subtotal = item.priceWithDiscountTA
-                  }
-                }
-              }
-            })
-          });
-        }
       }
       else{
         subtotal = item.price;
-        if(item.promotions && item.promotions.activated){
-          subtotal = item.priceWithDiscount;
-        }
-        else{
-          this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
-            st.categoryStore.forEach(cat=>{
-              if(cat.id == item.categoryId){
-                if(cat.promotions && cat.promotions.activated){
-                  if(item.priceWithDiscountTA){
-                    subtotal = item.priceWithDiscountTA
-                  }
-                }
-              }
-            })
-          });
-        }
       }
       if (options && options.length) {
         options.forEach(opt => {
@@ -140,41 +106,9 @@ export class CartProvider {
       let price;
       if(itemIsTA && item.priceTA && item.priceTA>0){
         price = item.priceTA;
-        if(item.promotions && item.promotions.activated){
-          price = item.priceWithDiscountTA;
-        }
-        else{
-          this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
-            st.categoryStore.forEach(cat=>{
-              if(cat.id == item.categoryId){
-                if(cat.promotions && cat.promotions.activated){
-                  if(item.priceWithDiscountTA){
-                    price = item.priceWithDiscountTA
-                  }
-                }
-              }
-            })
-          })
-        }
       }
       else{
         price = item.price;
-        if(item.promotions && item.promotions.activated){
-          price = item.priceWithDiscount
-        }
-        else{
-          this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
-            st.categoryStore.forEach(cat=>{
-              if(cat.id == item.categoryId){
-                if(cat.promotions && cat.promotions.activated){
-                  if(item.priceWithDiscountTA){
-                    price = item.priceWithDiscountTA
-                  }
-                }
-              }
-            });
-          });
-        }
       }
       this.cart.items.push(
         {
@@ -194,7 +128,7 @@ export class CartProvider {
           total: subtotal,
         });
     }
-    this.calculateCart();
+    this.calculateCart(store);
   }
 
   // increase the quantity for item
@@ -256,7 +190,7 @@ export class CartProvider {
   }
 
   // calculate cart total
-  calculateCart() {
+  calculateCart(store?) {
     let total = 0;
     this.cart.items.map(item => {
       item.subTotal = item.subTotal * item.quantity
@@ -269,8 +203,7 @@ export class CartProvider {
        }
       }
       else{
-        this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
-          st.categoryStore.forEach(cat=>{
+          store.categoryStore.forEach(cat=>{
             if(cat.id == item.categoryId){
               if(cat.promotions && cat.promotions.activated){
                 if(item.priceWithDiscountTA){
@@ -282,7 +215,6 @@ export class CartProvider {
               }
             }
           })
-        })
       }
       item.total = item.subTotal;
       total += item.total;
