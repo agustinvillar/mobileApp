@@ -506,7 +506,7 @@ export class CloseTableCheckoutPage {
         }
         debugger;
         let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
-        this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge.toFixed(2));
+        this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge).toFixed(2));
       }
     }
   }
@@ -716,7 +716,9 @@ export class CloseTableCheckoutPage {
   selectCashOrPos() {
     this.selectedCard = null;
     this.onChangePaymentMethod();
+    this.calculateTotalToPay();
   }
+  
   selectCreditCard() {
     this.payMethod = PaymentType.TARJETA;
     this.onChangePaymentMethod();
