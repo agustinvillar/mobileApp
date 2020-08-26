@@ -33,7 +33,7 @@
             <div class="text-orderSm" *ngFor="let option of item.options, let i = index">
               <div class="text-orderSm" *ngFor="let opt of option.options, let i = index">
                 <div ion-text color="light-dark" *ngIf="i > 0">,</div>
-                <span class="pull-left" ion-text color="light-dark">{{ opt.name }}</span>
+                <span class="pull-left" ion-text color="light-dark">{{ opt.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
               </div>
             </div>
             <div padding-bottom>

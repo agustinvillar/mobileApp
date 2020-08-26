@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { NavController, MenuController, Platform, NavParams } from 'ionic-angular';
-import { RegisterPage } from "../register/register";
 import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
@@ -13,6 +12,7 @@ export class LoginPage {
   email: any;
   password: any;
   loginNeeded: boolean = false;
+  showAppleLogin: boolean;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController, 
@@ -20,6 +20,7 @@ export class LoginPage {
   ) {
     this.loginNeeded = this.navParams.get('loginNeeded');
     this.menuCtrl.swipeEnable(false);    
+    this.showAppleLogin = this.platform.is('ios');    
   }
 
 
@@ -29,12 +30,6 @@ export class LoginPage {
     })
   }
 
-  // go to register page
-  register() {
-    this.nav.push(RegisterPage);
-  }
-
-  // login and go to home page
   loginWithMail() {
     this.nav.push(LoginWithMailPage);
   }
@@ -47,13 +42,15 @@ export class LoginPage {
     this.nav.setRoot(HomeSelectorPage);
   }
 
-  // login with facebook
   loginWithFacebook() {
     this.userProvider.loginWithFacebook();
   }
 
-  // login with google
   loginWithGoogle() {
     this.userProvider.loginWithGoogle();
+  }
+
+  loginWithApple() {
+    this.userProvider.loginWithApple();
   }
 }

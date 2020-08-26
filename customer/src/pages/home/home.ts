@@ -1,6 +1,6 @@
 import { NewCategory } from '../../models/newCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
+import { NavController, ModalController, AlertController, MenuController, Platform, NavParams } from 'ionic-angular';
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
@@ -39,6 +39,7 @@ import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import { Market } from '../../models/market';
 const FIFTEEN_DAYS = 15;
 
 @Component({
@@ -163,6 +164,9 @@ export class HomePage {
   arrayBookings: any;
   currentOrderSubscription: Subscription;
 
+  pageFirstLoad: boolean = true;
+  marketPlace: Market;
+
   filters = [
     {
       id: 'sn7X0Q96ylTtErwQvf08',
@@ -197,7 +201,7 @@ export class HomePage {
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider,
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider, public geolocation: Geolocation
+    public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams
   ) { }
 
   showLoader() {
@@ -221,6 +225,10 @@ export class HomePage {
         this.navigation = 2
         break;
       }
+      case ViewTypes.MARKET_PLACE: {
+        this.navigation = 3
+        break;
+      }
     }
   }
 
@@ -242,6 +250,11 @@ export class HomePage {
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.userProvider.getNavigation();
+
+    this.marketPlace = this.navParams.get('market');
+    if (this.marketPlace) {
+      this.pageTitle = this.marketPlace.marketName;
+    }
 
     //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
     this.applyNavigation();
@@ -281,6 +294,7 @@ export class HomePage {
       });
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
+      this.menuCtrl.enable(true);
     });
     this.events.subscribe('menu:opened', () => {
       this.platform.registerBackButtonAction(() => {
@@ -288,6 +302,7 @@ export class HomePage {
       });
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
+      this.menuCtrl.enable(true);
     });
   }
 
@@ -315,33 +330,24 @@ export class HomePage {
     this.loaderDelay = true;
   }
 
-  viewRestaurant(store) {
-    this.nav.push(CategoriesPage, { store: store, isTakeAway: false });
-  }
-
   seeDetails(store) {
     this.showLoader();
-    this.generalProvider.getServerTime().then(() => {
-      if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
-        this.swalProvider.showClearCartEnter();
-        let btn = document.getElementById("btnTakeAwayEnterConfirm");
-        btn.addEventListener("click", () => {
-          Swal.close();
-          this.cartProvider.emptyCart();
-          this.nav.push(AboutPage, { store: store, user: this.user });
-        });
-        let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-        btn2.addEventListener("click", () => {
-          Swal.close();
-        });
-      } else {
-        this.nav.push(AboutPage, { store: store, user: this.user });
-      }
-      this.hideLoader();
-    }).catch(() => {
-      this.swalProvider.showInfo('hubo un problema, vuelva a intentarlo', 'error');
-      this.hideLoader();
-    });
+    if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
+      this.swalProvider.showClearCartEnter();
+      let btn = document.getElementById("btnTakeAwayEnterConfirm");
+      btn.addEventListener("click", () => {
+        Swal.close();
+        this.cartProvider.emptyCart();
+        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
+      });
+      let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
+      btn2.addEventListener("click", () => {
+        Swal.close();
+      });
+    } else {
+      this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
+    }
+    this.hideLoader();
   }
 
   goToMap() {
@@ -458,13 +464,15 @@ export class HomePage {
 
   filterStoresByType() {
     let newStoreArray = [];
-    if (this.navigation != 2) {
-      newStoreArray = this.filteredStoreList.filter(e => e.isResto);
+    if (this.navigation != 2 && this.navigation != 3) {
+      newStoreArray = this.storesInList.filter(e => e.isResto);
     }
-    else {
-      newStoreArray = this.filteredStoreList.filter(e => !e.isResto && e.isTakeAway);
+    else if (this.navigation != 3) {
+      newStoreArray = this.storesInList.filter(e => !e.isResto && e.isTakeAway);
+    } else {
+      newStoreArray = this.storesInList.filter(e => !e.isResto && !e.isTakeAway && e.isMarket);
     }
-    return newStoreArray;
+    return newStoreArray;	  
   }
 
   showStoresByCategories() {
@@ -574,6 +582,14 @@ export class HomePage {
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return store.isTakeAway
+        });
+        break;
+      }
+      case ViewTypes.MARKET_PLACE: {
+        this.pageTitle = this.marketPlace.marketName;
+        this.searchPlaceholder = "chivito, mandala, bar, celíacos";
+        this.storesInList = this.storesInList.filter((store) => {
+          return store.isMarket;
         });
         break;
       }
@@ -901,7 +917,17 @@ export class HomePage {
     this.isFiltered();
     let filterApplied = false;
 
-    this.filteredStoreList = this.storesInList;
+    if (this.marketPlace) {
+      this.storesInList = this.storesInList.filter(store => { return store.market && store.market.id == this.marketPlace.id });
+    }
+    this.filteredStoreList = this.storesInList.filter(s => {
+      if(s.IMMAuthorization){
+        let date = moment(s.IMMAuthorization, 'YYYY/MM/DD');
+        let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY/MM/DD');
+        if(date >= now) return true;
+      }
+      return false;
+    });
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
@@ -983,7 +1009,6 @@ export class HomePage {
     if (this.searchTerm) {
       this.searchByWord();
     }
-    
     if (!filterApplied) {
       await this.sortStoresByDistance();
     }    

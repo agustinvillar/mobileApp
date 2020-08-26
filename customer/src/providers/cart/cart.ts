@@ -124,7 +124,7 @@ export class CartProvider {
       }
       if (options && options.length) {
         options.forEach(opt => {
-          subtotal += Number(opt.price);
+          subtotal +=( Number(opt.price) *  Number(opt.qty));
         });
       }
       if (!store.logoImage) {

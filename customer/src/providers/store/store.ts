@@ -124,6 +124,12 @@ export class StoreProvider {
     return tables;
   }
 
+  getStoreByTakeAwayQR(qrCode){
+    return this.stores.find(st=>{
+      return qrCode == st.takeAwayCode;
+    })
+  }
+
   setStoreAvailability(storeId: string, available: boolean) {
     return this.afs.doc('stores/' + storeId).update({ 'hasAvailability': available });
   }
@@ -148,6 +154,12 @@ export class StoreProvider {
       .doc(id)
       .ref
       .get().then((x) => this.storeInUse = x.data());
+  }
+
+  getStoresByMarketQR(code){
+   return this.stores.filter(store=>{
+     return store.market?store.market.marketCode==code:false;
+   })
   }
 
   getStoreInUse() {
