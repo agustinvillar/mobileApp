@@ -299,7 +299,6 @@ export class MyApp {
               this.msgService.initializeFirebase(user.id);
             } catch (e) {
             }
-
             if (this.firstLoad) {
               this.loadingProvider.present();
               this.categoryProvider.init();              
