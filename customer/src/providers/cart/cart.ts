@@ -203,18 +203,17 @@ export class CartProvider {
        }
       }
       else{
-          store.categoryStore.forEach(cat=>{
+        let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
             if(cat.id == item.categoryId){
               if(cat.promotions && cat.promotions.activated){
                 if(item.priceWithDiscountTA){
-                  item.subTotal = item.priceWithDiscount * item.quantity;
+                  item.subTotal = item.priceWithDiscountTA * item.quantity;
                 }
                 else{
                   item.subTotal = item.priceWithDiscount * item.quantity;
                 }
               }
             }
-          })
       }
       item.total = item.subTotal;
       total += item.total;
