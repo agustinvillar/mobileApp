@@ -488,7 +488,7 @@ export class AboutPage {
   }
 
   viewItem(item) {
-    if (!this.isTakeAwayOpen) return;
+    if (!this.isTakeAwayOpen || this.navigation !== 2) return;
     
     this.user = this.userProvider.getCurrentUser();
     if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });

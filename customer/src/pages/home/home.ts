@@ -39,6 +39,7 @@ import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+const FIFTEEN_DAYS = 15;
 
 @Component({
   selector: 'page-home',
@@ -95,6 +96,7 @@ export class HomePage {
   tables: Array<Table>;
   listWithFilter: any;
   itemList: any;
+  isFifteenDaysOld: boolean;
 
 
   //lisf of filters applied
@@ -293,6 +295,15 @@ export class HomePage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+  showNewStoreSign(store: Store){
+    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
+    let diffDays = moment.duration((moment(now, 'YYYY-MM-DD')).diff(moment(store.createdAt, 'YYYY-MM-DD'))).asDays();
+    if(diffDays < FIFTEEN_DAYS && store.rating == 0){
+      return true;
+    }
+    return false;
   }
 
   // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
@@ -889,8 +900,14 @@ export class HomePage {
     this.filterCount = 0;
     this.isFiltered();
     let filterApplied = false;
-
-    this.filteredStoreList = this.storesInList;
+    this.filteredStoreList = this.storesInList.filter(s => {
+      if(s.IMMAuthorization){
+        let date = moment(s.IMMAuthorization, 'YYYY/MM/DD');
+        let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY/MM/DD');
+        if(date >= now) return true;
+      }
+      return false;
+    });
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
