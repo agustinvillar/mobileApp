@@ -61,10 +61,10 @@ export class ItemPage {
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
-    if(this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA>0) 
+    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0)
       this.priceTotal = Number(this.item.priceTA);
-    else 
-      this.priceTotal =  Number(this.item.price);
+    else
+      this.priceTotal = Number(this.item.price);
     this.checkAvailableItem();
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -134,13 +134,18 @@ export class ItemPage {
   updatePriceTotal() {
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) this.priceTotal = this.item.priceTA;
     else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) this.priceTotal = this.item.price;
-
+    debugger;
+    this.priceTotal = Number(this.priceTotal);
     this.itemOptions.forEach(options => {
-      options.options.forEach(option => {
-        if (option.qty > 0) {
-          this.priceTotal += +(option.price * option.qty);
-        }
-      });
+      if (options.selectMultiple) {
+        options.options.forEach(option => {
+          if (option.qty > 0 && Number(option.price) > 0) {
+            this.priceTotal += Number(option.price) * option.qty;
+          }
+        });
+      } else if (options.seletedUnique) {
+        this.priceTotal += Number(options.seletedUnique.price);
+      }
     });
     this.priceTotal *= Number(this.quantity);
   }
@@ -175,15 +180,15 @@ export class ItemPage {
       if (options.seletedUnique) {
         this.optionsToSave.push({
           name: options.seletedUnique.name,
-          price: options.seletedUnique.price,
-          qty:1,
+          price: Number(options.seletedUnique.price),
+          qty: 1,
         });
       } else {
         options.options.forEach(option => {
           if (option.qty > 0) {
             this.optionsToSave.push({
               name: option.name,
-              price: option.price,
+              price: Number(option.price),
               qty: option.qty,
             });
           }
@@ -252,7 +257,7 @@ export class ItemPage {
       }
       if (opt.selectMultiple) {
         let max = this.optionQuantityToSelect(opt);
-        opt.maxNumQty = max == 0?opt.options.length:max;
+        opt.maxNumQty = max == 0 ? opt.options.length : max;
         opt.selectedSoFar = 0;
         for (let op of opt.options) {
           op.qty = 0;
@@ -264,7 +269,7 @@ export class ItemPage {
   optionQuantityToSelect(option) {
     let num = 0;
     if (option.fixedQty) num = option.fixedQty;
-    if (option.selectMaxQty && option.selectMaxQty !="") num = option.selectMaxQty;
+    if (option.selectMaxQty && option.selectMaxQty != "") num = option.selectMaxQty;
     return num;
   }
 
@@ -307,11 +312,6 @@ export class ItemPage {
       this.dishesQuantity[0].show = false;
       this.dishesQuantity.push({ show: false });
     }
-  }
-
-  refreshPrice(option) {
-    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) this.priceTotal = this.item.priceTA + Number(option.price);
-    else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) this.priceTotal = this.item.price + Number(option.price);
   }
 
   substractQuantityArray() {
