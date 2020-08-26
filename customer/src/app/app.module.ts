@@ -137,6 +137,8 @@ import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
 import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
+import { Facebook } from '@ionic-native/facebook';
+import { GooglePlus } from '@ionic-native/google-plus';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
@@ -145,14 +147,14 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
 //DEPLOY CHANGES
 //TOGGLE TO TESTING
  
-  /*export const firebaseConfig = {
-   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-   authDomain: "comemosya.firebaseapp.com",
-   databaseURL: "https://comemosya.firebaseio.com",
-   projectId: "comemosya",
-   storageBucket: "comemosya.appspot.com",
-   messagingSenderId: "713407117701"
- };*/
+//   export const firebaseConfig = {
+//    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+//    authDomain: "comemosya.firebaseapp.com",
+//    databaseURL: "https://comemosya.firebaseio.com",
+//    projectId: "comemosya",
+//    storageBucket: "comemosya.appspot.com",
+//    messagingSenderId: "713407117701"
+//  };
   export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
@@ -385,6 +387,8 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     PaymentProvider,
     IntervalsProvider,
     NetworkProvider,
+    Facebook,
+    GooglePlus,
     NewsProvider
     /* import services */
   ]

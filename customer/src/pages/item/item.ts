@@ -251,7 +251,8 @@ export class ItemPage {
         this.hasActiveOptions = true;
       }
       if (opt.selectMultiple) {
-        opt.maxNumQty = this.optionQuantityToSelect(opt);
+        let max = this.optionQuantityToSelect(opt);
+        opt.maxNumQty = max == 0?opt.options.length:max;
         opt.selectedSoFar = 0;
         for (let op of opt.options) {
           op.qty = 0;
@@ -261,9 +262,9 @@ export class ItemPage {
   }
 
   optionQuantityToSelect(option) {
-    let num = 1;
+    let num = 0;
     if (option.fixedQty) num = option.fixedQty;
-    if (option.selectMaxQty) num = option.selectMaxQty;
+    if (option.selectMaxQty && option.selectMaxQty !="") num = option.selectMaxQty;
     return num;
   }
 

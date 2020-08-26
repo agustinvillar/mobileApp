@@ -14,17 +14,25 @@
       </ion-col>
     </ion-row>
   </ion-grid>
-  <div text-center class="footer-fixed">      
-    <button ion-button block outline color="primary" (click)="loginWithMail()" margin-bottom>
-      iniciar sesión
+  <div text-center class="footer-fixed">
+    <p class="continue-text">ingresa con:</p>
+    <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
+      <ion-icon name="logo-apple"></ion-icon>
+      <div class="full-width">Apple</div>
     </button>
-    <button ion-button block color="primary" (click)="register()">
-      registrarse
-    </button>
-
-    <ion-row *ngIf="!loginNeeded" class="link">
+    <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
+      <img src="assets/icon/facebook-icon.svg">
+      <div class="full-width">Facebook</div>
+    </button> 
+    <button class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
+      <img src="assets/icon/google-icon.svg">
+      <div class="full-width">Google</div>
+    </button>   
+    <ion-row class="bottom-links">
       <ion-col>
-        <span (tap)="guestAccess()" tappable>seguir como invitado</span>      
+        <span class="link" (tap)="loginWithMail()" tappable>ingresar con email</span>
+        <span *ngIf="!loginNeeded" class="separator"> | </span>      
+        <span *ngIf="!loginNeeded" class="link" (tap)="guestAccess()" tappable>seguir como invitado</span>
       </ion-col>
     </ion-row> 
   </div>
