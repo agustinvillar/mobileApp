@@ -59,6 +59,17 @@ export class StoreProvider {
     });
   }
 
+  getCategoryStore(storeId, categoryId){
+    return this.afs.collection<Store>('stores', ref => ref.where('categoryStore', 'array-contains', categoryId)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Store;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    })
+  }
+
+
 
   setStoresMemory(stores) {
     this.allStores = stores;

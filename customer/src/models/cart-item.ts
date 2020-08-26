@@ -6,6 +6,8 @@ export class CartItem {
   id?: string;
   name: string;
   price: number;
+  categoryId?: string;
+  storeId?: string;
   quantity: number;
   thumbnail: string;
   options: Array<ItemVariableDetail>;

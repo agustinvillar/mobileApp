@@ -9,6 +9,7 @@ import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { DEFAULT_STORE_LOGO } from '../constants';
 import { ItemProvider } from '../item/item';
 import { SwalProvider } from '../swal/swal';
+import { StoreProvider } from '../store/store';
 
 /*
  Generated class for the CartProvider provider.
@@ -21,7 +22,8 @@ export class CartProvider {
   private cart: Cart;
   private userId: string;
 
-  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public swalProvider:SwalProvider) {
+  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public swalProvider:SwalProvider,
+    private storeProvider: StoreProvider) {
     this.clearCart();
   }
 
@@ -55,6 +57,9 @@ export class CartProvider {
     if(!item.priceWithDiscount){
       item.priceWithDiscount = item.price;
     }
+    if(!item.priceWithDiscountTA){
+      item.priceWithDiscountTA = item.priceTA;
+    }
     options = (options && options.length) ? options : null;
     if (this.cart.items && this.cart.items.length > 0 && this.cart.store && this.cart.store.id != store.id) {
       throw 'ErrorCart';
@@ -80,19 +85,41 @@ export class CartProvider {
     if (!itemFound) {
       let subtotal;
       if(itemIsTA && item.priceTA && item.priceTA>0){
+        subtotal = item.priceTA;
         if(item.promotions && item.promotions.activated){
         subtotal = item.priceWithDiscountTA;
         }
         else{
-        subtotal = item.priceTA;
+          this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
+            st.categoryStore.forEach(cat=>{
+              if(cat.id == item.categoryId){
+                if(cat.promotions && cat.promotions.activated){
+                  if(item.priceWithDiscountTA){
+                    subtotal = item.priceWithDiscountTA
+                  }
+                }
+              }
+            })
+          });
         }
       }
       else{
+        subtotal = item.price;
         if(item.promotions && item.promotions.activated){
           subtotal = item.priceWithDiscount;
         }
         else{
-          subtotal = item.price;
+          this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
+            st.categoryStore.forEach(cat=>{
+              if(cat.id == item.categoryId){
+                if(cat.promotions && cat.promotions.activated){
+                  if(item.priceWithDiscountTA){
+                    subtotal = item.priceWithDiscountTA
+                  }
+                }
+              }
+            })
+          });
         }
       }
       if (options && options.length) {
@@ -112,19 +139,41 @@ export class CartProvider {
       }
       let price;
       if(itemIsTA && item.priceTA && item.priceTA>0){
+        price = item.priceTA;
         if(item.promotions && item.promotions.activated){
           price = item.priceWithDiscountTA;
         }
         else{
-          price = item.priceTA;
+          this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
+            st.categoryStore.forEach(cat=>{
+              if(cat.id == item.categoryId){
+                if(cat.promotions && cat.promotions.activated){
+                  if(item.priceWithDiscountTA){
+                    price = item.priceWithDiscountTA
+                  }
+                }
+              }
+            })
+          })
         }
       }
       else{
+        price = item.price;
         if(item.promotions && item.promotions.activated){
           price = item.priceWithDiscount
         }
         else{
-          price = item.price;
+          this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
+            st.categoryStore.forEach(cat=>{
+              if(cat.id == item.categoryId){
+                if(cat.promotions && cat.promotions.activated){
+                  if(item.priceWithDiscountTA){
+                    price = item.priceWithDiscountTA
+                  }
+                }
+              }
+            });
+          });
         }
       }
       this.cart.items.push(
@@ -139,6 +188,9 @@ export class CartProvider {
           thumbnail: item.thumbnail,
           options: options,
           subTotal: subtotal,
+          storeId: item.storeId,
+          categoryId: item.categoryId,
+          promotions: item.promotions,
           total: subtotal,
         });
     }
@@ -207,6 +259,7 @@ export class CartProvider {
   calculateCart() {
     let total = 0;
     this.cart.items.map(item => {
+      item.subTotal = item.subTotal * item.quantity
      if(item.promotions && item.promotions.activated){
        if(item.priceWithDiscountTA){
          item.subTotal = item.priceWithDiscountTA * item.quantity;
@@ -216,7 +269,20 @@ export class CartProvider {
        }
       }
       else{
-        item.subTotal = item.subTotal * item.quantity
+        this.storeProvider.getStoreById(item.storeId).then((st: Store)=>{
+          st.categoryStore.forEach(cat=>{
+            if(cat.id == item.categoryId){
+              if(cat.promotions && cat.promotions.activated){
+                if(item.priceWithDiscountTA){
+                  item.subTotal = item.priceWithDiscount * item.quantity;
+                }
+                else{
+                  item.subTotal = item.priceWithDiscount * item.quantity;
+                }
+              }
+            }
+          })
+        })
       }
       item.total = item.subTotal;
       total += item.total;
