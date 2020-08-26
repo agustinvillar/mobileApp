@@ -169,31 +169,29 @@ export class ItemPage {
       for (let i = 0; i < this.itemOptions.length; i++) {
         option = this.itemOptions[i];
         this.checkOptionsRestrictions(option);
-        this.addSelections(i);
+        this.addSelections(option);
       }
     }
   }
 
-  addSelections(index: number) {
-    this.itemOptions.forEach(options => {
-      if (options.seletedUnique) {
-        this.optionsToSave.push({
-          name: options.seletedUnique.name,
-          price: Number(options.seletedUnique.price),
-          qty: 1,
-        });
-      } else {
-        options.options.forEach(option => {
-          if (option.qty > 0) {
-            this.optionsToSave.push({
-              name: option.name,
-              price: Number(option.price),
-              qty: option.qty,
-            });
-          }
-        });
-      }
-    });
+  addSelections(options) {
+    if (options.seletedUnique) {
+      this.optionsToSave.push({
+        name: options.seletedUnique.name,
+        price: Number(options.seletedUnique.price),
+        qty: 1,
+      });
+    } else {
+      options.options.forEach(option => {
+        if (option.qty > 0) {
+          this.optionsToSave.push({
+            name: option.name,
+            price: Number(option.price),
+            qty: option.qty,
+          });
+        }
+      });
+    }
   }
 
   checkOptionsRestrictions(option: ItemVariable) {
