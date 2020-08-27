@@ -233,8 +233,7 @@ export class OrdersPage {
   feedback(order) {
     let subscriptionStore = this.storeProvider.get(order.store.id).subscribe(st => {
       let subscription = this.orderProvider.getOrder(order.id).subscribe(ta => {
-        order.isReviewed = true;
-        this.nav.push(ReviewStorePage, { store: st, takeAwayOpening: ta });
+        this.nav.push(ReviewStorePage, { store: st, takeAwayOpening: ta, order });
         subscription.unsubscribe();
       });
       subscriptionStore.unsubscribe();
