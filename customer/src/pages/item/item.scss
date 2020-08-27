@@ -119,6 +119,9 @@ page-item {
             border: none !important;
             ion-label {
               margin: 0;
+              p {
+                white-space: normal;
+              }
             }
 
             .options-text {
