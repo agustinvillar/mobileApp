@@ -63,7 +63,6 @@ export class ItemPage {
     this.bookingRef = navParams.get('bookingRef');
     if(this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA>0){
       let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-        if(cat.id == this.item.categoryId){
           if(cat.promotions && cat.promotions.activated){
             this.priceTotal = this.item.priceWithDiscountTA;
           }
@@ -75,11 +74,9 @@ export class ItemPage {
               this.priceTotal = this.item.priceTA;
             }
           }
-        }
   }
   else{
     let cat = this.store.categoryStore.find(c=> c.id == this.item.categoryId);
-        if(cat.id == this.item.categoryId){
           if(cat.promotions && cat.promotions.activated){
             this.priceTotal = this.item.priceWithDiscount;
           }
@@ -90,8 +87,7 @@ export class ItemPage {
             else{
               this.priceTotal = this.item.price;
             }
-          }
-        }
+         }
     }
     this.checkAvailableItem();
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {

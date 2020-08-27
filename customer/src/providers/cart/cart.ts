@@ -206,7 +206,6 @@ export class CartProvider {
       }
       else{
         let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-            if(cat.id == item.categoryId){
               if(cat.promotions && cat.promotions.activated){
                 if(item.itemIsTA){
                   item.subTotal = item.priceWithDiscountTA * item.quantity;
@@ -215,7 +214,6 @@ export class CartProvider {
                   item.subTotal = item.priceWithDiscount * item.quantity;
                 }
               }
-            }
       }
       item.total = item.subTotal;
       total += item.total;
