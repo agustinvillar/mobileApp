@@ -138,6 +138,11 @@ import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
 import { Device } from '@ionic-native/device';
+import { Facebook } from '@ionic-native/facebook';
+import { GooglePlus } from '@ionic-native/google-plus';
+import { NewsProvider } from '../providers/news/news';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
+import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -212,6 +217,7 @@ import { Device } from '@ionic-native/device';
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     OrdersPage,
+    NewsmodalPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalGuestsPage,
@@ -227,7 +233,8 @@ import { Device } from '@ionic-native/device';
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
-    MercadoPagoAddCardPage
+    MercadoPagoAddCardPage,
+    TermsAndConditions
   ],
   imports: [
     HttpModule,
@@ -275,6 +282,7 @@ import { Device } from '@ionic-native/device';
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
+    NewsmodalPage,
     BookingCreationPage,
     BookingCreationLandingPage,
     PromotionmodalPage,
@@ -327,7 +335,8 @@ import { Device } from '@ionic-native/device';
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
-    MercadoPagoAddCardPage
+    MercadoPagoAddCardPage,
+    TermsAndConditions
   ],
   providers: [
     LocationAccuracy,
@@ -378,7 +387,10 @@ import { Device } from '@ionic-native/device';
     MercadoPagoProvider,
     PaymentProvider,
     IntervalsProvider,
-    NetworkProvider
+    NetworkProvider,
+    Facebook,
+    GooglePlus,
+    NewsProvider
     /* import services */
   ]
 })

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, ModalController, NavController, Platform, AlertController, Events, MenuController } from 'ionic-angular';
+import { ViewController, ModalController, NavController, Platform, AlertController, Events, MenuController, App } from 'ionic-angular';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { TableProvider } from '../../providers/table/table';
 import { LandingPage } from '../landing/landing';
@@ -11,14 +11,17 @@ import { TableOpening } from '../../models/tableOpening';
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { User } from '../../models/user';
-import { UserProvider } from '../../providers/user/user';
+import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_STORE_IS_EDITING } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
+import { HomePage } from '../home/home';
+import { QR_ACTION_OPEN_TABLE, QR_ACTION_JOIN_TABLE, QR_ACTION_TAKE_AWAY_ON_DEMAND, QR_ACTION_MARKET_PLACE, QR_ACTION_BOOKING } from '../../providers/constants';
+import { CategoriesPage } from '../categories/categories';
 
 
 @Component({
@@ -40,7 +43,8 @@ export class ModalJoinTablePage {
     public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider,
     public userProvider: UserProvider, private generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
-    public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider
+    public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider,
+    public appCtrl: App
   ) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -73,7 +77,6 @@ export class ModalJoinTablePage {
       }
       this.clickedScanCode = false;
       this.clickedInputCode = false;
-
     });
   }
 
@@ -94,19 +97,13 @@ export class ModalJoinTablePage {
       try {
         this.barcodeData = data.barcodeData;
         if (this.barcodeData.text) {
-          this.tableProvider.getTableByQRCode(this.barcodeData.text, this.preSelectedStore).then(res => {
-            this.showOpenLoader();
-          }, e => {
-            if (e == ERROR_WRONG_STORE) {
-              this.swalProvider.showInfo(ERROR_WRONG_STORE, 'error');
-            } else {
-              this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
-            }
-          })
+          this.showOpenLoader();
+          this.evaluateQRCode(this.barcodeData.text);
         }
         if (this.barcodeData.text == "") {
           this.platform.registerBackButtonAction(() => {
             this.navCtrl.setRoot(LandingPage);
+            this.hideLoader();
           });
         }
       } catch (e) {
@@ -184,6 +181,68 @@ export class ModalJoinTablePage {
     this.viewCtrl.dismiss();
     this.events.unsubscribe('foundTableToOpenQR');
     this.events.unsubscribe('dismissJoinTable');
+  }
+
+  evaluateQRCode(code) {
+    return new Promise<any>((resolve, reject) => {
+      try {
+        let removeLink = code.split("?")
+        let codeAction = removeLink[1].split("-");
+        let codeDecoded;
+        let codeDecodedTables;
+        if (codeAction.length <= 1) {
+          codeDecoded = atob(removeLink[1]);
+          codeDecodedTables = codeDecoded.split("_");
+          resolve(this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]));
+        } else {
+          switch (Number(codeAction[0])) {
+            case QR_ACTION_OPEN_TABLE: {
+              codeDecoded = atob(codeAction[1]);
+              codeDecodedTables = codeDecoded.split("_");
+              this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0])
+              break;
+            }
+            case QR_ACTION_JOIN_TABLE: {
+              codeDecoded = atob(codeAction[1]);
+              codeDecodedTables = codeDecoded.split("_");
+              this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]);
+              break;
+            }
+            case QR_ACTION_TAKE_AWAY_ON_DEMAND: {
+              let store = this.storeProvider.getStoreByTakeAwayQR(codeAction[1]);
+              if (store) {
+                this.dismiss();
+                this.appCtrl.getRootNav().push(CategoriesPage, {
+                  isTakeAway: true, store: store, immediateTA: true
+                });
+              } else {
+                this.swalProvider.showInfo(ERROR_TAKEAWAY_QR_NOT_FOUND, 'error');
+              }
+              break;
+            }
+            case QR_ACTION_MARKET_PLACE: {
+              let result = this.storeProvider.getStoresByMarketQR(codeAction[1]);
+              if (result && result.length > 0) {
+                this.userProvider.setNavigation(ViewTypes.MARKET_PLACE);
+                this.dismiss();
+                this.appCtrl.getRootNav().push(HomePage, { market: result[0].market })
+              } else {
+                throw ERROR_INVALID_CODE;
+              }
+              break;
+            }
+            case QR_ACTION_BOOKING: {
+              //DO SOMETHING HERE
+            }
+          }
+          resolve();
+        }
+      } catch (e) {
+        this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
+        this.hideLoader();
+        reject(e);
+      }
+    });
   }
 
 }

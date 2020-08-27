@@ -160,38 +160,33 @@ export class TableProvider {
     return this.tableOpeningFamilyFirstTimeHeard;
   }
 
-  getTableByCode(numberId: number, storeId: string) {
+  findTableByCode(numberId: number, storeId: string) {
     this.storeProvider.getStoreById(storeId).then(store => {
       this.storeProvider.setCurrentStore(store);
       this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
     });
   }
 
-  getTableByQRCode(code: string, preStoreId) {
+  getTableByQRCode(code: string, storeId) {
     return new Promise<any>((resolve, reject) => {
       try {
-        let removeLink = code.split("?")
-        let codeDecoded = atob(removeLink[1]);
-        let codeDecodedArray = codeDecoded.split("_");
-        if (codeDecodedArray[2] == "true") {
-          this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
-            let fam: any = res;
-            this.currentTableFamily = fam;
-            if (!preStoreId || fam.storeId == preStoreId) {
-              resolve(this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId));
-            } else {
-              reject(ERROR_WRONG_STORE);
-            }
-          }).catch(err => {
-            reject(err);
-          });
-        } else {
-          if (!preStoreId || preStoreId == codeDecodedArray[0]) {
-            resolve(this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]));
-          } else {
-            throw ERROR_WRONG_STORE;
-          }
-        }
+        resolve(this.findTableByCode(Number(code), storeId));
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  getJoinTableByCode(tableFamilyCode, tableCode) {
+    return new Promise<any>((resolve, reject) => {
+      try {
+        this.getTableFamilyFromIdQuery(tableFamilyCode).then(res => {
+          let fam: any = res;
+          this.currentTableFamily = fam;
+          resolve(this.findTableByCode(Number(tableCode), fam.stoareId));
+        }).catch(err => {
+          reject(err);
+        });
       } catch (e) {
         reject(e);
       }
@@ -203,7 +198,7 @@ export class TableProvider {
       let tableFamily: any = tFamilies[0];
       if (tableFamily) {
         this.currentTableFamily = tableFamily;
-        this.getTableByCode(tableFamily.tableNumberId, tableFamily.storeId);
+        this.findTableByCode(tableFamily.tableNumberId, tableFamily.storeId);
       } else {
         this.events.publish('foundTableToOpenQR', null);
       }

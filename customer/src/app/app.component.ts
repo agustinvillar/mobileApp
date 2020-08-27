@@ -14,7 +14,7 @@ import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
-import { BehaviorSubject, Subscription } from "rxjs/Rx";
+import { BehaviorSubject, Subscription } from "rxjs";
 import { MessagingProvider } from "../providers/messagingProvider";
 
 // import pages
@@ -60,6 +60,10 @@ import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
+import { NewsProvider } from '../providers/news/news';
+import 'rxjs/add/operator/map';
+import { take } from 'rxjs/operators';
 
 // end import pages
 
@@ -97,6 +101,7 @@ export class MyApp {
   subscription: Subscription;
   bookingSubscription: Subscription;
   storeSubscription: Subscription;
+  isOAuthLogin: boolean = false;
 
   public pages = [
     {
@@ -161,7 +166,7 @@ export class MyApp {
     public pushNotification: PushnotificationProvider,
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
     public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider,
-    public market: Market, public newCategoryProvider: NewCategoryProvider, public device: Device
+    public market: Market, public newCategoryProvider: NewCategoryProvider, public device: Device, public newsProvider: NewsProvider
   ) {
     platform.ready().then(() => {
       HMSLocationKit.init();
@@ -227,22 +232,7 @@ export class MyApp {
       })
       
       afAuth.authState.subscribe(authData => {
-        // if user logged in
-        if (authData) {
-          this.generalProvider.getJsonWebToken().then(res => {
-            this.mainFlow(authData);
-          }, err => {
-            this.logout();
-          });
-        } else {
-          // no auth
-          this.user = null;
-          this.events.publish("gotTestingQuestion");   
-          this.initGuestProviders();
-          this.loadingProvider.dismiss();  
-          this.nav.setRoot(LoginPage);
-        }
-        settingsProvider.serverStatus();
+        this.tryToAuthenticate(authData);
       });
     });
     events.subscribe('photo:Updated', (userphoto) => {
@@ -251,6 +241,35 @@ export class MyApp {
     this.events.subscribe('user:logout', () => {
       this.logout();
     });
+
+    this.events.subscribe('user:oAuthLogin', inLoginProcess => {
+      if (inLoginProcess) { return this.isOAuthLogin = true; }
+      
+      afAuth.authState.pipe(take(1)).subscribe(authData => {
+        this.isOAuthLogin = false;
+        this.tryToAuthenticate(authData);
+      });
+    });
+  }
+
+  tryToAuthenticate(authData) {
+    if (!this.isOAuthLogin) { 
+      if (authData) {
+        this.generalProvider.getJsonWebToken().then(res => {
+          this.mainFlow(authData);
+        }, err => {
+          this.logout();
+        });
+      } else {
+        // no auth
+        this.user = null;
+        this.events.publish("gotTestingQuestion");   
+        this.initGuestProviders();
+        this.loadingProvider.dismiss();  
+        this.nav.setRoot(LoginPage);
+      }
+      this.settingsProvider.serverStatus();
+    }
   }
 
   mainFlow(authData) {
@@ -270,7 +289,7 @@ export class MyApp {
                 'warning'
               );
             })
-          } else {
+          } else {            
             this.userProvider.setCurrentUser(user);
             if (this.firstLoadCheck) {
               this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -290,8 +309,8 @@ export class MyApp {
             }
 
             if (this.firstLoad) {
-              this.categoryProvider.init();
               this.loadingProvider.present();
+              this.categoryProvider.init();              
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
               this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
@@ -332,6 +351,7 @@ export class MyApp {
                   (message)=>console.log('Success', message), // Success callback, message will be  string of 'true' or 'false'
                   (message)=>console.log('Error', message), // Error callback
               );
+                this.checkNewNews(authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
@@ -435,6 +455,25 @@ export class MyApp {
     })
   }
 
+
+  checkNewNews(userId){
+    this.newsProvider.getNewsByUser(userId).subscribe(n=>{
+      if(n && n.length > 0){
+        this.showNewsModal(n);
+      }
+    })
+  }
+  
+  showNewsModal(news){
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    news.forEach(n=>{
+    if(moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'),null,'[]')){
+      let newsModal = this.modalCtrl.create(NewsmodalPage, {news: n}, {cssClass: 'newsModal'});
+        this.newsProvider.updateSended(n);
+      newsModal.present();
+    }
+  })
+  }
 
 
   menuClosed() {
@@ -642,8 +681,7 @@ export class MyApp {
       this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
       this.tableProvider.stopSubscriptionToTableFamily();
-      this.loadingProvider.dismiss();      
-      this.redirectAfterLogin();
+      this.redirectAfterLogin();  
     }
   }
 

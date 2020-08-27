@@ -6,6 +6,7 @@ import { ItemVariable } from "./itemVariable";
 export class Item {
   id?: string;
   storeId: string;
+  storeName?: string;
   categoryId: string;
   category: string;
   categoryFilters?: Array<NewCategory>;
@@ -14,6 +15,7 @@ export class Item {
   guestComment?: string;
   name: string;
   price?: number;
+  priceTA?: number;
   stock?: number;
   soldCount?: number;
   rating?: number;

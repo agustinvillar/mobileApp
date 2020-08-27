@@ -9,8 +9,8 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>    
     <div class="title-container">
-      <p *ngIf="user" left class="title capitalize" color="primary">¡Hola {{user.name}}!</p>
-      <p *ngIf="!user" left class="title capitalize" color="primary">¡Hola!</p>
+      <p *ngIf="user && user.name" left class="title capitalize" color="primary">¡Hola {{user.name}}!</p>
+      <p *ngIf="!(user && user.name)" left class="title capitalize" color="primary">¡Hola!</p>
       <p left class="subtitle">¿En qué podemos ayudarte?</p>
     </div>
 
@@ -55,7 +55,7 @@
   <div class="footer-fixed">
     <button ion-button block color="primary" (click)="joinTable()">
       <img src="assets/icon/qr_icon.svg" class="button-icon">
-      <span>unirte a una mesa</span>
+      <span>¡escanea tu código!</span>
     </button>
   </div>
 </ion-content>
