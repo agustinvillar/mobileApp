@@ -27,12 +27,24 @@
         <ion-col>
           <h1>{{ item.name }}</h1>
         </ion-col>
+        <ion-col class="item-price unset-grow">
+          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+            ${{ item.price }}
+          </span>
+          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+            ${{ item.priceTA }}
+          </span>
+        </ion-col>
       </ion-row>
-      <ion-row class="item-price">
-        <ion-col *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0" class="unset-grow">
-          ${{ item.price }}</ion-col>
-        <ion-col *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0" class="unset-grow">
-          ${{ item.priceTA }}</ion-col>
+      <ion-row *ngIf="hasImage">
+        <ion-col class="item-price">
+          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+            ${{ item.price }}
+          </span>
+          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+            ${{ item.priceTA }}
+          </span>
+        </ion-col>
       </ion-row>
       <ion-row>
         <ion-col>
