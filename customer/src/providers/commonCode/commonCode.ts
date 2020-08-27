@@ -63,10 +63,10 @@ export class CommonCodeProvider {
         let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
         message += " o entre las " + secondShiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
       }
-    } else if(shift.secondOpen > moment()){
+    } else if (shift.secondOpen > moment()) {
       let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
       message += " o entre las " + secondShiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
-    }else{
+    } else {
       message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
     }
     return { result: result, message: message };
@@ -118,7 +118,7 @@ export class CommonCodeProvider {
     }
     return array1;
   }
-  
+
   concatArray(array1, array2) {
     for (let item of array2) {
       array1.push(JSON.parse(JSON.stringify(item)));
@@ -383,6 +383,16 @@ export class CommonCodeProvider {
         return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
       });
     }
+  }
+
+  filterPayForAllOrders(orders, family, tableOpening) {
+    let newArray = [];
+    for (let to of family.tableOpenings) {
+      this.concatArray(newArray, orders.filter(o => {
+        return o.tableOpeningId == to.id && !to.closed && (tableOpening.id == to.id || (!to.isPayingFlow && !to.confirmationCash)) && o.status != Enums.orderStatus.Cancelado;
+      }))
+    }
+    return newArray;
   }
 
 

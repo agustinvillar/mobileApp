@@ -122,9 +122,10 @@ export class CloseTableCheckoutPage {
         if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
         this.tableFamily = res;
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
-        if (!this.tableFamily.closed && !this.tableOpening.closed) {
+        if (!this.tableFamily.closed && !this.tableOpening.closed && !this.tableOpening.isPayingFlow) {
           this.payAllOrders = this.orderProvider.getFamOrdersMemory();
           this.commonCodeProvider.getFamilyOrders(this.tableFamily, this.payAllOrders);
+          this.payAllOrders = this.commonCodeProvider.filterPayForAllOrders(this.payAllOrders, this.tableFamily, this.tableOpening);
           this.checkIfSomeoneJoinedPayForAll();
           this.calculateTotalToPay();
           if (this.tableOpening.payingForAll && !this.tableOpening.paidByOther) this.loadingProvider.dismiss();
@@ -162,6 +163,7 @@ export class CloseTableCheckoutPage {
       if (this.listenToSubscription) {
         this.commonCodeProvider.getFamilyOrders(this.tableFamily, res);
         this.payAllOrders = this.orderProvider.getFamOrdersMemory();
+        this.payAllOrders = this.commonCodeProvider.filterPayForAllOrders(this.payAllOrders, this.tableFamily, this.tableOpening);
         this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableFamily, this.tableOpening);
         if (this.prevOrders) {
           let prevCancAmount = this.prevOrders.filter(or => {
@@ -342,7 +344,6 @@ export class CloseTableCheckoutPage {
       .then(() => {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
         this.tableProvider.closedTablePush(this.tableOpening);
-        this.listenToSubscription = true;
         this.hideLoader();
         this.dismiss();
       })
@@ -492,7 +493,6 @@ export class CloseTableCheckoutPage {
           return ord.status != Enums.orderStatus.Cancelado;
         }).length
         if (this.tableOpening.payingForAll) {
-          debugger;
           this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice), this.booking);
           this.evaluateIfDiscountsApply();
         } else {
@@ -504,7 +504,6 @@ export class CloseTableCheckoutPage {
             this.tableOpening.totalToPayWithPropina = 0;
           }
         }
-        debugger;
         let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
         this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge).toFixed(2));
       }
@@ -685,7 +684,7 @@ export class CloseTableCheckoutPage {
 
   joinOptions(options) {
     return options.map(option => {
-     return option.qty>1?option.name + " x "+option.qty:option.name
+      return option.qty > 1 ? option.name + " x " + option.qty : option.name
     }).join(", ");
   }
 
@@ -718,7 +717,7 @@ export class CloseTableCheckoutPage {
     this.onChangePaymentMethod();
     this.calculateTotalToPay();
   }
-  
+
   selectCreditCard() {
     this.payMethod = PaymentType.TARJETA;
     this.onChangePaymentMethod();

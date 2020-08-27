@@ -93,7 +93,7 @@ export class PaymentProvider {
             restoPercent: pay.RestoPercent,
             restoAmount: pay.RestoAmount,
             menooAmount: pay.MenooAmount,
-            surcharge: pay.PaymentMethod == Enums.PaymentType.TARJETA ? pay.Surcharge:0,
+            surcharge: pay.Surcharge,
             discounts: pay.Discounts.map(d => {
               return { amount: d.Amount, name: d.Name }
             })
@@ -151,7 +151,7 @@ export class PaymentProvider {
             restoPercent: payment.RestoPercent,
             restoAmount: payment.RestoAmount,
             menooAmount: payment.MenooAmount,
-            surcharge: payment.PaymentMethod == Enums.PaymentType.TARJETA ? payment.Surcharge:0,
+            surcharge: payment.Surcharge,
             discounts: payment.Discounts.map(d => {
               return { amount: d.Amount, name: d.Name }
             })

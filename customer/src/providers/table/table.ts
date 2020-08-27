@@ -78,7 +78,6 @@ export class TableProvider {
   calculateTotalToPay(tableOpening: TableOpening, cutleryPrice?, book?) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
-      debugger;
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
@@ -146,7 +145,6 @@ export class TableProvider {
     tableOpeningPaying.culteryPriceAmount = cutleryAmount;
     tableOpeningPaying.cutleryPriceTotal = culteryPrice * cutleryAmount;
     tableOpeningPaying.totalToPay = totalToPay;
-
     this.calculateTip(tableOpeningPaying, totalToPay);
   }
 
@@ -323,7 +321,7 @@ export class TableProvider {
             if (to.id != tableOpening.id && to.payingForAll) {
               throw to.userName + ERROR_PAY_FOR_ALL_ALREADY_PAYING;
             }
-            to.paidByOther = to.id != tableOpening.id && paid;
+            to.paidByOther = to.id != tableOpening.id && !to.isPayingFlow && !to.confirmationCash && paid;
             to.payingForAll = to.id == tableOpening.id && paid;
           });
           return t.update(documentReference.ref, {
@@ -454,7 +452,9 @@ export class TableProvider {
                 return to.id != tableOpening.id;
               });
               family.tableOpenings.push(tableOpening);
-              this.calculateTotalToPayFamily(family, culteryPrice);
+              if(!tableOpening.payingForAll){
+                this.calculateTotalToPayFamily(family, culteryPrice);
+              }
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));
               if (closed) {
