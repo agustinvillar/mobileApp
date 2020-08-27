@@ -348,6 +348,7 @@ export class AboutPage {
         if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
           this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
           this.isTakeAwayOpen = false;
+          this.nav.pop();
         }
         this.showSign = false;
       }
