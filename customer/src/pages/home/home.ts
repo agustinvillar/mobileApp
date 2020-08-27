@@ -1183,6 +1183,7 @@ export class HomePage {
   }
 
   async goToRecommendedStore(item: Item) {
+    this.showLoader();
     const store: Store = await this.storeProvider.getStoreById(item.storeId);
     this.seeDetails(store);
   }
