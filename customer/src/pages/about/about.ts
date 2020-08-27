@@ -302,6 +302,11 @@ export class AboutPage {
     this.checkTakeAwayAvailability();
   }
 
+  getPromotionsForItemCategory(categoryId){
+    let cat = this.store.categoryStore.find(c => c.id == categoryId);
+    return cat;
+  }
+
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {

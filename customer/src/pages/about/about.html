@@ -327,9 +327,15 @@
                 <img [src]="recommended.thumbnail" (load)="onImageLoad($event)" />
               </div>
               <p class="recommended-name">{{ recommended.name }}</p>
-              <p class="recommended-price" *ngIf="navigation!=2 || !recommended.priceTA || recommended.priceTA<=0">
+              <p class="recommended-price" *ngIf="(navigation!=2 || !recommended.priceTA || recommended.priceTa<=0) && ((recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(recommended.categoryId).promotions && getPromotionsForItemCategory(recommended.categoryId).promotions.activated))">
+                ${{ recommended.priceWithDiscount }}
+              </p>
+              <p class="recommended-price" *ngIf="(navigation!=2 || !recommended.priceTA || recommended.priceTA<=0) && ((!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(recommended.categoryId).promotions || (getPromotionsForItemCategory(recommended.categoryId).promotions && !getPromotionsForItemCategory(recommended.categoryId).promotions.activated)))">
                 ${{ recommended.price }}</p>
-              <p class="recommended-price" *ngIf="navigation==2 && recommended.priceTA && recommended.priceTA>0">
+              <p class="recommended-price" *ngIf="(navigation==2 && recommended.priceTA && recommended.priceTA>0) && ((recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(recommended.categoryId).promotions && getPromotionsForItemCategory(recommended.categoryId).promotions.activated))">
+                ${{ recommended.priceWithDiscountTA }}
+              </p>
+              <p class="recommended-price" *ngIf="(navigation==2 && recommended.priceTA && recommended.priceTA>0) && ((!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(recommended.categoryId).promotions || (getPromotionsForItemCategory(recommended.categoryId).promotions && !getPromotionsForItemCategory(recommended.categoryId).promotions.activated)))">
                 ${{ recommended.priceTA }}</p>
             </ion-col>
           </ion-row>

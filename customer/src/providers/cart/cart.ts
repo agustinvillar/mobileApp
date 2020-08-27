@@ -118,6 +118,8 @@ export class CartProvider {
           priceWithDiscount: item.priceWithDiscount,
           priceWithDiscountTA: item.priceWithDiscountTA,
           price: price,
+          priceTA: item.priceTA,
+          itemIsTA: itemIsTA,
           quantity: quantity,
           thumbnail: item.thumbnail,
           options: options,
@@ -128,7 +130,7 @@ export class CartProvider {
           total: subtotal,
         });
     }
-    this.calculateCart(store, itemIsTA);
+    this.calculateCart(store);
   }
 
   // increase the quantity for item
@@ -190,12 +192,12 @@ export class CartProvider {
   }
 
   // calculate cart total
-  calculateCart(store?, itemTa?) {
+  calculateCart(store?) {
     let total = 0;
     this.cart.items.map(item => {
       item.subTotal = item.subTotal * item.quantity
      if(item.promotions && item.promotions.activated){
-       if(itemTa){
+       if(item.itemIsTA){
          item.subTotal = item.priceWithDiscountTA * item.quantity;
        }
        else{
@@ -206,7 +208,7 @@ export class CartProvider {
         let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
             if(cat.id == item.categoryId){
               if(cat.promotions && cat.promotions.activated){
-                if(itemTa){
+                if(item.itemIsTA){
                   item.subTotal = item.priceWithDiscountTA * item.quantity;
                 }
                 else{

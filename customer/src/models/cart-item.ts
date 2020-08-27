@@ -10,7 +10,9 @@ export class CartItem {
   storeId?: string;
   quantity: number;
   thumbnail: string;
+  itemIsTA?: boolean;
   options: Array<ItemVariableDetail>;
+  priceTA?: number;
   priceWithDiscount: number;
   priceWithDiscountTA: number;
   subTotal: number;
