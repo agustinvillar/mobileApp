@@ -346,9 +346,15 @@ export class AboutPage {
         let firstOpenVsNow = shift.closes > now;
         let secondShiftVsNow = shift.secondCloses && shift.secondCloses > now;
         if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
-          this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
-          this.isTakeAwayOpen = false;
-          this.nav.pop();
+          if(this.userProvider.getNavigation() == ViewTypes.TAKE_AWAY) {
+            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+            this.isTakeAwayOpen = false;
+            this.nav.pop();
+          } else {
+            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+            this.isTakeAwayOpen = false;
+            this.nav.pop();
+          }
         }
         this.showSign = false;
       }
