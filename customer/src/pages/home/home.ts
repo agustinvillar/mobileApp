@@ -49,6 +49,7 @@ const FIFTEEN_DAYS = 15;
 
 export class HomePage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  readonly RECOMMENDED_QUANTITY: number = 10;
   
   // slides for slider
   public slides = [
@@ -166,6 +167,7 @@ export class HomePage {
 
   pageFirstLoad: boolean = true;
   marketPlace: Market;
+  recommendedItems: Array<Item> = [];  
 
   filters = [
     {
@@ -268,6 +270,11 @@ export class HomePage {
     });
     this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
       this.itemList = res;
+      if (this.recommendedItems.length == 0) {
+        this.itemProvider.getHomeRecommended(this.RECOMMENDED_QUANTITY).then(items => {
+          this.recommendedItems = items;
+        });
+      }
     })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
@@ -558,7 +565,7 @@ export class HomePage {
     this.storesInList = this.storesInList.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
-        this.pageTitle = "¿Dónde querés reservar mesa?";
+        this.pageTitle = "reservas";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isResto
@@ -570,7 +577,7 @@ export class HomePage {
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
-        this.pageTitle = "Busca tu restaurante";
+        this.pageTitle = "comer en restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
           return store.isResto;
@@ -578,7 +585,7 @@ export class HomePage {
         break;
       }
       case ViewTypes.TAKE_AWAY: {
-        this.pageTitle = "Busca tu comida o tu restaurante";
+        this.pageTitle = "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return store.isTakeAway
@@ -1169,6 +1176,15 @@ export class HomePage {
   joinTable() {
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
+  }
+
+  onImageLoad(e) {
+    e.target.className = "background-secondary";
+  }
+
+  async goToRecommendedStore(item: Item) {
+    const store: Store = await this.storeProvider.getStoreById(item.storeId);
+    this.seeDetails(store);
   }
 
   ionViewDidLeave() {
