@@ -205,8 +205,9 @@ export class ItemProvider {
   //get one item from each store
   getHomeRecommended(storeList: Array<Store>, quantity?: number) {
     let sortedStoreList = storeList.sort((a: Store, b: Store) => {
-      if (a.name > b.name) { return 1; }
-      if (a.name < b.name) { return -1; }
+      if (!a.class) return 0;
+      if (!b.class || a.class < b.class) { return -1; }
+      if (a.class > b.class) { return 1; }
       return 0;
     });
 
