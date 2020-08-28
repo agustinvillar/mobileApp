@@ -27,12 +27,24 @@
         <ion-col>
           <h1>{{ item.name }}</h1>
         </ion-col>
+        <ion-col class="item-price unset-grow">
+          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+            ${{ item.price }}
+          </span>
+          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+            ${{ item.priceTA }}
+          </span>
+        </ion-col>
       </ion-row>
-      <ion-row>
-        <ion-col *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0" class="unset-grow">
-          ${{ item.price }}</ion-col>
-        <ion-col *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0" class="unset-grow">
-          ${{ item.priceTA }}</ion-col>
+      <ion-row *ngIf="hasImage">
+        <ion-col class="item-price">
+          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+            ${{ item.price }}
+          </span>
+          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+            ${{ item.priceTA }}
+          </span>
+        </ion-col>
       </ion-row>
       <ion-row>
         <ion-col>
@@ -56,7 +68,7 @@
       </ion-row>
 
       <div *ngIf="itemOptions && itemOptions.length > 0 && hasActiveOptions">
-        <ion-row *ngFor="let option of itemOptions, let i = index" class="option-container">
+        <ion-row *ngFor="let option of itemOptions, let i = index" class="options-container">
           <ion-item *ngIf="option.active || option.active == undefined">
             <ion-label class="options-text">
               <ion-row>
@@ -66,30 +78,28 @@
                 <p style="padding-left: 5px; white-space: pre-wrap;">{{ option.description }}</p>
               </ion-row>
               <div *ngFor="let opt of option.options, let j = index">
-                <div *ngIf="(opt.active || opt.active == undefined)" class="individual-options">
+                <div *ngIf="(opt.active || opt.active == undefined)">
                   <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.seletedUnique" radio-group
                     class="option-row">
                     <ion-label>
-                      <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
-                      <p style="padding-left: 5px; white-space: pre-wrap;"
-                        *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                      <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
+                      <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                     </ion-label>
                     <ion-radio [value]="{ name:opt.name, price:opt.price }" (ionSelect)="updatePriceTotal()" ></ion-radio>
                   </ion-item>
-                  <ion-row *ngIf="option.selectMultiple">
-                    <ion-col class="optionColLeft">
+                  <div *ngIf="option.selectMultiple" class="option-container">
+                    <div class="option-col-left">
                       <ion-label>
-                        <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</span></h3>
-                        <p style="padding-left: 5px; white-space: pre-wrap;"
-                          *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                        <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
+                        <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                       </ion-label>
-                    </ion-col>
-                    <ion-col class="optionColRight">
+                    </div>
+                    <div class="option-col-right">                    
                       <img (click)="removeOption(opt, option)" src="assets/icon/substract_icon.svg" tappable>
                       <span>{{ opt.qty }}</span>
                       <img (click)="addOption(opt, option)" src="assets/icon/add_icon.svg" tappable>
-                    </ion-col>
-                  </ion-row>
+                    </div>
+                  </div>
                 </div>
               </div>
             </ion-label>

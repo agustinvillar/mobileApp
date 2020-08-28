@@ -6,6 +6,8 @@ import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { StoreProvider } from '../store/store';
+import { Store } from '../../models/store';
 
 
 @Injectable()
@@ -15,7 +17,9 @@ export class ItemProvider {
   public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   items: Array<Item>;
 
-  constructor(public afs: AngularFirestore, private commonProvider: CommonCodeProvider) {
+  constructor(
+    public afs: AngularFirestore, private commonProvider: CommonCodeProvider, public storeProvider: StoreProvider
+  ) {
     this.allSnapshot().subscribe(res => {
       this.allItems = res;
       this.subsToAllItemSubject.next(res);
@@ -145,11 +149,11 @@ export class ItemProvider {
   getRecommended(quantity: number, currentItem?: Item) {
     let recommendedItems = this.items.filter(item => {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      return this.hasImage(item) && item.recommended && filterItem;
+      return this.isRecommended(item) && filterItem;
     });
 
     if (recommendedItems.length > 0)
-      return this.commonProvider.getRandomItems(recommendedItems, quantity);
+      return recommendedItems.slice(0, quantity);
     else
       return this.getByMostSold(quantity, currentItem);
   }
@@ -166,6 +170,27 @@ export class ItemProvider {
       return 0;
     });
     return quantity ? mostSoldItems.slice(0, quantity) : mostSoldItems;
+  }
+
+  async getHomeRecommended(quantity?: number) {
+    //get one item from each store
+    let storesInList = [];
+    let recommendedItems = []; 
+    for (let index = 0; index < this.allItems.length; index++) {
+      let item = this.allItems[index];    
+      if (storesInList.indexOf(item.storeId) === -1 && this.isRecommended(item)) {
+        let store: Store = await this.storeProvider.getStoreById(item.storeId);
+        item.storeName = store.name;
+        recommendedItems.push(item);
+        storesInList.push(item.storeId);
+      }
+    }
+
+    return quantity ? recommendedItems.slice(0, quantity) : recommendedItems;
+  }
+
+  isRecommended(item) {
+    return item.recommended && this.hasImage(item);
   }
 
   hasImage(item: Item) {
