@@ -204,7 +204,8 @@ export class ItemProvider {
 
   //get one item from each store
   getHomeRecommended(storeList: Array<Store>, quantity?: number) {
-    let sortedStoreList = storeList.sort((a: Store, b: Store) => {
+    let sortedStoreList = this.commonProvider.cloneArray(storeList);
+    sortedStoreList.sort((a: Store, b: Store) => {
       if (!a.class) return 0;
       if (!b.class || a.class < b.class) { return -1; }
       if (a.class > b.class) { return 1; }

@@ -191,7 +191,6 @@ export class HomePage {
   ];
   selectedFilters: Array<boolean> = [];
 
-  storesSubscription: Subscription;
   itemsSubscription: Subscription;
   loaderDelay: boolean = false;
 
@@ -264,7 +263,7 @@ export class HomePage {
     if (this.user) {
       this.getCurrentOrder();
     }
-    this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
+    this.storeProvider.storesSubject.take(1).subscribe((stores: Store[]) => {
       this.storesInList = stores;
       this.initStores();
     });
@@ -1197,7 +1196,6 @@ export class HomePage {
     this.events.unsubscribe("userUpdated");
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if (this.storesSubscription) this.storesSubscription.unsubscribe();
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
     if (this.itemsSubscription) this.itemsSubscription.unsubscribe();
   }
