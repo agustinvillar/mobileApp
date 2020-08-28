@@ -306,6 +306,9 @@ export class HomePage {
       menu.swipeEnable(true);
       this.menuCtrl.enable(true);
     });
+    this.events.subscribe('allRecommendedItemsUpdate', () => {
+      this.getRecommended();
+    });
   }
 
   ionViewDidEnter() {
@@ -518,8 +521,8 @@ export class HomePage {
     this.setStoreUserData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
-    this.hideLoader();
     this.getRecommended();
+    this.hideLoader();
   }
 
   checkEmptyList() {
@@ -1178,9 +1181,9 @@ export class HomePage {
     e.target.className = "background-secondary";
   }
 
-  async getRecommended() {
+  getRecommended() {
     if (this.recommendedItems.length == 0) {
-      this.recommendedItems = await this.itemProvider.getHomeRecommended(this.processedStoreList, this.RECOMMENDED_QUANTITY);
+      this.recommendedItems = this.itemProvider.getHomeRecommended(this.processedStoreList, this.RECOMMENDED_QUANTITY);
     }
   }
 
