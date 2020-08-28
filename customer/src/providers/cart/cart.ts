@@ -51,7 +51,6 @@ export class CartProvider {
 
   // add item to cart
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean) {
-    debugger;
     let itemFound = false;
     if(!item.priceWithDiscount){
       item.priceWithDiscount = item.price;
@@ -163,7 +162,6 @@ export class CartProvider {
       if (cartItem.id == itemId) {
         if (this.isSame(cartItem.options, options)) {
           cartItem.quantity += quantity;
-        var store: any = this.storeProvider.getStoreById(cartItem.storeId);
           break;
         }
       }
@@ -172,7 +170,7 @@ export class CartProvider {
   }
 
   // remove item from cart
-  removeItem(item: CartItem, store?) {
+  removeItem(item: CartItem) {
     this.cart.items = this.cart.items.filter(i => {
       return !this.isSame(item, i);
     });
@@ -188,8 +186,7 @@ export class CartProvider {
           if (qty > 0) {
             cartItem.quantity -= quantity;
           } else {
-            var store: any = this.storeProvider.getStoreById(cartItem.storeId);
-            this.removeItem(item, store);
+            this.removeItem(item);
           }
           break;
         }
@@ -208,8 +205,6 @@ export class CartProvider {
       });
       if(foundIt){
         auxArray.push(cartIt);
-        console.log('cartIt', cartIt);
-        var store: any = this.storeProvider.getStoreById(cartIt.storeId);
       }
     }
     if(this.cart.items.length != auxArray.length){
@@ -223,8 +218,7 @@ export class CartProvider {
   calculateCart() {
     let total = 0;
     this.cart.items.map(item => {
-      item.subTotal = item.subTotal * item.quantity
-      item.total = item.subTotal;
+      item.total = item.subTotal * item.quantity;
       total += item.total;
     });
     this.cart.total = total;
