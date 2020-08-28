@@ -110,7 +110,7 @@
                     </div>
                     <div class="option-col-right" *ngIf="!option.allowsRepetition">
                       <ion-item no-lines>
-                        <ion-checkbox color="white" [(ngModel)]="opt.checked" (click)="updatePriceTotal()" item-right>
+                        <ion-checkbox color="white" [(ngModel)]="opt.checked" (click)="addRemoveToList(opt, option)" item-right>
                         </ion-checkbox>
                       </ion-item>
                     </div>

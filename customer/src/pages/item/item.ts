@@ -190,22 +190,12 @@ export class ItemPage {
       });
     } else {
       options.options.forEach(option => {
-        if (options.allowsRepetition) {
-          if (option.qty > 0) {
-            this.optionsToSave.push({
-              name: option.name,
-              price: Number(option.price),
-              qty: option.qty,
-            });
-          }
-        } else {
-          if (option.checked) {
-            this.optionsToSave.push({
-              name: option.name,
-              price: Number(option.price),
-              qty: 1,
-            });
-          }
+        if (option.qty > 0) {
+          this.optionsToSave.push({
+            name: option.name,
+            price: Number(option.price),
+            qty: option.qty,
+          });
         }
       });
     }
@@ -220,7 +210,7 @@ export class ItemPage {
     if ((option.active == undefined || option.active) && !option.seletedUnique) {
       let qty = this.countSelected(option.options);
       if (!option.optionalSelect) {
-        if (qty < itemStr) {
+        if (qty < num) {
           throw (`Debes seleccionar al menos ${num} ${itemStr} de '` + option.title + `'`);
         }
         aux = option.selectMinQty;
@@ -315,7 +305,6 @@ export class ItemPage {
     if (this.quantity <= 100) {
       this.quantity++;
     }
-    this.addToQuanityArray();
     this.updatePriceTotal();
   }
 
@@ -323,23 +312,7 @@ export class ItemPage {
     if (this.quantity > 1) {
       this.quantity--;
     }
-    this.substractQuantityArray();
     this.updatePriceTotal();
-  }
-
-  addToQuanityArray() {
-    if (this.dishesQuantity.length > 1) {
-      this.dishesQuantity.push({ show: false });
-    } else {
-      this.dishesQuantity[0].show = false;
-      this.dishesQuantity.push({ show: false });
-    }
-  }
-
-  substractQuantityArray() {
-    if (this.dishesQuantity.length > 1) {
-      this.dishesQuantity.splice(this.dishesQuantity.length - 1, 1);
-    }
   }
 
 }
