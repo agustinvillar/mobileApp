@@ -51,6 +51,7 @@ export class CartProvider {
 
   // add item to cart
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean) {
+    debugger;
     let itemFound = false;
     if(!item.priceWithDiscount){
       item.priceWithDiscount = item.price;
@@ -84,9 +85,31 @@ export class CartProvider {
       let subtotal;
       if(itemIsTA && item.priceTA && item.priceTA>0){
         subtotal = item.priceTA;
+        if(item.promotions && item.promotions.activated){
+          subtotal = item.priceWithDiscountTA
+        }
+        else{
+          if(store && store.categoryStore){
+            let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
+            if(cat.promotions && cat.promotions.activated){
+                subtotal = item.priceWithDiscountTA
+            }
+          }
+        }
       }
       else{
         subtotal = item.price;
+        if(item.promotions && item.promotions.activated){
+          subtotal = item.priceWithDiscount;
+        }
+        else{
+          if(store && store.categoryStore){
+            let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
+            if(cat.promotions && cat.promotions.activated){
+                subtotal = item.priceWithDiscount
+            }
+          }
+        }
       }
       if (options && options.length) {
         options.forEach(opt => {
@@ -130,17 +153,17 @@ export class CartProvider {
           total: subtotal,
         });
     }
-    this.calculateCart(store);
+    this.calculateCart();
   }
 
   // increase the quantity for item
   addQty(itemId: string, quantity: number, options: Array<ItemVariable>) {
     options = (options && options.length) ? options : null;
-
     for (let cartItem of this.cart.items) {
       if (cartItem.id == itemId) {
         if (this.isSame(cartItem.options, options)) {
           cartItem.quantity += quantity;
+        var store: any = this.storeProvider.getStoreById(cartItem.storeId);
           break;
         }
       }
@@ -149,7 +172,7 @@ export class CartProvider {
   }
 
   // remove item from cart
-  removeItem(item: CartItem) {
+  removeItem(item: CartItem, store?) {
     this.cart.items = this.cart.items.filter(i => {
       return !this.isSame(item, i);
     });
@@ -165,7 +188,8 @@ export class CartProvider {
           if (qty > 0) {
             cartItem.quantity -= quantity;
           } else {
-            this.removeItem(item);
+            var store: any = this.storeProvider.getStoreById(cartItem.storeId);
+            this.removeItem(item, store);
           }
           break;
         }
@@ -182,7 +206,11 @@ export class CartProvider {
       foundIt = allIts.find(it=>{
         return it.id === cartIt.id && it.isActive;
       });
-      if(foundIt) auxArray.push(cartIt);
+      if(foundIt){
+        auxArray.push(cartIt);
+        console.log('cartIt', cartIt);
+        var store: any = this.storeProvider.getStoreById(cartIt.storeId);
+      }
     }
     if(this.cart.items.length != auxArray.length){
       this.swalProvider.showInfo('Un artículo de su carrito ya no se encuentra disponible', 'error');
@@ -192,29 +220,10 @@ export class CartProvider {
   }
 
   // calculate cart total
-  calculateCart(store?) {
+  calculateCart() {
     let total = 0;
     this.cart.items.map(item => {
       item.subTotal = item.subTotal * item.quantity
-     if(item.promotions && item.promotions.activated){
-       if(item.itemIsTA){
-         item.subTotal = item.priceWithDiscountTA * item.quantity;
-       }
-       else{
-        item.subTotal = item.priceWithDiscount * item.quantity;
-       }
-      }
-      else{
-        let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-              if(cat.promotions && cat.promotions.activated){
-                if(item.itemIsTA){
-                  item.subTotal = item.priceWithDiscountTA * item.quantity;
-                }
-                else{
-                  item.subTotal = item.priceWithDiscount * item.quantity;
-                }
-              }
-      }
       item.total = item.subTotal;
       total += item.total;
     });

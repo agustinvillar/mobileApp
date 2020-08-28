@@ -156,8 +156,30 @@ export class ItemPage {
   }
 
   updatePriceTotal() {
-    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) this.priceTotal = this.item.priceTA;
-    else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) this.priceTotal = this.item.price;
+    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0){
+      this.priceTotal = this.item.priceTA;
+      if(this.item.promotions && this.item.promotions.activated){
+        this.priceTotal = this.item.priceWithDiscountTA;
+      }
+      else{
+        let cat = this.store.categoryStore.find(c=> c.id == this.item.categoryId);
+        if(cat.promotions && cat.promotions.activated){
+          this.priceTotal = this.item.priceWithDiscountTA;
+        }
+      }
+    }
+    else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0){
+      this.priceTotal = this.item.price;
+      if(this.item.promotions && this.item.promotions.activated){
+        this.priceTotal = this.item.priceWithDiscount;
+      }
+      else{
+        let cat = this.store.categoryStore.find(c=> c.id == this.item.categoryId);
+        if(cat.promotions && cat.promotions.activated){
+          this.priceTotal = this.item.priceWithDiscount;
+        }
+      }
+    }
     this.priceTotal = Number(this.priceTotal);
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
