@@ -269,12 +269,7 @@ export class HomePage {
       this.initStores();
     });
     this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
-      this.itemList = res;
-      if (this.recommendedItems.length == 0) {
-        this.itemProvider.getHomeRecommended(this.RECOMMENDED_QUANTITY).then(items => {
-          this.recommendedItems = items;
-        });
-      }
+      this.itemList = res;      
     })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
@@ -524,6 +519,7 @@ export class HomePage {
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
     this.hideLoader();
+    this.getRecommended();
   }
 
   checkEmptyList() {
@@ -1180,6 +1176,12 @@ export class HomePage {
 
   onImageLoad(e) {
     e.target.className = "background-secondary";
+  }
+
+  async getRecommended() {
+    if (this.recommendedItems.length == 0) {
+      this.recommendedItems = await this.itemProvider.getHomeRecommended(this.processedStoreList, this.RECOMMENDED_QUANTITY);
+    }
   }
 
   async goToRecommendedStore(item: Item) {

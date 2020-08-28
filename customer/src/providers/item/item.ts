@@ -115,7 +115,7 @@ export class ItemProvider {
     });
   }
 
-  findByStoreId(storeId, orderBy, orderDirection) {
+  findByStoreId(storeId: string, orderBy: string, orderDirection: firebase.firestore.OrderByDirection) {
     let item;
     let items = [];
     const db = firebase.firestore();
@@ -172,21 +172,38 @@ export class ItemProvider {
     return quantity ? mostSoldItems.slice(0, quantity) : mostSoldItems;
   }
 
-  async getHomeRecommended(quantity?: number) {
-    //get one item from each store
-    let storesInList = [];
+  //get one item from each store
+  async getHomeRecommended(storeList: Array<Store>, quantity?: number) {
+    let sortedStoreList = storeList.sort((a: Store, b: Store) => {
+      if (a.name > b.name) { return 1; }
+      if (a.name < b.name) { return -1; }
+      return 0;
+    });
+
     let recommendedItems = []; 
-    for (let index = 0; index < this.allItems.length; index++) {
-      let item = this.allItems[index];    
-      if (storesInList.indexOf(item.storeId) === -1 && this.isRecommended(item)) {
-        let store: Store = await this.storeProvider.getStoreById(item.storeId);
-        item.storeName = store.name;
+    for (let index = 0; index < sortedStoreList.length; index++) { 
+      let item = await this.getStoreRecommended(sortedStoreList[index]);
+      if (item) { 
         recommendedItems.push(item);
-        storesInList.push(item.storeId);
+        if (quantity && recommendedItems.length === quantity) break;
       }
     }
+    return recommendedItems;
+  }
 
-    return quantity ? recommendedItems.slice(0, quantity) : recommendedItems;
+  async getStoreRecommended(store: Store) {
+    let returnItem;
+    const items: any = await this.findByStoreId(store.id, 'name', 'asc');
+
+    for (let index = 0; index < items.length; index++) { 
+      let item = items[index];
+      if (this.isRecommended(item)) {
+        returnItem = item;
+        returnItem.storeName = store.name;
+        break;
+      }
+    }    
+    return returnItem;
   }
 
   isRecommended(item) {
