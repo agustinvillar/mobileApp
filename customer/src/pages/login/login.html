@@ -16,10 +16,6 @@
   </ion-grid>
   <div text-center class="footer-fixed">
     <p class="continue-text">ingresa con:</p>
-    <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
-      <ion-icon name="logo-apple"></ion-icon>
-      <div class="full-width">Apple</div>
-    </button>
     <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
       <img src="assets/icon/facebook-icon.svg">
       <div class="full-width">Facebook</div>
@@ -28,6 +24,10 @@
       <img src="assets/icon/google-icon.svg">
       <div class="full-width">Google</div>
     </button>   
+    <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
+      <ion-icon name="logo-apple"></ion-icon>
+      <div class="full-width">Continuar con Apple</div>
+    </button>
     <ion-row class="bottom-links">
       <ion-col>
         <span class="link" (tap)="loginWithMail()" tappable>ingresar con email</span>
