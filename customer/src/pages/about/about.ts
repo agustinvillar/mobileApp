@@ -83,7 +83,7 @@ export class AboutPage {
     info: 'info',
     menu: 'menu'
   };
-  infoFilter: string = this.filters.info;
+  infoFilter: string;
   showDescription: string = '';
 
   public map: any;
@@ -168,10 +168,12 @@ export class AboutPage {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.navigation = 0;
+        this.infoFilter = this.filters.menu;
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
         this.navigation = 1;
+        this.infoFilter = this.filters.menu;
         break;
       }
       case ViewTypes.TAKE_AWAY: {
