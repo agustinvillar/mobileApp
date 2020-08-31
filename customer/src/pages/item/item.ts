@@ -88,7 +88,7 @@ export class ItemPage {
       })
     }
     if (this.recommendedItems.length == 0) {
-      this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.item);
+      this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore, this.item);
     }
   }
 
@@ -157,6 +157,23 @@ export class ItemPage {
           this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
           this.cartProvider.refreshCart();
           this.nav.pop();
+        } else {
+          let hasCategory = false;
+          for (let index = 0; index < this.store.categoryStore.length; index++) {
+            if(this.store.categoryStore[index].id == it.id || this.store.categoryStore[index].id == it.categoryId){
+              if(!this.store.categoryStore[index].isActive) {
+                this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
+                this.cartProvider.refreshCart();
+                this.nav.pop();
+              }
+              hasCategory = true;
+            }
+          }
+          if(!hasCategory){
+            this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
+            this.cartProvider.refreshCart();
+            this.nav.pop();
+          }
         }
       }
     );

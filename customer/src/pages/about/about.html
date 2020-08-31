@@ -314,7 +314,7 @@
       </div>
 
       <div *ngIf="infoFilter == filters.menu" class="menu-container">
-        <div *ngIf="recommendedItems.length > 0" class="recommended-container">
+        <div *ngIf="recommendedItems.length > 0 && menu.length" class="recommended-container">
           <ion-row>
             <ion-col>
               <h2>Sugerencias del restaurante:</h2>

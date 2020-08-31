@@ -6,6 +6,7 @@ import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { CategoryStore } from '../../models/categoryStore';
 import { StoreProvider } from '../store/store';
 import { Store } from '../../models/store';
 import { Events } from 'ionic-angular';
@@ -176,22 +177,40 @@ export class ItemProvider {
     return this.afs.doc<Item>('items/' + id).valueChanges();
   }
 
-  getRecommended(quantity: number, currentItem?: Item) {
+  getRecommended(quantity: number, categories?: CategoryStore[], currentItem?: Item) {
     let recommendedItems = this.items.filter(item => {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      return this.isRecommended(item) && filterItem;
+      let result = this.isRecommended(item) && filterItem;
+      if(result) {
+        for (let index = 0; index < categories.length; index++) {
+          if(categories[index].id == item.id || categories[index].id == item.categoryId){
+            if(categories[index].isActive) return true;
+            return false;
+          }
+        }
+      }
+      return false;
     });
 
     if (recommendedItems.length > 0)
       return recommendedItems.slice(0, quantity);
     else
-      return this.getByMostSold(quantity, currentItem);
+      return this.getByMostSold(categories, quantity, currentItem);
   }
 
-  getByMostSold(quantity?: number, currentItem?: Item) {
+  getByMostSold(categories?: CategoryStore[], quantity?: number, currentItem?: Item) {
     let mostSoldItems = this.items.filter(item => {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      return this.hasImage(item) && filterItem;
+      let result = this.hasImage(item) && filterItem;
+      if(result) {
+        for (let index = 0; index < categories.length; index++) {
+          if(categories[index].id == item.id || categories[index].id == item.categoryId){
+            if(categories[index].isActive) return true;
+            return false;
+          }
+        }
+      }
+      return false;
     });
 
     mostSoldItems.sort((a, b) => {
