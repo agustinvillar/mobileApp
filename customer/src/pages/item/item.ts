@@ -120,7 +120,7 @@ export class ItemPage {
       if (this.guestComment == undefined || this.guestComment == null) {
         this.guestComment = '';
       }
-      if (this.item.priceTA && this.item.priceTA != 0) this.item.priceTA = Number(this.item.priceTA);
+      this.updatePriceTotal();
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking));
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
@@ -138,10 +138,17 @@ export class ItemPage {
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
         options.options.forEach(option => {
-          if (option.qty > 0 && Number(option.price) > 0) {
-            this.priceTotal += Number(option.price) * option.qty;
+          if (options.allowsRepetition) {
+            if (option.qty > 0 && Number(option.price) > 0) {
+              this.priceTotal += Number(option.price) * option.qty;
+            }
+          } else {
+            if (option.checked) {
+              this.priceTotal += Number(option.price);
+            }
           }
         });
+
       } else if (options.seletedUnique) {
         this.priceTotal += Number(options.seletedUnique.price);
       }
@@ -220,7 +227,7 @@ export class ItemPage {
     if ((option.active == undefined || option.active) && !option.seletedUnique) {
       let qty = this.countSelected(option.options);
       if (!option.optionalSelect) {
-        if (qty < itemStr) {
+        if (qty < num) {
           throw (`Debes seleccionar al menos ${num} ${itemStr} de '` + option.title + `'`);
         }
         aux = option.selectMinQty;
@@ -303,11 +310,18 @@ export class ItemPage {
     this.updatePriceTotal();
   }
 
+  addRemoveToList(opt, option) {
+    if (opt.checked) {
+      this.addOption(opt, option);
+    } else {
+      this.removeOption(opt, option);
+    }
+  }
+
   addQuantity() {
     if (this.quantity <= 100) {
       this.quantity++;
     }
-    this.addToQuanityArray();
     this.updatePriceTotal();
   }
 
@@ -315,23 +329,7 @@ export class ItemPage {
     if (this.quantity > 1) {
       this.quantity--;
     }
-    this.substractQuantityArray();
     this.updatePriceTotal();
-  }
-
-  addToQuanityArray() {
-    if (this.dishesQuantity.length > 1) {
-      this.dishesQuantity.push({ show: false });
-    } else {
-      this.dishesQuantity[0].show = false;
-      this.dishesQuantity.push({ show: false });
-    }
-  }
-
-  substractQuantityArray() {
-    if (this.dishesQuantity.length > 1) {
-      this.dishesQuantity.splice(this.dishesQuantity.length - 1, 1);
-    }
   }
 
 }
