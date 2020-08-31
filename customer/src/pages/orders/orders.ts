@@ -23,6 +23,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { Payment } from '../../models/payment';
+import { ItemProvider } from '../../providers/item/item';
 
 
 @Component({
@@ -62,7 +63,8 @@ export class OrdersPage {
     public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
-    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider,
+    public itemProvider: ItemProvider
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -147,6 +149,12 @@ export class OrdersPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
+  }
+
+  getPromotionsForItemCategory(categoryId, storeId){
+      let store = this.storeProvider.getStoresFromMemory().find(st=> st.id == storeId);
+      let cat = store.categoryStore.find(c => c.id == categoryId);
+      return cat;
   }
 
   ionViewDidEnter() {
