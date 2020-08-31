@@ -7,7 +7,7 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <iframe style="display: none;" id="fingerprint"></iframe>
   <ion-grid>
-    <div *ngIf="!this.isBooking" margin-bottom>
+    <div *ngIf="!this.isBooking && !immediateTA" margin-bottom>
       <ion-row>
         <ion-col>
           <h3>1. programar horario para retirar</h3>

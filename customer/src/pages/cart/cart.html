@@ -37,7 +37,7 @@
                 <ion-row *ngIf="item.options && item.options.length > 0">
                   <ion-col>
                     <span *ngFor="let option of item.options, let i = index">
-                      <span *ngIf="i > 0">, </span>{{ option.name }}
+                      <span *ngIf="i > 0">, </span>{{ option.name }} <span *ngIf="option.qty > 1"> x{{option.qty}} </span>
                     </span>
                   </ion-col>
                 </ion-row>

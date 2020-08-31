@@ -5,6 +5,12 @@ page-home {
     margin: 2.7vh 0;
   }
 
+  .header-buttons {
+    .bar-button {
+      padding: 1.2rem;
+    }
+  }
+
   .no-info-container {
     font-size: 1.6rem;
     font-weight: normal;
@@ -20,6 +26,7 @@ page-home {
     border-radius: 35px;
     height: 6.75vh;
     min-height: 6.75vh !important;
+    margin: 1.6rem 0;
     
     input {
       background-color: color($colors, secondary) !important;
@@ -36,6 +43,51 @@ page-home {
     .searchbar-clear-icon {
       background-image: url('../assets/icon/close_icon.svg') !important;
       background-size: 1.5vh !important;
+    }
+  }
+
+  .recommended-container {
+    margin-bottom: 1rem;
+    h3 {
+      padding-left: 1rem;
+    }
+
+    .recommended-row {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 0 -6.15vw;
+      
+      ion-col {
+        flex-grow: 0.5;
+        min-width: 45%;
+                  
+        p {
+          margin: 0;
+        }
+        .recommended-img-div {            
+          background-position: center;
+          background-size: cover;
+          margin-bottom: 0.4rem;
+          border-radius: 8px;
+          height: 12vh;
+          img {              
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+          }            
+        }
+        .recommended-store-name {
+          font-weight: 600;
+          font-size: 1.2rem;
+        }
+        .recommended-name {
+          font-size: 1.2rem;
+        }
+        .bordered-div {
+          border: solid 1px color($colors, 'light-dark');
+        }
+      }
     }
   }
 
@@ -59,40 +111,16 @@ page-home {
   }
 
   .filters-container {
-    margin-left: 4.3vw !important;
-
-    ion-col {
-      flex-grow: unset;
-      padding: 0.5rem 0;
-    }
-
-    ion-item {
-      padding: 0;
-
-      .item-inner {
-        margin: 0 !important;
-        border: none !important;
+    ion-chip {
+      margin: 0;
+      ion-label {
+        margin: 0 0.4rem;
+        padding-right: 1.4rem;
       }
       ion-icon {
-        margin: 0 !important;
-      }      
-      ion-label {
-        margin: 0;
-        color: color($colors, primary) !important;
-        font-size: 1.4rem;
-        font-weight: 600;
-      }
-      ion-chip {
-        margin-left: 0.8rem;
-
-        ion-label {
-          padding-right: 1.4rem;
-        }
-        ion-icon {
-          font-size: 1.2rem;
-          height: 2.4rem;
-          line-height: 2.4rem;
-        }
+        font-size: 1.2rem;
+        height: 2.4rem;
+        line-height: 2.4rem;
       }
     }
   }
@@ -106,9 +134,13 @@ page-home {
   }
 
   .cards-container {
-    .card-badge-container{
-      ion-badge {
-        margin: 0.4rem auto;
+    margin-top: 0;
+    ion-card {
+      margin-top: 0.6rem;
+      .card-badge-container {
+        ion-badge {
+          margin: 0.4rem auto;
+        }
       }
     }
   }

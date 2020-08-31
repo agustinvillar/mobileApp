@@ -4,6 +4,7 @@ page-item {
 
   ion-content {
     background-color: color($colors, secondary) !important;
+
     h3 {
       font-family: Poppins;
       font-size: 1.6rem;
@@ -15,7 +16,7 @@ page-item {
         font-size: 2rem;
       }
     }
-  
+
     .main-img-container {
       background-position: center;
       background-size: cover;
@@ -27,29 +28,31 @@ page-item {
         background-position: center;
         background-size: cover;
         display: flex;
-        flex-direction: column;     
-        
+        flex-direction: column;
+
         .img-content {
-          background: radial-gradient(circle, rgba(17,17,17,0) 38%, rgb(17, 17, 17) 100%);
+          background: radial-gradient(circle, rgba(17, 17, 17, 0) 38%, rgb(17, 17, 17) 100%);
           padding: 0.8rem 1.4rem;
 
           ion-row {
             height: 100%;
+
             .item-photo-title {
-              align-self: flex-end;            
+              align-self: flex-end;
               font-family: Isidora;
               font-size: 2.4rem;
               font-weight: 600;
               color: color($colors, white);
             }
           }
-        }     
+        }
       }
     }
+
     .item-close-button {
       text-align: end;
     }
-  
+
     .main-title-small {
       margin-top: 1.2rem;
     }
@@ -62,61 +65,87 @@ page-item {
         font-size: 2rem;
         font-weight: 600;
       }
+
       .item-description {
         margin-top: 0;
         font-size: 1.6rem;
       }
+      .item-price {
+        font-size: 2rem;
+        font-weight: 600;
+      }
     }
-    
+
     .selections-container {
-      flex: 1;      
-      padding-left: 1rem;   
-  
+      flex: 1;
+      padding-left: 1rem;
+
       .quantity-container {
-        margin: 0.8rem 0 2.2rem 0;
+        margin: 0.8rem 0 5rem 0;
         font-size: 1.6rem;
+
         ion-col {
           span {
             vertical-align: text-bottom;
           }
+
           img {
             vertical-align: text-bottom;
             margin: 0 3.2rem;
           }
         }
-      }   
+      }
 
-      .option-container {
+      .options-container {
         padding: 0;
-        margin-bottom: 1.4rem;
-        
+        margin: 4rem 0;
+
+        h1 {
+          font-size: 1.6rem;
+          font-weight: 600;
+        }
+        .price-col {
+          color: color($colors, 'light-dark');
+          font-weight: normal;
+          font-size: 1.4rem;
+        }      
+
         ion-item {
-          background-color: inherit;     
+          background-color: inherit;
           padding: 0;
-  
+          margin: 0;
+
           .item-inner {
             border: none !important;
-  
+            ion-label {
+              margin: 0;
+              p {
+                white-space: normal;
+              }
+            }
+
             .options-text {
               white-space: normal;
               font-size: 1.6rem;
               margin: 0 0.8rem 0 0;
-        
+
               h3 {
-                font-size: 1.6rem;
-                font-weight: 600;
+                font-size: 1.4rem;
+                font-weight: normal;
               }
+
               .option-row {
-                margin-bottom: 0.6rem;
                 flex-wrap: nowrap;
-        
+
                 .price-col {
                   flex-grow: unset;
                   padding-right: 2.2rem;
                 }
+
                 .radio {
                   margin: 0;
-                }    
+                }
+
                 .checkbox {
                   margin: 0 !important;
                 }
@@ -124,9 +153,39 @@ page-item {
             }
           }
         }
+
+        .option-container {
+          display: flex;
+          margin-top: 1.6rem;
+          
+          .option-col-left {
+            display: flex;
+            width: 75%;
+            ion-label {
+              white-space: normal;
+              margin: 0; 
+              margin-right: 1rem;
+              p {
+                color: color($colors, 'light-dark');
+              }
+            }
+          }
+      
+          .option-col-right {
+            display: flex;
+            font-size: 1.6rem;
+            width: 25%;
+            img {
+              height: 3.4vh;
+            }
+            span {
+              margin: 0 auto;
+            }
+          }
+        }
       }
-  
-  
+
+
       .comments-container {
         textarea {
           background: color($colors, white);
@@ -150,30 +209,34 @@ page-item {
         flex-wrap: nowrap;
         overflow-x: auto;
         margin: 0 -6.15vw 1.6rem -6.15vw;
-        
+
         ion-col {
           flex-grow: 0.5;
           min-width: 45%;
-                    
+
           p {
             margin: 0;
           }
+
           .recommended-img-div {
             background-position: center;
             background-size: cover;
             margin-bottom: 0.4rem;
             height: 12vh;
             border-radius: 8px;
-            img {              
+
+            img {
               height: 100%;
               width: 100%;
               border-radius: 8px;
               object-fit: cover;
-            }            
+            }
           }
+
           .recommended-name {
             font-size: 1.2rem;
           }
+
           .recommended-price {
             font-family: Isidora;
             font-size: 1.8rem;
@@ -182,7 +245,7 @@ page-item {
         }
       }
     }
-  
+
     .add-button-container {
       ion-col {
         .button {
@@ -191,6 +254,7 @@ page-item {
         }
       }
     }
+
   }
 
 }
