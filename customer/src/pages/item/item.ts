@@ -161,7 +161,7 @@ export class ItemPage {
           let hasCategory = false;
           for (let index = 0; index < this.store.categoryStore.length; index++) {
             if(this.store.categoryStore[index].id == it.id || this.store.categoryStore[index].id == it.categoryId){
-              if(!this.store.categoryStore[index].isActive) {
+              if(this.store.categoryStore[index].isActive == false) {
                 this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
                 this.cartProvider.refreshCart();
                 this.nav.pop();
