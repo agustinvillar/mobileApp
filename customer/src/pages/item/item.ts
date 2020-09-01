@@ -133,6 +133,11 @@ export class ItemPage {
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
 
   }
+  
+  getPromotionsForItemCategory(categoryId){
+    let cat = this.store.categoryStore.find(c => c.id == categoryId);
+    return cat;
+  }
 
   goBack() {
     this.nav.pop();

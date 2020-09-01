@@ -28,21 +28,33 @@
           <h1>{{ item.name }}</h1>
         </ion-col>
         <ion-col class="item-price unset-grow">
-          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+          <span [style.text-decoration]="(item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated) ? 'line-through' : 'none'" *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
             ${{ item.price }}
           </span>
-          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+          <span style="margin-left: 2%;" *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscount }}
+          </span>
+          <span [style.text-decoration]="(item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated) ? 'line-through' : 'none'" *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
             ${{ item.priceTA }}
+          </span>
+          <span style="margin-left: 2%;" *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscountTA }}
           </span>
         </ion-col>
       </ion-row>
       <ion-row *ngIf="hasImage">
         <ion-col class="item-price">
-          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+          <span [style.text-decoration]="(item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated) ? 'line-through' : 'none'" *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
             ${{ item.price }}
           </span>
-          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+          <span style="margin-left: 2%;" *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscount }}
+          </span>
+          <span [style.text-decoration]="(item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated) ? 'line-through' : 'none'" *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
             ${{ item.priceTA }}
+          </span>
+          <span style="margin-left: 2%;" *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscountTA }}
           </span>
         </ion-col>
       </ion-row>
@@ -132,7 +144,8 @@
             <img [src]="recommended.thumbnail" (load)="onImageLoad($event)" />
           </div>
           <p class="recommended-name">{{ recommended.name }}</p>
-          <p class="recommended-price">${{ recommended.price }}</p>
+          <p *ngIf="(!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId) || (getPromotionsForItemCategory(item.categoryId).promotions && !getPromotionsForItemCategory(item.categoryId).promotions.activated))" class="recommended-price">${{ recommended.price }}</p>
+          <p *ngIf="(recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated)" class="recommended-price">{{ recommended.priceWithDiscount }}</p>
         </ion-col>
       </ion-row>
     </div>
