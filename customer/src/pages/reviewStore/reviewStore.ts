@@ -111,7 +111,7 @@ export class ReviewStorePage {
   submit() {
     //guardar el puntaje
     let order = this.navParams.get("order");
-    this.orderProvider.review(order.id);
+    if(order) this.orderProvider.review(order.id);
     let newFeedback: StoreFeedback = {
       storeId: this.store.id,
       userId: this.userId,

@@ -15,9 +15,10 @@ export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por ce
 export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";
 export const ERROR_STORE_IS_EDITING = "El restaurante no está disponible momentáneamente.";
 export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';
-export const ERROR_WRONG_STORE = 'La mesa que esta escaneando no corresponde al restaurante que seleccionó';
+export const ERROR_WRONG_STORE = 'La mesa que está escaneando no corresponde al restaurante que seleccionó';
 
 export const ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY = 'El restaurante no permite realizar más Take Away por hoy.';
+export const ERROR_MENU_NOT_AVAILABLE = 'El menú no esta disponible en este momento.';
 export const ERROR_CART_ADD_ITEM_GENERIC = 'No se pudo agregar el producto.';
 export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
 

@@ -238,7 +238,7 @@ export class AboutPage {
 
         let aux: any = res;
         this.menu = [];
-        this.store.categoryStore.sort(function(a, b) {
+        this.store.categoryStore = this.store.categoryStore.sort(function(a, b) {
           let nameA = a.name.toUpperCase(); // ignore upper and lowercase
           let nameB = b.name.toUpperCase(); // ignore upper and lowercase
           if (nameA < nameB) {
@@ -248,6 +248,8 @@ export class AboutPage {
             return 1;
           }
           return 0;
+        }).filter(cat => {
+          return cat.isActive != false;
         });
         for (let category of this.store.categoryStore) {
           if (category.customCategory) {
@@ -282,8 +284,8 @@ export class AboutPage {
           }
         }
         this.cartProvider.refreshCart();      
-        if (this.recommendedItems.length == 0) {
-          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+        if (this.navigation != 0 && this.recommendedItems.length == 0) {
+          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore);
         }
         this.hideLoader();
       })
@@ -356,8 +358,15 @@ export class AboutPage {
         let firstOpenVsNow = shift.closes > now;
         let secondShiftVsNow = shift.secondCloses && shift.secondCloses > now;
         if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
-          this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
-          this.isTakeAwayOpen = false;
+          if(this.userProvider.getNavigation() == ViewTypes.TAKE_AWAY) {
+            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+            this.isTakeAwayOpen = false;
+            this.nav.pop();
+          } else {
+            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+            this.isTakeAwayOpen = false;
+            this.nav.pop();
+          }
         }
         this.showSign = false;
       }
