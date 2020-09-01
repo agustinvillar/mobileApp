@@ -49,6 +49,7 @@ const FIFTEEN_DAYS = 15;
 
 export class HomePage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  readonly RECOMMENDED_QUANTITY: number = 10;
   
   // slides for slider
   public slides = [
@@ -166,6 +167,7 @@ export class HomePage {
 
   pageFirstLoad: boolean = true;
   marketPlace: Market;
+  recommendedItems: Array<Item> = [];  
 
   filters = [
     {
@@ -189,7 +191,6 @@ export class HomePage {
   ];
   selectedFilters: Array<boolean> = [];
 
-  storesSubscription: Subscription;
   itemsSubscription: Subscription;
   loaderDelay: boolean = false;
 
@@ -262,12 +263,12 @@ export class HomePage {
     if (this.user) {
       this.getCurrentOrder();
     }
-    this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
+    this.storeProvider.storesSubject.take(1).subscribe((stores: Store[]) => {
       this.storesInList = stores;
       this.initStores();
     });
     this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
-      this.itemList = res;
+      this.itemList = res;      
     })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
@@ -303,6 +304,9 @@ export class HomePage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
       this.menuCtrl.enable(true);
+    });
+    this.events.subscribe('allRecommendedItemsUpdate', () => {
+      this.getRecommended();
     });
   }
 
@@ -516,6 +520,7 @@ export class HomePage {
     this.setStoreUserData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
+    this.getRecommended();
     this.hideLoader();
   }
 
@@ -558,7 +563,7 @@ export class HomePage {
     this.storesInList = this.storesInList.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
-        this.pageTitle = "¿Dónde querés reservar mesa?";
+        this.pageTitle = "reservas";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isResto
@@ -570,7 +575,7 @@ export class HomePage {
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
-        this.pageTitle = "Busca tu restaurante";
+        this.pageTitle = "comer en restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
           return store.isResto;
@@ -578,7 +583,7 @@ export class HomePage {
         break;
       }
       case ViewTypes.TAKE_AWAY: {
-        this.pageTitle = "Busca tu comida o tu restaurante";
+        this.pageTitle = "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return store.isTakeAway
@@ -1171,11 +1176,26 @@ export class HomePage {
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
+  onImageLoad(e) {
+    e.target.className = "background-secondary";
+  }
+
+  getRecommended() {
+    if (this.recommendedItems.length == 0) {
+      this.recommendedItems = this.itemProvider.getHomeRecommended(this.processedStoreList, this.RECOMMENDED_QUANTITY);
+    }
+  }
+
+  async goToRecommendedStore(item: Item) {
+    this.showLoader();
+    const store: Store = await this.storeProvider.getStoreById(item.storeId);
+    this.seeDetails(store);
+  }
+
   ionViewDidLeave() {
     this.events.unsubscribe("userUpdated");
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if (this.storesSubscription) this.storesSubscription.unsubscribe();
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
     if (this.itemsSubscription) this.itemsSubscription.unsubscribe();
   }

@@ -106,8 +106,6 @@ export class OrderProvider {
     });
   }
 
-
-
   getOrdersForTable(tableOpeningId: string) {
     this.tableOrders = [];
     for (let order of this.allOrders) {
@@ -302,6 +300,7 @@ export class OrderProvider {
         orderDate: orderDate,
         orderNumber: orderNum,
         status: status,
+        isReviewed: false,
         store: {
           id: storeId,
           name: storeName,
@@ -340,10 +339,16 @@ export class OrderProvider {
     }
   }
 
+  getOrder(orderId){
+    return this.afs.doc<Order>('orders/' + orderId).valueChanges();
+  }
+
+  
   // mark order as reviewed
   review(orderId) {
     return this.afs.doc('orders/' + orderId).update({ 'isReviewed': true });
   }
+
   setPaymentIdToOrders(orders: Array<Order>, paymentId) {
     let batch = firebase.firestore().batch();
     let docRef;

@@ -211,7 +211,7 @@ export class SelectBookingPage {
   deleteBooking(booking) {
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
-      if (res.isEditing || !res.inProduction || res.isBlocked) {
+      if (res.isEditing) {
         this.swalProvider.showInfo(
           'El restaurante está en mantenimiento, intente nuevamente en unos minutos',
           'error'

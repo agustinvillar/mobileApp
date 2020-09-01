@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
-import moment from 'moment';
+import moment, { Moment } from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
@@ -23,6 +23,8 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { Payment } from '../../models/payment';
+import { ReviewStorePage } from '../reviewStore/reviewStore';
+import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 
 
 @Component({
@@ -55,6 +57,8 @@ export class OrdersPage {
   store: Store;
   canCancelInterval: any;
   bookingSubscription: Subscription;
+  reviewed: boolean;
+
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
@@ -62,7 +66,8 @@ export class OrdersPage {
     public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
-    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider,
+    public takeAwayProvider: TakeAwayOpeningProvider
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -213,6 +218,27 @@ export class OrdersPage {
       });
       return resolve();
     });
+  }
+
+  aMonthPassed(order){
+    let orderDate = moment(order.orderDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
+    let duration = moment.duration(moment(now, 'YYYY-MM-DD HH:mm').diff(moment(orderDate, 'YYYY-MM-DD HH:mm'))).asMonths();
+    if (duration <= 1){
+      return true;
+    }
+    return false;
+  }
+
+  feedback(order) {
+    let subscriptionStore = this.storeProvider.get(order.store.id).subscribe(st => {
+      let subscription = this.orderProvider.getOrder(order.id).subscribe(ta => {
+        this.nav.push(ReviewStorePage, { store: st, takeAwayOpening: ta, order });
+        subscription.unsubscribe();
+      });
+      subscriptionStore.unsubscribe();
+    });
+
   }
 
   canCancel() {
