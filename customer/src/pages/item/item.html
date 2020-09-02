@@ -79,7 +79,7 @@
               </ion-row>
               <div *ngFor="let opt of option.options, let j = index">
                 <div *ngIf="(opt.active || opt.active == undefined)">
-                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.seletedUnique" radio-group
+                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.selectedUnique" radio-group
                     class="option-row">
                     <ion-label>
                       <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
