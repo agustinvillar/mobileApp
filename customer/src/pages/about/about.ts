@@ -76,8 +76,6 @@ export class AboutPage {
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready:boolean = true;
   speciality: string = "";
-
-  enteredOnceAlready: boolean = true;
   immediateTA: boolean;
   marketPlace: Market;
   recommendedItems: Array<Item> = [];  
