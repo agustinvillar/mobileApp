@@ -191,7 +191,6 @@ export class HomePage {
   ];
   selectedFilters: Array<boolean> = [];
 
-  storesSubscription: Subscription;
   itemsSubscription: Subscription;
   loaderDelay: boolean = false;
 
@@ -264,17 +263,12 @@ export class HomePage {
     if (this.user) {
       this.getCurrentOrder();
     }
-    this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
+    this.storeProvider.storesSubject.take(1).subscribe((stores: Store[]) => {
       this.storesInList = stores;
       this.initStores();
     });
     this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
-      this.itemList = res;
-      if (this.recommendedItems.length == 0) {
-        this.itemProvider.getHomeRecommended(this.RECOMMENDED_QUANTITY).then(items => {
-          this.recommendedItems = items;
-        });
-      }
+      this.itemList = res;      
     })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
@@ -310,6 +304,9 @@ export class HomePage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
       this.menuCtrl.enable(true);
+    });
+    this.events.subscribe('allRecommendedItemsUpdate', () => {
+      this.getRecommended();
     });
   }
 
@@ -523,6 +520,7 @@ export class HomePage {
     this.setStoreUserData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
+    this.getRecommended();
     this.hideLoader();
   }
 
@@ -1182,6 +1180,12 @@ export class HomePage {
     e.target.className = "background-secondary";
   }
 
+  getRecommended() {
+    if (this.recommendedItems.length == 0) {
+      this.recommendedItems = this.itemProvider.getHomeRecommended(this.processedStoreList, this.RECOMMENDED_QUANTITY);
+    }
+  }
+
   async goToRecommendedStore(item: Item) {
     this.showLoader();
     const store: Store = await this.storeProvider.getStoreById(item.storeId);
@@ -1192,7 +1196,6 @@ export class HomePage {
     this.events.unsubscribe("userUpdated");
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if (this.storesSubscription) this.storesSubscription.unsubscribe();
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
     if (this.itemsSubscription) this.itemsSubscription.unsubscribe();
   }
