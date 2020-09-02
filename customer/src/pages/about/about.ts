@@ -139,8 +139,7 @@ export class AboutPage {
           this.speciality += special + ", ";
         i++;
       });
-    }
-    this.cart = this.cartProvider.get();    
+    }  
   }
 
   setFavoriteProperty() {
