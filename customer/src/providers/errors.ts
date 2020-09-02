@@ -5,6 +5,8 @@ export const ERROR_LOGIN = "No se ha podido iniciar sesión. Intenta nuevamente 
 export const EXPIRED_SESSION = "La sesión ha expirado";
 export const ERROR_INVALID_USER = "Usuario o Contraseña incorrecto, verifique e intente nuevamente";
 
+export const ERROR_AGREE_TERMS = "Debes aceptar los términos y condiciones para continuar";
+
 export const ERROR_TRANSACTION_CANT_READ_FAMILY = "No se pudo abrir mesa. Hay un problema con la mesa.";
 export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.";
 

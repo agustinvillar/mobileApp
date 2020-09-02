@@ -7,12 +7,6 @@ page-homeSelector {
     font-weight: 600;
     text-decoration: underline;
   }
-
-  .terms {
-    text-align: center;
-    font-size: 1.4rem;
-    padding-right: 0rem;
-  }
   
   ion-grid {
     padding: 0 0 6% 0 !important;
@@ -46,5 +40,20 @@ page-homeSelector {
       width: 14px;
       height: 14px;
     }
+
+    .terms {
+      margin: 3rem 0 2rem;
+      text-align: center;
+      font-size: 1.4rem;
+      ion-checkbox {
+        margin-right: 1.4rem;
+        vertical-align: middle;
+        zoom: 0.7;
+      }
+      .link {
+        vertical-align: middle;
+      }
+    }
+    
   }
 }
