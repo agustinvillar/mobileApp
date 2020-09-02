@@ -149,8 +149,8 @@ export class ItemPage {
           }
         });
 
-      } else if (options.seletedUnique) {
-        this.priceTotal += Number(options.seletedUnique.price);
+      } else if (options.selectedUnique) {
+        this.priceTotal += Number(options.selectedUnique.price);
       }
     });
     this.priceTotal *= Number(this.quantity);
