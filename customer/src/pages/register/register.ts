@@ -8,6 +8,8 @@ import { AngularFireAuth } from 'angularfire2/auth';
 import { passRegex, emailPattern, namePattern } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoginPage } from '../login/login';
+import { GeneralProvider } from '../../providers/API/general/general';
+import moment from 'moment';
 
 
 @Component({
@@ -24,13 +26,13 @@ export class RegisterPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
     public afAuth: AngularFireAuth, private platform: Platform, public formBuilder : FormBuilder, 
-    private swalProvider: SwalProvider
+    private swalProvider: SwalProvider, private generalProvider: GeneralProvider
   ) {              
     this.registerForm = formBuilder.group({
       'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
       'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
       'confirmPassword' : new FormControl('', Validators.required),
-      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)]))
+      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(namePattern)]))
     });
   }
 
@@ -89,18 +91,28 @@ export class RegisterPage {
     }
     
     this.loadingProvider.present('Cargando...');
-
+    this.userProvider.isRegistering = true;
     this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
-      this.userProvider.secondaryApp.auth().signInWithEmailAndPassword(this.email, this.password).then(authData => {
+      this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
-        authData.sendEmailVerification();
-        this.nav.setRoot(LoginPage);
+        // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
+        // authData.sendEmailVerification();
+         this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
+        this.userProvider.getUserById(authData.user.uid).subscribe(user =>{
+          this.generalProvider.getServerTime().then(time =>{
+            user.id = authData.user.uid;
+            user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
+            this.userProvider.updateFromId(user);
+          })
+        });
+        this.nav.push(LoginPage);
       }).catch(error => {
+        this.userProvider.isRegistering = false;
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error.error, 'error');
       });
     }).catch(error => {
+      this.userProvider.isRegistering = false;
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error.error, 'error');
     });

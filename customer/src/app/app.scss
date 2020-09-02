@@ -8,6 +8,9 @@ body {
   display: none;
 }
 
+.justify-center {
+  justify-content: center;
+}
 .pull-left {
   float: left;
 }
@@ -18,6 +21,17 @@ body {
 
 .pull-right {
   float: right;
+}
+
+.newsModal{
+  height: 100% !important;
+  width: 95% !important;
+  margin-top: 60%;
+  margin-left: 2%;
+}
+
+.background-secondary {
+  background-color: color($colors, secondary);
 }
 
 .iconHeart {
@@ -108,6 +122,9 @@ ion-navbar {
   .back-button-icon-ios, 
   .ion-ios-arrow-back {
     font-size: 2.8rem;
+  }
+  .back-button-md {
+    color: color($colors, primary);
   }
 }
 
@@ -447,7 +464,7 @@ ion-menu {
     font-weight: 600;
   }
   .add-margin-bottom {
-    margin-bottom: 5vh;
+    margin-bottom: 7vh;
   }  
   @media (max-width: 320px) {
     .label {
@@ -461,7 +478,7 @@ ion-menu {
   }
   @media (min-height: 670px) {
     .add-margin-bottom {
-      margin-bottom: 6vh;
+      margin-bottom: 8vh;
     }
     .label {
       font-size: 1.8rem !important;
@@ -494,6 +511,12 @@ ion-menu {
     }
     .background-cancelada {
       background-color: color($colors, 'cancelada');
+    }
+    .background-asistida {
+      background-color: color($colors, 'asistida');
+    }
+    .background-aceptada {
+      background-color: color($colors, 'aceptada');
     }
     .background-servida{
       background-color: color($colors, 'servido');
@@ -958,6 +981,16 @@ ion-segment {
       }
     }
   }
+  .swal2-input {
+    font-family: Poppins;
+    font-size: 1.4rem !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    background: color($colors, secondary);
+    padding: 1rem !important;
+    height: 4.5rem !important;
+  }
 
   .swal2-actions {
     width: 75%; 
@@ -985,9 +1018,6 @@ ion-segment {
       color: color($colors, primary) !important;
       background: color($colors, white) !important;
       border: solid 1px color($colors, primary) !important;
-    }
-    .swal2-cancel {
-      background: color($colors, light) !important;
     }
   }
 }
@@ -1050,6 +1080,9 @@ ion-segment {
   }
 }
 
+.full-width {
+  width: 100%;
+}
 .capitalize {
   text-transform: capitalize;
 }

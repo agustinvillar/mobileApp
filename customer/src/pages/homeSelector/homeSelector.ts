@@ -1,11 +1,14 @@
 import { LandingPage } from './../landing/landing';
 import { Component,ViewChild  } from '@angular/core';
-import { NavController,Slides  } from 'ionic-angular';
+import { NavController,Slides, ViewController, ModalController  } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
 import Swal from 'sweetalert2'
 import { LoadingProvider } from '../../providers/loading/loading';
-
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
+import { SwalProvider } from '../../providers/swal/swal';
+import { ERROR_AGREE_TERMS } from '../../providers/errors';
 
 @Component({
   selector: 'page-homeSelector',
@@ -19,7 +22,7 @@ export class HomeSelectorPage {
     {
       img: "tutorial_1.svg",
       title: "Reservar mesa",
-      description: "Reserva tu mesa en los mejores restaurantes evitando esperas, es fácil, cómodo y seguro."
+      description: "Reservá tu mesa en los mejores restaurantes evitando esperas, es fácil, cómodo y seguro."
     },
     {
       img: "tutorial_2.svg",
@@ -29,7 +32,7 @@ export class HomeSelectorPage {
     {
       img: "tutorial_3.svg",
       title: "Unirte a una mesa",
-      description: "Abrí mesa escaneando el QR o uníte a la mesa de tus amigos para compartir la cuenta."
+      description: "Abrí mesa escaneando el QR o unite a la mesa de tus amigos para compartir la cuenta."
     },
     {
       img: "tutorial_4.svg",
@@ -38,25 +41,31 @@ export class HomeSelectorPage {
     }
   ];
 
+  termsAndConditionsWereAcepted: boolean = false;
+
   @ViewChild('slides') slides: Slides;
   slidesImgIndex = 0;
   user: User;
+  showTutorial: boolean = true;
 
-  constructor(public nav: NavController,public userProvider: UserProvider, loadingProvider:LoadingProvider) {
-      this.user = userProvider.getCurrentUser();
-      if (!this.user.firstLogin)
-      {
-        this.goHome();
-      }
-      loadingProvider.dismiss();
+  constructor(
+    public nav: NavController,public userProvider: UserProvider, public loadingProvider:LoadingProvider, private modalController : ModalController,
+    public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, private swalProvider: SwalProvider
+  ) {
+    this.user = userProvider.getCurrentUser();
+    this.showTutorial = (this.user && this.user.firstLogin) || (!this.user && this.commonCodeProvider.showGuestTutorial());
+    if (!this.showTutorial) {            
+      this.goHome(); 
     }
+    loadingProvider.dismiss();
+  }
 
-  goToHome(){
+  goToHome() {
         Swal({
       title: '<strong>Abrir una Mesa</strong>',
       type: 'info',
       html:
-        'Desde aquí podras abrir una mesa reservada o no. Simplemente, cuando estes en el restaurante, selecciona el mismo de la lista, y elige abrir mesa. Si tienes una reserva, selecciona la misma.',
+        'Desde aquí podras abrir una mesa reservada o no. Simplemente escaneando el código QR que hay en las mesas, ya puedes pedir tu plato. Si tienes una reserva, selecciona la misma.',
       showCloseButton: true,
       focusConfirm: false,
       confirmButtonText:
@@ -67,12 +76,12 @@ export class HomeSelectorPage {
 
   }
 
-  goToTAHome(){
+  goToTAHome() {
         Swal({
       title: '<strong>Take Away</strong>',
       type: 'info',
       html:
-        'Necesitas tener un pedido pronto y lo queres ir a buscar? Selecciona el restaurante el la lista, y hace el pedido!',
+        '¿Necesitás tener un pedido pronto y lo querés ir a buscar? Seleccioná el restaurante el la lista, y hacé el pedido!',
       showCloseButton: true,
       focusConfirm: false,
       confirmButtonText:
@@ -83,12 +92,12 @@ export class HomeSelectorPage {
     // this.nav.setRoot(HomePage);
   }
 
-  goToBookings(){
+  goToBookings() {
     Swal({
     title: '<strong>Reservar una Mesa</strong>',
     type: 'info',
     html:
-      'Buscas reservar mesa en un restaurante? Seleccionalo en la lista, y simplemente seguí los pasos para reservar tu mesa.',
+      '¿Buscás reservar mesa en un restaurante? Seleccionalo en la lista, y haz tu reserva. ¡También podes pre ordenar tu plato!',
     showCloseButton: true,
     focusConfirm: false,
     confirmButtonText:
@@ -99,7 +108,7 @@ export class HomeSelectorPage {
     // this.nav.setRoot(SelectBookingPage);
   }
 
-  goToBookingOrder(){
+  goToBookingOrder() {
   //     Swal({
   //   type: 'error',
   //   title: '<strong>Oops...</strong>',
@@ -121,23 +130,30 @@ export class HomeSelectorPage {
     });
   }
 
-  next(){
+  next() {
     if (this.slides.isEnd()){
-      this.userProvider.removeFirstLogin();
-      this.nav.setRoot(LandingPage);
-    }
-    else{
+      this.skip();
+    } else {
       this.slidesImgIndex++;
       this.slides.slideNext();
     }
   }
 
   skip() {
-    this.userProvider.removeFirstLogin();
+    if (this.termsAndConditionsWereAcepted) {
+      this.user ? this.userProvider.removeFirstLogin() : this.commonCodeProvider.guestTutorialShown();
+      this.goHome();
+    } else {
+      this.swalProvider.showInfo(ERROR_AGREE_TERMS, 'error');
+    }
+  }
+
+  goHome() {
     this.nav.setRoot(LandingPage);
   }
 
-  goHome(){
-    this.nav.setRoot(LandingPage);
+  termsAndConditions() {
+    const modal = this.modalController.create(TermsAndConditions);
+    modal.present();
   }
 }

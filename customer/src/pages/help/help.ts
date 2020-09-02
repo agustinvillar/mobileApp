@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, MenuController, Platform, NavParams } from 'ionic-angular';
+import { NavController, MenuController, Platform, NavParams, ModalController } from 'ionic-angular';
 import { ShareAppPage } from "../shareApp/shareApp";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
@@ -10,6 +10,7 @@ import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { DEPLOY_VERSION} from '../../providers/constants';
+import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 
 @Component({
   selector: 'page-help',
@@ -27,14 +28,20 @@ export class HelpPage {
   
   constructor(
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
-    public navParams: NavParams, public platform: Platform
+    public navParams: NavParams, public platform: Platform, private modalController : ModalController
   ) {
-    platform.registerBackButtonAction(() =>{
-      this.nav.pop();
-    })
+   
     menuCtrl.enable(false);
     this.deployVersion = DEPLOY_VERSION;
     this.initFAQ();
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() =>{
+      if(this.nav.canGoBack()){
+        this.nav.pop();
+      }
+    })
   }
 
   initFAQ() {
@@ -67,6 +74,11 @@ export class HelpPage {
 
   goToHelpEatOnArrival(){
     this.nav.push(HelpEatOnArrival);
+  }
+
+  goToTermAndConditions(){
+    const modal = this.modalController.create(TermsAndConditions);
+    modal.present();
   }
 }
 

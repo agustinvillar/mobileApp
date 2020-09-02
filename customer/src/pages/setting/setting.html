@@ -17,11 +17,13 @@
     <div>
       <ion-row text-center class="profile-img-row">
         <ion-col *ngIf="user">
-          <img class="profile-picture" [src]="user?.photoUrl" (load)="user.photoIsLoaded = true" [hidden]="!user.photoIsLoaded" (click)="chooseFileUserPhoto()">
-          <img src="{{ 'assets/img/profile_image.svg' }}" [hidden]="user.photoIsLoaded">
+          <img class="profile-picture" [src]="user?.photoUrl" (ionImgDidLoad)="imageDidLoad()" (click)="chooseFileUserPhoto()">
           <form ngNoForm>
             <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()" hidden>
           </form>
+          <ion-col *ngIf="user.photoIsLoaded" class="link">
+            <span (tap)="removePhoto(user)" tappable>quitar foto</span>              
+          </ion-col>
         </ion-col>
       </ion-row>
     </div>
@@ -38,12 +40,19 @@
           </ion-item>
           <ion-item>
             <ion-label stacked color="primary">correo</ion-label>
-            <ion-input *ngIf="user" type="text" formControlName="email"></ion-input>
+            <ion-input *ngIf="user" type="text" formControlName="email" disabled></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked color="primary">teléfono</ion-label>
-            <ion-input *ngIf="user" type="text" formControlName="phone"></ion-input>
+            <ion-input *ngIf="user && user.phone" type="text" value="{{ user.phone }}" disabled></ion-input>
           </ion-item>
+          <ion-row>
+            <ion-col class="link">
+              <span (tap)="changePhone()" tappable>
+                {{ (user && user.phone) ? 'cambiar' : 'agregar' }}
+              </span>              
+            </ion-col>
+          </ion-row>
         </ion-list>
       </div>
 
@@ -87,7 +96,7 @@
           <ion-col class="data-title">Tus tarjetas</ion-col>
         </ion-row>
         
-        <ion-list *ngIf="this.cards && this.cards.length > 0" class="list-no-border">
+        <ion-list *ngIf="this.cards && this.cards.length > 0" class="list-no-border margin-top">
           <ion-item *ngFor="let card of this.cards">
             <ion-avatar item-start>
               <img [src]="card.PaymentMethod.SecureThumbnail">
@@ -137,7 +146,7 @@
         <ion-row>
           <ion-col class="data-title">Gestionar notificaciones</ion-col>
         </ion-row>
-        <ion-list class="list-no-border margin-top">
+        <ion-list class="list-no-border notifications-list">
           <ion-item>
             <ion-label color="primary">Permitir notificaciones de Menoo</ion-label>
             <ion-toggle *ngIf="user" formControlName="notificationsEnabled"></ion-toggle>
@@ -149,6 +158,17 @@
         </ion-list>
       </div>
 
+      <div class="logout-block">      
+        <div>
+          <ion-row>          
+            <ion-col>
+              <span (tap)="logout()" tappable>
+                <ion-icon name="ios-log-out"></ion-icon> Cerrar sesión
+              </span>
+            </ion-col>
+          </ion-row>
+        </div>
+      </div>
     </div>
   </ion-grid>
 </ion-content>

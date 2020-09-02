@@ -48,7 +48,7 @@ export class CartProvider {
   }
 
   // add item to cart
-  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string) {
+  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean) {
     let itemFound = false;
     options = (options && options.length) ? options : null;
     if (this.cart.items && this.cart.items.length > 0 && this.cart.store && this.cart.store.id != store.id) {
@@ -73,10 +73,14 @@ export class CartProvider {
     }
     // if item can not be found, add item object to cart
     if (!itemFound) {
-      let subtotal = item.price;
+      let subtotal;
+      if(itemIsTA && item.priceTA && item.priceTA>0)
+        subtotal = item.priceTA;
+      else 
+        subtotal = item.price;
       if (options && options.length) {
         options.forEach(opt => {
-          subtotal += Number(opt.price);
+          subtotal +=( Number(opt.price) *  Number(opt.qty));
         });
       }
       if (!store.logoImage) {
@@ -89,12 +93,17 @@ export class CartProvider {
           logoImage: store.logoImage
         };
       }
+      let price;
+      if(itemIsTA && item.priceTA && item.priceTA>0)
+        price = item.priceTA;
+      else
+        price = item.price;
       this.cart.items.push(
         {
           id: item.id,
           name: item.name,
           guestComment: guestComment,
-          price: item.price,
+          price: price,
           quantity: quantity,
           thumbnail: item.thumbnail,
           options: options,

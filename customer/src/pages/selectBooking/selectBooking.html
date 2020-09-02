@@ -31,7 +31,7 @@
         </ion-row>
         <ion-row text-center>
           <ion-col>
-            <h2>no tienes reservas programadas</h2>
+            <h2>No tienes reservas programadas</h2>
           </ion-col>
         </ion-row>
       </ion-col>
@@ -53,6 +53,19 @@
             <img src="assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
           </ion-item>
         </ion-card-header>
+        <ion-card-header *ngIf="booking.bookingState == 'aceptada'" text-center color="white"
+        class="background-aceptada">
+        <ion-item>
+          reserva aceptada
+        </ion-item>
+      </ion-card-header>
+      <ion-card-header *ngIf="booking.bookingState == 'asistida'" text-center color="white"
+      class="background-asistida">
+      <ion-item>
+        reserva asitida
+        <img src="assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
+      </ion-item>
+    </ion-card-header>
 
         <ion-item>
           <ion-thumbnail item-start>

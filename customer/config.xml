@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.ionicframework.morfiCustomer0ce86dae" ios-CFBundleVersion="0.0.6" version="0.0.7" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.ionicframework.morfiCustomer0ce86dae" ios-CFBundleVersion="0.0.1" version="1.1.2" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Menoo</name>
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
@@ -29,6 +29,7 @@
     <preference name="SplashScreenHeight" value="230" />
     <platform name="android">
         <allow-intent href="market:*" />
+        <preference name="AndroidLaunchMode" value="singleTask" />
         <icon density="ldpi" src="resources/android/icon/drawable-ldpi-icon.png" />
         <icon density="mdpi" src="resources/android/icon/drawable-mdpi-icon.png" />
         <icon density="hdpi" src="resources/android/icon/drawable-hdpi-icon.png" />
@@ -110,9 +111,14 @@
         <edit-config file="*-Info.plist" mode="merge" target="NSLocationAlwaysUsageDescription">
             <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
         </edit-config>
-        <config-file parent="NSCameraUsageDescription" platform="ios" target="*-Info.plist">
+        <edit-config file="*-Info.plist" mode="merge" target="NSCameraUsageDescription">
             <string>Para que puedas unirte a una mesa al leer el código QR</string>
-        </config-file>
+        </edit-config>
+        <edit-config file="*-Info.plist" mode="overwrite" target="UIBackgroundModes">
+            <array>
+                <string>remote-notification</string>
+            </array>
+        </edit-config>
         <config-file parent="UIUserInterfaceStyle" platform="ios" target="*-Info.plist">
             <string>Light</string>
         </config-file>
@@ -143,14 +149,13 @@
     <allow-navigation href="http://192.168.1.45:8100" />
     <allow-navigation href="http://192.168.1.42:8100" />
     <universal-links>
-        <host name="DYNAMIC_LINK_DOMAIN" scheme="https://morficustomer0ce86dae.page.link" />
-        <host name="AUTH_DOMAIN" scheme="comemosya.firebaseapp.com">
+        <host name="morficustomer0ce86dae.page.link" scheme="https" />
+        <host name="comemosya.firebaseapp.com" scheme="https">
             <path url="/__/auth/callback" />
         </host>
     </universal-links>
     <allow-navigation href="http://192.168.1.47:8100" />
     <plugin name="cordova-plugin-console" spec="^1.1.0" />
-    <plugin name="cordova-plugin-device" spec="^1.1.7" />
     <plugin name="cordova-plugin-statusbar" spec="^2.4.3" />
     <plugin name="cordova-plugin-whitelist" spec="^1.3.4" />
     <plugin name="cordova-plugin-geolocation" spec="^2.4.3">
@@ -173,10 +178,7 @@
     <plugin name="phonegap-plugin-barcodescanner" spec="^8.1.0">
         <variable name="ANDROID_SUPPORT_V4_VERSION" value="27.+" />
     </plugin>
-    <plugin name="cordova-plugin-buildinfo" spec="2.0.2" />
-    <plugin name="cordova-universal-links-plugin" spec="~1.2.1" />
-    <plugin name="cordova-plugin-browsertab" spec="0.2.0" />
-    <plugin name="phonegap-plugin-barcodescanner" spec="~8.0.1" />
-    <plugin name="kommunicate-cordova-plugin" spec="0.4.14" />
+    <plugin name="kommunicate-cordova-plugin" spec="0.5.0" />
     <plugin name="cordova-plugin-splashscreen" spec="^5.0.3" />
+    <plugin name="cordova-plugin-device" spec="^1.1.7" />
 </widget>

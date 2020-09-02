@@ -2,6 +2,9 @@ import { Component } from '@angular/core';
 import { NavParams, ViewController, Platform, NavController } from 'ionic-angular';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
+import { LandingPage } from '../landing/landing';
+import { UserProvider } from '../../providers/user/user';
+import { User } from '../../models/user';
 
 
 @Component({
@@ -33,12 +36,13 @@ export class FiltersPage {
     {
       id: 5,
       name: "favoritos",
-      sortName: "fav"
+      sortName: "fav",
+      auth: true
     }
   ];
 
-  filterOpen :boolean;
-  filterAvailable : boolean;
+  filterOpen: boolean;
+  filterAvailable: boolean;
   filterPriceRange: boolean;
   filterFavorites: boolean;
   filterHypertensive: boolean;
@@ -47,37 +51,51 @@ export class FiltersPage {
   sort: string;
   showServices: boolean;
   showMood: boolean;
-  
+
   LOWER_RANGE = 100;
   UPPER_RANGE = 2500;
-  dualValue2= {upper: this.UPPER_RANGE, lower: this.LOWER_RANGE};
+  dualValue2 = { upper: this.UPPER_RANGE, lower: this.LOWER_RANGE };
 
   servicesProvided: string[];
   moodInPlace: string[];
-  
+
   servicesFilters: string[] = [];
   moodFilters: string[] = [];
 
-  serviceSubscription:Subscription;
-  moodSubscription:Subscription;
+  serviceSubscription: Subscription;
+  moodSubscription: Subscription;
+  user: User;
 
-  constructor(public viewCtrl: ViewController, params: NavParams, platform: Platform, public navCtrl: NavController, public settingProvider: SettingsProvider) {
-    
+  constructor(
+    public viewCtrl: ViewController, params: NavParams,private platform: Platform, public navCtrl: NavController, 
+    public settingProvider: SettingsProvider, public userProvider: UserProvider
+  ) {
+    this.user = this.userProvider.getCurrentUser();
     this.serviceSubscription = this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
 
-  this.moodSubscription = this.settingProvider.getMoodInPlace().subscribe(mood => {
+    this.moodSubscription = this.settingProvider.getMoodInPlace().subscribe(mood => {
       this.moodInPlace = mood.Options;
     });
 
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
-    platform.registerBackButtonAction(() =>{
-        this.navCtrl.pop();
-    });
+
     this.showMood = false;
     this.showServices = false;
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.navCtrl.canGoBack()) {
+        if (this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        } else {
+          this.navCtrl.setRoot(LandingPage)
+        }
+      }
+    });
   }
 
   resetFilters() {
@@ -90,7 +108,7 @@ export class FiltersPage {
     this.sort = '';
     this.resetPriceRange();
   }
-  
+
   resetPriceRange() {
     this.dualValue2 = {
       upper: this.UPPER_RANGE,
@@ -109,25 +127,25 @@ export class FiltersPage {
   // hide modal
   dismiss() {
     this.viewCtrl.dismiss('dismiss');
-    if(this.serviceSubscription) this.serviceSubscription.unsubscribe();
-    if(this.moodSubscription) this.moodSubscription.unsubscribe();
+    if (this.serviceSubscription) this.serviceSubscription.unsubscribe();
+    if (this.moodSubscription) this.moodSubscription.unsubscribe();
   }
 
-  addServiceFilter(service: string){
-    if(this.servicesFilters){
-      if(!this.servicesFilters.includes(service)){
+  addServiceFilter(service: string) {
+    if (this.servicesFilters) {
+      if (!this.servicesFilters.includes(service)) {
         this.servicesFilters.push(service);
-      }else{
+      } else {
         this.servicesFilters = this.servicesFilters.filter(s => s.toString() !== service.toString());
       }
     }
   }
 
-  addMoodFilter(mood: string){
-    if(this.moodFilters){
-      if(!this.moodFilters.includes(mood)){
+  addMoodFilter(mood: string) {
+    if (this.moodFilters) {
+      if (!this.moodFilters.includes(mood)) {
         this.moodFilters.push(mood);
-      }else{
+      } else {
         this.moodFilters = this.moodFilters.filter(s => s.toString() !== mood.toString());
       }
     }
@@ -136,7 +154,7 @@ export class FiltersPage {
   // apply and hide modal
   applyFilter() {
     this.checkPriceFilter();
-    let data = {'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4','favorite': this.filterFavorites, 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters};
+    let data = { 'availability': this.filterAvailable, 'open': this.filterOpen, 'calification': '4', 'sort': this.sort, 'priceRange': this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters };
     this.viewCtrl.dismiss(data);
   }
 

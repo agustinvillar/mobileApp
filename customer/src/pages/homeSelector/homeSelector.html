@@ -1,12 +1,12 @@
-<ion-header  *ngIf="this.user.firstLogin" no-border>
-  <ion-navbar hideBackButton text-end>    
-    <p class="skip-link" (tap)="skip()" tappable>omitir</p>
+<ion-header *ngIf="showTutorial" no-border>
+  <ion-navbar hideBackButton text-end>
+    <p (tap)="skip()" [ngClass]="!termsAndConditionsWereAcepted ? 'text-light skip-link' : 'skip-link'" tappable>omitir</p>
   </ion-navbar>
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>
-    <ion-slides *ngIf="this.user.firstLogin" pager #slides zoom="false">
+  <ion-grid *ngIf="showTutorial">
+    <ion-slides pager #slides zoom="false">
       <ion-slide *ngFor="let slide of slidesData">             
         <ion-row>
           <ion-col>
@@ -21,5 +21,11 @@
         </ion-row>                    
       </ion-slide>
     </ion-slides>
+    <ion-row>
+      <ion-col class="terms">
+        <ion-checkbox color="white" checked="false" [(ngModel)]="termsAndConditionsWereAcepted"></ion-checkbox>
+        <span class="link" (tap)="termsAndConditions()" tappable>Aceptar términos y condiciones</span>
+      </ion-col>
+    </ion-row>
   </ion-grid>
 </ion-content>

@@ -35,7 +35,8 @@ export enum cancelSource {
 
 export enum PaymentType { 
     TARJETA = 'TARJETA', 
-    EFECTIVO = 'EFECTIVO' 
+    EFECTIVO = 'EFECTIVO',
+    POS = 'POS'
 }
 
 export enum tipType { 
@@ -52,4 +53,9 @@ export enum PaymentOrderType {
 
 export enum PaymentStatus{
     REFUNDED = 'REFUNDED'
+}
+
+export enum ConnectionStatus{
+    Online,
+    Offline
 }

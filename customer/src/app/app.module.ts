@@ -5,6 +5,7 @@ import { NgModule } from '@angular/core';
 import { IonicImageViewerModule } from 'ionic-img-viewer';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
+import { SendCodePhonePage } from '../pages/verify-number-phone/verify-number-phone';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
@@ -62,10 +63,8 @@ import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { CartPage } from '../pages/cart/cart';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
-import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
 import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
 import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
-import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
@@ -121,7 +120,6 @@ import { NotificationUserAlert } from '../shared/notificationUserAlert/notificat
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
-import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { GeoPayProvider } from '../providers/geo-pay/geo-pay';
 import { PayMercadoPagoPage } from '../pages/pay-mercado-pago/pay-mercado-pago';
@@ -133,20 +131,28 @@ import { ModalShareReceiptPage } from '../pages/modal-share-receipt/modal-share-
 import { Screenshot } from '@ionic-native/screenshot';
 import { SocialSharing } from '@ionic-native/social-sharing';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DatePipe } from '../pipes/date/date';
 import { IntervalsProvider } from '../providers/intervals/intervals';
+import { NetworkProvider } from '../providers/network/network';
+import { Market } from '@ionic-native/market';
+import { PipesModule } from '../pipes/pipes.module';
+import { Facebook } from '@ionic-native/facebook';
+import { GooglePlus } from '@ionic-native/google-plus';
+import { NewsProvider } from '../providers/news/news';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
+import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 
 // AF2 Settings
+//DEPLOY CHANGES
 //TOGGLE TO TESTING
  
-  /*export const firebaseConfig = {
-   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-   authDomain: "comemosya.firebaseapp.com",
-   databaseURL: "https://comemosya.firebaseio.com",
-   projectId: "comemosya",
-   storageBucket: "comemosya.appspot.com",
-   messagingSenderId: "713407117701"
- };*/
+//   export const firebaseConfig = {
+//    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+//    authDomain: "comemosya.firebaseapp.com",
+//    databaseURL: "https://comemosya.firebaseio.com",
+//    projectId: "comemosya",
+//    storageBucket: "comemosya.appspot.com",
+//    messagingSenderId: "713407117701"
+//  };
   export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
@@ -159,8 +165,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 
 @NgModule({
   declarations: [
+    SendCodePhonePage,
     MyApp,
-    DatePipe,
     AboutPage,
     forgotPasswordPage,
     ModalqrPage,
@@ -168,10 +174,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     ModalOrderPage,
     SelectBookingPage,
     NetworkunavailablePage,
-    BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
-    TableOpeningPage,
     CloseTablePage,
     CloseTableCheckoutPage,
     StoreMapPage,
@@ -180,7 +184,6 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     ModalbookorderPage,
     ChatDetailPage,
     ChatsPage,
-    AdministratebookPage,
     ResetpasswordPage,
     FiltersPage,
     FavoritePage,
@@ -210,6 +213,7 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     OrdersPage,
+    NewsmodalPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalGuestsPage,
@@ -225,7 +229,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
-    MercadoPagoAddCardPage
+    MercadoPagoAddCardPage,
+    TermsAndConditions
   ],
   imports: [
     HttpModule,
@@ -239,7 +244,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
       iconMode: 'md',
       swipeBackEnabled: false,
       scrollAssist: false,
-      autoFocusAssist: false
+      autoFocusAssist: false,
+      navExitApp: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),
@@ -255,11 +261,13 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     IonicStorageModule.forRoot({
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
-    })
+    }),
+    PipesModule
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
   entryComponents: [
+    SendCodePhonePage,
     MyApp,
     AboutPage,
     ModalOrderPage,
@@ -270,10 +278,9 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
-    BookingOpeningPage,
+    NewsmodalPage,
     BookingCreationPage,
     BookingCreationLandingPage,
-    TableOpeningPage,
     PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
@@ -281,7 +288,6 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     FiltersPage,
     CloseTablePage,
     CloseTableCheckoutPage,
-    AdministratebookPage,
     ChatDetailPage,
     ChatsPage,
     MapPage,
@@ -324,7 +330,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
-    MercadoPagoAddCardPage
+    MercadoPagoAddCardPage,
+    TermsAndConditions
   ],
   providers: [
     LocationAccuracy,
@@ -338,6 +345,7 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
+    Market,
     Screenshot,
     CategoryStoreProvider,
     ItemProvider,
@@ -371,7 +379,11 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     GeoPayProvider,
     MercadoPagoProvider,
     PaymentProvider,
-    IntervalsProvider
+    IntervalsProvider,
+    NetworkProvider,
+    Facebook,
+    GooglePlus,
+    NewsProvider
     /* import services */
   ]
 })

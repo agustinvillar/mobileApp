@@ -85,6 +85,27 @@ export class SwalProvider {
     );
   }
 
+  showInput(
+    content: string,
+    inputType: any,
+    inputPlaceholder: string,
+    type: string
+  ) {
+    let html = this.getInputHtml(content, type);
+
+    return Swal(
+      {
+        html: html,
+        input: inputType,
+        inputPlaceholder: inputPlaceholder,
+        showCloseButton: true,
+        confirmButtonText: 'continuar',
+        showCancelButton: true,
+        cancelButtonText: 'cancelar'
+      }
+    );
+  }
+
   showNotification(msg: string, confirmLabel: string, type: string) {
     return this.show(
       this.getNotificationHtml(msg, confirmLabel, type)
@@ -132,6 +153,12 @@ export class SwalProvider {
     )
   }
 
+  showMinVersion(msg, buttonmsg, type){
+    return this.show(
+      this.getMinVersionHtml(msg, buttonmsg, type)
+    )
+  }
+
   showManageBooking(confirmStay: boolean) {
     return this.show(
       this.getManageBookingHtml(confirmStay)
@@ -169,6 +196,19 @@ export class SwalProvider {
   }
   showIsEditingError() {
     return this.showInfo('El restaurante no está disponible.', 'error');
+  }
+
+  getInputHtml(content: string, type: string) {
+    let img = this.getTypeImg(type);
+
+    return "<div class='swal-container'>" +
+      "<ion-row class='swal-img'>" +
+      "<ion-col><img src='assets/img/" + img + "'></ion-col>" +
+      "</ion-row>" +
+      "<ion-row class='swal-header'>" +
+      "<ion-col>" + content + "</ion-col>" +
+      "</ion-row>" +
+      "</div>";
   }
 
   getInfoHtml(content: string, type: string, confirmButton: boolean) {
@@ -309,6 +349,24 @@ export class SwalProvider {
       "</div>";
   }
 
+  getMinVersionHtml(msg: string, confirmLabel: string, type: string){
+   return "<div class='swal-container'>" +
+      "<ion-row class='swal-img'>" +
+      "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>" +
+      "</ion-row>" +
+      "<div class='main-content main-content-wide'>" +
+      "<ion-row>" +
+      "<ion-col>" + msg + "</ion-col>" +
+      "</ion-row>" +
+      "</div>" +
+      "<div class='footer'>" +
+      "<ion-row>" +
+      '<button id="btnGiveOptionsAccept" type="button" role="button" class="button secondary-button">' + confirmLabel + '</button>' +
+      "</ion-row>" +
+      "</div>" +
+      "</div>";
+  }
+
   getNotificationHtmlOnlyCancel(msg: string, type: string) {
     return "<div class='swal-container'>" +
       "<ion-row class='swal-img'>" +
@@ -392,12 +450,20 @@ export class SwalProvider {
       "</div>";
   }
 
+  getNetworkUnavailableHTML(){
+    return "¡Por favor verifique su conexion a internet antes de continuar utilizando Menoo!";
+  }
+
+  getDatabaseStatusHTML(){
+    return "¡Menoo no esta disponible en este momento, intente mas tarde!"
+  }
+
   getCancelBookingHtml(debt) {
     let debtMsg = "<div class='main-content main-content-wide'>";
     if (debt) {
       debtMsg += "<ion-row>" +
         "<ion-col>" +
-        "Seguro que deseas cancelar la reserva?"
+        "¿Seguro que deseas cancelar la reserva?"
       "</ion-col>" +
         "</ion-row>";
     }
@@ -451,7 +517,7 @@ export class SwalProvider {
       "<ion-col><img src='assets/img/question_img.svg'></ion-col>" +
       "</ion-row>" +
       "<ion-row class='swal-header'>" +
-      "<ion-col>confirmar la reserva?</ion-col>" +
+      "<ion-col>¿Confirmar la reserva?</ion-col>" +
       "</ion-row>" +
       "<div class='main-content'>" +
       "<ion-row>" +

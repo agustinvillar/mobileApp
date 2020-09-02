@@ -4,6 +4,8 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { LandingPage } from '../landing/landing';
+import { QR_ACTION_JOIN_TABLE, MENOO_DOWNLOAD_URL } from '../../providers/constants';
 
 /*
  Generated class for the LoginPage page.
@@ -30,7 +32,7 @@ export class ShareTablePage {
       let id = this.tableProvider.getCurrentTableOpeningFamily().id;
       this.settingsProvider.getShareNums().take(1).subscribe(nums => {
         let array: any = nums;
-        this.qrCode = "https://www.menoo.com.uy/download.html?" + btoa(id + "_" + this.tableOpeningFamily.tableNumberId + "_" + true);
+        this.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_JOIN_TABLE + "-" + btoa(id + "_" + this.tableOpeningFamily.tableNumberId);
         this.shortCode = (Math.floor(Math.random() * 900) + 100).toString();
         while (this.checkIfContained(nums, this.shortCode)) {
           this.shortCode = (Math.floor(Math.random() * 900) + 100).toString();
@@ -56,7 +58,11 @@ export class ShareTablePage {
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      this.nav.pop();
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      } else {
+        this.nav.setRoot(LandingPage)
+      }
     })
   }
 }

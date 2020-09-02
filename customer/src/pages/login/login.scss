@@ -1,13 +1,23 @@
 page-login,
 .login {    
+  ion-header {
+    ion-navbar {
+      ion-title {
+        .toolbar-title {
+          color: color($colors, primary);
+        }
+      }
+    }
+  }
+
   ion-content {
     background-color: color($colors, white) !important;
 
     ion-grid {
       .img-row{
         flex: 1;
-        padding: 10% 2%;
-        object-fit: contain;
+        padding: 10% 2% 5%;
+        height: 100%;
         ion-col {
           height: 100%;
           ion-row {
@@ -16,6 +26,58 @@ page-login,
               height: 100%;
             }
           }
+        }
+      }
+    }
+
+    .footer-fixed {
+      padding: 0 10vw 2vh 10vw;
+
+      .continue-text {
+        font-size: 1.6rem;
+      }
+
+      .login-button {
+        text-transform: none;
+        color: black;
+        border-color: black;
+        background-color: white;
+        .button-inner {
+          justify-content: start;
+        }
+        img {
+          width: 2.1rem;
+        }
+        ion-icon {
+          font-size: 1.5em;
+        }
+      }
+      .facebook-button {
+        img {
+          width: 2.3rem;
+        }
+      }
+
+      .bottom-links {
+        margin: 4rem 0 1rem;
+        .separator {
+          margin: 0 0.6rem;
+          color: color($colors, 'primary');
+        }
+        .link {        
+          margin-top: 1.4rem;
+          margin-bottom: 1.2rem;
+          span {
+            font-family: Isidora;
+            font-size: 1.6rem;
+          }
+        }
+      }
+
+      @media (max-height: 568px) {      
+        padding: 0 6vw 2vh 6vw;
+        .bottom-links {
+          margin: 2rem 0 1rem;
         }
       }
     }

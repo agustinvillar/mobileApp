@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
 import { Navbar, ModalController, MenuController } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
-import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider, ViewTypes } from "../../providers/user/user";
@@ -18,15 +17,20 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { Subscription, Observable } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
+import { HomePage } from '../home/home';
+import { Market } from 'ionic-native';
+import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
+import { LoginPage } from '../login/login';
 declare var google: any;
 
 
@@ -37,6 +41,11 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
+  readonly RECOMMENDED_QUANTITY: number = 5;
+  readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
+  readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
+
   user: any;
   store: Store;
   cart: Cart;
@@ -57,7 +66,7 @@ export class AboutPage {
   isCloseDayCalendar: boolean = true;
   isTakeAwayOpen: boolean = true;
   promotions: Promotions[];
-
+  showSign: boolean = true;
   openText: string;
   navigation: number = 0;
   subscription: Subscription;
@@ -68,12 +77,16 @@ export class AboutPage {
   enteredOnceAlready:boolean = true;
   speciality: string = "";
 
+  enteredOnceAlready: boolean = true;
+  immediateTA: boolean;
+  marketPlace: Market;
+  recommendedItems: Array<Item> = [];  
 
   readonly filters = {
     info: 'info',
     menu: 'menu'
   };
-  infoFilter: string = this.filters.info;
+  infoFilter: string;
   showDescription: string = '';
 
   public map: any;
@@ -89,26 +102,14 @@ export class AboutPage {
     this.alertPresented = false;
     this.store = this.navParams.get('store');
     this.user = this.navParams.get('user');
+    this.marketPlace = this.navParams.get('market');
+    this.immediateTA = this.navParams.get('immediateTA');
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
     }
-    this.enteredOnceAlready=true;
+    this.enteredOnceAlready = true;
     this.today = moment(moment.now()).format("DD [de] MMM");
-    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
-      let restoExist = res.find(sto => {
-        return sto.id == this.store.id;
-      })
-      if (restoExist) {
-        this.store = restoExist;
-        this.storeChecks();
-        this.checkIfItsEditing(this.store);
-        this.initItemsSubs();
-      } else {
-        this.nav.pop();
-      }
-      if(this.store && this.store.promotions)
-        this.promotions = this.store.promotions.filter(p => p.active == true);
-    });
+
     this.applyNavigation();
     this.cart = this.cartProvider.get();
     platform.registerBackButtonAction(() => {
@@ -139,6 +140,7 @@ export class AboutPage {
         i++;
       });
     }
+    this.cart = this.cartProvider.get();    
   }
 
   setFavoriteProperty() {
@@ -149,15 +151,6 @@ export class AboutPage {
   }
 
   ionViewDidLeave() {
-    this.platform.registerBackButtonAction(() => {
-      if (this.navCtrl.canGoBack()) {
-        this.navCtrl.pop();
-      }
-      else {
-        this.platform.exitApp();
-      }
-    });
-
     this.cart = this.cartProvider.get();
     this.storeChecks();
   }
@@ -207,10 +200,12 @@ export class AboutPage {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.navigation = 0;
+        this.infoFilter = this.filters.menu;
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
         this.navigation = 1;
+        this.infoFilter = this.filters.menu;
         break;
       }
       case ViewTypes.TAKE_AWAY: {
@@ -218,15 +213,37 @@ export class AboutPage {
         this.infoFilter = this.filters.menu;
         break;
       }
+      case ViewTypes.MARKET_PLACE: {
+        this.navigation = 3;
+        this.infoFilter = this.filters.menu;
+        break;
+      }
     }
   }
   ionViewWillEnter() {
-    if(!this.enteredOnceAlready) this.initItemsSubs();
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.storeChecks();
+        this.checkIfItsEditing(this.store);
+        this.initItemsSubs();        
+      } else {
+        this.nav.pop();
+      }
+      if (this.store && this.store.promotions)
+        this.promotions = this.store.promotions.filter(p => p.active == true);
+    });
+    if (!this.enteredOnceAlready) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "AboutPage") {
         if (this.navCtrl.canGoBack()) {
           this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
+        } else {
+          this.nav.setRoot(HomePage)
         }
       }
     });
@@ -245,53 +262,66 @@ export class AboutPage {
     this.showDescription = (this.showDescription !== name) ? name : '';
   }
 
-  async initItemsSubs() {
+  initItemsSubs() {
     let catego;
-    await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
-      let aux: any = res;
-      this.menu = [];
-      this.store.categoryStore.sort(function(a, b) {
-        let nameA = a.name.toUpperCase(); // ignore upper and lowercase
-        let nameB = b.name.toUpperCase(); // ignore upper and lowercase
-        if (nameA < nameB) {
-          return -1;
-        }
-        if (nameA > nameB) {
-          return 1;
-        }
-        return 0;
-      });
-      for (let category of this.store.categoryStore) {
-        if (category.customCategory) {
-          let items = aux.filter(item => {
-            return item.categoryId == category.categoryId && item.isActive;
-          })
-          if (items.length > 0) {
-            this.menu.push({
-              name: category.name,
-              fileName: category.thumbnail,
-              items: items
-            });
+    this.categoryItemsSubscription.push(
+      this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+        if (res.length === 0) { return; }
+
+        let aux: any = res;
+        this.menu = [];
+        this.store.categoryStore = this.store.categoryStore.sort(function(a, b) {
+          let nameA = a.name.toUpperCase(); // ignore upper and lowercase
+          let nameB = b.name.toUpperCase(); // ignore upper and lowercase
+          if (nameA < nameB) {
+            return -1;
           }
-        } else {
-          let items = aux.filter(item => {
-            return item.categoryId == category.categoryId && item.isActive;
-          })
-          catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId; 
-          });
-          if (items.length > 0) {
-            this.menu.push({
-              name: category.name,
-              fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
-              items: items
+          if (nameA > nameB) {
+            return 1;
+          }
+          return 0;
+        }).filter(cat => {
+          return cat.isActive != false;
+        });
+        for (let category of this.store.categoryStore) {
+          if (category.customCategory) {
+            let items = aux.sort((a, b) => {
+              return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+            }).filter(item => {
+              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+            })
+            if (items.length > 0) {
+              this.menu.push({
+                name: category.name,
+                fileName: category.thumbnail,
+                items: items
+              });
+            }
+          } else {
+            let items = aux.sort((a, b) => {
+              return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+            }).filter(item => {
+              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+            })
+            catego = this.categoryProvider.getCategories().find(cat => {
+              return cat.id == category.categoryId || cat.id == category.id;
             });
+            if (items.length > 0) {
+              this.menu.push({
+                name: category.name,
+                fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
+                items: items
+              });
+            }
           }
         }
-      }
-      this.cartProvider.refreshCart();
-      this.hideLoader();
-    }))
+        this.cartProvider.refreshCart();      
+        if (this.navigation != 0 && this.recommendedItems.length == 0) {
+          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore);
+        }
+        this.hideLoader();
+      })
+    )
   }
 
   storeChecks() {
@@ -300,9 +330,10 @@ export class AboutPage {
     this.isOpen = result.status != false;
     this.openText = result.text;
     this.store.hasAvailability = this.checkStoreHasAvailability();
-    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
+    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time);
     this.checkTakeAwayAvailability();
   }
+
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
@@ -344,11 +375,39 @@ export class AboutPage {
   }
 
   checkTakeAwayAvailability() {
-    this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
+    this.generalProvider.getServerTime().then(time => {
+      let indexOfWeek = moment().day();
+      this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
+        && this.store.categoryStore
+        && this.store.categoryStore.length > 0
+        && this.store.availability;
+      if(this.navigation != 0 && this.showSign) {
+        if (!this.isTakeAwayOpen) {
+          this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info');
+        }
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        let shift = this.commonCodeProvider.checkShift(this.store, now, true);
+        let firstOpenVsNow = shift.closes > now;
+        let secondShiftVsNow = shift.secondCloses && shift.secondCloses > now;
+        if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
+          if(this.userProvider.getNavigation() == ViewTypes.TAKE_AWAY) {
+            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+            this.isTakeAwayOpen = false;
+            this.nav.pop();
+          } else {
+            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+            this.isTakeAwayOpen = false;
+            this.nav.pop();
+          }
+        }
+        this.showSign = false;
+      }
+    });
   }
 
   createBooking(store) {
-    this.nav.push(BookingCreationPage, { store: store });
+    this.user = this.userProvider.getCurrentUser();
+    this.user ? this.nav.push(BookingCreationPage, { store: store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
   //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
@@ -375,13 +434,16 @@ export class AboutPage {
   }
 
   openTable(store) {
+    this.user = this.userProvider.getCurrentUser();
+    if (!this.user) { return this.navCtrl.push(LoginPage, { loginNeeded: true }); }
+
     this.loadingProvider.present('Cargando...');
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let i = now.day();
       if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.storeIsOpen(this.store, now)) {
         this.loadingProvider.dismiss();
-        this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
+        this.nav.push(ModalJoinTablePage, { storeId: store.id });
       } else {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(
@@ -477,16 +539,28 @@ export class AboutPage {
   }
 
   viewItem(item) {
-    this.nav.push(ItemPage, {
-      item: item,
-      store: this.store,
-      isTakeAway: true
-    })
+    if((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3 )&& 
+    this.commonCodeProvider.storeIsOpen(this.store, this.generalProvider.getCalculatedTime()).status)){
+      this.user = this.userProvider.getCurrentUser();
+      if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
+      this.loadingProvider.present();
+      this.nav.push(ItemPage, {
+        item: item,
+        store: this.store,
+        isTakeAway: this.navigation==2
+      })
+    }
   }
 
   goToCart() {
-    this.nav.push(CartPage, {
-      isTakeAway: true, store: this.store
-    });
+    if((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3 )&& 
+    this.commonCodeProvider.storeIsOpen(this.store, this.generalProvider.getCalculatedTime()).status)){
+      this.user = this.userProvider.getCurrentUser();
+      this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store, immediateTA: this.immediateTA, market:this.marketPlace }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
+    }
+  }
+
+  onImageLoad(e) {
+    e.target.className = "background-secondary";
   }
 }

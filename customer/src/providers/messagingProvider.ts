@@ -39,29 +39,33 @@ export class MessagingProvider {
     this.subscribeToPushNotifications();
   }
 
-  initializeFirebaseIOS() {
-    this.firebase.grantPermission()
-      .then(() => {
-        this.firebase.getToken().then(token => {
-          // this.saveTokenToFirestore(token);
-        });
-        this.firebase.onTokenRefresh().subscribe(token => {
-          // this.saveTokenToFirestore(token);
-        });
-        this.subscribeToPushNotifications();
-      })
-      .catch(e => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "MessagingProvider",
-          function: "initializeFirebaseIOS L47",
-          module: "mobileApp"
+  initializeFirebaseIOS() {    
+    this.firebase.hasPermission().then(permission => {
+        if (!permission) {            
+          this.firebase.grantPermission()
+            .then(() => {
+              this.firebase.getToken().then(token => {
+                // this.saveTokenToFirestore(token);
+              });
+              this.firebase.onTokenRefresh().subscribe(token => {
+                // this.saveTokenToFirestore(token);
+              });
+              this.subscribeToPushNotifications();
+            })
+            .catch(e => {
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "MessagingProvider",
+                function: "initializeFirebaseIOS L47",
+                module: "mobileApp"
+              }
+              this.logProvider.addError(error);
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
+            });
         }
-        this.logProvider.addError(error);
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
+    });
   }
 
   subscribeToPushNotifications() {

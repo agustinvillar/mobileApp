@@ -1,9 +1,11 @@
-export const DEPLOY_VERSION = '1.0.1';
-
+export const DEPLOY_VERSION = '1.0.25';
+//DEPLOY CHANGES
+export const PROD_VERSION = '1.1.1';
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
-export let DEFAULT_CAT_THUMB = 'assets/img/categories/defaultImage.png';
-export let DEFAULT_ITEM_THUMB = 'assets/img/categories/defaultImage.png';
 export let DEFAULT_STORE_LOGO = 'assets/img/ionic.png';
+export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
+export let DEFAULT_GALLERY_IMG = 'assets/img/no_gallery_img.svg';
+export let DEFAULT_IMG_PLACEHOLDER = 'assets/img/categories/imagen_de_carga.png';
 export let BOOKING_DEBT_AMOUNT = 150;
 export let DENIED_ONCE = 'DENIED_ONCE';
 export let DENIED_ALWAYS = 'DENIED_ALWAYS';
@@ -19,12 +21,26 @@ export const INTERVAL_MINUTES = 15;
 export const SIXTY_MINUTES = 60;
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
 export const NOT_SHOW_STORE_BEYOND = 4; // 4 km
+export const NOT_OPEN_TABLE_BEYOND = 0.1; // 100 mts
 export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
 export const CATEGORY_ROUTE = "../assets/img/categories/";
 export const DISTANCE_ERROR = 0.05;
+export const RETRY_ACCOUNT_VERIFICATION = 10;
+export const QR_ACTION_OPEN_TABLE = 1;
+export const QR_ACTION_JOIN_TABLE = 2;
+export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
+export const QR_ACTION_MARKET_PLACE = 4;
+export const QR_ACTION_BOOKING = 5;
+
+export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
+export const BOOKING_PROXIMITY_MIN_LIMIT= 15;
+export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
+export const TERMS_AND_CONDITIONS_URL = "https://help.menoo.com.uy/article/Terminos-y-Condiciones";
+
+//DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION
 // export const API_URL = 'https://menooservices.com/';
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
@@ -32,6 +48,12 @@ export const DISTANCE_ERROR = 0.05;
 //TOGGLE TO TESTING
 export const API_URL = 'https://testing.menooservices.com/';
 export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
+
+export const GOOGLE_WEB_CLIENT_ID = '713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com';
+export const GOOGLE_LOGIN_OPTIONS = {
+  'webClientId': GOOGLE_WEB_CLIENT_ID,
+  'offline': false
+};
 
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{6,18}$/;
 export let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;

@@ -1,25 +1,41 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { Item } from "../../models/item";
-import { CartItem } from "../../models/cart-item";
 import { ItemReview } from "../../models/item-review";
 import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { CategoryStore } from '../../models/categoryStore';
+import { StoreProvider } from '../store/store';
+import { Store } from '../../models/store';
+import { Events } from 'ionic-angular';
 
-/*
- Generated class for the ItemProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class ItemProvider {
-  private itemCollection: AngularFirestoreCollection<Item>;
+  private allItems: Array<Item>;
+  private allRecommendedItems: Item[][];
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
-  items:Array<Item>;
+  public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
+  items: Array<Item>;
 
-  constructor(public afs: AngularFirestore) {
-    this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
+  private subscriptionsArray: Subscription[] = [];
+
+  constructor(
+    public afs: AngularFirestore, private commonProvider: CommonCodeProvider, public storeProvider: StoreProvider,
+    public events: Events
+  ) {
+    let allItemsSub = this.allSnapshot().subscribe(res => {
+      this.allItems = res;
+      this.subsToAllItemSubject.next(res);
+    });
+    let recommendedSub = this.getAllRecommended().subscribe(res => {
+      this.allRecommendedItems = res;
+      this.events.publish("allRecommendedItemsUpdate");
+    });
+
+    this.subscriptionsArray.push(allItemsSub, recommendedSub);
   }
 
   subToStoreItems(storeId) {
@@ -27,6 +43,7 @@ export class ItemProvider {
       return sub.storeId == storeId;
     })
     if (found) {
+      this.items = found.subject.value;
       return found.subject;
     } else {
       let newSub = { subscription: null, storeId: storeId, subject: new BehaviorSubject<Array<Item>>([]) }
@@ -46,8 +63,12 @@ export class ItemProvider {
     }
   }
 
-  getAllMemory(){
+  getAllMemory() {
     return this.items;
+  }
+
+  getAllMemoryNoStore() {
+    return this.allItems;
   }
 
   // get all items
@@ -68,6 +89,16 @@ export class ItemProvider {
         resolve(items);
       });
     });
+  }
+
+  allSnapshot() {
+    return this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Item;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    })
   }
 
   // get item by category id
@@ -96,7 +127,7 @@ export class ItemProvider {
     });
   }
 
-  findByStoreId(storeId, orderBy, orderDirection) {
+  findByStoreId(storeId: string, orderBy: string, orderDirection: firebase.firestore.OrderByDirection) {
     let item;
     let items = [];
     const db = firebase.firestore();
@@ -118,6 +149,25 @@ export class ItemProvider {
     });
   }
 
+  getAllRecommended() {    
+    return this.afs.collection<Item>('items', ref =>
+      ref.where('recommended', '==', true)
+      .where('isActive', '==', true)      
+      .orderBy('name', 'asc')
+    ).snapshotChanges().map(actions => {
+      let item;
+      let items = [];
+      actions.forEach(a => {
+        const data = a.payload.doc.data() as Item;
+        const id = a.payload.doc.id;
+        item = { id, ...data };
+        if (!items[item.storeId]) { items[item.storeId] = []; }
+        items[item.storeId].push(item);
+      });
+      return items;
+    });
+  }
+
   // get all reviews of items
   getReviews(itemId) {
     return this.afs.collection<ItemReview>('items/' + itemId + '/reviews').valueChanges();
@@ -125,6 +175,102 @@ export class ItemProvider {
 
   get(id: string) {
     return this.afs.doc<Item>('items/' + id).valueChanges();
+  }
+
+  getRecommended(quantity: number, categories?: CategoryStore[], currentItem?: Item) {
+    let recommendedItems = this.items.filter(item => {
+      let filterItem = currentItem ? (currentItem.id != item.id) : true;
+      let result = this.isRecommended(item) && filterItem;
+      if(result) {
+        for (let index = 0; index < categories.length; index++) {
+          if(categories[index].id == item.id || categories[index].id == item.categoryId){
+            if(categories[index].isActive) return true;
+            return false;
+          }
+        }
+      }
+      return false;
+    });
+
+    if (recommendedItems.length > 0)
+      return recommendedItems.slice(0, quantity);
+    else
+      return this.getByMostSold(categories, quantity, currentItem);
+  }
+
+  getByMostSold(categories?: CategoryStore[], quantity?: number, currentItem?: Item) {
+    let mostSoldItems = this.items.filter(item => {
+      let filterItem = currentItem ? (currentItem.id != item.id) : true;
+      let result = this.hasImage(item) && filterItem;
+      if(result) {
+        for (let index = 0; index < categories.length; index++) {
+          if(categories[index].id == item.id || categories[index].id == item.categoryId){
+            if(categories[index].isActive) return true;
+            return false;
+          }
+        }
+      }
+      return false;
+    });
+
+    mostSoldItems.sort((a, b) => {
+      if (a.soldCount > b.soldCount) { return -1 }
+      if (a.soldCount < b.soldCount) { return 1 }
+      return 0;
+    });
+    return quantity ? mostSoldItems.slice(0, quantity) : mostSoldItems;
+  }
+
+  //get one item from each store
+  getHomeRecommended(storeList: Array<Store>, quantity?: number) {
+    let sortedStoreList = this.commonProvider.cloneArray(storeList);
+    sortedStoreList.sort((a: Store, b: Store) => {
+      if (!a.class) return 0;
+      if (!b.class || a.class < b.class) { return -1; }
+      if (a.class > b.class) { return 1; }
+      return 0;
+    });
+
+    let recommendedItems = []; 
+    for (let index = 0; index < sortedStoreList.length; index++) { 
+      let item = this.getStoreRecommended(sortedStoreList[index]);
+      if (item) { 
+        recommendedItems.push(item);
+        if (quantity && recommendedItems.length === quantity) break;
+      }
+    }
+    return recommendedItems;
+  }
+
+  getStoreRecommended(store: Store) {
+    let returnItem;
+    let items = this.allRecommendedItems[store.id];
+
+    if (items) {
+      for (let index = 0; index < items.length; index++) { 
+        let item = items[index];
+        if (this.isRecommended(item)) {
+          returnItem = item;
+          returnItem.storeName = store.name;
+          break;
+        }
+      }    
+    }
+    return returnItem;
+  }
+
+  isRecommended(item) {
+    return item.recommended && this.hasImage(item);
+  }
+
+  hasImage(item: Item) {
+    return item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB;
+  }
+
+  ionViewDidLeave() {
+    this.subscriptionsArray.forEach(sub => {
+      if (sub) { sub.unsubscribe(); }
+    })
   }
 
 }

@@ -3,7 +3,6 @@ import { Component } from '@angular/core';
 import { NavController, MenuController, ModalController, Platform } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
-import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
 import { SettingsProvider } from '../../providers/settings/settings';
 import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
@@ -25,7 +24,7 @@ export class LoginWithMailPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
     public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-    public settingsProvider: SettingsProvider, public modalCtrl: ModalController, private platform: Platform    
+    public settingsProvider: SettingsProvider, public modalCtrl: ModalController, private platform: Platform   
   ) {
       this.menuCtrl.swipeEnable(false);
       platform.registerBackButtonAction(()=>{
@@ -69,36 +68,32 @@ export class LoginWithMailPage {
   login() {
     try {
       this.validateForm();
-      if(this.settingsProvider.getServerStatus()){
-        this.loadingProvider.present('Ingresando...');
-        this.userProvider.login(this.email, this.password).subscribe(authData => {
-        }, error => {
-          this.loadingProvider.dismiss();
-          this.swalProvider.showInfo(
-            "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
-            'error'
-          );
-        });
-      }else{
-        this.databaseError();
-      }
-    } catch (error) {
+      this.loadingProvider.present('Ingresando...');
+      this.userProvider.login(this.email, this.password).subscribe(authData => {
+      }, error => {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo(
+          "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
+          'error'
+        );
+      });
+    }
+    catch (error) {
       this.swalProvider.showInfo(error, 'error');
+    }
+  }
+
+  disableLogin() {
+    try {
+      this.validateForm();
+      return false;
+    } catch(e) {
+      return true;
     }
   }
 
   databaseError(){    
     this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente mas tarde.', 'error');
-  }
-
-  // login with facebook
-  loginWithFacebook() {
-    this.userProvider.loginWithFacebook();
-  }
-
-  // login with google
-  loginWithGoogle() {
-    this.userProvider.loginWithGoogle();
   }
 
   ionViewWillLeave(){

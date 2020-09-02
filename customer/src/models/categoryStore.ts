@@ -1,6 +1,7 @@
 import { NewCategory } from "./newCategory";
 
 export class CategoryStore {
+  id?:string;
   categoryId: string;
   storeId: string;
   name: string;
@@ -10,6 +11,7 @@ export class CategoryStore {
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
   fileName?: string;
+  isActive?: boolean;
   constructor() {
   }
 }

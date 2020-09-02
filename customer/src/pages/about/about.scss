@@ -3,6 +3,10 @@ page-about {
   -webkit-overflow-scrolling: touch;
   ion-slides {
     height: 35vh;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: auto;
+
     .swiper-container {
       border-radius: 12px 12px 0 0;
       overflow-x: hidden;
@@ -19,6 +23,7 @@ page-about {
         text-align: start;
         padding: 0.3rem 0 0 0.5rem;
         color: color($colors, white);
+        background: linear-gradient(0deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6797093837535014) 100%);
   
         .slide-header {
           flex-grow: unset;
@@ -61,12 +66,9 @@ page-about {
       }
     }
     
-    .no-photos {
-      background-image: url('../assets/img/no_gallery_img.svg');
-      background-size: auto;
-      background-position: center;
-      
+    .no-photos {      
       .slide-zoom {
+        background: none;
         color: color($colors, black);        
         .slide-header {
           padding-top: 0;
@@ -131,6 +133,48 @@ page-about {
     margin: 1rem 0;
     font-size: 1.6rem;
 
+    .recommended-container {
+      h3 {
+        padding-left: 1rem;
+      }
+
+      .recommended-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin: 0 -6.15vw 1.6rem -6.15vw;
+        
+        ion-col {
+          flex-grow: 0.5;
+          min-width: 45%;
+                    
+          p {
+            margin: 0;
+          }
+          .recommended-img-div {            
+            background-position: center;
+            background-size: cover;
+            margin-bottom: 0.4rem;
+            border-radius: 8px;
+            height: 12vh;
+            img {              
+              height: 100%;
+              width: 100%;
+              object-fit: cover;
+              border-radius: 8px;
+            }            
+          }
+          .recommended-name {
+            font-size: 1.2rem;
+          }
+          .recommended-price {
+            font-family: Isidora;
+            font-size: 1.8rem;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+
     .category-container {
       .item-title {
         font-family: Isidora;
@@ -145,7 +189,9 @@ page-about {
           
           ion-thumbnail {
             margin: 0 !important;
-            img {
+            background-position: center;
+            background-size: cover;
+            img {              
               object-fit: cover;
               width: 8rem !important;
               height: 8rem !important;
@@ -182,6 +228,10 @@ page-about {
       }
     }
 
+  }
+
+  .info-icon{
+    color: color($colors, about-icons)
   }
 
 }

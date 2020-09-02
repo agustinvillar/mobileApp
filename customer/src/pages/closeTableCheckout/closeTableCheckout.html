@@ -21,61 +21,72 @@
       </ion-row>
       <ion-row radio-group [(ngModel)]="payMethod">
         <ion-col>
-          <ion-item no-lines>
-            <ion-label>tarjeta</ion-label>
-            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
-          </ion-item>
           <ion-item no-lines *ngIf="!moroseDebt && !bookingDebt">
             <ion-label>efectivo</ion-label>
-            <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
+            <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
+          </ion-item>
+          <ion-item no-lines *ngIf="!moroseDebt && !bookingDebt">
+            <ion-label>POS (maestro)</ion-label>
+            <ion-radio [value]="payMethods.POS" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
+          </ion-item>
+          <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
+            <ion-label>tarjeta</ion-label>
+            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
         </ion-col>
       </ion-row>
     </div>
 
-    <div *ngIf="this.payMethod == paymentMethod.TARJETA  && 
-    (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY) && this.cards && this.cards.length > 0">
+    <div
+      *ngIf="(this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY) && this.cards && this.cards.length > 0">
 
       <ion-row radio-group class="list-no-border" [(ngModel)]="this.selectedCard">
         <ion-col>
-          <ion-item *ngFor="let card of this.cards">
-            <ion-avatar item-start>
-              <img [src]="card.PaymentMethod.SecureThumbnail">
-            </ion-avatar>
+          <div *ngFor="let card of this.cards">
+            <ion-item>
+              <ion-avatar item-start>
+                <img [src]="card.PaymentMethod.SecureThumbnail">
+              </ion-avatar>
 
-            <ion-label>
-              <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
-              <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
-            </ion-label>
-            <ion-radio [value]="card" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
-          </ion-item>
+              <ion-label>
+                <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
+                <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+              </ion-label>
+              <ion-radio [value]="card" item-right (ionSelect)="selectCreditCard()"></ion-radio>
+            </ion-item>
+            <ion-row *ngIf="this.selectedCard == card" padding-left margin-bottom>
+              <ion-col>
+                <ion-icon name="trash" color="primary" item-start></ion-icon>
+                <span (tap)="deleteCard()" class="link">eliminar tarjeta</span>
+              </ion-col>
+            </ion-row>
+          </div>
         </ion-col>
       </ion-row>
     </div>
 
-    <div *ngIf="this.payMethod == paymentMethod.TARJETA">
+    <div>
       <div class="content-margin" *ngIf="this.cards && this.cards.length == 0">
-        <ion-row>
-          <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
+        <ion-row padding-left>
+          <ion-col class="text-light">aún no tienes tarjetas agregadas</ion-col>
         </ion-row>
       </div>
       <ion-row padding-left margin-bottom *ngIf="this.cards">
         <ion-col><span (tap)="addCard()" class="link" tappable>agregar tarjeta</span></ion-col>
-        <ion-col *ngIf="this.selectedCard">
-          <ion-icon name="trash" color="primary" item-start (click)="deleteCard()"> </ion-icon>
+      </ion-row>
+    </div>
+
+    <div *ngIf="!this.cards && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)"
+      class="content-margin">
+      <ion-row padding-left>
+        <ion-col class="text-light">
+          cargando tarjetas...<ion-spinner name="crescent" color="primary"></ion-spinner>
         </ion-col>
       </ion-row>
     </div>
 
-    <div class="content-margin" *ngIf="this.payMethod == paymentMethod.TARJETA && !this.cards &&
-       (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
-      <ion-row>
-        <ion-col class="text-light">Cargando tarjetas ...</ion-col>
-      </ion-row>
-    </div>
-
-    <div *ngIf="!this.debt && this.showTip">
-      <div class="tip-buttons-container" margin-bottom>
+    <div *ngIf="!this.debt">
+      <div *ngIf="this.showTip" class="tip-buttons-container" margin-bottom>
         <ion-row>
           <ion-col>
             <h3>Servicio</h3>
@@ -166,7 +177,7 @@
     <div *ngIf="!bookingDebt">
       <ion-row (click)="toggleDetail()" tappable>
         <ion-col>
-          <h3>detalle de tu órden</h3>
+          <h3>detalle de tu orden</h3>
         </ion-col>
         <ion-col class="unset-grow" align-self-center>
           <ion-icon *ngIf="hideDetail" name="ios-arrow-down"></ion-icon>
@@ -184,13 +195,13 @@
         </ion-row>
       </div>
 
-      <div *ngIf="!bookingDebt" padding-left>
-        <div margin-bottom>
-          <ion-row class="text-small">
+      <div *ngIf="!bookingDebt && tableOpening" padding-left>
+        <div class="text-small text-light">
+          <ion-row>
             <ion-col>{{ tableOpening.openedAt }}</ion-col>
             <ion-col class="unset-grow nowrap">Mesa #{{ tableOpening.tableNumber}}</ion-col>
           </ion-row>
-          <ion-row class="text-small">
+          <ion-row>
             <ion-col *ngIf="tableFamily && tableFamily.bookingId && tableFamily.bookingId.length > 0">
               Con reserva
             </ion-col>
@@ -199,28 +210,44 @@
             </ion-col>
           </ion-row>
         </div>
-
         <div *ngFor="let order of tableOpening.orders">
           <div *ngIf="order.status != 'cancelado'">
             <div *ngFor="let item of order.items">
               <ion-row>
                 <ion-col>{{ item.name }}</ion-col>
-                <ion-col class="align-end"><span *ngIf="item.quantity>1">x{{ item.quantity }}</span>
-                  ${{ item.subTotal }}</ion-col>
+                <ion-col class="unset-grow text-price">
+                  <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
+                  ${{ item.subTotal }}
+                </ion-col>
               </ion-row>
-              <ion-row *ngIf="item.options && item.options.length > 0" class="text-small" padding-left>
+              <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
                 <ion-col>{{ joinOptions(item.options) }}</ion-col>
               </ion-row>
             </div>
           </div>
         </div>
+        <ion-row *ngIf="moroseDebt && tableOpening.culteryPrice && tableOpening.culteryPrice> 0">
+          <ion-col>Costo por cubiertos</ion-col>
+          <ion-col class="align-end" *ngIf="moroseDebt && tableOpening.culteryPrice && tableOpening.culteryPrice> 0">
+            ${{ tableOpening.culteryPrice }}
+          </ion-col>
+        </ion-row>
         <div *ngIf="!debt">
-          <ion-row *ngIf="totalToPayWithPropina>0 && culteryPrice > 0">
+          <ion-row
+            *ngIf="totalToPayWithPropina>0 && culteryPrice > 0 && (!booking || !booking.cutleryPriceCharged || booking.userId != tableOpening.userId )">
             <ion-col>Costo por cubiertos</ion-col>
-            <ion-col class="align-end">
-              ${{ culteryPrice }}
+            <ion-col class="unset-grow">
+              ${{ tableOpening.culteryPrice }}
             </ion-col>
           </ion-row>
+
+          <div *ngIf="this.loadingDiscounts" class="content-margin">
+            <ion-row padding-left>
+              <ion-col class="text-light"> cargando descuentos...<ion-spinner name="crescent" color="primary">
+                </ion-spinner>
+              </ion-col>
+            </ion-row>
+          </div>
 
           <ion-row *ngIf="promotionalCode!=undefined">
             <ion-col>Cupón</ion-col>
@@ -229,7 +256,7 @@
           </ion-row>
 
           <ion-row *ngIf="totalToPayWithPropina>0 && propinaCalcuada > 0">
-            <ion-col>Servicio</ion-col>
+            <ion-col>Propina</ion-col>
             <ion-col class="unset-grow">${{ propinaCalcuada }}</ion-col>
           </ion-row>
         </div>
@@ -238,6 +265,20 @@
           <ion-row>
             <ion-col>Recargo</ion-col>
             <ion-col class="unset-grow">{{ moroseDebt.overCharge }}%</ion-col>
+          </ion-row>
+        </div>
+
+        <div *ngIf="this.surchargeEnabled">
+          <ion-row>
+            <ion-col>Adicional por servicio</ion-col>
+            <ion-col class="unset-grow">${{ this.surcharge }}</ion-col>
+          </ion-row>
+        </div>
+
+        <div *ngIf="this.discounts">
+          <ion-row *ngFor="let discount of this.discounts">
+            <ion-col>{{discount.Name}}</ion-col>
+            <ion-col class="unset-grow">-${{ discount.Amount }}</ion-col>
           </ion-row>
         </div>
       </div>
@@ -259,10 +300,10 @@
     <div margin-bottom>
       <ion-row text-end>
         <ion-col *ngIf="!debt">
-          <h2>total: $ {{totalToPayWithPropina}}</h2>
+          <h2>total: $ {{totalToPayWithPropina - this.totalDiscounts()}}</h2>
         </ion-col>
         <ion-col *ngIf="moroseDebt">
-          <h2>total: $ {{totalToPay}}</h2>
+          <h2>total: $ {{totalToPay - this.totalDiscounts() + this.surcharge}}</h2>
         </ion-col>
         <ion-col *ngIf="bookingDebt">
           <h2>total: $ {{totalDebt}}</h2>
@@ -276,10 +317,10 @@
       pagar pedido
     </button>
     <button *ngIf="moroseDebt" ion-button block (click)="payDebt()">
-      pagar pedido
+      pagar deuda.
     </button>
     <button *ngIf="bookingDebt" ion-button block (click)="payBookingDebt()">
-      pagar deuda
+      pagar deuda.
     </button>
   </ion-row>
 </ion-content>

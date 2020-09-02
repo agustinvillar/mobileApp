@@ -6,6 +6,7 @@ import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDeta
 import * as moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -14,30 +15,44 @@ import { Subscription } from 'rxjs';
 })
 export class ModalReceiptsPage {
   myPayments: Array<Payment>;
-  subscription:Subscription;
+  subscription: Subscription;
 
   constructor(
     public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     public platform: Platform, public loadingProvider: LoadingProvider
   ) {
-    platform.registerBackButtonAction(() =>{
-      this.nav.pop();
+    platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      } else {
+        this.nav.setRoot(LandingPage)
+      }
     })
     this.myPayments = paymentProvider.getAll();
+    this.myPayments.sort((p1, p2) => {
+      const dateP1 = moment(p1.paymentDate);
+      const dateP2 = moment(p2.paymentDate);
+      if (dateP1.isAfter(dateP2))
+        return -1;
+      else if (dateP1.isBefore(dateP2))
+        return 1
+      else
+        return 0;
+    });
   }
 
   getOpening(payment: Payment) {
     return payment.tableOpening ? payment.tableOpening : payment.taOpening;
   }
 
-  getDate(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("DD/MM/YYYY");
+  getDate(date) {
+    return moment(date).format("DD/MM/YYYY");
   }
-  getTime(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("HH:mm");
+  getTime(date) {
+    return moment(date).format("HH:mm");
   }
-  seeReceipt(payment: Payment){
-    this.nav.push(ModalReceiptDetailsPage, {payment: payment});
+  seeReceipt(payment: Payment) {
+    this.nav.push(ModalReceiptDetailsPage, { payment: payment });
   }
   dismiss() {
     this.viewCtrl.dismiss();

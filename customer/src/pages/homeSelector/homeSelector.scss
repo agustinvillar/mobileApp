@@ -40,5 +40,20 @@ page-homeSelector {
       width: 14px;
       height: 14px;
     }
-  }  
+
+    .terms {
+      margin: 3rem 0 2rem;
+      text-align: center;
+      font-size: 1.4rem;
+      ion-checkbox {
+        margin-right: 1.4rem;
+        vertical-align: middle;
+        zoom: 0.7;
+      }
+      .link {
+        vertical-align: middle;
+      }
+    }
+    
+  }
 }

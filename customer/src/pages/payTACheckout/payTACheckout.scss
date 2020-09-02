@@ -30,10 +30,22 @@ page-payTACheckout {
         margin-right: 0;
       }
     }
+
+    ion-spinner {
+      width: 1.6rem;
+      height: 1.6rem;
+      margin-left: 1rem;
+    }
   }
 
   .details-div {
     font-size: 1.6rem;
+    .text-price {   
+      white-space: nowrap;
+    }
+    .text-options {
+      font-size: 1.4rem;      
+    }
   }
 
   .item-ios ion-avatar ion-img,
