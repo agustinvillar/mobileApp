@@ -211,7 +211,7 @@ export class TableProvider {
         this.getTableFamilyFromIdQuery(tableFamilyCode).then(res => {
           let fam: any = res;
           this.currentTableFamily = fam;
-          resolve(this.findTableByCode(Number(tableCode), fam.stoareId));
+          resolve(this.findTableByCode(Number(tableCode), fam.storeId));
         }).catch(err => {
           reject(err);
         });
