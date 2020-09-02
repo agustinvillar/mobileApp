@@ -274,8 +274,9 @@ export class HomePage {
       this.user = this.userProvider.getCurrentUser();
       this.initStores();
     });
-    this.categoriesFiltered = new Array<NewCategory>();
-
+    if(!this.categoriesFiltered){
+      this.categoriesFiltered = new Array<NewCategory>();
+    }
     this.initButtonFilters();
     this.setDelay();
     this.platform.registerBackButtonAction(() => {
