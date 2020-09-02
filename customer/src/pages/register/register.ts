@@ -98,9 +98,9 @@ export class RegisterPage {
         // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
         // authData.sendEmailVerification();
          this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
-        this.userProvider.getUserById(authData.uid).subscribe(user =>{
+        this.userProvider.getUserById(authData.user.uid).subscribe(user =>{
           this.generalProvider.getServerTime().then(time =>{
-            user.id = authData.uid;
+            user.id = authData.user.uid;
             user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
             this.userProvider.updateFromId(user);
           })

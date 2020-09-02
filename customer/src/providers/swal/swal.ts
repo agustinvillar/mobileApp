@@ -85,6 +85,27 @@ export class SwalProvider {
     );
   }
 
+  showInput(
+    content: string,
+    inputType: any,
+    inputPlaceholder: string,
+    type: string
+  ) {
+    let html = this.getInputHtml(content, type);
+
+    return Swal(
+      {
+        html: html,
+        input: inputType,
+        inputPlaceholder: inputPlaceholder,
+        showCloseButton: true,
+        confirmButtonText: 'continuar',
+        showCancelButton: true,
+        cancelButtonText: 'cancelar'
+      }
+    );
+  }
+
   showNotification(msg: string, confirmLabel: string, type: string) {
     return this.show(
       this.getNotificationHtml(msg, confirmLabel, type)
@@ -175,6 +196,19 @@ export class SwalProvider {
   }
   showIsEditingError() {
     return this.showInfo('El restaurante no está disponible.', 'error');
+  }
+
+  getInputHtml(content: string, type: string) {
+    let img = this.getTypeImg(type);
+
+    return "<div class='swal-container'>" +
+      "<ion-row class='swal-img'>" +
+      "<ion-col><img src='assets/img/" + img + "'></ion-col>" +
+      "</ion-row>" +
+      "<ion-row class='swal-header'>" +
+      "<ion-col>" + content + "</ion-col>" +
+      "</ion-row>" +
+      "</div>";
   }
 
   getInfoHtml(content: string, type: string, confirmButton: boolean) {

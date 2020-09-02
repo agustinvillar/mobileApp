@@ -11,6 +11,7 @@ export class CategoryStore {
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
   fileName?: string;
+  isActive?: boolean;
   constructor() {
   }
 }

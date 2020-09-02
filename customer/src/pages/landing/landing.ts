@@ -11,6 +11,7 @@ import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LoginPage } from '../login/login';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-landing',
@@ -26,7 +27,7 @@ export class LandingPage {
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
   ) {
     this.events.subscribe("bookingIsClose", book => {
       this.checkBook();
@@ -41,6 +42,7 @@ export class LandingPage {
 
 
   ionViewWillEnter() {
+    this.loadingProvider.dismiss();
     let menu = this.menuCtrl.get();
     menu.swipeEnable(true);
     this.menuCtrl.enable(true);

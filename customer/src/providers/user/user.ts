@@ -1,7 +1,7 @@
 import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
-import { API_URL, DEPLOY_VERSION, BOOKING_PROXIMITY_MIN_LIMIT, BOOKING_PROXIMITY_MAX_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from './../constants';
+import { GOOGLE_LOGIN_OPTIONS, API_URL, DEPLOY_VERSION, BOOKING_PROXIMITY_MIN_LIMIT, BOOKING_PROXIMITY_MAX_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -17,13 +17,12 @@ import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
-import { Events } from 'ionic-angular';
-import { Observable, Subscription } from 'rxjs';
+import { Events, Platform } from 'ionic-angular';
+import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
-import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../swal/swal';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { firebaseConfig } from '../../app/app.module';
@@ -32,13 +31,28 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
-
+import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
+import Swal from 'sweetalert2'
+import { Facebook } from '@ionic-native/facebook';
+import { GooglePlus } from '@ionic-native/google-plus';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
 }
 @Injectable()
 export class UserProvider {
+  readonly APP_SOURCE_ID = 0;
+  readonly GOOGLE_SOURCE_ID = 1;
+  readonly FACEBOOK_SOURCE_ID = 2;
+  readonly APPLE_SOURCE_ID = 3;
+
+  readonly OAUTH_GOOGLE = 'google.com';
+  readonly OAUTH_APPLE = 'apple.com';
+  readonly OAUTH_PASSWORD = 'password';
+  readonly ACCOUNT_CREDENTIAL_ERROR = 'auth/account-exists-with-different-credential';
+
+  readonly USER_TYPE_CUSTOMER = 2;
+
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   public currentUser: User;
@@ -53,6 +67,8 @@ export class UserProvider {
   user: User;
   public isRegistering;
 
+  currentFbCredential: firebase.auth.OAuthCredential;
+
   constructor(
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
@@ -61,7 +77,8 @@ export class UserProvider {
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
+    public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -89,7 +106,7 @@ export class UserProvider {
   logoutDotNet() {
     this.events.subscribe('LogoutDotNet', () => {
       if(!this.isRegistering){
-        this.swalProvider.showInfo('La sesión ha expirado', 'error');
+        this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
       }
       this.hideLoader();
       this.logout();
@@ -119,21 +136,21 @@ export class UserProvider {
           observer.next();
         }).catch(e => {
           if (e.statusText == 'Unknown Error') {
-            this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
+            this.swalProvider.showInfo(ERROR_LOGIN, 'error');
             this.hideLoader()
             return;
           }
-          this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
+          this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
           this.hideLoader();
         });
       }).catch(e => {
         if (e.statusText == 'Unknown Error') {
           this.hideLoader();
-          this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
+          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
           return;
         }
         this.storage.remove('token');
-        this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
+        this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
         this.hideLoader();
       });
     });
@@ -154,12 +171,16 @@ export class UserProvider {
     return this.afAuth.auth.sendPasswordResetEmail(email);
   }
 
-  logout() {
+  async logout() {
     this.storage.remove('token');
     this.currentUser = null;
     this.destroyProviders();
     this.loggedIn = false;
-    return this.afAuth.auth.signOut();
+    await this.afAuth.auth.signOut();
+
+    this.googlePlus.logout().catch(e => console.log('Error logout from Google', e));
+    const fbStatus = await this.facebook.getLoginStatus();
+    if (fbStatus.status === 'connected') { this.facebook.logout().catch(e => console.log('Error logout from Facebook', e)); }
   }
 
   getCurrentUser() {
@@ -189,6 +210,8 @@ export class UserProvider {
       "Password": password,
       "Email": email,
       "UserType": 2,
+      "RegisterFrom": this.APP_SOURCE_ID,
+      "UId": null
     };
     return this.http.post<any>(url, body, options).toPromise();
   }
@@ -434,74 +457,128 @@ export class UserProvider {
     });
   }
 
-  // login with facebook
-  loginWithFacebook() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
-      return firebase.auth().getRedirectResult();
-    }).then(function(result) {
-      // This gives you a Google Access Token.
-      // You can use it to access the Google API.
-      var token = result.credential.accessToken;
-      // The signed-in user info.
-      this.createUserIfNotExist(result.user.id, {
-        email: result.user.email,
-        name: result.user.displayName,
-        photoUrl: result.user.photoURL,
-        firstLogin: true
-      });
-
-    }).catch(e => {
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.currentUser.email,
-        page: "UserProvider",
-        function: "loginWithFacebook L366",
-        module: "mobileApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
-
-      if (e.code == 'auth/account-exists-with-different-credential') {
-        // Save Facebook credential.
-        let facebookCred = e.credential;
-        // If you already know there is an existing Google account.
-        return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-          // Link Facebook credential to Google account.
-          return result.user.linkWithCredential(facebookCred);
-        });
-      }
-    });
+  loginWithFacebook(){
+    this.platform.is('ios') ? 
+      this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID) :
+      this.loginWithFacebookNative(); 
   }
 
-  // login with google
-  loginWithGoogle() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
-      return firebase.auth().getRedirectResult();
-    }).then(function(result) {
-      // This gives you a Google Access Token.
-      // You can use it to access the Google API.
-      var token = result.credential.accessToken;
-      // The signed-in user info.
-      this.createUserIfNotExist(result.user.id, {
-        email: result.user.email,
-        name: result.user.displayName,
-        photoUrl: result.user.photoURL,
-        firstLogin: true
+  async loginWithFacebookNative(){
+    this.loadingProvider.present();
+    try {
+      this.events.publish("user:oAuthLogin", true);
+      const response = await this.facebook.login(['email']);
+      this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
+      const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
+      
+      this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
+    } catch(error) {
+      if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
+        return this.linkFbToExistingAccount(error.email);
+      }
+      this.showLoginError(error);
+    }
+  }
+
+  async loginWithGoogle(linkAccounts: boolean = false) {
+    this.loadingProvider.present();
+    try {
+      this.events.publish("user:oAuthLogin", true);
+      const res = await this.googlePlus.login(GOOGLE_LOGIN_OPTIONS);
+      const googleCredential = firebase.auth.GoogleAuthProvider.credential(res.idToken);
+      const result = await firebase.auth().signInWithCredential(googleCredential);
+      return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
+    } catch (error) {
+      this.showLoginError(error);
+    }
+  }
+
+  async loginWithApple(linkAccounts: boolean = false) {
+    return await this.loginWithFirebaseOAuth(
+      new firebase.auth.OAuthProvider(this.OAUTH_APPLE), 
+      this.APPLE_SOURCE_ID, 
+      linkAccounts
+    );
+  }
+
+  async loginWithFirebaseOAuth(provider, source: number, linkAccounts: boolean = false) { 
+    try {
+      this.loadingProvider.present();
+      this.events.publish("user:oAuthLogin", true);
+
+      provider.setCustomParameters({ locale: 'es' });
+      await firebase.auth().signInWithRedirect(provider);
+      const result = await firebase.auth().getRedirectResult();
+
+      return linkAccounts ? result : this.loginDotNetOAuth(result.user, source);
+    } catch (error) {
+      if (source === this.FACEBOOK_SOURCE_ID && error.code === this.ACCOUNT_CREDENTIAL_ERROR) {
+        this.currentFbCredential = error.credential;
+        return this.linkFbToExistingAccount(error.email);
+      }
+      this.showLoginError(error);
+    }
+  }
+
+  async linkFbToExistingAccount(email: string) {
+    let providers = await firebase.auth().fetchSignInMethodsForEmail(email);
+
+    if (providers[0] === this.OAUTH_PASSWORD) { 
+      this.swalProvider.showInput(
+        'Ya existe una cuenta asociada a ' + email + '<br>Ingresa tu contraseña o intenta con otro método.',
+        'password',
+        'contraseña',
+        'warning'
+      ).then(async input => {
+        if (input.value) {
+          const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, input.value);
+          await existingAccount.user.linkWithCredential(this.currentFbCredential);
+          this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
+        }
       });
-      // ...
-    }).catch(e => {
-      // const error: ErrorLog = {
-      //   error: JSON.stringify(e),
-      //   userId: this.currentUser.email,
-      //   page: "UserProvider",
-      //   function: "loginWithGoogle L415",
-      //   module: "mobileApp"
-      // }
-      // this.logProvider.addError(error)
-      // this.logProvider.logErrors(error);
-      // this.logProvider.sendErrorViaEmail(error);
-    });
+
+    } else {
+      const providerName = providers[0] === this.OAUTH_GOOGLE ? 'Google' : 'Apple';
+      this.swalProvider.showInfo(
+        'Ya existe una cuenta asociada a ' + email + '.<br>Ingresa con '+ providerName +' para continuar.', 
+        'warning'
+      );
+
+      let btnCloseSwal = document.getElementById("btnCloseSwal");
+      btnCloseSwal.addEventListener("click", async() => {
+        Swal.close();
+        let existingAccount;
+        if (providers[0] === this.OAUTH_GOOGLE) {
+          existingAccount = await this.loginWithGoogle(true);
+        } else if (providers[0] === this.OAUTH_APPLE) {
+          existingAccount = await this.loginWithApple(true);
+        }
+        await existingAccount.user.linkWithCredential(this.currentFbCredential);
+        this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
+      });    
+    }
+  }
+
+  async loginDotNetOAuth(user, source) {
+    try {
+      await this.oAuthAuthenticateInDotNet(user, source);
+      this.events.publish("user:oAuthLogin", false);
+      this.updateUserPosition();      
+    } catch (error) {
+      this.events.publish("user:oAuthLogin", false);
+      this.storage.remove('token');
+      this.hideLoader();
+      error.statusText == 'Unknown Error' ? 
+        this.swalProvider.showInfo(ERROR_LOGIN, 'error') : 
+        this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
+    }
+  }
+
+  showLoginError(error) {
+    this.events.publish("user:oAuthLogin", false);
+    this.hideLoader();
+    console.log("Login error: " + JSON.stringify(error));
+    this.swalProvider.showInfo(ERROR_LOGIN, 'error');
   }
 
   // create new user if not exist
@@ -548,13 +625,55 @@ export class UserProvider {
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
       const url = API_URL + 'api/Login/Authenticate';
       const body = { Email: email, Password: password };
-      this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
-        this.storage.set('token', JSON.stringify(response));
+      this.http.post<JsonWebToken>(url, body, options).subscribe(async response => {
+        await this.storage.set('token', JSON.stringify(response));
         return resolve(response.AccessToken)
       }, error => {
         return reject(error);
       });
     });
+  }
+
+  oAuthAuthenticateInDotNet(user: any, source: number) {
+    let firstName = this.getDataFromAccounts(user, 'displayName');
+    if (firstName) { firstName = firstName.substr(0, firstName.indexOf(' ')); };
+
+    return new Promise<string>((resolve, reject) => {
+      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      const url = API_URL + 'api/Login/CreateUser';
+      const body = { 
+        UId: user.uid,
+        UserName: firstName,
+        Email: this.getDataFromAccounts(user, 'email'),
+        PhotoUrl: this.getDataFromAccounts(user, 'photoURL'),
+        UserType: this.USER_TYPE_CUSTOMER,
+        RegisterFrom: source
+      };
+      this.http.post<JsonWebToken>(url, body, options).subscribe(async response => {
+        await this.storage.set('token', JSON.stringify(response));
+        return resolve(response.AccessToken)
+      }, error => {
+        return reject(error);
+      });
+    });
+  }
+
+  // look for data in all social accounts linked to the user
+  getDataFromAccounts(user, key: string) {
+    if (user[key]) { 
+      return key == 'photoURL' ? this.checkFacebookPhoto(user[key]) : user[key]; 
+    }
+    
+    let returnData = null;
+    user.providerData.forEach(providerData => {
+      if (providerData[key]) { returnData = providerData[key]; }
+    });
+    return key == 'photoURL' ? this.checkFacebookPhoto(returnData) : returnData; 
+  }
+
+  checkFacebookPhoto(photoUrl: string) {
+    if (!photoUrl) { photoUrl = ''; }
+    return photoUrl.startsWith('https://graph.facebook.com') ? photoUrl+"?width=512&height=512" : photoUrl;
   }
 
   removeCurrentFamilyFromUser() {

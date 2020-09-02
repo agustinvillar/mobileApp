@@ -86,6 +86,7 @@ export class Store {
   takeAwayCode?:string;
   IMMAuthorization?: string;
   createdAt?: string;
+  class?: string;
 
   constructor() {
   }

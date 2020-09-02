@@ -79,6 +79,7 @@ export class TakeAwayOpeningProvider {
     return this.afs.createId();
   }
 
+
   calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, cutlery?) {
     let totalToPay = 0;
     for (let i = 0; i < TakeAway.orders[0].items.length; i++) {

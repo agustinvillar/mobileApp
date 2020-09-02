@@ -10,8 +10,7 @@ import { TableProvider } from '../../providers/table/table';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { Platform } from 'ionic-angular/platform/platform';
-
+import { Platform } from 'ionic-angular';
 
 @Component({
   selector: 'page-closeTable',
