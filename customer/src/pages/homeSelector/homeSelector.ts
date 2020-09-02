@@ -6,10 +6,9 @@ import { User } from "../../models/user";
 import Swal from 'sweetalert2'
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SwalProvider } from '../../providers/swal/swal';
-
+import { ERROR_AGREE_TERMS } from '../../providers/errors';
 
 @Component({
   selector: 'page-homeSelector',
@@ -42,7 +41,7 @@ export class HomeSelectorPage {
     }
   ];
 
-  tearmsAndConditionsWereAcepted: boolean = false;
+  termsAndConditionsWereAcepted: boolean = false;
 
   @ViewChild('slides') slides: Slides;
   slidesImgIndex = 0;
@@ -61,7 +60,7 @@ export class HomeSelectorPage {
     loadingProvider.dismiss();
   }
 
-  goToHome(){
+  goToHome() {
         Swal({
       title: '<strong>Abrir una Mesa</strong>',
       type: 'info',
@@ -77,7 +76,7 @@ export class HomeSelectorPage {
 
   }
 
-  goToTAHome(){
+  goToTAHome() {
         Swal({
       title: '<strong>Take Away</strong>',
       type: 'info',
@@ -93,7 +92,7 @@ export class HomeSelectorPage {
     // this.nav.setRoot(HomePage);
   }
 
-  goToBookings(){
+  goToBookings() {
     Swal({
     title: '<strong>Reservar una Mesa</strong>',
     type: 'info',
@@ -109,7 +108,7 @@ export class HomeSelectorPage {
     // this.nav.setRoot(SelectBookingPage);
   }
 
-  goToBookingOrder(){
+  goToBookingOrder() {
   //     Swal({
   //   type: 'error',
   //   title: '<strong>Oops...</strong>',
@@ -131,35 +130,29 @@ export class HomeSelectorPage {
     });
   }
 
-  next(){
+  next() {
     if (this.slides.isEnd()){
-      if(this.tearmsAndConditionsWereAcepted){
-        this.userProvider.removeFirstLogin();
-        this.nav.setRoot(LandingPage);
-      } else {
-        this.swalProvider.showInfo('Se deben leer los términos y condiciones para continuar', 'error');
-      }
-    }
-    else{
+      this.skip();
+    } else {
       this.slidesImgIndex++;
       this.slides.slideNext();
     }
   }
 
   skip() {
-    if(this.tearmsAndConditionsWereAcepted){
+    if (this.termsAndConditionsWereAcepted) {
       this.user ? this.userProvider.removeFirstLogin() : this.commonCodeProvider.guestTutorialShown();
-      this.nav.setRoot(LandingPage);
+      this.goHome();
     } else {
-      this.swalProvider.showInfo('Se deben leer los términos y condiciones para continuar', 'error');
+      this.swalProvider.showInfo(ERROR_AGREE_TERMS, 'error');
     }
   }
 
-  goHome(){
+  goHome() {
     this.nav.setRoot(LandingPage);
   }
 
-  termsAndConditions(){
+  termsAndConditions() {
     const modal = this.modalController.create(TermsAndConditions);
     modal.present();
   }
