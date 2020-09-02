@@ -199,10 +199,10 @@ export class ItemPage {
   }
 
   addSelections(options) {
-    if (options.seletedUnique) {
+    if (options.selectedUnique) {
       this.optionsToSave.push({
-        name: options.seletedUnique.name,
-        price: Number(options.seletedUnique.price),
+        name: options.selectedUnique.name,
+        price: Number(options.selectedUnique.price),
         softId: options.selectedUnique.softId || '',
         qty: 1,
       });
