@@ -130,13 +130,17 @@ export class AboutPage {
     if (this.store && this.store.speciality && this.store.speciality.length > 0) {
       let aux: any = this.store.speciality;
       let i: number = 0;
-      aux.forEach(special => {
-        if (i == aux.length - 1)
-          this.speciality += special;
-        else
-          this.speciality += special + ", ";
-        i++;
-      });
+      try{
+        aux.forEach(special => {
+          if (i == aux.length - 1)
+            this.speciality += special;
+          else
+            this.speciality += special + ", ";
+          i++;
+        });
+      } catch (e) {
+        this.speciality = this.store.speciality;
+      }
     }  
   }
 
