@@ -329,7 +329,7 @@ export class HomePage {
 
 
   marketBackButtonSwal(){
-    this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', 'Esta seguro que desea salir del Mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
+    this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
     let btnAccept = document.getElementById('btnGiveOptionsAccept');
     btnAccept.addEventListener('click', ()=>{
       Swal.close();
