@@ -134,10 +134,11 @@ export class PayTACheckoutPage {
       });
     } else {
       if(this.immediateTA){
-        this.orderHour = moment().format('HH:mm');
+        this.orderHour = moment().add(1, 'minutes').format('HH:mm');
       }else{
         this.orderHour = "";
         this.orderHour =  Number(this.store.takeAwayMargin) ? moment().add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
+        this.orderHour =  moment(this.orderHour, 'HH:mm').add(1, 'minutes').format('HH:mm');
         this.generateHourValues(this.orderHour);
       }
    
