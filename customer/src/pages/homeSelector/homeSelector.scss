@@ -1,13 +1,4 @@
-page-homeSelector {
-  
-  .skip-link {
-    font-family: Isidora;
-    padding-right: 2rem;
-    font-size: 1.6rem;
-    font-weight: 600;
-    text-decoration: underline;
-  }
-  
+page-homeSelector {    
   ion-grid {
     padding: 0 0 6% 0 !important;
     
@@ -19,7 +10,7 @@ page-homeSelector {
   
           img {
             margin-top: -10%;
-            width: 90%;
+            width: 85%;
           }
         }
     
@@ -50,4 +41,33 @@ page-homeSelector {
       margin: 0 0 2rem;
     }
   }    
+
+  @media (max-width: 320px) {   
+    ion-grid {
+      overflow-y: hidden;
+      ion-slides {
+        .swiper-slide {      
+          ion-col {
+            img {
+              width: 65%;
+            }
+          }
+          .content-row {
+            h1 {
+              font-size: 2.2rem;
+            }
+            p {        
+              font-size: 1.6rem;
+              margin-bottom: 0;
+            }
+          }
+        }
+      }
+    }
+    .footer-fixed {
+      .button-inner {
+        font-size: 1.6rem;
+      }
+    } 
+  }
 }
