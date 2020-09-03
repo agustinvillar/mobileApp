@@ -280,7 +280,12 @@ export class HomePage {
     this.setDelay();
     this.platform.registerBackButtonAction(() => {
       if (this.navCtrl.canGoBack()) {
-        this.navCtrl.pop();
+        if(this.viewTypes.MARKET_PLACE){
+          this.marketBackButtonSwal();
+          }
+          else{
+            this.navCtrl.pop();
+          }
       } else {
         this.navCtrl.setRoot(LandingPage)
       }
@@ -288,7 +293,12 @@ export class HomePage {
     this.events.subscribe('menu:closed', () => {
       this.platform.registerBackButtonAction(() => {
         if (this.navCtrl.canGoBack()) {
-          this.navCtrl.pop();
+          if(this.viewTypes.MARKET_PLACE){
+            this.marketBackButtonSwal();
+            }
+            else{
+              this.navCtrl.pop();
+            }
         } else {
           this.navCtrl.setRoot(LandingPage)
         }
@@ -314,6 +324,21 @@ export class HomePage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+
+
+  marketBackButtonSwal(){
+    this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
+    let btnAccept = document.getElementById('btnGiveOptionsAccept');
+    btnAccept.addEventListener('click', ()=>{
+      Swal.close();
+      this.navCtrl.pop();
+    });
+    let btnCancel = document.getElementById('btnGiveOptionsCancel');
+    btnCancel.addEventListener('click', ()=>{
+      Swal.close();
+    });
   }
 
   showNewStoreSign(store: Store){
@@ -1193,6 +1218,9 @@ export class HomePage {
   }
 
   ionViewDidLeave() {
+    this.platform.registerBackButtonAction(()=>{
+      this.nav.pop();
+    })
     this.events.unsubscribe("userUpdated");
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
