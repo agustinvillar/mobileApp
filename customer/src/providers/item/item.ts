@@ -184,7 +184,7 @@ export class ItemProvider {
       if(result) {
         for (let index = 0; index < categories.length; index++) {
           if(categories[index].id == item.id || categories[index].id == item.categoryId){
-            if(categories[index].isActive != false) return true;
+            if(categories[index].isActive) return true;
             return false;
           }
         }
@@ -205,7 +205,7 @@ export class ItemProvider {
       if(result) {
         for (let index = 0; index < categories.length; index++) {
           if(categories[index].id == item.id || categories[index].id == item.categoryId){
-            if(categories[index].isActive != false) return true;
+            if(categories[index].isActive) return true;
             return false;
           }
         }
