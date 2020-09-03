@@ -35,6 +35,7 @@ import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
 import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED } from '../../providers/errors';
 import { Subscription } from 'rxjs';
+import { promises } from 'dns';
 
 
 @Component({
@@ -213,15 +214,15 @@ export class CloseTableCheckoutPage {
           }
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-          
+
           this.paymentProvider.getCards(this.store).then(cards => {
             let cardStillExists;
-            if(this.selectedCard){
-              cardStillExists = cards.filter(card =>{ 
+            if (this.selectedCard) {
+              cardStillExists = cards.filter(card => {
                 card.Id == this.selectedCard.Id;
               });
             }
-            if(!cardStillExists) this.cards = cards; 
+            if (!cardStillExists) this.cards = cards;
           });
         }
       }
@@ -388,7 +389,7 @@ export class CloseTableCheckoutPage {
     this.hideTip = true;
     this.setTip(tip, Enums.tipType.PERCENT);
   }
-  
+
   customTip() {
     this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
   }
@@ -446,7 +447,7 @@ export class CloseTableCheckoutPage {
       } else {
         this.tableOpening.discountAmmount = 0;
       }
-this.resetTableOpeningTip();
+      this.resetTableOpeningTip();
       this.calculateTotalToPay();
       if (this.payMethod == Enums.PaymentType.EFECTIVO) {
         this.loading.present('Esperando confirmación del restaurante ...', false);
@@ -512,8 +513,10 @@ this.resetTableOpeningTip();
             this.tableOpening.totalToPayWithPropina = 0;
           }
         }
-        let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
-        this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge).toFixed(2));
+        this.evaluateIfDiscountsApply().then(res => {
+          let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
+          this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge).toFixed(2));
+        })
       }
     }
   }
@@ -707,7 +710,7 @@ this.resetTableOpeningTip();
     });
     modal.present();
   }
-  
+
   onChangePaymentMethod() {
     if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
@@ -739,26 +742,29 @@ this.resetTableOpeningTip();
   }
 
   getDiscounts() {
-    this.paymentProvider.getDiscounts(this.tableOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
+    return this.paymentProvider.getDiscounts(this.tableOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
       this.loadingDiscounts = false;
-      this.calculateTotalToPay();
     }).catch(() => {
       this.loadingDiscounts = false;
     });
   }
 
   evaluateIfDiscountsApply() {
-    if (this.payMethod == PaymentType.TARJETA && this.selectedCard && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
-      this.getDiscounts();
-    }
+    return new Promise<any>((resolve, reject) => {
+      if (this.payMethod == PaymentType.TARJETA && this.selectedCard && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
+        resolve(this.getDiscounts());
+      } else {
+        resolve();
+      }
+    });
   }
 
-  resetTableOpeningTip(){
-    if(this.tipoPropina === Enums.tipType.PERCENT){
+  resetTableOpeningTip() {
+    if (this.tipoPropina === Enums.tipType.PERCENT) {
       this.tableOpening.tipAmount = null;
       this.tableOpening.tipPercentage = this.propina
-    }else{
+    } else {
       this.tableOpening.tipPercentage = null;
       this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
     }
