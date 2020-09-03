@@ -213,7 +213,16 @@ export class CloseTableCheckoutPage {
           }
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-          this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
+          
+          this.paymentProvider.getCards(this.store).then(cards => {
+            let cardStillExists;
+            if(this.selectedCard){
+              cardStillExists = cards.filter(card =>{ 
+                card.Id == this.selectedCard.Id;
+              });
+            }
+            if(!cardStillExists) this.cards = cards; 
+          });
         }
       }
     });
@@ -379,6 +388,7 @@ export class CloseTableCheckoutPage {
     this.hideTip = true;
     this.setTip(tip, Enums.tipType.PERCENT);
   }
+  
   customTip() {
     this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
   }
@@ -436,7 +446,7 @@ export class CloseTableCheckoutPage {
       } else {
         this.tableOpening.discountAmmount = 0;
       }
-      this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
+this.resetTableOpeningTip();
       this.calculateTotalToPay();
       if (this.payMethod == Enums.PaymentType.EFECTIVO) {
         this.loading.present('Esperando confirmación del restaurante ...', false);
@@ -485,7 +495,7 @@ export class CloseTableCheckoutPage {
 
   calculateTotalToPay() {
     if (!this.tableOpening.closed) {
-      this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
+      this.resetTableOpeningTip();
       this.tableOpening.culteryPriceAmount = 0;
       this.tableOpening.cutleryPriceTotal = 0;
       if (this.tableFamily) {
@@ -494,11 +504,9 @@ export class CloseTableCheckoutPage {
         }).length
         if (this.tableOpening.payingForAll) {
           this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice), this.booking);
-          this.evaluateIfDiscountsApply();
         } else {
           if (nonCanceledOrders > 0) {
             this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.booking);
-            this.evaluateIfDiscountsApply();
           } else {
             this.tableOpening.totalToPay = 0;
             this.tableOpening.totalToPayWithPropina = 0;
@@ -699,6 +707,7 @@ export class CloseTableCheckoutPage {
     });
     modal.present();
   }
+  
   onChangePaymentMethod() {
     if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
@@ -723,7 +732,7 @@ export class CloseTableCheckoutPage {
     this.onChangePaymentMethod();
     this.discounts = [];
     this.loadingDiscounts = true;
-    this.getDiscounts();
+    this.evaluateIfDiscountsApply();
   }
   dismiss() {
     this.hideLoader();
@@ -733,6 +742,7 @@ export class CloseTableCheckoutPage {
     this.paymentProvider.getDiscounts(this.tableOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
       this.loadingDiscounts = false;
+      this.calculateTotalToPay();
     }).catch(() => {
       this.loadingDiscounts = false;
     });
@@ -741,6 +751,16 @@ export class CloseTableCheckoutPage {
   evaluateIfDiscountsApply() {
     if (this.payMethod == PaymentType.TARJETA && this.selectedCard && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
       this.getDiscounts();
+    }
+  }
+
+  resetTableOpeningTip(){
+    if(this.tipoPropina === Enums.tipType.PERCENT){
+      this.tableOpening.tipAmount = null;
+      this.tableOpening.tipPercentage = this.propina
+    }else{
+      this.tableOpening.tipPercentage = null;
+      this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
     }
   }
 
