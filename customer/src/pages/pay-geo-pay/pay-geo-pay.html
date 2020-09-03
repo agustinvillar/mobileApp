@@ -2,11 +2,6 @@
   <ion-navbar color="white">
     <ion-title *ngIf="this.card.RequiresCVV">pagar</ion-title>
     <ion-title *ngIf="!this.card.RequiresCVV">procesando pago...</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dispose()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
   </ion-navbar>
 </ion-header>
 
