@@ -11,49 +11,43 @@ page-homeSelector {
   ion-grid {
     padding: 0 0 6% 0 !important;
     
-    .swiper-slide {      
-      ion-col {
-        padding: 0 !important;
-
-        img {
-          margin-top: -10%;
-          width: 90%;
+    ion-slides {
+      margin-top: 3rem;
+      .swiper-slide {      
+        ion-col {
+          padding: 0 !important;
+  
+          img {
+            margin-top: -10%;
+            width: 90%;
+          }
+        }
+    
+        .content-row {
+          padding: 0 7.5% 3% 7.5%;
+          p {        
+            font-family: Isidora;
+            font-size: 2rem;
+            margin-top: 6%;
+          }
         }
       }
   
-      .content-row {
-        padding: 0 7.5% 3% 7.5%;
-        p {        
-          font-family: Isidora;
-          font-size: 2rem;
-          margin-top: 6%;
-        }
-      }
-    }
-
-    .swiper-pagination-bullet {
-      background: color($colors, blue) !important;
-    }    
-    .swiper-pagination-bullet-active {
-      color: color($colors, blue) !important;
-      vertical-align: middle;
-      width: 14px;
-      height: 14px;
-    }
-
-    .terms {
-      margin: 3rem 0 2rem;
-      text-align: center;
-      font-size: 1.4rem;
-      ion-checkbox {
-        margin-right: 1.4rem;
+      .swiper-pagination-bullet {
+        background: color($colors, blue) !important;
+      }    
+      .swiper-pagination-bullet-active {
+        color: color($colors, blue) !important;
         vertical-align: middle;
-        zoom: 0.7;
-      }
-      .link {
-        vertical-align: middle;
+        width: 14px;
+        height: 14px;
       }
     }
-    
   }
+  
+  .footer-fixed {
+    .link {
+      margin: 0 0 2rem;
+    }
+  }    
 }
