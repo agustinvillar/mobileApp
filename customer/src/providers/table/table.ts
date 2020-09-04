@@ -21,7 +21,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import * as Enums from '../../providers/enums';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
-import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE } from '../errors';
+import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE, ERROR_PAY_FOR_ALL_ALREADY_PAYING } from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 
 @Injectable()
@@ -73,15 +73,18 @@ export class TableProvider {
       qrCode: qr,
     });
   }
-  calculateTotalToPay(tableOpening: TableOpening, culteryAlreadyCharged?) {
+
+
+  calculateTotalToPay(tableOpening: TableOpening, cutleryPrice?, book?) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if (tableOpening.culteryPrice && !culteryAlreadyCharged) {
-      totalToPay += Number(tableOpening.culteryPrice);
+    if (cutleryPrice || tableOpening.culteryPrice && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
+      totalToPay += Number(cutleryPrice);
+      tableOpening.culteryPrice = cutleryPrice;
     } else {
       tableOpening.culteryPrice = 0;
     }
@@ -97,27 +100,52 @@ export class TableProvider {
         totalToPay = 0;
       }
     }
-    tableOpening.totalToPayWithPropina = totalToPay;
-    if (tableOpening.tipAmount) {
-      tableOpening.propina = Number(tableOpening.tipAmount);
-      tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
-    } else if (tableOpening.tipPercentage) {
-      tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
-      tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
-    }
-    tableOpening.totalToPay = totalToPay;
+    this.calculateTip(tableOpening, totalToPay);
     return totalToPay;
   }
 
-  calculateTotalToPayFamily(family: TableOpeningFamily) {
+  calculateTip(tableOpening, totalToPay) {
+    tableOpening.propina = 0;
+    tableOpening.totalToPayWithPropina = totalToPay;
+    if (tableOpening.tipAmount) {
+      tableOpening.propina = Number(tableOpening.tipAmount);
+      tableOpening.totalToPayWithPropina = totalToPay + tableOpening.tipAmount;
+    } else if (tableOpening.tipPercentage) {
+      tableOpening.propina = Number((totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
+      tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
+    }
+    tableOpening.totalToPay = totalToPay;
+  }
+
+
+  calculateTotalToPayFamily(family: TableOpeningFamily, culteryPrice, book?) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
     for (let tableOpening of family.tableOpenings) {
-      totalToPay += this.calculateTotalToPay(tableOpening);
+      totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
       tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
+  }
+
+  calculateTotalToPayForAll(family: TableOpeningFamily, tableOpeningPaying: TableOpening, culteryPrice, book?) {
+    let totalToPay = 0;
+    let totalToPayWithPropina = 0;
+    let cutleryAmount = 0;
+    for (let tableOpening of family.tableOpenings) {
+      if (!tableOpening.closed && (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash))) {
+        totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
+        if (culteryPrice > 0 && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
+          cutleryAmount++;
+        }
+        tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
+      }
+    }
+    tableOpeningPaying.culteryPriceAmount = cutleryAmount;
+    tableOpeningPaying.cutleryPriceTotal = culteryPrice * cutleryAmount;
+    tableOpeningPaying.totalToPay = totalToPay;
+    this.calculateTip(tableOpeningPaying, totalToPay);
   }
 
 
@@ -183,7 +211,7 @@ export class TableProvider {
         this.getTableFamilyFromIdQuery(tableFamilyCode).then(res => {
           let fam: any = res;
           this.currentTableFamily = fam;
-          resolve(this.findTableByCode(Number(tableCode), fam.stoareId));
+          resolve(this.findTableByCode(Number(tableCode), fam.storeId));
         }).catch(err => {
           reject(err);
         });
@@ -278,29 +306,88 @@ export class TableProvider {
     this.tableOpeningFamilyFirstTimeHeard = value;
   }
 
-  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string) {
-    return this.transactionUpdateTableOpeningTotalAndMessage(tableOpening, totalToPay, itemMessage);
+  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string, culteryPrice, orders) {
+    return this.transactionUpdateTableOpeningTotalAndMessage(tableOpening, totalToPay, itemMessage, culteryPrice ? culteryPrice : 0, orders);
   }
   //TRANSACTIONS
 
-  transactionConfirmationCash(tableOpening, isPOS?: boolean, booking?) {
+  transactionPayAll(tableOpening, paid) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
         .then(doc => {
           let family = doc.data();
-          family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.id != tableOpening.id;
+          family.tableOpenings.forEach(to => {
+            if (to.id != tableOpening.id && to.payingForAll) {
+              throw to.userName + ERROR_PAY_FOR_ALL_ALREADY_PAYING;
+            }
+            to.paidByOther = to.id != tableOpening.id && !to.isPayingFlow && !to.confirmationCash && paid;
+            to.payingForAll = to.id == tableOpening.id && paid;
           });
-        
+          return t.update(documentReference.ref, {
+            tableOpenings: family.tableOpenings,
+          })
+        });
+    });
+  }
+
+  transactionIsOnPayPage(tableOpening, paying, fam?) {
+    return firebase.firestore().runTransaction(t => {
+      let id;
+      if(this.currentTableFamily){
+        id = this.currentTableFamily.id;
+      }else if(fam){
+        id = fam.id;
+      }
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id);
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let family = doc.data();
+          let someonePayingForAll = false;
+          let tToChange;
+          family.tableOpenings.forEach(t => {
+            if(t.id != tableOpening.id && t.payingForAll && !t.closed) someonePayingForAll = true;
+            if (t.id == tableOpening.id){
+              tToChange = t;
+              t.isPayingFlow = paying
+              t.paidByOther = false;
+            }
+          });
+          if(!paying && someonePayingForAll){
+            tToChange.paidByOther = true;
+          }
+          return t.update(documentReference.ref, {
+            tableOpenings: family.tableOpenings,
+          })
+        });
+    });
+  }
+
+  transactionConfirmationCash(tableOpening, culteryPrice, orders, isPOS?: boolean, booking?) {
+    return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let family = doc.data();
+
           let posPay = false;
           if (isPOS) { posPay = true; }
-          tableOpening.confirmationCash = true;
-          tableOpening.cashPaymentConfirmed = false;
-          tableOpening.payWithPOS = posPay;
-          family.tableOpenings.push(tableOpening);
-          this.calculateTotalToPayFamily(family);
-          this.calculateTotalToPay(tableOpening, booking && booking.cutleryPriceCharged && booking.userId == tableOpening.userId);
+          this.commonCodeProvider.getFamilyOrders(family, orders);
+          family.tableOpenings.forEach(to => {
+            if (to.id == tableOpening.id) {
+              to.confirmationCash = true;
+              to.cashPaymentConfirmed = false;
+              to.payWithPOS = posPay;
+              to.paidByOther = false;
+              if(tableOpening.tipAmount) to.tipAmount = tableOpening.tipAmount;
+              if(tableOpening.tipPercentage) to.tipPercentage = tableOpening.tipPercentage;
+              if (!to.payingForAll) {
+                this.calculateTotalToPayFamily(family, culteryPrice, booking);
+              }else{
+                this.calculateTotalToPayForAll(family,to,culteryPrice, booking);
+              }
+            }
+          });
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,
             totalToPay: family.totalToPay,
@@ -321,7 +408,7 @@ export class TableProvider {
     });
   }
 
-  transactionCloseTableOpening(closed, paymentId, tableOpening) {
+  transactionCloseTableOpening(closed, paymentId, tableOpening, culteryPrice, orders, allPaid?) {
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
@@ -333,20 +420,28 @@ export class TableProvider {
               let closedAt = mom.format("DD-MM-YYYY HH:mm");
               let name;
               let family = doc.data();
+              this.commonCodeProvider.getFamilyOrders(family, orders);
               tableOpening.closed = true;
               tableOpening.closedAt = closedAt;
               tableOpening.paymentId = paymentId;
-              tableOpening.totalToPay = this.calculateTotalToPay(tableOpening);
               let changeHost = this.istHost();
               name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
+              let message;
+              allPaid ? message = mom.format('HH:mm') + ' ' + name + ' ha pagado por todos.' : message = mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.';
               this.currentTableFamily.activityLog.push({
                 date: Date.now(),
-                message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
+                message: message,
                 type: "paidLeft"
               });
               for (let to of family.tableOpenings) {
-                if (to.userId != tableOpening.userId && !to.closed && changeHost) {
-                  family.hostUserId = to.userId;
+                if (to.userId != tableOpening.userId) {
+                  if (allPaid) {
+                    to.paidByOther = true;
+                    to.closed = true;
+                    to.closedAt = closedAt;
+                    to.paymentId = paymentId;
+                    closed = true;
+                  } else if (!to.closed && changeHost) family.hostUserId = to.userId;
                 }
               }
               if (closed) {
@@ -357,7 +452,9 @@ export class TableProvider {
                 return to.id != tableOpening.id;
               });
               family.tableOpenings.push(tableOpening);
-              this.calculateTotalToPayFamily(family);
+              if(!tableOpening.payingForAll){
+                this.calculateTotalToPayFamily(family, culteryPrice);
+              }
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));
               if (closed) {
@@ -390,7 +487,7 @@ export class TableProvider {
     return closed;
   }
 
-  transactionUpdateTableOpeningTotalAndMessage(tableOpening: TableOpening, totalToPay, itemMessage: string) {
+  transactionUpdateTableOpeningTotalAndMessage(tableOpening: TableOpening, totalToPay, itemMessage: string, culteryPrice, orders) {
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
@@ -414,7 +511,8 @@ export class TableProvider {
                 return to.id != tableOpening.id;
               });
               family.tableOpenings.push(tableOpening);
-              this.calculateTotalToPayFamily(family);
+              this.commonCodeProvider.getFamilyOrders(family, orders);
+              this.calculateTotalToPayFamily(family, culteryPrice);
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));
               return t.update(documentReference.ref, data);
@@ -449,6 +547,7 @@ export class TableProvider {
           });
           if (bookId) tableOpeningFamily.bookingId = bookId;
           tableOpeningFamily.closed = false;
+          tableOpening.tableFamilyId = tableOpeningFamily.id;
           tableOpeningFamily.tableOpenings.push(tableOpening);
           tableOpeningFamily.guestQuantity++;
           tableOpeningFamily.newUser = true;
@@ -551,6 +650,7 @@ export class TableProvider {
           tableOpeningFamily.activeGuestQuantity = 1;
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
+          tableOpening.tableFamilyId = docRef.id;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
           return t.set(docRef, data2);

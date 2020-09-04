@@ -22,6 +22,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { CategoryPromotions } from '../../models/categoryPromotions';
 
 
 @Component({
@@ -44,7 +45,7 @@ export class CategoriesPage {
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
   categoryRoute = CATEGORY_ROUTE;
-  menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
+  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
@@ -127,7 +128,8 @@ export class CategoriesPage {
               this.menu.push({
                 name: category.name,
                 fileName: category.thumbnail,
-                items: items
+                items: items,
+                promotion: category.promotions
               });
             }
           } else {
@@ -141,7 +143,8 @@ export class CategoriesPage {
               this.menu.push({
                 name: category.name,
                 fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
-                items: items
+                items: items,
+                promotion: category.promotions
               });
             }
           }

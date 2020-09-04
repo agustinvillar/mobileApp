@@ -31,6 +31,13 @@
       <div *ngFor="let category of menu" class="category-container">
         <ion-row class="item-title">
           <ion-col>{{ category.name }}</ion-col>
+          <div>
+            <ion-col *ngIf="category.promotion && category.promotion.activated">
+              <ion-chip color="primary" outline="true">
+                <ion-label>{{ category.promotion.discount }}  de descuento</ion-label>
+              </ion-chip>
+            </ion-col>
+          </div>
         </ion-row>        
         <div>
           <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
@@ -59,8 +66,10 @@
                 <div class="store-description">
                   <ion-row>
                     <ion-col>{{ item.description }}</ion-col>
-                    <ion-col *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col> 
-                    <ion-col *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col>
+                    <ion-col class="unset-grow" *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0)">${{ item.priceWithDiscount }}</ion-col>
+                    <ion-col class="unset-grow" *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (isTakeAway && !isBooking && item.priceTA && item.priceTA>0)">${{ item.priceWithDiscountTA }}</ion-col>
+                    <ion-col [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'" *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col> 
+                    <ion-col [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'" *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col>
                   </ion-row>  
                 </div>
               </ion-label>

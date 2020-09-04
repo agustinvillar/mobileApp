@@ -10,6 +10,7 @@ export class TableOpening {
   openedAt?: string;
   closedAt?: string;
   closed?: boolean;
+  tableFamilyId?:string;
   totalToPay?: number;
   totalToPayWithPropina?:number;
   offerCupon?: OfferCupon;
@@ -27,4 +28,9 @@ export class TableOpening {
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
+  paidByOther?:boolean;
+  payingForAll?:boolean;
+  culteryPriceAmount?:number;
+  cutleryPriceTotal?:number;
+  isPayingFlow?:boolean;
 }
