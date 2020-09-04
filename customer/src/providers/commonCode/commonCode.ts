@@ -395,5 +395,9 @@ export class CommonCodeProvider {
     return newArray;
   }
 
+  roundNumberTwoDecimals(num): number{
+    return (num).toFixed(2);
+  }
+
 
 }

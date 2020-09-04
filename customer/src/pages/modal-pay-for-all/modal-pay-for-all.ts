@@ -12,6 +12,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES } from '../../providers/errors';
+import { PAY_FOR_ALL_CONFIRM } from '../../providers/messages';
 
 /**
  * Generated class for the ModalPayForAllPage page.
@@ -97,14 +98,14 @@ export class ModalPayForAllPage {
   };
 
   acceptAll() {
-    let text = "<p>Si desea hacerse cargo de la cuenta presione aceptar.</p>";
+    let text = "<p>"+PAY_FOR_ALL_CONFIRM+"</p>";
 
     this.swalProvider.showConfirm(
       'Aceptar',
       'btnAceptPayForAll',
       'Volver',
       'btnGiveOptionsBack',
-      'Desea pagar por todos?',
+      '¿Desea pagar por todos?',
       text,
       'warning'
     );

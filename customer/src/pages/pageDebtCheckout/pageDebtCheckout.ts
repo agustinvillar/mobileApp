@@ -31,6 +31,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { LandingPage } from '../landing/landing';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
+import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
 
 
 @Component({
@@ -307,10 +308,7 @@ export class PageDebtCheckoutPage {
   }
 
   debtSwal() {
-    let text = "<p>El sistema detectó que no confirmó un pago previo.</p><p>Para seguir usando la aplicación por favor salde su deuda.</p>";
-    if (this.bookingDebt) {
-      text = "El sistema detectó que no asistió a una reserva programada, por lo que se ha generado la multa correspondiente."
-    }
+    let text = "<p>"+DEBT_SWAL_TITLE+"</p><p>"+DEBT_SWAL_TEXT+"</p>";
     this.swalProvider.showConfirm(
       'atención al usuario',
       'btnGiveAssistance',

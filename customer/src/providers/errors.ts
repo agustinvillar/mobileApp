@@ -37,3 +37,5 @@ export const ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES= 'Sus invitados ya han
 export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED= 'ahora también estás pagando por ';
 
 export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontró el código.';
+
+export const INVALID_TIP ='La propina no es válida'

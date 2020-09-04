@@ -33,7 +33,7 @@ import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
-import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED } from '../../providers/errors';
+import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED, INVALID_TIP } from '../../providers/errors';
 import { Subscription } from 'rxjs';
 import { promises } from 'dns';
 
@@ -284,7 +284,7 @@ export class CloseTableCheckoutPage {
       let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom)
       if (!regexResult) {
         this.propinaCustom = 0;
-        this.swalProvider.showInfo('La propina no es válida', 'error');
+        this.swalProvider.showInfo(INVALID_TIP, 'error');
         return false;
       } else {
         this.propinaCustom = Math.abs(this.propinaCustom);
@@ -515,7 +515,7 @@ export class CloseTableCheckoutPage {
         }
         this.evaluateIfDiscountsApply().then(res => {
           let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
-          this.totalToPay = Number((this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge).toFixed(2));
+          this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number(this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge));
         })
       }
     }
@@ -766,7 +766,7 @@ export class CloseTableCheckoutPage {
       this.tableOpening.tipPercentage = this.propina
     } else {
       this.tableOpening.tipPercentage = null;
-      this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
+      this.tableOpening.tipAmount = this.commonCodeProvider.roundNumberTwoDecimals(Number(this.propina));
     }
   }
 
