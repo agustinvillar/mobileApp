@@ -81,7 +81,7 @@ export class SwalProvider {
     type: string
   ) {
     return this.show(
-      this.getConfirmHtml(confirmLabel, confirmId, cancelLabel, cancelId, title, msg, type)
+      this.getConfirmHtml(confirmLabel, confirmId, cancelLabel, cancelId, title, msg, type), {allowEscapeKey: true, allowOutsideClick: true}
     );
   }
 
