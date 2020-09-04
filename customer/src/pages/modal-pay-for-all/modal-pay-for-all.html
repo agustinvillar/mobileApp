@@ -1,0 +1,100 @@
+<ion-header no-border class="header-modal">
+  <ion-navbar color="white" hideBackButton>
+    <ion-buttons left>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="ios-arrow-back"></ion-icon>
+      </button>
+    </ion-buttons>
+    <ion-title>Pagar por todos</ion-title>
+  </ion-navbar>
+</ion-header>
+
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid>
+    <ion-list
+      *ngIf="tableOpeningFamily && tableOpeningFamily.tableOpenings.length > 0 && allOtherOrders && allOtherOrders.length>0"
+      class="cards-container flex-stretch">
+      <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings">
+        <div *ngIf="tableOpening.userId != userId && (tableOpening.confirmationCash || tableOpening.isPayingFlow)">
+          <h1>{{tableOpening.userName}}</h1>
+          <ion-card>
+            <ion-item>
+              <h1>
+                <ion-icon name="ios-cash" color="primary" style="font-size: 30px;"></ion-icon> Pagando ...
+              </h1>
+            </ion-item>
+          </ion-card>
+        </div>
+      </div>
+      <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings">
+        <div
+          *ngIf="tableOpening.userId != userId && tableOpening.orders && tableOpening.orders.length > 0 && !tableOpening.closed && !tableOpening.confirmationCash && !tableOpening.paymentId && !tableOpening.cashPaymentConfirmed && !tableOpening.isPayingFlow">
+          <h1>{{tableOpening.userName}}</h1>
+          <ion-card *ngFor="let order of tableOpening.orders">
+            <ion-item>
+              <ion-thumbnail item-start>
+                <img *ngIf="order && order.store"
+                  src="{{ order.store && order.store.logoImage != null && order.store.logoImage !== ''? order.store.logoImage : DEFAULT_STORE_LOGO }}">
+              </ion-thumbnail>
+              <ion-row class="store-title-container">
+                <ion-col>
+                  {{ order.userName }}
+                </ion-col>
+              </ion-row>
+              <div class="store-description">
+                <ion-row>
+                  <ion-col>{{  order.orderDate | datePipe: 'DD-MM-YYYY HH:mm' }}
+                  </ion-col>
+                </ion-row>
+                <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
+                  <ion-col>Detalle de consumo</ion-col>
+                  <ion-col class="unset-grow">
+                    <ion-icon *ngIf="showDescription(order.orderNumber)" name="ios-arrow-up"></ion-icon>
+                    <ion-icon *ngIf="!showDescription(order.orderNumber)" name="ios-arrow-down"></ion-icon>
+                  </ion-col>
+                </ion-row>
+              </div>
+            </ion-item>
+            <ion-item>
+              <ion-row *ngIf="showDescription(order.orderNumber)" class="items-description">
+                <ion-item *ngFor="let item of order.items">
+                  <ion-row class="text-bold">
+                    <ion-col>{{ item.name }}</ion-col>
+                    <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span>
+                      ${{ item.price }}
+                    </ion-col>
+                  </ion-row>
+                  <div margin-left>
+                    <ion-row *ngFor="let option of item.options">
+                      <ion-col>{{ option.name }}</ion-col>
+                      <ion-col class="unset-grow" *ngIf="option.price != 0">${{ option.price }}</ion-col>
+                    </ion-row>
+                  </div>
+                </ion-item>
+              </ion-row>
+              <div class="summary-row">
+                <ion-row class="nowrap">
+                  <ion-col class="card-badge-container">
+                    <ion-badge [color]="order.status">{{ order.status }}</ion-badge>
+                  </ion-col>
+                  <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
+                </ion-row>
+              </div>
+            </ion-item>
+          </ion-card>
+        </div>
+
+      </div>
+    </ion-list>
+  </ion-grid>
+
+  <ion-row text-center class="footer-fixed">
+    <button ion-button block class="button-with-icon" color="primary" (click)="acceptAll()">
+      <ion-row>
+        <ion-col>
+          Aceptar
+        </ion-col>
+      </ion-row>
+    </button>
+  </ion-row>
+</ion-content>

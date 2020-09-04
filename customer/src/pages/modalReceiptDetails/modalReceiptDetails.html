@@ -37,7 +37,7 @@
       </div>
       <div padding-left>
         <div *ngFor="let order of opening.orders">
-          <div *ngIf="!isTableOpening || order.status=='servido'">
+          <div *ngIf="!isTableOpening || order.status!='cancelado'">
             <div *ngFor="let item of order.items" class="item-container">
               <ion-row>
                 <ion-col class="unset-grow">{{ item.name }}</ion-col>
@@ -87,10 +87,16 @@
           <ion-col>{{ discount.name }}:</ion-col>
           <ion-col class="unset-grow">-${{ discount.amount }}</ion-col>
         </ion-row>
-        <ion-row *ngIf="opening.culteryPrice && opening.culteryPrice > 0">
+        <ion-row *ngIf="!opening.payingForAll && opening.culteryPrice && opening.culteryPrice > 0">
           <ion-col>Costo de cubierto:</ion-col>
           <ion-col class="unset-grow nowrap">
             ${{ opening.culteryPrice }}
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="opening.payingForAll && opening.cutleryPriceTotal && opening.cutleryPriceTotal > 0">
+          <ion-col>Costo de cubierto x{{opening.culteryPriceAmount}}:</ion-col>
+          <ion-col class="unset-grow nowrap">
+            ${{ opening.cutleryPriceTotal }}
           </ion-col>
         </ion-row>
         <ion-row *ngIf="opening.propina > 0">

@@ -59,7 +59,6 @@ export class StoreProvider {
     });
   }
 
-
   setStoresMemory(stores) {
     this.allStores = stores;
   }

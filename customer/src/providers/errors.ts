@@ -30,5 +30,12 @@ export const ERROR_INVALID_PHONE = 'Por favor, ingrese un número de teléfono c
 export const ERROR_TRY_AGAIN = 'Por favor, vuelva intentarlo más tarde. Nuestro equipo técnico está trabajando para solucionar el problema';
 
 export const ERROR_REDIRECTION_FAILED = 'Hubo un problema, por favor reinicie la aplicación.';
+export const ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION = 'si abandona esta pantalla se olvidará su elección de pagar por todos, permitiendo a los demás integrantes seguir pidiendo.';
+export const ERROR_PAY_FOR_ALL_NAVIGATION_TITLE = '¿Desea dejar de pagar por todos?';
+export const ERROR_PAY_FOR_ALL_ALREADY_PAYING= ' ya está pagando por todos';
+export const ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES= 'Sus invitados ya han pagado o están pagando.';
+export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED= 'ahora también estás pagando por ';
 
 export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontró el código.';
+
+export const INVALID_TIP ='La propina no es válida'

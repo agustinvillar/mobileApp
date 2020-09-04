@@ -12,6 +12,7 @@ export class TableOpening implements ISrOpening{
   openedAt?: string;
   closedAt?: string;
   closed?: boolean;
+  tableFamilyId?:string;
   totalToPay?: number;
   totalToPayWithPropina?:number;
   offerCupon?: OfferCupon;
@@ -30,4 +31,9 @@ export class TableOpening implements ISrOpening{
   tipAmount?:number;
   tipPercentage?:number;
   capacity?:number;
+  paidByOther?:boolean;
+  payingForAll?:boolean;
+  culteryPriceAmount?:number;
+  cutleryPriceTotal?:number;
+  isPayingFlow?:boolean;
 }

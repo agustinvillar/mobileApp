@@ -22,6 +22,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
+import { CategoryPromotions } from '../../models/categoryPromotions';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
@@ -70,7 +71,7 @@ export class AboutPage {
   navigation: number = 0;
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
+  menu: Array<{name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions}> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
@@ -225,6 +226,7 @@ export class AboutPage {
     }
   }
 
+
   toggleDescription(name: string) {
     this.showDescription = (this.showDescription !== name) ? name : '';
   }
@@ -261,6 +263,7 @@ export class AboutPage {
               this.menu.push({
                 name: category.name,
                 fileName: category.thumbnail,
+                promotion: category.promotions,
                 items: items
               });
             }
@@ -277,7 +280,8 @@ export class AboutPage {
               this.menu.push({
                 name: category.name,
                 fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
-                items: items
+                items: items,
+                promotion: category.promotions
               });
             }
           }
@@ -300,7 +304,14 @@ export class AboutPage {
     this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time);
     this.checkTakeAwayAvailability();
   }
-  checkIfItsEditing(store: Store) {
+
+  getPromotionsForItemCategory(categoryId){
+    let cat = this.store.categoryStore.find(c => c.id == categoryId);
+    return cat;
+  }
+
+
+  checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.nav.popToRoot();

@@ -27,7 +27,7 @@ export class ModalReceiptsPage {
       } else {
         this.nav.setRoot(LandingPage)
       }
-    })
+    });
     this.myPayments = paymentProvider.getAll();
     this.myPayments.sort((p1, p2) => {
       const dateP1 = moment(p1.paymentDate);
