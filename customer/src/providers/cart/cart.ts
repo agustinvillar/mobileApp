@@ -136,6 +136,7 @@ export class CartProvider {
         {
           id: item.id,
           name: item.name,
+          softId: item.softId || '',
           guestComment: guestComment,
           priceWithDiscount: item.priceWithDiscount,
           priceWithDiscountTA: item.priceWithDiscountTA,

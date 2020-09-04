@@ -24,6 +24,7 @@ import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
 import { SwalProvider } from '../swal/swal';
+import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { firebaseConfig } from '../../app/app.module';
 import { Geolocation } from '@ionic-native/geolocation';
 import { CommonCodeProvider } from '../commonCode/commonCode';
@@ -77,7 +78,7 @@ export class UserProvider {
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
-    public platform: Platform, public googlePlus: GooglePlus
+    public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -337,6 +338,7 @@ export class UserProvider {
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
+    this.srIntegrationProvider.init();
   }
 
   bookingChecks(pageName) {

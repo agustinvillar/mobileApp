@@ -30,6 +30,7 @@ import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Market } from '../../models/market';
 import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
@@ -83,13 +84,15 @@ export class PayTACheckoutPage {
   discounts: Discount[];
   loadingDiscounts : boolean;
 
-  constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
-    public storeProvider: StoreProvider) {
+    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider
+  ) {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.cart = navParams.get('cart');
@@ -261,7 +264,12 @@ export class PayTACheckoutPage {
           });
         })
         .then(() => { this.cartProvider.emptyCart(); })
-        .then(() => { (this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId)); })
+        .then(() => { 
+          this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
+          if (!this.isBooking && this.store.softIntegrated && this.store.softName && this.store.softId) {
+            this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
+          }
+        })
         .then(() => {
           this.markCodeAsUsed();
           this.user.didTakeAway = true;

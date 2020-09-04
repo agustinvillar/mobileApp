@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
-import { Table } from "../../models/table";
 import { Store } from '../../models/store';
 import { StoreProvider } from "../store/store";
-import { Observable } from "rxjs/Observable";
 import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -13,12 +11,11 @@ import { ActivityLog } from '../../models/activityLog';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { User } from '../../models/user';
 import * as firebase from 'firebase/app';
-import { BookingProvider } from '../booking/booking';
 import { GeneralProvider } from '../API/general/general';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
 import { LogProvider } from '../log/log';
-import { ErrorLog } from '../../models/ErrorLog';
 import * as Enums from '../../providers/enums';
+import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
 import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE, ERROR_PAY_FOR_ALL_ALREADY_PAYING } from '../errors';
@@ -39,8 +36,8 @@ export class TableProvider {
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider,
     public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public logProvider: LogProvider) {
-  }
+    public logProvider: LogProvider, public srIntegrationProvider: SRIntegrationProvider
+  ) { }
 
   //INITIALIZERS
   init(authData) {
@@ -268,20 +265,29 @@ export class TableProvider {
       return this.generalProvider.getServerTime().then(time => {
         return this.generalProvider.getServerIncremental().then(incremental => {
           return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null).then(res => {
-            this.initializeAndAddNotification();
+            this.initializeAndAddNotification(tableOpening);
           });
         });
       });
     } else {
       return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(res => {
-        this.initializeAndAddNotification();
+        this.initializeAndAddNotification(tableOpening);
       })
     }
   }
 
-  initializeAndAddNotification() {
+  initializeAndAddNotification(tableOpening) {
     this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
     this.InitializeSubscriptionToTableOpeningFamily(this.currentTableFamily.id);
+    this.checkSoft(tableOpening);
+  }
+
+  checkSoft(tableOpening) {
+    this.storeProvider.getStoreById(tableOpening.storeId).then((store: Store) => {
+      if (store.softIntegrated && store.softName && store.softId) {
+        this.srIntegrationProvider.openTable(store, tableOpening);
+      }
+    });
   }
 
   private returnTableFamilyByCode(code) {

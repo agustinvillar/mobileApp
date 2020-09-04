@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController, Events, ModalController, Nav, NavController } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
-import { MobileAccessibility } from '@ionic-native/mobile-accessibility'
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
@@ -40,6 +40,7 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import { GeneralProvider } from '../providers/API/general/general';
 import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
 import { DENIED_ONCE, DENIED_ALWAYS, DENIED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
@@ -155,12 +156,12 @@ export class MyApp {
     public push: Push, public firebase: Firebase, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public newsProvider: NewsProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market, public newsProvider: NewsProvider
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider
   ) {
     platform.ready().then(() => {
       if (mobileAccessibility) {
@@ -635,8 +636,9 @@ export class MyApp {
               this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+                let consumption = openedTable.cashPaymentConfirmed ? true : false;
                 this.loadingProvider.dismiss();
-                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {

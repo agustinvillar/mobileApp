@@ -200,8 +200,8 @@ export class ItemPage {
           }
         });
 
-      } else if (options.seletedUnique) {
-        this.priceTotal += Number(options.seletedUnique.price);
+      } else if (options.selectedUnique) {
+        this.priceTotal += Number(options.selectedUnique.price);
       }
     });
     this.priceTotal *= Number(this.quantity);
@@ -250,10 +250,11 @@ export class ItemPage {
   }
 
   addSelections(options) {
-    if (options.seletedUnique) {
+    if (options.selectedUnique) {
       this.optionsToSave.push({
-        name: options.seletedUnique.name,
-        price: Number(options.seletedUnique.price),
+        name: options.selectedUnique.name,
+        price: Number(options.selectedUnique.price),
+        softId: options.selectedUnique.softId || '',
         qty: 1,
       });
     } else {
@@ -262,6 +263,7 @@ export class ItemPage {
           this.optionsToSave.push({
             name: option.name,
             price: Number(option.price),
+            softId: option.softId || '',
             qty: option.qty,
           });
         }
@@ -275,7 +277,7 @@ export class ItemPage {
     option.selectMultiple ? option.fixedQty ? num = option.fixedQty : option.selectMinQty ? num = option.selectMinQty : num = 1 : num = 1;
     itemStr = num > 1 ? 'items' : 'ítem';
     let aux;
-    if ((option.active == undefined || option.active) && !option.seletedUnique) {
+    if ((option.active == undefined || option.active) && !option.selectedUnique) {
       let qty = this.countSelected(option.options);
       if (!option.optionalSelect) {
         if (qty < num) {

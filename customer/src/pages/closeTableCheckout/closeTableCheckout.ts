@@ -29,6 +29,7 @@ import { Card } from '../../models/card';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { NotificationUserProvider } from '../../providers/notificationUser/notificationUser';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
@@ -89,14 +90,15 @@ export class CloseTableCheckoutPage {
   totalToPay: number = 0;
   listenToSubscription: boolean = true;
 
-  constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
+  constructor(
+    public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
-    private settingsProvider: SettingsProvider
+    public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -144,13 +146,15 @@ export class CloseTableCheckoutPage {
             this.culteryPrice = Number(this.store.culteryPrice);
           }
         }
+
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
           this.loading.present('Esperando confirmación del restaurante ...', false);
-          if (this.tableOpening.cashPaymentConfirmed) {
-            this.hideLoader();
-            this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-          }
+        }
+        if (this.tableOpening.cashPaymentConfirmed) {
+          this.checkSoftRestPayment();
+          this.hideLoader();
+          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
         }
       }
     });
@@ -347,6 +351,7 @@ export class CloseTableCheckoutPage {
         }
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
+        this.checkSoftRestPayment(paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
       .then(() => {
@@ -371,6 +376,23 @@ export class CloseTableCheckoutPage {
         this.hideLoader();
       });
   }
+
+  async checkSoftRestPayment(paymentId?: number) {
+    if (this.store.softIntegrated && this.store.softName && this.store.softId) {
+      await this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
+
+      let payMethod;
+      if (paymentId) {
+        payMethod = await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand });
+      } else {
+        payMethod = PaymentType.EFECTIVO;
+      }        
+      this.srIntegrationProvider.sendPaymentToSoftRestaurant(
+        this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.id, null, this.tableOpening.tableNumber
+      );
+    }
+  }
+
 
   toggleDetail() {
     this.hideDetail = !this.hideDetail;

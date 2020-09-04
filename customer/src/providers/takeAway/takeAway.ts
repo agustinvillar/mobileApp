@@ -1,10 +1,8 @@
-import { SettingsProvider } from './../settings/settings';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { Store } from '../../models/store';
 import moment from 'moment';
-import { User } from '../../models/user';
 import * as Enums from '../enums';
 import { Cart } from '../../models/cart';
 
@@ -31,7 +29,7 @@ export class TakeAwayOpeningProvider {
   }
 
   //create new booking
-  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
+  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {        
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
@@ -42,7 +40,6 @@ export class TakeAwayOpeningProvider {
         this.afs.collection('takeAwayOpenings').doc(docRef.id).update(data);
         return docRef;
       });
-    // return takeAwayOpening;
   }
 
   allTheOpenings() {
@@ -70,8 +67,6 @@ export class TakeAwayOpeningProvider {
       }
     });
     return takeAwayOpening;
-    // let data = JSON.parse(JSON.stringify(takeAwayOpening));
-    // return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
   }
 
   setTakeAwayOpeningTotalToPay(takeAwayOpening: TakeAwayOpening, totalToPay: number) {

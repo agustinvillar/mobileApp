@@ -7,7 +7,6 @@ import { TableProvider } from "../../providers/table/table";
 import { ItemProvider } from "../../providers/item/item";
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { Extra } from '../../models/extra';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { OrderProvider } from '../../providers/order/order';
@@ -19,16 +18,14 @@ import { Subscription } from 'rxjs';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
-import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { SwalProvider } from '../../providers/swal/swal';
-import * as Enums from '../../providers/enums';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
-import { LandingPage } from '../landing/landing';
+import * as Enums from '../../providers/enums';
 import { Market } from '../../models/market';
 
 @Component({
@@ -61,7 +58,7 @@ export class CartPage {
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
     private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public bookingProvider:BookingProvider
+    public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -183,9 +180,15 @@ export class CartPage {
       }
       if (!this.currentTableOpening.closed) {
         this.generalProvider.getServerIncrementalAndDate().then(increDate => {
-            this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
+            this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {              
               try {
                 this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName,logoImage, orderNum).then(() => {
+                  if (this.store.softIntegrated && this.store.softName && this.store.softId){
+                    this.srIntegrationProvider.sendOrdersToSoftRestaurant(
+                      this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null
+                    );
+                  }
+                  
                   this.hideLoader();
                   this.swalProvider.showInfo(
                     "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +

@@ -56,6 +56,7 @@ import { AdminNotificationBadgesProvider } from '../providers/adminNotificationB
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 import { SwalProvider } from '../providers/swal/swal';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -382,6 +383,7 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     AdminNotificationBadgesProvider,
     FcmProvider,
     SwalProvider,
+    SRIntegrationProvider,
     GeoPayProvider,
     MercadoPagoProvider,
     PaymentProvider,

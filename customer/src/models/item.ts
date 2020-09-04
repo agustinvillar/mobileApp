@@ -28,6 +28,7 @@ export class Item {
   options: Array<ItemVariable>;
   review?: Array<ItemReview>;
   isActive: boolean;
+  softId?: string;
   recommended?:boolean;
   constructor() {
   }

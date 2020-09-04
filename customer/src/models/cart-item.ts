@@ -19,6 +19,7 @@ export class CartItem {
   total:number;
   promotions?: CategoryPromotions;
   review?: ItemReview;
+  softId?: string;
   guestComment?: string;
 
   constructor() {

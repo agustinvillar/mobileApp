@@ -132,6 +132,7 @@ export class ModalJoinTablePage {
             tableOpening.orders = [];
             tableOpening.totalToPay = 0;
             tableOpening.userEmail = this.user.email;
+            tableOpening.capacity = table.capacity;
             this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking ? this.booking.id : null, this.booking ? this.booking.bookingObservations : null).then(suc => {
               this.events.unsubscribe('foundTableToOpenQR');
             }, (err) => {

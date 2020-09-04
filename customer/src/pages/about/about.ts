@@ -34,7 +34,6 @@ import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '.
 import { LoginPage } from '../login/login';
 declare var google: any;
 
-
 @Component({
   selector: 'page-about',
   templateUrl: 'about.html'
