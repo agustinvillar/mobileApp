@@ -148,6 +148,7 @@ export class TableProvider {
     family.tableOpenings.forEach(to => {
       if(!to.paidByOther){
         family.totalToPayWithPropina += to.totalToPayWithPropina;
+        family.totalToPay += to.totalToPay;
       }
     })
   }
