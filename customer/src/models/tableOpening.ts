@@ -36,4 +36,6 @@ export class TableOpening implements ISrOpening{
   culteryPriceAmount?:number;
   cutleryPriceTotal?:number;
   isPayingFlow?:boolean;
+  surcharge?:number;
+  discountAmount?:number;
 }

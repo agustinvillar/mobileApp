@@ -119,6 +119,8 @@ export class CloseTableCheckoutPage {
 
 
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      this.tableFamily = res;
+      this.tableOpening = this.tableProvider.getCurrentTableOpening();
       if (this.listenToSubscription) {
         if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
         this.tableFamily = res;
@@ -311,7 +313,6 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCreditCard() {
-    this.listenToSubscription = false;
     this.tableProvider.transactionIsOnPayPage(this.tableOpening, true).then(res => {
       const modal = this.paymentProvider.getPaymentModal({
         amount: this.payAmount(),
@@ -322,6 +323,7 @@ export class CloseTableCheckoutPage {
         service: this.tableOpening.propina,
         fingerPrint: this.fingerPrintSessionId
       }, paymentId => {
+        this.listenToSubscription = false;
         this.commonCodeProvider.buttonClickedFalse();
         this.swalPaymentApproved();
         this.closeTableAndGoHome(paymentId);
@@ -337,13 +339,16 @@ export class CloseTableCheckoutPage {
   }
 
   closeTableAndGoHome(paymentId) {
-    let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
-    this.executeCloseTableTransaction(closed, paymentId)
+    this.tableProvider.getTableFamilyFromIdQuery(this.tableFamily.id).then(res=>{
+      let aux:any = res;
+      this.tableFamily = aux; 
+      this.executeCloseTableTransaction(paymentId)
+    })
   }
 
-  executeCloseTableTransaction(closed, paymentId) {
+  executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
+    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
       .then(() => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         if (this.store) {
@@ -535,7 +540,10 @@ export class CloseTableCheckoutPage {
         }
         this.evaluateIfDiscountsApply().then(res => {
           let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
+          debugger;
           this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number(this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge));
+          this.tableOpening.surcharge = surcharge;
+          this.tableOpening.discountAmmount = this.totalDiscounts();
         })
       }
     }
@@ -742,12 +750,12 @@ export class CloseTableCheckoutPage {
       this.payMethod == PaymentType.POS
     );
     if (!this.showTip) { this.fixedTip(0) };
+    this.calculateTotalToPay();
   }
 
   selectCashOrPos() {
     this.selectedCard = null;
     this.onChangePaymentMethod();
-    this.calculateTotalToPay();
   }
 
   selectCreditCard() {

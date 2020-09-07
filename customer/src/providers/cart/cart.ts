@@ -141,7 +141,7 @@ export class CartProvider {
           priceWithDiscount: item.priceWithDiscount,
           priceWithDiscountTA: item.priceWithDiscountTA,
           price: price,
-          priceTA: item.priceTA,
+          priceTA: item.priceTA?item.priceTA:null,
           itemIsTA: itemIsTA,
           quantity: quantity,
           thumbnail: item.thumbnail,

@@ -143,7 +143,16 @@ export class TableProvider {
     tableOpeningPaying.cutleryPriceTotal = culteryPrice * cutleryAmount;
     tableOpeningPaying.totalToPay = totalToPay;
     this.calculateTip(tableOpeningPaying, totalToPay);
+    family.totalToPayWithPropina = 0;
+    family.totalToPay = 0;
+    family.tableOpenings.forEach(to => {
+      if(!to.paidByOther){
+        family.totalToPayWithPropina += to.totalToPayWithPropina;
+      }
+    })
   }
+
+
 
 
   destroy() {
@@ -340,9 +349,9 @@ export class TableProvider {
   transactionIsOnPayPage(tableOpening, paying, fam?) {
     return firebase.firestore().runTransaction(t => {
       let id;
-      if(this.currentTableFamily){
+      if (this.currentTableFamily) {
         id = this.currentTableFamily.id;
-      }else if(fam){
+      } else if (fam) {
         id = fam.id;
       }
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id);
@@ -352,14 +361,14 @@ export class TableProvider {
           let someonePayingForAll = false;
           let tToChange;
           family.tableOpenings.forEach(t => {
-            if(t.id != tableOpening.id && t.payingForAll && !t.closed) someonePayingForAll = true;
-            if (t.id == tableOpening.id){
+            if (t.id != tableOpening.id && t.payingForAll && !t.closed) someonePayingForAll = true;
+            if (t.id == tableOpening.id) {
               tToChange = t;
               t.isPayingFlow = paying
               t.paidByOther = false;
             }
           });
-          if(!paying && someonePayingForAll){
+          if (!paying && someonePayingForAll) {
             tToChange.paidByOther = true;
           }
           return t.update(documentReference.ref, {
@@ -385,12 +394,12 @@ export class TableProvider {
               to.cashPaymentConfirmed = false;
               to.payWithPOS = posPay;
               to.paidByOther = false;
-              if(tableOpening.tipAmount) to.tipAmount = tableOpening.tipAmount;
-              if(tableOpening.tipPercentage) to.tipPercentage = tableOpening.tipPercentage;
+              if (tableOpening.tipAmount) to.tipAmount = tableOpening.tipAmount;
+              if (tableOpening.tipPercentage) to.tipPercentage = tableOpening.tipPercentage;
               if (!to.payingForAll) {
                 this.calculateTotalToPayFamily(family, culteryPrice, booking);
-              }else{
-                this.calculateTotalToPayForAll(family,to,culteryPrice, booking);
+              } else {
+                this.calculateTotalToPayForAll(family, to, culteryPrice, booking);
               }
             }
           });
@@ -414,7 +423,7 @@ export class TableProvider {
     });
   }
 
-  transactionCloseTableOpening(closed, paymentId, tableOpening, culteryPrice, orders, allPaid?) {
+  transactionCloseTableOpening(paymentId, tableOpening, culteryPrice, orders, allPaid?) {
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
@@ -439,6 +448,7 @@ export class TableProvider {
                 message: message,
                 type: "paidLeft"
               });
+              let closed = this.evaluateIfClose(family, tableOpening.userId, tableOpening.payingForAll);
               for (let to of family.tableOpenings) {
                 if (to.userId != tableOpening.userId) {
                   if (allPaid) {
@@ -458,7 +468,7 @@ export class TableProvider {
                 return to.id != tableOpening.id;
               });
               family.tableOpenings.push(tableOpening);
-              if(!tableOpening.payingForAll){
+              if (!tableOpening.payingForAll) {
                 this.calculateTotalToPayFamily(family, culteryPrice);
               }
               family.updatedAt = incre;
@@ -485,10 +495,10 @@ export class TableProvider {
     });
   }
 
-  evaluateIfClose(family, userId) {
+  evaluateIfClose(family, userId, paidForAll) {
     let closed = true;
     for (let to of family.tableOpenings) {
-      closed = closed && (to.userId == userId || to.closed);
+      closed = closed && (to.userId == userId || to.closed || (paidForAll && to.paidByOther));
     }
     return closed;
   }
