@@ -192,7 +192,6 @@ export class HomePage {
   ];
   selectedFilters: Array<boolean> = [];
 
-  storesSubscription: Subscription;
   itemsSubscription: Subscription;
   loaderDelay: boolean = false;
 
@@ -265,29 +264,30 @@ export class HomePage {
     if (this.user) {
       this.getCurrentOrder();
     }
-    this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
+    this.storeProvider.storesSubject.take(1).subscribe((stores: Store[]) => {
       this.storesInList = stores;
       this.initStores();
     });
     this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
-      this.itemList = res;
-      if (this.recommendedItems.length == 0) {
-        this.itemProvider.getHomeRecommended(this.RECOMMENDED_QUANTITY).then(items => {
-          this.recommendedItems = items;
-        });
-      }
+      this.itemList = res;      
     })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
       this.initStores();
     });
-    this.categoriesFiltered = new Array<NewCategory>();
-
+    if(!this.categoriesFiltered){
+      this.categoriesFiltered = new Array<NewCategory>();
+    }
     this.initButtonFilters();
     this.setDelay();
     this.platform.registerBackButtonAction(() => {
       if (this.navCtrl.canGoBack()) {
-        this.navCtrl.pop();
+        if(this.viewTypes.MARKET_PLACE){
+          this.marketBackButtonSwal();
+          }
+          else{
+            this.navCtrl.pop();
+          }
       } else {
         this.navCtrl.setRoot(LandingPage)
       }
@@ -295,7 +295,12 @@ export class HomePage {
     this.events.subscribe('menu:closed', () => {
       this.platform.registerBackButtonAction(() => {
         if (this.navCtrl.canGoBack()) {
-          this.navCtrl.pop();
+          if(this.viewTypes.MARKET_PLACE){
+            this.marketBackButtonSwal();
+            }
+            else{
+              this.navCtrl.pop();
+            }
         } else {
           this.navCtrl.setRoot(LandingPage)
         }
@@ -312,12 +317,30 @@ export class HomePage {
       menu.swipeEnable(true);
       this.menuCtrl.enable(true);
     });
+    this.events.subscribe('allRecommendedItemsUpdate', () => {
+      this.getRecommended();
+    });
   }
 
   ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+
+
+  marketBackButtonSwal(){
+    this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
+    let btnAccept = document.getElementById('btnGiveOptionsAccept');
+    btnAccept.addEventListener('click', ()=>{
+      Swal.close();
+      this.navCtrl.pop();
+    });
+    let btnCancel = document.getElementById('btnGiveOptionsCancel');
+    btnCancel.addEventListener('click', ()=>{
+      Swal.close();
+    });
   }
 
   showNewStoreSign(store: Store){
@@ -524,6 +547,7 @@ export class HomePage {
     this.setStoreUserData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
+    this.getRecommended();
     this.hideLoader();
   }
 
@@ -1183,6 +1207,12 @@ export class HomePage {
     e.target.className = "background-secondary";
   }
 
+  getRecommended() {
+    if (this.recommendedItems.length == 0) {
+      this.recommendedItems = this.itemProvider.getHomeRecommended(this.processedStoreList, this.RECOMMENDED_QUANTITY);
+    }
+  }
+
   async goToRecommendedStore(item: Item) {
     this.showLoader();
     const store: Store = await this.storeProvider.getStoreById(item.storeId);
@@ -1190,10 +1220,12 @@ export class HomePage {
   }
 
   ionViewDidLeave() {
+    this.platform.registerBackButtonAction(()=>{
+      this.nav.pop();
+    })
     this.events.unsubscribe("userUpdated");
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if (this.storesSubscription) this.storesSubscription.unsubscribe();
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
     if (this.itemsSubscription) this.itemsSubscription.unsubscribe();
   }

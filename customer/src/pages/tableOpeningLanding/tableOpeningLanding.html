@@ -5,7 +5,7 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-row class="title-row">
-      <ion-col>
+      <ion-col *ngIf="tableOpeningFamily">
         <h1>Abriste la mesa #{{ tableOpeningFamily.tableNumberId }}</h1>
       </ion-col>
     </ion-row>

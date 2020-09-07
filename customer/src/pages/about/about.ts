@@ -22,6 +22,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
+import { CategoryPromotions } from '../../models/categoryPromotions';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
@@ -32,7 +33,6 @@ import { Market } from 'ionic-native';
 import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 declare var google: any;
-
 
 @Component({
   selector: 'page-about',
@@ -71,7 +71,7 @@ export class AboutPage {
   navigation: number = 0;
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
+  menu: Array<{name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions}> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
@@ -83,7 +83,7 @@ export class AboutPage {
     info: 'info',
     menu: 'menu'
   };
-  infoFilter: string = this.filters.info;
+  infoFilter: string;
   showDescription: string = '';
 
   public map: any;
@@ -168,10 +168,12 @@ export class AboutPage {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.navigation = 0;
+        this.infoFilter = this.filters.menu;
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
         this.navigation = 1;
+        this.infoFilter = this.filters.menu;
         break;
       }
       case ViewTypes.TAKE_AWAY: {
@@ -224,6 +226,7 @@ export class AboutPage {
     }
   }
 
+
   toggleDescription(name: string) {
     this.showDescription = (this.showDescription !== name) ? name : '';
   }
@@ -236,7 +239,7 @@ export class AboutPage {
 
         let aux: any = res;
         this.menu = [];
-        this.store.categoryStore.sort(function(a, b) {
+        this.store.categoryStore = this.store.categoryStore.sort(function(a, b) {
           let nameA = a.name.toUpperCase(); // ignore upper and lowercase
           let nameB = b.name.toUpperCase(); // ignore upper and lowercase
           if (nameA < nameB) {
@@ -246,6 +249,8 @@ export class AboutPage {
             return 1;
           }
           return 0;
+        }).filter(cat => {
+          return cat.isActive != false;
         });
         for (let category of this.store.categoryStore) {
           if (category.customCategory) {
@@ -258,6 +263,7 @@ export class AboutPage {
               this.menu.push({
                 name: category.name,
                 fileName: category.thumbnail,
+                promotion: category.promotions,
                 items: items
               });
             }
@@ -274,14 +280,15 @@ export class AboutPage {
               this.menu.push({
                 name: category.name,
                 fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
-                items: items
+                items: items,
+                promotion: category.promotions
               });
             }
           }
         }
         this.cartProvider.refreshCart();      
-        if (this.recommendedItems.length == 0) {
-          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+        if (this.navigation != 0 && this.recommendedItems.length == 0) {
+          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore);
         }
         this.hideLoader();
       })
@@ -296,6 +303,11 @@ export class AboutPage {
     this.store.hasAvailability = this.checkStoreHasAvailability();
     this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time);
     this.checkTakeAwayAvailability();
+  }
+
+  getPromotionsForItemCategory(categoryId){
+    let cat = this.store.categoryStore.find(c => c.id == categoryId);
+    return cat;
   }
 
 
@@ -354,8 +366,15 @@ export class AboutPage {
         let firstOpenVsNow = shift.closes > now;
         let secondShiftVsNow = shift.secondCloses && shift.secondCloses > now;
         if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
-          this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
-          this.isTakeAwayOpen = false;
+          if(this.userProvider.getNavigation() == ViewTypes.TAKE_AWAY) {
+            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+            this.isTakeAwayOpen = false;
+            this.nav.pop();
+          } else {
+            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+            this.isTakeAwayOpen = false;
+            this.nav.pop();
+          }
         }
         this.showSign = false;
       }

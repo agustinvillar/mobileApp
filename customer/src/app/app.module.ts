@@ -56,6 +56,7 @@ import { AdminNotificationBadgesProvider } from '../providers/adminNotificationB
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 import { SwalProvider } from '../providers/swal/swal';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -138,6 +139,8 @@ import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
 import { Device } from '@ionic-native/device';
+import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
+import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { NewsProvider } from '../providers/news/news';
@@ -234,6 +237,8 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     PayGeoPayPage,
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
+    ModalPayForAllPage,
+    PageDebtCheckoutPage,
     TermsAndConditions
   ],
   imports: [
@@ -336,6 +341,8 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     PayGeoPayPage,
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
+    ModalPayForAllPage,
+    PageDebtCheckoutPage,
     TermsAndConditions
   ],
   providers: [
@@ -383,6 +390,7 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     FcmProvider,
     SwalProvider,
     PushnotificationProvider,
+    SRIntegrationProvider,
     GeoPayProvider,
     MercadoPagoProvider,
     PaymentProvider,

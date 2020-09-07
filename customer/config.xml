@@ -114,6 +114,11 @@
         <edit-config file="*-Info.plist" mode="merge" target="NSCameraUsageDescription">
             <string>Para que puedas unirte a una mesa al leer el código QR</string>
         </edit-config>
+        <edit-config file="*-Info.plist" mode="overwrite" target="UIBackgroundModes">
+            <array>
+                <string>remote-notification</string>
+            </array>
+        </edit-config>
         <config-file parent="UIUserInterfaceStyle" platform="ios" target="*-Info.plist">
             <string>Light</string>
         </config-file>

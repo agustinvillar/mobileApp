@@ -28,21 +28,33 @@
           <h1>{{ item.name }}</h1>
         </ion-col>
         <ion-col class="item-price unset-grow">
-          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && !((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
             ${{ item.price }}
           </span>
-          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscount }}
+          </span>
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && !((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
             ${{ item.priceTA }}
+          </span>
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscountTA }}
           </span>
         </ion-col>
       </ion-row>
       <ion-row *ngIf="hasImage">
         <ion-col class="item-price">
-          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && !((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
             ${{ item.price }}
           </span>
-          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscount }}
+          </span>
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && !((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
             ${{ item.priceTA }}
+          </span>
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscountTA }}
           </span>
         </ion-col>
       </ion-row>
@@ -79,27 +91,43 @@
               </ion-row>
               <div *ngFor="let opt of option.options, let j = index">
                 <div *ngIf="(opt.active || opt.active == undefined)">
-                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.seletedUnique" radio-group
+                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.selectedUnique" radio-group
                     class="option-row">
                     <ion-label>
                       <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
                       <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                     </ion-label>
-                    <ion-radio [value]="{ name:opt.name, price:opt.price }" (ionSelect)="updatePriceTotal()" ></ion-radio>
+                    <ion-radio [value]="{ name:opt.name, price:opt.price, softId:opt.softId }" (ionSelect)="updatePriceTotal()">
+                    </ion-radio>
                   </ion-item>
-                  <div *ngIf="option.selectMultiple" class="option-container">
+                  <div *ngIf="option.selectMultiple && option.allowsRepetition" class="option-container">
                     <div class="option-col-left">
                       <ion-label>
                         <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
                         <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                       </ion-label>
                     </div>
-                    <div class="option-col-right">                    
+                    <div class="option-col-right">
                       <img (click)="removeOption(opt, option)" src="assets/icon/substract_icon.svg" tappable>
                       <span>{{ opt.qty }}</span>
                       <img (click)="addOption(opt, option)" src="assets/icon/add_icon.svg" tappable>
                     </div>
                   </div>
+                  <div *ngIf="option.selectMultiple && !option.allowsRepetition" class="option-container">
+                    <div class="option-col-left">
+                      <ion-label>
+                        <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
+                        <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                      </ion-label>
+                    </div>
+                    <div class="option-col-right" *ngIf="!option.allowsRepetition">
+                      <ion-item no-lines>
+                        <ion-checkbox color="white" [(ngModel)]="opt.checked" (click)="addRemoveToList(opt, option)" item-right>
+                        </ion-checkbox>
+                      </ion-item>
+                    </div>
+                  </div>
+
                 </div>
               </div>
             </ion-label>
@@ -132,7 +160,8 @@
             <img [src]="recommended.thumbnail" (load)="onImageLoad($event)" />
           </div>
           <p class="recommended-name">{{ recommended.name }}</p>
-          <p class="recommended-price">${{ recommended.price }}</p>
+          <p *ngIf="(!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId) || (getPromotionsForItemCategory(item.categoryId).promotions && !getPromotionsForItemCategory(item.categoryId).promotions.activated))" class="recommended-price">${{ recommended.price }}</p>
+          <p *ngIf="(recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated)" class="recommended-price">{{ recommended.priceWithDiscount }}</p>
         </ion-col>
       </ion-row>
     </div>

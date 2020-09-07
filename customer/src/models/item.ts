@@ -2,6 +2,7 @@ import { Image } from "./image";
 import { ItemReview } from "./item-review";
 import { NewCategory } from "./newCategory";
 import { ItemVariable } from "./itemVariable";
+import { CategoryPromotions } from "./categoryPromotions";
 
 export class Item {
   id?: string;
@@ -15,6 +16,9 @@ export class Item {
   guestComment?: string;
   name: string;
   price?: number;
+  promotions?: CategoryPromotions;
+  priceWithDiscount?: number;
+  priceWithDiscountTA?: number;
   priceTA?: number;
   stock?: number;
   soldCount?: number;
@@ -24,6 +28,7 @@ export class Item {
   options: Array<ItemVariable>;
   review?: Array<ItemReview>;
   isActive: boolean;
+  softId?: string;
   recommended?:boolean;
   constructor() {
   }

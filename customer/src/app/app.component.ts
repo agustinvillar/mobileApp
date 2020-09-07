@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController, Events, ModalController, Nav, NavController } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
-import { MobileAccessibility } from '@ionic-native/mobile-accessibility'
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
@@ -44,6 +44,7 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import { GeneralProvider } from '../providers/API/general/general';
 import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
 import { PushnotificationProvider } from '../providers/pushnotification/pushnotification';
@@ -62,6 +63,7 @@ import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { NewsProvider } from '../providers/news/news';
+import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
 
@@ -160,13 +162,13 @@ export class MyApp {
     public push: Push, public firebase: Firebase, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public newsProvider: NewsProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
-    public pushNotification: PushnotificationProvider,
-    public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
-    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider,
-    public market: Market, public newCategoryProvider: NewCategoryProvider, public device: Device, public newsProvider: NewsProvider
+    public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
+    public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider, 
+    public device: Device
   ) {
     platform.ready().then(() => {
       HMSLocationKit.init();
@@ -182,7 +184,7 @@ export class MyApp {
       this.checkVersionCompatibility();
       networkProvider.initializeNetwork();
       this.checkLocationPermission();
-      this.startLocationInterval();      
+      this.startLocationInterval();
       settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
@@ -230,7 +232,6 @@ export class MyApp {
           }
         }
       })
-      
       afAuth.authState.subscribe(authData => {
         this.tryToAuthenticate(authData);
       });
@@ -307,7 +308,6 @@ export class MyApp {
               this.msgService.initializeFirebase(user.id);
             } catch (e) {
             }
-
             if (this.firstLoad) {
               this.loadingProvider.present();
               this.categoryProvider.init();              
@@ -330,9 +330,9 @@ export class MyApp {
                 if (!this.checkMorose) {
                   this.checkMorose = true;
                   if (user.morose) {
-                    this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
+                    this.nav.setRoot(PageDebtCheckoutPage, { morose: user.debt });
                   } else {
-                    this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+                    this.nav.setRoot(PageDebtCheckoutPage, { bookDebt: user.bookingDebt });
                   }
                   this.user = user;
                   user.emailVerified = true;
@@ -658,10 +658,17 @@ export class MyApp {
               this.nav.setRoot(HomeSelectorPage);
               this.loadingProvider.dismiss();
               return;
+            } else if (openedTable.payingForAll && !openedTable.closed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
+              this.loadingProvider.present();
+              this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
+            } else if (openedTable.paidByOther && !openedTable.closed) {
+              this.loadingProvider.present();
+              this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+                let consumption = openedTable.cashPaymentConfirmed ? true : false;
                 this.loadingProvider.dismiss();
-                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {
@@ -669,6 +676,9 @@ export class MyApp {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
                 this.loadingProvider.dismiss();
               } else {
+                if(openedTable.isPayingFlow){
+                  this.tableProvider.transactionIsOnPayPage(openedTable, false);
+                }
                 this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
               }
             }
@@ -827,8 +837,8 @@ export class MyApp {
   }
 
   initGuestProviders() {
-    this.categoryProvider.init();    
-    this.newCategoryProvider.init(); 
+    this.categoryProvider.init();
+    this.newCategoryProvider.init();
   }
 
   redirectAfterLogin() {
@@ -838,7 +848,7 @@ export class MyApp {
       let redirectToLanding = true;
       const loginViews = [LoginPage, LoginWithMailPage, RegisterPage];
       this.nav.getViews().forEach(view => {
-        if (loginViews.indexOf(view.component) !== -1) { 
+        if (loginViews.indexOf(view.component) !== -1) {
           this.nav.removeView(view);
         } else if (view.component != LandingPage) {
           redirectToLanding = false;

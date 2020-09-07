@@ -143,8 +143,10 @@
               <ion-row class="text-bold">
                 <ion-col>{{ item.name }}</ion-col>
                 <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span>
-                  <ion-col *ngIf="orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0">${{ item.price }}</ion-col>
-                  <ion-col *ngIf="orderFilter == filters.takeAway && item.priceTA && item.priceTA>0">${{ item.priceTA }}</ion-col>
+                  <ion-col *ngIf="(orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0) && ((!item.promotions || (item.promotions && !item.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId, item.storeId).promotions || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && !getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated)))">${{ item.price }}</ion-col>
+                  <ion-col *ngIf="(orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated))">${{ item.priceWithDiscount }}</ion-col>
+                  <ion-col *ngIf="(orderFilter == filters.takeAway && item.priceTA && item.priceTA>0) && ((!item.promotions || (item.promotions && !item.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId, item.storeId).promotions || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && !getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated)))">${{ item.priceTA }}</ion-col>
+                  <ion-col *ngIf="(orderFilter == filters.takeAway && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated))">${{ item.priceWithDiscountTA }}</ion-col>
                 </ion-col>
               </ion-row>
               <div margin-left>
@@ -168,6 +170,8 @@
                 class="link-lg">
                 ver recibo
               </ion-col>
+              <button ion-button outline *ngIf="order.orderType==orderTypes.TakeAway && order.status==orderStatus.Pronto && 
+              aMonthPassed(order) && !order.isReviewed" (click)="feedback(order)">calificar pedido</button>
             </ion-row>
           </div>
           <div

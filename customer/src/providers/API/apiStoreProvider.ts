@@ -1,89 +1,128 @@
+import { GeneralProvider } from './general/general';
+import { API_URL } from './../constants';
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Store } from '../../models/store';
+import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
+import { PaymentType } from './../../providers/enums';
+import { ErrorLog } from '../../models/ErrorLog';
+import { LogProvider } from '../log/log';
 
 @Injectable()
 export class ApiStoreProvider {
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private http: HttpClient, private generalProvider: GeneralProvider, public logProvider: LogProvider
+  ) {}
 
-  }
-
-  getItemListFromStore(id) {
-    const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/stores/'+ id +'/menu';
-    return new Promise<any>((resolve, reject) => {
-      this.http.get(url).subscribe(itemList => {
-        resolve(itemList);
-        console.log(itemList);
-      }, error => {
-        reject(error);
+  sendTableOpeningSR(store: Store, tableNumber, tableCapacity: Number) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/SoftRest/SendTable';
+      const body = { 
+        storeId: Number(store.softId), 
+        tableNumber: tableNumber, 
+        guestQuantity: tableCapacity 
+      }
+      const options = {
+        headers: new HttpHeaders()
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
+      };
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          page: "ApiStoreProvider",
+          function: "sendTableOpeningSR SRTO46",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
 
-  createMenooToken() {
-    return new Promise<any>((resolve, reject) => {
-      this.http.post('http://menooacountkit.us-east-1.elasticbeanstalk.com/api/AccountKit/CreateToken', '').subscribe(token => {
-        resolve(token);
-      }, error => {
-        reject(error);
+  sendTableClosedSR(store: Store, tableNumber, tableOpeningId: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/SoftRest/CloseTable';
+      const body = { 
+        storeId: Number(store.softId), 
+        tableNumber: tableNumber, 
+        tableOpeningId: tableOpeningId 
+      }
+      const options = {
+        headers: new HttpHeaders()
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
+      };
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          page: "ApiStoreProvider",
+          function: "sendTableClosedSR SRTC73",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
 
-  getAccountKitToken(menooToken) {
-    const url = 'http://menooacountkit.us-east-1.elasticbeanstalk.com/api/AccountKit/Get';
-    return new Promise<any>((resolve, reject) => {
-      this.http.get(url, { params: { menooToken: menooToken } }).subscribe(token => {
-        resolve(token);
-      }, error => {
-        reject(error);
+  sendOrderToStoreSR(store: Store, tableNumber: Number, orders: Array<ItemSoftRestaurant>, observations: String) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/SoftRest/SendOrder';
+      const body = { 
+        storeId: Number(store.softId), 
+        tableNumber: tableNumber, 
+        notes: observations,
+        orders: orders
+      };
+      const options = {
+        headers: new HttpHeaders()
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
+      };
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          page: "ApiStoreProvider",
+          function: "sendOrderToStoreSR SRO64",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
 
-  prepareAccountKitLogin() {
-    return new Promise((resolve, reject) => {
-      const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users/accountkitlogin';
-      this.http.get(url).subscribe(state => {
-        resolve(state);
-      }, error => {
-        reject(error);
+  sendPaymentToSR(store: Store, totalToPay: Number, payMethod: string, tableNumber: Number) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/SoftRest/SendPayment';
+      const body = { 
+        storeId: Number(store.softId), 
+        tableNumber: tableNumber, 
+        monto: totalToPay, 
+        formapago: payMethod, 
+        efectivo: (payMethod == PaymentType.EFECTIVO)
+      };
+      const options = {
+        headers: new HttpHeaders()
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
+      };
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          page: "ApiStoreProvider",
+          function: "sendPaymentToSR SRP65",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
-
-  getIdentityFromExternal(code, state) {
-    return new Promise((resolve, reject) => {
-      const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users/getfromexternal';
-      const body = { Code: code, State: state };
-      this.http.post(url, body).subscribe((response) => {
-        resolve(response);
-      }, error => {
-        reject(error);
-      });
-    });
-  }
-
-  // createValidUser(user: User) {
-  //   return new Promise((resolve, reject) => {
-
-  //     if (!user || !user.lastName || !user.name || !user.phone || !user.email) {
-  //       reject('User has empty values');
-  //     }
-
-  //     const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users';
-  //     const body = {
-  //       LastName: user.lastName,
-  //       Name: user.name,
-  //       PhoneNumber: user.phone,
-  //       Email: user.email
-  //     };
-  //     this.http.post(url, body).subscribe((token) => {
-  //       resolve(token);
-  //     }, error => {
-  //       reject(error);
-  //     })
-  //   });
-  // }
-
 }

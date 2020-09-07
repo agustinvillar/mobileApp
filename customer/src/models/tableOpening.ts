@@ -1,7 +1,9 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
+import { ISrOpening } from "./srOpening";
 
-export class TableOpening {
+export class TableOpening implements ISrOpening{
+  observations?: string;
   id?: string;
   userId?: string;
   storeId?: string;
@@ -10,6 +12,7 @@ export class TableOpening {
   openedAt?: string;
   closedAt?: string;
   closed?: boolean;
+  tableFamilyId?:string;
   totalToPay?: number;
   totalToPayWithPropina?:number;
   offerCupon?: OfferCupon;
@@ -27,4 +30,10 @@ export class TableOpening {
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
+  capacity?:number;
+  paidByOther?:boolean;
+  payingForAll?:boolean;
+  culteryPriceAmount?:number;
+  cutleryPriceTotal?:number;
+  isPayingFlow?:boolean;
 }

@@ -16,7 +16,7 @@ export class ItemVariable {
   allowsRepetition?:boolean;
   maxNumQty?:number;
   selectedSoFar?:number; 
-  seletedUnique?:ItemVariableDetail;
+  selectedUnique?:ItemVariableDetail;
 
 
   constructor() {

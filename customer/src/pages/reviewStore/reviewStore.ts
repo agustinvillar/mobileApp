@@ -11,6 +11,9 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import { LandingPage } from '../landing/landing';
+import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { OrderProvider } from '../../providers/order/order';
 
 
 @Component({
@@ -35,6 +38,8 @@ export class ReviewStorePage {
   tableOpeningFamily: TableOpeningFamily;
   openingDate: string;
   openingHour: string;
+  takeAwayDate: string;
+  takeAwayHour: string;
   scores = [
     {
       textM: 'Pésimo',
@@ -69,11 +74,10 @@ export class ReviewStorePage {
   ];
 
   constructor(
-    public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
+    public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
-    private swalProvider: SwalProvider, public userProvider:UserProvider
+    private swalProvider: SwalProvider, public userProvider:UserProvider, public orderProvider: OrderProvider
   ) {
-    this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -81,10 +85,22 @@ export class ReviewStorePage {
       this.myDate = currentTime;
     });
     let tableOpening = this.navParams.get("tableOpening");
-    let date: string[];
-    date = tableOpening.openedAt.split(" ");
-    this.openingDate = date[0];
-    this.openingHour = date[1];
+    let takeAwayOpening = this.navParams.get("takeAwayOpening");
+    
+    if(this.navParams.get("takeAwayOpening")){
+      this.userId = takeAwayProvider.getUserId();
+      let date: string[];
+      date = takeAwayOpening.orderDate.split(" ");
+      this.openingDate = date[0];
+      this.openingHour = date[1];
+    }
+    else if(this.navParams.get("tableOpening")){
+      this.userId = tableProvider.getUserId();
+      let date: string[];
+      date = tableOpening.openedAt.split(" ");
+      this.openingDate = date[0];
+      this.openingHour = date[1];
+    }
   }
 
   calculateStoreScore() {
@@ -94,6 +110,8 @@ export class ReviewStorePage {
   // shows resto details
   submit() {
     //guardar el puntaje
+    let order = this.navParams.get("order");
+    if(order) this.orderProvider.review(order.id);
     let newFeedback: StoreFeedback = {
       storeId: this.store.id,
       userId: this.userId,
@@ -115,6 +133,7 @@ export class ReviewStorePage {
     this.storeProvider.updateReviewRating(this.store);
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
     this.nav.setRoot(LandingPage);
+    
   }
 
   calculateTotalStoreScore() {

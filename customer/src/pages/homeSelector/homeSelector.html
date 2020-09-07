@@ -1,10 +1,3 @@
-<ion-header *ngIf="showTutorial" no-border>
-  <ion-navbar hideBackButton text-end>
-    <p *ngIf="!tearmsAndConditionsWereAcepted" (tap)="skip()" style="color: #979797;" class="skip-link" tappable>omitir</p>
-    <p *ngIf="tearmsAndConditionsWereAcepted" class="skip-link" (tap)="skip()" tappable>omitir</p>
-  </ion-navbar>
-</ion-header>
-
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid *ngIf="showTutorial">
     <ion-slides pager #slides zoom="false">
@@ -22,13 +15,13 @@
         </ion-row>                    
       </ion-slide>
     </ion-slides>
-    <ion-row>
-      <ion-col style="max-width: 30%; align-self: center; text-align: end; margin-top: 3px;">
-        <ion-checkbox style="zoom:0.6;" color="white" checked="false" [(ngModel)]="tearmsAndConditionsWereAcepted"></ion-checkbox>
-      </ion-col>
-      <ion-col>
-        <p style="color: black !important; text-align-last: left;" class="skip-link terms" (tap)="termsAndConditions()" tappable>Ver términos y condiciones</p>
-      </ion-col>
-    </ion-row>
   </ion-grid>
+  <div *ngIf="showTutorial" class="footer-fixed">
+    <p text-center ion-text color="primary" class="link" (tap)="termsAndConditions()" tappable>
+      Ver términos, condiciones y política de privacidad
+    </p>  
+    <button ion-button block color="primary" (click)="skip()" margin-bottom>
+      aceptar términos y condiciones
+    </button>
+  </div>
 </ion-content>

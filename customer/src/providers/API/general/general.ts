@@ -52,6 +52,13 @@ export class GeneralProvider {
     }
   }
 
+  getServerMoment() {
+    return this.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      return moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    });
+  }
+
   getJsonWebToken() {
     return new Promise<string>((resolve, reject) => {
       this.storage.ready().then(() => {

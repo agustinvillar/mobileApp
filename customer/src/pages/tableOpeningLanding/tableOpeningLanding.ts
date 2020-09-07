@@ -91,12 +91,13 @@ export class TableOpeningLandingPage {
         try {
           this.tableOpeningFamily = res;
           if( this.tableOpeningFamily){
-         
             this.tableOpened = this.tableProvider.getCurrentTableOpening();
             if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
               this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
               this.events.publish('dismissJoinTable');
-              this.loadingProvider.dismiss();
+              if(!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash){
+                this.hideLoader();
+              };
               this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
               if (this.host && this.tableOpeningFamily.newUser) {
                 this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
@@ -286,13 +287,13 @@ export class TableOpeningLandingPage {
   }
 
   executeCloseTableTransaction(closed) {
-    this.tableProvider.transactionCloseTableOpening(closed, '', this.tableOpened).then(() => {
-      this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
-      this.loadingProvider.dismiss();
+    this.tableProvider.transactionCloseTableOpening(closed, '', this.tableOpened, this.tableOpened.culteryPrice, this.orderProvider.getFamOrdersMemory()).then(() => {
+      this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
+      this.hideLoader();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
       this.tableProvider.closedTablePush(this.tableOpened);
     }, err => {
-      this.loadingProvider.dismiss();
+      this.hideLoader();
     });
   }
 
