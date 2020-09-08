@@ -169,7 +169,6 @@ export class PageDebtCheckoutPage {
   }
 
   closeTableAndGoHome(paymentId) {
-    let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
     this.executeCloseTableTransaction(paymentId)
   }
 

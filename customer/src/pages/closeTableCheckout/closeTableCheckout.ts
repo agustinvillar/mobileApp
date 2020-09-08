@@ -100,6 +100,7 @@ export class CloseTableCheckoutPage {
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider
   ) {
+  
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
   }
@@ -348,6 +349,7 @@ export class CloseTableCheckoutPage {
 
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
+    this.calculateTotalToPay();
     this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
       .then(() => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
@@ -539,8 +541,8 @@ export class CloseTableCheckoutPage {
           }
         }
         this.evaluateIfDiscountsApply().then(res => {
-          let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
           debugger;
+          let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
           this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number(this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge));
           this.tableOpening.surcharge = surcharge;
           this.tableOpening.discountAmmount = this.totalDiscounts();

@@ -38,4 +38,5 @@ export class TableOpening implements ISrOpening{
   isPayingFlow?:boolean;
   surcharge?:number;
   discountAmount?:number;
+  totalPaidByClient?:number;
 }
