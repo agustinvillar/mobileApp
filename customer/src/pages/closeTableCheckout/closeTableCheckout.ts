@@ -541,7 +541,6 @@ export class CloseTableCheckoutPage {
           }
         }
         this.evaluateIfDiscountsApply().then(res => {
-          debugger;
           let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
           this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number(this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge));
           this.tableOpening.surcharge = surcharge;
