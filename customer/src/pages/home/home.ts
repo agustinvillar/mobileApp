@@ -281,7 +281,7 @@ export class HomePage {
     this.setDelay();
     this.platform.registerBackButtonAction(() => {
       if (this.navCtrl.canGoBack()) {
-        if(this.viewTypes.MARKET_PLACE){
+        if(this.navigation == 3){
           this.marketBackButtonSwal();
           }
           else{
@@ -294,7 +294,7 @@ export class HomePage {
     this.events.subscribe('menu:closed', () => {
       this.platform.registerBackButtonAction(() => {
         if (this.navCtrl.canGoBack()) {
-          if(this.viewTypes.MARKET_PLACE){
+          if(this.navigation == 3){
             this.marketBackButtonSwal();
             }
             else{
