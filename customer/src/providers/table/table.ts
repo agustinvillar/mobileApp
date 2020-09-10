@@ -127,6 +127,7 @@ export class TableProvider {
       tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
       totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
     }
+
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
     family.totalPaidByClient = totalPaidByClient;
@@ -163,7 +164,7 @@ export class TableProvider {
         family.totalToPay += to.totalToPay;
         family.totalPaidByClient += to.totalPaidByClient ? to.totalPaidByClient : to.totalToPayWithPropina;
       }
-    })
+    });
     family.totalToPayWithPropina += tableOpeningPaying.totalToPayWithPropina;
     family.totalToPay += tableOpeningPaying.totalToPay;
     family.totalPaidByClient += tableOpeningPaying.totalPaidByClient;
@@ -423,8 +424,8 @@ export class TableProvider {
             totalToPay: family.totalToPay,
             totalToPayWithPropina: family.totalToPayWithPropina,
             totalPaidByClient: family.totalPaidByClient,
-            propina:family.propina
-          })
+            propina: family.propina
+          });
         }).then(t => {
           let confirmReference = this.afs.collection('cashConfirmations/' + this.currentTableFamily.storeId + '/cashConfirmations').ref.doc();
           let posPay = false;
@@ -453,9 +454,6 @@ export class TableProvider {
               let name;
               let family = doc.data();
               this.commonCodeProvider.getFamilyOrders(family, orders);
-              tableOpening.closed = true;
-              tableOpening.closedAt = closedAt;
-              tableOpening.paymentId = paymentId;
               let changeHost = this.istHost();
               name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
               let message;
@@ -465,28 +463,35 @@ export class TableProvider {
                 message: message,
                 type: "paidLeft"
               });
+              if (!tableOpening.payingForAll) {
+                this.calculateTotalToPayFamily(family, culteryPrice);
+              } else {
+                this.calculateTotalToPayForAll(family, tableOpening, culteryPrice, null);
+              }
+              family.tableOpenings = family.tableOpenings.filter(to=>{
+                return to.id != tableOpening.id;
+              })
+              family.tableOpenings.push(tableOpening);
               let closed = this.evaluateIfClose(family, tableOpening.userId, tableOpening.payingForAll);
               for (let to of family.tableOpenings) {
-                if (to.userId != tableOpening.userId) {
+                if (to.userId == tableOpening.userId) {
+                  to.closed = true;
+                  to.closedAt = closedAt;
+                  to.paymentId = paymentId;
+                  to.payingForAll = true;
+                  if (!to.closed && changeHost) family.hostUserId = to.userId;
+                } else if (to.userId != tableOpening.userId) {
                   if (allPaid) {
                     to.paidByOther = true;
                     to.closed = true;
                     to.closedAt = closedAt;
                     to.paymentId = paymentId;
-                    closed = true;
-                  } else if (!to.closed && changeHost) family.hostUserId = to.userId;
+                  }
                 }
               }
               if (closed) {
                 family.closedAt = closedAt;
                 family.closed = closed;
-              }
-              family.tableOpenings = family.tableOpenings.filter(to => {
-                return to.id != tableOpening.id;
-              });
-              family.tableOpenings.push(tableOpening);
-              if (!tableOpening.payingForAll) {
-                this.calculateTotalToPayFamily(family, culteryPrice);
               }
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));
