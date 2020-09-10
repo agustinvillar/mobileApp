@@ -353,7 +353,7 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking() {
-    this.analyticsProvider.logButtonClicked('bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION')
+    this.analyticsProvider.logButtonClicked('mn_bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION')
     this.customerNumber = Number(this.customerNumber);
     if (Number(this.customerNumber) > Number(this.store.maxUsQty)) {
       return this.swalProvider.showInfo('Éste restaurante no acepta más reservas de momento.', 'error');
@@ -367,7 +367,7 @@ export class BookingCreationPage {
     this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", () => {
-      this.analyticsProvider.logButtonClicked('bookingStep3_confirmBooking', 'BOOKING_CREATION')
+      this.analyticsProvider.logButtonClicked('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION')
       if (!this.currentUser.phoneVerified) {
         Swal.close();
         let modal = this.modalCtrl.create(SendCodePhonePage);
@@ -386,7 +386,7 @@ export class BookingCreationPage {
 
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", () => {
-      this.analyticsProvider.logButtonClicked('cancelConfirmBooking', 'BOOKING_CREATION');
+      this.analyticsProvider.logButtonClicked('mn_cancelConfirmBooking', 'BOOKING_CREATION');
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }

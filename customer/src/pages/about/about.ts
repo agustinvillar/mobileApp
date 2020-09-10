@@ -387,7 +387,7 @@ export class AboutPage {
   }
 
   createBooking(store) {
-    this.analyticsProvider.logButtonClicked('bookingStep1_createBooking', 'ABOUT');
+    this.analyticsProvider.logButtonClicked('mn_bookingStep1_createBooking', 'ABOUT');
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.nav.push(BookingCreationPage, { store: store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }

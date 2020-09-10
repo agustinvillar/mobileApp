@@ -334,10 +334,10 @@ export class PayTACheckoutPage {
       this.checkTime().then(res => {
         let checkTime = res;
         if(this.isBooking){
-          this.analyticsProvider.logButtonClicked('confirmPreOrderBooking', 'PAY_TA_CHECKOUT');
+          this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT');
         }
         else{
-          this.analyticsProvider.logButtonClicked('confirmPaymentTA', 'PAY_TA_CHECKOUT');
+          this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
         }
         if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
           this.takeAwayOpening.takeAwayHour = this.orderHour;

@@ -97,7 +97,7 @@ export class LandingPage {
 
   booking() {
     //Reservar mesa
-    this.analyticsProvider.logButtonClicked('bookingSelected', 'LANDING');
+    this.analyticsProvider.logButtonClicked('mn_bookingSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCartEnter();
@@ -132,7 +132,7 @@ export class LandingPage {
 
   eatInRestaurant() {
     //Comer en restaurante
-    this.analyticsProvider.logButtonClicked('eatInRestaurantSelected', 'LANDING');
+    this.analyticsProvider.logButtonClicked('mn_eatInRestaurantSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCartEnter();
@@ -160,13 +160,13 @@ export class LandingPage {
   }
   takeAway() {
     //Takeaway
-    this.analyticsProvider.logButtonClicked('takeAwaySelected', 'LANDING');
+    this.analyticsProvider.logButtonClicked('mn_takeAwaySelected', 'LANDING');
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   joinTable() {
-    this.analyticsProvider.logButtonClicked('joinTable', 'LANDING');
+    this.analyticsProvider.logButtonClicked('mn_joinTable', 'LANDING');
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }

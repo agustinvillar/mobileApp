@@ -363,7 +363,7 @@ export class HomePage {
   }
 
   seeDetails(store) {
-    this.analyticsProvider.logButtonClicked('openRestoOnList', 'HOME');
+    this.analyticsProvider.logButtonClicked('mn_openRestoOnList', 'HOME');
     this.showLoader();
     if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
       this.swalProvider.showClearCartEnter();
@@ -397,7 +397,7 @@ export class HomePage {
   }
 
   async showCategoriesFilters() {
-    this.analyticsProvider.logButtonClicked('searchByCat', 'HOME');
+    this.analyticsProvider.logButtonClicked('mn_searchByCat', 'HOME');
     this.filterSingleCategory = false;
     let filterModal = this.modalCtrl.create(FilterByCategoryPage,
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
@@ -514,7 +514,7 @@ export class HomePage {
   }
 
   showFilters() {
-    this.analyticsProvider.logButtonClicked('showFilters', 'HOME');
+    this.analyticsProvider.logButtonClicked('mn_showFilters', 'HOME');
     let filterModal = this.modalCtrl.create(FiltersPage, {
       hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen,
@@ -684,7 +684,7 @@ export class HomePage {
   }
 
   logFocus(){
-    this.analyticsProvider.logButtonClicked('searchResto', 'HOME');
+    this.analyticsProvider.logButtonClicked('mn_searchResto', 'HOME');
   }
 
   searchByWord() {
@@ -766,7 +766,7 @@ export class HomePage {
   }
 
   restauratsMap() {
-    this.analyticsProvider.logButtonClicked('seeRestaurantsMap', 'HOME');
+    this.analyticsProvider.logButtonClicked('mn_seeRestaurantsMap', 'HOME');
     this.nav.push(MapPage, { stores: this.processedStoreList });
   }
 
@@ -1223,7 +1223,7 @@ export class HomePage {
   }
 
   async goToRecommendedStore(item: Item) {
-    this.analyticsProvider.logButtonClicked('openRestByRecommendation', 'HOME');
+    this.analyticsProvider.logButtonClicked('mn_openRestByRecommendation', 'HOME');
     this.showLoader();
     const store: Store = await this.storeProvider.getStoreById(item.storeId);
     this.seeDetails(store);

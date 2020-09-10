@@ -149,10 +149,10 @@ export class CartPage {
   buy() {
     if (this.isTakeAway || this.isBooking) {
       if(this.isBooking){
-        this.analyticsProvider.logButtonClicked('payOrderBooking', 'CART');
+        this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART');
       }
       else{
-        this.analyticsProvider.logButtonClicked('payOrderTA', 'CART');
+        this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
       }
       this.confirmTA();
     } else {

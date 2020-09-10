@@ -796,7 +796,7 @@ export class MyApp {
 
   proceedOpenPage(page) {
     let pageTitle = page.title.replace(/\s/g, "");
-    this.analyticsProvider.logButtonClicked('menuOption_' + pageTitle, 'MENU');
+    this.analyticsProvider.logButtonClicked('mn_menuOption_' + pageTitle, 'MENU');
     if (page.title === 'Contáctanos') {
       this.goToLiveService();
     } else {

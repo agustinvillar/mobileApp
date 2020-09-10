@@ -59,7 +59,7 @@ export class HomeSelectorPage {
   }
 
   skip() {
-    this.analyticsProvider.logButtonClicked('acceptTermsAndConditions', 'HOMESELECTOR')
+    this.analyticsProvider.logButtonClicked('mn_acceptTermsAndConditions', 'HOMESELECTOR')
     this.user ? this.userProvider.removeFirstLogin() : this.commonCodeProvider.guestTutorialShown();
     this.goHome();
   }
@@ -69,7 +69,7 @@ export class HomeSelectorPage {
   }
 
   termsAndConditions() {
-    this.analyticsProvider.logButtonClicked('seeTermsAndConditions', 'HOMESELECTOR');
+    this.analyticsProvider.logButtonClicked('mn_seeTermsAndConditions', 'HOMESELECTOR');
     const modal = this.modalController.create(TermsAndConditions);
     modal.present();
   }

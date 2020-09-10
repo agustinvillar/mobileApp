@@ -91,7 +91,7 @@ export class ModalJoinTablePage {
 
 
   scanQR() {
-    this.analyticsProvider.logButtonClicked('scanQR', 'MODAL_JOIN_TABLE');
+    this.analyticsProvider.logButtonClicked('mn_scanQR', 'MODAL_JOIN_TABLE');
     if (!this.clickedScanCode) {
       this.clickedScanCode = true;
     }
@@ -170,7 +170,7 @@ export class ModalJoinTablePage {
   }
 
   enterCode() {
-    this.analyticsProvider.logButtonClicked('enterCode', 'MODAL_JOIN_TABLE');
+    this.analyticsProvider.logButtonClicked('mn_enterCode', 'MODAL_JOIN_TABLE');
     this.navCtrl.push(EnterCodePage);
   }
 
