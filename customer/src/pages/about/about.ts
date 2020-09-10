@@ -30,7 +30,7 @@ import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
 import { Market } from 'ionic-native';
-import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
+import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, ERROR_MENU_NOT_AVAILABLE } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 declare var google: any;
 
@@ -371,7 +371,7 @@ export class AboutPage {
             this.isTakeAwayOpen = false;
             this.nav.pop();
           } else {
-            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+            this.swalProvider.showInfo(ERROR_MENU_NOT_AVAILABLE, 'info');
             this.isTakeAwayOpen = false;
             this.nav.pop();
           }
