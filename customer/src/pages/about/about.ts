@@ -32,6 +32,8 @@ import { HomePage } from '../home/home';
 import { Market } from 'ionic-native';
 import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LoginPage } from '../login/login';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 declare var google: any;
 
 @Component({
@@ -77,7 +79,7 @@ export class AboutPage {
   enteredOnceAlready: boolean = true;
   immediateTA: boolean;
   marketPlace: Market;
-  recommendedItems: Array<Item> = [];  
+  recommendedItems: Array<Item> = [];
 
   readonly filters = {
     info: 'info',
@@ -93,7 +95,8 @@ export class AboutPage {
     public itemProvider: ItemProvider, public generalProvider: GeneralProvider, public categoryProvider: CategoryProvider,
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
-    public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider
+    public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
@@ -118,10 +121,12 @@ export class AboutPage {
       this.store.isFav = false;
   }
 
+
   ionViewDidLeave() {
     this.cart = this.cartProvider.get();
     this.storeChecks();
   }
+
 
   ionViewDidLoad() {
     if (this.infoFilter == this.filters.info) { this.initializeMap(); }
@@ -382,6 +387,7 @@ export class AboutPage {
   }
 
   createBooking(store) {
+    this.analyticsProvider.logButtonClicked('bookingStep1_createBooking', 'ABOUT');
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.nav.push(BookingCreationPage, { store: store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }

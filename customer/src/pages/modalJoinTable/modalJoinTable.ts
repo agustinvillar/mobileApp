@@ -22,6 +22,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { HomePage } from '../home/home';
 import { QR_ACTION_OPEN_TABLE, QR_ACTION_JOIN_TABLE, QR_ACTION_TAKE_AWAY_ON_DEMAND, QR_ACTION_MARKET_PLACE, QR_ACTION_BOOKING } from '../../providers/constants';
 import { CategoriesPage } from '../categories/categories';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -44,7 +45,7 @@ export class ModalJoinTablePage {
     public userProvider: UserProvider, private generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
     public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider,
-    public appCtrl: App
+    public appCtrl: App, private analyticsProvider: AnalyticsProvider
   ) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -88,7 +89,9 @@ export class ModalJoinTablePage {
     this.loadingProvider.present('Procesando código...');
   }
 
+
   scanQR() {
+    this.analyticsProvider.logButtonClicked('scanQR', 'MODAL_JOIN_TABLE');
     if (!this.clickedScanCode) {
       this.clickedScanCode = true;
     }
@@ -167,6 +170,7 @@ export class ModalJoinTablePage {
   }
 
   enterCode() {
+    this.analyticsProvider.logButtonClicked('enterCode', 'MODAL_JOIN_TABLE');
     this.navCtrl.push(EnterCodePage);
   }
 
@@ -245,5 +249,6 @@ export class ModalJoinTablePage {
       }
     });
   }
+
 
 }

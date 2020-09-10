@@ -34,6 +34,7 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { Market } from '../../models/market';
 import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -91,7 +92,8 @@ export class PayTACheckoutPage {
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
-    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider
+    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -331,6 +333,12 @@ export class PayTACheckoutPage {
       }
       this.checkTime().then(res => {
         let checkTime = res;
+        if(this.isBooking){
+          this.analyticsProvider.logButtonClicked('confirmPreOrderBooking', 'PAY_TA_CHECKOUT');
+        }
+        else{
+          this.analyticsProvider.logButtonClicked('confirmPaymentTA', 'PAY_TA_CHECKOUT');
+        }
         if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
           this.takeAwayOpening.takeAwayHour = this.orderHour;
           this.takeAwayOpening.userName = this.user.name;

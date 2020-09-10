@@ -60,6 +60,8 @@ import { NewsProvider } from '../providers/news/news';
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
+import { AnalyticsProvider } from '../providers/analytics/analytics';
 
 // end import pages
 
@@ -161,9 +163,11 @@ export class MyApp {
     public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
+    public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider
   ) {
     platform.ready().then(() => {
+      this.firebaseAnalytics.logEvent('app_loaded', {loaded: true});
       if (mobileAccessibility) {
         mobileAccessibility.usePreferredTextZoom(false);
       }
@@ -771,7 +775,7 @@ export class MyApp {
 
   openPage(page) {
     // Reset the content nav to have just this page
-    // we wouldn't want the back button to show in this scenario  
+    // we wouldn't want the back button to show in this scenario
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCart();
@@ -791,6 +795,8 @@ export class MyApp {
   }
 
   proceedOpenPage(page) {
+    let pageTitle = page.title.replace(/\s/g, "");
+    this.analyticsProvider.logButtonClicked('menuOption_' + pageTitle, 'MENU');
     if (page.title === 'Contáctanos') {
       this.goToLiveService();
     } else {

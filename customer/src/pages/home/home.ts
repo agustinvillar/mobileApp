@@ -40,6 +40,7 @@ import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { Market } from '../../models/market';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 const FIFTEEN_DAYS = 15;
 
 @Component({
@@ -202,7 +203,8 @@ export class HomePage {
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider,
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams
+    public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams,
+    private analyticsProvider: AnalyticsProvider
   ) { }
 
   showLoader() {
@@ -361,6 +363,7 @@ export class HomePage {
   }
 
   seeDetails(store) {
+    this.analyticsProvider.logButtonClicked('openRestoOnList', 'HOME');
     this.showLoader();
     if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
       this.swalProvider.showClearCartEnter();
@@ -394,6 +397,7 @@ export class HomePage {
   }
 
   async showCategoriesFilters() {
+    this.analyticsProvider.logButtonClicked('searchByCat', 'HOME');
     this.filterSingleCategory = false;
     let filterModal = this.modalCtrl.create(FilterByCategoryPage,
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
@@ -510,6 +514,7 @@ export class HomePage {
   }
 
   showFilters() {
+    this.analyticsProvider.logButtonClicked('showFilters', 'HOME');
     let filterModal = this.modalCtrl.create(FiltersPage, {
       hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen,
@@ -678,6 +683,10 @@ export class HomePage {
     this.resetFilters(true);
   }
 
+  logFocus(){
+    this.analyticsProvider.logButtonClicked('searchResto', 'HOME');
+  }
+
   searchByWord() {
     if (this.searchTerm && this.searchTerm.trim() != '') {
       // this.storesInList =  this.storesInList.filter((store) => {
@@ -757,6 +766,7 @@ export class HomePage {
   }
 
   restauratsMap() {
+    this.analyticsProvider.logButtonClicked('seeRestaurantsMap', 'HOME');
     this.nav.push(MapPage, { stores: this.processedStoreList });
   }
 
@@ -1213,6 +1223,7 @@ export class HomePage {
   }
 
   async goToRecommendedStore(item: Item) {
+    this.analyticsProvider.logButtonClicked('openRestByRecommendation', 'HOME');
     this.showLoader();
     const store: Store = await this.storeProvider.getStoreById(item.storeId);
     this.seeDetails(store);

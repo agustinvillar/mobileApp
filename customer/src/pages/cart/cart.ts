@@ -27,6 +27,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import * as Enums from '../../providers/enums';
 import { Market } from '../../models/market';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-cart',
@@ -58,7 +59,8 @@ export class CartPage {
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
     private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider
+    public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -146,6 +148,12 @@ export class CartPage {
   // click buy button
   buy() {
     if (this.isTakeAway || this.isBooking) {
+      if(this.isBooking){
+        this.analyticsProvider.logButtonClicked('payOrderBooking', 'CART');
+      }
+      else{
+        this.analyticsProvider.logButtonClicked('payOrderTA', 'CART');
+      }
       this.confirmTA();
     } else {
       this.confirmTableOrder();
