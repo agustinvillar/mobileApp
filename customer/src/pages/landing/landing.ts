@@ -12,6 +12,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LoginPage } from '../login/login';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-landing',
@@ -22,12 +23,12 @@ export class LandingPage {
   blockBook: boolean;
   swalInprogress: boolean = false;
 
-
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
-    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.events.subscribe("bookingIsClose", book => {
       this.checkBook();
@@ -39,7 +40,6 @@ export class LandingPage {
       });
     }
   }
-
 
   ionViewWillEnter() {
     this.loadingProvider.dismiss();
@@ -97,6 +97,7 @@ export class LandingPage {
 
   booking() {
     //Reservar mesa
+    this.analyticsProvider.logButtonClicked('mn_bookingSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCartEnter();
@@ -131,6 +132,7 @@ export class LandingPage {
 
   eatInRestaurant() {
     //Comer en restaurante
+    this.analyticsProvider.logButtonClicked('mn_eatInRestaurantSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCartEnter();
@@ -158,12 +160,15 @@ export class LandingPage {
   }
   takeAway() {
     //Takeaway
+    this.analyticsProvider.logButtonClicked('mn_takeAwaySelected', 'LANDING');
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   joinTable() {
+    this.analyticsProvider.logButtonClicked('mn_joinTable', 'LANDING');
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
+
 }

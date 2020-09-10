@@ -1,6 +1,8 @@
 export const DEPLOY_VERSION = '1.0.25';
 //DEPLOY CHANGES
 export const PROD_VERSION = '1.1.1';
+//RECORDAR CAMBIAR ESTA VARIABLE A PRODUCTION CUANDO SE SUBA UNA NUEVA VERSION DE LA APP (PARA ANALYTICS)
+export let BUILD_TYPE = 'TESTING';
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_STORE_LOGO = 'assets/img/ionic.png';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';

@@ -7,6 +7,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SwalProvider } from '../../providers/swal/swal';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-homeSelector',
@@ -46,7 +47,8 @@ export class HomeSelectorPage {
 
   constructor(
     public nav: NavController,public userProvider: UserProvider, public loadingProvider:LoadingProvider, private modalController : ModalController,
-    public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, private swalProvider: SwalProvider
+    public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, private swalProvider: SwalProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.user = userProvider.getCurrentUser();
     this.showTutorial = (this.user && this.user.firstLogin) || (!this.user && this.commonCodeProvider.showGuestTutorial());
@@ -57,6 +59,7 @@ export class HomeSelectorPage {
   }
 
   skip() {
+    this.analyticsProvider.logButtonClicked('mn_acceptTermsAndConditions', 'HOMESELECTOR')
     this.user ? this.userProvider.removeFirstLogin() : this.commonCodeProvider.guestTutorialShown();
     this.goHome();
   }
@@ -66,6 +69,7 @@ export class HomeSelectorPage {
   }
 
   termsAndConditions() {
+    this.analyticsProvider.logButtonClicked('mn_seeTermsAndConditions', 'HOMESELECTOR');
     const modal = this.modalController.create(TermsAndConditions);
     modal.present();
   }
