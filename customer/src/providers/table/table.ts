@@ -509,13 +509,13 @@ export class TableProvider {
                   to.closed = true;
                   to.closedAt = closedAt;
                   to.paymentId = paymentId;
-                  if (!to.closed && changeHost) family.hostUserId = to.userId;
                 } else if (to.userId != tableOpening.userId) {
                   if (allPaid) {
-                    to.closed = true;
+                    to.closed = to.closed || to.paidByOther;
                     to.closedAt = closedAt;
                     to.paymentId = paymentId;
                   }
+                  if ( changeHost && !to.closed ) family.hostUserId = to.userId;
                 }
               }
               if (closed) {
