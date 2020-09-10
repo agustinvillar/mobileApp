@@ -212,6 +212,7 @@ export class ModalJoinTablePage {
               break;
             }
             case QR_ACTION_JOIN_TABLE: {
+              debugger;
               codeDecoded = atob(codeAction[1]);
               codeDecodedTables = codeDecoded.split("_");
               this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]).then(table=> {
@@ -222,6 +223,7 @@ export class ModalJoinTablePage {
               break;
             }
             case QR_ACTION_TAKE_AWAY_ON_DEMAND: {
+              debugger;
               let store = this.storeProvider.getStoreByTakeAwayQR(codeAction[1]);
               this.validateStore(store);
               if (store) {
@@ -235,6 +237,7 @@ export class ModalJoinTablePage {
               break;
             }
             case QR_ACTION_MARKET_PLACE: {
+              debugger;
               let result = this.storeProvider.getStoresByMarketQR(codeAction[1]);
               if (result && result.length > 0) {
                 this.validateMarket(result);
