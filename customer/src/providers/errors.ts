@@ -12,6 +12,8 @@ export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, p�
 
 export const ERROR_INVALID_CODE = "Código Inválido. Vuelve a intentarlo o espera unos segundos.";
 export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por cerrar.";
+export const ERROR_STORE_CLOSED = "El restaurante está cerrado.";
+export const ERROR_MARKET_CLOSED = "El mercado está cerrado.";
 export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";
 export const ERROR_STORE_IS_EDITING = "El restaurante no está disponible momentáneamente.";
 export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';

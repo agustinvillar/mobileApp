@@ -15,13 +15,14 @@ import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_MENU_NOT_AVAILABLE, ERROR_STORE_CLOSED, ERROR_MARKET_CLOSED } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { HomePage } from '../home/home';
 import { QR_ACTION_OPEN_TABLE, QR_ACTION_JOIN_TABLE, QR_ACTION_TAKE_AWAY_ON_DEMAND, QR_ACTION_MARKET_PLACE, QR_ACTION_BOOKING } from '../../providers/constants';
 import { CategoriesPage } from '../categories/categories';
+import { Store } from '../../models/store';
 
 
 @Component({
@@ -107,7 +108,9 @@ export class ModalJoinTablePage {
           });
         }
       } catch (e) {
-
+        this.swalProvider.showInfo(e , 'error');
+        this.navCtrl.setRoot(LandingPage);
+        this.hideLoader();
       }
     });
     modal.present();
@@ -200,17 +203,27 @@ export class ModalJoinTablePage {
             case QR_ACTION_OPEN_TABLE: {
               codeDecoded = atob(codeAction[1]);
               codeDecodedTables = codeDecoded.split("_");
-              this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0])
+              debugger;
+              this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]).then(table => {
+                this.storeProvider.getStoreById(table.storeId).then(s => {
+                  this.validateStore(s);
+                });
+              });
               break;
             }
             case QR_ACTION_JOIN_TABLE: {
               codeDecoded = atob(codeAction[1]);
               codeDecodedTables = codeDecoded.split("_");
-              this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]);
+              this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]).then(table=> {
+                this.storeProvider.getStoreById(table.storeId).then(s => {
+                  this.validateStore(s);
+                });
+              });
               break;
             }
             case QR_ACTION_TAKE_AWAY_ON_DEMAND: {
               let store = this.storeProvider.getStoreByTakeAwayQR(codeAction[1]);
+              this.validateStore(store);
               if (store) {
                 this.dismiss();
                 this.appCtrl.getRootNav().push(CategoriesPage, {
@@ -224,6 +237,7 @@ export class ModalJoinTablePage {
             case QR_ACTION_MARKET_PLACE: {
               let result = this.storeProvider.getStoresByMarketQR(codeAction[1]);
               if (result && result.length > 0) {
+                this.validateMarket(result);
                 this.userProvider.setNavigation(ViewTypes.MARKET_PLACE);
                 this.dismiss();
                 this.appCtrl.getRootNav().push(HomePage, { market: result[0].market })
@@ -239,11 +253,26 @@ export class ModalJoinTablePage {
           resolve();
         }
       } catch (e) {
-        this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
+        this.swalProvider.showInfo(e, 'error');
         this.hideLoader();
         reject(e);
       }
     });
+  }
+
+  private validateMarket(result: Store[]) {
+    let isAtLeastOneOpen = false;
+    for (let i = 0; i < result.length && !isAtLeastOneOpen; i++) {
+      if (result[i].availability || result[i].categoryStore.find(c => c.isActive))
+        isAtLeastOneOpen = true;
+    }
+    if (!isAtLeastOneOpen)
+      throw ERROR_MARKET_CLOSED;
+  }
+
+  validateStore(store: Store){
+    if(!store.availability) throw ERROR_STORE_CLOSED;
+    if(!store.categoryStore.find(c => c.isActive)) throw ERROR_MENU_NOT_AVAILABLE;
   }
 
 }
