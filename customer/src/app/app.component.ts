@@ -167,7 +167,7 @@ export class MyApp {
     public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider
   ) {
     platform.ready().then(() => {
-      this.firebaseAnalytics.logEvent('app_loaded', {loaded: true});
+      this.firebaseAnalytics.logEvent('mn_app_loaded', {loaded: true});
       if (mobileAccessibility) {
         mobileAccessibility.usePreferredTextZoom(false);
       }
