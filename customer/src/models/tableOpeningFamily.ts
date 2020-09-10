@@ -30,5 +30,7 @@ export class TableOpeningFamily {
   culteryPricePerHead?:number;
   receiptNumber?:string;
   pending?:boolean;
+  totalPaidByClient?:number;
+  propina?:number;
   
 }

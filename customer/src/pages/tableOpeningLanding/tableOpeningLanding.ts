@@ -282,12 +282,11 @@ export class TableOpeningLandingPage {
   closeTableWithOutOrders() {
     this.loadingProvider.present();
     this.cartProvider.clearCart();
-    let closed = this.tableProvider.evaluateIfClose(this.tableOpeningFamily, this.tableOpened.userId);
-    this.executeCloseTableTransaction(closed);
+    this.executeCloseTableTransaction();
   }
 
-  executeCloseTableTransaction(closed) {
-    this.tableProvider.transactionCloseTableOpening(closed, '', this.tableOpened, this.tableOpened.culteryPrice, this.orderProvider.getFamOrdersMemory()).then(() => {
+  executeCloseTableTransaction() {
+    this.tableProvider.transactionCloseTableOpening('', this.tableOpened, this.tableOpened.culteryPrice, this.orderProvider.getFamOrdersMemory()).then(() => {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
       this.hideLoader();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
