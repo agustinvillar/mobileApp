@@ -129,7 +129,7 @@ export class TableProvider {
     });
     if(someonePayingForAll){
       for (let tableOpening of family.tableOpenings) {
-        if (!tableOpening.closed && (tableOpening.id == someonePayingForAll.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash))) {
+        if (tableOpening.id == someonePayingForAll.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash)) {
           totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
           if (culteryPrice > 0 && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
             cutleryAmount++;
@@ -421,6 +421,7 @@ export class TableProvider {
             }
           });
           if (!paying && !tToChange.closed && someonePayingForAll) {
+            console.log("I am setting paid for all for", tToChange);
             tToChange.paidByOther = true;
           }
           return t.update(documentReference.ref, {
@@ -511,7 +512,6 @@ export class TableProvider {
                   if (!to.closed && changeHost) family.hostUserId = to.userId;
                 } else if (to.userId != tableOpening.userId) {
                   if (allPaid) {
-                    if(!to.paymentId) to.paidByOther = true;
                     to.closed = true;
                     to.closedAt = closedAt;
                     to.paymentId = paymentId;
