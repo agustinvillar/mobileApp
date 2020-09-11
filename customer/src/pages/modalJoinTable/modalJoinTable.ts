@@ -190,6 +190,7 @@ export class ModalJoinTablePage {
   evaluateQRCode(code) {
     return new Promise<any>((resolve, reject) => {
       try {
+        debugger;
         let removeLink = code.split("?")
         let codeAction = removeLink[1].split("-");
         let codeDecoded;
