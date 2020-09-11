@@ -198,7 +198,12 @@ export class ModalJoinTablePage {
         if (codeAction.length <= 1) {
           codeDecoded = atob(removeLink[1]);
           codeDecodedTables = codeDecoded.split("_");
-          resolve(this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]));
+          let res = this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]).then(table => {
+            this.storeProvider.getStoreById(table.storeId).then(s => {
+              this.validateStore(s);
+            });
+          });
+          resolve(res);
         } else {
           switch (Number(codeAction[0])) {
             case QR_ACTION_OPEN_TABLE: {
