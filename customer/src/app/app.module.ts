@@ -146,6 +146,8 @@ import { GooglePlus } from '@ionic-native/google-plus';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
+import { AnalyticsProvider } from '../providers/analytics/analytics';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -350,6 +352,7 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     StatusBar,
     Diagnostic,
     SplashScreen,
+    FirebaseAnalytics,
     Network,
     Geolocation,
     SocialSharing,
@@ -398,7 +401,8 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     NetworkProvider,
     Facebook,
     GooglePlus,
-    NewsProvider
+    NewsProvider,
+    AnalyticsProvider
     /* import services */
   ]
 })

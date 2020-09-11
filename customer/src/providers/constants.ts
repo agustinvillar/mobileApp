@@ -1,5 +1,6 @@
-export const DEPLOY_VERSION = '1.0.38';
-export const PROD_VERSION = '1.1.3';
+export const DEPLOY_VERSION = '1.0.39';
+export const PROD_VERSION = '1.1.5';
+export let BUILD_TYPE = 'PRODUCTION';
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_STORE_LOGO = 'assets/img/ionic.png';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';

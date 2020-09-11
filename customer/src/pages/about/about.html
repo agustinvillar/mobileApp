@@ -356,7 +356,7 @@
             <ion-row *ngFor="let item of category.items">
               <ion-col>
                 <span class="text-bold">{{ item.name }}</span>
-                <span> ({{ item.description }})</span>
+                <span *ngIf="item.description"> ({{ item.description }})</span>
               </ion-col> 
               <ion-col class="unset-grow" *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (navigation!=2 || !item.priceTA || item.priceTA<=0)">${{ item.priceWithDiscount }}</ion-col>
               <ion-col class="unset-grow" *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (navigation==2 && item.priceTA && item.priceTA > 0)">${{ item.priceWithDiscountTA }}</ion-col>
