@@ -82,7 +82,7 @@ export class TableOpeningLandingPage {
           });
           if (restoExist) {
             this.store = restoExist;
-          } 
+          }
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
@@ -90,12 +90,12 @@ export class TableOpeningLandingPage {
       this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         try {
           this.tableOpeningFamily = res;
-          if( this.tableOpeningFamily){
+          if (this.tableOpeningFamily) {
             this.tableOpened = this.tableProvider.getCurrentTableOpening();
             if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
               this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
               this.events.publish('dismissJoinTable');
-              if(!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash){
+              if (!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash) {
                 this.hideLoader();
               };
               this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
@@ -104,7 +104,7 @@ export class TableOpeningLandingPage {
                 this.tableProvider.updateTableOpeningFamilyNoNewUser();
               }
             }
-          }else{
+          } else {
             this.nav.setRoot(LandingPage);
           }
         } catch (err) {
@@ -181,41 +181,47 @@ export class TableOpeningLandingPage {
   }
 
   closeTable() {
+    this.loadingProvider.present();
     this.countPreparing = 0;
     this.countsPending = 0
     this.countTotalOrders = 0;
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.checkIfPendingOrders(this.tableOpened);
-    if (this.countPreparing > 0) {
-      this.swalProvider.showConfirm(
-        'cerrar mesa',
-        'btncheckCartOk',
-        'volver',
-        'btncheckCartCancel',
-        '¡Algunos de sus pedidos están siendo preparados aún!',
-        'Si continuas los pedidos se \ncancelarán y serán facturados.',
-        'warning'
-      );
-      let btn = document.getElementById("btncheckCartOk");
-      btn.addEventListener("click", () => {
-        Swal.close();
-        if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+    this.orderProvider.getFamilyOrdersQuery(this.tableOpeningFamily.id).then(res => {
+      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
+      this.checkIfPendingOrders(this.tableOpened);
+      this.hideLoader();
+      if (this.countPreparing > 0) {
+        this.swalProvider.showConfirm(
+          'cerrar mesa',
+          'btncheckCartOk',
+          'volver',
+          'btncheckCartCancel',
+          '¡Algunos de sus pedidos están siendo preparados aún!',
+          'Si continuas los pedidos se \ncancelarán y serán facturados.',
+          'warning'
+        );
+        let btn = document.getElementById("btncheckCartOk");
+        btn.addEventListener("click", () => {
+          Swal.close();
+          if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+            this.presentCloseTableQuestionSwal();
+          } else {
+            this.presentNoConsumptionSwal();
+          }
+        });
+        let btn2 = document.getElementById("btncheckCartCancel");
+        btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+      } else {
+        if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
           this.presentCloseTableQuestionSwal();
         } else {
           this.presentNoConsumptionSwal();
         }
-      });
-      let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
-    } else {
-      if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
-        this.presentCloseTableQuestionSwal();
-      } else {
-        this.presentNoConsumptionSwal();
       }
-    }
+    })
+
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
