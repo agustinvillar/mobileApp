@@ -199,7 +199,7 @@ export class CartPage {
                   
                   this.hideLoader();
                   this.swalProvider.showInfo(
-                    "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
+                    "<p>¡Tu pedido ha sido creado!</p>" +
                     "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
                     "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
                     "success"
