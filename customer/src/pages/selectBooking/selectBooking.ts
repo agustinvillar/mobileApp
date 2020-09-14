@@ -64,7 +64,7 @@ export class SelectBookingPage {
     this.loadingProvider.present('Cargando reservas...');
     this.user = userProvider.getCurrentUser();
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
-      this.userProvider.bookingChecks('SelectBookingPage');
+      this.userProvider.bookingChecks();
       this.bookings = res;
       this.getBookings();
     })
@@ -87,7 +87,7 @@ export class SelectBookingPage {
   }
 
   ionViewWillEnter() {
-    this.userProvider.bookingChecks('SelectBookingPage');
+    this.userProvider.bookingChecks();
     this.events.subscribe('menu:closed', () => {
       this.platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
