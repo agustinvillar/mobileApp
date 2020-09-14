@@ -181,6 +181,7 @@ export class TableOpeningLandingPage {
   }
 
   closeTable() {
+    this.loadingProvider.present();
     this.countPreparing = 0;
     this.countsPending = 0
     this.countTotalOrders = 0;
@@ -190,6 +191,7 @@ export class TableOpeningLandingPage {
     this.orderProvider.getFamilyOrdersQuery(this.tableOpeningFamily.id).then(res => {
       this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
       this.checkIfPendingOrders(this.tableOpened);
+      this.hideLoader();
       if (this.countPreparing > 0) {
         this.swalProvider.showConfirm(
           'cerrar mesa',
