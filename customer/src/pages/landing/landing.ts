@@ -72,7 +72,7 @@ export class LandingPage {
 
   checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
-    if (book) {
+    if (book && !this.swalInprogress) {
       this.swalInprogress = true;
       this.blockBook = true;
       this.swalProvider.showUpcomingBooking();
