@@ -60,7 +60,7 @@ page-landing,
           ion-label {
             white-space: normal;
             margin-right: 0;
-            padding-right: 3rem;
+            padding-right: 2.6rem;
             text-align: center;
 
             .card-title {
@@ -90,13 +90,13 @@ page-landing,
 
     .footer-fixed {
       button {
-        font-family: Isidora-Bold;
+        font-family: Isidora;
         .button-icon {
           margin-right: 1.6rem;
         }
       }
     }
-    
+
     @media (max-height: 670px) {
       .title-container{ 
         margin: 1.8vh 0 0.2vh;
