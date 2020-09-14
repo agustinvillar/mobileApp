@@ -105,11 +105,7 @@ export class OrdersPage {
             this.shownDescriptions.push(order.orderNumber);
           });
         } else {
-          if (this.orders) {
-            for (let i=0; i < this.orders.length; i++) {
-              this.getPayingUser(this.orders[i]);
-            }       
-          }
+          this.orders.forEach(order => this.getPayingUser(order));           
           this.filterOrders();
         }
       }
