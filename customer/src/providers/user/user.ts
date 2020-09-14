@@ -635,15 +635,12 @@ export class UserProvider {
   }
 
   oAuthAuthenticateInDotNet(user: any, source: number) {
-    let firstName = this.getDataFromAccounts(user, 'displayName');
-    if (firstName) { firstName = this.commonCodeProvider.getFirstWord(firstName); };    
-
     return new Promise<string>((resolve, reject) => {
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
       const url = API_URL + 'api/Login/CreateUser';
       const body = { 
         UId: user.uid,
-        UserName: firstName,
+        UserName: this.getDataFromAccounts(user, 'displayName'),
         Email: this.getDataFromAccounts(user, 'email'),
         PhotoUrl: this.getDataFromAccounts(user, 'photoURL'),
         UserType: this.USER_TYPE_CUSTOMER,
