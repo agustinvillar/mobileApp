@@ -109,7 +109,12 @@
         </ion-row>
         <ion-row  class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ myPayment.totalToPay }}</ion-col>
+          <ion-col class="unset-grow" *ngIf="!this.isTableOpening || !myPayment.surcharge">
+            ${{ myPayment.totalToPay }}
+          </ion-col>
+          <ion-col class="unset-grow" *ngIf="this.isTableOpening && myPayment.surcharge">
+            ${{ myPayment.totalToPay + myPayment.surcharge }}
+          </ion-col>
         </ion-row>
       </div>
     </div>

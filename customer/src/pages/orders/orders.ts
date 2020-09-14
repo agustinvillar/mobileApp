@@ -221,8 +221,10 @@ export class OrdersPage {
           return p.taOpening ? p.taOpening.id == order.tableOpeningId
             : p.tableOpening.id == order.tableOpeningId;
         });
-        if (payments.length == 1)
+        if (payments.length == 1) {
           order.total = payments[0].totalToPay;
+          if (payments[0].tableOpening) { order.total += payments[0].surcharge; }
+        }
       });
       return resolve();
     });
