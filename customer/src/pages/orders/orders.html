@@ -169,7 +169,7 @@
                 ver recibo
               </ion-col>
               <ion-col *ngIf="order.paidBy">
-                <b>Pago por: {{ order.paidBy }}</b>
+                <b>Pagado por: {{ order.paidBy }}</b>
               </ion-col>
 
               <button ion-button outline *ngIf="order.orderType==orderTypes.TakeAway && order.status==orderStatus.Pronto && 
