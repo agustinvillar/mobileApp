@@ -312,11 +312,11 @@ export class MyApp {
               this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
                 this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
                   if (res && res.length > 0 && sto && sto.length > 0) {
-                    this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().component : null);
+                    this.userProvider.bookingChecks();
                     this.storeSubscription.unsubscribe();
                     this.bookingSubscription.unsubscribe();
                     this.events.subscribe('IntervalOneMinute', () => {
-                      this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().component : null);
+                      this.userProvider.bookingChecks();
                     });
                   }
                 })

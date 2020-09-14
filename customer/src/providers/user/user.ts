@@ -35,7 +35,6 @@ import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../provider
 import Swal from 'sweetalert2'
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
-import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
@@ -342,7 +341,7 @@ export class UserProvider {
     this.srIntegrationProvider.init();
   }
 
-  bookingChecks(pageName) {
+  bookingChecks() {
     let bookings = this.bookingProvider.getBookings();
     this.bookingProvider.bookingCloseToNow = null;
     let store;
@@ -370,7 +369,7 @@ export class UserProvider {
           else {
             booking.bookingDisabled = false;
             this.bookingProvider.bookingCloseToNow = booking;
-            if (pageName != SelectBookingPage) this.events.publish("bookingIsClose", booking);
+            this.events.publish("bookingIsClose", booking);
           }
         } else {
           booking.bookingDisabled = true;

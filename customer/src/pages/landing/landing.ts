@@ -31,7 +31,7 @@ export class LandingPage {
     private analyticsProvider: AnalyticsProvider
   ) {
     this.events.subscribe("bookingIsClose", book => {
-      this.checkBook();
+      if (this.navCtrl.getActive().component != SelectBookingPage)  this.checkBook();
     })
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
