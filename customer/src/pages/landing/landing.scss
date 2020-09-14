@@ -60,11 +60,10 @@ page-landing,
           ion-label {
             white-space: normal;
             margin-right: 0;
-            padding-right: 2.6rem;
-            text-align: center;
+            padding: 0 2.6rem 0 1.6rem;
 
             .card-title {
-              font-size: 2rem;              
+              font-size: 1.8rem;              
               font-family: Isidora-Bold;
               color: color($colors, primary);
               font-weight: 600;
