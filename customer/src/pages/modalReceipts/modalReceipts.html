@@ -50,7 +50,12 @@
             <ion-col class="link-lg">
               <span (tap)="seeReceipt(payment)">ver recibo</span>
             </ion-col>
-            <ion-col class="item-total">Total: ${{payment.totalToPay}}</ion-col>
+            <ion-col class="item-total" *ngIf="!payment.tableOpening || !payment.surcharge">
+              Total: ${{ payment.totalToPay }}
+            </ion-col>
+            <ion-col class="item-total" *ngIf="payment.tableOpening && payment.surcharge">
+              Total: ${{ payment.totalToPay + payment.surcharge }}
+            </ion-col>
           </ion-row>
         </div>        
       </ion-card>
