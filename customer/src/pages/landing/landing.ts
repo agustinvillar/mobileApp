@@ -71,29 +71,23 @@ export class LandingPage {
 
   checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
-    if (book && !this.swalInprogress) {
+    if (book) {
       this.swalInprogress = true;
       this.blockBook = true;
       this.swalProvider.showUpcomingBooking();
-      let btn = document.getElementById("btnShowBookingsConfirm");
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        btn.addEventListener("click", () => {
-          this.navCtrl.push(SelectBookingPage);
+      setTimeout(() => {
+        let btn = document.getElementById("btnShowBookingsConfirm");
+        btn.addEventListener("click", (e) => {
+          this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
           Swal.close();
           this.swalInprogress = false;
         });
-        return false; //handled click
-      };
-      let btn2 = document.getElementById("btnShowBookingsDismiss");
-      btn2.onclick = (e) => {
-        e.stopPropagation();
-        btn2.addEventListener("click", () => {
+        let btn2 = document.getElementById("btnShowBookingsDismiss");
+        btn2.addEventListener("click", (e) => {
           Swal.close();
           this.swalInprogress = false;
         });
-        return false; //handled click
-      };
+      }, 100);
     }
   }
 

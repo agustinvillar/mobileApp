@@ -392,7 +392,7 @@ export class SwalProvider {
       "</div>" +
       "<div class='footer'>" +
       "<ion-row>" +
-      '<button id="btnShowBookingsConfirm" type="button" role="button" class="button secondary-button">ver reservas</button>' +
+      '<button id="btnShowBookingsConfirm" type="button" role="button" class="button secondary-button">Abrir mesa</button>' +
       '<button id="btnShowBookingsDismiss" type="button" role="button" class="button primary-button">volver</button>' +
       "</ion-row>" +
       "</div>" +
