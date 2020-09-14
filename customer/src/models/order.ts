@@ -33,5 +33,6 @@ export class Order {
     name: string,
     logoImage?:string
   };
+  paidBy?: string;
   
 }
