@@ -31,7 +31,7 @@ export class LandingPage {
     private analyticsProvider: AnalyticsProvider
   ) {
     this.events.subscribe("bookingIsClose", book => {
-      if (this.navCtrl.getActive().component != SelectBookingPage)  this.checkBook();
+      if ( this.navCtrl.getActive().component != SelectBookingPage)  this.checkBook();
     })
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -72,26 +72,28 @@ export class LandingPage {
   checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
     if (book && !this.swalInprogress) {
-      if (book.stayConfirmed != true) {
-        this.swalInprogress = true;
-        this.blockBook = true;
-        this.swalProvider.showUpcomingBooking();
-        let btn = document.getElementById("btnShowBookingsConfirm");
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          btn.addEventListener("click", () => {
-            this.navCtrl.push(SelectBookingPage);
-            Swal.close();
-            this.swalInprogress = false;
-          });
-          return false; //handled click
-        };
-        let btn2 = document.getElementById("btnShowBookingsDismiss");
+      this.swalInprogress = true;
+      this.blockBook = true;
+      this.swalProvider.showUpcomingBooking();
+      let btn = document.getElementById("btnShowBookingsConfirm");
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        btn.addEventListener("click", () => {
+          this.navCtrl.push(SelectBookingPage);
+          Swal.close();
+          this.swalInprogress = false;
+        });
+        return false; //handled click
+      };
+      let btn2 = document.getElementById("btnShowBookingsDismiss");
+      btn2.onclick = (e) => {
+        e.stopPropagation();
         btn2.addEventListener("click", () => {
           Swal.close();
           this.swalInprogress = false;
         });
-      }
+        return false; //handled click
+      };
     }
   }
 

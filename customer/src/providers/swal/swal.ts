@@ -159,12 +159,6 @@ export class SwalProvider {
     )
   }
 
-  showManageBooking(confirmStay: boolean) {
-    return this.show(
-      this.getManageBookingHtml(confirmStay)
-    );
-  }
-
   showStoreInfo(store: Store, openText: string) {
     return this.show(
       this.getStoreInfoHtml(store, openText),
@@ -394,8 +388,7 @@ export class SwalProvider {
       "<ion-col>reserva próxima</ion-col>" +
       "</ion-row>" +
       "<div class='main-content main-content-wide'>" +
-      "<p>¿deseas abrir una mesa o confirmar la estadía?</p>" +
-      "<p>si no confirmas 30 minutos pasada la hora de la reserva se te cobrarán cargos extra</p>" +
+      "<p>¿deseas abrir una mesa?</p>" +
       "</div>" +
       "<div class='footer'>" +
       "<ion-row>" +
@@ -484,31 +477,6 @@ export class SwalProvider {
       "</ion-row>" +
       "</div>" +
       "</div>";
-  }
-
-  getManageBookingHtml(confirmStay) {
-    let str = "<div class='swal-container'>" +
-      "<ion-row class='swal-img'>" +
-      "<ion-col><img src='assets/img/" + this.getTypeImg('info') + "'></ion-col>" +
-      "</ion-row>" +
-      "<div class='main-content main-content-wide'>" +
-      "<p>" +
-      "Al confirmar estadía, todos los pedidos que realices en el restaurante se harán por fuera de Menoo." +
-      "Si confirmas estadía y no te presentas el restaurante podría incluir costos por no asistir" +
-      "</p>" +
-      "<p>Si quieres seguir utilizando Menoo, por favor selecciona 'Abrir Mesa' en el apartado anterior.</p>" +
-      "</div>" +
-      "<div class='footer'>" +
-      "<ion-row>";
-    if (!confirmStay) {
-      str += '<button id="btnBookingConfirm" type="button" role="button" class="button secondary-button">confirmar estadía</button>';
-    }
-    str += '<button id="btnBookingOpen" type="button" role="button" class="button secondary-button">abrir mesa</button>' +
-      '<button id="btnBookingDismiss" type="button" role="button" class="button primary-button">salir</button>' +
-      "</ion-row>" +
-      "</div>" +
-      "</div>";
-    return str;
   }
 
   getBookingConfirmHtml(displayedDate: string, selectedHour: string, customerNumber: number) {

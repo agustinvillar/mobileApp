@@ -341,7 +341,7 @@ export class UserProvider {
     this.srIntegrationProvider.init();
   }
 
-  bookingChecks() {
+  bookingChecks(publishEvent) {
     let bookings = this.bookingProvider.getBookings();
     this.bookingProvider.bookingCloseToNow = null;
     let store;
@@ -369,7 +369,7 @@ export class UserProvider {
           else {
             booking.bookingDisabled = false;
             this.bookingProvider.bookingCloseToNow = booking;
-            this.events.publish("bookingIsClose", booking);
+            if(publishEvent) this.events.publish("bookingIsClose", booking);
           }
         } else {
           booking.bookingDisabled = true;
