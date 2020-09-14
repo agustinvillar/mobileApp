@@ -22,6 +22,7 @@ export class LandingPage {
   user: User;
   blockBook: boolean;
   swalInprogress: boolean = false;
+  userName: string;
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
@@ -36,6 +37,7 @@ export class LandingPage {
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
+        this.userName = this.commonCodeProvider.getFirstWord(this.user.name);
         this.blockBook = false;
       });
     }

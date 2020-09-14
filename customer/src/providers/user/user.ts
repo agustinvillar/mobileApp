@@ -636,7 +636,7 @@ export class UserProvider {
 
   oAuthAuthenticateInDotNet(user: any, source: number) {
     let firstName = this.getDataFromAccounts(user, 'displayName');
-    if (firstName) { firstName = firstName.substr(0, firstName.indexOf(' ')); };
+    if (firstName) { firstName = this.commonCodeProvider.getFirstWord(firstName); };    
 
     return new Promise<string>((resolve, reject) => {
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
