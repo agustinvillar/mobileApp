@@ -165,11 +165,13 @@
               <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
             </ion-row>
             <ion-row>
-              <ion-col (tap)="seeReceipt(order)"
-                *ngIf="(order.orderType == orderTypes.Reserva || order.status !== orderStatus.Preparando) && !isTable"
-                class="link-lg">
+              <ion-col *ngIf="hasReceipt(order)" (tap)="seeReceipt(order)" class="link-lg">
                 ver recibo
               </ion-col>
+              <ion-col *ngIf="order.paidBy">
+                <b>Pagado por: {{ order.paidBy }}</b>
+              </ion-col>
+
               <button ion-button outline *ngIf="order.orderType==orderTypes.TakeAway && order.status==orderStatus.Pronto && 
               aMonthPassed(order) && !order.isReviewed" (click)="feedback(order)">calificar pedido</button>
             </ion-row>
