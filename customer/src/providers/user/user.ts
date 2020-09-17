@@ -534,6 +534,8 @@ export class UserProvider {
           const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, input.value);
           await existingAccount.user.linkWithCredential(this.currentFbCredential);
           this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
+        } else {
+          this.showLoginError(ERROR_LOGIN);
         }
       });
 
