@@ -112,12 +112,12 @@ export class RegisterPage {
       }).catch(error => {
         this.userProvider.isRegistering = false;
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(error.error, 'error');
+        this.swalProvider.showInfo(error.error.Message, 'error');
       });
     }).catch(error => {
       this.userProvider.isRegistering = false;
       this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error.error, 'error');
+      this.swalProvider.showInfo(error.error.Message, 'error');
     });
   }
 
