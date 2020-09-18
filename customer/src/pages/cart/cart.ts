@@ -266,8 +266,8 @@ export class CartPage {
       }
       takeAwayOpening.orders = [];
       
+      this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
       if (this.isBooking) {
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {
           store: this.store,
           takeAwayOpening: this.takeAwayOpening,
@@ -277,7 +277,6 @@ export class CartPage {
           guestComment: this.guestComment,
         });
       } else {
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {
           store: this.store,
           takeAwayOpening: this.takeAwayOpening,
