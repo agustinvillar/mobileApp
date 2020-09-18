@@ -120,9 +120,9 @@
         </div>
 
         <div *ngIf="booking.bookingState == 'aceptada'" class="card-action-container">
-          <button ion-button *ngIf="booking.store.distanceFromUser <= distanceBeyond && !booking.bookingDisabled"
+          <button ion-button *ngIf="!booking.bookingDisabled"
             (click)="confirmBookingOrStay(booking.store, booking)">
-            confirmar reserva
+            Abrir mesa
           </button>
           <button ion-button *ngIf="booking.bookingDisabled"
             (click)="viewAddOrders(booking.store, booking)">

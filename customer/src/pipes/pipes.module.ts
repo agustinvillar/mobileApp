@@ -1,8 +1,9 @@
 import { NgModule } from '@angular/core';
 import { DatePipe } from './date/date';
+import { TrimStringPipe } from './string/trimString';
 @NgModule({
-	declarations: [DatePipe],
+	declarations: [DatePipe, TrimStringPipe],
 	imports: [],
-	exports: [DatePipe]
+	exports: [DatePipe, TrimStringPipe]
 })
 export class PipesModule {}

@@ -35,7 +35,6 @@ import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../provider
 import Swal from 'sweetalert2'
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
-import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
@@ -342,7 +341,7 @@ export class UserProvider {
     this.srIntegrationProvider.init();
   }
 
-  bookingChecks(pageName) {
+  bookingChecks(publishEvent) {
     let bookings = this.bookingProvider.getBookings();
     this.bookingProvider.bookingCloseToNow = null;
     let store;
@@ -370,7 +369,7 @@ export class UserProvider {
           else {
             booking.bookingDisabled = false;
             this.bookingProvider.bookingCloseToNow = booking;
-            if (pageName != SelectBookingPage) this.events.publish("bookingIsClose", booking);
+            if(publishEvent) this.events.publish("bookingIsClose", booking);
           }
         } else {
           booking.bookingDisabled = true;
@@ -535,6 +534,8 @@ export class UserProvider {
           const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, input.value);
           await existingAccount.user.linkWithCredential(this.currentFbCredential);
           this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
+        } else {
+          this.showLoginError(ERROR_LOGIN);
         }
       });
 
@@ -636,15 +637,12 @@ export class UserProvider {
   }
 
   oAuthAuthenticateInDotNet(user: any, source: number) {
-    let firstName = this.getDataFromAccounts(user, 'displayName');
-    if (firstName) { firstName = firstName.substr(0, firstName.indexOf(' ')); };
-
     return new Promise<string>((resolve, reject) => {
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
       const url = API_URL + 'api/Login/CreateUser';
       const body = { 
         UId: user.uid,
-        UserName: firstName,
+        UserName: this.getDataFromAccounts(user, 'displayName'),
         Email: this.getDataFromAccounts(user, 'email'),
         PhotoUrl: this.getDataFromAccounts(user, 'photoURL'),
         UserType: this.USER_TYPE_CUSTOMER,

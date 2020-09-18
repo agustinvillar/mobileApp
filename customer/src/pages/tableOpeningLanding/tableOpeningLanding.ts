@@ -220,8 +220,7 @@ export class TableOpeningLandingPage {
           this.presentNoConsumptionSwal();
         }
       }
-    })
-
+    });
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {

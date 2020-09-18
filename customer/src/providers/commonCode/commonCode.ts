@@ -399,5 +399,9 @@ export class CommonCodeProvider {
     return (num).toFixed(2);
   }
 
+  getFirstWord(text) {
+    return text && text.indexOf(' ') !== -1 ? text.substr(0, text.indexOf(' ')) : text;
+  }
+
 
 }

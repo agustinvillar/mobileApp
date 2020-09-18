@@ -22,6 +22,7 @@ export class LandingPage {
   user: User;
   blockBook: boolean;
   swalInprogress: boolean = false;
+  userName: string;
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
@@ -31,11 +32,13 @@ export class LandingPage {
     private analyticsProvider: AnalyticsProvider
   ) {
     this.events.subscribe("bookingIsClose", book => {
-      this.checkBook();
+      let component = this.navCtrl.getActive().component;
+      if ( component != SelectBookingPage && component!=ModalJoinTablePage)  this.checkBook();
     })
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
+        this.userName = this.commonCodeProvider.getFirstWord(this.user.name);
         this.blockBook = false;
       });
     }
@@ -72,26 +75,22 @@ export class LandingPage {
   checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
     if (book && !this.swalInprogress) {
-      if (book.stayConfirmed != true) {
-        this.swalInprogress = true;
-        this.blockBook = true;
-        this.swalProvider.showUpcomingBooking();
+      this.swalInprogress = true;
+      this.blockBook = true;
+      this.swalProvider.showUpcomingBooking();
+      setTimeout(() => {
         let btn = document.getElementById("btnShowBookingsConfirm");
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          btn.addEventListener("click", () => {
-            this.navCtrl.push(SelectBookingPage);
-            Swal.close();
-            this.swalInprogress = false;
-          });
-          return false; //handled click
-        };
-        let btn2 = document.getElementById("btnShowBookingsDismiss");
-        btn2.addEventListener("click", () => {
+        btn.addEventListener("click", (e) => {
+          this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
           Swal.close();
           this.swalInprogress = false;
         });
-      }
+        let btn2 = document.getElementById("btnShowBookingsDismiss");
+        btn2.addEventListener("click", (e) => {
+          Swal.close();
+          this.swalInprogress = false;
+        });
+      }, 100);
     }
   }
 

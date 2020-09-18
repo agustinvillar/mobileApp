@@ -239,6 +239,7 @@ export class MyApp {
         this.tryToAuthenticate(authData);
       });
     });
+
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
@@ -298,7 +299,7 @@ export class MyApp {
             if (this.firstLoadCheck) {
               this.subscription = this.storeProvider.storesSubject.subscribe(res => {
                 if (res && res.length > 0) {
-                  this.subscription.unsubscribe();
+                  if (this.subscription) this.subscription.unsubscribe();
                   this.userProvider.updateUserPositionWithUser(user).then(usu => {
                     let user = this.userProvider.getCurrentUser();
                     this.storeProvider.calculateDistance(user.lat, user.long);
@@ -319,11 +320,11 @@ export class MyApp {
               this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
                 this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
                   if (res && res.length > 0 && sto && sto.length > 0) {
-                    this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().component : null);
+                    this.userProvider.bookingChecks(true);
                     this.storeSubscription.unsubscribe();
                     this.bookingSubscription.unsubscribe();
                     this.events.subscribe('IntervalOneMinute', () => {
-                      this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().component : null);
+                      this.userProvider.bookingChecks(true);
                     });
                   }
                 })

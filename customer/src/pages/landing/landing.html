@@ -9,8 +9,8 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>    
     <div class="title-container">
-      <p *ngIf="user && user.name" left class="title capitalize" color="primary">¡Hola {{user.name}}!</p>
-      <p *ngIf="!(user && user.name)" left class="title capitalize" color="primary">¡Hola!</p>
+      <p *ngIf="user && userName" left class="title capitalize" color="primary">¡Hola {{userName}}!</p>
+      <p *ngIf="!(user && userName)" left class="title capitalize" color="primary">¡Hola!</p>
       <p left class="subtitle">¿En qué podemos ayudarte?</p>
     </div>
 
@@ -22,7 +22,10 @@
         <ion-label>   
           <ion-row>
             <p class="card-title">Reservá y pedí</p>
-            <p class="card-description">Elegí tu restaurante, reservá tu mesa y hacé tu pedido</p>
+            <div class="card-description">
+              <p>Elegí tu restaurante, reservá</p>
+              <p>tu mesa y hacé tu pedido</p>
+            </div>
           </ion-row>  
         </ion-label>
       </ion-item>
@@ -34,7 +37,10 @@
         <ion-label>   
           <ion-row class="text-white">
             <p class="card-title">Elegí tu restaurante</p>
-            <p class="card-description">Abrí tu mesa, pedí y pagá con Menoo</p>
+            <div class="card-description">
+              <p>Abrí tu mesa, pedí y pagá</p>
+              <p>con Menoo</p>
+            </div>
           </ion-row>  
         </ion-label>
       </ion-item>
@@ -46,7 +52,10 @@
         <ion-label>   
           <ion-row>
             <p class="card-title">Take Away</p>
-            <p class="card-description">Programá tu pedido para buscarlo</p>
+            <div class="card-description">
+              <p>Programá tu pedido</p>
+              <p>para buscarlo</p>
+            </div>
           </ion-row>  
         </ion-label>
       </ion-item>
