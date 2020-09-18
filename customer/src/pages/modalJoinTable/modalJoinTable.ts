@@ -21,8 +21,8 @@ import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { HomePage } from '../home/home';
 import { QR_ACTION_OPEN_TABLE, QR_ACTION_JOIN_TABLE, QR_ACTION_TAKE_AWAY_ON_DEMAND, QR_ACTION_MARKET_PLACE, QR_ACTION_BOOKING } from '../../providers/constants';
-import { CategoriesPage } from '../categories/categories';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { AboutPage } from '../about/about';
 
 
 @Component({
@@ -217,7 +217,8 @@ export class ModalJoinTablePage {
               let store = this.storeProvider.getStoreByTakeAwayQR(codeAction[1]);
               if (store) {
                 this.dismiss();
-                this.appCtrl.getRootNav().push(CategoriesPage, {
+                this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
+                this.appCtrl.getRootNav().push(AboutPage, {
                   isTakeAway: true, store: store, immediateTA: true
                 });
               } else {
