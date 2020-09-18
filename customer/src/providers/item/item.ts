@@ -191,7 +191,6 @@ export class ItemProvider {
       }
       return false;
     });
-
     if (recommendedItems.length > 0)
       return recommendedItems.slice(0, quantity);
     else
