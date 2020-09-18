@@ -12,8 +12,13 @@ page-extrasmodal {
 
       .item-inner {
         border: none !important;
-    
+        
+        .checkbox {
+          margin-top: 0.7rem !important;
+          align-self: self-start;
+        }
         .options-text {
+          align-self: flex-start;
           white-space: normal;
           font-size: 1.6rem !important;
           margin: 0 0.8rem 0 0;
@@ -21,6 +26,11 @@ page-extrasmodal {
           .price-col {
             flex-grow: unset;
             padding-right: 2.2rem;
+          }
+          .option-description {
+            padding-top: 0;
+            font-size: 1.2rem;
+            color: color($colors, 'light-dark')
           }
         }        
       }

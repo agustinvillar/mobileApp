@@ -28,6 +28,8 @@ import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import * as Enums from '../../providers/enums';
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Extra } from '../../models/extra';
+import { ExtrasModalPage } from '../extrasModal/extrasModal';
 
 @Component({
   selector: 'page-cart',
@@ -45,6 +47,8 @@ export class CartPage {
   guestComment: string;
   showCurrentTotal: number;
   extrasTotal: number;
+  extrasAvailable: Array<any> = [];
+  extrasSeleccionados?: Array<Extra> = [];
   user: User;
   userSubscription: Subscription;
   subscription: Subscription;
@@ -69,6 +73,7 @@ export class CartPage {
     this.bookingRef = this.navParams.get('bookingRef');
     this.isBooking = this.navParams.get('isBooking');
     this.marketPlace = this.navParams.get('market');
+    
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
       if (!this.isTakeAway) {
@@ -98,8 +103,10 @@ export class CartPage {
         this.store = restoExist;
         this.checkIfItsEditing(restoExist);
         this.checkActiveItems();
+        this.initExtras();
       }
     });
+
     menuCtrl.enable(false);
     this.showCurrentTotal = this.cart.total;
   }
@@ -256,6 +263,9 @@ export class CartPage {
       takeAwayOpening.userName = this.user.name;
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
+      for (let extra of this.extrasSeleccionados) {
+        takeAwayOpening.extras.push(extra);
+      }
       takeAwayOpening.orders = [];
       
       if (this.isBooking) {
@@ -315,6 +325,50 @@ export class CartPage {
   forcedRemoveItem(cartItem) {
     this.remove(cartItem);
     this.alertCartChanges();
+  }
+
+  initExtras() {
+    this.extrasSeleccionados = [];
+    if (this.store.extras) {
+      this.extrasAvailable = this.store.extras.filter(extra => {
+        return this.isTakeAway && !this.isBooking ? 
+          extra.type === Enums.extraType.TakeAway : 
+          extra.type === Enums.extraType.Mesa
+      });
+      this.extrasAvailable.forEach(extra => {
+        extra.checked = false;
+      });
+    }
+
+    // if (!this.isTakeAway && !this.currentTableOpening.extras) {
+    //   this.currentTableOpening.extras = new Array<Extra>();
+    // }
+  }
+  selectExtras() {
+    const extrasModal = this.modalCtrl.create(
+      ExtrasModalPage, 
+      { extras: this.extrasAvailable },
+      { cssClass: "modal-auto-height" }
+    );
+    extrasModal.present();
+
+    extrasModal.onDidDismiss((selectedExtras: Array<any>) => {
+      this.extrasSeleccionados = selectedExtras;
+      this.extrasUpdated();
+    });
+  }
+
+  extrasUpdated() {
+    this.extrasTotal = 0;
+    for (let extra of this.extrasSeleccionados) {
+      this.extrasTotal += Number(extra.price);
+    }
+    this.updateCartTotal();
+  }
+
+  removeExtras() {
+    this.initExtras();
+    this.extrasUpdated();
   }
 
   alertCartChanges() {
