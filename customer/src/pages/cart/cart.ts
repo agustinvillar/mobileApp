@@ -182,21 +182,19 @@ export class CartPage {
       let storeId = this.cart.store.id;
       let storeName = this.cart.store.name;
       let logoImage = this.cart.store.logoImage;
-      for (let item of this.cart.items) {
-        items.push(item);
-      }
-      if (items) {
-        if (items.length > 1) {
 
-          itemMessage = items[0].name + " y " + (items.length - 1) + " items más";
-        } else {
+      for (let item of this.cart.items) { items.push(item); }
+      if (items) {
+        itemMessage = items.length > 1 ?
+          items[0].name + " y " + (items.length - 1) + " items más" :
           itemMessage = items[0].name + "";
-        }
       }
+
       if (!this.currentTableOpening.closed) {
         this.generalProvider.getServerIncrementalAndDate().then(increDate => {
             this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {              
               try {
+                this.addExtrasAsOrder();
                 this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName,logoImage, orderNum).then(() => {
                   if (this.store.softIntegrated && this.store.softName && this.store.softId){
                     this.srIntegrationProvider.sendOrdersToSoftRestaurant(
@@ -353,7 +351,7 @@ export class CartPage {
     extrasModal.present();
 
     extrasModal.onDidDismiss((selectedExtras: Array<any>) => {
-      this.extrasSeleccionados = selectedExtras;
+      this.extrasSeleccionados = selectedExtras ? selectedExtras : [];
       this.extrasUpdated();
     });
   }
@@ -369,6 +367,26 @@ export class CartPage {
   removeExtras() {
     this.initExtras();
     this.extrasUpdated();
+  }
+
+  addExtrasAsOrder() {
+    let extrasNames = 'Extras:';
+    this.extrasSeleccionados.forEach(extra => { 
+      extrasNames+= ' ' + extra.name + ','; 
+    });
+    if (extrasNames != 'Extras:') {
+      this.cart.items.push({
+        'isExtra': true,
+        'name': extrasNames.slice(0, -1),
+        'price': this.extrasTotal,
+        'subTotal': this.extrasTotal,
+        'total': this.extrasTotal,
+        'quantity': 1,
+        'storeId': this.cart.store.id,
+        'options': []               
+      });
+      this.removeExtras();
+    }
   }
 
   alertCartChanges() {
