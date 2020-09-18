@@ -170,7 +170,8 @@ export class MyApp {
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
     public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
-    public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider
+    public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider,
+    private device: Device
   ) {
     platform.ready().then(() => {
       HMSLocationKit.init();
