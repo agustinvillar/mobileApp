@@ -1,11 +1,13 @@
 page-filterByCategory {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
+
   .categories-container {
     margin: 0;
 
     ion-col {
       padding: 0.8rem;
+
       .category-button {
         .category-title {
           font-size: 1.6rem;
@@ -13,12 +15,13 @@ page-filterByCategory {
       }
     }
   }
+
   .results-button-container {
     ion-col {
       padding: 0.5rem 0;
-      
-      .button {   
-        width: 90%;     
+
+      .button {
+        width: 90%;
         margin: 0.4rem 0;
         border-radius: 0 4rem 4rem 0;
         height: 4.3rem;

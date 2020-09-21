@@ -1,5 +1,5 @@
 page-login,
-.login {    
+.login {
   ion-header {
     ion-navbar {
       ion-title {
@@ -14,14 +14,17 @@ page-login,
     background-color: color($colors, white) !important;
 
     ion-grid {
-      .img-row{
+      .img-row {
         flex: 1;
         padding: 10% 2% 5%;
         height: 100%;
+
         ion-col {
           height: 100%;
+
           ion-row {
             height: 100%;
+
             img {
               height: 100%;
             }
@@ -42,16 +45,20 @@ page-login,
         color: black;
         border-color: black;
         background-color: white;
+
         .button-inner {
           justify-content: start;
         }
+
         img {
           width: 2.1rem;
         }
+
         ion-icon {
           font-size: 1.5em;
         }
       }
+
       .facebook-button {
         img {
           width: 2.3rem;
@@ -60,13 +67,16 @@ page-login,
 
       .bottom-links {
         margin: 4rem 0 1rem;
+
         .separator {
           margin: 0 0.6rem;
           color: color($colors, 'primary');
         }
-        .link {        
+
+        .link {
           margin-top: 1.4rem;
           margin-bottom: 1.2rem;
+
           span {
             font-family: Isidora;
             font-size: 1.6rem;
@@ -74,12 +84,13 @@ page-login,
         }
       }
 
-      @media (max-height: 568px) {      
+      @media (max-height: 568px) {
         padding: 0 6vw 2vh 6vw;
+
         .bottom-links {
           margin: 2rem 0 1rem;
         }
       }
     }
-  }    
+  }
 }

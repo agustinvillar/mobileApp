@@ -47,10 +47,14 @@ export class ModalJoinTablePage {
     public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider,
     public appCtrl: App, private analyticsProvider: AnalyticsProvider
   ) {
+    this.modalJoinTableMain();
+  }
+
+  modalJoinTableMain(){
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-    this.events.subscribe('dismissJoinTable', res => {
+    this.events.subscribe('dismissJoinTable', () => {
       this.dismiss();
     })
     this.platform.registerBackButtonAction(() => {
@@ -88,7 +92,6 @@ export class ModalJoinTablePage {
   showOpenLoader() {
     this.loadingProvider.present('Procesando código...');
   }
-
 
   scanQR() {
     this.analyticsProvider.logButtonClicked('mn_scanQR', 'MODAL_JOIN_TABLE');
@@ -136,7 +139,7 @@ export class ModalJoinTablePage {
             tableOpening.totalToPay = 0;
             tableOpening.userEmail = this.user.email;
             tableOpening.capacity = table.capacity;
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking ? this.booking.id : null, this.booking ? this.booking.bookingObservations : null).then(suc => {
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking ? this.booking.id : null, this.booking ? this.booking.bookingObservations : null).then(() => {
               this.events.unsubscribe('foundTableToOpenQR');
             }, (err) => {
               this.hideLoader();
@@ -149,24 +152,13 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        !store.inProduction?this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error'):this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
+        !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
     });
   }
 
-
   getIfOpen(store, time) {
     return this.commonCodeProvider.storeIsOpen(store, time).status != false;;
-  }
-
-  distance(lat1, lon1, lat2, lon2) {
-    let p = 0.017453292519943295;    // Math.PI / 180
-    let c = Math.cos;
-    let a = 0.5 - c((lat2 - lat1) * p) / 2 +
-      c(lat1 * p) * c(lat2 * p) *
-      (1 - c((lon2 - lon1) * p)) / 2;
-
-    return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
   }
 
   enterCode() {
@@ -250,6 +242,4 @@ export class ModalJoinTablePage {
       }
     });
   }
-
-
 }

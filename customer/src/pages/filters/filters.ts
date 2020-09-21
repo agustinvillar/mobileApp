@@ -6,7 +6,6 @@ import { LandingPage } from '../landing/landing';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 
-
 @Component({
   selector: 'page-filters',
   templateUrl: 'filters.html'
@@ -40,7 +39,6 @@ export class FiltersPage {
       auth: true
     }
   ];
-
   filterOpen: boolean;
   filterAvailable: boolean;
   filterPriceRange: boolean;
@@ -51,25 +49,25 @@ export class FiltersPage {
   sort: string;
   showServices: boolean;
   showMood: boolean;
-
   LOWER_RANGE = 100;
   UPPER_RANGE = 2500;
   dualValue2 = { upper: this.UPPER_RANGE, lower: this.LOWER_RANGE };
-
   servicesProvided: string[];
   moodInPlace: string[];
-
   servicesFilters: string[] = [];
   moodFilters: string[] = [];
-
   serviceSubscription: Subscription;
   moodSubscription: Subscription;
   user: User;
 
   constructor(
-    public viewCtrl: ViewController, params: NavParams,private platform: Platform, public navCtrl: NavController, 
+    public viewCtrl: ViewController, public navParams: NavParams, private platform: Platform, public navCtrl: NavController,
     public settingProvider: SettingsProvider, public userProvider: UserProvider
   ) {
+    this.filtersMain();
+  }
+
+  filtersMain() {
     this.user = this.userProvider.getCurrentUser();
     this.serviceSubscription = this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
@@ -79,8 +77,8 @@ export class FiltersPage {
       this.moodInPlace = mood.Options;
     });
 
-    this.filterOpen = params.get('isOpenFilter');
-    this.filterAvailable = params.get('hasAvailabilityFilter');
+    this.filterOpen = this.navParams.get('isOpenFilter');
+    this.filterAvailable = this.navParams.get('hasAvailabilityFilter');
 
     this.showMood = false;
     this.showServices = false;

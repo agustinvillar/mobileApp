@@ -1,6 +1,6 @@
 export class ServicesProvided {
-    Options:string[];
-  
+    Options: string[];
+
     constructor() {
     }
 }

@@ -66,7 +66,7 @@ export class SwalProvider {
     if (confirmButton) {
       let btn = document.getElementById("btnCloseSwal");
       btn.addEventListener("click", () => {
-        setTimeout(function() { Swal.close(); }, 300);
+        setTimeout(function () { Swal.close(); }, 300);
       });
     }
   }
@@ -153,7 +153,7 @@ export class SwalProvider {
     )
   }
 
-  showMinVersion(msg, buttonmsg, type){
+  showMinVersion(msg, buttonmsg, type) {
     return this.show(
       this.getMinVersionHtml(msg, buttonmsg, type)
     )
@@ -343,8 +343,8 @@ export class SwalProvider {
       "</div>";
   }
 
-  getMinVersionHtml(msg: string, confirmLabel: string, type: string){
-   return "<div class='swal-container'>" +
+  getMinVersionHtml(msg: string, confirmLabel: string, type: string) {
+    return "<div class='swal-container'>" +
       "<ion-row class='swal-img'>" +
       "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>" +
       "</ion-row>" +
@@ -443,11 +443,11 @@ export class SwalProvider {
       "</div>";
   }
 
-  getNetworkUnavailableHTML(){
+  getNetworkUnavailableHTML() {
     return "¡Por favor verifique su conexion a internet antes de continuar utilizando Menoo!";
   }
 
-  getDatabaseStatusHTML(){
+  getDatabaseStatusHTML() {
     return "¡Menoo no esta disponible en este momento, intente mas tarde!"
   }
 

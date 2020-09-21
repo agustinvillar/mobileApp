@@ -3,11 +3,11 @@ import { OfferCupon } from "./offerCupon";
 import { Extra } from "./extra";
 import { ISrOpening } from "./srOpening";
 
-export class TakeAwayOpening implements ISrOpening{
+export class TakeAwayOpening implements ISrOpening {
   id?: string;
   userId: string;
   storeId: string;
-  observations?:string
+  observations?: string
   createdAt?: string;
   takeAwayHour?: string;
   orders?: Array<Order>;
@@ -16,9 +16,9 @@ export class TakeAwayOpening implements ISrOpening{
   payMethod?: string;
   subTotal?: number;
   extras?: Array<Extra>;
-  userName:string;
+  userName: string;
   discountAmmount?: number;
   storeLogoImage?: string;
-  paymentId?:string;
-  culteryPrice?:number;
+  paymentId?: string;
+  culteryPrice?: number;
 }

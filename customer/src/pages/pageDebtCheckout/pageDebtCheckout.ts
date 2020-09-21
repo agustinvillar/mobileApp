@@ -4,12 +4,10 @@ import { PaymentProvider } from './../../providers/payment/payment';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
-import { CloseTablePage } from '../closeTable/closeTable';
 import { TableOpening } from "../../models/tableOpening";
 import { ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2'
@@ -50,7 +48,6 @@ export class PageDebtCheckoutPage {
   tableFamily: TableOpeningFamily;
   ordersTaken: Array<Order>;
   totalToPay: number = 0;
-
   payMethod: Enums.PaymentType;
   payMethods = Enums.PaymentType;
   booking: Bookings;
@@ -60,16 +57,13 @@ export class PageDebtCheckoutPage {
   debt: boolean;
   cards: Card[];
   selectedCard: Card;
-
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
   subscribeAllOrders: Subscription;
-
   showCards: boolean;
   disableBackButton: boolean = false;
   hideDetail: boolean = true;
-
   fingerPrintSessionId: string;
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
@@ -78,9 +72,6 @@ export class PageDebtCheckoutPage {
   surchargeEnabled: boolean;
   discounts: Discount[];
   loadingDiscounts: boolean;
-
-
-
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -91,6 +82,10 @@ export class PageDebtCheckoutPage {
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
     private settingsProvider: SettingsProvider
   ) {
+    this.pageDebtCheckoutMain();
+  }
+
+  pageDebtCheckoutMain() {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
   }
@@ -144,17 +139,9 @@ export class PageDebtCheckoutPage {
     });
   }
 
-  getStoreNames() {
-    for (let d of this.bookingDebt) {
-      this.storeProvider.get(d.storeId).take(1).subscribe(sto => {
-        d.storeName = sto.name;
-      });
-    }
-  }
-
   payAmount() {
     return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ?
-    this.totalToPay + this.surcharge
+      this.totalToPay + this.surcharge
       : this.totalToPay;
   }
 
@@ -166,39 +153,6 @@ export class PageDebtCheckoutPage {
       }
     }
     return totalDiscounts;
-  }
-
-  closeTableAndGoHome(paymentId) {
-    this.executeCloseTableTransaction(paymentId)
-  }
-
-  executeCloseTableTransaction(paymentId) {
-    this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.tableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
-      .then(() => {
-        this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
-        this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
-      })
-      .then(() => {
-        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-        this.tableProvider.closedTablePush(this.tableOpening);
-        this.hideLoader();
-        this.dismiss();
-      })
-      .catch((e) => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CloseTableCheckoutPage",
-          function: "closeTableAndGoHome L186",
-          module: "mobileApp"
-        }
-        this.dismiss();
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-        this.hideLoader();
-      });
   }
 
   toggleDetail() {
@@ -217,20 +171,6 @@ export class PageDebtCheckoutPage {
     }
     return true;
   }
-
-  backToStart() {
-    this.nav.push(HomePage);
-  }
-
-  presentPaymentConfirmation() {
-    let toast = this.toastCtrl.create({
-      message: "Tu pago ha sido confirmado!",
-      duration: 2000,
-      closeButtonText: "X"
-    });
-    toast.present();
-  }
-
 
   calculateTotalToPay() {
     if (this.tableFamily && (!this.tableFamily.bookingId || (this.tableFamily.bookingId && this.booking))) {
@@ -284,7 +224,7 @@ export class PageDebtCheckoutPage {
   }
 
   solveDebt() {
-    this.userProvider.solveDebt(this.user);
+    this.userProvider.solveDebt();
     this.swalDebtCleared();
     this.hideLoader();
     this.dismiss();
@@ -307,7 +247,7 @@ export class PageDebtCheckoutPage {
   }
 
   debtSwal() {
-    let text = "<p>"+DEBT_SWAL_TITLE+"</p><p>"+DEBT_SWAL_TEXT+"</p>";
+    let text = "<p>" + DEBT_SWAL_TITLE + "</p><p>" + DEBT_SWAL_TEXT + "</p>";
     this.swalProvider.showConfirm(
       'atención al usuario',
       'btnGiveAssistance',
@@ -362,7 +302,6 @@ export class PageDebtCheckoutPage {
 
   deleteCard() {
     const cardNumber = this.selectedCard.FirstSixDigits + '********' + this.selectedCard.LastFourDigits;
-
     this.swalProvider.showConfirm(
       'eliminar tarjeta',
       'btnDeleteCardOk',
@@ -372,7 +311,6 @@ export class PageDebtCheckoutPage {
       '',
       'warning'
     );
-
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
       Swal.close();
@@ -407,15 +345,19 @@ export class PageDebtCheckoutPage {
   swalPaymentDeclined() {
     this.swalProvider.showInfo('No se ha podido realizar el pago', 'error');
   }
+
   swalPaymentApproved() {
     this.swalProvider.showInfo('¡Tu pago ha sido confirmado!', 'success', 2000, false);
   }
+
   swalAddCard() {
     this.swalProvider.showInfo('Para continuar con el pago debe agregar una tarjeta', 'error');
   }
+
   swalSelectPaymentMethod() {
     this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
   }
+
   swalDebtCleared() {
     this.swalProvider.showInfo('Su deuda ha sido saldada', 'success');
   }

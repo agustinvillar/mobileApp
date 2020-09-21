@@ -2,19 +2,15 @@ import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Order } from "../../models/order";
-import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
 import { OrderFamily } from '../../models/orderFamily';
-import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { StoreProvider } from '../store/store';
 import { BehaviorSubject, Subscription } from 'rxjs';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { CommonCodeProvider } from '../commonCode/commonCode';
-
 
 @Injectable()
 export class OrderProvider {
@@ -25,7 +21,6 @@ export class OrderProvider {
   public tableOrders: Array<Order> = [];
   public allOrders: Array<Order> = [];
   public famOrders:Array<Order> = [];
-
   private orderCollection: AngularFirestoreCollection<Order>;
   private famOrdersSubscription: Subscription;
 
@@ -93,7 +88,6 @@ export class OrderProvider {
     const collection = db.collection('orders');
     let query = collection.where('userId', '==', this.userId)
     collection.where('tableOpeningFamilyId', '==', famId)
-
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -136,9 +130,10 @@ export class OrderProvider {
 
   getCurrentTA(userId) {
     return this.afs.collection<Order>('orders',
-      ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
+      ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(() => {
       });
   }
+
   getCurrentTAList(userId) {
     let ta;
     let tas = [];
@@ -168,15 +163,13 @@ export class OrderProvider {
   }
 
   addOrderFamily(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
-    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
+    bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let i = now.day();
-      let nowString = now.format("YYYY-MM-DD");
       let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-      let nowFormatted = JSON.parse(JSON.stringify(nowString));
       if (orderType == Enums.orderType.Mesa) {
         takeAwayHour = "Resto";
         orderDate = nowStringHours;
@@ -218,14 +211,13 @@ export class OrderProvider {
   }
   // create new order
   add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
-    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
+    bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, logoImage, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-    let nowFormatted = JSON.parse(JSON.stringify(nowString));
     if (orderType == Enums.orderType.Mesa) {
       takeAwayHour = "Resto";
       orderDate = nowStringHours;
@@ -264,9 +256,10 @@ export class OrderProvider {
     }
     return batch.commit();
   }
+
   addOrderTa(id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
-    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, logoImage, orderNum) {
+    bookingId: any, bookingDate: any, userName: string, guestComment: any,
+    incremental, time, storeId, storeName, logoImage, orderNum, userPhone) {
     bookingId = bookingId ? bookingId : 0;
     if (!guestComment) {
       guestComment = "";
@@ -296,6 +289,7 @@ export class OrderProvider {
         bookingId: bookingId,
         madeAt: nowFormatted,
         userName: userName,
+        userPhone: userPhone,
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,

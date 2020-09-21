@@ -16,7 +16,6 @@ import { LandingPage } from '../landing/landing';
   templateUrl: 'cards.html',
 })
 export class CardsPage {
-
   cards: any;
   user: any;
   customerId: string;
@@ -68,12 +67,6 @@ export class CardsPage {
     });
   }
 
-  // dismiss modal
-  dismiss() {
-    this.viewCtrl.dismiss();
-    if (this.subscription) { this.subscription.unsubscribe(); }
-  }
-
   deleteCard(cardId, firtsDigits, lastDigits) {
     const cardNumber = firtsDigits + '********' + lastDigits;
     const alert = this.alertCtrl.create({
@@ -103,6 +96,7 @@ export class CardsPage {
     });
     alert.present();
   }
+
   addCard() {
     const modal = this.modalCtrl.create(MercadoPagoAddCardPage);
     modal.present();

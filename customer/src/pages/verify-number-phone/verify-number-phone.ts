@@ -18,10 +18,10 @@ export class SendCodePhonePage {
   Authorized: boolean = false;
 
   constructor(
-    public navCtrl: NavController, public navParams: NavParams, public httpClient: HttpClient, 
+    public navCtrl: NavController, public navParams: NavParams, public httpClient: HttpClient,
     public viewCtrl: ViewController, private userProvider: UserProvider, private generalProvider: GeneralProvider,
     private loader: LoadingProvider, private swalProvider: SwalProvider
-  ) {}
+  ) { }
 
   sendCodeNumber() {
     const regular = /^09[0-9]{7}$/;
@@ -29,11 +29,9 @@ export class SendCodePhonePage {
     if (!regular.test(this.phoneNumber) && !regular1.test(this.phoneNumber)) {
       return this.swalProvider.showInfo(ERROR_INVALID_PHONE, 'error');
     }
-
     if (regular.test(this.phoneNumber)) {
       this.phoneNumber = "+598" + this.phoneNumber.substring(1, 9);
     }
-
     this.loader.present();
     this.generalProvider.sendCodeNumber(this.phoneNumber, this.userProvider.currentUser.email).then(() => {
       this.retrievedNumber = true;
@@ -51,7 +49,7 @@ export class SendCodePhonePage {
     this.userProvider.verifyNumber(this.phoneNumber, this.code).then(response => {
       this.loader.dismiss();
       if (response["Message"] !== 'OK') return this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
-      this.viewCtrl.dismiss({'verified': true});
+      this.viewCtrl.dismiss({ 'verified': true });
     }).catch(response => {
       this.Authorized = false;
       this.loader.dismiss();
@@ -59,8 +57,8 @@ export class SendCodePhonePage {
       this.swalProvider.showInfo(errorMsg, 'error');
     });
   }
-  
-  modalClose(){
+
+  modalClose() {
     this.viewCtrl.dismiss();
   }
 }

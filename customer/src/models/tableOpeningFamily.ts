@@ -2,35 +2,35 @@ import { ActivityLog } from "./activityLog";
 import { TableOpening } from "./tableOpening";
 
 export class TableOpeningFamily {
-  id?:string;
+  id?: string;
   storeId?: string;
-  closed?:boolean;
-  hostUserId?:string;
+  closed?: boolean;
+  hostUserId?: string;
   bookingId?: string;
-  bookingObservations?:string
-  updatedAt?:number;
+  bookingObservations?: string
+  updatedAt?: number;
   openedAt?: string;
-  openedAtNumber?:number;
+  openedAtNumber?: number;
   closedAt?: string;
   guestQuantity?: number;
   activeGuestQuantity?: number;
-  shareTableQr?:string;
+  shareTableQr?: string;
   customerObservation?: string;
-  totalToPay?:number;
-  totalToPayWithPropina?:number;
-  tableNumberId?:number;
-  tableCapacity?:number;
-  waiterNeeded?:boolean;
-  qrCode?:string;
-  shortCode?:string;
-  newUser?:boolean;
-  tableOpenings?:Array<TableOpening>;
-  activityLog?:Array<ActivityLog>;
-  confirmationReceipt?:boolean;
-  culteryPricePerHead?:number;
-  receiptNumber?:string;
-  pending?:boolean;
-  totalPaidByClient?:number;
-  propina?:number;
-  
+  totalToPay?: number;
+  totalToPayWithPropina?: number;
+  tableNumberId?: number;
+  tableCapacity?: number;
+  waiterNeeded?: boolean;
+  qrCode?: string;
+  shortCode?: string;
+  newUser?: boolean;
+  tableOpenings?: Array<TableOpening>;
+  activityLog?: Array<ActivityLog>;
+  confirmationReceipt?: boolean;
+  culteryPricePerHead?: number;
+  receiptNumber?: string;
+  pending?: boolean;
+  totalPaidByClient?: number;
+  propina?: number;
+
 }

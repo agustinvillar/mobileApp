@@ -17,12 +17,13 @@
     <div>
       <ion-row text-center class="profile-img-row">
         <ion-col *ngIf="user">
-          <img class="profile-picture" [src]="user?.photoUrl" (ionImgDidLoad)="imageDidLoad()" (click)="chooseFileUserPhoto()">
+          <img class="profile-picture" [src]="user?.photoUrl" (ionImgDidLoad)="imageDidLoad()"
+            (click)="chooseFileUserPhoto()">
           <form ngNoForm>
             <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()" hidden>
           </form>
           <ion-col *ngIf="user.photoIsLoaded" class="link">
-            <span (tap)="removePhoto(user)" tappable>quitar foto</span>              
+            <span (tap)="removePhoto(user)" tappable>quitar foto</span>
           </ion-col>
         </ion-col>
       </ion-row>
@@ -50,7 +51,7 @@
             <ion-col class="link">
               <span (tap)="changePhone()" tappable>
                 {{ (user && user.phone) ? 'cambiar' : 'agregar' }}
-              </span>              
+              </span>
             </ion-col>
           </ion-row>
         </ion-list>
@@ -62,40 +63,28 @@
         </ion-row>
         <ion-list class="form-list">
           <ion-item>
-            <ion-input *ngIf="user" 
-              type="password" 
-              formControlName="currentPassword" 
-              placeholder="contraseña actual"
-              text-center
-            >
+            <ion-input *ngIf="user" type="password" formControlName="currentPassword" placeholder="contraseña actual"
+              text-center>
             </ion-input>
           </ion-item>
           <ion-item>
-            <ion-input *ngIf="user" 
-              type="password" 
-              formControlName="newPassword" 
-              placeholder="nueva contraseña"
-              text-center
-            >
+            <ion-input *ngIf="user" type="password" formControlName="newPassword" placeholder="nueva contraseña"
+              text-center>
             </ion-input>
           </ion-item>
           <ion-item>
-            <ion-input *ngIf="user" 
-              type="password" 
-              formControlName="confirmPassword" 
-              placeholder="repetir contraseña"
-              text-center
-            >
+            <ion-input *ngIf="user" type="password" formControlName="confirmPassword" placeholder="repetir contraseña"
+              text-center>
             </ion-input>
           </ion-item>
         </ion-list>
       </div>
-      
+
       <div class="data-block">
         <ion-row>
           <ion-col class="data-title">Tus tarjetas</ion-col>
         </ion-row>
-        
+
         <ion-list *ngIf="this.cards && this.cards.length > 0" class="list-no-border margin-top">
           <ion-item *ngFor="let card of this.cards">
             <ion-avatar item-start>
@@ -105,9 +94,7 @@
               <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
               <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
             </ion-label>
-            <ion-icon 
-              name="trash" color="primary" item-end tappable
-              (tap)="deleteCard(card)">
+            <ion-icon name="trash" color="primary" item-end tappable (tap)="deleteCard(card)">
             </ion-icon>
           </ion-item>
         </ion-list>
@@ -118,7 +105,7 @@
           </ion-row>
           <ion-row>
             <ion-col class="link">
-              <span (tap)="addCard()" tappable>agregar tarjeta</span>              
+              <span (tap)="addCard()" tappable>agregar tarjeta</span>
             </ion-col>
             <ion-col class="unset-grow" (tap)="addCard()" tappable>
               <img src="assets/icon/add_icon.svg">
@@ -127,9 +114,9 @@
         </div>
       </div>
 
-      <div class="data-block">      
+      <div class="data-block">
         <div class="content-margin-right">
-          <ion-row>          
+          <ion-row>
             <ion-col class="link-lg">
               <span (tap)="seeMyReceipts()" tappable>
                 Ver tus recibos
@@ -142,7 +129,7 @@
         </div>
       </div>
 
-      <div class="data-block">        
+      <div class="data-block">
         <ion-row>
           <ion-col class="data-title">Gestionar notificaciones</ion-col>
         </ion-row>
@@ -158,9 +145,9 @@
         </ion-list>
       </div>
 
-      <div class="logout-block">      
+      <div class="logout-block">
         <div>
-          <ion-row>          
+          <ion-row>
             <ion-col>
               <span (tap)="logout()" tappable>
                 <ion-icon name="ios-log-out"></ion-icon> Cerrar sesión

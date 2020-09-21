@@ -1,15 +1,19 @@
 page-register,
 .register {
   .main-title {
-    margin: 2.7vh 0 0.5vh 0; /* 16px 0 3px 0 (325x593) */
+    margin: 2.7vh 0 0.5vh 0;
+    /* 16px 0 3px 0 (325x593) */
   }
+
   .register-form {
     flex-grow: 1;
     margin-bottom: 0px;
   }
+
   .registered {
-    margin-bottom: 3.37vh; /* 20px (325x593) */
+    margin-bottom: 3.37vh;
+    /* 20px (325x593) */
     font-size: 1.6rem;
     text-decoration: underline;
-  }   
+  }
 }

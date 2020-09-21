@@ -1,4 +1,3 @@
-
 export class ItemSoftRestaurant {
   id?: string;
   itemId?: string;

@@ -19,18 +19,18 @@ export class User {
   mailSubscriptionEnabled?: boolean;
   notificationsEnabled?: boolean;
   emailVerified?: boolean;
-  currentFamilyOpened?:string;
-  currentSession?:number;
-  morose?:boolean;
-  debt?:MoroseDebt;
-  bookingDebt?:Array<BookingDebt>;
-  bookingAmount?:number;
-  bookingNotAssisted?:number;
-  bookingShowUpPercent?:number;
+  currentFamilyOpened?: string;
+  currentSession?: number;
+  morose?: boolean;
+  debt?: MoroseDebt;
+  bookingDebt?: Array<BookingDebt>;
+  bookingAmount?: number;
+  bookingNotAssisted?: number;
+  bookingShowUpPercent?: number;
   blacklistedInStores?: Array<String>;
   phoneVerified?: boolean;
   photoIsLoaded?: boolean;
-  lastVerificationMailSended?:string;
+  lastVerificationMailSended?: string;
   constructor() {
   }
 }

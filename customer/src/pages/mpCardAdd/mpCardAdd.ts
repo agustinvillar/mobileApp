@@ -24,7 +24,6 @@ declare var Mercadopago: any;
 })
 @Injectable()
 export class MercadoPagoAddCardPage extends AddCardPage {
-
   user: User;
   cardNumber: number;
   cardOwner: string;
@@ -50,19 +49,21 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     public platform: Platform
   ) {
     super(viewCtrl, loadingProvider);
-    platform.registerBackButtonAction(() => {
-      if(this.nav.canGoBack()){
+    this.mpCardAddMain();
+  }
+
+  mpCardAddMain() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
         this.nav.pop();
       }
-     })
+    })
     this.userProvider.getCurrent().subscribe(user => { this.user = user; });
-
     let onlyNumbers: RegExp = /^[0-9]+$/;
     let ccvPattern: RegExp = /^[0-9]{3,4}$/;
     let cardOwnerPattern: RegExp = /^[a-zA-Z ]+$/;
     let cardNumberPattern: RegExp = /^(([0-9]{4}-){3}[0-9]{3,4})$/;
-
-    this.creditCardForm = formBuilder.group({
+    this.creditCardForm = this.formBuilder.group({
       cardNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(cardNumberPattern), this.isCardNumberOk()])),
       cardOwner: new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(30), Validators.pattern(cardOwnerPattern)])),
       cardExpires: new FormControl('', Validators.compose([Validators.required, this.isYearOfExpiredOk()])),
@@ -74,7 +75,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
       'cardNumber': [
         { type: 'required', message: 'Numero de tarjeta requerido' },
         { type: 'pattern', message: 'Numero de tarjeta inválido' },
-        { type: 'luhn', message: 'La tarjeta ingresada no es una tarjeta válida'}
+        { type: 'luhn', message: 'La tarjeta ingresada no es una tarjeta válida' }
       ],
       'cardOwner': [
         { type: 'required', message: 'Ingrese un nombre de titular' },
@@ -98,7 +99,6 @@ export class MercadoPagoAddCardPage extends AddCardPage {
       ]
     }
     this.initializeItems();
-
     this.eventListener = this.callback.bind(this);
     window.addEventListener('message', this.eventListener);
   }
@@ -121,9 +121,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     var lastDigit;
     var result = 0;
     var aux = 0;
-
     creditCard = this.normalizeCardNumber(creditCard);
-
     lastDigit = parseInt(creditCard[creditCard.length - 1]);
     for (let i = creditCard.length - 2; i >= 0; i -= 2) {
       aux = parseInt(creditCard[i]) * 2;
@@ -138,6 +136,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     result = (result * 9) % 10;
     return result == lastDigit;
   }
+
   //this function is used in formControl to validate the year 
   //on inputs users is a valid year
   isYearOfExpiredOk(): ValidatorFn {
@@ -159,6 +158,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
       return this.isLuhnAlgorithm(control.value) ? null : { 'luhn': 'Invalid credit card' };
     };
   }
+
   isAmericanExpress() {
     let american: RegExp = /^3[47][0-9]{13}$/;
     return american.test(this.getCardNumber());
@@ -179,21 +179,14 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     return masterCardPatter.test(this.getCardNumber());
   }
 
-  isControlOk(name: string, typeError: string) {
-    let frmControl: AbstractControl = this.creditCardForm.get(name);
-    return !frmControl.hasError(typeError);
-  }
-  wasTouched(name: string) {
-    let frmControl: AbstractControl = this.creditCardForm.get(name);
-    return frmControl.touched;
-  }
-
   getCardOwner() {
     return this.creditCardForm.controls.cardOwner.value;
   }
+
   getCardNumber() {
     return this.normalizeCardNumber(this.creditCardForm.controls.cardNumber.value);
   }
+
   normalizeCardNumber(number: string): string {
     let numb: string = "";
     for (let i = 0; i < number.length; i++) {
@@ -202,18 +195,17 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     }
     return numb
   }
+
   getFormattedCardNumber() {
     return this.getCardNumber().replace(/(\d{4})/g, '$1 ').replace(/(^\s+|\s+$)/, '');
   }
+
   getCardExpires() {
     return this.creditCardForm.controls.cardExpires.value;
   }
+
   getCardCCV() {
     return this.creditCardForm.controls.cardCCV.value;
-  }
-
-  backToStart() {
-    this.nav.setRoot(HomePage);
   }
 
   changeSide() {
@@ -231,6 +223,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
       this.changeSide();
     }
   }
+
   getIdentificationsTypes() {
     this.documents = [];
     let url = 'https://api.mercadopago.com/v1/identification_types';
@@ -239,7 +232,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     //Make the API call to get the documents type
     this.http.get(url, { params: queryParam })
       .subscribe(documents => { this.documents = documents },
-        error => { });
+        () => { });
   }
 
   handleSubmit() {
@@ -265,7 +258,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     window.removeEventListener('message', this.eventListener);
 
     if (status == 200) {
-      this.mercadoPagoProvider.saveCard(response.id).then(response => {
+      this.mercadoPagoProvider.saveCard(response.id).then(() => {
         this.finish();
         this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
       }).catch(e => {
@@ -294,12 +287,14 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     if (this.payment_methods && this.payment_methods.length == 1)
       this.payment_method = this.payment_methods[0].id;
   }
+
   getPaymentMethod(bin) {
     Mercadopago.setPublishableKey(MERCADOPAGO_PUBLICKEY);
     Mercadopago.getPaymentMethod({
       "bin": bin
     }, this.setPaymentMethodInfo.bind(this));
   }
+
   handleCardNumber() {
     let cardNumber = this.creditCardForm.controls.cardNumber.value;
     if (cardNumber.length == 19) {
@@ -308,6 +303,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     } else if (cardNumber.length < 19)
       this.payment_methods = [];
   }
+
   docTypeChange() {
     let doctype = this.creditCardForm.controls.documentType.value.id;
     document.getElementById('docType').innerHTML = `<option value='${doctype}' selected='selected'>${doctype}</option>`;;

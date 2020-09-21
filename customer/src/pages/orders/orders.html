@@ -126,8 +126,10 @@
             </ion-row>
             <div class="store-description">
               <ion-row>
-                <ion-col *ngIf="orderFilter != filters.takeAway">{{  order.orderDate | datePipe: 'DD-MM-YYYY HH:mm' }}</ion-col>
-                <ion-col *ngIf="orderFilter == filters.takeAway">{{  order.madeAt | datePipe: 'DD-MM-YYYY HH:mm' }}</ion-col>
+                <ion-col *ngIf="orderFilter != filters.takeAway">{{  order.orderDate | datePipe: 'DD-MM-YYYY HH:mm' }}
+                </ion-col>
+                <ion-col *ngIf="orderFilter == filters.takeAway">{{  order.madeAt | datePipe: 'DD-MM-YYYY HH:mm' }}
+                </ion-col>
               </ion-row>
               <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
                 <ion-col>Información de consumo</ion-col>
@@ -143,10 +145,18 @@
               <ion-row class="text-bold">
                 <ion-col>{{ item.name }}</ion-col>
                 <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span>
-                  <ion-col *ngIf="(orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0) && ((!item.promotions || (item.promotions && !item.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId, item.storeId).promotions || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && !getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated)))">${{ item.price }}</ion-col>
-                  <ion-col *ngIf="(orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated))">${{ item.priceWithDiscount }}</ion-col>
-                  <ion-col *ngIf="(orderFilter == filters.takeAway && item.priceTA && item.priceTA>0) && ((!item.promotions || (item.promotions && !item.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId, item.storeId).promotions || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && !getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated)))">${{ item.priceTA }}</ion-col>
-                  <ion-col *ngIf="(orderFilter == filters.takeAway && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated))">${{ item.priceWithDiscountTA }}</ion-col>
+                  <ion-col
+                    *ngIf="(orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0) && ((!item.promotions || (item.promotions && !item.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId, item.storeId).promotions || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && !getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated)))">
+                    ${{ item.price }}</ion-col>
+                  <ion-col
+                    *ngIf="(orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated))">
+                    ${{ item.priceWithDiscount }}</ion-col>
+                  <ion-col
+                    *ngIf="(orderFilter == filters.takeAway && item.priceTA && item.priceTA>0) && ((!item.promotions || (item.promotions && !item.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId, item.storeId).promotions || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && !getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated)))">
+                    ${{ item.priceTA }}</ion-col>
+                  <ion-col
+                    *ngIf="(orderFilter == filters.takeAway && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated))">
+                    ${{ item.priceWithDiscountTA }}</ion-col>
                 </ion-col>
               </ion-row>
               <div margin-left>

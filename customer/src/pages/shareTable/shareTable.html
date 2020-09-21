@@ -1,6 +1,6 @@
 <ion-header no-border>
   <ion-navbar color="white">
-    <ion-title>compartir mesa</ion-title>   
+    <ion-title>compartir mesa</ion-title>
   </ion-navbar>
 </ion-header>
 
@@ -10,7 +10,7 @@
       <h1>comparte mesa</h1>
     </ion-row>
     <ion-row>
-      <p>Las personas que escaneen éste código QR con su celular o 
+      <p>Las personas que escaneen éste código QR con su celular o
         ingresen el siguiente código podrán ingresar a tu mesa</p>
     </ion-row>
 
@@ -18,11 +18,10 @@
       <h2>Código Numérico</h2>
       <h3>{{ shortCode }}</h3>
     </ion-card>
-  
+
     <ion-card *ngIf="tableOpeningFamily && qrCode" class="qr-card" text-center>
       <h2>Código QR</h2>
       <ngx-qrcode [qrc-value]="qrCode"></ngx-qrcode>
     </ion-card>
   </ion-grid>
 </ion-content>
-  

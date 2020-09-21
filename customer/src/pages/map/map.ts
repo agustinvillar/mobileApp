@@ -10,9 +10,8 @@ import { GeneralProvider } from '../../providers/API/general/general';
 @Component({
   selector: 'page-map',
   templateUrl: 'map.html'
-
-  //'map_canvas'
 })
+
 export class MapPage {
   public map: any;
   store: any;
@@ -21,28 +20,32 @@ export class MapPage {
   userLong: any;
   selectedStore: any;
   fromBooking = false;
-  reload:boolean; 
+  reload: boolean;
 
-  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
+  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation,
     private platform: Platform, private swalProvider: SwalProvider, public commonCodeProvider: CommonCodeProvider,
     private generalProvider: GeneralProvider, public menuCtrl: MenuController) {
-      platform.registerBackButtonAction(() =>{
-        nav.pop();
-      })
-      this.stores = this.navParams.get('stores');
-      this.store = this.navParams.get('bookingStore');
-      if (this.stores != undefined){
-        this.store = this.stores[0];
-      }
-      else{
-        this.stores = [];
-        this.stores.push(this.store);
-        this.fromBooking = true;
-      }
-      this.menuCtrl.enable(false);
-      this.stores = this.stores.filter(s => s.inProduction && s.inProduction == true);
+      this.mapMain();
+  }
+
+  mapMain(){
+    this.platform.registerBackButtonAction(() => {
+      this.nav.pop();
+    })
+    this.stores = this.navParams.get('stores');
+    this.store = this.navParams.get('bookingStore');
+    if (this.stores != undefined) {
+      this.store = this.stores[0];
     }
-    
+    else {
+      this.stores = [];
+      this.stores.push(this.store);
+      this.fromBooking = true;
+    }
+    this.menuCtrl.enable(false);
+    this.stores = this.stores.filter(s => s.inProduction && s.inProduction == true);
+  }
+
   ngOnInit() {
     this.geolocation.getCurrentPosition().then((resp) => {
       this.userLat = resp.coords.latitude;
@@ -59,7 +62,7 @@ export class MapPage {
     let mapEle: HTMLElement = document.getElementById('map_canvas');
 
     // create LatLng object
-    let myLatLng = {lat: latitude, lng: longitude};
+    let myLatLng = { lat: latitude, lng: longitude };
 
     // create map
     this.map = new google.maps.Map(mapEle, {
@@ -80,24 +83,24 @@ export class MapPage {
       mapTypeId: google.maps.MapTypeId.ROADMAP
     });
 
-        var centerControlDiv = document.createElement('div');
-        this.createCustomFindMyLocation(centerControlDiv, this.map, myLatLng);
-        this.map.controls[google.maps.ControlPosition.RIGHT_BOTTOM].push(centerControlDiv);
+    var centerControlDiv = document.createElement('div');
+    this.createCustomFindMyLocation(centerControlDiv, this.map, myLatLng);
+    this.map.controls[google.maps.ControlPosition.RIGHT_BOTTOM].push(centerControlDiv);
 
-    for(let i=0; i< this.stores.length; i++){
-      let restoPosition = {lat: this.stores[i].lat, lng: this.stores[i].long};
+    for (let i = 0; i < this.stores.length; i++) {
+      let restoPosition = { lat: this.stores[i].lat, lng: this.stores[i].long };
 
       let icon = {
         url: "assets/icon/menoo_map_marker.svg",
-        anchor: new google.maps.Point(25,50),
-        scaledSize: new google.maps.Size(50,50)
+        anchor: new google.maps.Point(25, 50),
+        scaledSize: new google.maps.Size(50, 50)
       }
 
       let marker = new google.maps.Marker({
         position: restoPosition,
         map: this.map,
         icon: icon,
-        animation:google.maps.Animation.DROP,
+        animation: google.maps.Animation.DROP,
       });
 
       marker.setMap(this.map);
@@ -118,23 +121,23 @@ export class MapPage {
       }
     }
     let marker = new google.maps.Marker({
-      position:  myLatLng,
+      position: myLatLng,
       map: this.map,
-      zIdex:-1,
+      zIdex: -1,
       icon: "assets/icon/map_marker_icon.svg",
-      animation:google.maps.Animation.DROP
+      animation: google.maps.Animation.DROP
     });
     marker.setMap(this.map);
   }
 
-  createCustomFindMyLocation(controlDiv, map, myLatLng){
+  createCustomFindMyLocation(controlDiv, map, myLatLng) {
     var controlUI = document.createElement('img');
     controlUI.src = 'assets/icon/map_location_icon.svg';
     controlUI.style.marginRight = '5vw';
     controlDiv.appendChild(controlUI);
 
     // Setup the click event listeners: simply set the map to Chicago.
-    controlUI.addEventListener('click', function() {
+    controlUI.addEventListener('click', function () {
       map.setCenter(myLatLng);
     });
   }

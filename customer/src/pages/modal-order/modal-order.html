@@ -1,9 +1,3 @@
-<!--
-  Generated template for the ModalOrderPage page.
-
-  See http://ionicframework.com/docs/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
 
   <ion-navbar color="primary">
@@ -42,12 +36,15 @@
           <div class="text-orderSm" *ngFor="let option of item.options, let i = index">
             <div class="text-orderSm" *ngFor="let opt of option.options, let i = index">
               <div ion-text color="light-dark" *ngIf="i > 0">,</div>
-              <span class="pull-left" ion-text color="light-dark">{{ opt.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+              <span class="pull-left" ion-text color="light-dark">{{ opt.name }}</span><span *ngIf="option.qty > 1">
+                x{{option.qty}} </span>
             </div>
           </div>
           <div padding-bottom>
-            <span *ngIf="currentTA.orderType!=TakeAway || !item.priceTA || item.priceTA<=0" class="pull-right text-08Gray">${{ item.price }} x {{ item.quantity }}</span>
-            <span *ngIf="currentTA.orderType==TakeAway && item.priceTA && item.priceTA>0" class="pull-right text-08Gray">${{ item.priceTA }} x {{ item.quantity }}</span>
+            <span *ngIf="currentTA.orderType!=TakeAway || !item.priceTA || item.priceTA<=0"
+              class="pull-right text-08Gray">${{ item.price }} x {{ item.quantity }}</span>
+            <span *ngIf="currentTA.orderType==TakeAway && item.priceTA && item.priceTA>0"
+              class="pull-right text-08Gray">${{ item.priceTA }} x {{ item.quantity }}</span>
             <div class="clear"></div>
           </div>
         </div>

@@ -1,20 +1,23 @@
 page-newsmodal {
-    .closeButton{
-        position: fixed !important;
-        right: 0;
-        top: 0;
-    }
-      #photo-fullscreen {
-        border-radius: 1em !important;
-      }
-    .card{
-        background-color: transparent !important;
-        align-content: center!important;
-        align-items: center!important;
-    }
-    .flex-content{
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
+  .closeButton {
+    position: fixed !important;
+    right: 0;
+    top: 0;
+  }
+
+  #photo-fullscreen {
+    border-radius: 1em !important;
+  }
+
+  .card {
+    background-color: transparent !important;
+    align-content: center !important;
+    align-items: center !important;
+  }
+
+  .flex-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }

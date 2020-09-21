@@ -27,10 +27,8 @@ import * as Enums from '../../providers/enums';
 
 @Injectable()
 export class PaymentProvider {
-
   private readonly DEFAULT_PAYMENT_PAGE = PayMercadoPagoPage;
   private readonly DEFAULT_ADDCARD_PAGE = MercadoPagoAddCardPage;
-
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
   private currentUser: User;
@@ -53,10 +51,12 @@ export class PaymentProvider {
       this.user = user;
     })
   }
+
   destroy() {
     this.userId = "";
     this.paymentCollection = null;
   }
+
   getCurrentUser() {
     return this.currentUser;
   }
@@ -66,8 +66,8 @@ export class PaymentProvider {
     if (debt) {
       tot = debt;
     }
-    this.getPaymentItemsFirebase(paymentId).then(res => {
-    }, err => {
+    this.getPaymentItemsFirebase(paymentId).then(() => {
+    }, () => {
       this.generalProvider.getServerTime().then(time => {
         let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
         let topening = JSON.parse(JSON.stringify(tableOpening));
@@ -124,8 +124,8 @@ export class PaymentProvider {
 
 
   addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
-    this.getPaymentItemsFirebase(paymentId).then(res => {
-    }, err => {
+    this.getPaymentItemsFirebase(paymentId).then(() => {
+    }, () => {
       this.generalProvider.getServerTime().then(time => {
         let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
         let topening = JSON.parse(JSON.stringify(taOpening));
@@ -289,11 +289,9 @@ export class PaymentProvider {
 
   private getPaymentPage(store?: Store): any {
     if (store && store.paymentProvider)
-
       return store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ? PayGeoPayPage
         : store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ? PayMercadoPagoPage
           : this.DEFAULT_PAYMENT_PAGE;
-
     return this.DEFAULT_PAYMENT_PAGE;
   }
 
@@ -323,11 +321,9 @@ export class PaymentProvider {
 
   private getAddCardPage(store?: Store): any {
     if (store && store.paymentProvider)
-
       return store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ? GeoPayAddCardPage
         : store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ? MercadoPagoAddCardPage
           : this.DEFAULT_ADDCARD_PAGE;
-
     return this.DEFAULT_ADDCARD_PAGE;
   }
 

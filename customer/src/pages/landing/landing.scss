@@ -1,18 +1,20 @@
 page-landing,
-.landing {    
-  ion-content {    
+.landing {
+  ion-content {
     background-image: url('../assets/img/home_background.svg');
     background-size: contain;
     background-repeat: no-repeat;
 
-    .title-container{
+    .title-container {
       margin: 4vh 0 2vh 0;
+
       .title {
-        margin: calc(env(safe-area-inset-top) * -0.7) 0 1.35vh 0 !important; 
+        margin: calc(env(safe-area-inset-top) * -0.7) 0 1.35vh 0 !important;
         font-family: Isidora;
         font-size: 3.6rem;
         font-weight: 600;
       }
+
       .subtitle {
         width: 70vw;
         margin: 0;
@@ -35,25 +37,28 @@ page-landing,
       .item-ios {
         .thumbnail {
           margin-right: 0.8rem;
-          min-width: unset;          
+          min-width: unset;
           width: 20%;
+
           img {
             height: 8rem;
             width: 8rem;
           }
         }
       }
+
       ion-item {
         min-height: 22.5%;
         padding-left: 0.8rem;
         border-radius: 12px;
         padding-left: 0.8rem;
-        
+
         .thumbnail {
           margin-right: 0.8rem;
-          min-width: unset;          
+          min-width: unset;
           width: 20%;
         }
+
         .item-inner {
           border-bottom: none !important;
 
@@ -64,19 +69,22 @@ page-landing,
             text-align: center;
 
             .card-title {
-              font-size: 1.8rem;              
+              font-size: 1.8rem;
               font-family: Isidora-Bold;
               color: color($colors, primary);
               font-weight: 600;
               width: 100%;
               margin: 0;
             }
-            .card-description { 
-              width: 100%;   
+
+            .card-description {
+              width: 100%;
+
               p {
-                font-size: 1.4rem; 
+                font-size: 1.4rem;
               }
             }
+
             .text-white {
               p {
                 color: color($colors, white);
@@ -92,6 +100,7 @@ page-landing,
     .footer-fixed {
       button {
         font-family: Isidora;
+
         .button-icon {
           margin-right: 1.6rem;
         }
@@ -99,67 +108,77 @@ page-landing,
     }
 
     @media (max-height: 670px) {
-      .title-container{ 
+      .title-container {
         margin: 1.8vh 0 0.2vh;
+
         .title {
           font-size: 3rem;
         }
+
         .subtitle {
           font-size: 1.6rem;
         }
       }
-      .main-cards-container { 
-        ion-item { 
-          .item-inner { 
+
+      .main-cards-container {
+        ion-item {
+          .item-inner {
             ion-label {
               padding-right: 2rem;
-              .card-title { 
-                font-size: 1.8rem; 
+
+              .card-title {
+                font-size: 1.8rem;
               }
+
               .card-description {
                 p {
-                  font-size: 1.3rem; 
-                } 
+                  font-size: 1.3rem;
+                }
               }
             }
           }
         }
       }
+
       .footer-fixed {
         .button {
-          font-size: 1.8rem; 
+          font-size: 1.8rem;
         }
       }
     }
 
     @media (max-height: 568px) {
-      .title-container{ 
+      .title-container {
         .title {
           font-size: 2.8rem;
         }
+
         .subtitle {
           font-size: 1.4rem;
         }
       }
-      .main-cards-container { 
-        ion-item { 
-          .item-inner { 
+
+      .main-cards-container {
+        ion-item {
+          .item-inner {
             ion-label {
-              .card-title { 
-                font-size: 1.6rem; 
+              .card-title {
+                font-size: 1.6rem;
               }
+
               .card-description {
                 p {
-                  font-size: 1.2rem; 
-                } 
+                  font-size: 1.2rem;
+                }
               }
             }
           }
         }
       }
+
       .footer-fixed {
         .button {
-          font-size: 1.6rem; 
+          font-size: 1.6rem;
         }
       }
     }

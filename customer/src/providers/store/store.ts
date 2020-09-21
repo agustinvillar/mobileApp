@@ -27,8 +27,6 @@ export class StoreProvider {
 
   constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider: CommonCodeProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
-
-
     this.storesSubject = new BehaviorSubject<Array<Store>>([]);
     this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
       this.stores = stores;
@@ -135,7 +133,6 @@ export class StoreProvider {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
 
-
   getStore(id: string) {
     this.afs.collection("stores")
       .doc(id)
@@ -163,7 +160,7 @@ export class StoreProvider {
     let store;
     const db = firebase.firestore();
     const doc = db.collection('stores').doc(id);
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       doc.get().then(doc => {
         store = doc.data();
         store.id = doc.id;
@@ -205,9 +202,7 @@ export class StoreProvider {
             });
           });
         });
-    }).then(res => {
-
-    },
+    }).then(() => {},
       err => {
         throw err;
       });
@@ -222,13 +217,11 @@ export class StoreProvider {
     });
   }
 
-  //NEW BOOKING MODULE 
-
   getIntervalsOnce(storeId) {
     let interval;
     const db = firebase.firestore();
     const doc = db.collection('intervals').doc(storeId);
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       doc.get().then(doc => {
         interval = doc.data().intervals;
         resolve(interval);
@@ -520,7 +513,7 @@ export class StoreProvider {
   }
 
   checkClosedDaysAndGeneratArray(store) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       let closedDaysArray = new Array<Number>();
       this.getIntervalsOnce(store.id).then(res => {
         let intervals: any = res;

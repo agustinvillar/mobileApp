@@ -29,7 +29,7 @@ export class TakeAwayOpeningProvider {
   }
 
   //create new booking
-  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {        
+  registerTakeAwayOpening(takeAwayOpening: TakeAwayOpening, time) {        
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
@@ -78,7 +78,6 @@ export class TakeAwayOpeningProvider {
   generateId() {
     return this.afs.createId();
   }
-
 
   calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, cutlery?) {
     let totalToPay = 0;

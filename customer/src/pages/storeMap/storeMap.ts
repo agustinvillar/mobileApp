@@ -6,42 +6,43 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
 import { ErrorLog } from '../../models/ErrorLog';
 import { Subscription } from 'rxjs';
-
-
 declare var google;
 
-//@IonicPage()
 @Component({
   selector: 'page-storeMap',
   templateUrl: 'storeMap.html'
 })
 export class StoreMapPage {
-
   map: any;
   user: User;
-  subscription:Subscription;
+  subscription: Subscription;
 
   constructor(
-    private geolocation: Geolocation,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider
+    private geolocation: Geolocation, public logProvider: LogProvider, public userProvider: UserProvider,
+    public generalProvider: GeneralProvider
   ) {
-    this.subscription = userProvider.getCurrent().subscribe(user =>{
+    this.storeMapMain();
+  }
+
+  storeMapMain() {
+    this.subscription = this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
     })
   }
 
-  ionViewDidLoad(){
+  ionViewDidLoad() {
     this.getPosition();
   }
 
-  ionViewWillLeave(){
-    if(this.subscription) this.subscription.unsubscribe();
+  ionViewWillLeave() {
+    if (this.subscription) this.subscription.unsubscribe();
   }
 
-  getPosition():any{
+  getPosition(): any {
     this.geolocation.getCurrentPosition()
-    .then(response => {
-      this.loadMap(response);
-    })
+      .then(response => {
+        this.loadMap(response);
+      })
       .catch(e => {
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -56,16 +57,13 @@ export class StoreMapPage {
       })
   }
 
-  loadMap(position: Geoposition){
+  loadMap(position: Geoposition) {
     let latitude = position.coords.latitude;
     let longitude = position.coords.longitude;
-    
     // create a new map by passing HTMLElement
     let mapEle: HTMLElement = document.getElementById('map');
-
     // create LatLng object
-    let myLatLng = {lat: latitude, lng: longitude};
-
+    let myLatLng = { lat: latitude, lng: longitude };
     // create map
     this.map = new google.maps.Map(mapEle, {
       center: myLatLng,

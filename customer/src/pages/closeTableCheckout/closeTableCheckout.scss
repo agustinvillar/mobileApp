@@ -7,9 +7,11 @@ page-closeTableCheckout,
 
     ion-item {
       min-height: unset;
+
       ion-label {
         margin: 0;
       }
+
       .radio {
         margin-right: 0;
       }
@@ -33,6 +35,7 @@ page-closeTableCheckout,
       h3 {
         margin-bottom: 0;
       }
+
       .button {
         width: 100%;
         font-family: Poppins;
@@ -40,6 +43,7 @@ page-closeTableCheckout,
         font-weight: normal;
         color: color($colors, black);
       }
+
       .active {
         color: color($colors, secondary);
         background-color: color($colors, primary) !important;
@@ -47,27 +51,31 @@ page-closeTableCheckout,
 
       .input-container {
         flex-grow: unset;
+
         ion-input {
           width: 8rem;
         }
       }
+
       .money-icon {
         text-align: end;
-        align-self: center;    
+        align-self: center;
         color: color($colors, primary);
         font-size: 2rem;
         font-weight: 600;
       }
     }
   }
-  
+
   .details-div {
     font-size: 1.6rem;
-    .text-price {   
+
+    .text-price {
       white-space: nowrap;
     }
+
     .text-options {
-      font-size: 1.4rem;      
+      font-size: 1.4rem;
     }
   }
 
@@ -76,6 +84,7 @@ page-closeTableCheckout,
     height: 1.6rem;
     margin-left: 1rem;
   }
+
   .item-ios .radio-ios,
   .item-md .radio-md {
     margin-right: 0;

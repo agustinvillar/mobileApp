@@ -1,9 +1,9 @@
-page-closeTable {  
+page-closeTable {
   ion-content {
     background-image: url('../assets/img/mesa cerrada_bg.svg');
     background-position: right top;
     background-repeat: no-repeat;
-    
+
     ion-grid {
       .info-container {
         flex: 1;
@@ -12,8 +12,10 @@ page-closeTable {
         .title-row {
           width: 60%;
         }
+
         .msg-row {
           width: 70%;
+
           p {
             font-size: 1.6rem;
             margin-top: 0;
@@ -29,10 +31,11 @@ page-closeTable {
         font-weight: 500;
         margin-bottom: 0.4rem;
       }
-  
+
       .white-button {
         background-color: white;
       }
+
       .button {
         margin: 1vh 0;
       }

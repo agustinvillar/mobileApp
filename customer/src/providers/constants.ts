@@ -16,7 +16,7 @@ export let DENIED = 'DENIED';
 export const RUT_LENGTH = 12;
 export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
-export const TAKEAWAY_CANCEL_GRACE= 15;
+export const TAKEAWAY_CANCEL_GRACE = 15;
 export const TAKEAWAY_CANCEL_LIMIT = 30;
 export const BOOKING_ORDER_CANCEL_LIMIT = 60;
 export const TWENTY_FOUR = '24:00';
@@ -39,26 +39,22 @@ export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
 
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
-export const BOOKING_PROXIMITY_MIN_LIMIT= 15;
+export const BOOKING_PROXIMITY_MIN_LIMIT = 15;
 export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
 export const TERMS_AND_CONDITIONS_URL = "https://help.menoo.com.uy/article/Terminos-y-Condiciones";
-
 //DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION
 // export const API_URL = 'https://menooservices.com/';
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
-
 //TOGGLE TO TESTING
 export const API_URL = 'https://testing.menooservices.com/';
 export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
-
 export const GOOGLE_WEB_CLIENT_ID = '713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com';
 export const GOOGLE_LOGIN_OPTIONS = {
   'webClientId': GOOGLE_WEB_CLIENT_ID,
   'offline': false
 };
-
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{6,18}$/;
-export let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-export let namePattern : RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
-export let phonePattern : RegExp = /^[0-9]+$/;
+export let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+export let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
+export let phonePattern: RegExp = /^[0-9]+$/;

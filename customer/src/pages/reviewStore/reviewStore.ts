@@ -4,7 +4,6 @@ import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpening } from "../../models/tableOpening";
 import { StoreFeedback } from "../../models/storeFeedback";
-import { HomePage } from "../home/home";
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
@@ -12,7 +11,6 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import { LandingPage } from '../landing/landing';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 
 
@@ -25,7 +23,6 @@ export class ReviewStorePage {
   userId: string;
   tableNumber: any;
   customerNumber: any;
-  // working days
   myDate: any;
   store: any;
   foodQuality: number = 5;
@@ -76,8 +73,12 @@ export class ReviewStorePage {
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
-    private swalProvider: SwalProvider, public userProvider:UserProvider, public orderProvider: OrderProvider
+    private swalProvider: SwalProvider, public userProvider: UserProvider, public orderProvider: OrderProvider
   ) {
+    this.reviewStoreMain();
+  }
+
+  reviewStoreMain() {
     this.store = this.navParams.get('store');
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -86,16 +87,15 @@ export class ReviewStorePage {
     });
     let tableOpening = this.navParams.get("tableOpening");
     let takeAwayOpening = this.navParams.get("takeAwayOpening");
-    
-    if(this.navParams.get("takeAwayOpening")){
-      this.userId = takeAwayProvider.getUserId();
+    if (this.navParams.get("takeAwayOpening")) {
+      this.userId = this.takeAwayProvider.getUserId();
       let date: string[];
       date = takeAwayOpening.orderDate.split(" ");
       this.openingDate = date[0];
       this.openingHour = date[1];
     }
-    else if(this.navParams.get("tableOpening")){
-      this.userId = tableProvider.getUserId();
+    else if (this.navParams.get("tableOpening")) {
+      this.userId = this.tableProvider.getUserId();
       let date: string[];
       date = tableOpening.openedAt.split(" ");
       this.openingDate = date[0];
@@ -107,11 +107,9 @@ export class ReviewStorePage {
     this.storeScore = (this.foodQuality + this.serviceSpeed + this.storeHygiene + this.price) / 4;
   }
 
-  // shows resto details
   submit() {
-    //guardar el puntaje
     let order = this.navParams.get("order");
-    if(order) this.orderProvider.review(order.id);
+    if (order) this.orderProvider.review(order.id);
     let newFeedback: StoreFeedback = {
       storeId: this.store.id,
       userId: this.userId,
@@ -133,7 +131,7 @@ export class ReviewStorePage {
     this.storeProvider.updateReviewRating(this.store);
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
     this.nav.setRoot(LandingPage);
-    
+
   }
 
   calculateTotalStoreScore() {
@@ -160,7 +158,7 @@ export class ReviewStorePage {
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      if(this.nav.canGoBack()){
+      if (this.nav.canGoBack()) {
         this.nav.pop();
       }
     })

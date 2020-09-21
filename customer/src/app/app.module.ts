@@ -11,10 +11,9 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
-// import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { HttpClientModule } from '@angular/common/http';
@@ -149,7 +148,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 // AF2 Settings
 //DEPLOY CHANGES
 //TOGGLE TO TESTING
- 
+
 //   export const firebaseConfig = {
 //    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
 //    authDomain: "comemosya.firebaseapp.com",
@@ -158,7 +157,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 //    storageBucket: "comemosya.appspot.com",
 //    messagingSenderId: "713407117701"
 //  };
-  export const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
   databaseURL: "https://menootest-9fa5a.firebaseio.com",
@@ -166,7 +165,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
   storageBucket: "menootest-9fa5a.appspot.com",
   messagingSenderId: "152369353977",
   appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
-}; 
+};
 
 @NgModule({
   declarations: [
@@ -213,7 +212,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     ShareTablePage,
     SplashPage,
     HelpBooking,
-    PhotosmodalPage,    
+    PhotosmodalPage,
     HelpOpenTable,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
@@ -310,7 +309,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     RegisterPage,
     ReviewStorePage,
     SettingPage,
-    PhotosmodalPage,    
+    PhotosmodalPage,
     ModalShareReceiptPage,
     ShareAppPage,
     ShareTablePage,

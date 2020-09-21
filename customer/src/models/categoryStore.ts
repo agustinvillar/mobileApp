@@ -2,7 +2,7 @@ import { NewCategory } from "./NewCategory";
 import { CategoryPromotions } from "./categoryPromotions";
 
 export class CategoryStore {
-  id?:string;
+  id?: string;
   categoryId: string;
   storeId: string;
   name: string;

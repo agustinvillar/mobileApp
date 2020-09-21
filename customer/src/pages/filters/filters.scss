@@ -10,15 +10,16 @@ page-filters {
 
   .order-by-container {
     ion-col {
-      padding: 0;   
+      padding: 0;
     }
   }
 
   ion-item {
     padding: 0 !important;
+
     ion-radio {
       margin-right: 1rem !important;
-    }    
+    }
   }
 
   .checkbox {
@@ -27,13 +28,13 @@ page-filters {
 
   .price-range-container {
     margin: 1.5rem 0 2rem;
-    
+
     ion-range {
-      padding: 0 0.8rem; 
+      padding: 0 0.8rem;
     }
 
     .range-labels {
-      ion-col {      
+      ion-col {
         padding: 0;
         font-size: 1.2rem;
         color: color($colors, primary);
@@ -44,6 +45,7 @@ page-filters {
   .expandable-filter {
     ion-col {
       align-self: center;
+
       p {
         margin: 0;
       }
@@ -53,20 +55,22 @@ page-filters {
   .results-button-container {
     ion-col {
       padding: 0.5rem 0;
-      
-      .button {   
-        width: 90%;     
+
+      .button {
+        width: 90%;
         margin: 0.4rem 0;
         border-radius: 0 4rem 4rem 0;
         height: 4.3rem;
       }
     }
   }
-  .icon-col-arrow { 
+
+  .icon-col-arrow {
     float: right, center;
     align-self: center;
   }
-  .icon-col { 
+
+  .icon-col {
     flex-grow: unset;
     white-space: nowrap;
     font-weight: 600;
@@ -77,23 +81,31 @@ page-filters {
     border-bottom: none !important;
     border-style: unset !important;
   }
-  .item-md .radio-md[item-left], .item-md .radio-md[item-start] {
+
+  .item-md .radio-md[item-left],
+  .item-md .radio-md[item-start] {
     margin: 11px 10px 10px 4px;
   }
-  .item-md{
+
+  .item-md {
     padding-left: 0px;
   }
-  .icon .icon-md .ion-ios-arrow-down, .icon .icon-md .ion-ios-arrow-up{
+
+  .icon .icon-md .ion-ios-arrow-down,
+  .icon .icon-md .ion-ios-arrow-up {
     margin-top: 12px;
     margin-bottom: 12px;
     float: right;
   }
-  .ion-ios-arrow-down:before, .ion-ios-arrow-up:before{
+
+  .ion-ios-arrow-down:before,
+  .ion-ios-arrow-up:before {
     margin-top: 12px;
     margin-bottom: 12px;
     float: right;
   }
-  .arrow-col{
+
+  .arrow-col {
     text-align: right;
   }
 }

@@ -25,7 +25,6 @@ export class CommonCodeProvider {
 
   checkIfTodayIsClosedDayCalendar(store, time) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let dif;
     if (store.closedDays && store.closedDays.length != 0) {
       for (let mom of store.closedDays) {
         if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
@@ -144,7 +143,6 @@ export class CommonCodeProvider {
     let a = 0.5 - c((lat2 - lat1) * p) / 2 +
       c(lat1 * p) * c(lat2 * p) *
       (1 - c((lon2 - lon1) * p)) / 2;
-
     return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
   }
 
@@ -175,13 +173,13 @@ export class CommonCodeProvider {
       requestAnimation = window.requestAnimationFrame,
       start = dateNow(),
       stop,
-      intervalFunc = function() {
+      intervalFunc = function () {
         dateNow() - start < delay || (start += delay, callback());
         stop || requestAnimation(intervalFunc)
       }
     requestAnimation(intervalFunc);
     return {
-      clear: function() { stop = 1 }
+      clear: function () { stop = 1 }
     }
   }
 
@@ -191,18 +189,14 @@ export class CommonCodeProvider {
       requestAnimation = window.requestAnimationFrame,
       start = dateNow(),
       stop,
-      timeoutFunc = function() {
+      timeoutFunc = function () {
         dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
       };
     requestAnimation(timeoutFunc);
     return {
-      clear: function() { stop = 1 }
+      clear: function () { stop = 1 }
     }
   }
-
-  //Moment management
-
-  //moment builders
 
   buildDate(yearMonthDay, hour) {
     return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm');
@@ -364,10 +358,8 @@ export class CommonCodeProvider {
   getRandomItems(arr: Array<any>, n: number) {
     let len = arr.length;
     n = n > len ? len : n;
-
     let result = new Array(n);
     let taken = new Array(len);
-
     while (n--) {
       let x = Math.floor(Math.random() * len);
       result[n] = arr[x in taken ? taken[x] : x];
@@ -395,7 +387,7 @@ export class CommonCodeProvider {
     return newArray;
   }
 
-  roundNumberTwoDecimals(num): number{
+  roundNumberTwoDecimals(num): number {
     return (num).toFixed(2);
   }
 

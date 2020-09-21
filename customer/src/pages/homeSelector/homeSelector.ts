@@ -1,6 +1,6 @@
 import { LandingPage } from './../landing/landing';
-import { Component,ViewChild  } from '@angular/core';
-import { NavController,Slides, ViewController, ModalController  } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, Slides, ViewController, ModalController } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -13,7 +13,6 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
   selector: 'page-homeSelector',
   templateUrl: 'homeSelector.html'
 })
-
 
 export class HomeSelectorPage {
   // list of restaurant
@@ -46,16 +45,19 @@ export class HomeSelectorPage {
   showTutorial: boolean = true;
 
   constructor(
-    public nav: NavController,public userProvider: UserProvider, public loadingProvider:LoadingProvider, private modalController : ModalController,
-    public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, private swalProvider: SwalProvider,
-    private analyticsProvider: AnalyticsProvider
+    public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider, private modalController: ModalController,
+    public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, private analyticsProvider: AnalyticsProvider
   ) {
-    this.user = userProvider.getCurrentUser();
+    this.homeSelectorMain();
+  }
+
+  homeSelectorMain(){
+    this.user = this.userProvider.getCurrentUser();
     this.showTutorial = (this.user && this.user.firstLogin) || (!this.user && this.commonCodeProvider.showGuestTutorial());
-    if (!this.showTutorial) {            
-      this.goHome(); 
+    if (!this.showTutorial) {
+      this.goHome();
     }
-    loadingProvider.dismiss();
+    this.loadingProvider.dismiss();
   }
 
   skip() {

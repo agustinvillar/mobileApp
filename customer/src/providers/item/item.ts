@@ -11,7 +11,6 @@ import { StoreProvider } from '../store/store';
 import { Store } from '../../models/store';
 import { Events } from 'ionic-angular';
 
-
 @Injectable()
 export class ItemProvider {
   private allItems: Array<Item>;
@@ -19,7 +18,6 @@ export class ItemProvider {
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
   public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   items: Array<Item>;
-
   private subscriptionsArray: Subscription[] = [];
 
   constructor(
@@ -77,7 +75,7 @@ export class ItemProvider {
     items = [];
     const db = firebase.firestore();
     const collection = db.collection('items');
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       collection.get().then(snapshot => {
         snapshot.forEach(doc => {
           item = doc.data();
@@ -111,7 +109,7 @@ export class ItemProvider {
       .where('storeId', '==', storeId)
       .where('isActive', '==', true)
       .orderBy(orderBy, orderDirection)
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           if (doc.data()) {
@@ -135,7 +133,7 @@ export class ItemProvider {
     let query = collection.where('storeId', '==', storeId)
       .where('isActive', '==', true)
       .orderBy(orderBy, orderDirection)
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           item = doc.data();
@@ -244,7 +242,6 @@ export class ItemProvider {
   getStoreRecommended(store: Store) {
     let returnItem;
     let items = this.allRecommendedItems[store.id];
-
     if (items) {
       for (let index = 0; index < items.length; index++) { 
         let item = items[index];
@@ -271,5 +268,4 @@ export class ItemProvider {
       if (sub) { sub.unsubscribe(); }
     })
   }
-
 }

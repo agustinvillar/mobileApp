@@ -2,31 +2,31 @@
   <ion-navbar hideBackButton>
     <button ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
-    </button>    
+    </button>
   </ion-navbar>
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>    
+  <ion-grid>
     <div class="title-container">
       <p *ngIf="user && userName" left class="title capitalize" color="primary">¡Hola {{userName}}!</p>
       <p *ngIf="!(user && userName)" left class="title capitalize" color="primary">¡Hola!</p>
       <p left class="subtitle">¿En qué podemos ayudarte?</p>
     </div>
 
-    <div class="main-cards-container">     
+    <div class="main-cards-container">
       <ion-item (tap)="booking()" color="secondary" tappable>
         <ion-thumbnail item-start class="thumbnail">
           <img src="assets/icon/booking_landing_icon.svg">
         </ion-thumbnail>
-        <ion-label>   
+        <ion-label>
           <ion-row>
             <p class="card-title">Reservá y pedí</p>
             <div class="card-description">
               <p>Elegí tu restaurante, reservá</p>
               <p>tu mesa y hacé tu pedido</p>
             </div>
-          </ion-row>  
+          </ion-row>
         </ion-label>
       </ion-item>
 
@@ -34,14 +34,14 @@
         <ion-thumbnail item-start class="thumbnail">
           <img src="assets/icon/restaurant_landing_icon.svg">
         </ion-thumbnail>
-        <ion-label>   
+        <ion-label>
           <ion-row class="text-white">
             <p class="card-title">Elegí tu restaurante</p>
             <div class="card-description">
               <p>Abrí tu mesa, pedí y pagá</p>
               <p>con Menoo</p>
             </div>
-          </ion-row>  
+          </ion-row>
         </ion-label>
       </ion-item>
 
@@ -49,18 +49,18 @@
         <ion-thumbnail item-start class="thumbnail">
           <img src="assets/icon/TA_landing_icon.svg">
         </ion-thumbnail>
-        <ion-label>   
+        <ion-label>
           <ion-row>
             <p class="card-title">Take Away</p>
             <div class="card-description">
               <p>Programá tu pedido</p>
               <p>para buscarlo</p>
             </div>
-          </ion-row>  
+          </ion-row>
         </ion-label>
       </ion-item>
     </div>
-  </ion-grid>  
+  </ion-grid>
   <div class="footer-fixed">
     <button ion-button block color="primary" (click)="joinTable()">
       <img src="assets/icon/qr_icon.svg" class="button-icon">

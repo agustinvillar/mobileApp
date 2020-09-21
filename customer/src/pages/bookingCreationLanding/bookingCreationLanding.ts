@@ -12,12 +12,6 @@ import Swal from 'sweetalert2'
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-bookingCreationLanding',
   templateUrl: 'bookingCreationLanding.html'
@@ -53,16 +47,15 @@ export class BookingCreationLandingPage {
   homePage() {
     if (this.cart.total > 0) {
       this.swalProvider.showClearCart();
-
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.nav.setRoot(LandingPage);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
       });
     }
     else {
@@ -77,28 +70,5 @@ export class BookingCreationLandingPage {
   editOrder() {
     this.analyitcsProvider.logButtonClicked('bookingStepPreOrder', 'BOOKING_CREATION_LANDING');
     this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
-  }
-
-  closeTable() {
-    let alert = this.alertController.create({
-      title: 'Cierre de Mesa',
-      subTitle: '¿Seguro de cerrar tu mesa?',
-      buttons: [
-        {
-          text: 'Cancelar',
-          handler: data => {
-          }
-        },
-        {
-          text: 'Cerrar',
-          handler: data => {
-            this.cartProvider.emptyCart();
-            this.nav.setRoot(CloseTablePage);
-          }
-        }
-      ]
-    });
-
-    alert.present();
   }
 }

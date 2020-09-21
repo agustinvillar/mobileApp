@@ -6,4 +6,4 @@ import { TrimStringPipe } from './string/trimString';
 	imports: [],
 	exports: [DatePipe, TrimStringPipe]
 })
-export class PipesModule {}
+export class PipesModule { }

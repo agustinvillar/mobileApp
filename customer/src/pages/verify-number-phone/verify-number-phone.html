@@ -5,7 +5,7 @@
     </ion-title>
     <ion-buttons end>
       <button ion-button (click)="modalClose()">
-        <img src="assets/icon/close_icon.svg"/>
+        <img src="assets/icon/close_icon.svg" />
       </button>
     </ion-buttons>
   </ion-navbar>
@@ -22,59 +22,35 @@
 
     <ion-list color="primary" class="form-list">
       <ion-item no-padding>
-        <ion-input 
-          *ngIf="!retrievedNumber"
-          [(ngModel)]="phoneNumber" 
-          inputmode="numeric"
-          type="number"
-          maxlength="12" 
-          text-center 
-          placeholder="número de teléfono"
-        >
+        <ion-input *ngIf="!retrievedNumber" [(ngModel)]="phoneNumber" inputmode="numeric" type="number" maxlength="12"
+          text-center placeholder="número de teléfono">
           {{phoneNumber}}
         </ion-input>
-        <ion-input 
-          *ngIf="retrievedNumber"
-          [(ngModel)]="code" 
-          inputmode="numeric"
-          type="number"
-          maxlength="12" 
-          text-center 
-          placeholder="ingresa el código"
-        >
+        <ion-input *ngIf="retrievedNumber" [(ngModel)]="code" inputmode="numeric" type="number" maxlength="12"
+          text-center placeholder="ingresa el código">
           {{phoneNumber}}
         </ion-input>
       </ion-item>
     </ion-list>
 
     <ion-row class="img-row">
-      <ion-col><img src="assets/img/add_coupon_img.svg"/></ion-col>
+      <ion-col><img src="assets/img/add_coupon_img.svg" /></ion-col>
     </ion-row>
   </ion-grid>
 
   <ion-row text-center class="footer-fixed">
     <ion-col class="link" margin-bottom>
-      <span *ngIf="retrievedNumber" (tap)="sendCodeNumber()" tappable>reenviar código</span>      
+      <span *ngIf="retrievedNumber" (tap)="sendCodeNumber()" tappable>reenviar código</span>
     </ion-col>
 
-    <button ion-button block
-      *ngIf="!retrievedNumber"
-      [disabled]="!phoneNumber"
-      (click)="sendCodeNumber()"
-      class="button-with-icon"
-      color="primary"
-    >
+    <button ion-button block *ngIf="!retrievedNumber" [disabled]="!phoneNumber" (click)="sendCodeNumber()"
+      class="button-with-icon" color="primary">
       <ion-row>
         <ion-col>enviar</ion-col>
       </ion-row>
     </button>
-    <button ion-button block
-      *ngIf="retrievedNumber"
-      [disabled]="!code"
-      (click)="verifyCode()"
-      class="button-with-icon"
-      color="primary"
-    >
+    <button ion-button block *ngIf="retrievedNumber" [disabled]="!code" (click)="verifyCode()" class="button-with-icon"
+      color="primary">
       <ion-row>
         <ion-col>verificar código</ion-col>
       </ion-row>

@@ -3,22 +3,13 @@ import { NewCategory } from "../../models/newCategory";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Observable } from "rxjs/Observable";
 
-/*
-  Generated class for the CategoryProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class NewCategoryProvider {
-  private storeId: string;
   private categoryCollection: AngularFirestoreCollection<NewCategory>;
   categories: Observable<NewCategory>;
 
   constructor(public afs: AngularFirestore) {
   }
-
-  // get all categories
   all() {
     return this.categoryCollection.snapshotChanges().map(actions => {
       return actions.map(a => {

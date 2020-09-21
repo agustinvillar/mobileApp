@@ -2,7 +2,7 @@
   <ion-navbar color="white">
     <button ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
-    </button>    
+    </button>
     <ion-title>ayuda</ion-title>
   </ion-navbar>
 </ion-header>
@@ -10,25 +10,30 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <h1 text-center>Preguntas frecuentes</h1>
-   
+
     <div class="questions-container">
-      
+
       <div *ngFor="let question of faq" class="question-row">
-        <ion-row  *ngIf="question.title != 'Ver términos y condiciones'" (click)="toggleDescription(question.id)" tappable>
-          <ion-col><h2>{{ question.title }}</h2></ion-col>
+        <ion-row *ngIf="question.title != 'Ver términos y condiciones'" (click)="toggleDescription(question.id)"
+          tappable>
+          <ion-col>
+            <h2>{{ question.title }}</h2>
+          </ion-col>
           <ion-col class="unset-grow">
             <ion-icon *ngIf="showDescription == question.id" name="ios-arrow-up"></ion-icon>
             <ion-icon *ngIf="showDescription !== question.id" name="ios-arrow-down"></ion-icon>
           </ion-col>
         </ion-row>
 
-        <ion-row  *ngIf="question.title == 'Ver términos y condiciones'" (click)="goToTermAndConditions()" tappable>
-          <ion-col><h2>{{ question.title }}</h2></ion-col>
+        <ion-row *ngIf="question.title == 'Ver términos y condiciones'" (click)="goToTermAndConditions()" tappable>
+          <ion-col>
+            <h2>{{ question.title }}</h2>
+          </ion-col>
         </ion-row>
 
         <ion-row *ngIf="showDescription == question.id">
           <ion-col>
-            <p class="questDesc">{{ question.description }}</p>          
+            <p class="questDesc">{{ question.description }}</p>
           </ion-col>
         </ion-row>
       </div>

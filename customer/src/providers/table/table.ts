@@ -127,7 +127,7 @@ export class TableProvider {
     let someonePayingForAll = family.tableOpenings.find(to => {
       return to.payingForAll;
     });
-    if(someonePayingForAll){
+    if (someonePayingForAll) {
       for (let tableOpening of family.tableOpenings) {
         if (tableOpening.id == someonePayingForAll.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash)) {
           totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
@@ -153,7 +153,7 @@ export class TableProvider {
       totalPaidByClient = someonePayingForAll.totalPaidByClient;
     }
     for (let tableOpening of family.tableOpenings) {
-      if(!tableOpening.paidByOther && !tableOpening.payingForAll){
+      if (!tableOpening.paidByOther && !tableOpening.payingForAll) {
         totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
         tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
         totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
@@ -167,9 +167,7 @@ export class TableProvider {
 
   calculateTotalToPayForAll(family: TableOpeningFamily, tableOpeningPaying: TableOpening, culteryPrice, book?) {
     let totalToPay = 0;
-    let totalToPayWithPropina = 0;
     let cutleryAmount = 0;
-    let totalPaidByClient = 0;
     for (let tableOpening of family.tableOpenings) {
       if (!tableOpening.closed && (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash))) {
         totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
@@ -212,7 +210,6 @@ export class TableProvider {
   }
 
   //GETS 
-
   getCurrent() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
@@ -225,7 +222,7 @@ export class TableProvider {
     let tf;
     const db = firebase.firestore();
     const document = db.doc('tableOpeningFamily/' + id);
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       document.get().then(doc => {
         tf = doc.data();
         tf.id = doc.id;
@@ -301,7 +298,7 @@ export class TableProvider {
         found = this.currentTableFamily.tableOpenings.filter(to => {
           return to.userId == this.userId;
         });
-        found = found.sort(function(a, b) {
+        found = found.sort(function (a, b) {
           return a.openedAt > b.openedAt
         })[0];
       }
@@ -325,13 +322,13 @@ export class TableProvider {
     if (tableOpeningFamily) {
       return this.generalProvider.getServerTime().then(time => {
         return this.generalProvider.getServerIncremental().then(incremental => {
-          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null).then(res => {
+          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null).then(() => {
             this.initializeAndAddNotification(tableOpening);
           });
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(res => {
+      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(() => {
         this.initializeAndAddNotification(tableOpening);
       })
     }
@@ -357,7 +354,7 @@ export class TableProvider {
     const db = firebase.firestore();
     const collection = db.collection('tableOpeningFamily');
     let query = collection.where('closed', '==', false).where('shortCode', '==', code);
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           tf = doc.data();
@@ -437,10 +434,9 @@ export class TableProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let family = doc.data();
-
           let posPay = false;
           if (isPOS) { posPay = true; }
-          family.tableOpenings =  family.tableOpenings.filter(to=>{
+          family.tableOpenings = family.tableOpenings.filter(to => {
             return to.id != tableOpening.id;
           });
           family.tableOpenings.push(tableOpening);
@@ -515,7 +511,7 @@ export class TableProvider {
                     to.closedAt = closedAt;
                     to.paymentId = paymentId;
                   }
-                  if ( changeHost && !to.closed ) family.hostUserId = to.userId;
+                  if (changeHost && !to.closed) family.hostUserId = to.userId;
                 }
               }
               if (closed) {
@@ -651,7 +647,7 @@ export class TableProvider {
               tableFamilyId: tableOpeningFamily.id,
             });
           }
-        }).catch(err => {
+        }).catch(() => {
           throw ERROR_TRANSACTION_CANT_READ_FAMILY;
         });
     }).catch(err => {

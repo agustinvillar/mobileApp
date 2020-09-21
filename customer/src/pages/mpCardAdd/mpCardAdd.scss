@@ -1,18 +1,20 @@
 page-mpCardAdd {
-  .error-message{
+  .error-message {
     color: red;
     font-size: small;
   }
-  
-  .data-form {  
+
+  .data-form {
     .CVV-item {
       input {
         width: 40%;
       }
     }
+
     .help-text {
       font-size: 1.2rem;
     }
+
     ion-datetime {
       margin: 0;
       padding-left: 0 !important;
@@ -21,37 +23,37 @@ page-mpCardAdd {
       font-size: 1.4rem;
     }
   }
-  
+
   .credit-card-box {
     align-self: center;
     perspective: 1000;
     margin: 20px;
-    
+
     width: 75.5vw;
     height: 43.5vw;
-  
+
     // &:hover .flip,
     // &.hover .flip {
     //   transform: rotateY(180deg);
     // }
-  
+
     .back,
     .front {
-      top: 0px;  
+      top: 0px;
       width: 75.5vw;
       height: 43.5vw;
       border-radius: 12px;
-  
+
       backface-visibility: hidden;
       // background: linear-gradient(135deg, #bd6772, #53223f);
       background: linear-gradient(180deg, #D8D8D8 0%, #FFFFFF 144.23%);
       color: color($colors, black);
       font-family: Poppins;
       text-align: center;
-  
+
       // text-shadow: 0 1px 1px hsla(0, 0, 0, 0.3);
       box-shadow: 0 1px 6px hsla(0, 0, 0, 0.3);
-  
+
       &::before {
         content: '';
         position: absolute;
@@ -64,13 +66,13 @@ page-mpCardAdd {
         background-size: cover;
         opacity: .05;
       }
-  
+
     }
-  
+
     .front {
       z-index: 2;
       position: relative;
-  
+
       .menoo-logo {
         width: 60px;
         height: 45px;
@@ -78,18 +80,20 @@ page-mpCardAdd {
         top: 0px;
         left: 4.5%;
       }
+
       .logo {
         position: absolute;
         top: 0px;
         right: 4.5%;
         width: 60px;
-    
+
         svg {
           width: 100%;
           height: auto;
           fill: color($colors, black);
         }
       }
+
       .number {
         position: absolute;
         margin: 0 auto;
@@ -97,6 +101,7 @@ page-mpCardAdd {
         left: 7.5%;
         font-size: 1.6rem;
       }
+
       .card-holder,
       .card-expiration-date {
         position: absolute;
@@ -106,9 +111,11 @@ page-mpCardAdd {
         font-size: 22px;
         text-transform: capitalize;
       }
+
       .card-holder {
         font-size: 1.2rem;
       }
+
       .card-expiration-date {
         font-size: 1.2rem;
         text-align: right;
@@ -116,7 +123,7 @@ page-mpCardAdd {
         right: 7.5%;
       }
     }
-  
+
     .flip {
       transition: 0.6s;
       transform-style: preserve-3d;
@@ -125,7 +132,7 @@ page-mpCardAdd {
       flex-direction: column;
       align-items: center;
     }
-  
+
     .flipped {
       transition: 0.6s;
       transform-style: preserve-3d;
@@ -135,15 +142,15 @@ page-mpCardAdd {
       align-items: center;
       transform: rotateY(180deg);
     }
-  
+
     .back {
       position: absolute;
       transform: rotateY(180deg);
-  
+
       .logo {
         top: 185px;
       }
-  
+
       .ccv {
         height: 36px;
         background: #fff;
@@ -157,15 +164,15 @@ page-mpCardAdd {
         color: #000;
         text-align: right;
         padding: 10px;
-    
+
         label {
           margin: -25px 0 14px;
           color: #fff;
         }
       }
-  
+
     }
-  
+
     .chip {
       position: absolute;
       width: 60px;
@@ -175,7 +182,7 @@ page-mpCardAdd {
       background: linear-gradient(135deg, hsl(269, 54%, 87%) 0%, hsl(200, 64%, 89%) 44%, hsl(18, 55%, 94%) 100%);
       ;
       border-radius: 8px;
-  
+
       &::before {
         content: '';
         position: absolute;
@@ -190,7 +197,7 @@ page-mpCardAdd {
         border-radius: 5px;
       }
     }
-  
+
     .strip {
       background: linear-gradient(135deg, hsl(0, 0, 25%), hsl(0, 0, 10%));
       position: absolute;
@@ -199,7 +206,7 @@ page-mpCardAdd {
       top: 18px;
       left: 0;
     }
-  
+
     label {
       font-size: 10px;
       letter-spacing: 1px;
@@ -210,7 +217,7 @@ page-mpCardAdd {
       display: block;
       margin-bottom: 3px;
     }
-  
+
   }
-  
+
 }

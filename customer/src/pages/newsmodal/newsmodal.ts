@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController } from 'ionic-angular';
 import { NewsMessage } from '../../models/news';
 import { NewsProvider } from '../../providers/news/news';
 
@@ -17,7 +17,7 @@ export class NewsmodalPage {
     this.menews = navParams.get('news');
   }
 
-  deleteNew(){
+  deleteNew() {
     this.viewCtrl.dismiss();
     this.newsProvider.deleteNewForUser(this.menews);
   }

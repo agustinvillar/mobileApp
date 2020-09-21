@@ -17,7 +17,7 @@ export class HoursModalPage {
     this.selectedHour = hour;
     this.dismiss();
   }
-  
+
   dismiss() {
     this.viewCtrl.dismiss(this.selectedHour);
   }

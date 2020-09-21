@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
 import { NavController, MenuController, Platform, NavParams, ModalController } from 'ionic-angular';
-import { ShareAppPage } from "../shareApp/shareApp";
+// import { ShareAppPage } from "../shareApp/shareApp";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
-import { HelpTakeAwayPage } from '../helpTakeAway/helpTakeAway';
-import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
-import { HelpBooking } from '../helpBooking/helpBooking';
-import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
+// import { HelpTakeAwayPage } from '../helpTakeAway/helpTakeAway';
+// import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
+// import { HelpBooking } from '../helpBooking/helpBooking';
+// import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { DEPLOY_VERSION} from '../../providers/constants';
+import { DEPLOY_VERSION } from '../../providers/constants';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 
 @Component({
@@ -21,24 +21,27 @@ export class HelpPage {
   size: number;
   store: Store;
   categoryPicture: any;
-  isTakeAway:any;
+  isTakeAway: any;
   showDescription: number = 0;
   faq: Array<any> = faqQuestions.data;
   deployVersion: string;
-  
+
   constructor(
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
-    public navParams: NavParams, public platform: Platform, private modalController : ModalController
+    public navParams: NavParams, public platform: Platform, private modalController: ModalController
   ) {
-   
-    menuCtrl.enable(false);
+    this.helpMain();
+  }
+
+  helpMain(){
+    this.menuCtrl.enable(false);
     this.deployVersion = DEPLOY_VERSION;
     this.initFAQ();
   }
 
   ionViewWillEnter() {
-    this.platform.registerBackButtonAction(() =>{
-      if(this.nav.canGoBack()){
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
         this.nav.pop();
       }
     })
@@ -53,30 +56,30 @@ export class HelpPage {
   }
 
   toggleDescription(name: number) {
-    this.showDescription= (this.showDescription !== name) ? name : 0;
+    this.showDescription = (this.showDescription !== name) ? name : 0;
   }
 
-  goToShare(){
-    this.nav.push(ShareAppPage);
-  }
+  // goToShare() {
+  //   this.nav.push(ShareAppPage);
+  // }
 
-  goToHelpTakeAway(){
-    this.nav.push(HelpTakeAwayPage);
-  }
+  // goToHelpTakeAway() {
+  //   this.nav.push(HelpTakeAwayPage);
+  // }
 
-  goToHelpOpenTable(){
-    this.nav.push(HelpOpenTable);
-  }
+  // goToHelpOpenTable() {
+  //   this.nav.push(HelpOpenTable);
+  // }
 
-  goToHelpBooking(){
-    this.nav.push(HelpBooking);
-  }
+  // goToHelpBooking() {
+  //   this.nav.push(HelpBooking);
+  // }
 
-  goToHelpEatOnArrival(){
-    this.nav.push(HelpEatOnArrival);
-  }
+  // goToHelpEatOnArrival() {
+  //   this.nav.push(HelpEatOnArrival);
+  // }
 
-  goToTermAndConditions(){
+  goToTermAndConditions() {
     const modal = this.modalController.create(TermsAndConditions);
     modal.present();
   }

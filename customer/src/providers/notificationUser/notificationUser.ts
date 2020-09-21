@@ -3,12 +3,6 @@ import { AngularFirestore } from "angularfire2/firestore";
 import { NotificationUser } from "../../models/notificationUser";
 import { map } from 'rxjs/operators/map';
 
-/*
- Generated class for the NotificationProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class NotificationUserProvider {
   private userId: string;
@@ -18,7 +12,7 @@ export class NotificationUserProvider {
   init(userId) {
     this.userId = userId;
   }
-
+  
   getUserNotifications(){    
     return this.afs.collection<NotificationUser>(
       'notificationUser', ref => ref.where('userId', '==', this.userId)

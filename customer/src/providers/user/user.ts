@@ -45,14 +45,11 @@ export class UserProvider {
   readonly GOOGLE_SOURCE_ID = 1;
   readonly FACEBOOK_SOURCE_ID = 2;
   readonly APPLE_SOURCE_ID = 3;
-
   readonly OAUTH_GOOGLE = 'google.com';
   readonly OAUTH_APPLE = 'apple.com';
   readonly OAUTH_PASSWORD = 'password';
   readonly ACCOUNT_CREDENTIAL_ERROR = 'auth/account-exists-with-different-credential';
-
   readonly USER_TYPE_CUSTOMER = 2;
-
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   public currentUser: User;
@@ -61,12 +58,10 @@ export class UserProvider {
   public takeAway: boolean;
   public navigation: ViewTypes;
   secondaryApp: firebase.app.App;
-
   phoneVerified?: boolean;
   users: Observable<User[]>;
   user: User;
   public isRegistering;
-
   currentFbCredential: firebase.auth.OAuthCredential;
 
   constructor(
@@ -94,8 +89,8 @@ export class UserProvider {
         Code: code,
         Email: this.currentUser.email
       }, {
-          headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
-        }).toPromise();
+        headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
+      }).toPromise();
     });
   }
 
@@ -105,7 +100,7 @@ export class UserProvider {
 
   logoutDotNet() {
     this.events.subscribe('LogoutDotNet', () => {
-      if(!this.isRegistering){
+      if (!this.isRegistering) {
         this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
       }
       this.hideLoader();
@@ -116,7 +111,7 @@ export class UserProvider {
   calculateDistanceEveryFiveMinutes() {
     this.commonCodeProvider.setInterval(() => {
       if (this.currentUser) {
-        this.updateUserPosition().then(res => {
+        this.updateUserPosition().then(() => {
           this.storeProvider.calculateDistance(this.currentUser.lat, this.currentUser.long);
         });
       }
@@ -127,11 +122,12 @@ export class UserProvider {
   getNavigation() {
     return this.navigation;
   }
+
   // login by email and pw
   login(email, password) {
     return Observable.create(observer => {
-      this.authenticateInDotNet(email, password).then(token => {
-        this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
+      this.authenticateInDotNet(email, password).then(() => {
+        this.afAuth.auth.signInWithEmailAndPassword(email, password).then(() => {
           this.updateUserPosition();
           observer.next();
         }).catch(e => {
@@ -155,6 +151,7 @@ export class UserProvider {
       });
     });
   }
+
   isLoggedIn() {
     return this.loggedIn;
   }
@@ -177,7 +174,6 @@ export class UserProvider {
     this.destroyProviders();
     this.loggedIn = false;
     await this.afAuth.auth.signOut();
-
     this.googlePlus.logout().catch(e => console.log('Error logout from Google', e));
     const fbStatus = await this.facebook.getLoginStatus();
     if (fbStatus.status === 'connected') { this.facebook.logout().catch(e => console.log('Error logout from Facebook', e)); }
@@ -201,6 +197,7 @@ export class UserProvider {
   hideLoader() {
     this.loadingProvider.dismiss();
   }
+
   // register user
   registerDotNet(name, email, password) {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
@@ -287,7 +284,6 @@ export class UserProvider {
             user.bookingNotAssisted = 1;
           }
           user.bookingShowUpPercent = 100 - (user.bookingNotAssisted * 100 / user.bookingAmount);
-
           t.update(documentReference.ref, {
             updatedAt: Date.now(),
             bookingNotAssisted: user.bookingNotAssisted,
@@ -311,10 +307,9 @@ export class UserProvider {
     });
   }
 
-  solveDebt(user: User) {
+  solveDebt() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       morose: false,
-      // debt:null,
     });
   }
 
@@ -325,7 +320,6 @@ export class UserProvider {
   // init other service providers with userId
   initProviders(authData: firebase.User) {
     // set current user
-
     this.authUser = authData;
     this.newCategoryProvider.init();
     this.offerCuponProvider.init();
@@ -335,7 +329,6 @@ export class UserProvider {
     this.takeAwayProvider.init(authData.uid);
     this.paymentProvider.init(authData.uid);
     this.notificationUserProvider.init(authData.uid);
-    //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
     this.srIntegrationProvider.init();
@@ -356,7 +349,7 @@ export class UserProvider {
           let bookDateAdded = moment(booking.bookingDate).add(BOOKING_PROXIMITY_MAX_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
           if (now.isAfter(bookDateAdded)) {
             store = this.storeProvider.findStoreById(booking.store.id);
-            this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
+            this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(() => {
               this.orderProvider.cancelBookingOrders(booking);
               this.bookingProvider.caduceBooking(booking.id);
               this.addNotAssistedBooking();
@@ -369,7 +362,7 @@ export class UserProvider {
           else {
             booking.bookingDisabled = false;
             this.bookingProvider.bookingCloseToNow = booking;
-            if(publishEvent) this.events.publish("bookingIsClose", booking);
+            if (publishEvent) this.events.publish("bookingIsClose", booking);
           }
         } else {
           booking.bookingDisabled = true;
@@ -419,7 +412,7 @@ export class UserProvider {
           email: this.authUser.email,
         });
       }
-    }, err => {
+    }, () => {
     })
   }
 
@@ -434,7 +427,7 @@ export class UserProvider {
     let versions;
     const db = firebase.firestore();
     const document = db.doc('customerVersions/' + this.authUser.uid);
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       return document.get().then(doc => {
         if (doc.exists) {
           versions = doc.data();
@@ -443,7 +436,7 @@ export class UserProvider {
         } else {
           resolve(false);
         }
-      }).catch(err => {
+      }).catch(() => {
         resolve(false);
       })
     });
@@ -457,22 +450,22 @@ export class UserProvider {
     });
   }
 
-  loginWithFacebook(){
-    this.platform.is('ios') ? 
+  loginWithFacebook() {
+    this.platform.is('ios') ?
       this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID) :
-      this.loginWithFacebookNative(); 
+      this.loginWithFacebookNative();
   }
 
-  async loginWithFacebookNative(){
+  async loginWithFacebookNative() {
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLogin", true);
       const response = await this.facebook.login(['email']);
       this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
       const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
-      
+
       this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
-    } catch(error) {
+    } catch (error) {
       if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
         return this.linkFbToExistingAccount(error.email);
       }
@@ -495,21 +488,19 @@ export class UserProvider {
 
   async loginWithApple(linkAccounts: boolean = false) {
     return await this.loginWithFirebaseOAuth(
-      new firebase.auth.OAuthProvider(this.OAUTH_APPLE), 
-      this.APPLE_SOURCE_ID, 
+      new firebase.auth.OAuthProvider(this.OAUTH_APPLE),
+      this.APPLE_SOURCE_ID,
       linkAccounts
     );
   }
 
-  async loginWithFirebaseOAuth(provider, source: number, linkAccounts: boolean = false) { 
+  async loginWithFirebaseOAuth(provider, source: number, linkAccounts: boolean = false) {
     try {
       this.loadingProvider.present();
       this.events.publish("user:oAuthLogin", true);
-
       provider.setCustomParameters({ locale: 'es' });
       await firebase.auth().signInWithRedirect(provider);
       const result = await firebase.auth().getRedirectResult();
-
       return linkAccounts ? result : this.loginDotNetOAuth(result.user, source);
     } catch (error) {
       if (source === this.FACEBOOK_SOURCE_ID && error.code === this.ACCOUNT_CREDENTIAL_ERROR) {
@@ -522,8 +513,7 @@ export class UserProvider {
 
   async linkFbToExistingAccount(email: string) {
     let providers = await firebase.auth().fetchSignInMethodsForEmail(email);
-
-    if (providers[0] === this.OAUTH_PASSWORD) { 
+    if (providers[0] === this.OAUTH_PASSWORD) {
       this.swalProvider.showInput(
         'Ya existe una cuenta asociada a ' + email + '<br>Ingresa tu contraseña o intenta con otro método.',
         'password',
@@ -542,12 +532,12 @@ export class UserProvider {
     } else {
       const providerName = providers[0] === this.OAUTH_GOOGLE ? 'Google' : 'Apple';
       this.swalProvider.showInfo(
-        'Ya existe una cuenta asociada a ' + email + '.<br>Ingresa con '+ providerName +' para continuar.', 
+        'Ya existe una cuenta asociada a ' + email + '.<br>Ingresa con ' + providerName + ' para continuar.',
         'warning'
       );
 
       let btnCloseSwal = document.getElementById("btnCloseSwal");
-      btnCloseSwal.addEventListener("click", async() => {
+      btnCloseSwal.addEventListener("click", async () => {
         Swal.close();
         let existingAccount;
         if (providers[0] === this.OAUTH_GOOGLE) {
@@ -557,7 +547,7 @@ export class UserProvider {
         }
         await existingAccount.user.linkWithCredential(this.currentFbCredential);
         this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
-      });    
+      });
     }
   }
 
@@ -565,13 +555,13 @@ export class UserProvider {
     try {
       await this.oAuthAuthenticateInDotNet(user, source);
       this.events.publish("user:oAuthLogin", false);
-      this.updateUserPosition();      
+      this.updateUserPosition();
     } catch (error) {
       this.events.publish("user:oAuthLogin", false);
       this.storage.remove('token');
       this.hideLoader();
-      error.statusText == 'Unknown Error' ? 
-        this.swalProvider.showInfo(ERROR_LOGIN, 'error') : 
+      error.statusText == 'Unknown Error' ?
+        this.swalProvider.showInfo(ERROR_LOGIN, 'error') :
         this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
     }
   }
@@ -592,6 +582,7 @@ export class UserProvider {
       }
     });
   }
+
   getUid() {
     return this.authUser.uid;
   }
@@ -640,7 +631,7 @@ export class UserProvider {
     return new Promise<string>((resolve, reject) => {
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
       const url = API_URL + 'api/Login/CreateUser';
-      const body = { 
+      const body = {
         UId: user.uid,
         UserName: this.getDataFromAccounts(user, 'displayName'),
         Email: this.getDataFromAccounts(user, 'email'),
@@ -659,20 +650,19 @@ export class UserProvider {
 
   // look for data in all social accounts linked to the user
   getDataFromAccounts(user, key: string) {
-    if (user[key]) { 
-      return key == 'photoURL' ? this.checkFacebookPhoto(user[key]) : user[key]; 
+    if (user[key]) {
+      return key == 'photoURL' ? this.checkFacebookPhoto(user[key]) : user[key];
     }
-    
     let returnData = null;
     user.providerData.forEach(providerData => {
       if (providerData[key]) { returnData = providerData[key]; }
     });
-    return key == 'photoURL' ? this.checkFacebookPhoto(returnData) : returnData; 
+    return key == 'photoURL' ? this.checkFacebookPhoto(returnData) : returnData;
   }
 
   checkFacebookPhoto(photoUrl: string) {
     if (!photoUrl) { photoUrl = ''; }
-    return photoUrl.startsWith('https://graph.facebook.com') ? photoUrl+"?width=512&height=512" : photoUrl;
+    return photoUrl.startsWith('https://graph.facebook.com') ? photoUrl + "?width=512&height=512" : photoUrl;
   }
 
   removeCurrentFamilyFromUser() {

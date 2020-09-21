@@ -34,7 +34,7 @@ export class CategoriesPage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
-  
+
   store: any;
   isTakeAway: boolean = false;
   isBooking: boolean;
@@ -46,13 +46,13 @@ export class CategoriesPage {
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
   categoryRoute = CATEGORY_ROUTE;
-  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
+  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions> }> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
-  storeId:string;
-  immediateTA?:boolean;
-  recommendedItems: Array<Item> = [];  
+  storeId: string;
+  immediateTA?: boolean;
+  recommendedItems: Array<Item> = [];
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -62,6 +62,10 @@ export class CategoriesPage {
     public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider,
     public bookingProvider: BookingProvider,
   ) {
+    this.categoriesMain();
+  }
+
+  categoriesMain() {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
     this.storeId = this.navParams.get('store').id;
@@ -70,14 +74,13 @@ export class CategoriesPage {
       this.cart = this.cartProvider.get();
     }
     this.enteredOnceAlready = true;
-
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.immediateTA = this.navParams.get('immediateTA');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.bookingRef = this.navParams.get('bookingRef');
     this.storeIdForDemo = 1;
-    menuCtrl.enable(false);
+    this.menuCtrl.enable(false);
 
     if (this.bookingRef) {
       this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
@@ -106,10 +109,9 @@ export class CategoriesPage {
     this.categoryItemsSubscription.push(
       this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
         if (res.length === 0) { return; }
-        
         let aux: any = res;
         this.menu = [];
-        this.store.categoryStore.sort(function(a, b) {
+        this.store.categoryStore.sort(function (a, b) {
           let nameA = a.name.toUpperCase(); // ignore upper and lowercase
           let nameB = b.name.toUpperCase(); // ignore upper and lowercase
           if (nameA < nameB) {
@@ -204,7 +206,7 @@ export class CategoriesPage {
           this.confirmLeaving();
         }
         else {
-          if(this.nav.canGoBack()){
+          if (this.nav.canGoBack()) {
             this.nav.pop();
           }
         }
@@ -224,23 +226,23 @@ export class CategoriesPage {
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
   }
 
   goToCart() {
-    let data = { isTakeAway: this.isTakeAway, store: this.store, immediateTA:this.immediateTA };
+    let data = { isTakeAway: this.isTakeAway, store: this.store, immediateTA: this.immediateTA };
     if (this.isTakeAway) {
       if (this.isBooking) {
         data["isBooking"] = true;
         data["bookingRef"] = this.bookingRef;
-        
+
         this.nav.push(CartPage, data);
       } else {
         this.nav.push(CartPage, data);
@@ -253,18 +255,6 @@ export class CategoriesPage {
   mozo() {
     this.tableProvider.askForWaiter();
     this.swalProvider.showInfo("Enviarémos un mozo a su mesa!", 'info');
-  }
-
-  getCategoryPhoto(item: Item) {
-    if (item.categoryFilters && item.categoryFilters.length > 0) {
-      let aux = item.categoryFilters;
-      item.thumbnail = aux.pop().photo;
-      return item.thumbnail;
-    }
-    else {
-      item.thumbnail = 'assets/img/ionic.png';
-      return item.thumbnail;
-    }
   }
 
   ionViewWillLeave() {

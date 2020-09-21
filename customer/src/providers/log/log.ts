@@ -5,16 +5,8 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { API_URL } from '../constants';
 
-/*
-  Generated class for the CategoryProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class LogProvider {
-
-
   constructor(public afs: AngularFirestore, public http : HttpClient, public generalProvider : GeneralProvider) {
   }
 

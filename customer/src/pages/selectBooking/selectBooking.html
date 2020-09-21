@@ -54,18 +54,18 @@
           </ion-item>
         </ion-card-header>
         <ion-card-header *ngIf="booking.bookingState == 'aceptada'" text-center color="white"
-        class="background-aceptada">
-        <ion-item>
-          reserva aceptada
-        </ion-item>
-      </ion-card-header>
-      <ion-card-header *ngIf="booking.bookingState == 'asistida'" text-center color="white"
-      class="background-asistida">
-      <ion-item>
-        reserva asitida
-        <img src="assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
-      </ion-item>
-    </ion-card-header>
+          class="background-aceptada">
+          <ion-item>
+            reserva aceptada
+          </ion-item>
+        </ion-card-header>
+        <ion-card-header *ngIf="booking.bookingState == 'asistida'" text-center color="white"
+          class="background-asistida">
+          <ion-item>
+            reserva asitida
+            <img src="assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
+          </ion-item>
+        </ion-card-header>
 
         <ion-item>
           <ion-thumbnail item-start>
@@ -120,15 +120,14 @@
         </div>
 
         <div *ngIf="booking.bookingState == 'aceptada'" class="card-action-container">
-          <button ion-button *ngIf="!booking.bookingDisabled"
-            (click)="confirmBookingOrStay(booking.store, booking)">
+          <button ion-button *ngIf="!booking.bookingDisabled" (click)="confirmBookingOrStay(booking.store)">
             Abrir mesa
           </button>
-          <button ion-button *ngIf="booking.bookingDisabled"
-            (click)="viewAddOrders(booking.store, booking)">
+          <button ion-button *ngIf="booking.bookingDisabled" (click)="viewAddOrders(booking.store, booking)">
             Ver y agregar ordenes
           </button>
-          <button *ngIf="booking.canCancel" ion-button outline (click)="deleteBooking(booking)">cancelar reserva</button>
+          <button *ngIf="booking.canCancel" ion-button outline (click)="deleteBooking(booking)">cancelar
+            reserva</button>
         </div>
       </ion-card>
     </ion-list>

@@ -1,6 +1,9 @@
 page-modal-share-receipt {
-  .list-ios, .list-md {
+
+  .list-ios,
+  .list-md {
     margin: 0;
+
     .email-label {
       padding: 0 1.6rem;
       margin-bottom: 0;
@@ -11,12 +14,15 @@ page-modal-share-receipt {
 
     ion-row {
       padding: 0 1.6rem;
+
       input {
         width: 100%;
       }
+
       .send-button {
         flex-grow: unset;
         align-self: center;
+
         button {
           height: 1rem;
         }

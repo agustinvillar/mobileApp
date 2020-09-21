@@ -4,7 +4,6 @@ import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firesto
 import { AdminNotificationBadges } from '../../models/adminNotificationBadges';
 import * as Enums from '../enums';
 
-
 @Injectable()
 export class AdminNotificationBadgesProvider {
   constructor(public afs: AngularFirestore) { }
@@ -15,23 +14,21 @@ export class AdminNotificationBadgesProvider {
 
   addNotificationBooking(storeId: string, status: string): Promise<void> {
     const documentReference = this.getDocumentReference(storeId);
-    
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
           switch (status) {
             case Enums.bookingStatus.Aceptada:
-              t.update(documentReference.ref, { 'bookConf' : doc.data().bookConf + 1 });
+              t.update(documentReference.ref, { 'bookConf': doc.data().bookConf + 1 });
               break;
-            case Enums.bookingStatus.Cancelada: 
-              t.update(documentReference.ref, { 'bookCanc' : doc.data().bookCanc + 1 });
+            case Enums.bookingStatus.Cancelada:
+              t.update(documentReference.ref, { 'bookCanc': doc.data().bookCanc + 1 });
               break;
             default:
               break;
           }
         })
-    })
-    .catch(error => console.log("AddNotificationBooking Transaction failed: ", error));
+    }).catch(error => console.log("AddNotificationBooking Transaction failed: ", error));
   }
 
   addNotificationOrder(storeId: string, type: string): Promise<void> {
@@ -42,19 +39,18 @@ export class AdminNotificationBadgesProvider {
           let badge = {};
           switch (type) {
             case Enums.orderType.TakeAway:
-              badge = { 'orderTa' : doc.data().orderTa + 1 };
+              badge = { 'orderTa': doc.data().orderTa + 1 };
               break;
             case Enums.orderType.Reserva:
-              badge = { 'orderBook' : doc.data().orderBook + 1 };
+              badge = { 'orderBook': doc.data().orderBook + 1 };
               break;
-            case Enums.orderType.Mesa: 
-              badge = { 'orderTo' : doc.data().orderTo + 1 };
+            case Enums.orderType.Mesa:
+              badge = { 'orderTo': doc.data().orderTo + 1 };
               break;
           }
           t.update(documentReference.ref, badge);
         })
-    })
-    .catch(error => console.log("AddNotificationOrder Transaction failed: ", error));
+    }).catch(error => console.log("AddNotificationOrder Transaction failed: ", error));
   }
 
   addNotificationTableActivity(storeId: string): Promise<void> {
@@ -62,9 +58,8 @@ export class AdminNotificationBadgesProvider {
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
-          t.update(documentReference.ref, { 'tableActivity' : doc.data().tableActivity + 1 });
+          t.update(documentReference.ref, { 'tableActivity': doc.data().tableActivity + 1 });
         })
-    })
-    .catch(error => console.log("AddNotificationTableActivity Transaction failed: ", error));
+    }).catch(error => console.log("AddNotificationTableActivity Transaction failed: ", error));
   }
 }

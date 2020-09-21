@@ -12,7 +12,7 @@ import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 })
 export class FilterByCategoryPage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
-  
+
   categoriesSelected: Array<NewCategory>;
   categories: Array<NewCategory>;
   categoriesInList: Array<NewCategory>;
@@ -22,30 +22,38 @@ export class FilterByCategoryPage {
 
   constructor(public nav: NavController, public newCategoryProvider: NewCategoryProvider,
     public viewCtrl: ViewController, public navParams: NavParams, private platform: Platform) {
-      platform.registerBackButtonAction(() =>{
-        viewCtrl.dismiss();
-      })
-      this.categoriesSelected = navParams.get('categoriesFiltered');
-      this.filtered = navParams.get('filter');
-      this.subscription = newCategoryProvider.all().subscribe(categories => {
+    this.filterByCategoryMain();
+  }
+
+  filterByCategoryMain() {
+    this.platform.registerBackButtonAction(() => {
+      this.viewCtrl.dismiss();
+    })
+    this.categoriesSelected = this.navParams.get('categoriesFiltered');
+    this.filtered = this.navParams.get('filter');
+    this.subscription = this.newCategoryProvider.all().subscribe(categories => {
       this.categories = categories.filter(category => {
         return category.storesWithCat && category.storesWithCat.length > 0;
       });
       this.categoriesInList = this.categories;
-      if(this.filtered && this.filtered!=""){
+      if (this.filtered && this.filtered != "") {
         this.addToFilter(this.filtered);
       }
     });
   }
-  ionViewWillLave(){
+
+  ionViewWillLave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
   }
+
   toogleFilter(categoryId: string) {
     this.isAdded(categoryId) ? this.removeFilter(categoryId) : this.addToFilter(categoryId);
   }
+
   isAdded(categoryId: string) {
     return this.categoriesSelected.some(c => c.id == categoryId);
   }
+
   addToFilter(categoryId: string) {
     if (categoryId) {
       let categorieAdded: NewCategory = this.categoriesInList
@@ -55,6 +63,7 @@ export class FilterByCategoryPage {
         this.categoriesSelected.push(categorieAdded);
     }
   }
+
   removeFilter(categoryId: string) {
     if (categoryId) {
       for (let i = 0; i < this.categoriesSelected.length; i++) {
@@ -65,11 +74,6 @@ export class FilterByCategoryPage {
     }
   }
 
-  hasItems() {
-    return this.categoriesSelected == undefined || this.categoriesSelected == null ? false : this.categoriesSelected.length > 0;
-  }
-
-
   cleanAllFilters() {
     this.categoriesSelected = new Array<NewCategory>();
     this.filtered = "";
@@ -77,11 +81,6 @@ export class FilterByCategoryPage {
 
   applyFilter() {
     this.viewCtrl.dismiss(this.categoriesSelected);
-  }
-
-  // enable editing info
-  goToCategory() {
-    this.nav.push(HomePage);
   }
 
   cancel() {
@@ -101,15 +100,5 @@ export class FilterByCategoryPage {
         .toLowerCase()
         .indexOf(this.searchTerm.toLowerCase().trim())) > -1;
     });
-  }
-
-  triggerInput(ev: any) {
-    let val = ev.target.value;
-    this.searchTerm = val;
-    this.resetFilters()
-  }
-  onCancelSearch(ev: any) {
-    this.searchTerm = '';
-    this.resetFilters();
   }
 }

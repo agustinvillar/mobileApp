@@ -1,7 +1,6 @@
 export class platformstatus {
-        statusMobileApp: boolean;
-    
-    constructor() {
-    }
+  statusMobileApp: boolean;
+
+  constructor() {
   }
-  
+}

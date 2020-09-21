@@ -3,25 +3,19 @@ import { AngularFirestore } from "angularfire2/firestore";
 import { Category } from "../../models/category";
 import firebase from 'firebase';
 
-/*
- Generated class for the CategoryProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class CategoryProvider {
   private allCategories: Array<Category>;
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore) { }
 
-  }
   init(){
     this.all().then(res => {
       let categories: any = res;
       this.allCategories = categories;
     })
   }
+
   all() {
     let cat;
     let categories = [];
@@ -64,7 +58,6 @@ export class CategoryProvider {
     let cat;
     const db = firebase.firestore();
     const collection = db.doc('category/' + id);
-
     return new Promise((resolve, reject) => {
       collection.get().then(doc => {
         if (doc.data()) {

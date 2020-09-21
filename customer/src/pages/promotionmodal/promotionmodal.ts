@@ -2,13 +2,6 @@ import { Component } from '@angular/core';
 import { NavParams, ViewController } from 'ionic-angular';
 import { Promotions } from '../../models/promotions';
 
-/**
- * Generated class for the PromotionmodalPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
-
 @Component({
   selector: 'page-promotionmodal',
   templateUrl: 'promotionmodal.html',

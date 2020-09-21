@@ -1,4 +1,4 @@
-page-tableopeninglanding {  
+page-tableopeninglanding {
   ion-grid {
     height: 100%;
   }
@@ -11,13 +11,16 @@ page-tableopeninglanding {
     .title-row {
       width: 60%;
     }
+
     p {
       margin-top: 0;
       font-size: 1.4rem;
     }
+
     .button {
       margin: 1vh 0;
     }
+
     .main-actions-container {
       height: 30%;
       flex-direction: column;
@@ -27,17 +30,20 @@ page-tableopeninglanding {
         margin-left: 0.4rem;
       }
     }
+
     .secondary-actions-container {
       flex-direction: column;
       justify-content: flex-start;
       flex: 1;
     }
+
     @media (max-height: 667px) {
       .main-actions-container {
         flex-direction: row;
         height: auto;
         margin-bottom: 1vh;
       }
+
       .secondary-actions-container {
         flex-direction: row;
         place-content: flex-start;
