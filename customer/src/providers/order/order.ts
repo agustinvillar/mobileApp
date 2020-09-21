@@ -268,7 +268,8 @@ export class OrderProvider {
   addOrderTa(
     id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, 
     takeAwayHour: string, isBooking: boolean, bookingId: any, bookingDate: any, userName: string, 
-    guestComment: any, incremental, time, storeId, storeName, logoImage, orderNum, extras: Array<Extra>
+    guestComment: any, incremental, time, storeId, storeName, logoImage, orderNum, extras: Array<Extra>,
+    userPhone: string
   ) {
     bookingId = bookingId ? bookingId : 0;
     if (!guestComment) {
@@ -299,6 +300,7 @@ export class OrderProvider {
         bookingId: bookingId,
         madeAt: nowFormatted,
         userName: userName,
+        userPhone: userPhone,
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,
