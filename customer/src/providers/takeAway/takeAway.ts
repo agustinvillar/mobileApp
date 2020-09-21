@@ -64,7 +64,8 @@ export class TakeAwayOpeningProvider {
         id: cart.store.id,
         name: cart.store.name,
         logoImage: cart.store.logoImage
-      }
+      },
+      extras: takeAwayOpening.extras
     });
     return takeAwayOpening;
   }
