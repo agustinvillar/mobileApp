@@ -88,7 +88,8 @@ export class ApiStoreProvider {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",
           function: "sendOrderToStoreSR SRO64",
-          module: "mobileApp"
+          module: "mobileApp", 
+          extraData: JSON.stringify(orders)
         }
         this.logProvider.addError(error);
         this.logProvider.logErrors(error);
