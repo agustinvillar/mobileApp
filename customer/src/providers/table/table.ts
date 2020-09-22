@@ -79,7 +79,7 @@ export class TableProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if (cutleryPrice || tableOpening.culteryPrice && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
+    if ((cutleryPrice || tableOpening.culteryPrice) && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
       totalToPay += Number(cutleryPrice);
       tableOpening.culteryPrice = cutleryPrice;
     } else {
