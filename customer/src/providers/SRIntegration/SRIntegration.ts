@@ -157,7 +157,8 @@ export class SRIntegrationProvider {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "sendOrdersToSoftRestaurant SOT24",
-        module: "mobileApp"
+        module: "mobileApp",
+        extraData: JSON.stringify(items)
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
