@@ -385,9 +385,7 @@ export class CloseTableCheckoutPage {
   }
 
   async checkSoftRestPayment(paymentId?: number) {
-    if (this.store.softIntegrated && this.store.softName && this.store.softId) {
-      await this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
-
+    if (this.store.softIntegrated && this.store.softName && this.store.softId) {      
       let payMethod;
       if (paymentId) {
         payMethod = await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand });
@@ -397,6 +395,12 @@ export class CloseTableCheckoutPage {
       this.srIntegrationProvider.sendPaymentToSoftRestaurant(
         this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.tableFamilyId, null, this.tableOpening.tableNumber
       );
+      
+      this.tableProvider.getTableFamilyFromId(this.tableOpening.tableFamilyId).take(1).subscribe(tableFamily => {
+        if (tableFamily.closed) {
+          this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
+        }
+      });
     }
   }
 
