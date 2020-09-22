@@ -28,14 +28,12 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise().catch(async e => {
-        let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",
           function: "sendTableOpeningSR SRTO46",
-          module: "mobileApp",
-          datetime: createdAt
+          module: "mobileApp"
         }
         this.logProvider.addError(error);
         this.logProvider.logErrors(error);
@@ -57,14 +55,12 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise().catch(async e => {
-        let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",
           function: "sendTableClosedSR SRTC73",
-          module: "mobileApp",
-          datetime: createdAt
+          module: "mobileApp"
         }
         this.logProvider.addError(error);
         this.logProvider.logErrors(error);
@@ -87,15 +83,13 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise().catch(async e => {
-        let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",
           function: "sendOrderToStoreSR SRO64",
           module: "mobileApp", 
-          extraData: JSON.stringify(orders),
-          datetime: createdAt
+          extraData: JSON.stringify(orders)
         }
         this.logProvider.addError(error);
         this.logProvider.logErrors(error);
@@ -119,14 +113,12 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise().catch(async e => {
-        let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",
           function: "sendPaymentToSR SRP65",
-          module: "mobileApp",
-          datetime: createdAt
+          module: "mobileApp"
         }
         this.logProvider.addError(error);
         this.logProvider.logErrors(error);

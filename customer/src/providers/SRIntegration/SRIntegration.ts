@@ -64,14 +64,12 @@ export class SRIntegrationProvider {
       });
 
     } catch(e) {
-      let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: tableOpening.userId,
         page: "SRIntegrationProvider",
         function: "openTable AT46",
-        module: "mobileApp",
-        datetime: createdAt
+        module: "mobileApp"        
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -95,14 +93,12 @@ export class SRIntegrationProvider {
       }
 
     } catch (e) {
-      let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: tableOpening.userId,
         page: "SRIntegrationProvider",
         function: "closeTable CT82",
-        module: "mobileApp",
-        datetime: createdAt
+        module: "mobileApp"        
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -117,13 +113,11 @@ export class SRIntegrationProvider {
       return tableNumber;
 
     } catch (e) {
-      let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "openTakeAwayTable OTAT53",
-        module: "mobileApp",
-        datetime: createdAt
+        module: "mobileApp"        
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -136,13 +130,11 @@ export class SRIntegrationProvider {
       this.apiStoreProvider.sendTableClosedSR(store, tableNumber, takeAwayOpeningId)
 
     } catch(e) {
-      let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "closeTakeAwayTable CTAT54",
-        module: "mobileApp",
-        datetime: createdAt
+        module: "mobileApp"        
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -161,14 +153,12 @@ export class SRIntegrationProvider {
         this.addExternalTableOrder(tableOpening, softOrders, observations) : 
         this.addExternalTakeAwayOrder(takeAwayOpening, softOrders, store, observations);
     } catch(e) {
-      let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "sendOrdersToSoftRestaurant SOT24",
         module: "mobileApp",
-        extraData: JSON.stringify(items),
-        datetime: createdAt
+        extraData: JSON.stringify(items)        
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -184,13 +174,11 @@ export class SRIntegrationProvider {
       this.addExternalPayment(store, totalToPay, payMethod, tableNumber, tableOpeningId, takeAwayOpeningId);
 
     } catch (e) {
-      let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "sendPaymentToSoftRestaurant SP17",
-        module: "mobileApp",
-        datetime: createdAt
+        module: "mobileApp"        
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
