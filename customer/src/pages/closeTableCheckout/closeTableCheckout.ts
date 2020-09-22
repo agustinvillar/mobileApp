@@ -395,7 +395,7 @@ export class CloseTableCheckoutPage {
         payMethod = PaymentType.EFECTIVO;
       }        
       this.srIntegrationProvider.sendPaymentToSoftRestaurant(
-        this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.id, null, this.tableOpening.tableNumber
+        this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.tableFamilyId, null, this.tableOpening.tableNumber
       );
     }
   }
