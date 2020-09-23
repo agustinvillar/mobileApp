@@ -31,6 +31,10 @@ export class SRIntegrationProvider {
     this.externalOrderCollection = this.afs.collection<ExternalOrder>('externalOrder');
   }
 
+  isSRStore(store: Store) {
+    return store.softIntegrated && store.softName && store.softId;
+  }
+
   getExternalTableOpening(tableFamilyId: string) {
     return this.externalTableOpeningCollection.doc(tableFamilyId).ref.get();
   }

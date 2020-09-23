@@ -296,7 +296,9 @@ export class TableOpeningLandingPage {
       this.hideLoader();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
       this.tableProvider.closedTablePush(this.tableOpened);
-      this.srIntegrationProvider.closeTable(this.store, this.tableOpened);
+      if (this.srIntegrationProvider.isSRStore(this.store)) {
+        this.srIntegrationProvider.closeTable(this.store, this.tableOpened);
+      }
     }, err => {
       this.hideLoader();
     });
