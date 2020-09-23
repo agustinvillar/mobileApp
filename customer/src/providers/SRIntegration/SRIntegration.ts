@@ -31,8 +31,8 @@ export class SRIntegrationProvider {
     this.externalOrderCollection = this.afs.collection<ExternalOrder>('externalOrder');
   }
 
-  isSRStore(store: Store) {
-    return store.softIntegrated && store.softName && store.softId;
+  isSRStore(store: Store): boolean {
+    return store.softIntegrated && store.softName && store.softId ? true : false;
   }
 
   getExternalTableOpening(tableFamilyId: string) {
