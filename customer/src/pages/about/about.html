@@ -409,8 +409,7 @@
     </button>
     <button *ngIf=" navigation==3 || (navigation==2 && isTakeAwayOpen)" (click)="goToCart()" ion-button block
       color="primary" [disabled]="!(cart.total > 0)">
-      ver pedido
-      <span *ngIf="cart.total > 0">&nbsp;(${{ cart.total }})</span>
+      pagar pedido
     </button>
     <button *ngIf="navigation==1 && isOpen" (click)="openTable(store)"
       ion-button block color="primary">
