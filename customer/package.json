@@ -195,7 +195,8 @@
       "cordova-plugin-background-mode": {},
       "cordova-plugin-googleplus": {
         "REVERSED_CLIENT_ID": "com.googleusercontent.apps.713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b",
-        "PLAY_SERVICES_VERSION": "15.0.1"
+        "PLAY_SERVICES_VERSION": "15.0.1",
+        "WEB_APPLICATION_CLIENT_ID": "713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com"
       },
       "cordova-plugin-facebook4": {
         "APP_ID": "685918259010029",
