@@ -194,7 +194,7 @@ export class TableOpeningLandingPage {
       this.hideLoader();
       if (this.countPreparing > 0) {
         this.swalProvider.showConfirm(
-          'cerrar mesa',
+          'pagar mesa',
           'btncheckCartOk',
           'volver',
           'btncheckCartCancel',
@@ -238,11 +238,11 @@ export class TableOpeningLandingPage {
 
   presentCloseTableQuestionSwal() {
     this.swalProvider.showConfirm(
-      'cerrar mesa',
+      'pagar mesa',
       'closeTableBtn',
       'volver',
       'closeTableCancelBtn',
-      '¿Seguro de cerrar tu mesa?',
+      '¿Quieres pagar tu mesa?',
       '',
       'question'
     );
@@ -258,11 +258,11 @@ export class TableOpeningLandingPage {
 
   presentNoConsumptionSwal() {
     this.swalProvider.showConfirm(
-      'cerrar mesa',
+      'pagar mesa',
       'btnNoConsumptionOk',
       'volver',
       'btnNoConsumptionCancel',
-      '¿Seguro de cerrar tu mesa?',
+      '¿Quieres pagar tu mesa?',
       'No se ha consumido nada, la mesa se cerrará automáticamente.',
       'question'
     );
