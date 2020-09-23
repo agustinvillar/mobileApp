@@ -196,7 +196,7 @@ export class CartPage {
               try {
                 this.addExtrasAsOrder();
                 this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName,logoImage, orderNum).then(() => {
-                  if (this.store.softIntegrated && this.store.softName && this.store.softId){
+                  if (this.srIntegrationProvider.isSRStore(this.store)) {
                     this.srIntegrationProvider.sendOrdersToSoftRestaurant(
                       this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null
                     );
