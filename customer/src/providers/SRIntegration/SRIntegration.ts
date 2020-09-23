@@ -36,14 +36,14 @@ export class SRIntegrationProvider {
   }
 
   async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, paymentId: number) {
+
     let createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
-
     await this.sendOrdersToSoftRestaurant(store, takeAwayOpening.orders[0].items, createdTableNumber, null, takeAwayOpening);
-
     await this.closeTakeAwayTable(store, createdTableNumber, takeAwayOpening.id);
-
     let payment = await this.paymentProvider.getPaymentInfo(paymentId);
     this.sendPaymentToSoftRestaurant(store, takeAwayOpening.totalToPay, payment.CardBrand, null, takeAwayOpening.id, createdTableNumber);      
+    
+    return Promise.resolve(createdTableNumber);
   }
 
   async openTable(store: Store, tableOpening: TableOpening) {
