@@ -259,6 +259,7 @@ export class CartPage {
       takeAwayOpening.userId = this.user.id;
       takeAwayOpening.storeId = this.store.id;
       takeAwayOpening.userName = this.user.name;
+      takeAwayOpening.userPhone = this.user.phone;
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
       for (let extra of this.extrasSeleccionados) {
