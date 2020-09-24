@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import * as Enums from '../enums';
@@ -403,5 +403,17 @@ export class CommonCodeProvider {
     return text && text.indexOf(' ') !== -1 ? text.substr(0, text.indexOf(' ')) : text;
   }
 
+  getResizedImg(imgUrl, size, mainFolder = 'images') {
+    const fileSize = size + 'x' + size;
+    const directory = imgUrl.substring(0, imgUrl.lastIndexOf('/'));
+    const ext = '.'+imgUrl.split('.').pop();    
+    let filename = imgUrl.split("/").pop().replace(ext, '');
+
+    if (mainFolder) {
+      filename = filename.replace(mainFolder+'%2F', mainFolder+'%2F'+ RESIZED_IMG_FOLDER +'%2F');
+    }
+
+    return directory + '/' + filename + '_' + fileSize + ext;
+  }
 
 }

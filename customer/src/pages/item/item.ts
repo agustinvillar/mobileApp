@@ -385,4 +385,8 @@ export class ItemPage {
     this.updatePriceTotal();
   }
 
+  getResizedImg(imgUrl, size) {
+    return this.commonCodeProvider.getResizedImg(imgUrl, size);
+  }
+
 }

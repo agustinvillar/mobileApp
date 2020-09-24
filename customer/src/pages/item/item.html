@@ -10,7 +10,11 @@
 
     <div *ngIf="hasImage" class="main-img-container"
       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-      <ion-row class="img-row" [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}">
+      <ion-row class="img-row" 
+        [ngStyle]="{'background-image': 
+        'url(' + getResizedImg(item.thumbnail, 800) + '),' +
+        'url(' + item.thumbnail + ')'}"
+      >
         <ion-col class="img-content">
           <ion-row>
             <ion-col class="item-photo-title">{{ item.name }}</ion-col>
@@ -157,7 +161,8 @@
       <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
         <ion-col *ngFor="let recommended of recommendedItems" (click)="viewRecommended(recommended)">
           <div class="recommended-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-            <img [src]="recommended.thumbnail" (load)="onImageLoad($event)" />
+            <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
+            </resizableImage>
           </div>
           <p class="recommended-name">{{ recommended.name }}</p>
           <p *ngIf="(!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId) || (getPromotionsForItemCategory(item.categoryId).promotions && !getPromotionsForItemCategory(item.categoryId).promotions.activated))" class="recommended-price">${{ recommended.price }}</p>

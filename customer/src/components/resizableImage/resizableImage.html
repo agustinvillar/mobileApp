@@ -1,0 +1,15 @@
+<img 
+  *ngIf="!imageViewer"
+  [src]="this.getResizedImg()" 
+  (error)="handleImgError($event)" 
+  class="{{ class }}" 
+  alt="{{ alt }}" 
+>
+<img 
+  *ngIf="imageViewer"
+  [src]="this.getResizedImg()" 
+  (error)="handleImgError($event)" 
+  class="{{ class }}" 
+  alt="{{ alt }}" 
+  imageViewer
+>

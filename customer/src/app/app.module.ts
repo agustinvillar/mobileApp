@@ -145,6 +145,7 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
+import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -237,7 +238,8 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
     PageDebtCheckoutPage,
-    TermsAndConditions
+    TermsAndConditions,
+    ResizableImageComponent
   ],
   imports: [
     HttpModule,
@@ -340,7 +342,8 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
     PageDebtCheckoutPage,
-    TermsAndConditions
+    TermsAndConditions,
+    ResizableImageComponent
   ],
   providers: [
     LocationAccuracy,

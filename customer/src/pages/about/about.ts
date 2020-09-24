@@ -547,4 +547,8 @@ export class AboutPage {
   onImageLoad(e) {
     e.target.className = "background-secondary";
   }
+
+  getResizedImg(imgUrl, size) {
+    return this.commonCodeProvider.getResizedImg(imgUrl, size);
+  }
 }
