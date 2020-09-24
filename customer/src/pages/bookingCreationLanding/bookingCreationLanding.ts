@@ -12,6 +12,8 @@ import Swal from 'sweetalert2'
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ApprateProvider } from '../../providers/apprate/apprate';
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
 
 
 @Component({
@@ -25,16 +27,21 @@ export class BookingCreationLandingPage {
   store: any;
   tableNumber: any;
   bookingRef: DocumentReference;
+  user: User;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider,
     public commonCodeProvider: CommonCodeProvider, private analyitcsProvider: AnalyticsProvider,
-    private appRateProvider: ApprateProvider) {
+    private appRateProvider: ApprateProvider, private userProvider: UserProvider) {
+    this.user = this.userProvider.getCurrentUser();
     this.cart = this.cartProvider.get();
     this.isEditing = true;
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
-    this.appRateProvider.promptRate();
+    if(!this.user.didPromptRate){
+      this.appRateProvider.promptRate();
+      this.userProvider.updateRatingPrompt();
+    }
   }
 
   ionViewWillEnter() {

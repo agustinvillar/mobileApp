@@ -160,7 +160,10 @@ export class CloseTableCheckoutPage {
           this.checkSoftRestPayment();
           this.hideLoader();
           this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(()=>{
-            this.appRateProvider.promptRate();
+            if(!this.user.didPromptRate){
+              this.appRateProvider.promptRate();
+              this.userProvider.updateRatingPrompt();
+            }
           });
         }
       }
@@ -367,7 +370,10 @@ export class CloseTableCheckoutPage {
       })
       .then(() => {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(()=>{
-          this.appRateProvider.promptRate();
+          if(!this.user.didPromptRate){
+            this.appRateProvider.promptRate();
+            this.userProvider.updateRatingPrompt();
+          }
         });
         this.tableProvider.closedTablePush(this.tableOpening);
         this.hideLoader();
