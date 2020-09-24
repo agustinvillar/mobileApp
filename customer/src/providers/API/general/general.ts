@@ -52,10 +52,10 @@ export class GeneralProvider {
     }
   }
 
-  getServerMoment() {
+  getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
     return this.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
-      return moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+      return moment(now.format(), moment.ISO_8601).format(dateFormat);
     });
   }
 

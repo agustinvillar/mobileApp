@@ -268,7 +268,7 @@ export class PayTACheckoutPage {
         .then(() => { this.cartProvider.emptyCart(); })
         .then(() => { 
           this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
-          if (!this.isBooking && this.store.softIntegrated && this.store.softName && this.store.softId) {
+          if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
             this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
           }
         })
