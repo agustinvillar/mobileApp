@@ -11,13 +11,9 @@ import { SwalProvider } from '../../providers/swal/swal';
 import Swal from 'sweetalert2'
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ApprateProvider } from '../../providers/apprate/apprate';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-bookingCreationLanding',
   templateUrl: 'bookingCreationLanding.html'
@@ -32,12 +28,13 @@ export class BookingCreationLandingPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider,
-    public commonCodeProvider: CommonCodeProvider, private analyitcsProvider: AnalyticsProvider) {
-
+    public commonCodeProvider: CommonCodeProvider, private analyitcsProvider: AnalyticsProvider,
+    private appRateProvider: ApprateProvider) {
     this.cart = this.cartProvider.get();
     this.isEditing = true;
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
+    this.appRateProvider.promptRate();
   }
 
   ionViewWillEnter() {
