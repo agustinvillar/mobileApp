@@ -24,12 +24,12 @@ import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 
 @Component({
@@ -63,7 +63,7 @@ export class TableOpeningLandingPage {
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
 
     try {
@@ -194,7 +194,7 @@ export class TableOpeningLandingPage {
       this.hideLoader();
       if (this.countPreparing > 0) {
         this.swalProvider.showConfirm(
-          'cerrar mesa',
+          'pagar mesa',
           'btncheckCartOk',
           'volver',
           'btncheckCartCancel',
@@ -238,11 +238,11 @@ export class TableOpeningLandingPage {
 
   presentCloseTableQuestionSwal() {
     this.swalProvider.showConfirm(
-      'cerrar mesa',
+      'pagar mesa',
       'closeTableBtn',
       'volver',
       'closeTableCancelBtn',
-      '¿Seguro de cerrar tu mesa?',
+      '¿Quieres pagar tu mesa?',
       '',
       'question'
     );
@@ -258,11 +258,11 @@ export class TableOpeningLandingPage {
 
   presentNoConsumptionSwal() {
     this.swalProvider.showConfirm(
-      'cerrar mesa',
+      'pagar mesa',
       'btnNoConsumptionOk',
       'volver',
       'btnNoConsumptionCancel',
-      '¿Seguro de cerrar tu mesa?',
+      '¿Quieres pagar tu mesa?',
       'No se ha consumido nada, la mesa se cerrará automáticamente.',
       'question'
     );
@@ -296,6 +296,9 @@ export class TableOpeningLandingPage {
       this.hideLoader();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
       this.tableProvider.closedTablePush(this.tableOpened);
+      if (this.srIntegrationProvider.isSRStore(this.store)) {
+        this.srIntegrationProvider.closeTable(this.store, this.tableOpened);
+      }
     }, err => {
       this.hideLoader();
     });

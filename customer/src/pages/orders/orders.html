@@ -50,7 +50,7 @@
 
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
       <div *ngFor="let order of filteredOrders">
-        <ion-card *ngIf="!order.deleted">
+        <ion-card *ngIf="!order.deleted && (isTable || !order.items[0].isExtra)">
           <ion-card-header
             *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && order.status != orderStatus.Servido && order.status != orderStatus.Servido && !isBooking && !isTable "
             text-center color="white" class="background-primary">
@@ -143,10 +143,30 @@
               <ion-row class="text-bold">
                 <ion-col>{{ item.name }}</ion-col>
                 <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span>
-                  <ion-col *ngIf="(orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0) && ((!item.promotions || (item.promotions && !item.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId, item.storeId).promotions || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && !getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated)))">${{ item.price }}</ion-col>
-                  <ion-col *ngIf="(orderFilter != filters.takeAway || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated))">${{ item.priceWithDiscount }}</ion-col>
-                  <ion-col *ngIf="(orderFilter == filters.takeAway && item.priceTA && item.priceTA>0) && ((!item.promotions || (item.promotions && !item.promotions.activated)) && (!getPromotionsForItemCategory(item.categoryId, item.storeId).promotions || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && !getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated)))">${{ item.priceTA }}</ion-col>
-                  <ion-col *ngIf="(orderFilter == filters.takeAway && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId, item.storeId).promotions && getPromotionsForItemCategory(item.categoryId, item.storeId).promotions.activated))">${{ item.priceWithDiscountTA }}</ion-col>
+                  <ion-col *ngIf="
+                    (orderFilter != filters.takeAway || !hasTAPrice(item)) && 
+                    !hasActivePromotion(item)
+                  ">
+                    ${{ item.price }}
+                  </ion-col>
+                  <ion-col *ngIf="
+                    (orderFilter != filters.takeAway || !hasTAPrice(item)) && 
+                    hasActivePromotion(item)
+                  ">
+                    ${{ item.priceWithDiscount }}
+                  </ion-col>
+                  <ion-col *ngIf="
+                    (orderFilter == filters.takeAway && hasTAPrice(item)) && 
+                    !hasActivePromotion(item)
+                  ">
+                    ${{ item.priceTA }}
+                  </ion-col>
+                  <ion-col *ngIf="
+                    (orderFilter == filters.takeAway && hasTAPrice(item)) && 
+                    hasActivePromotion(item)
+                  ">
+                    ${{ item.priceWithDiscountTA }}
+                  </ion-col>
                 </ion-col>
               </ion-row>
               <div margin-left>

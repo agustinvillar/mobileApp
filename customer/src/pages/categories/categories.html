@@ -85,8 +85,7 @@
       (click)="goToCart()"
       ion-button block color="primary"
       [disabled]="!(cart.total > 0)">
-      ver pedido
-      <span *ngIf="cart.total > 0">&nbsp;(${{ cart.total }})</span>
+      confirmar pedido
     </button>
   </ion-row>
 </ion-content>

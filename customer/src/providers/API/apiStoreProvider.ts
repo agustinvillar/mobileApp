@@ -28,7 +28,7 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",
@@ -55,7 +55,7 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",
@@ -83,12 +83,13 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",
           function: "sendOrderToStoreSR SRO64",
-          module: "mobileApp"
+          module: "mobileApp", 
+          extraData: JSON.stringify(orders)
         }
         this.logProvider.addError(error);
         this.logProvider.logErrors(error);
@@ -112,7 +113,7 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",

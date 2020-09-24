@@ -79,7 +79,7 @@ export class TableProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if (cutleryPrice || tableOpening.culteryPrice && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
+    if ((cutleryPrice || tableOpening.culteryPrice) && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
       totalToPay += Number(cutleryPrice);
       tableOpening.culteryPrice = cutleryPrice;
     } else {
@@ -109,7 +109,7 @@ export class TableProvider {
     tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
-      tableOpening.totalToPayWithPropina = totalToPay + tableOpening.tipAmount;
+      tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
     } else if (tableOpening.tipPercentage) {
       tableOpening.propina = Number((totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
       tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
@@ -325,22 +325,22 @@ export class TableProvider {
     if (tableOpeningFamily) {
       return this.generalProvider.getServerTime().then(time => {
         return this.generalProvider.getServerIncremental().then(incremental => {
-          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null).then(res => {
-            this.initializeAndAddNotification(tableOpening);
-          });
+          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null).then(() => {
+            this.initializeAndAddNotification();
+          })
         });
       });
     } else {
       return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(res => {
-        this.initializeAndAddNotification(tableOpening);
+        this.initializeAndAddNotification();
+        this.checkSoft(tableOpening)
       })
     }
   }
 
-  initializeAndAddNotification(tableOpening) {
+  initializeAndAddNotification() {
     this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
     this.InitializeSubscriptionToTableOpeningFamily(this.currentTableFamily.id);
-    this.checkSoft(tableOpening);
   }
 
   checkSoft(tableOpening) {
@@ -665,7 +665,6 @@ export class TableProvider {
   // sets the booking to assisted if necessary
   transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, openingObservations?: string) {
     tableOpening.totalToPay = 0;
-    tableOpening
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
@@ -683,10 +682,11 @@ export class TableProvider {
             tables: store.tables,
           })
         }).then(t => {
+          tableOpening.tableFamilyId = docRef.id;
           let tableOpenings = [];
           tableOpenings.push(tableOpening);
-          let data = JSON.parse(JSON.stringify(tableOpenings));
           let tableOpeningFamily = new TableOpeningFamily();
+          let data = JSON.parse(JSON.stringify(tableOpenings));
           tableOpeningFamily.storeId = tableOpening.storeId;
           if (bookId) {
             tableOpeningFamily.bookingId = bookId;
@@ -717,7 +717,6 @@ export class TableProvider {
           tableOpeningFamily.activeGuestQuantity = 1;
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
-          tableOpening.tableFamilyId = docRef.id;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
           return t.set(docRef, data2);

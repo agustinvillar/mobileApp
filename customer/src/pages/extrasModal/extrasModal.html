@@ -11,10 +11,12 @@
         <ion-label class="options-text">
           <ion-row>
             <ion-col>{{ extra.name }}</ion-col>
-            <ion-col class="price-col">${{ extra.price }}</ion-col>
+            <ion-col *ngIf="extra.price && extra.price > 0" class="price-col">
+              ${{ extra.price }}
+            </ion-col>
           </ion-row>        
           <ion-row *ngIf="extra.description && extra.description != ''"> 
-            <ion-col>{{ extra.description }}</ion-col>
+            <ion-col class="option-description">{{ extra.description }}</ion-col>
           </ion-row>       
         </ion-label>
         <ion-checkbox color="white" [(ngModel)]="extra.checked" item-right></ion-checkbox>
