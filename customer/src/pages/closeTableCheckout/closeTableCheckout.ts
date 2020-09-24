@@ -159,7 +159,9 @@ export class CloseTableCheckoutPage {
         if (this.tableOpening.cashPaymentConfirmed) {
           this.checkSoftRestPayment();
           this.hideLoader();
-          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(()=>{
+            this.appRateProvider.promptRate();
+          });
         }
       }
     });
