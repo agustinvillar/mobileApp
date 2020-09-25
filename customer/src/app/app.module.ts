@@ -145,8 +145,6 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
-import { AppRate } from '@ionic-native/app-rate';
-import { ApprateProvider } from '../providers/apprate/apprate';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -358,7 +356,6 @@ import { ApprateProvider } from '../providers/apprate/apprate';
     CategoryProvider,
     Keyboard,
     Market,
-    AppRate,
     Screenshot,
     CategoryStoreProvider,
     ItemProvider,
@@ -398,8 +395,7 @@ import { ApprateProvider } from '../providers/apprate/apprate';
     Facebook,
     GooglePlus,
     NewsProvider,
-    AnalyticsProvider,
-    ApprateProvider
+    AnalyticsProvider
     /* import services */
   ]
 })

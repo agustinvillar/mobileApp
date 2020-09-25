@@ -31,8 +31,6 @@ export class User {
   phoneVerified?: boolean;
   photoIsLoaded?: boolean;
   lastVerificationMailSended?:string;
-  didPromptRate?: boolean;
-
   constructor() {
   }
 }
