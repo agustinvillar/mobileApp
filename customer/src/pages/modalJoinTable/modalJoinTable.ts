@@ -15,7 +15,7 @@ import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_MENU_NOT_AVAILABLE, ERROR_STORE_CLOSED, ERROR_MARKET_CLOSED } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_MENU_NOT_AVAILABLE, ERROR_STORE_CLOSED, ERROR_MARKET_CLOSED, ERROR_STORE_UNAVAILABLE } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -208,7 +208,7 @@ export class ModalJoinTablePage {
             }
             else{
              this.hideLoader();
-             reject(this.swalProvider.show('El restaurante no esta disponible en este momento. Intente mas tarde', {title:'Error', showConfirmButton: true, showCancelButton: false, type: 'error', confirmButtonText: 'aceptar'}));
+             reject(this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error'));
             }
           });
         } else {
@@ -222,7 +222,7 @@ export class ModalJoinTablePage {
                 }
                 else{
                   this.hideLoader();
-                  reject(this.swalProvider.show('El restaurante no esta disponible en este momento. Intente mas tarde', {title:'Error', showConfirmButton: true, showCancelButton: false, type: 'error', confirmButtonText: 'aceptar'}));
+                  reject(this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error'));
                 }
               });
               break;
@@ -247,7 +247,7 @@ export class ModalJoinTablePage {
                 }
               }
               else{
-                reject(this.swalProvider.show('El restaurante no esta disponible en este momento. Intente mas tarde', {title:'Error', showConfirmButton: true, showCancelButton: false, type: 'error', confirmButtonText: 'aceptar'}));
+                reject(this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error'));
                 this.hideLoader();
               }
               break;
@@ -255,10 +255,15 @@ export class ModalJoinTablePage {
             case QR_ACTION_MARKET_PLACE: {
               let result = this.storeProvider.getStoresByMarketQR(codeAction[1]);
               if (result && result.length > 0) {
-                this.validateMarket(result);
-                this.userProvider.setNavigation(ViewTypes.MARKET_PLACE);
-                this.dismiss();
-                this.appCtrl.getRootNav().push(HomePage, { market: result[0].market })
+                if(this.validateMarket(result)){
+                  this.userProvider.setNavigation(ViewTypes.MARKET_PLACE);
+                  this.dismiss();
+                  this.appCtrl.getRootNav().push(HomePage, { market: result[0].market })
+                }
+                else{
+                  this.swalProvider.showInfo(ERROR_MARKET_CLOSED, 'error');
+                  this.hideLoader();
+                }
               } else {
                 throw ERROR_INVALID_CODE;
               }
@@ -279,13 +284,11 @@ export class ModalJoinTablePage {
   }
 
   private validateMarket(result: Store[]) {
-    let isAtLeastOneOpen = false;
-    for (let i = 0; i < result.length && !isAtLeastOneOpen; i++) {
-      if (result[i].availability || result[i].categoryStore.find(c => c.isActive))
-        isAtLeastOneOpen = true;
+    for (let i = 0; i < result.length; i++) {
+      if (result[i].availability && result[i].categoryStore.find(c => c.isActive))
+        return true;
+      return false;
     }
-    if (!isAtLeastOneOpen)
-      throw ERROR_MARKET_CLOSED;
   }
 
   validateStore(store: Store){
