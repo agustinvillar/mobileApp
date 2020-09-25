@@ -40,7 +40,6 @@ export class BookingCreationLandingPage {
     this.bookingRef = this.navParams.get('bookingRef');
     if(!this.user.didPromptRate){
       this.appRateProvider.promptRate();
-      this.userProvider.updateRatingPrompt();
     }
   }
 

@@ -376,7 +376,6 @@ export class PayTACheckoutPage {
     this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market:this.marketPlace }).then(()=>{
       if(!this.user.didPromptRate){
         this.appRateProvider.promptRate();
-        this.userProvider.updateRatingPrompt()
       }
     });
   }

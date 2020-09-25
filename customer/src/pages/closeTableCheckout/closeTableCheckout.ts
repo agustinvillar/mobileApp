@@ -162,7 +162,6 @@ export class CloseTableCheckoutPage {
           this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(()=>{
             if(!this.user.didPromptRate){
               this.appRateProvider.promptRate();
-              this.userProvider.updateRatingPrompt();
             }
           });
         }
@@ -372,7 +371,6 @@ export class CloseTableCheckoutPage {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(()=>{
           if(!this.user.didPromptRate){
             this.appRateProvider.promptRate();
-            this.userProvider.updateRatingPrompt();
           }
         });
         this.tableProvider.closedTablePush(this.tableOpening);
