@@ -156,13 +156,13 @@
                     ${{ item.priceWithDiscount }}
                   </ion-col>
                   <ion-col *ngIf="
-                    (orderFilter == filters.takeAway && hasTAPrice(item)) && 
+                    orderFilter == filters.takeAway && hasTAPrice(item) && 
                     !hasActivePromotion(item)
                   ">
                     ${{ item.priceTA }}
                   </ion-col>
                   <ion-col *ngIf="
-                    (orderFilter == filters.takeAway && hasTAPrice(item)) && 
+                    orderFilter == filters.takeAway && hasTAPrice(item) && 
                     hasActivePromotion(item)
                   ">
                     ${{ item.priceWithDiscountTA }}
