@@ -69,14 +69,15 @@ export class ApiStoreProvider {
     });
   }
 
-  sendOrderToStoreSR(store: Store, tableNumber: Number, orders: Array<ItemSoftRestaurant>, observations: String) {
+  sendOrderToStoreSR(store: Store, tableNumber: Number, orders: Array<ItemSoftRestaurant>, observations: String, isTakeaway? : boolean) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendOrder';
-      const body = { 
+      let body = { 
         storeId: Number(store.softId), 
         tableNumber: tableNumber, 
         notes: observations,
-        orders: orders
+        orders: orders,
+        tipo : isTakeaway ? 'takeaway' : undefined
       };
       const options = {
         headers: new HttpHeaders()

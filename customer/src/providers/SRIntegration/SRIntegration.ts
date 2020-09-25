@@ -24,7 +24,7 @@ export class SRIntegrationProvider {
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
     public paymentProvider: PaymentProvider, public logProvider: LogProvider
-  ) {}
+  ) { }
 
   init() {
     this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening');
@@ -45,15 +45,15 @@ export class SRIntegrationProvider {
     await this.sendOrdersToSoftRestaurant(store, takeAwayOpening.orders[0].items, createdTableNumber, null, takeAwayOpening);
     await this.closeTakeAwayTable(store, createdTableNumber, takeAwayOpening.id);
     let payment = await this.paymentProvider.getPaymentInfo(paymentId);
-    this.sendPaymentToSoftRestaurant(store, takeAwayOpening.totalToPay, payment.CardBrand, null, takeAwayOpening.id, createdTableNumber);      
-    
+    this.sendPaymentToSoftRestaurant(store, takeAwayOpening.totalToPay, payment.CardBrand, null, takeAwayOpening.id, createdTableNumber);
+
     return Promise.resolve(createdTableNumber);
   }
 
   async openTable(store: Store, tableOpening: TableOpening) {
     try {
       await this.apiStoreProvider.sendTableOpeningSR(store, tableOpening.tableNumber, tableOpening.capacity);
-         
+
       let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       this.externalTableOpeningCollection.doc(tableOpening.tableFamilyId).set({
         storeId: store.id,
@@ -67,13 +67,13 @@ export class SRIntegrationProvider {
         createdAt: createdAt
       });
 
-    } catch(e) {
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: tableOpening.userId,
         page: "SRIntegrationProvider",
         function: "openTable AT46",
-        module: "mobileApp"        
+        module: "mobileApp"
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -81,15 +81,15 @@ export class SRIntegrationProvider {
     }
   }
 
-  async closeTable(store: Store, tableOpening: TableOpening) { 
-    try {      
+  async closeTable(store: Store, tableOpening: TableOpening) {
+    try {
       let doc = await this.getExternalTableOpening(tableOpening.tableFamilyId);
-  
+
       //check si ya no se habia cerrado la mesa para no duplicar envio a SR
       if (doc.exists && !doc.data().closed) {
         let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
         await this.apiStoreProvider.sendTableClosedSR(store, tableOpening.tableNumber, tableOpening.tableFamilyId)
-  
+
         this.externalTableOpeningCollection.doc(tableOpening.tableFamilyId).update({
           closed: true,
           closedAt: closedAt
@@ -102,7 +102,7 @@ export class SRIntegrationProvider {
         userId: tableOpening.userId,
         page: "SRIntegrationProvider",
         function: "closeTable CT82",
-        module: "mobileApp"        
+        module: "mobileApp"
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -121,7 +121,7 @@ export class SRIntegrationProvider {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "openTakeAwayTable OTAT53",
-        module: "mobileApp"        
+        module: "mobileApp"
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -129,16 +129,16 @@ export class SRIntegrationProvider {
     }
   }
 
-  async closeTakeAwayTable(store: Store, tableNumber: string, takeAwayOpeningId: string) {   
+  async closeTakeAwayTable(store: Store, tableNumber: string, takeAwayOpeningId: string) {
     try {
       this.apiStoreProvider.sendTableClosedSR(store, tableNumber, takeAwayOpeningId)
 
-    } catch(e) {
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "closeTakeAwayTable CTAT54",
-        module: "mobileApp"        
+        module: "mobileApp"
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -152,17 +152,18 @@ export class SRIntegrationProvider {
     try {
       let softOrders = this.ConvertOrderToSoftRestaurant(items);
       let observations = tableOpening ? tableOpening.orders[0].guestComment : takeAwayOpening.observations;
-      await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, softOrders, observations);      
-      tableOpening ? 
-        this.addExternalTableOrder(tableOpening, softOrders, observations) : 
+      const isTakeAway = takeAwayOpening != undefined;
+      await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, softOrders, observations, isTakeAway);
+      tableOpening ?
+        this.addExternalTableOrder(tableOpening, softOrders, observations) :
         this.addExternalTakeAwayOrder(takeAwayOpening, softOrders, store, observations);
-    } catch(e) {
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "sendOrdersToSoftRestaurant SOT24",
         module: "mobileApp",
-        extraData: JSON.stringify(items)        
+        extraData: JSON.stringify(items)
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -174,7 +175,7 @@ export class SRIntegrationProvider {
     store: Store, totalToPay: Number, payMethod: string, tableOpeningId: string, takeAwayOpeningId: string, tableNumber: any
   ) {
     try {
-      await this.apiStoreProvider.sendPaymentToSR(store, totalToPay, payMethod, tableNumber)      
+      await this.apiStoreProvider.sendPaymentToSR(store, totalToPay, payMethod, tableNumber)
       this.addExternalPayment(store, totalToPay, payMethod, tableNumber, tableOpeningId, takeAwayOpeningId);
 
     } catch (e) {
@@ -182,7 +183,7 @@ export class SRIntegrationProvider {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "sendPaymentToSoftRestaurant SP17",
-        module: "mobileApp"        
+        module: "mobileApp"
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -218,11 +219,11 @@ export class SRIntegrationProvider {
     store: Store, totalToPay: Number, payMethod: string, tableNumber: Number, tableFamilyId: string, takeAwayOpeningId: string,
   ) {
     let paymentSR = {
-      storeId: store.id, 
-      storeSoftId: store.softId, 
-      tableNumber: tableNumber, 
-      totalToPay: totalToPay, 
-      paymentMethod: payMethod, 
+      storeId: store.id,
+      storeSoftId: store.softId,
+      tableNumber: tableNumber,
+      totalToPay: totalToPay,
+      paymentMethod: payMethod,
       cash: (payMethod == PaymentType.EFECTIVO)
     };
 
@@ -243,12 +244,12 @@ export class SRIntegrationProvider {
 
   ConvertOrderToSoftRestaurant(orders) {
     let srOders: Array<ItemSoftRestaurant> = [];
-    
+
     orders.forEach(item => {
       let srItemOptions: Array<ItemSoftRestaurant> = [];
-      if (item.options){
+      if (item.options) {
         item.options.forEach((option: ItemVariableDetail) => {
-          let itemSoftRestaurantOption : ItemSoftRestaurant = {
+          let itemSoftRestaurantOption: ItemSoftRestaurant = {
             id: option.softId || '',
             itemId: item.id,
             name: option.name,
@@ -269,7 +270,7 @@ export class SRIntegrationProvider {
         notes: item.guestComment
       };
       srOders.push(itemSoftRestaurant);
-    }); 
+    });
     return srOders;
   }
 }
