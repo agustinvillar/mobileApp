@@ -14,6 +14,7 @@ export class Order {
   madeAt?: string;
   orderNumber?: string;
   userName?:string;
+  userPhone?: string;
   createdAt?: number;
   updatedAt?: number;
   items: Array<CartItem>;
