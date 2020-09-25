@@ -190,7 +190,6 @@ export class ModalJoinTablePage {
   evaluateQRCode(code) {
     return new Promise<any>((resolve, reject) => {
       try {
-        debugger;
         let removeLink = code.split("?")
         let codeAction = removeLink[1].split("-");
         let codeDecoded;
@@ -198,48 +197,56 @@ export class ModalJoinTablePage {
         if (codeAction.length <= 1) {
           codeDecoded = atob(removeLink[1]);
           codeDecodedTables = codeDecoded.split("_");
-          let res = this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]).then(table => {
-            this.storeProvider.getStoreById(table.storeId).then(s => {
-              this.validateStore(s);
-            });
+          this.storeProvider.getStoreById(codeDecodedTables[0]).then(s => {
+            if(this.validateStore(s)){
+             resolve(this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]));
+            }
+            else{
+             this.hideLoader();
+             reject(this.swalProvider.show('El restaurante no esta disponible en este momento. Intente mas tarde', {title:'Error', showConfirmButton: true, showCancelButton: false, type: 'error', confirmButtonText: 'aceptar'}));
+            }
           });
-          resolve(res);
         } else {
           switch (Number(codeAction[0])) {
             case QR_ACTION_OPEN_TABLE: {
               codeDecoded = atob(codeAction[1]);
               codeDecodedTables = codeDecoded.split("_");
-              debugger;
-              this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]).then(table => {
-                this.storeProvider.getStoreById(table.storeId).then(s => {
-                  this.validateStore(s);
-                });
+              this.storeProvider.getStoreById(codeDecodedTables[0]).then(s => {
+                if(this.validateStore(s)){
+                  resolve(this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]));
+                }
+                else{
+                  this.hideLoader();
+                  reject(this.swalProvider.show('El restaurante no esta disponible en este momento. Intente mas tarde', {title:'Error', showConfirmButton: true, showCancelButton: false, type: 'error', confirmButtonText: 'aceptar'}));
+                }
               });
               break;
             }
             case QR_ACTION_JOIN_TABLE: {
-              debugger;
               codeDecoded = atob(codeAction[1]);
               codeDecodedTables = codeDecoded.split("_");
-              this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]);
+              resolve(this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]));
               break;
             }
             case QR_ACTION_TAKE_AWAY_ON_DEMAND: {
-              debugger;
               let store = this.storeProvider.getStoreByTakeAwayQR(codeAction[1]);
-              this.validateStore(store);
-              if (store) {
-                this.dismiss();
-                this.appCtrl.getRootNav().push(CategoriesPage, {
-                  isTakeAway: true, store: store, immediateTA: true
-                });
-              } else {
-                this.swalProvider.showInfo(ERROR_TAKEAWAY_QR_NOT_FOUND, 'error');
+              if(this.validateStore(store)){
+                if (store) {
+                  this.dismiss();
+                  this.appCtrl.getRootNav().push(CategoriesPage, {
+                    isTakeAway: true, store: store, immediateTA: true
+                  });
+                } else {
+                  this.swalProvider.showInfo(ERROR_TAKEAWAY_QR_NOT_FOUND, 'error');
+                }
+              }
+              else{
+                reject(this.swalProvider.show('El restaurante no esta disponible en este momento. Intente mas tarde', {title:'Error', showConfirmButton: true, showCancelButton: false, type: 'error', confirmButtonText: 'aceptar'}));
+                this.hideLoader();
               }
               break;
             }
             case QR_ACTION_MARKET_PLACE: {
-              debugger;
               let result = this.storeProvider.getStoresByMarketQR(codeAction[1]);
               if (result && result.length > 0) {
                 this.validateMarket(result);
@@ -276,8 +283,9 @@ export class ModalJoinTablePage {
   }
 
   validateStore(store: Store){
-    if(!store.availability) throw ERROR_STORE_CLOSED;
-    if(!store.categoryStore.find(c => c.isActive)) throw ERROR_MENU_NOT_AVAILABLE;
+    if(!store.availability || !store.categoryStore.find(c => c.isActive))
+      return false;
+    return true;
   }
 
 }

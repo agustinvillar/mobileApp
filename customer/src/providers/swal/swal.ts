@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import Swal from 'sweetalert2'
+import Swal, { SweetAlertType } from 'sweetalert2'
 import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
 
@@ -20,7 +20,8 @@ export class SwalProvider {
       allowEscapeKey?: boolean,
       allowEnterKey?: boolean,
       showCloseButton?: boolean,
-      customClass?: string
+      customClass?: string,
+      type?: SweetAlertType
     }
   ) {
     if (!options) { options = {}; }
@@ -37,6 +38,7 @@ export class SwalProvider {
       allowEnterKey: options.allowEnterKey,
       showCloseButton: options.showCloseButton,
       customClass: options.customClass,
+      type: options.type,
       focusConfirm: false,
       focusCancel: false
     });
