@@ -36,6 +36,7 @@ import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
 import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED, INVALID_TIP } from '../../providers/errors';
 import { Subscription } from 'rxjs';
+import { ApprateProvider } from '../../providers/apprate/apprate';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -98,7 +99,8 @@ export class CloseTableCheckoutPage {
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
-    public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider
+    public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider,
+    private appRateProvider: ApprateProvider
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -154,7 +156,11 @@ export class CloseTableCheckoutPage {
         if (this.tableOpening.cashPaymentConfirmed) {
           this.checkSoftRestPayment();
           this.hideLoader();
-          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(()=>{
+            if(!this.user.didPromptRate){
+              this.appRateProvider.promptRate();
+            }
+          });
         }
       }
     });
@@ -359,7 +365,11 @@ export class CloseTableCheckoutPage {
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
       .then(() => {
-        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(()=>{
+          if(!this.user.didPromptRate){
+            this.appRateProvider.promptRate();
+          }
+        });
         this.tableProvider.closedTablePush(this.tableOpening);
         this.hideLoader();
         this.dismiss();
@@ -382,9 +392,7 @@ export class CloseTableCheckoutPage {
   }
 
   async checkSoftRestPayment(paymentId?: number) {
-    if (this.store.softIntegrated && this.store.softName && this.store.softId) {
-      await this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
-
+    if (this.srIntegrationProvider.isSRStore(this.store)) {
       let payMethod;
       if (paymentId) {
         payMethod = await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand });
@@ -392,8 +400,14 @@ export class CloseTableCheckoutPage {
         payMethod = PaymentType.EFECTIVO;
       }
       this.srIntegrationProvider.sendPaymentToSoftRestaurant(
-        this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.id, null, this.tableOpening.tableNumber
+        this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.tableFamilyId, null, this.tableOpening.tableNumber
       );
+
+      this.tableProvider.getTableFamilyFromId(this.tableOpening.tableFamilyId).take(1).subscribe(tableFamily => {
+        if (tableFamily.closed) {
+          this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
+        }
+      });
     }
   }
 

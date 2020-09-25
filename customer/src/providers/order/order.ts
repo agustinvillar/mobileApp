@@ -11,6 +11,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { StoreProvider } from '../store/store';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
+import { Extra } from '../../models/extra';
 
 @Injectable()
 export class OrderProvider {
@@ -162,8 +163,11 @@ export class OrderProvider {
     return allOtherOrders;
   }
 
-  addOrderFamily(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
-    bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
+  addOrderFamily(
+    items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, 
+    takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, 
+    storeId?: string, storeName?: string
+  ) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     this.generalProvider.getServerTime().then(time => {
@@ -256,10 +260,12 @@ export class OrderProvider {
     }
     return batch.commit();
   }
-
-  addOrderTa(id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
-    bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, logoImage, orderNum) {
+  addOrderTa(
+    id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, 
+    takeAwayHour: string, isBooking: boolean, bookingId: any, bookingDate: any, userName: string, 
+    guestComment: any, incremental, time, storeId, storeName, logoImage, orderNum, extras: Array<Extra>,
+    userPhone: string
+  ) {
     bookingId = bookingId ? bookingId : 0;
     if (!guestComment) {
       guestComment = "";
@@ -289,6 +295,7 @@ export class OrderProvider {
         bookingId: bookingId,
         madeAt: nowFormatted,
         userName: userName,
+        userPhone: userPhone,
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,
@@ -299,6 +306,7 @@ export class OrderProvider {
           name: storeName,
           logoImage: logoImage ? logoImage : ""
         },
+        extras: extras
       });
     } else {
       throw "no order error";

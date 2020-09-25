@@ -1,6 +1,7 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
 import { ISrOpening } from "./srOpening";
+import { Extra } from "./extra";
 
 export class TableOpening implements ISrOpening {
   observations?: string;
@@ -25,18 +26,19 @@ export class TableOpening implements ISrOpening {
   orders?: Array<Order>;
   tableNumber?: number;
   payWithPOS?: boolean;
-  paymentId?: string;
-  culteryPrice?: number;
-  promotionalCode?: OfferCupon;
-  tipAmount?: number;
-  tipPercentage?: number;
-  capacity?: number;
-  paidByOther?: boolean;
-  payingForAll?: boolean;
-  culteryPriceAmount?: number;
-  cutleryPriceTotal?: number;
-  isPayingFlow?: boolean;
-  surcharge?: number;
-  discountAmount?: number;
-  totalPaidByClient?: number;
+  paymentId?:string;
+  culteryPrice?:number;
+  promotionalCode?:OfferCupon;
+  tipAmount?:number;
+  tipPercentage?:number;
+  capacity?:number;
+  paidByOther?:boolean;
+  payingForAll?:boolean;
+  culteryPriceAmount?:number;
+  cutleryPriceTotal?:number;
+  isPayingFlow?:boolean;
+  surcharge?:number;
+  discountAmount?:number;
+  totalPaidByClient?:number;
+  extras?: Array<Extra>;
 }

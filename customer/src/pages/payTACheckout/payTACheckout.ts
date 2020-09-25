@@ -34,6 +34,7 @@ import { Market } from '../../models/market';
 import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ApprateProvider } from '../../providers/apprate/apprate';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -92,7 +93,7 @@ export class PayTACheckoutPage {
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
     public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider, private appRateProvider: ApprateProvider
   ) {
     this.payTACheckoutMain();
   }
@@ -243,8 +244,8 @@ export class PayTACheckoutPage {
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-                this.orderProvider.addOrderTa(this.entityId, this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, logoImage, orderNum);
-                this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
+                this.orderProvider.addOrderTa(this.entityId, this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, logoImage, orderNum, this.takeAwayOpening.extras, this.takeAwayOpening.userPhone);
+                this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
               });
             });
           });
@@ -252,8 +253,8 @@ export class PayTACheckoutPage {
         .then(() => { this.cartProvider.emptyCart(); })
         .then(() => {
           this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
-          if (!this.isBooking && this.store.softIntegrated && this.store.softName && this.store.softId) {
-            this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId);
+          if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
+            this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
           }
         })
         .then(() => {
@@ -353,7 +354,11 @@ export class PayTACheckoutPage {
   }
 
   backToStart() {
-    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market: this.marketPlace });
+    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market:this.marketPlace }).then(()=>{
+      if(!this.user.didPromptRate){
+        this.appRateProvider.promptRate();
+      }
+    });
   }
 
   getPromoCodes() {

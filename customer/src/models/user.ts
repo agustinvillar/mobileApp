@@ -30,7 +30,9 @@ export class User {
   blacklistedInStores?: Array<String>;
   phoneVerified?: boolean;
   photoIsLoaded?: boolean;
-  lastVerificationMailSended?: string;
+  lastVerificationMailSended?:string;
+  didPromptRate?: boolean;
+
   constructor() {
   }
 }

@@ -18,6 +18,13 @@
           <ion-row *ngIf="extra.description && extra.description != ''">
             <ion-col>{{ extra.description }}</ion-col>
           </ion-row>
+            <ion-col *ngIf="extra.price && extra.price > 0" class="price-col">
+              ${{ extra.price }}
+            </ion-col>
+          </ion-row>        
+          <ion-row *ngIf="extra.description && extra.description != ''"> 
+            <ion-col class="option-description">{{ extra.description }}</ion-col>
+          </ion-row>       
         </ion-label>
         <ion-checkbox color="white" [(ngModel)]="extra.checked" item-right></ion-checkbox>
       </ion-item>

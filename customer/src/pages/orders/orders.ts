@@ -160,10 +160,26 @@ export class OrdersPage {
     });
   }
 
-  getPromotionsForItemCategory(categoryId, storeId) {
-    let store = this.storeProvider.getStoresFromMemory().find(st => st.id == storeId);
+  getPromotionsForItemCategory(categoryId, storeId){
+    let store = this.storeProvider.getStoresFromMemory().find(st=> st.id == storeId);
     let cat = store.categoryStore.find(c => c.id == categoryId);
     return cat;
+  }
+
+  hasActivePromotion(item) {
+    if (item.isExtra) return false;
+    let categoryPromos = this.getPromotionsForItemCategory(item.categoryId, item.storeId);
+    return item.promotions && item.promotions.activated && 
+      categoryPromos.promotions && categoryPromos.promotions.activated;
+  }
+  hasTAPrice(item) {
+    return item.priceTA && item.priceTA > 0;
+  }
+  hasDiscount(item) {
+    return item.priceWithDiscount && item.priceWithDiscount > 0;
+  }  
+  hasTADiscount(item) {
+    return item.priceWithDiscountTA && item.priceWithDiscountTA > 0;
   }
 
   ionViewDidEnter() {
