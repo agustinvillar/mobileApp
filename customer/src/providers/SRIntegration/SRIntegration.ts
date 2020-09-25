@@ -150,8 +150,16 @@ export class SRIntegrationProvider {
     store: Store, items, tableNumber: any, tableOpening: TableOpening, takeAwayOpening: TakeAwayOpening
   ) {
     try {
-      let softOrders = this.ConvertOrderToSoftRestaurant(items);
-      let observations = tableOpening ? tableOpening.orders[0].guestComment : takeAwayOpening.observations;
+      let softOrders = this.ConvertOrderToSoftRestaurant(items);      
+      let observations = '';
+      if (takeAwayOpening) {
+        observations = takeAwayOpening.observations;
+      } else {
+        if (tableOpening.orders && tableOpening.orders[0]) {
+          observations = tableOpening.orders[0].guestComment;
+        }
+      }
+
       await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, softOrders, observations);      
       tableOpening ? 
         this.addExternalTableOrder(tableOpening, softOrders, observations) : 
@@ -162,7 +170,7 @@ export class SRIntegrationProvider {
         page: "SRIntegrationProvider",
         function: "sendOrdersToSoftRestaurant SOT24",
         module: "mobileApp",
-        extraData: JSON.stringify(items)        
+        extraData: JSON.stringify(tableOpening)        
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
