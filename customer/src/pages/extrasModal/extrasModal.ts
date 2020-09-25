@@ -27,6 +27,12 @@ export class ExtrasModalPage {
   resetSelection() {
     this.extras.forEach(extra => {
       extra.checked = false;
+      for (let i=0; i < this.previousExtras.length; i++) {
+        if (this.previousExtras[i].name === extra.name) { 
+          extra.checked = true;
+          break;
+        }
+      }
     });
   }
 
@@ -36,6 +42,6 @@ export class ExtrasModalPage {
 
   dismiss() {
     this.resetSelection();
-    this.viewCtrl.dismiss([]);
+    this.add();
   }
 }

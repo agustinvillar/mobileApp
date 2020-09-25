@@ -17,7 +17,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { DEFAULT_IMG_PLACEHOLDER, CATEGORY_ROUTE, DEFAULT_ITEM_THUMB } from '../../providers/constants';
+import { DEFAULT_IMG_PLACEHOLDER, CATEGORY_ROUTE, DEFAULT_ITEM_THUMB, ITEM_DESCRIPTION_LENGTH } from '../../providers/constants';
 import { CategoryProvider } from '../../providers/category/category';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
@@ -33,6 +33,7 @@ export class CategoriesPage {
   readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
+  readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
   
   store: any;
   isTakeAway: boolean = false;

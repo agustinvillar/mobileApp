@@ -24,14 +24,15 @@ import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { CategoryPromotions } from '../../models/categoryPromotions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG, ITEM_DESCRIPTION_LENGTH } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
 import { Market } from 'ionic-native';
-import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
+import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, ERROR_MENU_NOT_AVAILABLE } from '../../providers/errors';
 import { LoginPage } from '../login/login';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 declare var google: any;
 
 @Component({
@@ -45,6 +46,7 @@ export class AboutPage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
+  readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
 
   user: any;
   store: Store;
@@ -77,7 +79,7 @@ export class AboutPage {
   enteredOnceAlready: boolean = true;
   immediateTA: boolean;
   marketPlace: Market;
-  recommendedItems: Array<Item> = [];  
+  recommendedItems: Array<Item> = [];
 
   readonly filters = {
     info: 'info',
@@ -93,7 +95,8 @@ export class AboutPage {
     public itemProvider: ItemProvider, public generalProvider: GeneralProvider, public categoryProvider: CategoryProvider,
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
-    public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider
+    public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
@@ -118,10 +121,12 @@ export class AboutPage {
       this.store.isFav = false;
   }
 
+
   ionViewDidLeave() {
     this.cart = this.cartProvider.get();
     this.storeChecks();
   }
+
 
   ionViewDidLoad() {
     if (this.infoFilter == this.filters.info) { this.initializeMap(); }
@@ -252,6 +257,7 @@ export class AboutPage {
         }).filter(cat => {
           return cat.isActive != false;
         });
+        let hasItems = false;
         for (let category of this.store.categoryStore) {
           if (category.customCategory) {
             let items = aux.sort((a, b) => {
@@ -260,6 +266,7 @@ export class AboutPage {
               return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
             })
             if (items.length > 0) {
+              hasItems = true;
               this.menu.push({
                 name: category.name,
                 fileName: category.thumbnail,
@@ -277,6 +284,7 @@ export class AboutPage {
               return cat.id == category.categoryId || cat.id == category.id;
             });
             if (items.length > 0) {
+              hasItems = true;
               this.menu.push({
                 name: category.name,
                 fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
@@ -285,6 +293,11 @@ export class AboutPage {
               });
             }
           }
+        }
+        if(!hasItems){
+          this.swalProvider.showInfo(ERROR_MENU_NOT_AVAILABLE, 'info');
+          this.isTakeAwayOpen = false;
+          this.nav.pop();
         }
         this.cartProvider.refreshCart();      
         if (this.navigation != 0 && this.recommendedItems.length == 0) {
@@ -351,37 +364,32 @@ export class AboutPage {
   }
 
   checkTakeAwayAvailability() {
-    this.generalProvider.getServerTime().then(time => {
-      let indexOfWeek = moment().day();
-      this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
-        && this.store.categoryStore
-        && this.store.categoryStore.length > 0
-        && this.store.availability;
-      if(this.navigation != 0 && this.showSign) {
-        if (!this.isTakeAwayOpen) {
-          this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info');
-        }
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        let shift = this.commonCodeProvider.checkShift(this.store, now, true);
-        let firstOpenVsNow = shift.closes > now;
-        let secondShiftVsNow = shift.secondCloses && shift.secondCloses > now;
-        if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
-          if(this.userProvider.getNavigation() == ViewTypes.TAKE_AWAY) {
-            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
-            this.isTakeAwayOpen = false;
-            this.nav.pop();
-          } else {
-            this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
-            this.isTakeAwayOpen = false;
-            this.nav.pop();
-          }
-        }
-        this.showSign = false;
+    let time = this.generalProvider.getCalculatedTime();
+    let indexOfWeek = moment().day();
+    this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
+      && this.store.categoryStore
+      && this.store.categoryStore.length > 0
+      && this.store.availability;
+    if(this.navigation != 0 && this.showSign) {
+      if (!this.isTakeAwayOpen) {
+        this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info');
       }
-    });
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let shift = this.commonCodeProvider.checkShift(this.store, now, true);
+      let firstOpenVsNow = shift.closes > now;
+      let secondShiftVsNow = shift.secondCloses && shift.secondCloses > now;
+      if(!(this.isTakeAwayOpen && (firstOpenVsNow || secondShiftVsNow))){
+        if(this.userProvider.getNavigation() == ViewTypes.TAKE_AWAY) {
+          this.swalProvider.showInfo(ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, 'info');
+          this.isTakeAwayOpen = false;
+        } 
+      }
+      this.showSign = false;
+    }
   }
 
   createBooking(store) {
+    this.analyticsProvider.logButtonClicked('mn_bookingStep1_createBooking', 'ABOUT');
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.nav.push(BookingCreationPage, { store: store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }

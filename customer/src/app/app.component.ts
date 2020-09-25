@@ -60,6 +60,8 @@ import { NewsProvider } from '../providers/news/news';
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
+import { AnalyticsProvider } from '../providers/analytics/analytics';
 
 // end import pages
 
@@ -161,9 +163,11 @@ export class MyApp {
     public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
+    public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider
   ) {
     platform.ready().then(() => {
+      this.firebaseAnalytics.logEvent('mn_app_loaded', {loaded: true});
       if (mobileAccessibility) {
         mobileAccessibility.usePreferredTextZoom(false);
       }
@@ -227,6 +231,7 @@ export class MyApp {
         this.tryToAuthenticate(authData);
       });
     });
+
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
@@ -287,7 +292,7 @@ export class MyApp {
             if (this.firstLoadCheck) {
               this.subscription = this.storeProvider.storesSubject.subscribe(res => {
                 if (res && res.length > 0) {
-                  this.subscription.unsubscribe();
+                  if (this.subscription) this.subscription.unsubscribe();
                   this.userProvider.updateUserPositionWithUser(user).then(usu => {
                     let user = this.userProvider.getCurrentUser();
                     this.storeProvider.calculateDistance(user.lat, user.long);
@@ -308,11 +313,11 @@ export class MyApp {
               this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
                 this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
                   if (res && res.length > 0 && sto && sto.length > 0) {
-                    this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().name : null);
+                    this.userProvider.bookingChecks(true);
                     this.storeSubscription.unsubscribe();
                     this.bookingSubscription.unsubscribe();
                     this.events.subscribe('IntervalOneMinute', () => {
-                      this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().name : null);
+                      this.userProvider.bookingChecks(true);
                     });
                   }
                 })
@@ -628,21 +633,21 @@ export class MyApp {
               this.nav.setRoot(HomeSelectorPage);
               this.loadingProvider.dismiss();
               return;
-            } else if (openedTable.payingForAll && !openedTable.closed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
+            } else if (openedTable.payingForAll && !openedTable.closed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
               this.loadingProvider.present();
               this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
             } else if (openedTable.paidByOther && !openedTable.closed) {
               this.loadingProvider.present();
               this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
-              if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+              if (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTablePage) {
                 let consumption = openedTable.cashPaymentConfirmed ? true : false;
                 this.loadingProvider.dismiss();
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {
-              if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
+              if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
                 this.loadingProvider.dismiss();
               } else {
@@ -771,7 +776,7 @@ export class MyApp {
 
   openPage(page) {
     // Reset the content nav to have just this page
-    // we wouldn't want the back button to show in this scenario  
+    // we wouldn't want the back button to show in this scenario
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCart();
@@ -791,6 +796,8 @@ export class MyApp {
   }
 
   proceedOpenPage(page) {
+    let pageTitle = page.title.replace(/\s/g, "");
+    this.analyticsProvider.logButtonClicked('mn_menuOption_' + pageTitle, 'MENU');
     if (page.title === 'Contáctanos') {
       this.goToLiveService();
     } else {

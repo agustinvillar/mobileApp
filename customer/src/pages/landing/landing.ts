@@ -12,6 +12,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LoginPage } from '../login/login';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-landing',
@@ -21,25 +22,27 @@ export class LandingPage {
   user: User;
   blockBook: boolean;
   swalInprogress: boolean = false;
-
+  userName: string;
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
-    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.events.subscribe("bookingIsClose", book => {
-      this.checkBook();
+      let component = this.navCtrl.getActive().component;
+      if ( component != SelectBookingPage && component!=ModalJoinTablePage)  this.checkBook();
     })
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
+        this.userName = this.commonCodeProvider.getFirstWord(this.user.name);
         this.blockBook = false;
       });
     }
   }
-
 
   ionViewWillEnter() {
     this.loadingProvider.dismiss();
@@ -72,31 +75,28 @@ export class LandingPage {
   checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
     if (book && !this.swalInprogress) {
-      if (book.stayConfirmed != true) {
-        this.swalInprogress = true;
-        this.blockBook = true;
-        this.swalProvider.showUpcomingBooking();
+      this.swalInprogress = true;
+      this.blockBook = true;
+      this.swalProvider.showUpcomingBooking();
+      setTimeout(() => {
         let btn = document.getElementById("btnShowBookingsConfirm");
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          btn.addEventListener("click", () => {
-            this.navCtrl.push(SelectBookingPage);
-            Swal.close();
-            this.swalInprogress = false;
-          });
-          return false; //handled click
-        };
-        let btn2 = document.getElementById("btnShowBookingsDismiss");
-        btn2.addEventListener("click", () => {
+        btn.addEventListener("click", (e) => {
+          this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
           Swal.close();
           this.swalInprogress = false;
         });
-      }
+        let btn2 = document.getElementById("btnShowBookingsDismiss");
+        btn2.addEventListener("click", (e) => {
+          Swal.close();
+          this.swalInprogress = false;
+        });
+      }, 100);
     }
   }
 
   booking() {
     //Reservar mesa
+    this.analyticsProvider.logButtonClicked('mn_bookingSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCartEnter();
@@ -131,6 +131,7 @@ export class LandingPage {
 
   eatInRestaurant() {
     //Comer en restaurante
+    this.analyticsProvider.logButtonClicked('mn_eatInRestaurantSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       this.swalProvider.showClearCartEnter();
@@ -158,12 +159,15 @@ export class LandingPage {
   }
   takeAway() {
     //Takeaway
+    this.analyticsProvider.logButtonClicked('mn_takeAwaySelected', 'LANDING');
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   joinTable() {
+    this.analyticsProvider.logButtonClicked('mn_joinTable', 'LANDING');
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
+
 }

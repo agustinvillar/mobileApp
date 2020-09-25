@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
-import moment, { Moment } from 'moment';
+import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
@@ -26,6 +26,7 @@ import { Payment } from '../../models/payment';
 import { ItemProvider } from '../../providers/item/item';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 @Component({
@@ -104,6 +105,7 @@ export class OrdersPage {
             this.shownDescriptions.push(order.orderNumber);
           });
         } else {
+          this.orders.forEach(order => this.getPayingUser(order));           
           this.filterOrders();
         }
       }
@@ -157,9 +159,25 @@ export class OrdersPage {
   }
 
   getPromotionsForItemCategory(categoryId, storeId){
-      let store = this.storeProvider.getStoresFromMemory().find(st=> st.id == storeId);
-      let cat = store.categoryStore.find(c => c.id == categoryId);
-      return cat;
+    let store = this.storeProvider.getStoresFromMemory().find(st=> st.id == storeId);
+    let cat = store.categoryStore.find(c => c.id == categoryId);
+    return cat;
+  }
+
+  hasActivePromotion(item) {
+    if (item.isExtra) return false;
+    let categoryPromos = this.getPromotionsForItemCategory(item.categoryId, item.storeId);
+    return item.promotions && item.promotions.activated && 
+      categoryPromos.promotions && categoryPromos.promotions.activated;
+  }
+  hasTAPrice(item) {
+    return item.priceTA && item.priceTA > 0;
+  }
+  hasDiscount(item) {
+    return item.priceWithDiscount && item.priceWithDiscount > 0;
+  }  
+  hasTADiscount(item) {
+    return item.priceWithDiscountTA && item.priceWithDiscountTA > 0;
   }
 
   ionViewDidEnter() {
@@ -411,6 +429,24 @@ export class OrdersPage {
     let payment = this.paymentProvider.getPaymentByTableOpeningId(order.tableOpeningId);
     if (payment) {
       this.navCtrl.push(ModalReceiptDetailsPage, { payment: payment });
+    }
+  }
+
+  hasReceipt(order: Order) {    
+    return (order.orderType == this.orderTypes.Reserva || order.status !== this.orderStatus.Preparando) 
+      && !order.paidBy
+      && !this.isTable;
+  }
+
+  async getPayingUser(order) {
+    if (order.tableOpeningFamilyId && !this.isTable) {
+      const table: TableOpeningFamily = await this.tableProvider.getTableFamilyFromIdQuery(order.tableOpeningFamilyId);
+      for (let i = 0; i < table.tableOpenings.length; i++) {
+        if (table.tableOpenings[i].payingForAll && table.tableOpenings[i].id !== order.tableOpeningId) {
+          order.paidBy = table.tableOpenings[i].userName;
+          break;
+        }          
+      }
     }
   }
 }

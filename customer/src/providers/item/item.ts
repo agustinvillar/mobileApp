@@ -181,7 +181,7 @@ export class ItemProvider {
     let recommendedItems = this.items.filter(item => {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
       let result = this.isRecommended(item) && filterItem;
-      if(result) {
+      if(result && categories) {
         for (let index = 0; index < categories.length; index++) {
           if(categories[index].id == item.id || categories[index].id == item.categoryId){
             if(categories[index].isActive != false) return true;
@@ -191,7 +191,6 @@ export class ItemProvider {
       }
       return false;
     });
-
     if (recommendedItems.length > 0)
       return recommendedItems.slice(0, quantity);
     else
@@ -202,7 +201,7 @@ export class ItemProvider {
     let mostSoldItems = this.items.filter(item => {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
       let result = this.hasImage(item) && filterItem;
-      if(result) {
+      if(result && categories) {
         for (let index = 0; index < categories.length; index++) {
           if(categories[index].id == item.id || categories[index].id == item.categoryId){
             if(categories[index].isActive != false) return true;

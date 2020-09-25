@@ -169,13 +169,12 @@ export class PageDebtCheckoutPage {
   }
 
   closeTableAndGoHome(paymentId) {
-    let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
-    this.executeCloseTableTransaction(closed, paymentId)
+    this.executeCloseTableTransaction(paymentId)
   }
 
-  executeCloseTableTransaction(closed, paymentId) {
+  executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.tableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
+    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.tableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
       .then(() => {
         this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);

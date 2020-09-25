@@ -28,12 +28,11 @@ export class StoreProvider {
   constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider: CommonCodeProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
 
-    this.events.subscribe("gotTestingQuestion", () => {
-      this.storesSubject = new BehaviorSubject<Array<Store>>([]);
-      this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
-        this.stores = stores;
-        this.storesSubject.next(this.stores);
-      });
+
+    this.storesSubject = new BehaviorSubject<Array<Store>>([]);
+    this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
+      this.stores = stores;
+      this.storesSubject.next(this.stores);
     });
   }
 
@@ -112,8 +111,8 @@ export class StoreProvider {
     return tables;
   }
 
-  getStoreByTakeAwayQR(qrCode){
-    return this.stores.find(st=>{
+  getStoreByTakeAwayQR(qrCode) {
+    return this.stores.find(st => {
       return qrCode == st.takeAwayCode;
     })
   }
@@ -144,10 +143,10 @@ export class StoreProvider {
       .get().then((x) => this.storeInUse = x.data());
   }
 
-  getStoresByMarketQR(code){
-   return this.stores.filter(store=>{
-     return store.market?store.market.marketCode==code:false;
-   })
+  getStoresByMarketQR(code) {
+    return this.stores.filter(store => {
+      return store.market ? store.market.marketCode == code : false;
+    })
   }
 
   getStoreInUse() {

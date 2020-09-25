@@ -17,6 +17,7 @@ export class TakeAwayOpening implements ISrOpening{
   subTotal?: number;
   extras?: Array<Extra>;
   userName:string;
+  userPhone?: string;
   discountAmmount?: number;
   storeLogoImage?: string;
   paymentId?:string;

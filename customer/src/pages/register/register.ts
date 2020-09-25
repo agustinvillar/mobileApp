@@ -10,6 +10,8 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoginPage } from '../login/login';
 import { GeneralProvider } from '../../providers/API/general/general';
 import moment from 'moment';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -26,8 +28,8 @@ export class RegisterPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
     public afAuth: AngularFireAuth, private platform: Platform, public formBuilder : FormBuilder, 
-    private swalProvider: SwalProvider, private generalProvider: GeneralProvider
-  ) {              
+    private swalProvider: SwalProvider, private generalProvider: GeneralProvider, private analyticsProvider: AnalyticsProvider
+  ) {
     this.registerForm = formBuilder.group({
       'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
       'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
@@ -49,6 +51,7 @@ export class RegisterPage {
       this.nav.pop();
     })
   }
+
   validateForm(){
     let controls : any  = this.registerForm.controls;
 
@@ -109,12 +112,12 @@ export class RegisterPage {
       }).catch(error => {
         this.userProvider.isRegistering = false;
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(error.error, 'error');
+        this.swalProvider.showInfo(error.error.Message, 'error');
       });
     }).catch(error => {
       this.userProvider.isRegistering = false;
       this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error.error, 'error');
+      this.swalProvider.showInfo(error.error.Message, 'error');
     });
   }
 
@@ -122,4 +125,5 @@ export class RegisterPage {
   login() {
     this.nav.push(LoginWithMailPage);
   }
+
 }

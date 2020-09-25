@@ -34,6 +34,7 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { Market } from '../../models/market';
 import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -91,7 +92,8 @@ export class PayTACheckoutPage {
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
-    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider
+    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -257,7 +259,7 @@ export class PayTACheckoutPage {
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-                this.orderProvider.addOrderTa(this.entityId, this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, logoImage, orderNum);
+                this.orderProvider.addOrderTa(this.entityId, this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, logoImage, orderNum, this.takeAwayOpening.extras, this.takeAwayOpening.userPhone);
                 this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
               });
             });
@@ -266,7 +268,7 @@ export class PayTACheckoutPage {
         .then(() => { this.cartProvider.emptyCart(); })
         .then(() => { 
           this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
-          if (!this.isBooking && this.store.softIntegrated && this.store.softName && this.store.softId) {
+          if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
             this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
           }
         })
@@ -331,6 +333,12 @@ export class PayTACheckoutPage {
       }
       this.checkTime().then(res => {
         let checkTime = res;
+        if(this.isBooking){
+          this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT');
+        }
+        else{
+          this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
+        }
         if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
           this.takeAwayOpening.takeAwayHour = this.orderHour;
           this.takeAwayOpening.userName = this.user.name;

@@ -20,10 +20,10 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
-      (ionInput)="triggerInput($event)" (ionClear)="onCancelSearch($event)" margin-bottom>
+      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (ionClear)="onCancelSearch($event)" margin-bottom>
     </ion-searchbar>
 
-    <div *ngIf="navigation != 3" class="recommended-container">
+    <div *ngIf="navigation != 3 && !searchTerm" class="recommended-container">
       <ion-row>
         <ion-col>
           <h2>nuestras recomendaciones:</h2>

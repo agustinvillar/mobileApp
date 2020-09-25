@@ -64,7 +64,7 @@ export class SelectBookingPage {
     this.loadingProvider.present('Cargando reservas...');
     this.user = userProvider.getCurrentUser();
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
-      this.userProvider.bookingChecks('SelectBookingPage');
+      this.userProvider.bookingChecks(false);
       this.bookings = res;
       this.getBookings();
     })
@@ -87,7 +87,7 @@ export class SelectBookingPage {
   }
 
   ionViewWillEnter() {
-    this.userProvider.bookingChecks('SelectBookingPage');
+    this.userProvider.bookingChecks(false);
     this.events.subscribe('menu:closed', () => {
       this.platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -175,23 +175,7 @@ export class SelectBookingPage {
   }
 
   confirmBookingOrStay(store, booking) {
-    this.swalProvider.showManageBooking(booking.stayConfirmed);
-    if (!booking.stayConfirmed) {
-      let btn = document.getElementById("btnBookingConfirm");
-      btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-        this.bookingsProvider.updateStayConfirmed(booking.id);
-      });
-    }
-    let btn2 = document.getElementById("btnBookingOpen");
-    btn2.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      this.nav.push(ModalJoinTablePage, { storeId: store.id, booking: booking });
-    });
-    let btn3 = document.getElementById("btnBookingDismiss");
-    btn3.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-    });
+    this.nav.push(ModalJoinTablePage, { storeId: store.id, booking: booking });
   }
 
   viewAddOrders(store, booking) {

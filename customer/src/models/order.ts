@@ -1,6 +1,6 @@
 import { CartItem } from "./cart-item";
 import * as Enums from '../providers/enums';
-import { StoreFeedback } from "./storeFeedback";
+import { Extra } from "./extra";
 
 export class Order {
   id?: string;
@@ -14,6 +14,7 @@ export class Order {
   madeAt?: string;
   orderNumber?: string;
   userName?:string;
+  userPhone?: string;
   createdAt?: number;
   updatedAt?: number;
   items: Array<CartItem>;
@@ -33,5 +34,6 @@ export class Order {
     name: string,
     logoImage?:string
   };
-  
+  paidBy?: string;
+  extras?: Array<Extra>;
 }

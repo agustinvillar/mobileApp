@@ -30,6 +30,7 @@
     "@ionic-native/date-picker": "^4.9.0",
     "@ionic-native/facebook": "^4.20.0",
     "@ionic-native/firebase": "^4.20.0",
+    "@ionic-native/firebase-analytics": "^4.20.0",
     "@ionic-native/geolocation": "^4.7.0",
     "@ionic-native/google-plus": "^4.20.0",
     "@ionic-native/in-app-browser": "^4.20.0",
@@ -70,6 +71,7 @@
     "cordova-plugin-datepicker": "^0.9.3",
     "cordova-plugin-device": "^1.1.7",
     "cordova-plugin-facebook4": "^6.4.0",
+    "cordova-plugin-firebase-analytics": "^4.4.1",
     "cordova-plugin-firebasex": "^7.0.2",
     "cordova-plugin-geolocation": "^2.4.3",
     "cordova-plugin-googleplus": "^8.5.0",
@@ -84,7 +86,8 @@
     "cordova-plugin-whitelist": "^1.3.4",
     "cordova-plugin-x-socialsharing": "^5.6.0",
     "cordova-sqlite-storage": "^4.0.0",
-    "cordova-support-google-services": "^1.1.0",
+    "cordova-support-android-plugin": "^1.0.2",
+    "cordova-support-google-services": "^1.4.1",
     "cordova-universal-links-plugin": "^1.2.1",
     "cordova-universal-links-plugin-fix": "1.2.1",
     "cordova-wheel-selector-plugin": "^1.1.3",
@@ -185,12 +188,6 @@
         "PLAY_SERVICES_LOCATION_VERSION": "16.+"
       },
       "phonegap-plugin-mobile-accessibility": {},
-      "cordova-plugin-facebook4": {
-        "APP_ID": "2055496108092505",
-        "APP_NAME": "Menoo",
-        "FACEBOOK_HYBRID_APP_EVENTS": "false",
-        "FACEBOOK_ANDROID_SDK_VERSION": "5.13.0"
-      },
       "cordova-plugin-market": {},
       "cordova-plugin-localization-strings": {
         "TRANSLATION_PATH": "translations/app/"
@@ -198,7 +195,14 @@
       "cordova-plugin-background-mode": {},
       "cordova-plugin-googleplus": {
         "REVERSED_CLIENT_ID": "com.googleusercontent.apps.713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b",
-        "PLAY_SERVICES_VERSION": "15.0.1"
+        "PLAY_SERVICES_VERSION": "15.0.1",
+        "WEB_APPLICATION_CLIENT_ID": "713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com"
+      },
+      "cordova-plugin-facebook4": {
+        "APP_ID": "685918259010029",
+        "APP_NAME": "MenooApp",
+        "FACEBOOK_HYBRID_APP_EVENTS": "false",
+        "FACEBOOK_ANDROID_SDK_VERSION": "5.13.0"
       }
     },
     "platforms": [

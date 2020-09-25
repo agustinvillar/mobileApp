@@ -24,12 +24,12 @@ import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 
 @Component({
@@ -63,7 +63,7 @@ export class TableOpeningLandingPage {
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
 
     try {
@@ -82,7 +82,7 @@ export class TableOpeningLandingPage {
           });
           if (restoExist) {
             this.store = restoExist;
-          } 
+          }
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
@@ -90,12 +90,12 @@ export class TableOpeningLandingPage {
       this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         try {
           this.tableOpeningFamily = res;
-          if( this.tableOpeningFamily){
+          if (this.tableOpeningFamily) {
             this.tableOpened = this.tableProvider.getCurrentTableOpening();
             if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
               this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
               this.events.publish('dismissJoinTable');
-              if(!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash){
+              if (!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash) {
                 this.hideLoader();
               };
               this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
@@ -104,7 +104,7 @@ export class TableOpeningLandingPage {
                 this.tableProvider.updateTableOpeningFamilyNoNewUser();
               }
             }
-          }else{
+          } else {
             this.nav.setRoot(LandingPage);
           }
         } catch (err) {
@@ -181,41 +181,46 @@ export class TableOpeningLandingPage {
   }
 
   closeTable() {
+    this.loadingProvider.present();
     this.countPreparing = 0;
     this.countsPending = 0
     this.countTotalOrders = 0;
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.checkIfPendingOrders(this.tableOpened);
-    if (this.countPreparing > 0) {
-      this.swalProvider.showConfirm(
-        'cerrar mesa',
-        'btncheckCartOk',
-        'volver',
-        'btncheckCartCancel',
-        '¡Algunos de sus pedidos están siendo preparados aún!',
-        'Si continuas los pedidos se \ncancelarán y serán facturados.',
-        'warning'
-      );
-      let btn = document.getElementById("btncheckCartOk");
-      btn.addEventListener("click", () => {
-        Swal.close();
-        if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+    this.orderProvider.getFamilyOrdersQuery(this.tableOpeningFamily.id).then(res => {
+      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
+      this.checkIfPendingOrders(this.tableOpened);
+      this.hideLoader();
+      if (this.countPreparing > 0) {
+        this.swalProvider.showConfirm(
+          'pagar mesa',
+          'btncheckCartOk',
+          'volver',
+          'btncheckCartCancel',
+          '¡Algunos de sus pedidos están siendo preparados aún!',
+          'Si continuas los pedidos se \ncancelarán y serán facturados.',
+          'warning'
+        );
+        let btn = document.getElementById("btncheckCartOk");
+        btn.addEventListener("click", () => {
+          Swal.close();
+          if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+            this.presentCloseTableQuestionSwal();
+          } else {
+            this.presentNoConsumptionSwal();
+          }
+        });
+        let btn2 = document.getElementById("btncheckCartCancel");
+        btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+      } else {
+        if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
           this.presentCloseTableQuestionSwal();
         } else {
           this.presentNoConsumptionSwal();
         }
-      });
-      let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
-    } else {
-      if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
-        this.presentCloseTableQuestionSwal();
-      } else {
-        this.presentNoConsumptionSwal();
       }
-    }
+    });
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
@@ -233,11 +238,11 @@ export class TableOpeningLandingPage {
 
   presentCloseTableQuestionSwal() {
     this.swalProvider.showConfirm(
-      'cerrar mesa',
+      'pagar mesa',
       'closeTableBtn',
       'volver',
       'closeTableCancelBtn',
-      '¿Seguro de cerrar tu mesa?',
+      '¿Quieres pagar tu mesa?',
       '',
       'question'
     );
@@ -253,11 +258,11 @@ export class TableOpeningLandingPage {
 
   presentNoConsumptionSwal() {
     this.swalProvider.showConfirm(
-      'cerrar mesa',
+      'pagar mesa',
       'btnNoConsumptionOk',
       'volver',
       'btnNoConsumptionCancel',
-      '¿Seguro de cerrar tu mesa?',
+      '¿Quieres pagar tu mesa?',
       'No se ha consumido nada, la mesa se cerrará automáticamente.',
       'question'
     );
@@ -282,16 +287,18 @@ export class TableOpeningLandingPage {
   closeTableWithOutOrders() {
     this.loadingProvider.present();
     this.cartProvider.clearCart();
-    let closed = this.tableProvider.evaluateIfClose(this.tableOpeningFamily, this.tableOpened.userId);
-    this.executeCloseTableTransaction(closed);
+    this.executeCloseTableTransaction();
   }
 
-  executeCloseTableTransaction(closed) {
-    this.tableProvider.transactionCloseTableOpening(closed, '', this.tableOpened, this.tableOpened.culteryPrice, this.orderProvider.getFamOrdersMemory()).then(() => {
+  executeCloseTableTransaction() {
+    this.tableProvider.transactionCloseTableOpening('', this.tableOpened, this.tableOpened.culteryPrice, this.orderProvider.getFamOrdersMemory()).then(() => {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
       this.hideLoader();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
       this.tableProvider.closedTablePush(this.tableOpened);
+      if (this.srIntegrationProvider.isSRStore(this.store)) {
+        this.srIntegrationProvider.closeTable(this.store, this.tableOpened);
+      }
     }, err => {
       this.hideLoader();
     });

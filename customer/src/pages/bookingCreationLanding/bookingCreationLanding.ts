@@ -10,6 +10,7 @@ import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import Swal from 'sweetalert2'
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 /*
  Generated class for the LoginPage page.
@@ -31,7 +32,7 @@ export class BookingCreationLandingPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider,
-    public commonCodeProvider: CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider, private analyitcsProvider: AnalyticsProvider) {
 
     this.cart = this.cartProvider.get();
     this.isEditing = true;
@@ -74,6 +75,7 @@ export class BookingCreationLandingPage {
   }
 
   editOrder() {
+    this.analyitcsProvider.logButtonClicked('bookingStepPreOrder', 'BOOKING_CREATION_LANDING');
     this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
   }
 

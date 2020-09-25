@@ -103,6 +103,7 @@ export class SettingPage {
     if(this.subscription) this.subscription.unsubscribe();
   }
 
+
   resetPassword() {
     this.nav.push(ResetpasswordPage);
   }

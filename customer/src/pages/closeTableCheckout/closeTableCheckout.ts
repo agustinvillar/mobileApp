@@ -100,6 +100,7 @@ export class CloseTableCheckoutPage {
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider
   ) {
+  
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
   }
@@ -119,6 +120,8 @@ export class CloseTableCheckoutPage {
 
 
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      this.tableFamily = res;
+      this.tableOpening = this.tableProvider.getCurrentTableOpening();
       if (this.listenToSubscription) {
         if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
         this.tableFamily = res;
@@ -311,7 +314,6 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCreditCard() {
-    this.listenToSubscription = false;
     this.tableProvider.transactionIsOnPayPage(this.tableOpening, true).then(res => {
       const modal = this.paymentProvider.getPaymentModal({
         amount: this.payAmount(),
@@ -322,6 +324,7 @@ export class CloseTableCheckoutPage {
         service: this.tableOpening.propina,
         fingerPrint: this.fingerPrintSessionId
       }, paymentId => {
+        this.listenToSubscription = false;
         this.commonCodeProvider.buttonClickedFalse();
         this.swalPaymentApproved();
         this.closeTableAndGoHome(paymentId);
@@ -337,13 +340,17 @@ export class CloseTableCheckoutPage {
   }
 
   closeTableAndGoHome(paymentId) {
-    let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
-    this.executeCloseTableTransaction(closed, paymentId)
+    this.tableProvider.getTableFamilyFromIdQuery(this.tableFamily.id).then(res=>{
+      let aux:any = res;
+      this.tableFamily = aux; 
+      this.executeCloseTableTransaction(paymentId)
+    })
   }
 
-  executeCloseTableTransaction(closed, paymentId) {
+  executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
+    this.calculateTotalToPay();
+    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
       .then(() => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         if (this.store) {
@@ -378,9 +385,7 @@ export class CloseTableCheckoutPage {
   }
 
   async checkSoftRestPayment(paymentId?: number) {
-    if (this.store.softIntegrated && this.store.softName && this.store.softId) {
-      await this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
-
+    if (this.srIntegrationProvider.isSRStore(this.store)) {
       let payMethod;
       if (paymentId) {
         payMethod = await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand });
@@ -388,8 +393,14 @@ export class CloseTableCheckoutPage {
         payMethod = PaymentType.EFECTIVO;
       }        
       this.srIntegrationProvider.sendPaymentToSoftRestaurant(
-        this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.id, null, this.tableOpening.tableNumber
+        this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.tableFamilyId, null, this.tableOpening.tableNumber
       );
+
+      this.tableProvider.getTableFamilyFromId(this.tableOpening.tableFamilyId).take(1).subscribe(tableFamily => {
+        if (tableFamily.closed) {
+          this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
+        }
+      });
     }
   }
 
@@ -536,6 +547,8 @@ export class CloseTableCheckoutPage {
         this.evaluateIfDiscountsApply().then(res => {
           let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
           this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number(this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge));
+          this.tableOpening.surcharge = surcharge;
+          this.tableOpening.discountAmmount = this.totalDiscounts();
         })
       }
     }
@@ -742,12 +755,12 @@ export class CloseTableCheckoutPage {
       this.payMethod == PaymentType.POS
     );
     if (!this.showTip) { this.fixedTip(0) };
+    this.calculateTotalToPay();
   }
 
   selectCashOrPos() {
     this.selectedCard = null;
     this.onChangePaymentMethod();
-    this.calculateTotalToPay();
   }
 
   selectCreditCard() {
