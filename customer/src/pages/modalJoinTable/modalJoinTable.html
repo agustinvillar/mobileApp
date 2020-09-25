@@ -3,7 +3,7 @@
     <ion-title>escanea tu código</ion-title>   
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
-        <img src="assets/icon/close_icon.svg"/>
+        <img src="assets/icon/close_icon.svg" />
       </button>
     </ion-buttons>
   </ion-navbar>
@@ -24,10 +24,10 @@
       </ion-col>
     </ion-row>
   </ion-grid>
-  
+
   <ion-row class="footer-fixed" text-center>
-    <ion-col class="link">      
-      <span (tap)="goToFAQ()" tappable>¿cómo abrir una mesa?</span>      
+    <ion-col class="link">
+      <span (tap)="goToFAQ()" tappable>¿cómo abrir una mesa?</span>
     </ion-col>
     <button ion-button outline block color="primary" (click)="enterCode()">¿Tienes un código?</button>
     <button ion-button block color="primary" (click)="scanQR()">escanea el QR</button>

@@ -7,21 +7,24 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-row *ngIf="!myPayments || myPayments.length == 0" class="no-info-container">
-      <ion-col align-self-center> 
+      <ion-col align-self-center>
         <ion-row justify-content-center>
-          <img src="assets/img/unavailabe_image.svg"/>
+          <img src="assets/img/unavailabe_image.svg" />
         </ion-row>
         <ion-row text-center>
-          <ion-col><h2>aún no tienes recibos</h2></ion-col>
+          <ion-col>
+            <h2>aún no tienes recibos</h2>
+          </ion-col>
         </ion-row>
       </ion-col>
     </ion-row>
 
-    <ion-list *ngIf="myPayments?.length !== 0" no-lines class="cards-container">      
+    <ion-list *ngIf="myPayments?.length !== 0" no-lines class="cards-container">
       <ion-card class="bg-image-receipt" *ngFor="let payment of myPayments">
         <ion-item>
           <ion-thumbnail item-start>
-            <img src="{{ getOpening(payment).storeLogoImage ? getOpening(payment).storeLogoImage : 'assets/img/ionic.png' }}">
+            <img
+              src="{{ getOpening(payment).storeLogoImage ? getOpening(payment).storeLogoImage : 'assets/img/ionic.png' }}">
           </ion-thumbnail>
           <ion-row *ngIf="getOpening(payment).orders[0]" class="store-title-container">
             <ion-col>
@@ -52,7 +55,7 @@
             </ion-col>
             <ion-col class="item-total">Total: ${{payment.totalToPay}}</ion-col>
           </ion-row>
-        </div>        
+        </div>
       </ion-card>
     </ion-list>
   </ion-grid>

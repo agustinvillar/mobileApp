@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, Events, MenuController, Platform } from 'ionic-angular';
-import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
 import { OrderProvider } from "../../providers/order/order";
@@ -65,10 +64,13 @@ export class TableOpeningLandingPage {
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
+    this.tableOpeningLandingMain();
+  }
 
+  tableOpeningLandingMain() {
     try {
       this.menuCtrl.enable(false);
-      this.user = userProvider.getCurrentUser();
+      this.user = this.userProvider.getCurrentUser();
       this.host = false;
       this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
         try {
@@ -111,7 +113,7 @@ export class TableOpeningLandingPage {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
-      this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
+      this.orderSubscription = this.orderProvider.ordersSubject.subscribe(() => {
         try {
           this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
           if (this.tableOpened && this.tableOpened.orders) {
@@ -149,13 +151,6 @@ export class TableOpeningLandingPage {
     this.nav.push(ShareTablePage, { store: this.store, tableOpeningFamily: this.tableOpeningFamily });
   }
 
-  goToCart() {
-    if (this.store == undefined || this.store == null) {
-      this.store = this.storeProvider.getStoreInUse();
-    }
-    this.nav.push(CartPage, { store: this.store, isTakeAway: false });
-  }
-
   mozo() {
     this.tableProvider.askForWaiter();
     this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
@@ -188,7 +183,7 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.orderProvider.getFamilyOrdersQuery(this.tableOpeningFamily.id).then(res => {
+    this.orderProvider.getFamilyOrdersQuery(this.tableOpeningFamily.id).then(() => {
       this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
       this.checkIfPendingOrders(this.tableOpened);
       this.hideLoader();
@@ -212,7 +207,7 @@ export class TableOpeningLandingPage {
           }
         });
         let btn2 = document.getElementById("btncheckCartCancel");
-        btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+        btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300));
       } else {
         if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
           this.presentCloseTableQuestionSwal();
@@ -246,14 +241,13 @@ export class TableOpeningLandingPage {
       '',
       'question'
     );
-
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      setTimeout(function () { Swal.close(); }, 300);
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300));
   }
 
   presentNoConsumptionSwal() {
@@ -266,7 +260,6 @@ export class TableOpeningLandingPage {
       'No se ha consumido nada, la mesa se cerrará automáticamente.',
       'question'
     );
-
     let btn = document.getElementById("btnNoConsumptionOk");
     btn.addEventListener("click", () => {
       Swal.close();
@@ -274,14 +267,6 @@ export class TableOpeningLandingPage {
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
     btn2.addEventListener("click", () => Swal.close());
-  }
-  presentCloseTableConfirmation() {
-    let toast = this.toastCtrl.create({
-      message: "¡La mesa ha sido cerrada!",
-      duration: 2000,
-      closeButtonText: "X"
-    });
-    toast.present();
   }
 
   closeTableWithOutOrders() {

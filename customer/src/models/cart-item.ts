@@ -16,7 +16,7 @@ export class CartItem {
   priceWithDiscount?: number;
   priceWithDiscountTA?: number;
   subTotal: number;
-  total:number;
+  total: number;
   promotions?: CategoryPromotions;
   review?: ItemReview;
   softId?: string;

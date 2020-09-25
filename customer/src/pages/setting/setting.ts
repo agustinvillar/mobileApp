@@ -12,7 +12,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
 import Swal from 'sweetalert2';
 import { SwalProvider } from '../../providers/swal/swal';
-import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
@@ -27,35 +26,35 @@ export class SettingPage {
   payMethod: Array<string>;
   settingsForm: FormGroup;
   cards: Card[];
-
   currentPassword: string;
   newPassword: string;
   confirmPassword: string;
   updatePassword: boolean = false;
-  subscription:Subscription;
+  subscription: Subscription;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public logProvider: LogProvider, private loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider,
-    public commonCodeProvider:CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider
   ) {
-    events.subscribe('menu:closed', () => {
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-    events.subscribe('menu:opened', () => {
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
+    this.settingMain();
+  }
 
+  settingMain() {
+    this.events.subscribe('menu:closed', () => {
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    this.events.subscribe('menu:opened', () => {
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
     this.loadingProvider.present();
-
-    this.subscription = userProvider.getCurrent().subscribe(user => {
+    this.subscription = this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
       this.user.photoIsLoaded = false;
-
       this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
@@ -72,15 +71,13 @@ export class SettingPage {
         this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
       });
-
       //Regular Expressions
       let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
       let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
-
-      this.settingsForm = formBuilder.group({
+      this.settingsForm = this.formBuilder.group({
         email: new FormControl(this.user.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-        name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),       
+        name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
         currentPassword: new FormControl(''),
         newPassword: new FormControl('', Validators.compose([Validators.pattern(passRegex)])),
         confirmPassword: new FormControl(''),
@@ -88,7 +85,7 @@ export class SettingPage {
         mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
       });
     });
-    this.settingsForm = formBuilder.group({});
+    this.settingsForm = this.formBuilder.group({});
   }
 
   ionViewDidEnter() {
@@ -97,25 +94,19 @@ export class SettingPage {
     menu.swipeEnable(true);
     this.checkIfUploadedPhoto();
   }
-  ionViewWillLeave(){
+
+  ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if(this.subscription) this.subscription.unsubscribe();
+    if (this.subscription) this.subscription.unsubscribe();
   }
 
-
-  resetPassword() {
-    this.nav.push(ResetpasswordPage);
-  }
-
-  validateForm() {    
+  validateForm() {
     let controls = this.settingsForm.controls;
-
     if (controls.newPassword.value) {
       this.validatePassword(controls);
       this.updatePassword = true;
     }
-
     if (this.settingsForm.valid) {
       this.user.email = controls.email.value;
       this.user.name = controls.name.value;
@@ -135,20 +126,15 @@ export class SettingPage {
     this.currentPassword = controls.currentPassword.value;
     this.newPassword = controls.newPassword.value;
     this.confirmPassword = controls.confirmPassword.value;
-
     if (!this.currentPassword) { throw ("Ingrese su contraseña actual") }
-
-    if(!controls.currentPassword.valid || this.currentPassword == "") 
+    if (!controls.currentPassword.valid || this.currentPassword == "")
       throw "La contraseña actual debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
-   
-    if(!controls.newPassword.valid) 
+    if (!controls.newPassword.valid)
       throw "La nueva contraseña debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
-
     if (this.newPassword != this.confirmPassword)
       throw "Las contraseñas no coinciden";
-
-    if(this.newPassword == this.currentPassword)
-      throw "La nueva contraseña no puede ser igual a la antigua"; 
+    if (this.newPassword == this.currentPassword)
+      throw "La nueva contraseña no puede ser igual a la antigua";
   }
 
   save() {
@@ -157,16 +143,18 @@ export class SettingPage {
       this.userProvider.update(this.user).then(() => {
         if (this.updatePassword) {
           this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword).then(
-            success => {
+            () => {
               this.swalProvider.showInfo(
-                '¡Cambios guardados!', 
+                '¡Cambios guardados!',
                 'success'
               )
             },
-            error => {this.swalProvider.showInfo(
-              'Contraseña actual incorrecta', 
-              'error'
-            )});
+            () => {
+              this.swalProvider.showInfo(
+                'Contraseña actual incorrecta',
+                'error'
+              )
+            });
         } else {
           this.checkIfUploadedPhoto();
           this.swalProvider.showInfo('¡Cambios guardados!', 'success');
@@ -210,7 +198,6 @@ export class SettingPage {
 
   deleteCard(card: Card) {
     const cardNumber = card.FirstSixDigits + '********' + card.LastFourDigits;
-
     this.swalProvider.showConfirm(
       'eliminar tarjeta',
       'btnDeleteCardOk',
@@ -257,23 +244,23 @@ export class SettingPage {
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
     return modal.present();
   }
-  
-  removePhoto(user){
+
+  removePhoto(user) {
     user.photoUrl = 'assets/img/profile_image.svg'
     user.photoIsLoaded = false;
   }
 
-  imageDidLoad(){
-    if(this.user.photoUrl != 'assets/img/profile_image.svg'){
+  imageDidLoad() {
+    if (this.user.photoUrl != 'assets/img/profile_image.svg') {
       this.user.photoIsLoaded = true;
     }
   }
 
-  checkIfUploadedPhoto(){
-    if(this.user.photoUrl == 'assets/img/profile_image.svg'){
+  checkIfUploadedPhoto() {
+    if (this.user.photoUrl == 'assets/img/profile_image.svg') {
       this.user.photoIsLoaded = false;
     }
-    else{
+    else {
       this.user.photoIsLoaded = true;
     }
   }
@@ -302,9 +289,9 @@ export class SettingPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present();
       this.events.publish("user:logout");
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300));
   }
 }

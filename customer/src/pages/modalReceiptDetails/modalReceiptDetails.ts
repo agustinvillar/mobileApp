@@ -19,6 +19,10 @@ export class ModalReceiptDetailsPage {
   datePayment: moment.Moment;
 
   constructor(public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot) {
+    this.modalReceiptDetailsMain();
+  }
+
+  modalReceiptDetailsMain() {
     this.myPayment = this.navParams.get('payment');
     if (this.myPayment.tableOpening) {
       this.opening = this.myPayment.tableOpening;
@@ -32,13 +36,14 @@ export class ModalReceiptDetailsPage {
 
   joinOptions(options) {
     return options.map(option => {
-     return option.qty>1?option.name + " x "+option.qty:option.name
+      return option.qty > 1 ? option.name + " x " + option.qty : option.name
     }).join(", ");
   }
 
   getDate() {
     return this.datePayment.format("DD/MM/YYYY");
   }
+  
   getTime() {
     return this.datePayment.format("HH:mm");
   }

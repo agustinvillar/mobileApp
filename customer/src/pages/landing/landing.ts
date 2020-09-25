@@ -27,13 +27,17 @@ export class LandingPage {
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
-    public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
+    public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
-    this.events.subscribe("bookingIsClose", book => {
+    this.landingMain();
+  }
+
+  landingMain() {
+    this.events.subscribe("bookingIsClose", () => {
       let component = this.navCtrl.getActive().component;
-      if ( component != SelectBookingPage && component!=ModalJoinTablePage)  this.checkBook();
+      if (component != SelectBookingPage && component != ModalJoinTablePage) this.checkBook();
     })
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -67,6 +71,7 @@ export class LandingPage {
       menu.swipeEnable(true);
     });
   }
+
   ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
@@ -80,13 +85,13 @@ export class LandingPage {
       this.swalProvider.showUpcomingBooking();
       setTimeout(() => {
         let btn = document.getElementById("btnShowBookingsConfirm");
-        btn.addEventListener("click", (e) => {
+        btn.addEventListener("click", () => {
           this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
           Swal.close();
           this.swalInprogress = false;
         });
         let btn2 = document.getElementById("btnShowBookingsDismiss");
-        btn2.addEventListener("click", (e) => {
+        btn2.addEventListener("click", () => {
           Swal.close();
           this.swalInprogress = false;
         });
@@ -123,12 +128,6 @@ export class LandingPage {
     }
   }
 
-  scheduledDish() {
-    //Plato programado
-    this.userProvider.setNavigation(ViewTypes.BOOKING);
-    this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
-  }
-
   eatInRestaurant() {
     //Comer en restaurante
     this.analyticsProvider.logButtonClicked('mn_eatInRestaurantSelected', 'LANDING');
@@ -157,6 +156,7 @@ export class LandingPage {
       this.navCtrl.push(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
     }
   }
+
   takeAway() {
     //Takeaway
     this.analyticsProvider.logButtonClicked('mn_takeAwaySelected', 'LANDING');

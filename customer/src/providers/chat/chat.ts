@@ -1,12 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CHATS } from "./mock-chats";
 
-/*
-  Generated class for the ChatProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class ChatProvider {
   chats: Array<any>;

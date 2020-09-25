@@ -1,23 +1,28 @@
-page-orders {  
+page-orders {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
+
   .page-text {
     margin-bottom: 0;
+
     p {
-      font-size: 1.4rem;    
+      font-size: 1.4rem;
       margin-bottom: 0;
     }
   }
 
-  .items-description { 
+  .items-description {
     transition: 0.09s all;
   }
+
   .card-badge-container {
     align-self: center;
+
     ion-badge {
       margin: 0 !important;
     }
   }
+
   .link-lg {
     font-family: Poppins;
     font-size: 1.4rem;

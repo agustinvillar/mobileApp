@@ -12,7 +12,6 @@ import { PaymentOrderType } from '../../providers/enums';
   templateUrl: 'pay-geo-pay.html',
 })
 export class PayGeoPayPage extends PayPage {
-
   card: Card;
   form: FormGroup;
   procesing: boolean;
@@ -20,9 +19,10 @@ export class PayGeoPayPage extends PayPage {
 
   constructor(public loadingProvider: LoadingProvider, public viewCtrl: ViewController,
     public navParams: NavParams, private geopay: GeoPayProvider, public formBuilder: FormBuilder) {
-
     super(loadingProvider, viewCtrl, navParams);
+  }
 
+  payGeoPayMain(){
     this.card = this.navParams.get('card');
     this.fingerPrint = this.navParams.get('fingerPrint');
     this.form = this.formBuilder.group({ cvv: new FormControl('', Validators.compose([this.cvvValid()])) });
@@ -34,26 +34,21 @@ export class PayGeoPayPage extends PayPage {
     this.procesing = true;
     this.loadingProvider.dismiss();
     this.loadingProvider.present();
-    
     if (this.type == PaymentOrderType.TAKE_AWAY.valueOf()) {
       this.geopay.authorizePayment(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
         this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint).then(paymentId => {
           this.approved(paymentId);
-        }).catch(e => {
+        }).catch(() => {
           this.rejected();
         });
     } else {
       this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
         this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint).then(paymentId => {
           this.approved(paymentId);
-        }).catch(e => {
+        }).catch(() => {
           this.rejected();
         });
     }
-  }
-
-  dispose() {
-    this.rejected();
   }
 
   cvvValid(): ValidatorFn {

@@ -6,16 +6,9 @@
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <!-- <div class="pull-center text-1xPrimary" text-center margin-top >
-    <span class="pull-center text-1xPrimary" (click)="emptyCart()" *ngIf="store != undefined || cart.total > 0">
-      <ion-icon name="close"></ion-icon>&nbsp; Limpiar Carrito
-    </span>
-  </div> -->
-
   <ion-grid>
     <div class="info-container" *ngIf="cart.total > 0">
       <div class="cards-container">
-
         <ion-card *ngFor="let item of cart.items; let i = index">
           <ion-item>
             <ion-label>
@@ -37,7 +30,8 @@
                 <ion-row *ngIf="item.options && item.options.length > 0">
                   <ion-col>
                     <span *ngFor="let option of item.options, let i = index">
-                      <span *ngIf="i > 0">, </span>{{ option.name }} <span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span *ngIf="i > 0">, </span>{{ option.name }} <span *ngIf="option.qty > 1"> x{{option.qty}}
+                      </span>
                     </span>
                   </ion-col>
                 </ion-row>

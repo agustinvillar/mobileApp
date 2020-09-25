@@ -15,27 +15,26 @@ export class LoginPage {
   showAppleLogin: boolean;
 
   constructor(
-    public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController, 
+    public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController,
     private platform: Platform, protected navParams: NavParams
   ) {
-    this.loginNeeded = this.navParams.get('loginNeeded');
-    this.menuCtrl.swipeEnable(false);    
-    this.showAppleLogin = this.platform.is('ios');    
+    this.loginMain();
   }
 
+  loginMain() {
+    this.loginNeeded = this.navParams.get('loginNeeded');
+    this.menuCtrl.swipeEnable(false);
+    this.showAppleLogin = this.platform.is('ios');
+  }
 
-  ionViewDidEnter(){
-    this.platform.registerBackButtonAction(()=>{
+  ionViewDidEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.platform.exitApp();
     })
   }
 
   loginWithMail() {
     this.nav.push(LoginWithMailPage);
-  }
-
-  goBack() {
-    this.nav.pop();
   }
 
   guestAccess() {

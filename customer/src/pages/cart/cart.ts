@@ -54,8 +54,8 @@ export class CartPage {
   subscription: Subscription;
   orderSwal: any;
   bookingSubscription: Subscription;
-  immediateTA?:boolean;
-  marketPlace:Market;
+  immediateTA?: boolean;
+  marketPlace: Market;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
@@ -63,9 +63,13 @@ export class CartPage {
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
     private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider,
+    public bookingProvider: BookingProvider, public srIntegrationProvider: SRIntegrationProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
+    this.cartMain();
+  }
+
+  cartMain() {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.immediateTA = this.navParams.get('immediateTA');
@@ -77,20 +81,20 @@ export class CartPage {
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
       if (!this.isTakeAway) {
-        this.currentTableFamily = tableProvider.getCurrentTableOpeningFamily();
-        this.currentTableOpening = tableProvider.getCurrentTableOpening();
+        this.currentTableFamily = this.tableProvider.getCurrentTableOpeningFamily();
+        this.currentTableOpening = this.tableProvider.getCurrentTableOpening();
         this.showCurrentTotal = this.cart.total;
       }
     });
 
-    if(this.bookingRef){
-      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
-        let books:any = res;
-        let found = books.find(b=>{
+    if (this.bookingRef) {
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+        let books: any = res;
+        let found = books.find(b => {
           return this.bookingRef == b.id;
         })
-        if(found && found.bookingState == Enums.bookingStatus.Cancelada){
-          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+        if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
           this.nav.popToRoot();
         }
       })
@@ -106,8 +110,7 @@ export class CartPage {
         this.initExtras();
       }
     });
-
-    menuCtrl.enable(false);
+    this.menuCtrl.enable(false);
     this.showCurrentTotal = this.cart.total;
   }
 
@@ -119,13 +122,10 @@ export class CartPage {
     }
 
   }
-  // plus quantity
-  addQty(item) {
-    this.cartProvider.addQty(item.id, 1, item.options);
-  }
+
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      if(this.nav.canGoBack()){
+      if (this.nav.canGoBack()) {
         this.nav.pop();
       }
     })
@@ -133,14 +133,6 @@ export class CartPage {
 
   goBack() {
     this.nav.pop();
-  }
-
-  // minus quantity
-  minusQty(item) {
-    if (item.quantity < 2) {
-      return;
-    }
-    this.cartProvider.minusQty(item, 1);
   }
 
   // remove item from cart
@@ -152,13 +144,12 @@ export class CartPage {
     }
   }
 
-  // click buy button
   buy() {
     if (this.isTakeAway || this.isBooking) {
-      if(this.isBooking){
+      if (this.isBooking) {
         this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART');
       }
-      else{
+      else {
         this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
       }
       this.confirmTA();
@@ -189,7 +180,6 @@ export class CartPage {
           items[0].name + " y " + (items.length - 1) + " items más" :
           itemMessage = items[0].name + "";
       }
-
       if (!this.currentTableOpening.closed) {
         this.generalProvider.getServerIncrementalAndDate().then(increDate => {
             this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {              
@@ -201,7 +191,6 @@ export class CartPage {
                       this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null
                     );
                   }
-                  
                   this.hideLoader();
                   this.swalProvider.showInfo(
                     "<p>¡Tu pedido ha sido creado!</p>" +
@@ -209,34 +198,35 @@ export class CartPage {
                     "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
                     "success"
                   );
-                  this.cartProvider.emptyCart();
-                  if (!this.currentTableOpening.closed) {
-                    this.nav.setRoot(
-                      TableOpeningLandingPage,
-                      { store: this.store, tableOpening: this.currentTableFamily }
-                    );
-                  }
-                });
-                this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, storeId, storeName)
-                this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
-                this.storeProvider.updateTableNotification(this.store, address)
-                this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-              } catch (e) {
+                this.cartProvider.emptyCart();
+                if (!this.currentTableOpening.closed) {
+                  this.nav.setRoot(
+                    TableOpeningLandingPage,
+                    { store: this.store, tableOpening: this.currentTableFamily }
+                  );
+                }
+              });
+            }
+              catch(e){
                 const error: ErrorLog = {
                   error: JSON.stringify(e),
                   userId: this.user.email,
                   page: "CheckoutPage",
-                  function: "buy L164",
+                  function: "buy L189",
                   module: "mobileApp"
                 }
-                this.logProvider.addError(error);
+                this.logProvider.addError(error)
                 this.logProvider.logErrors(error);
                 this.logProvider.sendErrorViaEmail(error);
                 this.hideLoader();
               }
-            })
-        });
-      }
+            });
+              this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, null, null, this.currentTableOpening.userName, storeId, storeName)
+              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
+              this.storeProvider.updateTableNotification(this.store, address)
+              this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
+            });
+        }
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -284,8 +274,8 @@ export class CartPage {
           cart: this.cart,
           bookingRef: this.bookingRef,
           guestComment: this.guestComment,
-          immediateTA:this.immediateTA,
-          market:this.marketPlace
+          immediateTA: this.immediateTA,
+          market: this.marketPlace
         });
       }
       this.hideLoader();
@@ -295,14 +285,6 @@ export class CartPage {
   updateCartTotal() {
     this.extrasTotal = this.extrasTotal || 0;
     this.showCurrentTotal = this.cart.total + this.extrasTotal;
-  }
-
-  purgeCart() {
-    this.cartProvider.clearCart();
-  }
-
-  emptyCart() {
-    this.cartProvider.emptyCart();
   }
 
   checkActiveItems() {
@@ -318,7 +300,6 @@ export class CartPage {
       });
     })
   }
-
 
   forcedRemoveItem(cartItem) {
     this.remove(cartItem);
@@ -400,9 +381,10 @@ export class CartPage {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
-    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
+    if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     this.hideLoader();
   }
+  
   hideLoader() {
     this.loadingProvider.dismiss();
   }

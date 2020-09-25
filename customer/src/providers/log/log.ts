@@ -7,8 +7,6 @@ import { API_URL } from '../constants';
 
 @Injectable()
 export class LogProvider {
-
-
   constructor(public afs: AngularFirestore, public http : HttpClient, public generalProvider : GeneralProvider) {
   }
 

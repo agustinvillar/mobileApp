@@ -1,6 +1,6 @@
 export class ShareTableNumber {
-    numbers:Array<number>;
+    numbers: Array<number>;
 
-constructor() {
-}
+    constructor() {
+    }
 }

@@ -10,6 +10,6 @@ export class DatePipe implements PipeTransform {
   transform(date: any, format: string): any {
     if (date) {
       return moment(date).format(format);
-     }
+    }
   }
 }

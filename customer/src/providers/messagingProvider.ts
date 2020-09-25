@@ -1,7 +1,6 @@
-import {Injectable} from '@angular/core';
-// import {ApiService} from './api.service';
-import {Firebase} from "@ionic-native/firebase";
-import {Platform} from "ionic-angular";
+import { Injectable } from '@angular/core';
+import { Firebase } from "@ionic-native/firebase";
+import { Platform } from "ionic-angular";
 import { LogProvider } from './log/log';
 import { UserProvider } from './user/user';
 import { GeneralProvider } from './API/general/general';
@@ -10,12 +9,11 @@ import { ErrorLog } from '../models/ErrorLog';
 
 @Injectable()
 export class MessagingProvider {
-
- userUid: any;
- user: User;
+  userUid: any;
+  user: User;
 
   constructor(private firebase: Firebase,
-              public platform: Platform,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider) {
+    public platform: Platform, public logProvider: LogProvider, public userProvider: UserProvider, public generalProvider: GeneralProvider) {
   }
 
   initializeFirebase(userUid) {
@@ -24,47 +22,47 @@ export class MessagingProvider {
       this.firebase.subscribe("all");
       this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
     }
-    this.userProvider.getCurrent().subscribe(user =>{
+    this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
     })
   }
 
   initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => {
+    this.firebase.getToken().then(() => {
       // this.saveTokenToFirestore(token);
     });
-    this.firebase.onTokenRefresh().subscribe(token => {
+    this.firebase.onTokenRefresh().subscribe(() => {
       // this.saveTokenToFirestore(token);
     });
     this.subscribeToPushNotifications();
   }
 
-  initializeFirebaseIOS() {    
+  initializeFirebaseIOS() {
     this.firebase.hasPermission().then(permission => {
-        if (!permission) {            
-          this.firebase.grantPermission()
-            .then(() => {
-              this.firebase.getToken().then(token => {
-                // this.saveTokenToFirestore(token);
-              });
-              this.firebase.onTokenRefresh().subscribe(token => {
-                // this.saveTokenToFirestore(token);
-              });
-              this.subscribeToPushNotifications();
-            })
-            .catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.user.email,
-                page: "MessagingProvider",
-                function: "initializeFirebaseIOS L47",
-                module: "mobileApp"
-              }
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
+      if (!permission) {
+        this.firebase.grantPermission()
+          .then(() => {
+            this.firebase.getToken().then(() => {
+              // this.saveTokenToFirestore(token);
             });
-        }
+            this.firebase.onTokenRefresh().subscribe(() => {
+              // this.saveTokenToFirestore(token);
+            });
+            this.subscribeToPushNotifications();
+          })
+          .catch(e => {
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "MessagingProvider",
+              function: "initializeFirebaseIOS L47",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+          });
+      }
     });
   }
 

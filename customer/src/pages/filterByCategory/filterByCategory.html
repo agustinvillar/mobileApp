@@ -5,7 +5,7 @@
         <ion-icon name="ios-arrow-back"></ion-icon>
       </button>
     </ion-buttons>
-    <ion-title>más opciones</ion-title> 
+    <ion-title>más opciones</ion-title>
     <ion-buttons end>
       <button ion-button class="top-right-button" (click)="cleanAllFilters()">
         quitar
@@ -18,14 +18,11 @@
   <ion-grid>
     <ion-row class="categories-container">
       <ion-col *ngFor="let category of categoriesInList" col-6>
-        <div 
-          (click)="toogleFilter(category.id)"
-          class="category-button" 
-          [ngClass]="isAdded(category.id) ? 'background-primary' : ''"
-          tappable
-        >
+        <div (click)="toogleFilter(category.id)" class="category-button"
+          [ngClass]="isAdded(category.id) ? 'background-primary' : ''" tappable>
           <div class="category-image">
-            <img [src]="category.photo" (load)="category.loaded = true" [alt]="category.name" [hidden]="!category.loaded" />
+            <img [src]="category.photo" (load)="category.loaded = true" [alt]="category.name"
+              [hidden]="!category.loaded" />
             <img src="{{ DEFAULT_IMG_PLACEHOLDER }}" [hidden]="category.loaded">
           </div>
           <span class="category-title">{{ category.name }}</span>

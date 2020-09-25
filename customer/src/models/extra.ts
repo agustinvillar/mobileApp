@@ -1,4 +1,4 @@
-export class Extra{
+export class Extra {
   id?: string;
   name: string;
   price: number;

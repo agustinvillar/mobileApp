@@ -1,4 +1,4 @@
-export class CloseTableConfirmation{
+export class CloseTableConfirmation {
     tableId?: string;
     tableNumber?: number;
     closedAt?: string;

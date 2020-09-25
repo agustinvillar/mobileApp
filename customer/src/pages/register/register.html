@@ -19,20 +19,22 @@
       <p class="error-msg" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Máximo 50 letras</p>
       <p class="error-msg" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</p>
 
-      <ion-item>        
+      <ion-item>
         <ion-label stacked>Correo electrónico</ion-label>
         <ion-icon name="eye" slot="end"></ion-icon>
         <ion-input type="email" formControlName="email" placeholder="nombre@ejemplo.com" text-center>
         </ion-input>
       </ion-item>
-      <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El correo electrónico es requerido</p>
-      <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un correo electrónico válido</p>  
-      
+      <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El correo electrónico es
+        requerido</p>
+      <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un correo electrónico
+        válido</p>
+
       <ion-item>
         <ion-label stacked>Contraseña</ion-label>
         <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
       </ion-item>
-      
+
       <ion-item>
         <ion-label stacked>Repetir Contraseña</ion-label>
         <ion-input type="password" formControlName="confirmPassword" placeholder="contraseña" text-center></ion-input>

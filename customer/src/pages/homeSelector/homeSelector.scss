@@ -1,32 +1,35 @@
-page-homeSelector {    
+page-homeSelector {
   ion-grid {
     padding: 0 0 6% 0 !important;
-    
+
     ion-slides {
       margin-top: 3rem;
-      .swiper-slide {      
+
+      .swiper-slide {
         ion-col {
           padding: 0 !important;
-  
+
           img {
             margin-top: -10%;
             width: 85%;
           }
         }
-    
+
         .content-row {
           padding: 0 7.5% 3% 7.5%;
-          p {        
+
+          p {
             font-family: Isidora;
             font-size: 2rem;
             margin-top: 6%;
           }
         }
       }
-  
+
       .swiper-pagination-bullet {
         background: color($colors, blue) !important;
-      }    
+      }
+
       .swiper-pagination-bullet-active {
         color: color($colors, blue) !important;
         vertical-align: middle;
@@ -35,31 +38,35 @@ page-homeSelector {
       }
     }
   }
-  
+
   .footer-fixed {
     .link {
       margin: 0 0 2rem;
     }
+
     .button-inner {
       font-size: 1.8rem;
     }
-  }    
+  }
 
-  @media (max-width: 320px) {   
+  @media (max-width: 320px) {
     ion-grid {
       overflow-y: hidden;
+
       ion-slides {
-        .swiper-slide {      
+        .swiper-slide {
           ion-col {
             img {
               width: 65%;
             }
           }
+
           .content-row {
             h1 {
               font-size: 2.2rem;
             }
-            p {        
+
+            p {
               font-size: 1.6rem;
               margin-bottom: 0;
             }
@@ -67,10 +74,11 @@ page-homeSelector {
         }
       }
     }
+
     .footer-fixed {
       .button-inner {
         font-size: 1.6rem;
       }
-    } 
+    }
   }
 }

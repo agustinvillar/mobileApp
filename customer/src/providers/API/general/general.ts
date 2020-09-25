@@ -7,12 +7,6 @@ import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
 import { CommonCodeProvider } from "../../commonCode/commonCode";
 
-/*
-  Generated class for the ChatProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class GeneralProvider {
   private dontShowServerDate = false;
@@ -138,7 +132,7 @@ export class GeneralProvider {
       const url = API_URL + "api/Login/ChangePassword";
       const options = {
         headers: new HttpHeaders().append("Content-Type", "application/json")
-        .append('Authorization', token)
+          .append('Authorization', token)
       };
       const body = { CurrentPassword: currentpassword, NewPassword: newpassword };
       return this.http.post(url, body, options).toPromise();
@@ -152,7 +146,7 @@ export class GeneralProvider {
         Email: email,
         SistemaOperativo: ""
       };
-      return this.http.post( API_URL + "api/Login/SendPhoneAuthentication", body,
+      return this.http.post(API_URL + "api/Login/SendPhoneAuthentication", body,
         { headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json') }).toPromise();
     });
   }

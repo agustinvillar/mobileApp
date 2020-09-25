@@ -26,25 +26,25 @@ export const data: Array<any> = [
   {
     title: '¿Como cancelo una reserva?',
     description: 'Luego de realizar la reserva y 90 minutos antes de la hora programada, entrando en el menú ubicado en la esquina superior izquierda de la pantalla seleccionamos “Mis reservas”, buscamos la reserva, seleccionamos “cancelar” y confirmamos la cancelación.'
-  }, 
+  },
   {
     title: '¿Cuánto es la multa por no cancelar mi reserva a tiempo o no asistir?',
     description: 'La multa será de $150 (ciento cincuenta pesos uruguayos) por una mesa reservada para dos comensales. Por cada comensal adicional se le sumarán $150 pesos adicionales.'
   },
   {
     title: '¿Cómo solicito un Take Away?',
-    description: '1) Una vez instalada la App, activa la localización de tu celular para que Menoo te muestre los restaurantes más cercanos a tu ubicación.\n\n2) Selecciona la opción de Take Away.\n\n3) Accede a la lista de restaurantes y elige el que más se adapte a tus gustos.\n\n'+
-    '4) Luego elige el menú, especifica la hora de retiro y selecciona “Pagar Pedido”.\n\n5) Seguí los pasos para el pago con tarjeta.\n\n6) Recuerda que siempre que quieras corroborar la información podrás entrar en “historial de órdenes” y luego la pestaña “take away” disponible en el menú desplegable en la parte superior izquierda de tu pantalla.'
+    description: '1) Una vez instalada la App, activa la localización de tu celular para que Menoo te muestre los restaurantes más cercanos a tu ubicación.\n\n2) Selecciona la opción de Take Away.\n\n3) Accede a la lista de restaurantes y elige el que más se adapte a tus gustos.\n\n' +
+      '4) Luego elige el menú, especifica la hora de retiro y selecciona “Pagar Pedido”.\n\n5) Seguí los pasos para el pago con tarjeta.\n\n6) Recuerda que siempre que quieras corroborar la información podrás entrar en “historial de órdenes” y luego la pestaña “take away” disponible en el menú desplegable en la parte superior izquierda de tu pantalla.'
   },
   {
     title: '¿Mis datos están protegidos?',
     description: 'En Menoo nos esforzamos por proteger la privacidad de nuestros usuarios. Por este motivo, si tienes alguna duda de cómo almacenamos y protegemos tus datos, no dudes en visitar nuestras Políticas de Privacidad disponibles en nuestra web.'
-  },  
+  },
   {
     title: '¿Cómo abrir una mesa?',
     description: 'Presiona el botón “unirte a mesa”, escanea el código QR ubicado en la mesa para abrirla y comenzar a pedir.'
-  },  
+  },
   {
     title: 'Ver términos y condiciones'
-  },  
+  },
 ];

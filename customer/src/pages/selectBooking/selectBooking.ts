@@ -4,7 +4,6 @@ import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
 import { MapPage } from "../map/map";
-import { AboutPage } from "../about/about";
 import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
@@ -12,7 +11,6 @@ import { CategoriesPage } from '../categories/categories';
 import moment from 'moment';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
-import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import * as Enums from '../../providers/enums';
@@ -29,7 +27,6 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { CartProvider } from '../../providers/cart/cart';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 
-
 @Component({
   selector: 'page-selectBooking',
   templateUrl: 'selectBooking.html'
@@ -38,7 +35,6 @@ export class SelectBookingPage {
   bookings: Array<Bookings>;
   filteredBookings: Array<Bookings>;
   store: Store;
-  // list of restaurant
   stores: any;
   bookingDisabled: boolean;
   user: any;
@@ -61,8 +57,12 @@ export class SelectBookingPage {
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider
   ) {
+    this.selectBookingMain();
+  }
+
+  selectBookingMain() {
     this.loadingProvider.present('Cargando reservas...');
-    this.user = userProvider.getCurrentUser();
+    this.user = this.userProvider.getCurrentUser();
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
       this.userProvider.bookingChecks(false);
       this.bookings = res;
@@ -115,19 +115,19 @@ export class SelectBookingPage {
           return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
       });
       if (this.bookingFilter == this.filters.futuras) {
-        this.filteredBookings.sort(function(a, b) {
+        this.filteredBookings.sort(function (a, b) {
           if (a.bookingDate > b.bookingDate) { return 1 }
           if (a.bookingDate < b.bookingDate) { return -1 }
           return 0;
         })
       } else {
-        this.filteredBookings.sort(function(a, b) {
+        this.filteredBookings.sort(function (a, b) {
           if (a.bookingDate > b.bookingDate) { return -1 }
           if (a.bookingDate < b.bookingDate) { return 1 }
           return 0;
         })
       }
-      this.filteredBookings.sort(function(a, b) {
+      this.filteredBookings.sort(function (a, b) {
         if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
         return 0;
       });
@@ -138,24 +138,6 @@ export class SelectBookingPage {
     this.filterDeteledBookings();
     this.filterBookings();
     this.loadingProvider.dismiss();
-  }
-
-  addDebt(book: Bookings, customer) {
-    let penaltyFee = BOOKING_DEBT_AMOUNT;
-    if (book.guestQuantity > 2) {
-      penaltyFee += (BOOKING_DEBT_AMOUNT * book.guestQuantity - 2);
-    }
-    let bookingDebt = new BookingDebt();
-    bookingDebt.debt = penaltyFee;
-    bookingDebt.storeId = book.store.id;
-    bookingDebt.storeName = book.store.name;
-    bookingDebt.bookingId = book.id;
-    bookingDebt.guestQuantity = book.guestQuantity;
-    if (!customer.bookingDebt) {
-      customer.bookingDebt = [];
-    }
-    customer.id = book.userId;
-    customer.bookingDebt.push(bookingDebt);
   }
 
   filterDeteledBookings() {
@@ -170,10 +152,6 @@ export class SelectBookingPage {
     this.loadingProvider.dismiss();
   }
 
-  ionViewDidLeave() {
-
-  }
-
   confirmBookingOrStay(store, booking) {
     this.nav.push(ModalJoinTablePage, { storeId: store.id, booking: booking });
   }
@@ -182,12 +160,8 @@ export class SelectBookingPage {
     this.nav.push(OrdersPage, { store: store, booking: booking });
   }
 
-  seeDetails(store) {
-    this.nav.push(AboutPage, { store: store });
-  }
-
   // opens the booking
-  confirmBooking(store, booking) {
+  confirmBooking(store) {
     this.storeProvider.getStore(store.id);
     this.nav.push(ModalJoinTablePage, { storeId: store.id });
   }
@@ -216,10 +190,9 @@ export class SelectBookingPage {
             if (dateDifference < this.hourLengthInMinutes) {
               debt = potentialDebt;
             }
-            let swal = this.swalProvider.showCancelBooking(debt);
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
-              setTimeout(function() { Swal.close(); }, 300);
+              setTimeout(function () { Swal.close(); }, 300);
               this.loadingProvider.dismiss();
             });
             let btn2 = document.getElementById("btnBookingConfirm");
@@ -243,7 +216,7 @@ export class SelectBookingPage {
                   }, () => {
                     this.hideLoader();
                   });
-                }).catch(e => {
+                }).catch(() => {
                   this.hideLoader();
                   this.swalProvider.showInfo('La reserva no se ha cancelado.', 'error');
                 });
@@ -254,6 +227,7 @@ export class SelectBookingPage {
       }
     });
   }
+
   goToMap(store) {
     this.nav.push(MapPage, { bookingStore: store });
   }

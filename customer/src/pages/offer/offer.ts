@@ -8,7 +8,6 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { HelpPage } from '../help/help';
 import { AddCouponPage } from '../addCoupon/addCoupon';
 import { Subscription } from 'rxjs';
-import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -29,7 +28,11 @@ export class OfferPage {
     public offerCuponProvider: OfferCuponProvider, public viewCtrl: ViewController, public navParams: NavParams,
     public menuCtrl: MenuController, public nav: NavController
   ) {
-    this.subscription = offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
+    this.offerMain();
+  }
+
+  offerMain(){
+    this.subscription = this.offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.menuCtrl.enable(false);
   }
 
@@ -44,6 +47,7 @@ export class OfferPage {
       this.dismiss();
     });
   }
+
   ionViewWillLeave() {
     if (this.subscription) this.subscription.unsubscribe();
   }
@@ -62,11 +66,6 @@ export class OfferPage {
       this.selectedCupon = cupon;
       this.viewCtrl.dismiss(cupon);
     }
-  }
-
-  deleteCupon(cupon: OfferCupon) {
-    cupon.active = false;
-    this.userProvider.updateOfferCupons(this.user);
   }
 
   addCupon() {

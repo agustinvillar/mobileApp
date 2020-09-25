@@ -24,7 +24,7 @@ export class SRIntegrationProvider {
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
     public paymentProvider: PaymentProvider, public logProvider: LogProvider
-  ) {}
+  ) { }
 
   init() {
     this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening');
@@ -47,7 +47,7 @@ export class SRIntegrationProvider {
     await this.closeTakeAwayTable(store, createdTableNumber, takeAwayOpening.id);
 
     let payment = await this.paymentProvider.getPaymentInfo(paymentId);
-    this.sendPaymentToSoftRestaurant(store, takeAwayOpening.totalToPay, payment.CardBrand, null, takeAwayOpening.id, createdTableNumber);      
+    this.sendPaymentToSoftRestaurant(store, takeAwayOpening.totalToPay, payment.CardBrand, null, takeAwayOpening.id, createdTableNumber);
   }
 
   async openTable(store: Store, tableOpening: TableOpening) {
@@ -67,7 +67,7 @@ export class SRIntegrationProvider {
         createdAt: createdAt
       });
 
-    } catch(e) {
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: tableOpening.userId,
@@ -95,7 +95,6 @@ export class SRIntegrationProvider {
           closedAt: closedAt
         });
       }
-
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -132,8 +131,7 @@ export class SRIntegrationProvider {
   async closeTakeAwayTable(store: Store, tableNumber: string, takeAwayOpeningId: string) {   
     try {
       this.apiStoreProvider.sendTableClosedSR(store, tableNumber, takeAwayOpeningId)
-
-    } catch(e) {
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
@@ -152,11 +150,11 @@ export class SRIntegrationProvider {
     try {
       let softOrders = this.ConvertOrderToSoftRestaurant(items);
       let observations = tableOpening ? tableOpening.orders[0].guestComment : takeAwayOpening.observations;
-      await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, softOrders, observations);      
-      tableOpening ? 
-        this.addExternalTableOrder(tableOpening, softOrders, observations) : 
+      await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, softOrders, observations);
+      tableOpening ?
+        this.addExternalTableOrder(tableOpening, softOrders, observations) :
         this.addExternalTakeAwayOrder(takeAwayOpening, softOrders, store, observations);
-    } catch(e) {
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
@@ -174,7 +172,7 @@ export class SRIntegrationProvider {
     store: Store, totalToPay: Number, payMethod: string, tableOpeningId: string, takeAwayOpeningId: string, tableNumber: any
   ) {
     try {
-      await this.apiStoreProvider.sendPaymentToSR(store, totalToPay, payMethod, tableNumber)      
+      await this.apiStoreProvider.sendPaymentToSR(store, totalToPay, payMethod, tableNumber)
       this.addExternalPayment(store, totalToPay, payMethod, tableNumber, tableOpeningId, takeAwayOpeningId);
 
     } catch (e) {
@@ -218,11 +216,11 @@ export class SRIntegrationProvider {
     store: Store, totalToPay: Number, payMethod: string, tableNumber: Number, tableFamilyId: string, takeAwayOpeningId: string,
   ) {
     let paymentSR = {
-      storeId: store.id, 
-      storeSoftId: store.softId, 
-      tableNumber: tableNumber, 
-      totalToPay: totalToPay, 
-      paymentMethod: payMethod, 
+      storeId: store.id,
+      storeSoftId: store.softId,
+      tableNumber: tableNumber,
+      totalToPay: totalToPay,
+      paymentMethod: payMethod,
       cash: (payMethod == PaymentType.EFECTIVO)
     };
 
@@ -243,12 +241,11 @@ export class SRIntegrationProvider {
 
   ConvertOrderToSoftRestaurant(orders) {
     let srOders: Array<ItemSoftRestaurant> = [];
-    
     orders.forEach(item => {
       let srItemOptions: Array<ItemSoftRestaurant> = [];
-      if (item.options){
+      if (item.options) {
         item.options.forEach((option: ItemVariableDetail) => {
-          let itemSoftRestaurantOption : ItemSoftRestaurant = {
+          let itemSoftRestaurantOption: ItemSoftRestaurant = {
             id: option.softId || '',
             itemId: item.id,
             name: option.name,
@@ -269,7 +266,7 @@ export class SRIntegrationProvider {
         notes: item.guestComment
       };
       srOders.push(itemSoftRestaurant);
-    }); 
+    });
     return srOders;
   }
 }

@@ -30,14 +30,10 @@
         </ion-col>
       </ion-row>
 
-      <ion-row 
-        *ngIf="recommendedItems.length > 0" 
-        [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''"
-        class="recommended-row" 
-      >
+      <ion-row *ngIf="recommendedItems.length > 0" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''"
+        class="recommended-row">
         <ion-col *ngFor="let recommended of recommendedItems" (click)="goToRecommendedStore(recommended)">
-          <div class="recommended-img-div"
-            [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+          <div class="recommended-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
             <img [src]="recommended.thumbnail" (load)="onImageLoad($event)" />
           </div>
           <p class="recommended-store-name">{{ recommended.storeName }}</p>
@@ -45,9 +41,9 @@
         </ion-col>
       </ion-row>
 
-      <ion-row class="recommended-row" *ngIf="recommendedItems.length === 0" >
+      <ion-row class="recommended-row" *ngIf="recommendedItems.length === 0">
         <ion-col *ngFor="let index of [0,1,2]">
-          <div class="recommended-img-div bordered-div" 
+          <div class="recommended-img-div bordered-div"
             [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
           </div>
         </ion-col>
@@ -55,8 +51,8 @@
     </div>
 
     <div class="filters-container">
-      <ion-row>        
-        <ion-col class="link">        
+      <ion-row>
+        <ion-col class="link">
           <span (tap)="showCategoriesFilters()">
             buscar por categoría
           </span>

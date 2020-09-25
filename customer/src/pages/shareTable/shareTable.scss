@@ -11,12 +11,13 @@ page-sharetable {
       background-color: color($colors, primary);
       margin: 8% 0;
       padding: 1.4rem 4rem;
-  
+
       h2 {
         font-weight: normal;
         font-size: 2rem;
         color: color($colors, white);
       }
+
       h3 {
         font-family: Poppins;
         font-size: 1.6rem;
@@ -24,8 +25,8 @@ page-sharetable {
         color: color($colors, white);
       }
     }
-  
-    .qr-card {      
+
+    .qr-card {
       background-image: url('../assets/img/semi_border_box.svg');
       background-repeat: no-repeat;
       background-size: contain;
@@ -37,12 +38,13 @@ page-sharetable {
         font-size: 2rem;
         font-weight: normal;
       }
-      
+
       .qrcode {
         width: 50vw;
         height: 50vw;
         margin: auto;
       }
+
       @media (max-width: 320px) {
         .qrcode {
           width: 45vw;

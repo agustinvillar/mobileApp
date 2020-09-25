@@ -7,8 +7,6 @@ import { LandingPage } from '../landing/landing';
 import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from '../../providers/user/user';
 import { TableProvider } from '../../providers/table/table';
-import { PaymentProvider } from '../../providers/payment/payment';
-import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import { Platform } from 'ionic-angular';
 
 @Component({
@@ -29,13 +27,13 @@ export class CloseTablePage {
   constructor(
     public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController, 
     private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider,
-    private paymentProvider: PaymentProvider, public platform: Platform
+    public platform: Platform
   ) {   
     this.store = this.navParams.get('store');
     this.consumption = this.navParams.get('consumption');
     this.tableOpening = this.navParams.get('tableOpening');
     if (!this.store) {
-      if(this.nav.getPrevious().data){
+      if (this.nav.getPrevious().data) {
         this.store = this.nav.getPrevious().data.store;
       }
     }
@@ -63,12 +61,5 @@ export class CloseTablePage {
     this.tableProvider.stopSubscriptionToTableFamily();
     this.userProvider.removeCurrentFamilyFromUser();
     this.tableProvider.setFirsTimeHeard(true);
-  }
-
-  seeReceipt() {
-    let payment = this.paymentProvider.getPaymentByTableOpeningId(this.tableOpening.id);
-    if (payment) {
-      this.nav.setRoot(ModalReceiptDetailsPage, { payment: payment });
-    }
   }
 }

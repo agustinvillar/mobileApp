@@ -1,4 +1,4 @@
-export class NewsMessage{
+export class NewsMessage {
     title: string;
     img: string;
     dateFrom: string;

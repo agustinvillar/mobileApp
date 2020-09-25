@@ -10,13 +10,10 @@ const HOUR_INTERVAL = MINUTE * SIXTY * SIXTY ;
 @Injectable()
 export class IntervalsProvider {
 
-  constructor(public commonCodeProvider: CommonCodeProvider, public events: Events) {
-
-  }
+  constructor(public commonCodeProvider: CommonCodeProvider, public events: Events) { }
 
   init() {
     this.minuteInterval();
-    // this.hourInterval();
   }
 
   minuteInterval() {

@@ -11,12 +11,6 @@ import { DEFAULT_STORE_LOGO } from '../constants';
 import { BehaviorSubject } from 'rxjs';
 import { Cart } from '../../models/cart';
 
-/*
- Generated class for the OrderProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class BookingProvider {
   private userId: string;
@@ -26,13 +20,8 @@ export class BookingProvider {
   private bookings: Array<Bookings>
   public bookingCloseToNow: Bookings;
 
+  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider) { }
 
-
-  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider) {
-
-  }
-
-  // find orders by userId, sort by created time
   init(userId) {
     this.userId = userId;
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
@@ -53,7 +42,6 @@ export class BookingProvider {
     return Math.floor(Math.random() * (max - min)) + min;
   }
 
-  // mark order as reviewed
   cancelBooking(bookingId) {
     this.generalProvider.getServerTime().then(time => {
       return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString() });
@@ -64,7 +52,6 @@ export class BookingProvider {
     return this.afs.doc('bookings/' + bookingId).update({ 'bookingState': 'caducada' });
   }
 
-  //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
     this.generalProvider.getServerTime().then(time => {
       return this.afs.doc('bookings/' + bookingId).update({
@@ -87,13 +74,9 @@ export class BookingProvider {
   }
 
   //create new booking
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userEmail) {
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let orders = [];
-    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
-    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, userName, userEmail) {
     let status = Enums.bookingStatus.Aceptada;
-    return new Promise<any>((resolve, reject) => {
+    return new Promise<any>((resolve) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
         this.generalProvider.getServerTime().then(time => {
           resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage, userName, userEmail));
@@ -149,10 +132,10 @@ export class BookingProvider {
   }
 
   async getStoreAsync(id: string) {
-    let store = await this.afs.collection("stores")
-      .doc(id).ref.get()
+    let store = await this.afs.collection("stores").doc(id).ref.get();
     return store;
   }
+
   getBookings() {
     return this.bookings;
   }
@@ -181,7 +164,6 @@ export class BookingProvider {
       this.afs.collection("bookings")
         .doc(bookingRef).ref.update({
           orders: booking.orders,
-          // bookingState:Enums.bookingStatus.asistida,
           stayConfirmed: true
         });
     }
@@ -203,7 +185,7 @@ export class BookingProvider {
     const db = firebase.firestore();
     const collection = db.collection('bookings');
     let query = collection.where('userId', '==', userId).where('bookingState', '==', 'aceptada');
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           book = doc.data();
@@ -242,7 +224,7 @@ export class BookingProvider {
 
   // Returns bookings array sorted in ascending order
   sortUpcomingBookings(bookings) {
-    return bookings.sort(function(a, b) {
+    return bookings.sort(function (a, b) {
       if (a.bookingDate > b.bookingDate) { return 1 }
       if (a.bookingDate < b.bookingDate) { return -1 }
       return 0;

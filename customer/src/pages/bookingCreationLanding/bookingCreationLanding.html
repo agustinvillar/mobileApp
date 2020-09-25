@@ -2,7 +2,7 @@
   <ion-navbar hideBackButton>
     <ion-buttons end>
       <button ion-button (click)="homePage()">
-        <img src="assets/icon/close_icon.svg"/>
+        <img src="assets/icon/close_icon.svg" />
       </button>
     </ion-buttons>
   </ion-navbar>
@@ -12,20 +12,23 @@
   <ion-grid>
     <div class="main-content-container">
       <ion-row>
-        <ion-col><h1>¡Tu reserva fue creada!</h1></ion-col>
+        <ion-col>
+          <h1>¡Tu reserva fue creada!</h1>
+        </ion-col>
       </ion-row>
       <ion-row class="content-row">
         <ion-col>
           <p>Podrás ver las reservas en la sección "Mis Reservas" dentro del menú.</p>
           <div class="screenshot-container">
-            <img src="assets/img/booking_screenshot.svg"/>
+            <img src="assets/img/booking_screenshot.svg" />
           </div>
-          <p class="text-bold">Recuerda que, dependiendo del restaurante, el mismo podría cobrarte costos extras si no cancelas la reserva a tiempo.</p>
+          <p class="text-bold">Recuerda que, dependiendo del restaurante, el mismo podría cobrarte costos extras si no
+            cancelas la reserva a tiempo.</p>
         </ion-col>
       </ion-row>
     </div>
   </ion-grid>
-  
+
   <ion-row class="footer-fixed">
     <button ion-button block outline color="primary" (click)="viewBookings()">ver reservas</button>
     <button ion-button block color="primary" (click)="editOrder()">pre ordenar comida</button>

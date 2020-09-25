@@ -1,14 +1,17 @@
 page-loginWithMail,
 .loginWithMail {
   .main-title {
-    margin: 2.7vh 0 1.85vh 0; /* 16px 0 11px 0 (325x593) */
+    margin: 2.7vh 0 1.85vh 0;
+    /* 16px 0 11px 0 (325x593) */
   }
+
   .login-form {
-    flex-grow: 1;    
+    flex-grow: 1;
   }
+
   .forgot-password {
     margin-bottom: 3.37vh;
     font-size: 1.6rem;
     text-decoration: underline;
-  }    
+  }
 }

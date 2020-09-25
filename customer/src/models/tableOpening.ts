@@ -3,19 +3,19 @@ import { OfferCupon } from "./offerCupon";
 import { ISrOpening } from "./srOpening";
 import { Extra } from "./extra";
 
-export class TableOpening implements ISrOpening{
+export class TableOpening implements ISrOpening {
   observations?: string;
   id?: string;
   userId?: string;
   storeId?: string;
   userName?: string;
-  userEmail?:string;
+  userEmail?: string;
   openedAt?: string;
   closedAt?: string;
   closed?: boolean;
-  tableFamilyId?:string;
+  tableFamilyId?: string;
   totalToPay?: number;
-  totalToPayWithPropina?:number;
+  totalToPayWithPropina?: number;
   offerCupon?: OfferCupon;
   propina?: number;
   discountAmmount?: number;

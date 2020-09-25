@@ -1,10 +1,10 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid *ngIf="showTutorial">
     <ion-slides pager #slides zoom="false">
-      <ion-slide *ngFor="let slide of slidesData">             
+      <ion-slide *ngFor="let slide of slidesData">
         <ion-row>
           <ion-col>
-            <img class="full-image" src="assets/img/{{ slide.img }}" alt=""/>
+            <img class="full-image" src="assets/img/{{ slide.img }}" alt="" />
           </ion-col>
         </ion-row>
         <ion-row class="content-row">
@@ -12,14 +12,14 @@
             <h1>{{ slide.title }}</h1>
             <p>{{ slide.description }}</p>
           </ion-col>
-        </ion-row>                    
+        </ion-row>
       </ion-slide>
     </ion-slides>
   </ion-grid>
   <div *ngIf="showTutorial" class="footer-fixed">
     <p text-center ion-text color="primary" class="link" (tap)="termsAndConditions()" tappable>
       Ver términos, condiciones y política de privacidad
-    </p>  
+    </p>
     <button ion-button block color="primary" (click)="skip()" margin-bottom>
       aceptar términos y condiciones
     </button>

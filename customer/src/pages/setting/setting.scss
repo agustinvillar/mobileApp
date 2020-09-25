@@ -1,7 +1,8 @@
-page-setting{
+page-setting {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
-  .top-right-button {    
+
+  .top-right-button {
     padding: 1rem 2rem;
   }
 
@@ -14,12 +15,13 @@ page-setting{
       margin-top: 0.75em;
       border-radius: 50%;
     }
-    .prof-image{
-        width: 7em;
-        height: 7em;
-        margin-top: 0.75em;
-        border-radius: 50%;
-        border: solid 1 black;
+
+    .prof-image {
+      width: 7em;
+      height: 7em;
+      margin-top: 0.75em;
+      border-radius: 50%;
+      border: solid 1 black;
     }
 
   }
@@ -41,8 +43,10 @@ page-setting{
     .link-lg {
       font-family: Poppins;
     }
+
     .content-margin-right {
       margin-right: 2rem;
+
       ion-row {
         ion-col {
           align-self: center;
@@ -53,51 +57,60 @@ page-setting{
 
     .content-margin {
       margin: 0 2rem;
+
       ion-row {
         margin-top: 1rem;
+
         ion-col {
           padding: 0;
         }
       }
     }
+
     .no-padding-bottom {
       padding-bottom: 0;
     }
+
     .margin-top {
       margin-top: 1rem;
     }
 
     .form-list {
       margin-top: 2rem;
-      
+
       ion-item {
         padding-left: 2rem;
+
         ion-label {
           display: none;
         }
+
         .text-input {
           width: 100%;
           margin: 0 0 1rem 0;
-          font-size: 1.4rem;          
+          font-size: 1.4rem;
         }
       }
     }
-  
+
     .list-no-border {
       .label {
         font-size: 1.4rem;
         white-space: normal;
         margin: 0.4rem;
       }
+
       ion-item {
         padding: 0 2rem;
 
         .item-inner {
           padding: 0;
+
           ion-icon {
             margin: 0 0 0 1rem;
           }
         }
+
         ion-avatar {
           img {
             border-radius: unset;
@@ -123,6 +136,7 @@ page-setting{
 
   .logout-block {
     margin-bottom: 1.4rem;
+
     ion-row {
       ion-col {
         text-align: center;
@@ -130,6 +144,7 @@ page-setting{
         font-size: 1.6rem;
         font-weight: 600;
         color: color($colors, primary);
+
         ion-icon {
           margin-right: 0.3rem;
           vertical-align: middle;

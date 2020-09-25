@@ -35,7 +35,6 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 })
 export class OrdersPage {
   readonly DEFAULT_STORE_LOGO: string = DEFAULT_STORE_LOGO;
-
   public orders: Array<Order>;
   public filteredOrders: Array<Order>;
   public filteredTakeAwayOrders: Array<Order>;
@@ -61,7 +60,6 @@ export class OrdersPage {
   bookingSubscription: Subscription;
   reviewed: boolean;
 
-
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
@@ -72,6 +70,10 @@ export class OrdersPage {
     public itemProvider: ItemProvider,
     public takeAwayProvider: TakeAwayOpeningProvider
   ) {
+    this.ordersMain();
+  }
+
+  ordersMain() {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
     this.payments = this.paymentProvider.getAll();
@@ -105,7 +107,7 @@ export class OrdersPage {
             this.shownDescriptions.push(order.orderNumber);
           });
         } else {
-          this.orders.forEach(order => this.getPayingUser(order));           
+          this.orders.forEach(order => this.getPayingUser(order));
           this.filterOrders();
         }
       }
@@ -185,6 +187,7 @@ export class OrdersPage {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
   }
+
   ionViewDidLeave() {
     this.canCancelInterval.clear();
   }
@@ -201,7 +204,8 @@ export class OrdersPage {
     } else {
       this.shownDescriptions.push(orderNumber);
     }
-  };
+  }
+
   showDescription(orderNumber: string) {
     return this.shownDescriptions.indexOf(orderNumber) !== -1;
   }
@@ -246,11 +250,11 @@ export class OrdersPage {
     });
   }
 
-  aMonthPassed(order){
+  aMonthPassed(order) {
     let orderDate = moment(order.orderDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
     let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
     let duration = moment.duration(moment(now, 'YYYY-MM-DD HH:mm').diff(moment(orderDate, 'YYYY-MM-DD HH:mm'))).asMonths();
-    if (duration <= 1){
+    if (duration <= 1) {
       return true;
     }
     return false;
@@ -264,7 +268,6 @@ export class OrdersPage {
       });
       subscriptionStore.unsubscribe();
     });
-
   }
 
   canCancel() {
@@ -284,6 +287,7 @@ export class OrdersPage {
       }
     });
   }
+
   filterBookingOrders() {
     this.filteredOrders = this.orders.filter(order => {
       return order.bookingId == this.booking.id
@@ -359,14 +363,13 @@ export class OrdersPage {
     });
   }
 
-
   deleteOrder(order) {
     this.orderProvider.deleteOrder(order.id);
   }
 
   refundAndCancel(order) {
     this.paymentProvider.refundByOrder(order.id).then(() => {
-      this.cancel(order).then(res => {
+      this.cancel(order).then(() => {
         this.hideLoader();
       })
     }).catch(() => {
@@ -432,8 +435,8 @@ export class OrdersPage {
     }
   }
 
-  hasReceipt(order: Order) {    
-    return (order.orderType == this.orderTypes.Reserva || order.status !== this.orderStatus.Preparando) 
+  hasReceipt(order: Order) {
+    return (order.orderType == this.orderTypes.Reserva || order.status !== this.orderStatus.Preparando)
       && !order.paidBy
       && !this.isTable;
   }
@@ -445,7 +448,7 @@ export class OrdersPage {
         if (table.tableOpenings[i].payingForAll && table.tableOpenings[i].id !== order.tableOpeningId) {
           order.paidBy = table.tableOpenings[i].userName;
           break;
-        }          
+        }
       }
     }
   }

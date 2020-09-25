@@ -1,5 +1,5 @@
 page-cart,
-.cart {  
+.cart {
   .info-container {
     flex: 1;
 
@@ -13,18 +13,21 @@ page-cart,
             font-size: 1.6rem;
             font-weight: 600;
             white-space: normal;
-           
+
             .extras-title {
               font-size: 1.6rem;
             }
           }
+
           .store-description {
             font-size: 1.4rem;
+
             .item-price {
               flex-grow: unset;
               align-self: flex-end;
-              font-size: 1.6rem;          
+              font-size: 1.6rem;
             }
+
             .link-lg {
               margin-top: 1rem;
             }

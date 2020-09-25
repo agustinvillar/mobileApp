@@ -5,9 +5,11 @@ page-chat-detail,
     height: 40px;
     position: absolute;
     bottom: 10px;
+
     &.left {
       left: 10px;
     }
+
     &.right {
       right: 10px;
     }
@@ -38,6 +40,7 @@ page-chat-detail,
 
   .message-wrapper {
     position: relative;
+
     &:last-child {
       margin-bottom: 10px;
     }
@@ -76,6 +79,7 @@ page-chat-detail,
         -webkit-transform: rotate(70deg) skew(5deg);
       }
     }
+
     &.right {
       background-color: color($colors, primary);
       color: #fff;

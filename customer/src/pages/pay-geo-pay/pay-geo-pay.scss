@@ -2,13 +2,16 @@ page-pay-geo-pay {
   ion-content {
     form {
       flex: 1;
+
       .form-list {
         flex: 1;
-        margin-top: 1.2rem;      
+        margin-top: 1.2rem;
+
         .item-ios ion-avatar ion-img,
         .item-ios ion-avatar img {
           border-radius: 0px;
         }
+
         ion-item {
           ion-label {
             h3 {
@@ -16,16 +19,17 @@ page-pay-geo-pay {
             }
           }
         }
-  
+
         .item-cvv {
-          margin-top: 2rem;      
+          margin-top: 2rem;
+
           ion-label {
             font-size: 1.4rem;
           }
         }
       }
     }
-  
+
     h3 {
       margin: 0 auto;
     }

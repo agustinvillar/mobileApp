@@ -10,7 +10,7 @@ import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
-@Component({ 
+@Component({
   selector: 'notificationUserAlert',
   template: ''
 })
@@ -19,14 +19,14 @@ export class NotificationUserAlert {
   notSubscription: Subscription;
 
   constructor(
-    private notificationUserProvider: NotificationUserProvider, 
-    public appCtrl: App, 
+    private notificationUserProvider: NotificationUserProvider,
+    public appCtrl: App,
     public swalProvider: SwalProvider,
-    public commonCodeProvider:CommonCodeProvider
-    ) { }
+    public commonCodeProvider: CommonCodeProvider
+  ) { }
 
   ngOnInit() {
-    this.notSubscription = this.notificationUserProvider.getUserNotifications().subscribe(notifications => {      
+    this.notSubscription = this.notificationUserProvider.getUserNotifications().subscribe(notifications => {
       notifications.forEach(notification => {
         this.displayNotification(notification);
       });
@@ -34,66 +34,62 @@ export class NotificationUserAlert {
   }
 
   displayNotification(notification: NotificationUser) {
-    if(notification.redirectTo!=""){
+    if (notification.redirectTo != "") {
       let confirmButton = this.getConfirmButton(notification);
-      this.alert(notification, confirmButton);     
-    }else{
+      this.alert(notification, confirmButton);
+    } else {
       this.alertSimple(notification);
     }
   }
 
   getConfirmButton(notification: NotificationUser) {
-    let btn : NotificationConfirmButton = { btnLabel: 'OK', btnAction: (() => {})};
+    let btn: NotificationConfirmButton = { btnLabel: 'OK', btnAction: (() => { }) };
     switch (notification.redirectTo) {
       case 'orders': {
-        btn = { 
-          btnLabel: 'Ver mis ordenes', 
-          btnAction: (() => this.appCtrl.getRootNav().push(OrdersPage)) 
+        btn = {
+          btnLabel: 'Ver mis ordenes',
+          btnAction: (() => this.appCtrl.getRootNav().push(OrdersPage))
         };
-        break;        
+        break;
       }
       case 'bookings': {
-        btn = { 
-          btnLabel: 'Ver mis reservas', 
-          btnAction: (() => this.appCtrl.getRootNav().push(SelectBookingPage)) 
+        btn = {
+          btnLabel: 'Ver mis reservas',
+          btnAction: (() => this.appCtrl.getRootNav().push(SelectBookingPage))
         };
-        break;        
+        break;
       }
-    }    
+    }
     return btn;
   }
 
   alert(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
     let type = notification.type !== undefined ? notification.type : 'info';
-
     this.swalProvider.showNotification(notification.msg, confirmButton.btnLabel, type);
-    
     let btn1 = document.getElementById("btnGiveOptionsAccept");
-    btn1.addEventListener("click", e =>{
-      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
-      this.removeNotification(notification).then(() =>{
+    btn1.addEventListener("click", () => {
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
+      this.removeNotification(notification).then(() => {
         confirmButton.btnAction();
       })
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", e =>{
+    btn2.addEventListener("click", () => {
       this.removeNotification(notification);
-      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     })
   }
 
   alertSimple(notification: NotificationUser) {
     let type = notification.type !== undefined ? notification.type : 'info';
-
     this.swalProvider.showNotificationSimple(notification.msg, type);
-    
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", e =>{
+    btn2.addEventListener("click", () => {
       this.removeNotification(notification);
-      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     })
   }
-  
+
   removeNotification(notification: NotificationUser) {
     return this.notificationUserProvider.deleteNotification(notification);
   }

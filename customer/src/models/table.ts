@@ -4,10 +4,10 @@ export class Table {
   capacity: number;
   isBusy?: boolean;
   qrCode?: string;
-  hasWaiter?:boolean;
-  hasMovement?:boolean;
-  notification?:boolean;
-  
+  hasWaiter?: boolean;
+  hasMovement?: boolean;
+  notification?: boolean;
+
   constructor() {
   }
 }

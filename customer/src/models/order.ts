@@ -20,19 +20,19 @@ export class Order {
   items: Array<CartItem>;
   isReviewed?: boolean;
   tableOpeningFamilyId?: string;
-  tableOpeningId?:string;
+  tableOpeningId?: string;
   takeAwayHour?: string;
   orderType: string;
   guestComment?: string;
   bookingId?: any;
-  orderDate?:string;
-  cancelSource?:Enums.cancelSource;
-  paymentId?:string;
-  closed?:boolean;
+  orderDate?: string;
+  cancelSource?: Enums.cancelSource;
+  paymentId?: string;
+  closed?: boolean;
   store: {
     id: string,
     name: string,
-    logoImage?:string
+    logoImage?: string
   };
   paidBy?: string;
   extras?: Array<Extra>;

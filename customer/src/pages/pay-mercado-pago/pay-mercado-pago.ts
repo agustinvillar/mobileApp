@@ -15,7 +15,6 @@ import { PayPage } from '../abstracts/payment';
   templateUrl: 'pay-mercado-pago.html',
 })
 export class PayMercadoPagoPage extends PayPage {
-
   cards: any;
   customerId: string;
   cardsId: string;
@@ -25,6 +24,10 @@ export class PayMercadoPagoPage extends PayPage {
     protected navParams: NavParams, private iab: InAppBrowser, private generalProvider: GeneralProvider,
     private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider) {
     super(loadingProvider, viewCtrl, navParams);
+    this.payMercadoPagoMain();
+  }
+
+  payMercadoPagoMain() {
     this.loadingProvider.dismiss();
     this.loadingProvider.present();
     this.checkout();

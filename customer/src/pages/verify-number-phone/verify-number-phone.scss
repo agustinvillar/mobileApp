@@ -2,6 +2,7 @@ page-verify-number-phone {
   ion-grid {
     .text-row {
       padding: 0 2rem;
+
       p {
         font-size: 1.6rem;
       }
@@ -9,9 +10,11 @@ page-verify-number-phone {
 
     ion-list {
       margin: 1% 0 !important;
+
       ion-item {
         .item-inner {
           padding-right: 0 !important;
+
           .text-input {
             width: 100%;
             margin: 0;
@@ -23,12 +26,14 @@ page-verify-number-phone {
 
     .img-row {
       margin-top: 11%;
+
       ion-col {
         text-align: center;
+
         img {
           height: 100%;
         }
       }
     }
-  }   
+  }
 }

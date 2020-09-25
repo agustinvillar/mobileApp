@@ -102,7 +102,6 @@ export class CloseTableCheckoutPage {
     public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider,
     private appRateProvider: ApprateProvider
   ) {
-  
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
   }
@@ -119,8 +118,6 @@ export class CloseTableCheckoutPage {
       storeId = this.store.id;
     }
     this.user = this.userProvider.getCurrentUser();
-
-
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableFamily = res;
       this.tableOpening = this.tableProvider.getCurrentTableOpening();
@@ -208,7 +205,7 @@ export class CloseTableCheckoutPage {
           let btn2 = document.getElementById("btnGiveOptionsCancel");
           btn2.addEventListener("click", e => {
             this.notificationUserProvider.deleteNotification(noti);
-            this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+            this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
           })
         }
       }
@@ -346,9 +343,9 @@ export class CloseTableCheckoutPage {
   }
 
   closeTableAndGoHome(paymentId) {
-    this.tableProvider.getTableFamilyFromIdQuery(this.tableFamily.id).then(res=>{
-      let aux:any = res;
-      this.tableFamily = aux; 
+    this.tableProvider.getTableFamilyFromIdQuery(this.tableFamily.id).then(res => {
+      let aux: any = res;
+      this.tableFamily = aux;
       this.executeCloseTableTransaction(paymentId)
     })
   }
@@ -401,7 +398,7 @@ export class CloseTableCheckoutPage {
         payMethod = await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand });
       } else {
         payMethod = PaymentType.EFECTIVO;
-      }        
+      }
       this.srIntegrationProvider.sendPaymentToSoftRestaurant(
         this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.tableFamilyId, null, this.tableOpening.tableNumber
       );
@@ -414,13 +411,14 @@ export class CloseTableCheckoutPage {
     }
   }
 
-
   toggleDetail() {
     this.hideDetail = !this.hideDetail;
   }
+
   toggleRUT() {
     this.hideRUT = !this.hideRUT;
   }
+
   showCustomTip() {
     this.hideTip = false;
     this.customTip();
@@ -502,19 +500,6 @@ export class CloseTableCheckoutPage {
         this.payWithCash(true);
       }
     })
-  }
-
-  backToStart() {
-    this.nav.push(HomePage);
-  }
-
-  presentPaymentConfirmation() {
-    let toast = this.toastCtrl.create({
-      message: "Tu pago ha sido confirmado!",
-      duration: 2000,
-      closeButtonText: "X"
-    });
-    toast.present();
   }
 
   getPromoCodes() {
@@ -621,21 +606,6 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  checkPaymentMethod() {
-    if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
-      this.dismiss();
-      this.swalAddCard();
-      return false;
-    }
-    if (this.payMethod == undefined) {
-      this.dismiss();
-      this.swalSelectPaymentMethod();
-      this.hideLoader();
-      return false;
-    }
-    return true;
-  }
-
   ionViewDidLeave() {
     if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
@@ -723,7 +693,7 @@ export class CloseTableCheckoutPage {
     btn.addEventListener("click", () => {
       this.loadingProvider.present();
       Swal.close();
-      this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
+      this.tableProvider.transactionPayAll(this.tableOpening, false).then(() => {
         this.tableOpening.payingForAll = false;
         this.loadingProvider.dismiss();
         this.nav.pop();
@@ -780,6 +750,7 @@ export class CloseTableCheckoutPage {
     this.loadingDiscounts = true;
     this.evaluateIfDiscountsApply();
   }
+
   dismiss() {
     this.hideLoader();
   }
@@ -814,5 +785,3 @@ export class CloseTableCheckoutPage {
   }
 
 }
-
-declare var kommunicate: any;

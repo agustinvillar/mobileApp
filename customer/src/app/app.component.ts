@@ -166,10 +166,10 @@ export class MyApp {
     public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
     public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider
   ) {
-    platform.ready().then(() => {
-      this.firebaseAnalytics.logEvent('mn_app_loaded', {loaded: true});
-      if (mobileAccessibility) {
-        mobileAccessibility.usePreferredTextZoom(false);
+    this.platform.ready().then(() => {
+      this.firebaseAnalytics.logEvent('mn_app_loaded', { loaded: true });
+      if (this.mobileAccessibility) {
+        this.mobileAccessibility.usePreferredTextZoom(false);
       }
       this.platform.registerBackButtonAction(() => {
         if (this.nav.canGoBack()) {
@@ -177,10 +177,10 @@ export class MyApp {
         }
       })
       this.checkVersionCompatibility();
-      networkProvider.initializeNetwork();
+      this.networkProvider.initializeNetwork();
       this.checkLocationPermission();
       this.startLocationInterval();
-      settingsProvider.serverStatus();
+      this.settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -200,7 +200,7 @@ export class MyApp {
       this.events.subscribe('network:online', () => {
         if (this.netUnavailable) {
           if (this.nav.canGoBack()) {
-            platform.registerBackButtonAction(() => {
+            this.platform.registerBackButtonAction(() => {
               if (this.nav.canGoBack()) {
                 this.nav.pop();
               }
@@ -217,7 +217,7 @@ export class MyApp {
         else {
           if (this.databaseStatus) {
             if (this.nav.canGoBack()) {
-              platform.registerBackButtonAction(() => {
+              this.platform.registerBackButtonAction(() => {
                 if (this.nav.canGoBack()) {
                   this.nav.pop();
                 }
@@ -227,12 +227,12 @@ export class MyApp {
           }
         }
       })
-      afAuth.authState.subscribe(authData => {
+      this.afAuth.authState.subscribe(authData => {
         this.tryToAuthenticate(authData);
       });
     });
 
-    events.subscribe('photo:Updated', (userphoto) => {
+   this.events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
     this.events.subscribe('user:logout', () => {
@@ -241,28 +241,34 @@ export class MyApp {
 
     this.events.subscribe('user:oAuthLogin', inLoginProcess => {
       if (inLoginProcess) { return this.isOAuthLogin = true; }
-      
-      afAuth.authState.pipe(take(1)).subscribe(authData => {
+
+      this.afAuth.authState.pipe(take(1)).subscribe(authData => {
         this.isOAuthLogin = false;
         this.tryToAuthenticate(authData);
       });
     });
   }
 
+  public setSubscriptions() {
+    if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
+      this.subscribedToNetworkStatus = true;
+    }
+  }
+  
   tryToAuthenticate(authData) {
-    if (!this.isOAuthLogin) { 
+    if (!this.isOAuthLogin) {
       if (authData) {
-        this.generalProvider.getJsonWebToken().then(res => {
+        this.generalProvider.getJsonWebToken().then(() => {
           this.mainFlow(authData);
-        }, err => {
+        }, () => {
           this.logout();
         });
       } else {
         // no auth
         this.user = null;
-        this.events.publish("gotTestingQuestion");   
+        this.events.publish("gotTestingQuestion");
         this.initGuestProviders();
-        this.loadingProvider.dismiss();  
+        this.loadingProvider.dismiss();
         this.nav.setRoot(LoginPage);
       }
       this.settingsProvider.serverStatus();
@@ -281,19 +287,19 @@ export class MyApp {
           // this.checkDatabase();
           let currentUser = this.userProvider.getCurrentUser();
           if (currentUser && currentUser.currentSession != user.currentSession) {
-            this.logout().then(res => {
+            this.logout().then(() => {
               this.swalProvider.showInfo(
                 'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
                 'warning'
               );
             })
-          } else {            
+          } else {
             this.userProvider.setCurrentUser(user);
             if (this.firstLoadCheck) {
               this.subscription = this.storeProvider.storesSubject.subscribe(res => {
                 if (res && res.length > 0) {
                   if (this.subscription) this.subscription.unsubscribe();
-                  this.userProvider.updateUserPositionWithUser(user).then(usu => {
+                  this.userProvider.updateUserPositionWithUser(user).then(() => {
                     let user = this.userProvider.getCurrentUser();
                     this.storeProvider.calculateDistance(user.lat, user.long);
                   });
@@ -307,7 +313,7 @@ export class MyApp {
             }
             if (this.firstLoad) {
               this.loadingProvider.present();
-              this.categoryProvider.init();              
+              this.categoryProvider.init();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
               this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
@@ -342,7 +348,6 @@ export class MyApp {
                 this.user = user;
                 this.checkNewNews(authData.uid);
                 user.emailVerified = true;
-                // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
                 this.userProvider.setLoggedIn();
                 if (this.firstLoadCheck || this.checkMorose) {
@@ -409,20 +414,20 @@ export class MyApp {
   }
 
   checkVersionCompatibility() {
-    this.settingsProvider.getConstantsOnce().then(res => {
+    this.settingsProvider.getConstantsOnce().then(() => {
       let result = this.settingsProvider.getCurrentMinVersion();
       if (!result) {
         if (this.platform.is('android')) {
           this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponible, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
           let btn = document.getElementById('btnGiveOptionsAccept');
-          btn.addEventListener('click', (e: Event) => {
+          btn.addEventListener('click', () => {
             this.market.open('com.menoouy.menoouy');
           })
         }
         else if (this.platform.is('ios')) {
           this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponible, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
           let btn = document.getElementById('btnGiveOptionsAccept');
-          btn.addEventListener('click', (e: Event) => {
+          btn.addEventListener('click', () => {
             this.market.open('1483860480');
           })
         }
@@ -431,23 +436,23 @@ export class MyApp {
   }
 
 
-  checkNewNews(userId){
-    this.newsProvider.getNewsByUser(userId).subscribe(n=>{
-      if(n && n.length > 0){
+  checkNewNews(userId) {
+    this.newsProvider.getNewsByUser(userId).subscribe(n => {
+      if (n && n.length > 0) {
         this.showNewsModal(n);
       }
     })
   }
-  
-  showNewsModal(news){
+
+  showNewsModal(news) {
     let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
-    news.forEach(n=>{
-    if(moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'),null,'[]')){
-      let newsModal = this.modalCtrl.create(NewsmodalPage, {news: n}, {cssClass: 'newsModal'});
+    news.forEach(n => {
+      if (moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'), null, '[]')) {
+        let newsModal = this.modalCtrl.create(NewsmodalPage, { news: n }, { cssClass: 'newsModal' });
         this.newsProvider.updateSended(n);
-      newsModal.present();
-    }
-  })
+        newsModal.present();
+      }
+    })
   }
 
 
@@ -503,7 +508,7 @@ export class MyApp {
       Diagnostic.getLocationAuthorizationStatus().then(success => {
         if (success == DENIED_ALWAYS) {
           this.nav.setRoot(LocationerrorPage);
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+          this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         }
         else {
           Diagnostic.requestLocationAuthorization().then(() => {
@@ -512,14 +517,14 @@ export class MyApp {
           }, err => {
             this.nav.setRoot(LocationerrorPage);
           });
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+          this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         }
       })
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
       this.nav.setRoot(LocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
   }
   activateLocationSwalIos() {
@@ -528,10 +533,10 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
+    btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300); });
   }
   activateGPS() {
     this.enteredSwal = true;
@@ -551,12 +556,8 @@ export class MyApp {
           this.nav.setRoot(LocationerrorPage);
         }
       });
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
-  }
-
-  hideLoader() {
-    this.loadingProvider.dismiss();
   }
 
   goToLiveService() {
@@ -635,7 +636,7 @@ export class MyApp {
               return;
             } else if (openedTable.payingForAll && !openedTable.closed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
               this.loadingProvider.present();
-              this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
+              this.nav.insertPages(0, [{ page: TableOpeningLandingPage, params: { storeId: tableFamily.storeId } }, { page: CloseTableCheckoutPage, params: { store: store } }]);
             } else if (openedTable.paidByOther && !openedTable.closed) {
               this.loadingProvider.present();
               this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
@@ -651,7 +652,7 @@ export class MyApp {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
                 this.loadingProvider.dismiss();
               } else {
-                if(openedTable.isPayingFlow){
+                if (openedTable.isPayingFlow) {
                   this.tableProvider.transactionIsOnPayPage(openedTable, false);
                 }
                 this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
@@ -666,7 +667,7 @@ export class MyApp {
       this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
       this.tableProvider.stopSubscriptionToTableFamily();
-      this.redirectAfterLogin();  
+      this.redirectAfterLogin();
     }
   }
 
@@ -682,95 +683,13 @@ export class MyApp {
       }
     });
   }
-  public setSubscriptions() {
-    if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
-      this.subscribedToNetworkStatus = true;
-    }
+
+  hideLoader() {
+    this.loadingProvider.dismiss();
   }
 
   databaseError() {
     this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente más tarde.', 'error');
-  }
-  initializeFirebase() {
-    if (!this.platform.is("core")) {
-      this.firebase.subscribe("all");
-      this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
-    }
-  }
-
-  initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => { });
-    this.firebase.onTokenRefresh().subscribe(token => { })
-    this.subscribeToPushNotifications();
-  }
-
-  initializeFirebaseIOS() {
-    this.firebase.hasPermission().then(permission => {
-      if (!permission.isEnabled) {
-        this.firebase.grantPermission()
-          .then(() => {
-            this.firebase.getToken().then(token => { });
-            this.firebase.onTokenRefresh().subscribe(token => { })
-            this.subscribeToPushNotifications();
-          })
-          .catch(e => {
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: "App Component",
-              function: "initializeFirebaseIOS",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(error)
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-          });
-      }
-    });
-  }
-
-  subscribeToPushNotifications() {
-    this.firebase.onNotificationOpen().subscribe((response) => {
-      if (response.tap) {
-        //Received while app in background (this should be the callback when a system notification is tapped)
-        //This is empty for our app since we just needed the notification to open the app
-      } else {
-        //received while app in foreground (show a toast)
-        let toast = this.toastCtrl.create({
-          message: response.body,
-          duration: 3000
-        });
-        toast.present();
-      }
-    });
-  }
-
-  pushsetup() {
-    const options: PushOptions = {
-      android: {
-        senderID: 'here you SENDER IR from FCM'
-      },
-      ios: {
-        alert: 'true',
-        badge: true,
-        sound: 'false'
-      },
-      windows: {}
-    };
-
-    const pushObject: PushObject = this.push.init(options);
-
-    pushObject.on('notification').subscribe((notification: any) => {
-      if (notification.additionalData.foreground) {
-        this.swalProvider.showInfo(notification.message, 'info');
-      }
-    });
-
-    pushObject.on('registration').subscribe((registration: any) => {
-      //do whatever you want with the registration ID
-    });
-
-    pushObject.on('error').subscribe(error => alert('Error with Push plugin' + error));
   }
 
 
@@ -782,13 +701,13 @@ export class MyApp {
       this.swalProvider.showClearCart();
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
       });
     } else {
       this.proceedOpenPage(page);
@@ -807,10 +726,6 @@ export class MyApp {
         this.checkTableOpeningFamily();
       }
     }
-  }
-
-  viewAccount() {
-    this.nav.push(SettingPage);
   }
 
   initGuestProviders() {

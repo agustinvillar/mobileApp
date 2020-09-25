@@ -21,6 +21,10 @@ export class GeoPayAddCardPage extends AddCardPage {
     protected loadingProvider: LoadingProvider, private geopay: GeoPayProvider, private swalProvider: SwalProvider,
     private iab: InAppBrowser) {
     super(viewCtrl, loadingProvider);
+    this.geoPayAddCardMain();
+  }
+
+  geoPayAddCardMain(){
     this.store = this.navParams.get('store');
     this.show();
   }
@@ -36,12 +40,9 @@ export class GeoPayAddCardPage extends AddCardPage {
           `&email=${response.Email}` +
           `&commerceOperation=${code}` +
           `&url=${response.CallbackUrl}`;
-
         const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
         const browser = this.iab.create(url, '_blank', options);
         const subExit = browser.on('exit').subscribe(() => { this.finish(); });
-        const subLoadStop = browser.on('loadstop').subscribe(() => { setTimeout(() => { this.loadingProvider.dismiss(); }, 200); });
-
         this.geopay.listenAddCardReference(code).subscribe(doc => {
           if (doc.status != undefined) {
             if (doc.status === true) {
@@ -57,9 +58,7 @@ export class GeoPayAddCardPage extends AddCardPage {
           }
         });
       });
-
-
-    }).catch(e => {
+    }).catch(() => {
       this.swalProvider.showNotification('Ocurrió un error, por favor intentelo nuevamente.', 'OK', 'error');
       this.dispose();
     });

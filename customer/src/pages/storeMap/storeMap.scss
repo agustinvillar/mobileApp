@@ -1,28 +1,28 @@
 page-storeMap {
   ion-content {
-  background: rgb(229, 227, 223);
-}
-
-page-home #map {
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 150ms ease-in
-}
-
-.home-page{
-  #map{
-    height: 100%;
-    width: 100%;
+    background: rgb(229, 227, 223);
   }
-}
 
-page-home #map.show-map {
-  opacity: 1;
-}
+  page-home #map {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 150ms ease-in
+  }
 
-#map {
-  width: 100%;
-  height: 100%;
-}
+  .home-page {
+    #map {
+      height: 100%;
+      width: 100%;
+    }
+  }
+
+  page-home #map.show-map {
+    opacity: 1;
+  }
+
+  #map {
+    width: 100%;
+    height: 100%;
+  }
 }

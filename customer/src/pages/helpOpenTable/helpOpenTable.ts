@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-// import { NavController, NavParams, Platform, LoadingController } from 'ionic-angular';
 
 @Component({
   selector: 'help-open-table',

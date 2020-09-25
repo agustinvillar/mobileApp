@@ -10,12 +10,6 @@ import { ServicesProvided } from '../../models/ServicesProvided';
 import { MoodInPlace } from '../../models/MoodInPlace';
 import { PROD_VERSION } from '../constants';
 
-/*
-  Generated class for the SettingsProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class SettingsProvider {
   private serverstatus: boolean;
@@ -94,7 +88,7 @@ export class SettingsProvider {
   getOrderNumberAndIncrease() {
     const documentReference = this.afs.doc<settings>('settings/' + 'order');
     // running the transaction
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       return firebase.firestore().runTransaction(t => {
         return t.get(documentReference.ref)
           .then(doc => {

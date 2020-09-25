@@ -21,14 +21,18 @@ export class ModalReceiptsPage {
     public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     public platform: Platform, public loadingProvider: LoadingProvider
   ) {
-    platform.registerBackButtonAction(() => {
+    this.modalReceiptsMain();
+  }
+
+  modalReceiptsMain(){
+    this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();
       } else {
         this.nav.setRoot(LandingPage)
       }
     });
-    this.myPayments = paymentProvider.getAll();
+    this.myPayments = this.paymentProvider.getAll();
     this.myPayments.sort((p1, p2) => {
       const dateP1 = moment(p1.paymentDate);
       const dateP2 = moment(p2.paymentDate);
@@ -48,14 +52,12 @@ export class ModalReceiptsPage {
   getDate(date) {
     return moment(date).format("DD/MM/YYYY");
   }
+
   getTime(date) {
     return moment(date).format("HH:mm");
   }
+
   seeReceipt(payment: Payment) {
     this.nav.push(ModalReceiptDetailsPage, { payment: payment });
   }
-  dismiss() {
-    this.viewCtrl.dismiss();
-  }
-
 }

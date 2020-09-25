@@ -9,21 +9,13 @@ import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { DEFAULT_STORE_LOGO } from '../constants';
 import { ItemProvider } from '../item/item';
 import { SwalProvider } from '../swal/swal';
-import { StoreProvider } from '../store/store';
 
-/*
- Generated class for the CartProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class CartProvider {
   private cart: Cart;
   private userId: string;
 
-  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public swalProvider:SwalProvider,
-    private storeProvider: StoreProvider) {
+  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public swalProvider: SwalProvider) {
     this.clearCart();
   }
 
@@ -37,10 +29,10 @@ export class CartProvider {
     };
   }
 
-
   getCartUserId() {
     return this.userId;
   }
+  
   //calculate amount of items in carts
   calculateItemsCount() {
     let itemCount = 0;
@@ -52,10 +44,10 @@ export class CartProvider {
   // add item to cart
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean) {
     let itemFound = false;
-    if(!item.priceWithDiscount){
+    if (!item.priceWithDiscount) {
       item.priceWithDiscount = item.price;
     }
-    if(!item.priceWithDiscountTA){
+    if (!item.priceWithDiscountTA) {
       item.priceWithDiscountTA = item.priceTA;
     }
     options = (options && options.length) ? options : null;
@@ -82,37 +74,37 @@ export class CartProvider {
     // if item can not be found, add item object to cart
     if (!itemFound) {
       let subtotal;
-      if(itemIsTA && item.priceTA && item.priceTA>0){
+      if (itemIsTA && item.priceTA && item.priceTA > 0) {
         subtotal = item.priceTA;
-        if(item.promotions && item.promotions.activated){
+        if (item.promotions && item.promotions.activated) {
           subtotal = item.priceWithDiscountTA
         }
-        else{
-          if(store && store.categoryStore){
+        else {
+          if (store && store.categoryStore) {
             let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-            if(cat.promotions && cat.promotions.activated){
-                subtotal = item.priceWithDiscountTA
+            if (cat.promotions && cat.promotions.activated) {
+              subtotal = item.priceWithDiscountTA
             }
           }
         }
       }
-      else{
+      else {
         subtotal = item.price;
-        if(item.promotions && item.promotions.activated){
+        if (item.promotions && item.promotions.activated) {
           subtotal = item.priceWithDiscount;
         }
-        else{
-          if(store && store.categoryStore){
+        else {
+          if (store && store.categoryStore) {
             let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-            if(cat.promotions && cat.promotions.activated){
-                subtotal = item.priceWithDiscount
+            if (cat.promotions && cat.promotions.activated) {
+              subtotal = item.priceWithDiscount
             }
           }
         }
       }
       if (options && options.length) {
         options.forEach(opt => {
-          subtotal +=( Number(opt.price) *  Number(opt.qty));
+          subtotal += (Number(opt.price) * Number(opt.qty));
         });
       }
       if (!store.logoImage) {
@@ -126,10 +118,10 @@ export class CartProvider {
         };
       }
       let price;
-      if(itemIsTA && item.priceTA && item.priceTA>0){
+      if (itemIsTA && item.priceTA && item.priceTA > 0) {
         price = item.priceTA;
       }
-      else{
+      else {
         price = item.price;
       }
       this.cart.items.push(
@@ -138,10 +130,10 @@ export class CartProvider {
           name: item.name,
           softId: item.softId || '',
           guestComment: guestComment,
-          priceWithDiscount: item.priceWithDiscount?item.priceWithDiscount:null,
-          priceWithDiscountTA: item.priceWithDiscountTA?item.priceWithDiscountTA:null,
+          priceWithDiscount: item.priceWithDiscount ? item.priceWithDiscount : null,
+          priceWithDiscountTA: item.priceWithDiscountTA ? item.priceWithDiscountTA : null,
           price: price,
-          priceTA: item.priceTA?item.priceTA:null,
+          priceTA: item.priceTA ? item.priceTA : null,
           itemIsTA: itemIsTA,
           quantity: quantity,
           thumbnail: item.thumbnail,
@@ -200,15 +192,15 @@ export class CartProvider {
     let allIts = this.itemProvider.getAllMemory();
     let foundIt;
     let auxArray = [];
-    for(let cartIt of this.cart.items){
-      foundIt = allIts.find(it=>{
+    for (let cartIt of this.cart.items) {
+      foundIt = allIts.find(it => {
         return it.id === cartIt.id && it.isActive;
       });
-      if(foundIt){
+      if (foundIt) {
         auxArray.push(cartIt);
       }
     }
-    if(this.cart.items.length != auxArray.length){
+    if (this.cart.items.length != auxArray.length) {
       this.swalProvider.showInfo('Un artículo de su carrito ya no se encuentra disponible', 'error');
     }
     this.cart.items = auxArray;

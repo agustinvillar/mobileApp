@@ -4,8 +4,8 @@ export class OfferCupon {
   code: string;
   validUntil: string;
   quantity?: number;
-  discountPercent?:number;
-  discountNumber?:number;
+  discountPercent?: number;
+  discountNumber?: number;
   active?: boolean;
 
   constructor() {

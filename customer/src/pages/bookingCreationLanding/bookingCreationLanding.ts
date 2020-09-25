@@ -15,7 +15,6 @@ import { ApprateProvider } from '../../providers/apprate/apprate';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 
-
 @Component({
   selector: 'page-bookingCreationLanding',
   templateUrl: 'bookingCreationLanding.html'
@@ -56,16 +55,15 @@ export class BookingCreationLandingPage {
   homePage() {
     if (this.cart.total > 0) {
       this.swalProvider.showClearCart();
-
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.nav.setRoot(LandingPage);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
       });
     }
     else {
@@ -80,28 +78,5 @@ export class BookingCreationLandingPage {
   editOrder() {
     this.analyitcsProvider.logButtonClicked('bookingStepPreOrder', 'BOOKING_CREATION_LANDING');
     this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
-  }
-
-  closeTable() {
-    let alert = this.alertController.create({
-      title: 'Cierre de Mesa',
-      subTitle: '¿Seguro de cerrar tu mesa?',
-      buttons: [
-        {
-          text: 'Cancelar',
-          handler: data => {
-          }
-        },
-        {
-          text: 'Cerrar',
-          handler: data => {
-            this.cartProvider.emptyCart();
-            this.nav.setRoot(CloseTablePage);
-          }
-        }
-      ]
-    });
-
-    alert.present();
   }
 }

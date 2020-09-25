@@ -7,28 +7,31 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <p class="main-title">ingresa tus datos para iniciar sesión</p>
-    
+
     <!-- Login form -->
     <ion-list no-lines class="login-form form-list" [formGroup]="loginForm">
       <ion-item>
         <ion-label stacked>Correo electrónico</ion-label>
         <ion-input type="email" formControlName="email" placeholder="correo electrónico" text-center></ion-input>
       </ion-item>
-      <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El correo electrónico es requerido</p>
-      <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un correo electrónico válido</p>
+      <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El correo electrónico es
+        requerido</p>
+      <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un correo electrónico
+        válido</p>
 
       <ion-item>
         <ion-label stacked>Contraseña</ion-label>
         <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
       </ion-item>
-      <p class="error-msg" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">La contraseña es requerida</p>
+      <p class="error-msg" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">La contraseña es
+        requerida</p>
     </ion-list>
   </ion-grid>
 
   <div class="footer-fixed">
     <p text-center ion-text color="primary" class="forgot-password" (tap)="forgotPassword()" tappable>
       ¿Olvidaste tu contraseña?
-    </p>  
+    </p>
     <button ion-button block color="primary" (click)="login()" margin-bottom [disabled]="disableLogin()">
       iniciar sesión
     </button>

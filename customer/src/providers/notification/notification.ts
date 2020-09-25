@@ -2,12 +2,6 @@ import { Injectable } from '@angular/core';
 import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
 import { OrderNotification } from "../../models/order-notification";
 
-/*
- Generated class for the NotificationProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class NotificationProvider {
   private notiCollection: AngularFirestoreCollection<OrderNotification>;
@@ -16,11 +10,11 @@ export class NotificationProvider {
   constructor(public afs: AngularFirestore) {
   }
 
-  // find notifications by userId
   init(userId) {
     this.userId = userId;
     this.notiCollection = this.afs.collection<OrderNotification>('notifications/' + this.userId + '/orders');
   }
+  
   destroy(){
     this.userId = "";
     this.notiCollection = null;

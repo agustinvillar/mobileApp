@@ -4,11 +4,13 @@ page-reviewStore {
     font-size: 2.6rem;
     font-weight: 600;
   }
-  .icon-col { 
+
+  .icon-col {
     flex-grow: unset;
     white-space: nowrap;
     font-weight: 600;
     font-size: 1.6rem;
+
     ion-chip {
       .label {
         font-size: 1.4rem;
@@ -23,7 +25,8 @@ page-reviewStore {
 
     .img-col {
       flex-grow: unset;
-      margin-right: 0.6rem;    
+      margin-right: 0.6rem;
+
       img {
         max-width: unset;
       }
@@ -36,10 +39,12 @@ page-reviewStore {
       font-size: 1.6rem;
       font-weight: 600;
     }
+
     .scores-row {
       margin: 0 -4.15vw;
       text-align: center;
       font-size: 1.2rem;
+
       ion-col {
         .label {
           margin: 1rem 0;
@@ -57,14 +62,16 @@ page-reviewStore {
       font-size: 1.6rem;
       font-weight: 600;
     }
+
     .textarea-container {
       padding: 0.4rem 0;
+
       textarea {
         border: solid 1px color($colors, light-dark) !important;
         height: 12vh;
         font-size: 1.4rem;
         font-weight: normal;
       }
-    } 
+    }
   }
 }

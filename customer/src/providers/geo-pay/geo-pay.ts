@@ -6,14 +6,11 @@ import { GeneralProvider } from './../API/general/general';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { DateTime } from 'ionic-angular';
 
 @Injectable()
 export class GeoPayProvider implements IPaymentProvider {
 
-  constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider) {
-
-  }
+  constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider) { }
 
   deleteCard(card: Card, store?: Store): Promise<Card[]> {
     return this.generalProvider.getJsonWebToken().then(token => {
@@ -75,7 +72,6 @@ export class GeoPayProvider implements IPaymentProvider {
   pay(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
     storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
     fingerPrint?: string) {
-
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/Payment';
       const options = {
@@ -102,7 +98,6 @@ export class GeoPayProvider implements IPaymentProvider {
   authorizePayment(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
     storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
     fingerPrint?: string) {
-
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/AuthorizePayment';
       const options = {

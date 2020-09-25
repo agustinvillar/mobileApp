@@ -2,6 +2,7 @@ page-map {
   .back-button {
     color: color($colors, black);
   }
+
   .scroll-content {
     margin-top: 0 !important;
   }
@@ -12,22 +13,26 @@ page-map {
     .swal2-header {
       height: 0;
     }
+
     .swal2-content {
       flex: 1;
     }
+
     .logo-container {
       width: 25%;
+
       img {
         border-radius: 12px;
       }
     }
-    
-    .icon-col { 
+
+    .icon-col {
       flex-grow: unset;
       white-space: nowrap;
       font-weight: 600;
       font-size: 1.6rem;
     }
+
     .new-badge {
       border-radius: 12px;
       padding: 0.4rem 0.8rem;
@@ -36,11 +41,13 @@ page-map {
       font-size: 1.4rem !important;
       align-self: center;
     }
+
     .img-col {
       img {
         max-width: unset;
       }
     }
+
     .swal2-confirm {
       width: 65%;
       color: color($colors, primary) !important;

@@ -2,15 +2,11 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { OfferCupon } from "../../models/offerCupon";
 
-
 @Injectable()
 export class OfferCuponProvider {
-  private userId: string;
   private offerCuponsCollection: AngularFirestoreCollection<OfferCupon>;
 
-  constructor(public afs: AngularFirestore) {
-
-  }
+  constructor(public afs: AngularFirestore) { }
 
   // find orders by userId, sort by created time
   init() {

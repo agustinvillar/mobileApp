@@ -13,7 +13,6 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { Extra } from '../../models/extra';
 
-
 @Injectable()
 export class OrderProvider {
   private userId: string;
@@ -23,7 +22,6 @@ export class OrderProvider {
   public tableOrders: Array<Order> = [];
   public allOrders: Array<Order> = [];
   public famOrders:Array<Order> = [];
-
   private orderCollection: AngularFirestoreCollection<Order>;
   private famOrdersSubscription: Subscription;
 
@@ -91,7 +89,6 @@ export class OrderProvider {
     const collection = db.collection('orders');
     let query = collection.where('userId', '==', this.userId)
     collection.where('tableOpeningFamilyId', '==', famId)
-
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -134,9 +131,10 @@ export class OrderProvider {
 
   getCurrentTA(userId) {
     return this.afs.collection<Order>('orders',
-      ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
+      ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(() => {
       });
   }
+
   getCurrentTAList(userId) {
     let ta;
     let tas = [];
@@ -175,9 +173,7 @@ export class OrderProvider {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let i = now.day();
-      let nowString = now.format("YYYY-MM-DD");
       let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-      let nowFormatted = JSON.parse(JSON.stringify(nowString));
       if (orderType == Enums.orderType.Mesa) {
         takeAwayHour = "Resto";
         orderDate = nowStringHours;
@@ -219,14 +215,13 @@ export class OrderProvider {
   }
   // create new order
   add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
-    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
+    bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, logoImage, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-    let nowFormatted = JSON.parse(JSON.stringify(nowString));
     if (orderType == Enums.orderType.Mesa) {
       takeAwayHour = "Resto";
       orderDate = nowStringHours;

@@ -6,14 +6,11 @@ import { Platform } from 'ionic-angular';
 @Injectable()
 export class AnalyticsProvider {
 
-  constructor(private firebaseAnalytics: FirebaseAnalytics, private platform: Platform) {
+  constructor(private firebaseAnalytics: FirebaseAnalytics, private platform: Platform) { }
 
-  }
-
-
-  logButtonClicked(action, pageName){
-    if(BUILD_TYPE == 'PRODUCTION'){
-      this.firebaseAnalytics.logEvent(action, {page: pageName})
+  logButtonClicked(action, pageName) {
+    if (BUILD_TYPE == 'PRODUCTION') {
+      this.firebaseAnalytics.logEvent(action, { page: pageName })
     }
   }
 

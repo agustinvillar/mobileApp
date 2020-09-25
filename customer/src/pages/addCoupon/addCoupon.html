@@ -19,20 +19,15 @@
     </ion-list>
 
     <ion-row class="img-row">
-      <ion-col><img src="assets/img/add_coupon_img.svg"/></ion-col>
+      <ion-col><img src="assets/img/add_coupon_img.svg" /></ion-col>
     </ion-row>
   </ion-grid>
 
   <ion-row text-center class="footer-fixed">
-    <button ion-button block
-      class="button-with-icon"
-      color="primary"
-      [disabled]="!code"
-      (click)="addCupon()"
-    >
+    <button ion-button block class="button-with-icon" color="primary" [disabled]="!code" (click)="addCupon()">
       <ion-row>
         <ion-col class="icon-col">
-          <img src="assets/icon/more_white_icon.svg">   
+          <img src="assets/icon/more_white_icon.svg">
         </ion-col>
         <ion-col>
           agregar un cupón

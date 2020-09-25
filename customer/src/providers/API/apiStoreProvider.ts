@@ -13,15 +13,15 @@ export class ApiStoreProvider {
 
   constructor(
     private http: HttpClient, private generalProvider: GeneralProvider, public logProvider: LogProvider
-  ) {}
+  ) { }
 
   sendTableOpeningSR(store: Store, tableNumber, tableCapacity: Number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendTable';
-      const body = { 
-        storeId: Number(store.softId), 
-        tableNumber: tableNumber, 
-        guestQuantity: tableCapacity 
+      const body = {
+        storeId: Number(store.softId),
+        tableNumber: tableNumber,
+        guestQuantity: tableCapacity
       }
       const options = {
         headers: new HttpHeaders()
@@ -45,10 +45,10 @@ export class ApiStoreProvider {
   sendTableClosedSR(store: Store, tableNumber, tableOpeningId: string) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/CloseTable';
-      const body = { 
-        storeId: Number(store.softId), 
-        tableNumber: tableNumber, 
-        tableOpeningId: tableOpeningId 
+      const body = {
+        storeId: Number(store.softId),
+        tableNumber: tableNumber,
+        tableOpeningId: tableOpeningId
       }
       const options = {
         headers: new HttpHeaders()
@@ -72,9 +72,9 @@ export class ApiStoreProvider {
   sendOrderToStoreSR(store: Store, tableNumber: Number, orders: Array<ItemSoftRestaurant>, observations: String) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendOrder';
-      const body = { 
-        storeId: Number(store.softId), 
-        tableNumber: tableNumber, 
+      const body = {
+        storeId: Number(store.softId),
+        tableNumber: tableNumber,
         notes: observations,
         orders: orders
       };
@@ -101,11 +101,11 @@ export class ApiStoreProvider {
   sendPaymentToSR(store: Store, totalToPay: Number, payMethod: string, tableNumber: Number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendPayment';
-      const body = { 
-        storeId: Number(store.softId), 
-        tableNumber: tableNumber, 
-        monto: totalToPay, 
-        formapago: payMethod, 
+      const body = {
+        storeId: Number(store.softId),
+        tableNumber: tableNumber,
+        monto: totalToPay,
+        formapago: payMethod,
         efectivo: (payMethod == PaymentType.EFECTIVO)
       };
       const options = {

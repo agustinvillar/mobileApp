@@ -3,27 +3,32 @@ page-bookingCreationLanding {
     display: flex;
     flex-direction: column;
     flex: 1;
+
     h1 {
       margin: 0;
     }
+
     .content-row {
       flex: 1;
       align-content: center;
+
       p {
         font-size: 1.6rem;
         margin: 0 0 0.8rem 0;
       }
+
       .screenshot-container {
         text-align: center;
         margin: 1.6rem 0;
         box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
-        
+
         img {
           vertical-align: middle;
         }
       }
     }
   }
+
   .button {
     margin-top: 1rem;
   }
