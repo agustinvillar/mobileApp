@@ -12,11 +12,12 @@ export class ResizableImageComponent {
   @Input('class') class: string = '';
   @Input('alt') alt: string = '';
   @Input('imageViewer') imageViewer: boolean = false;
+  imageSrc: string = '';
 
   constructor(public commonCodeProvider: CommonCodeProvider) {}
 
-  getResizedImg() {
-    return this.commonCodeProvider.getResizedImg(this.imgUrl, this.size, this.mainFolder);
+  async ngOnInit() {
+    this.imageSrc = await this.commonCodeProvider.getResizedImg(this.imgUrl, this.size);
   }
 
   handleImgError(ev) {

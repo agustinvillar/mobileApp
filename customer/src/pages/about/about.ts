@@ -47,6 +47,7 @@ export class AboutPage {
   readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
+  readonly STORE_PHOTOS_SIZE: number = 800;
 
   user: any;
   store: Store;
@@ -121,7 +122,6 @@ export class AboutPage {
       this.store.isFav = false;
   }
 
-
   ionViewDidLeave() {
     this.cart = this.cartProvider.get();
     this.storeChecks();
@@ -193,7 +193,8 @@ export class AboutPage {
       }
     }
   }
-  ionViewWillEnter() {
+
+  async ionViewWillEnter() {
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -220,6 +221,7 @@ export class AboutPage {
         }
       }
     });
+    await this.getResizedPhotos();
     this.menuCtrl.enable(false);
   }
 
@@ -548,7 +550,14 @@ export class AboutPage {
     e.target.className = "background-secondary";
   }
 
-  getResizedImg(imgUrl, size) {
-    return this.commonCodeProvider.getResizedImg(imgUrl, size);
+  async getResizedPhotos() {
+    this.store.resizedPhotos = [];
+    if (this.store && this.store.photos) {
+      for (let i = 0; i < this.store.photos.length; i++) {
+        const photo = this.store.photos[i];      
+        const resizedPhoto = await this.commonCodeProvider.getResizedImg(photo, this.STORE_PHOTOS_SIZE);
+        this.store.resizedPhotos.push({ resized: resizedPhoto, original: photo });
+      }
+    }
   }
 }

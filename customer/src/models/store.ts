@@ -59,6 +59,7 @@ export class Store {
   phone?: string;
   photo?: string;
   photos?: Array<string>;
+  resizedPhotos?: Array<any>;
   price?: number;
   promotions?: Array<Promotions>;
   publicInPlace?: string;
