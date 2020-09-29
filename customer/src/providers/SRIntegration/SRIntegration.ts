@@ -20,6 +20,18 @@ export class SRIntegrationProvider {
   private externalOrderCollection: AngularFirestoreCollection<ExternalOrder>;
   readonly TA_TABLE_PREFIX = 'TA-';
   readonly TA_TABLE_CAPACITY = 1;
+  private defaultCutleryOrder: any = {
+    id: '01005',
+    itemId: null,
+    name: 'Cubiertos',
+    variations: []
+  };
+  private defaultFeeOrder: any = {
+    id: '10046',
+    itemId: null,
+    name: 'Servicio Menoo',
+    variations: []
+  };
 
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
@@ -87,9 +99,10 @@ export class SRIntegrationProvider {
   
       //check si ya no se habia cerrado la mesa para no duplicar envio a SR
       if (doc.exists && !doc.data().closed) {
-        let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+        await this.sendCutleryAndFee(store, tableOpening);
         await this.apiStoreProvider.sendTableClosedSR(store, tableOpening.tableNumber, tableOpening.tableFamilyId)
-  
+        
+        let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
         this.externalTableOpeningCollection.doc(tableOpening.tableFamilyId).update({
           closed: true,
           closedAt: closedAt
@@ -107,6 +120,23 @@ export class SRIntegrationProvider {
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
+    }
+  }
+
+  async sendCutleryAndFee(store: Store, tableOpening: TableOpening) { 
+    if (store.cutlery && store.culteryPrice) {
+      // this.defaultCutleryOrder.price = store.culteryPrice;
+      // this.defaultCutleryOrder.quantity = 1;
+      // this.defaultCutleryOrder.quantity = tableOpening.customersServed;  
+      this.defaultFeeOrder.price = 15;
+      this.defaultFeeOrder.quantity = 1;
+
+      // await this.apiStoreProvider.sendOrderToStoreSR(
+      //   store, tableOpening.tableNumber, [this.defaultCutleryOrder], ''
+      // ); 
+      await this.apiStoreProvider.sendOrderToStoreSR(
+        store, tableOpening.tableNumber, [this.defaultFeeOrder], ''
+      ); 
     }
   }
 
