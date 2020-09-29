@@ -125,15 +125,15 @@ export class SRIntegrationProvider {
 
   async sendCutleryAndFee(store: Store, tableOpening: TableOpening) { 
     if (store.cutlery && store.culteryPrice) {
-      this.defaultCutleryOrder.price = store.culteryPrice;
-      this.defaultCutleryOrder.quantity = 1;
+      // this.defaultCutleryOrder.price = store.culteryPrice;
+      // this.defaultCutleryOrder.quantity = 1;
       // this.defaultCutleryOrder.quantity = tableOpening.customersServed;  
       this.defaultFeeOrder.price = 15;
       this.defaultFeeOrder.quantity = 1;
 
-      await this.apiStoreProvider.sendOrderToStoreSR(
-        store, tableOpening.tableNumber, [this.defaultCutleryOrder], ''
-      ); 
+      // await this.apiStoreProvider.sendOrderToStoreSR(
+      //   store, tableOpening.tableNumber, [this.defaultCutleryOrder], ''
+      // ); 
       await this.apiStoreProvider.sendOrderToStoreSR(
         store, tableOpening.tableNumber, [this.defaultFeeOrder], ''
       ); 
