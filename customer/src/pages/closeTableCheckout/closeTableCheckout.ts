@@ -315,7 +315,7 @@ export class CloseTableCheckoutPage {
     this.listenToSubscription = false;
     this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), isPOS, this.booking).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
-      this.listenToSubscription = true;
+      if(!this.tableOpening.confirmationCash) this.listenToSubscription = true;
     });
   }
 
