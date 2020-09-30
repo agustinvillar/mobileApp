@@ -13,29 +13,30 @@ import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { PaymentProvider } from '../payment/payment';
 import { ExternalOrder } from '../../models/ExternalOrder';
 import { PaymentType } from '../enums';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { SettingsProvider } from '../settings/settings';
 
 @Injectable()
 export class SRIntegrationProvider {
-  private externalTableOpeningCollection: AngularFirestoreCollection<ExternalTableOpening>;
-  private externalOrderCollection: AngularFirestoreCollection<ExternalOrder>;
   readonly TA_TABLE_PREFIX = 'TA-';
   readonly TA_TABLE_CAPACITY = 1;
+  private externalTableOpeningCollection: AngularFirestoreCollection<ExternalTableOpening>;
+  private externalOrderCollection: AngularFirestoreCollection<ExternalOrder>;
   private defaultCutleryOrder: any = {
-    id: '01005',
     itemId: null,
     name: 'Cubiertos',
     variations: []
   };
   private defaultFeeOrder: any = {
-    id: '10046',
     itemId: null,
     name: 'Servicio Menoo',
+    quantity: 1,
     variations: []
   };
 
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
-    public paymentProvider: PaymentProvider, public logProvider: LogProvider
+    public paymentProvider: PaymentProvider, public logProvider: LogProvider, public settingsProvider: SettingsProvider
   ) {}
 
   init() {
@@ -93,17 +94,17 @@ export class SRIntegrationProvider {
     }
   }
 
-  async closeTable(store: Store, tableOpening: TableOpening) { 
+  async closeTable(store: Store, tableOpeningFamily: TableOpeningFamily, consumption: boolean) { 
     try {      
-      let doc = await this.getExternalTableOpening(tableOpening.tableFamilyId);
+      let doc = await this.getExternalTableOpening(tableOpeningFamily.id);
   
       //check si ya no se habia cerrado la mesa para no duplicar envio a SR
       if (doc.exists && !doc.data().closed) {
-        await this.sendCutleryAndFee(store, tableOpening);
-        await this.apiStoreProvider.sendTableClosedSR(store, tableOpening.tableNumber, tableOpening.tableFamilyId)
+        if (consumption) { await this.sendCutlery(store, tableOpeningFamily); }
+        await this.apiStoreProvider.sendTableClosedSR(store, tableOpeningFamily.tableNumberId, tableOpeningFamily.id)
         
         let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
-        this.externalTableOpeningCollection.doc(tableOpening.tableFamilyId).update({
+        this.externalTableOpeningCollection.doc(tableOpeningFamily.id).update({
           closed: true,
           closedAt: closedAt
         });
@@ -112,7 +113,7 @@ export class SRIntegrationProvider {
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        userId: tableOpening.userId,
+        extraData: JSON.stringify(tableOpeningFamily),
         page: "SRIntegrationProvider",
         function: "closeTable CT82",
         module: "mobileApp"        
@@ -123,19 +124,24 @@ export class SRIntegrationProvider {
     }
   }
 
-  async sendCutleryAndFee(store: Store, tableOpening: TableOpening) { 
-    if (store.cutlery && store.culteryPrice) {
-      // this.defaultCutleryOrder.price = store.culteryPrice;
-      // this.defaultCutleryOrder.quantity = 1;
-      // this.defaultCutleryOrder.quantity = tableOpening.customersServed;  
-      this.defaultFeeOrder.price = 15;
-      this.defaultFeeOrder.quantity = 1;
-
-      // await this.apiStoreProvider.sendOrderToStoreSR(
-      //   store, tableOpening.tableNumber, [this.defaultCutleryOrder], ''
-      // ); 
+  async sendCutlery(store: Store, tableOpeningFamily: TableOpeningFamily) { 
+    if (store.cutlery && store.culteryPrice && tableOpeningFamily.cutlery) {
+      this.defaultCutleryOrder.id = store.softCutleryId;
+      this.defaultCutleryOrder.price = store.culteryPrice;
+      this.defaultCutleryOrder.quantity = tableOpeningFamily.cutlery; 
       await this.apiStoreProvider.sendOrderToStoreSR(
-        store, tableOpening.tableNumber, [this.defaultFeeOrder], ''
+        store, tableOpeningFamily.tableNumberId, [this.defaultCutleryOrder], ''
+      ); 
+    }
+  }
+
+  async sendFee(store: Store, tableNumber: number) { 
+    const feeAmount = this.settingsProvider.getSurcharge();
+    if (feeAmount) {
+      this.defaultFeeOrder.id = store.softFeeId;
+      this.defaultFeeOrder.price = feeAmount;
+      await this.apiStoreProvider.sendOrderToStoreSR(
+        store, tableNumber, [this.defaultFeeOrder], ''
       ); 
     }
   }
@@ -212,7 +218,8 @@ export class SRIntegrationProvider {
     store: Store, totalToPay: Number, payMethod: string, tableOpeningId: string, takeAwayOpeningId: string, tableNumber: any
   ) {
     try {
-      await this.apiStoreProvider.sendPaymentToSR(store, totalToPay, payMethod, tableNumber)      
+      if (payMethod !== PaymentType.EFECTIVO) { await this.sendFee(store, tableNumber); }
+      await this.apiStoreProvider.sendPaymentToSR(store, totalToPay, payMethod, tableNumber);
       this.addExternalPayment(store, totalToPay, payMethod, tableNumber, tableOpeningId, takeAwayOpeningId);
 
     } catch (e) {

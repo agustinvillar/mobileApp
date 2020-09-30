@@ -408,7 +408,7 @@ export class CloseTableCheckoutPage {
 
       this.tableProvider.getTableFamilyFromId(this.tableOpening.tableFamilyId).take(1).subscribe(tableFamily => {
         if (tableFamily.closed) {
-          this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
+          this.srIntegrationProvider.closeTable(this.store, tableFamily, true);
         }
       });
     }
