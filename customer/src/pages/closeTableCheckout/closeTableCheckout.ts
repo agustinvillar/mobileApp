@@ -558,7 +558,7 @@ export class CloseTableCheckoutPage {
           let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
           this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number(this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge));
           this.tableOpening.surcharge = surcharge;
-          this.tableOpening.discountAmmount = this.totalDiscounts();
+          this.tableOpening.discounts = this.discounts;
         })
       }
     }
