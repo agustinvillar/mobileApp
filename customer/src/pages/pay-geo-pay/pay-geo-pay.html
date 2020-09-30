@@ -27,8 +27,7 @@
           <ion-label stacked>Código de seguridad*</ion-label>
           <ion-input type="number" inputmode="numeric" placeholder="CVV" formControlName="cvv" maxlength="4">
           </ion-input>
-          <p *ngIf="this.form.controls.cvv.touched && !this.form.controls.cvv.valid">Código de Seguridad no es válido
-          </p>
+          <p *ngIf="this.form.controls.cvv.touched && !this.form.controls.cvv.valid">Código de Seguridad no es válido</p>
         </ion-item>
       </ion-list>
     </form>
