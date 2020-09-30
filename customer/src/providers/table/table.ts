@@ -100,7 +100,12 @@ export class TableProvider {
     this.calculateTip(tableOpening, totalToPay);
     tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
     if (tableOpening.surcharge) tableOpening.totalPaidByClient += tableOpening.surcharge;
-    if (tableOpening.discountAmmount) tableOpening.totalPaidByClient -= tableOpening.discountAmmount;
+    if (tableOpening.discounts) {
+      for(let discount of tableOpening.discounts){
+        tableOpening.totalPaidByClient -= discount.Amount;
+      }
+    }
+    tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpening.totalPaidByClient);
     return totalToPay;
   }
 
@@ -114,7 +119,8 @@ export class TableProvider {
       tableOpening.propina = Number((totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
       tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
     }
-    tableOpening.totalToPay = totalToPay;
+    tableOpening.totalToPayWithPropina = this.commonCodeProvider.roundNumberTwoDecimals(tableOpening.totalToPayWithPropina)
+    tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
   }
 
 
@@ -129,7 +135,7 @@ export class TableProvider {
     });
     if(someonePayingForAll){
       for (let tableOpening of family.tableOpenings) {
-        if (tableOpening.id == someonePayingForAll.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash)) {
+        if (tableOpening.id == someonePayingForAll.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash && !tableOpening.paymentId)) {
           totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
           if (culteryPrice > 0 && !(book && book.cutleryPriceCharged && book.userId == tableOpening.userId)) {
             cutleryAmount++;
@@ -142,7 +148,12 @@ export class TableProvider {
       this.calculateTip(someonePayingForAll, totalToPay);
       someonePayingForAll.totalPaidByClient = someonePayingForAll.totalToPayWithPropina
       if (someonePayingForAll.surcharge) someonePayingForAll.totalPaidByClient += someonePayingForAll.surcharge;
-      if (someonePayingForAll.discountAmmount) someonePayingForAll.totalPaidByClient -= someonePayingForAll.discountAmmount;
+      if (someonePayingForAll.discounts) {
+        for(let discount of someonePayingForAll.discounts){
+          someonePayingForAll.totalPaidByClient -= discount.Amount;
+        }
+      }
+      someonePayingForAll.totalPaidByClient =  this.commonCodeProvider.roundNumberTwoDecimals(someonePayingForAll.totalPaidByClient);
 
       totalToPay = 0;
       totalToPayWithPropina = 0;
@@ -161,13 +172,12 @@ export class TableProvider {
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
-    family.totalPaidByClient = totalPaidByClient;
-    family.propina = family.totalToPayWithPropina - family.totalToPay;
+    family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalPaidByClient);
+    family.propina = this.commonCodeProvider.roundNumberTwoDecimals(family.totalToPayWithPropina - family.totalToPay);
   }
 
   calculateTotalToPayForAll(family: TableOpeningFamily, tableOpeningPaying: TableOpening, culteryPrice, book?) {
     let totalToPay = 0;
-    let totalToPayWithPropina = 0;
     let cutleryAmount = 0;
     let totalPaidByClient = 0;
     for (let tableOpening of family.tableOpenings) {
@@ -182,13 +192,14 @@ export class TableProvider {
     tableOpeningPaying.cutleryPriceTotal = culteryPrice * cutleryAmount;
     tableOpeningPaying.totalToPay = totalToPay;
     this.calculateTip(tableOpeningPaying, totalToPay);
-    tableOpeningPaying.totalPaidByClient = tableOpeningPaying.totalToPayWithPropina
+    tableOpeningPaying.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalToPayWithPropina);
     if (tableOpeningPaying.surcharge) tableOpeningPaying.totalPaidByClient += tableOpeningPaying.surcharge;
-    if (tableOpeningPaying.discountAmmount) tableOpeningPaying.totalPaidByClient -= tableOpeningPaying.discountAmmount;
-
-    tableOpeningPaying.totalPaidByClient = tableOpeningPaying.totalToPayWithPropina;
-    if (tableOpeningPaying.surcharge) tableOpeningPaying.totalPaidByClient += tableOpeningPaying.surcharge;
-    if (tableOpeningPaying.discountAmmount) tableOpeningPaying.totalPaidByClient -= tableOpeningPaying.discountAmmount;
+    if (tableOpeningPaying.discounts) {
+      for(let discount of tableOpeningPaying.discounts){
+        tableOpeningPaying.totalPaidByClient -= discount.Amount;
+      }
+    }
+    tableOpeningPaying.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalPaidByClient);
     family.totalToPayWithPropina = 0;
     family.totalToPay = 0;
     family.propina = 0;
@@ -197,14 +208,16 @@ export class TableProvider {
       if (!to.paidByOther && !to.payingForAll) {
         family.totalToPayWithPropina += to.totalToPayWithPropina;
         family.totalToPay += to.totalToPay;
-        family.totalPaidByClient += to.totalPaidByClient ? to.totalPaidByClient : to.totalToPayWithPropina;
+        family.totalPaidByClient += this.commonCodeProvider.roundNumberTwoDecimals(to.totalPaidByClient ? to.totalPaidByClient : to.totalToPayWithPropina);
 
       }
     });
     family.totalToPayWithPropina += tableOpeningPaying.totalToPayWithPropina;
     family.totalToPay += tableOpeningPaying.totalToPay;
     family.totalPaidByClient += tableOpeningPaying.totalPaidByClient;
-    family.propina = family.totalToPayWithPropina - family.totalToPay;
+    family.propina = this.commonCodeProvider.roundNumberTwoDecimals(family.totalToPayWithPropina - family.totalToPay);
+    family.totalPaidByClient += this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalPaidByClient);
+    family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(family.totalPaidByClient);
   }
 
   destroy() {
