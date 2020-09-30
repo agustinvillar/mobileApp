@@ -27,12 +27,12 @@
           <ion-label stacked>Código de seguridad*</ion-label>
           <ion-input type="number" inputmode="numeric" placeholder="CVV" formControlName="cvv" maxlength="4">
           </ion-input>
-          <p *ngIf="this.form.controls.cvv.touched && !this.form.controls.cvv.valid">Código de Seguridad no es válido</p>
+          <p *ngIf="this.form.controls.cvv.touched && !this.form.controls.cvv.valid">Código de Seguridad no es válido
+          </p>
         </ion-item>
       </ion-list>
     </form>
   </ion-grid>
-
   <ion-row class="footer-fixed">
     <button ion-button block *ngIf="this.card.RequiresCVV" (click)="checkout()"
       [disabled]="!this.form.valid || this.procesing">
