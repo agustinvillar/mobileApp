@@ -50,7 +50,7 @@
             <ion-col class="link-lg">
               <span (tap)="seeReceipt(payment)">ver recibo</span>
             </ion-col>
-            <ion-col class="item-total">Total: ${{payment.totalToPay}}</ion-col>
+            <ion-col class="item-total">Total: ${{payment.totalToPay.toFixed(2)}}</ion-col>
           </ion-row>
         </div>        
       </ion-card>

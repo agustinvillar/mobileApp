@@ -184,7 +184,7 @@ export class TableProvider {
   calculateTotalToPayForAll(family: TableOpeningFamily, tableOpeningPaying: TableOpening, culteryPrice, book?) {
     let totalToPay = 0;
     let cutleryAmount = 0;
-    this.evaluateCulteryInFamily(family);
+    this.evaluateCulteryInFamily(family, tableOpeningPaying);
     for (let tableOpening of family.tableOpenings) {
       if (!tableOpening.closed && (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash))) {
         totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, book);
@@ -224,20 +224,21 @@ export class TableProvider {
     family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(family.totalPaidByClient);
   }
 
-  evaluateCulteryInFamily(family: TableOpeningFamily) {
+  evaluateCulteryInFamily(family: TableOpeningFamily, tableOpening?) {
     let tablesPaid = 0;
     let tablesPaidCount = 0;
     family.tableOpenings.forEach(to => {
-      if (to.closed || to.isPayingFlow || to.confirmationCash || to.paymentId) {
+      if (to.id != this.currentTableOpening.id && (to.closed || to.isPayingFlow|| to.confirmationCash || to.paymentId)) {
         tablesPaid += to.culteryPriceAmount ? to.culteryPriceAmount : 1;
         tablesPaidCount++;
       }
-      if(!to.orders || to.orders.length<=0) tablesPaidCount++;
+      if(to.id != this.currentTableOpening.id && (!to.orders || to.orders.length<=0)) tablesPaidCount++;
     })
     for (let to of family.tableOpenings) {
-      if ((!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId && to.orders && to.orders.length>=0)) {
+      if (((to.id == this.currentTableOpening.id || (!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId)) && to.orders && to.orders.length>=0)) {
         if(family.tableOpenings.length-tablesPaidCount>0){
           to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery-tablesPaid)/((family.tableOpenings.length)-tablesPaidCount)).toFixed(2)) : 1;
+          if(tableOpening && to.id==tableOpening.id) tableOpening.culteryPriceAmount = to.culteryPriceAmount;
         }else{
           to.culteryPriceAmount = 0;
         }
@@ -459,7 +460,6 @@ export class TableProvider {
             }
           });
           if (!paying && !tToChange.closed && someonePayingForAll) {
-            console.log("I am setting paid for all for", tToChange);
             tToChange.paidByOther = true;
           }
           return t.update(documentReference.ref, {

@@ -123,8 +123,11 @@ export class CloseTableCheckoutPage {
 
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableFamily = res;
-      this.tableOpening = this.tableProvider.getCurrentTableOpening();
+      if(!this.tableOpening || !this.tableOpening.isPayingFlow) {
+        this.tableOpening = this.tableProvider.getCurrentTableOpening();
+      }
       if (this.listenToSubscription) {
+       
         if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
         this.tableFamily = res;
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
@@ -312,14 +315,16 @@ export class CloseTableCheckoutPage {
 
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
-    this.listenToSubscription = false;
+    this.stopListeningToSubscription();
     this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), isPOS, this.booking).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
-      if(!this.tableOpening.confirmationCash) this.listenToSubscription = true;
+      if(!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
     });
   }
 
   payWithCreditCard() {
+    this.tableOpening.isPayingFlow = true;
+    this.stopListeningToSubscription();
     this.tableProvider.transactionIsOnPayPage(this.tableOpening, true).then(res => {
       const modal = this.paymentProvider.getPaymentModal({
         amount: this.payAmount(),
@@ -330,12 +335,11 @@ export class CloseTableCheckoutPage {
         service: this.tableOpening.propina,
         fingerPrint: this.fingerPrintSessionId
       }, paymentId => {
-        this.listenToSubscription = false;
         this.commonCodeProvider.buttonClickedFalse();
         this.swalPaymentApproved();
         this.closeTableAndGoHome(paymentId);
       }, () => {
-        this.listenToSubscription = true;
+        this.resumeListeningToSubscription();
         this.tableProvider.transactionIsOnPayPage(this.tableOpening, false);
         this.commonCodeProvider.buttonClickedFalse();
         this.dismiss();
@@ -355,7 +359,6 @@ export class CloseTableCheckoutPage {
 
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
-    this.calculateTotalToPay();
     this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
       .then(() => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
@@ -385,7 +388,7 @@ export class CloseTableCheckoutPage {
           function: "closeTableAndGoHome L186",
           module: "mobileApp"
         }
-        this.listenToSubscription = true;
+        this.resumeListeningToSubscription();
         this.dismiss();
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
@@ -548,7 +551,7 @@ export class CloseTableCheckoutPage {
           this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice), this.booking);
         } else {
           if (nonCanceledOrders > 0) {
-            this.tableProvider.evaluateCulteryInFamily(this.tableFamily);
+            this.tableProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
             this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.booking);
           } else {
             this.tableOpening.totalToPay = 0;
@@ -814,6 +817,15 @@ export class CloseTableCheckoutPage {
     }
   }
 
+  stopListeningToSubscription(){
+    this.listenToSubscription = false;
+  }
+  resumeListeningToSubscription(){
+    this.listenToSubscription = true;
+  }
+
 }
+
+
 
 declare var kommunicate: any;
