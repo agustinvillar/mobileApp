@@ -167,9 +167,9 @@ export class OrdersPage {
   hasActivePromotion(item) {
     if (item.isExtra) return false;
     let categoryPromos = this.getPromotionsForItemCategory(item.categoryId, item.storeId);
-    return item.promotions && item.promotions.activated && 
-      categoryPromos.promotions && categoryPromos.promotions.activated;
+    return (item && item.promotions && item.promotions.activated) || (categoryPromos && categoryPromos.promotions && categoryPromos.promotions.activated);
   }
+
   hasTAPrice(item) {
     return item.priceTA && item.priceTA > 0;
   }

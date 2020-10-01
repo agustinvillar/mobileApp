@@ -67,6 +67,8 @@ export class Store {
   softIntegrated?:boolean;
   softName?: string;
   softId?: string;
+  softCutleryId?: string;
+  softFeeId?: string;
   speciality?: string;
   stay?:number;
   storeFeedbacks?: Array<StoreFeedback>;

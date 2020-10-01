@@ -146,6 +146,8 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
+import { AppRate } from '@ionic-native/app-rate';
+import { ApprateProvider } from '../providers/apprate/apprate';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -359,6 +361,7 @@ import { ResizableImageComponent } from '../components/resizableImage/resizableI
     CategoryProvider,
     Keyboard,
     Market,
+    AppRate,
     Screenshot,
     CategoryStoreProvider,
     ItemProvider,
@@ -398,7 +401,8 @@ import { ResizableImageComponent } from '../components/resizableImage/resizableI
     Facebook,
     GooglePlus,
     NewsProvider,
-    AnalyticsProvider
+    AnalyticsProvider,
+    ApprateProvider
     /* import services */
   ]
 })

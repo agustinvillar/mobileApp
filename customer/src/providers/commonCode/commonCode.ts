@@ -399,8 +399,8 @@ export class CommonCodeProvider {
     return newArray;
   }
 
-  roundNumberTwoDecimals(num): number{
-    return (num).toFixed(2);
+  roundNumberTwoDecimals(num:any): number{
+    return Number(num.toFixed(2));
   }
 
   getFirstWord(text) {

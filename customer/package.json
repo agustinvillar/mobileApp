@@ -24,6 +24,7 @@
     "@angular/platform-browser": "5.0.0",
     "@angular/platform-browser-dynamic": "5.0.0",
     "@angular/tsc-wrapped": "^4.4.6",
+    "@ionic-native/app-rate": "^4.20.0",
     "@ionic-native/barcode-scanner": "^4.20.0",
     "@ionic-native/browser-tab": "^4.20.0",
     "@ionic-native/core": "4.3.3",
@@ -203,7 +204,8 @@
         "APP_NAME": "MenooApp",
         "FACEBOOK_HYBRID_APP_EVENTS": "false",
         "FACEBOOK_ANDROID_SDK_VERSION": "5.13.0"
-      }
+      },
+      "cordova-plugin-apprate": {}
     },
     "platforms": [
       "browser"
