@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { DEFAULT_IMG_PLACEHOLDER } from '../../providers/constants';
 
 @Component({
   selector: 'resizableImage',
@@ -22,6 +23,6 @@ export class ResizableImageComponent {
 
   handleImgError(ev) {
     let source = ev.srcElement;
-    source.src = this.imgUrl;
+    source.src = DEFAULT_IMG_PLACEHOLDER;
   }
 }
