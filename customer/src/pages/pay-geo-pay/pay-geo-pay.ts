@@ -1,6 +1,6 @@
 import { GeoPayProvider } from './../../providers/geo-pay/geo-pay';
 import { Component } from '@angular/core';
-import { ViewController, NavParams } from 'ionic-angular';
+import { ViewController, NavParams, NavController } from 'ionic-angular';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { PayPage } from '../abstracts/payment';
 import { Card } from '../../models/card';
@@ -18,7 +18,7 @@ export class PayGeoPayPage extends PayPage {
   procesing: boolean;
   fingerPrint: string;
 
-  constructor(public loadingProvider: LoadingProvider, public viewCtrl: ViewController,
+  constructor(public loadingProvider: LoadingProvider, public viewCtrl: ViewController, private navCtrl: NavController,
     public navParams: NavParams, private geopay: GeoPayProvider, public formBuilder: FormBuilder) {
 
     super(loadingProvider, viewCtrl, navParams);
@@ -34,7 +34,7 @@ export class PayGeoPayPage extends PayPage {
     this.procesing = true;
     this.loadingProvider.dismiss();
     this.loadingProvider.present();
-    
+
     if (this.type == PaymentOrderType.TAKE_AWAY.valueOf()) {
       this.geopay.authorizePayment(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
         this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint).then(paymentId => {
@@ -64,6 +64,10 @@ export class PayGeoPayPage extends PayPage {
         return ccvPattern.test(control.value) ? null : { 'cvv': 'Invalid cvv' }
       return null;
     };
+  }
+
+  goBack() : void {
+    this.navCtrl.pop();
   }
 
 }
