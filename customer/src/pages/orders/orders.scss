@@ -11,6 +11,11 @@ page-orders {
 
   .items-description { 
     transition: 0.09s all;
+    ion-item {
+      ion-col {
+        white-space: normal;
+      }
+    }
   }
   .card-badge-container {
     align-self: center;
