@@ -160,7 +160,7 @@ export class CloseTableCheckoutPage {
           this.loading.present('Esperando confirmación del restaurante ...', false);
         }
         if (this.tableOpening.cashPaymentConfirmed) {
-          this.checkSoftRestPayment();
+          this.srIntegrationProvider.checkSoftRestPayment(this.store, this.tableOpening, this.tableFamily);
           this.hideLoader();
           this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(() => {
             if (!this.user.didPromptRate) {
@@ -360,14 +360,14 @@ export class CloseTableCheckoutPage {
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
     this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
-      .then(() => {
+      .then(tableFamily => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         if (this.store) {
           this.tableOpening.storeLogoImage = this.store.logoImage;
         }
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
-        this.checkSoftRestPayment(paymentId);
+        this.srIntegrationProvider.checkSoftRestPayment(this.store, this.tableOpening, tableFamily, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
       .then(() => {
@@ -396,27 +396,6 @@ export class CloseTableCheckoutPage {
         this.hideLoader();
       });
   }
-
-  async checkSoftRestPayment(paymentId?: number) {
-    if (this.srIntegrationProvider.isSRStore(this.store)) {
-      let payMethod;
-      if (paymentId) {
-        payMethod = await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand });
-      } else {
-        payMethod = PaymentType.EFECTIVO;
-      }
-      this.srIntegrationProvider.sendPaymentToSoftRestaurant(
-        this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.tableFamilyId, null, this.tableOpening.tableNumber
-      );
-
-      this.tableProvider.getTableFamilyFromId(this.tableOpening.tableFamilyId).take(1).subscribe(tableFamily => {
-        if (tableFamily.closed) {
-          this.srIntegrationProvider.closeTable(this.store, tableFamily, true);
-        }
-      });
-    }
-  }
-
 
   toggleDetail() {
     this.hideDetail = !this.hideDetail;

@@ -6,8 +6,6 @@ import { TableOpening } from '../../models/tableOpening';
 import { ApiStoreProvider } from '../API/apiStoreProvider';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
 import { GeneralProvider } from '../API/general/general';
-import { LogProvider } from '../log/log';
-import { ErrorLog } from '../../models/ErrorLog';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { PaymentProvider } from '../payment/payment';
@@ -15,6 +13,8 @@ import { ExternalOrder } from '../../models/ExternalOrder';
 import { PaymentType } from '../enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { SettingsProvider } from '../settings/settings';
+import { LogProvider } from '../log/log';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Injectable()
 export class SRIntegrationProvider {
@@ -250,6 +250,20 @@ export class SRIntegrationProvider {
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
+    }
+  }
+
+  async checkSoftRestPayment(store: Store, tableOpening: TableOpening, tableFamily: TableOpeningFamily, paymentId?: number) {
+    if (this.isSRStore(store)) {
+      const payMethod = paymentId ?
+        await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand }) :
+        PaymentType.EFECTIVO;
+
+      this.sendPaymentToSoftRestaurant(
+        store, tableOpening.totalToPay, payMethod, tableOpening.tableFamilyId, null, tableOpening.tableNumber
+      );
+
+      if (tableFamily.closed) { this.closeTable(store, tableFamily, true); }
     }
   }
 
