@@ -764,9 +764,7 @@ export class CloseTableCheckoutPage {
     }
     this.showTip = this.store && (
       (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
-      (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted) ||
-      this.payMethod == PaymentType.EFECTIVO ||
-      this.payMethod == PaymentType.POS
+      (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted)
     );
     if (!this.showTip) { this.fixedTip(0) };
     this.calculateTotalToPay();
