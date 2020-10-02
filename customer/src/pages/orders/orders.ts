@@ -225,11 +225,11 @@ export class OrdersPage {
       });
       this.filteredTakeAwayOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType == this.orderTypes.TakeAway && !order.deleted && !order.items[0].isExtra;
       });
       this.filteredTableOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType != this.orderTypes.TakeAway && !order.deleted && !order.items[0].isExtra;
+        return order.orderType != this.orderTypes.TakeAway && !order.deleted;
       });
     }
   }
