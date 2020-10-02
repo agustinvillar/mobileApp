@@ -514,72 +514,72 @@ export class TableProvider {
     });
   }
 
-  transactionCloseTableOpening(paymentId, tableOpening, culteryPrice, orders, allPaid?) {
+  async transactionCloseTableOpening(paymentId, tableOpening, culteryPrice, orders, allPaid?) {
     // running the transaction
-    return this.generalProvider.getServerIncremental().then(incre => {
-      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
-      return this.generalProvider.getServerTime().then(time => {
-        return firebase.firestore().runTransaction(t => {
-          return t.get(documentReference.ref)
-            .then(doc => {
-              let mom = moment(time, 'YYYY-MM-DD HH:mm');
-              let closedAt = mom.format("DD-MM-YYYY HH:mm");
-              let name;
-              let family = doc.data();
-              this.commonCodeProvider.getFamilyOrders(family, orders);
-              let changeHost = this.istHost();
-              name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
-              let message;
-              allPaid ? message = mom.format('HH:mm') + ' ' + name + ' ha pagado por todos.' : message = mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.';
-              this.currentTableFamily.activityLog.push({
-                date: Date.now(),
-                message: message,
-                type: "paidLeft"
-              });
-              family.tableOpenings = family.tableOpenings.filter(to => {
-                return to.id != tableOpening.id;
-              })
-              family.tableOpenings.push(tableOpening);
-              this.calculateTotalToPayFamilyFull(family, culteryPrice, null);
-              let closed = this.evaluateIfClose(family, tableOpening.userId, tableOpening.payingForAll);
-              for (let to of family.tableOpenings) {
-                if (to.userId == tableOpening.userId) {
-                  to.closed = true;
-                  to.closedAt = closedAt;
-                  to.paymentId = paymentId;
-                } else if (to.userId != tableOpening.userId) {
-                  if (allPaid) {
-                    to.closed = to.closed || to.paidByOther;
-                    to.closedAt = closedAt;
-                    to.paymentId = paymentId;
-                  }
-                  if (changeHost && !to.closed) family.hostUserId = to.userId;
-                }
-              }
-              if (closed) {
-                family.closedAt = closedAt;
-                family.closed = closed;
-              }
-              family.updatedAt = incre;
-              let data = JSON.parse(JSON.stringify(family));
-              if (closed) {
-                const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
-                return t.get(storeReference.ref).then(doc => {
-                  let storeT = doc.data();
-                  storeT.tables[family.tableNumberId - 1].isBusy = false;
-                  storeT.tables[family.tableNumberId - 1].hasMovement = false;
-                  storeT.tables[family.tableNumberId - 1].hasWaiter = false;
-                  return t.update(storeReference.ref, {
-                    tables: storeT.tables,
-                  });
-                }).then(t => {
-                  return t.update(documentReference.ref, data);
-                })
-              } else {
-                return t.update(documentReference.ref, data);
-              }
-            });
+    const incre = await this.generalProvider.getServerIncremental();
+    const time = await this.generalProvider.getServerTime();
+    const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
+
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref).then(doc => {
+        let mom = moment(time, 'YYYY-MM-DD HH:mm');
+        let closedAt = mom.format("DD-MM-YYYY HH:mm");
+        let name;
+        let family = doc.data();
+        this.commonCodeProvider.getFamilyOrders(family, orders);
+        let changeHost = this.istHost();
+        name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
+        let message;
+        allPaid ? message = mom.format('HH:mm') + ' ' + name + ' ha pagado por todos.' : message = mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.';
+        this.currentTableFamily.activityLog.push({
+          date: Date.now(),
+          message: message,
+          type: "paidLeft"
         });
+        family.tableOpenings = family.tableOpenings.filter(to => {
+          return to.id != tableOpening.id;
+        })
+        family.tableOpenings.push(tableOpening);
+        this.calculateTotalToPayFamilyFull(family, culteryPrice, null);
+        let closed = this.evaluateIfClose(family, tableOpening.userId, tableOpening.payingForAll);
+        for (let to of family.tableOpenings) {
+          if (to.userId == tableOpening.userId) {
+            to.closed = true;
+            to.closedAt = closedAt;
+            to.paymentId = paymentId;
+          } else if (to.userId != tableOpening.userId) {
+            if (allPaid) {
+              to.closed = to.closed || to.paidByOther;
+              to.closedAt = closedAt;
+              to.paymentId = paymentId;
+            }
+            if (changeHost && !to.closed) family.hostUserId = to.userId;
+          }
+        }
+        if (closed) {
+          family.closedAt = closedAt;
+          family.closed = closed;
+        }
+        family.updatedAt = incre;
+        let data = JSON.parse(JSON.stringify(family));
+        if (closed) {
+          const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
+          return t.get(storeReference.ref).then(doc => {
+            let storeT = doc.data();
+            storeT.tables[family.tableNumberId - 1].isBusy = false;
+            storeT.tables[family.tableNumberId - 1].hasMovement = false;
+            storeT.tables[family.tableNumberId - 1].hasWaiter = false;
+            return t.update(storeReference.ref, {
+              tables: storeT.tables,
+            });
+          }).then(t => {
+            t.update(documentReference.ref, data);
+            return family;
+          })
+        } else {
+          t.update(documentReference.ref, data);
+          return family;
+        }
       });
     });
   }
