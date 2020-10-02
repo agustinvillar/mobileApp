@@ -266,9 +266,7 @@
             </ion-col>
             <ion-col class="unset-grow">
               <span
-                *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">${{ tableOpening.cutleryPriceTotal }}</span>
-              <span
-                *ngIf="!tableOpening || !tableOpening.culteryPriceAmount || 1>=tableOpening.culteryPriceAmount">${{ culteryPrice }}</span>
+                *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>0">${{ tableOpening.cutleryPriceTotal }}</span>
             </ion-col>
           </ion-row>
 
