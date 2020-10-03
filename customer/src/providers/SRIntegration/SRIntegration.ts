@@ -60,7 +60,9 @@ export class SRIntegrationProvider {
     await this.sendOrdersToSoftRestaurant(store, takeAwayOpening.orders[0].items, createdTableNumber, null, takeAwayOpening);
     
     let payment = await this.paymentProvider.getPaymentInfo(paymentId);
-    await this.sendPaymentToSoftRestaurant(store, takeAwayOpening.totalToPay, payment.CardBrand, null, takeAwayOpening.id, createdTableNumber);      
+    await this.sendPaymentToSoftRestaurant(
+      store, takeAwayOpening.totalToPay, payment.CardBrand, null, takeAwayOpening.id, createdTableNumber
+    );      
 
     this.closeTakeAwayTable(store, createdTableNumber, takeAwayOpening.id);
   }
@@ -259,7 +261,7 @@ export class SRIntegrationProvider {
         await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand }) :
         PaymentType.EFECTIVO;
 
-      this.sendPaymentToSoftRestaurant(
+      await this.sendPaymentToSoftRestaurant(
         store, tableOpening.totalToPay, payMethod, tableOpening.tableFamilyId, null, tableOpening.tableNumber
       );
 
