@@ -241,7 +241,7 @@ export class PageDebtCheckoutPage {
         this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
       }
       if (nonCanceledOrders > 0) {
-        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice, this.booking);
+        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice);
       } else {
         this.totalToPay = 0;
       }
