@@ -109,6 +109,7 @@ export class CloseTableCheckoutPage {
 
   ionViewWillEnter() {
     if (!this.propina) this.propina = 10;
+    this.onChangePaymentMethod();
   }
 
   ionViewDidEnter() {
@@ -123,11 +124,11 @@ export class CloseTableCheckoutPage {
 
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableFamily = res;
-      if(!this.tableOpening || !this.tableOpening.isPayingFlow) {
+      if (!this.tableOpening || !this.tableOpening.isPayingFlow) {
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
       }
       if (this.listenToSubscription) {
-       
+
         if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
         this.tableFamily = res;
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
@@ -318,7 +319,7 @@ export class CloseTableCheckoutPage {
     this.stopListeningToSubscription();
     this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), isPOS, this.booking).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
-      if(!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
+      if (!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
     });
   }
 
@@ -741,13 +742,15 @@ export class CloseTableCheckoutPage {
     if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
     }
-    this.showTip = this.store && (
+    this.showTip = this.store && this.payMethod == PaymentType.TARJETA && (
       (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
-      (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted) ||
-      this.payMethod == PaymentType.EFECTIVO ||
-      this.payMethod == PaymentType.POS
+      (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted)
     );
-    if (!this.showTip) { this.fixedTip(0) };
+    if (!this.showTip) { 
+      this.fixedTip(0) ;
+    }else{
+      if (!this.propina) this.propina = 10;
+    }
     this.calculateTotalToPay();
   }
 
@@ -796,10 +799,10 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  stopListeningToSubscription(){
+  stopListeningToSubscription() {
     this.listenToSubscription = false;
   }
-  resumeListeningToSubscription(){
+  resumeListeningToSubscription() {
     this.listenToSubscription = true;
   }
 
