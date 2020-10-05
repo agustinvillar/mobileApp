@@ -6,7 +6,6 @@ import { CartProvider } from "../../providers/cart/cart";
 import { ItemProvider } from "../../providers/item/item";
 import { SwalProvider } from '../../providers/swal/swal';
 import { ItemVariable } from '../../models/itemVariable';
-import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { ERROR_CART_ADD_ITEM_STORE, ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
@@ -25,6 +24,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 export class ItemPage {
   readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  readonly ITEM_PHOTO_SIZE: number = 800;
 
   item: Item;
   store: Store;
@@ -124,7 +124,12 @@ export class ItemPage {
     }
   }
 
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
+    if (this.item.thumbnail) {
+      this.item.resizedThumbnail = await this.commonCodeProvider.getResizedImg(
+        this.item.thumbnail, this.ITEM_PHOTO_SIZE
+      );
+    }
   }
 
   ionViewWillLeave() {

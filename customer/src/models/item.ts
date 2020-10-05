@@ -29,7 +29,8 @@ export class Item {
   review?: Array<ItemReview>;
   isActive: boolean;
   softId?: string;
-  recommended?:boolean;
+  recommended?: boolean;
+  resizedThumbnail?: string;
   constructor() {
   }
 }
