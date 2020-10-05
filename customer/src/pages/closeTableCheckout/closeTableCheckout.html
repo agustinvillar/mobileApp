@@ -260,7 +260,7 @@
         </div>
         <div>
           <ion-row
-            *ngIf="tableOpening && (tableOpening.totalToPayWithPropina && tableOpening.culteryPrice > 0 || tableOpening.cutleryPriceTotal >0 )  && (!booking || !booking.cutleryPriceCharged || booking.userId != tableOpening.userId )">
+            *ngIf="tableOpening && (tableOpening.totalToPayWithPropina && tableOpening.culteryPrice > 0 || tableOpening.cutleryPriceTotal >0 )  && (!booking || booking.userId != tableOpening.userId )">
             <ion-col>Costo por cubiertos <span
                 *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>
             </ion-col>

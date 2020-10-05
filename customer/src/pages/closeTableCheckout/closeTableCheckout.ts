@@ -138,23 +138,13 @@ export class CloseTableCheckoutPage {
           this.checkIfSomeoneJoinedPayForAll();
           this.calculateTotalToPay();
           if (this.tableOpening.payingForAll && !this.tableOpening.paidByOther) this.loadingProvider.dismiss();
-          if (this.tableFamily.bookingId) {
-            this.bookingProvider.getBooking(this.tableFamily.bookingId).then(res => {
-              let aux: any = res;
-              this.booking = aux;
-              this.calculateTotalToPay();
-              this.dismiss();
-            })
-          } else {
-            this.dismiss();
-          }
+          this.dismiss();
           this.checkIfIcanStillPay();
           this.rut = "";
           if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
             this.culteryPrice = Number(this.store.culteryPrice);
           }
         }
-
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
           this.loading.present('Esperando confirmación del restaurante ...', false);
