@@ -316,7 +316,7 @@ export class CloseTableCheckoutPage {
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
     this.stopListeningToSubscription();
-    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), isPOS, this.booking).then(suc => {
+    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), isPOS).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
       if(!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
     });
@@ -527,11 +527,11 @@ export class CloseTableCheckoutPage {
           return ord.status != Enums.orderStatus.Cancelado;
         }).length
         if (this.tableOpening.payingForAll) {
-          this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice), this.booking);
+          this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
         } else {
           if (nonCanceledOrders > 0) {
             this.tableProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
-            this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.booking);
+            this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice));
           } else {
             this.tableOpening.totalToPay = 0;
             this.tableOpening.totalToPayWithPropina = 0;
