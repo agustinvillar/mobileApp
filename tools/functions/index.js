@@ -445,21 +445,21 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
 
   if(flag){
-    var cutleryPrice = parseFloat(taOrTo.cutleryPriceTotal);
-    var cutlery = cutleryPrice!= null && cutleryPrice > 0;
+    var culteryPrice = parseFloat(taOrTo.cutleryPriceTotal);
+    var cultery = culteryPrice!= null && culteryPrice > 0;
     var customerQuant;
-    customerQuant=taOrTo.cutleryPriceAmount;
+    customerQuant=taOrTo.culteryPriceAmount;
     if(original.tableOpening!=undefined){
       taOrTo =original.tableOpening;
     }else{
       taOrTo = original.taOpening;
-      cutlery = false;
+      cultery = false;
     }
    
     if(customerQuant>1){
       body+=  tableCol1 +`Costo por cubiertos `+customerQuant+` unidades`+tableCol2+` $U`+(taOrTo.cutleryPriceTotal)+`</td></tr>`;
-    }else if(cutlery){
-      body+=  tableCol1 +`Costo por cubiertos:`+tableCol2+` $U`+cutleryPrice+`</td></tr>`;
+    }else if(cultery){
+      body+=  tableCol1 +`Costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
     }
     
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){

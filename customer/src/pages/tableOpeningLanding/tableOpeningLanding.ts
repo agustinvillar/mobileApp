@@ -291,7 +291,7 @@ export class TableOpeningLandingPage {
   }
 
   executeCloseTableTransaction() {
-    this.tableProvider.transactionCloseTableOpening('', this.tableOpened, this.tableOpened.cutleryPrice, this.orderProvider.getFamOrdersMemory()).then(() => {
+    this.tableProvider.transactionCloseTableOpening('', this.tableOpened, this.tableOpened.culteryPrice, this.orderProvider.getFamOrdersMemory()).then(() => {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
       this.hideLoader();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);

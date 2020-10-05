@@ -25,7 +25,7 @@ export class Store {
   commentNumber?: number;
   costPerPerson?: number;
   cutlery?:boolean;
-  cutleryPrice?:number;
+  culteryPrice?:number;
   daysSchedule?:Array<DaySchedule>;
   disableBookings?: boolean;
   distanceFromUser?: any;

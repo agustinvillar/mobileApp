@@ -66,7 +66,7 @@ export class CloseTableCheckoutPage {
   promotionalCode: any;
   discountAmmount: number = 0;
   rut: string;
-  cutleryPrice: number = 0;
+  culteryPrice: number = 0;
   booking: Bookings;
   cards: Card[];
   selectedCard: Card;
@@ -150,8 +150,8 @@ export class CloseTableCheckoutPage {
           }
           this.checkIfIcanStillPay();
           this.rut = "";
-          if (this.store && this.store.cutlery && this.store.cutleryPrice > 0) {
-            this.cutleryPrice = Number(this.store.cutleryPrice);
+          if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
+            this.culteryPrice = Number(this.store.culteryPrice);
           }
         }
 
@@ -224,7 +224,7 @@ export class CloseTableCheckoutPage {
         if (restoExist && !restoExist.isEditing) {
           this.store = restoExist;
           if (restoExist.cutlery) {
-            this.cutleryPrice = restoExist.cutleryPrice;
+            this.culteryPrice = restoExist.culteryPrice;
           }
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
@@ -316,7 +316,7 @@ export class CloseTableCheckoutPage {
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
     this.stopListeningToSubscription();
-    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.cutleryPrice, this.orderProvider.getFamOrdersMemory(), isPOS).then(suc => {
+    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), isPOS).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
       if(!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
     });
@@ -359,7 +359,7 @@ export class CloseTableCheckoutPage {
 
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.cutleryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
+    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
       .then(tableFamily => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         if (this.store) {
@@ -520,18 +520,18 @@ export class CloseTableCheckoutPage {
   calculateTotalToPay() {
     if (!this.tableOpening.closed) {
       this.resetTableOpeningTip();
-      this.tableOpening.cutleryPriceAmount = 0;
+      this.tableOpening.culteryPriceAmount = 0;
       this.tableOpening.cutleryPriceTotal = 0;
       if (this.tableFamily) {
         let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
           return ord.status != Enums.orderStatus.Cancelado;
         }).length
         if (this.tableOpening.payingForAll) {
-          this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.cutleryPrice));
+          this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
         } else {
           if (nonCanceledOrders > 0) {
-            this.tableProvider.evaluatecutleryInFamily(this.tableFamily, this.tableOpening);
-            this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.cutleryPrice));
+            this.tableProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
+            this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice));
           } else {
             this.tableOpening.totalToPay = 0;
             this.tableOpening.totalToPayWithPropina = 0;
