@@ -129,9 +129,9 @@ export class SRIntegrationProvider {
   }
 
   async sendCutlery(store: Store, tableOpeningFamily: TableOpeningFamily) { 
-    if (store.cutlery && store.culteryPrice && tableOpeningFamily.cutlery) {
+    if (store.cutlery && store.cutleryPrice && tableOpeningFamily.cutlery) {
       this.defaultCutleryOrder.id = store.softCutleryId;
-      this.defaultCutleryOrder.price = store.culteryPrice;
+      this.defaultCutleryOrder.price = store.cutleryPrice;
       this.defaultCutleryOrder.quantity = tableOpeningFamily.cutlery; 
       await this.apiStoreProvider.sendOrderToStoreSR(
         store, tableOpeningFamily.tableNumberId, [this.defaultCutleryOrder], ''

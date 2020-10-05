@@ -213,7 +213,7 @@ export class CartPage {
           await this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, storeId, storeName);
           this.storeProvider.updateTableNotification(this.store, address);
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-          await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory());
+          await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.cutleryPrice, this.orderProvider.getFamOrdersMemory());
 
           if (this.srIntegrationProvider.isSRStore(this.store)) {
             this.srIntegrationProvider.sendOrdersToSoftRestaurant(

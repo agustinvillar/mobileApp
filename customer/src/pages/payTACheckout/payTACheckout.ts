@@ -82,7 +82,7 @@ export class PayTACheckoutPage {
   surcharge: number;
   surchargeEnabled: boolean;
   cutleryPriceCharged: any;
-  appliedCultery:any;
+  appliedcutlery:any;
   discounts: Discount[];
   loadingDiscounts : boolean;
 
@@ -427,8 +427,8 @@ export class PayTACheckoutPage {
   }
 
   applyCutleryIfCorresponds() {
-    this.isBooking && this.store.cutlery && this.store.culteryPrice && !this.cutleryPriceCharged ? this.appliedCultery = this.store.culteryPrice : this.appliedCultery = false;
-    return this.appliedCultery;
+    this.isBooking && this.store.cutlery && this.store.cutleryPrice && !this.cutleryPriceCharged ? this.appliedcutlery = this.store.cutleryPrice : this.appliedcutlery = false;
+    return this.appliedcutlery;
   }
 
   calculateTotToPay() {

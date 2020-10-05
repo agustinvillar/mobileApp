@@ -111,8 +111,8 @@ export class PageDebtCheckoutPage {
     if (this.moroseDebt) {
       this.tableOpening = this.moroseDebt.tableOp;
       this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100));
-      if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
+      if (this.store && this.store.cutlery && this.store.cutleryPrice > 0) {
+        this.tableOpening.cutleryPrice = Number(this.store.cutleryPrice);
       }
       this.calculateTotalToPay();
       this.dismiss();
@@ -126,7 +126,7 @@ export class PageDebtCheckoutPage {
       if (restoExist && !restoExist.isEditing) {
         this.store = restoExist;
         if (restoExist.cutlery) {
-          this.tableOpening.culteryPrice = restoExist.culteryPrice;
+          this.tableOpening.cutleryPrice = restoExist.cutleryPrice;
         }
         this.calculateTotalToPay();
         this.loadingProvider.dismiss();
@@ -174,7 +174,7 @@ export class PageDebtCheckoutPage {
 
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.tableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
+    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.tableOpening.cutleryPrice, this.orderProvider.getFamOrdersMemory())
       .then(() => {
         this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
@@ -237,11 +237,11 @@ export class PageDebtCheckoutPage {
       let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
         return ord.status != Enums.orderStatus.Cancelado;
       }).length
-      if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
+      if (this.store && this.store.cutlery && this.store.cutleryPrice > 0) {
+        this.tableOpening.cutleryPrice = Number(this.store.cutleryPrice);
       }
       if (nonCanceledOrders > 0) {
-        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice, this.booking);
+        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.cutleryPrice, this.booking);
       } else {
         this.totalToPay = 0;
       }

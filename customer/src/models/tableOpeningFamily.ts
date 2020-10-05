@@ -27,7 +27,7 @@ export class TableOpeningFamily {
   tableOpenings?:Array<TableOpening>;
   activityLog?:Array<ActivityLog>;
   confirmationReceipt?:boolean;
-  culteryPricePerHead?:number;
+  cutleryPricePerHead?:number;
   receiptNumber?:string;
   pending?:boolean;
   totalPaidByClient?:number;
