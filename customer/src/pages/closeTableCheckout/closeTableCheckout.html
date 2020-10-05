@@ -20,7 +20,7 @@
             <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
           <ion-item no-lines>
-            <ion-label>POS (Maestro - Visa)</ion-label>
+            <ion-label>maestro</ion-label>
             <ion-radio [value]="payMethods.POS" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
           <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
