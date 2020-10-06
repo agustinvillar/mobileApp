@@ -151,7 +151,6 @@ export class CloseTableCheckoutPage {
           this.loading.present('Esperando confirmación del restaurante ...', false);
         }
         if (this.tableOpening.cashPaymentConfirmed) {
-          this.srIntegrationProvider.checkSoftRestPayment(this.store, this.tableOpening, this.tableFamily);
           this.hideLoader();
           this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(() => {
             if (!this.user.didPromptRate) {
@@ -358,7 +357,7 @@ export class CloseTableCheckoutPage {
         }
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
-        this.srIntegrationProvider.checkSoftRestPayment(this.store, this.tableOpening, tableFamily, paymentId);
+        this.srIntegrationProvider.checkSoftRestCCPayment(this.store, this.tableOpening, tableFamily, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
       .then(() => {
