@@ -10,7 +10,6 @@ import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { PaymentProvider } from '../payment/payment';
 import { ExternalOrder } from '../../models/ExternalOrder';
-import { PaymentType } from '../enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { SettingsProvider } from '../settings/settings';
 import { LogProvider } from '../log/log';
@@ -245,8 +244,8 @@ export class SRIntegrationProvider {
       await this.sendFee(store, tableNumber, tableFamilyId, takeAwayOpeningId);
 
       const payment = await this.paymentProvider.getPaymentInfo(paymentId);
-      await this.apiStoreProvider.sendPaymentToSR(store, totalToPay, payment.CardBrand, tableNumber);
-      this.addExternalPayment(store, totalToPay, payment.CardBrand, tableNumber, tableFamilyId, takeAwayOpeningId);
+      await this.apiStoreProvider.sendCCPaymentToSR(store, totalToPay, payment.CardBrand, tableNumber);
+      this.addExternalCCPayment(store, totalToPay, payment.CardBrand, tableNumber, tableFamilyId, takeAwayOpeningId);
 
     } catch (e) {
       const error: ErrorLog = {
@@ -291,7 +290,7 @@ export class SRIntegrationProvider {
     return await this.externalOrderCollection.doc(takeAwayOpeningId).update(takeAwayData);
   }
 
-  async addExternalPayment(
+  async addExternalCCPayment(
     store: Store, totalToPay: Number, payMethod: string, tableNumber: Number, tableFamilyId: string, takeAwayOpeningId: string,
   ) {
     let paymentSR = {
@@ -300,7 +299,7 @@ export class SRIntegrationProvider {
       tableNumber: tableNumber, 
       totalToPay: totalToPay, 
       paymentMethod: payMethod, 
-      cash: (payMethod == PaymentType.EFECTIVO)
+      cash: false
     };
 
     if (tableFamilyId) {
