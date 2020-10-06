@@ -37,6 +37,7 @@ import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
 import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED, INVALID_TIP } from '../../providers/errors';
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
+import { NotificationProvider } from '../../providers/notification/notification';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -100,7 +101,7 @@ export class CloseTableCheckoutPage {
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider,
-    private appRateProvider: ApprateProvider
+    private appRateProvider: ApprateProvider, public notificationProvider:NotificationProvider
   ) {
 
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -328,6 +329,7 @@ export class CloseTableCheckoutPage {
       }, paymentId => {
         this.commonCodeProvider.buttonClickedFalse();
         this.swalPaymentApproved();
+        this.notificationProvider.addSoundNotification(this.store.id, Enums.SoundNotificationType.PAYMENT_RECIEVED,null, null);
         this.closeTableAndGoHome(paymentId);
       }, () => {
         this.resumeListeningToSubscription();
