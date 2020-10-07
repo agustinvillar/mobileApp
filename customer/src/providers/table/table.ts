@@ -20,6 +20,7 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
 import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE, ERROR_PAY_FOR_ALL_ALREADY_PAYING } from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
+import { NotificationProvider } from '../notification/notification';
 
 @Injectable()
 export class TableProvider {
@@ -36,7 +37,8 @@ export class TableProvider {
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider,
     public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public logProvider: LogProvider, public srIntegrationProvider: SRIntegrationProvider
+    public logProvider: LogProvider, public srIntegrationProvider: SRIntegrationProvider,
+    public notificationProvider:NotificationProvider
   ) { }
 
   //INITIALIZERS
@@ -366,12 +368,13 @@ export class TableProvider {
         return this.generalProvider.getServerIncremental().then(incremental => {
           return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null).then(() => {
             this.initializeAndAddNotification();
-          })
+          });
         });
       });
     } else {
       return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(res => {
         this.initializeAndAddNotification();
+        this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED,null, tableOpening.tableNumber);
         this.checkSoft(tableOpening)
       })
     }
@@ -508,6 +511,7 @@ export class TableProvider {
             userId: this.currentTableOpening.userId,
             pending: true,
             storeId: this.currentTableFamily.storeId,
+            tableNumber:this.currentTableFamily.tableNumberId,
             isPOS: posPay
           })
         })
@@ -798,6 +802,7 @@ export class TableProvider {
         });
     }).then(() => {
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
+      if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED,null, this.currentTableFamily.tableNumberId);
     });
   }
 

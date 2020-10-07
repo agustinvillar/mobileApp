@@ -27,6 +27,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { NotificationProvider } from '../../providers/notification/notification';
 
 
 @Component({
@@ -70,7 +71,8 @@ export class OrdersPage {
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider,
     public itemProvider: ItemProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider
+    public takeAwayProvider: TakeAwayOpeningProvider,
+    public notificationProvider:NotificationProvider
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -382,6 +384,7 @@ export class OrdersPage {
     return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
       if (order.orderType !== Enums.orderType.Reserva) {
         this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
+        this.notificationProvider.addSoundNotification(order.store.id, Enums.SoundNotificationType.CANCELED_ORDER,null, Number(order.address));
       } else {
         this.generalProvider.getServerTime().then(time => {
           this.storeProvider.getStoreById(order.store.id).then(res => {
