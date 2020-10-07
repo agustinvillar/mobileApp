@@ -672,7 +672,6 @@ export class MyApp {
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTablePage) {
                 let consumption = openedTable.cashPaymentConfirmed ? true : false;
-                if (consumption) { this.srIntegrationProvider.checkSoftRestPayment(store, openedTable, tableFamily) };
                 this.loadingProvider.dismiss();
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
                 this.loadingProvider.dismiss();

@@ -37,6 +37,7 @@ import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
 import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED, INVALID_TIP } from '../../providers/errors';
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
+import { NotificationProvider } from '../../providers/notification/notification';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -100,7 +101,7 @@ export class CloseTableCheckoutPage {
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider,
-    private appRateProvider: ApprateProvider
+    private appRateProvider: ApprateProvider, public notificationProvider:NotificationProvider
   ) {
 
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -151,7 +152,6 @@ export class CloseTableCheckoutPage {
           this.loading.present('Esperando confirmación del restaurante ...', false);
         }
         if (this.tableOpening.cashPaymentConfirmed) {
-          this.srIntegrationProvider.checkSoftRestPayment(this.store, this.tableOpening, this.tableFamily);
           this.hideLoader();
           this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(() => {
             if (!this.user.didPromptRate) {
@@ -328,6 +328,7 @@ export class CloseTableCheckoutPage {
       }, paymentId => {
         this.commonCodeProvider.buttonClickedFalse();
         this.swalPaymentApproved();
+        this.notificationProvider.addSoundNotification(this.store.id, Enums.SoundNotificationType.PAYMENT_RECIEVED,null, null);
         this.closeTableAndGoHome(paymentId);
       }, () => {
         this.resumeListeningToSubscription();
@@ -358,7 +359,7 @@ export class CloseTableCheckoutPage {
         }
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
-        this.srIntegrationProvider.checkSoftRestPayment(this.store, this.tableOpening, tableFamily, paymentId);
+        this.srIntegrationProvider.checkSoftRestCCPayment(this.store, this.tableOpening, tableFamily, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
       .then(() => {

@@ -47,7 +47,7 @@ export class AboutPage {
   readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
-  readonly STORE_PHOTOS_SIZE: number = 800;
+  readonly STORE_PHOTOS_SIZE: number = 1400;
 
   user: any;
   store: Store;

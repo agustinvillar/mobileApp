@@ -10,6 +10,7 @@ import * as Enums from '../enums';
 import { DEFAULT_STORE_LOGO } from '../constants';
 import { BehaviorSubject } from 'rxjs';
 import { Cart } from '../../models/cart';
+import { NotificationProvider } from '../notification/notification';
 
 /*
  Generated class for the OrderProvider provider.
@@ -28,7 +29,7 @@ export class BookingProvider {
 
 
 
-  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider, private notificationProvider:NotificationProvider) {
 
   }
 
@@ -117,6 +118,7 @@ export class BookingProvider {
     if (!store.logoImage) {
       store.logoImage = DEFAULT_STORE_LOGO;
     }
+    this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_BOOKING,bookingDateHour, null);
     return this.afs.collection<Bookings>('bookings').add({
       userId: this.userId,
       userName: userName,

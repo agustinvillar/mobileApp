@@ -97,8 +97,8 @@
           <ion-item>
             <ion-thumbnail item-start>
               <ion-row *ngIf="store.logoImage">
-                <img [src]="store.logoImage" (load)="store.loaded = true" [hidden]="!store.loaded" />
-                <img src="{{ DEFAULT_IMG_PLACEHOLDER }}" [hidden]="store.loaded">
+                <resizableImage [src]="store.logoImage" [size]="200">                  
+                </resizableImage>
               </ion-row>
               <ion-row *ngIf="!store.logoImage">
                 <img src="'assets/img/ionic.png'">

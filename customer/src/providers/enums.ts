@@ -59,3 +59,16 @@ export enum ConnectionStatus{
     Online,
     Offline
 }
+
+export enum SoundNotificationType {
+    TABLE_OPENED = 'tableOpening', 
+    WAITER_CALLED = 'waiterCalled',
+    NEW_ORDER = 'newOrder',
+    CANCELED_ORDER = 'canceledOrder',
+    PAYMENT_CONFIRMATION_NEEDED_CASH = 'paymentConfirmationNeededCash',
+    PAYMENT_CONFIRMATION_NEEDED_POS = 'paymentConfirmationNeededPos',
+    PAYMENT_RECIEVED = 'paymentReceived',
+    NEW_BOOKING = 'newBooking',
+    CANCELED_BOOKING = 'canceledBooking',
+  }
+  

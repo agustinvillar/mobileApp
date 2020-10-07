@@ -10,7 +10,6 @@ import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { PaymentProvider } from '../payment/payment';
 import { ExternalOrder } from '../../models/ExternalOrder';
-import { PaymentType } from '../enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { SettingsProvider } from '../settings/settings';
 import { LogProvider } from '../log/log';
@@ -59,9 +58,8 @@ export class SRIntegrationProvider {
     let createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
     await this.sendOrdersToSoftRestaurant(store, takeAwayOpening.orders[0].items, createdTableNumber, null, takeAwayOpening);
     
-    let payment = await this.paymentProvider.getPaymentInfo(paymentId);
-    await this.sendPaymentToSoftRestaurant(
-      store, takeAwayOpening.totalToPay, payment.CardBrand, null, takeAwayOpening.id, createdTableNumber
+    await this.sendCCPaymentToSoftRestaurant(
+      store, takeAwayOpening.totalToPay, paymentId, null, takeAwayOpening.id, createdTableNumber
     );      
 
     this.closeTakeAwayTable(store, createdTableNumber, takeAwayOpening.id);
@@ -187,8 +185,13 @@ export class SRIntegrationProvider {
 
   async closeTakeAwayTable(store: Store, tableNumber: string, takeAwayOpeningId: string) {   
     try {
-      this.apiStoreProvider.sendTableClosedSR(store, tableNumber, takeAwayOpeningId)
+      this.apiStoreProvider.sendTableClosedSR(store, tableNumber, takeAwayOpeningId);
 
+      let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      this.externalTableOpeningCollection.doc(takeAwayOpeningId).update({
+        closed: true,
+        closedAt: closedAt
+      });
     } catch(e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -234,19 +237,21 @@ export class SRIntegrationProvider {
     }
   }
 
-  async sendPaymentToSoftRestaurant(
-    store: Store, totalToPay: Number, payMethod: string, tableOpeningId: string, takeAwayOpeningId: string, tableNumber: any
+  async sendCCPaymentToSoftRestaurant(
+    store: Store, totalToPay: Number, paymentId: number, tableFamilyId: string, takeAwayOpeningId: string, tableNumber: any
   ) {
     try {
-      if (payMethod !== PaymentType.EFECTIVO) { await this.sendFee(store, tableNumber, tableOpeningId, takeAwayOpeningId); }
-      await this.apiStoreProvider.sendPaymentToSR(store, totalToPay, payMethod, tableNumber);
-      this.addExternalPayment(store, totalToPay, payMethod, tableNumber, tableOpeningId, takeAwayOpeningId);
+      await this.sendFee(store, tableNumber, tableFamilyId, takeAwayOpeningId);
+
+      const payment = await this.paymentProvider.getPaymentInfo(paymentId);
+      await this.apiStoreProvider.sendCCPaymentToSR(store, totalToPay, payment.CardBrand, tableNumber);
+      this.addExternalCCPayment(store, totalToPay, payment.CardBrand, tableNumber, tableFamilyId, takeAwayOpeningId);
 
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
-        function: "sendPaymentToSoftRestaurant SP17",
+        function: "sendCCPaymentToSoftRestaurant SP17",
         module: "mobileApp"        
       }
       this.logProvider.addError(error);
@@ -255,14 +260,10 @@ export class SRIntegrationProvider {
     }
   }
 
-  async checkSoftRestPayment(store: Store, tableOpening: TableOpening, tableFamily: TableOpeningFamily, paymentId?: number) {
-    if (this.isSRStore(store)) {
-      const payMethod = paymentId ?
-        await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand }) :
-        PaymentType.EFECTIVO;
-
-      await this.sendPaymentToSoftRestaurant(
-        store, tableOpening.totalToPay, payMethod, tableOpening.tableFamilyId, null, tableOpening.tableNumber
+  async checkSoftRestCCPayment(store: Store, tableOpening: TableOpening, tableFamily: TableOpeningFamily, paymentId: number) {
+    if (this.isSRStore(store)) {    
+      await this.sendCCPaymentToSoftRestaurant(
+        store, tableOpening.totalToPay, paymentId, tableOpening.tableFamilyId, null, tableOpening.tableNumber
       );
 
       if (tableFamily.closed) { this.closeTable(store, tableFamily, true); }
@@ -289,7 +290,7 @@ export class SRIntegrationProvider {
     return await this.externalOrderCollection.doc(takeAwayOpeningId).update(takeAwayData);
   }
 
-  async addExternalPayment(
+  async addExternalCCPayment(
     store: Store, totalToPay: Number, payMethod: string, tableNumber: Number, tableFamilyId: string, takeAwayOpeningId: string,
   ) {
     let paymentSR = {
@@ -298,7 +299,7 @@ export class SRIntegrationProvider {
       tableNumber: tableNumber, 
       totalToPay: totalToPay, 
       paymentMethod: payMethod, 
-      cash: (payMethod == PaymentType.EFECTIVO)
+      cash: false
     };
 
     if (tableFamilyId) {
