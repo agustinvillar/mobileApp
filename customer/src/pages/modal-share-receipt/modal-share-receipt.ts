@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Platform } from 'ionic-angular';
 import { SocialSharing } from '@ionic-native/social-sharing';
 import { SwalProvider } from '../../providers/swal/swal';
 
@@ -13,8 +13,12 @@ export class ModalShareReceiptPage {
   sendToEmail: string[];
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController,
-    private socialSharing: SocialSharing, private swalProvider: SwalProvider) {
+    private socialSharing: SocialSharing, private swalProvider: SwalProvider, 
+    public platform: Platform) {
     this.photo = navParams.get('photoShare');
+    this.platform.registerBackButtonAction(() => {
+      this.dismiss();
+    });
   }
 
   dismiss() {

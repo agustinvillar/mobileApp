@@ -163,12 +163,6 @@ export class BookingProvider {
     return booking.data();
   }
 
-  addCutleryFlagToBooking(id) {
-    return this.afs.doc<Bookings>('bookings/' + id).update({
-      cutleryPriceCharged: true
-    });
-  }
-
   async addOrderToBooking(cart: Cart, bookingRef: string) {
     let booking = await this.getBooking(bookingRef);
     booking.orders.push({

@@ -65,19 +65,14 @@ page-about {
         }
       }
     }
-    
-    .no-photos {      
-      .slide-zoom {
-        background: none;
-        color: color($colors, black);        
-        .slide-header {
-          padding-top: 0;
-        }
-        ion-col {
-          padding: 0 1.4rem;
-        }
-      }
-    }
+  }
+
+  .no-image-cover {
+    height: 35vh;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: auto;
+    padding: 0 1.4rem;
   }
 
   ion-segment {

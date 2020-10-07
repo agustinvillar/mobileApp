@@ -1,13 +1,17 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import * as Enums from '../enums';
+import firebase from 'firebase';
+import { firebaseConfig } from '../../app/app.module';
 
 @Injectable()
 export class CommonCodeProvider {
+  readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/'+ firebaseConfig.storageBucket +'/o/';
+
   hoursInAday = 24;
   sundayArrayPosition = 0
   saturdayArrayPosition = 6;
@@ -395,13 +399,33 @@ export class CommonCodeProvider {
     return newArray;
   }
 
-  roundNumberTwoDecimals(num): number{
-    return (num).toFixed(2);
+  roundNumberTwoDecimals(num:any): number{
+    return Number(num.toFixed(2));
   }
 
   getFirstWord(text) {
     return text && text.indexOf(' ') !== -1 ? text.substr(0, text.indexOf(' ')) : text;
   }
 
+  async getResizedImg(imgUrl, size) {  
+    try {
+      if (imgUrl.startsWith("data:")) { return imgUrl; }
+
+      let imageRef = imgUrl.split('?')[0]; //remove parameters
+      imageRef = decodeURIComponent(imageRef).replace(this.STORAGE_URL, '');
+      
+      const fileSize = size + 'x' + size;
+      const directory = imageRef.substring(0, imageRef.lastIndexOf('/'));
+      const ext = '.'+imageRef.split('.').pop();    
+      let filename = imageRef.split("/").pop().replace(ext, '');
+      
+      const resizedImageUrl = directory + '/' + RESIZED_IMG_FOLDER + '/' + filename + '_' + fileSize + ext;
+      
+      let storageRef = firebase.storage().ref(resizedImageUrl);
+      return await storageRef.getDownloadURL();
+    } catch (e) {
+      return Promise.resolve(imgUrl);
+    }
+  }
 
 }

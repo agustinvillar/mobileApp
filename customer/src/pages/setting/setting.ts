@@ -154,6 +154,7 @@ export class SettingPage {
   save() {
     try {
       this.validateForm();
+      this.loadingProvider.present();
       this.userProvider.update(this.user).then(() => {
         if (this.updatePassword) {
           this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword).then(
@@ -169,10 +170,19 @@ export class SettingPage {
             )});
         } else {
           this.checkIfUploadedPhoto();
-          this.swalProvider.showInfo('¡Cambios guardados!', 'success');
+          this.swalProvider.showInfoCustomButton('¡Cambios guardados!', 'success');
+          let btn = document.getElementById("btnCloseSwal");
+          btn.addEventListener("click", () => {
+            setTimeout(() => { 
+              this.loadingProvider.dismiss();
+              Swal.close(); 
+            }, 300);
+          });
+
         }
       })
     } catch (error) {
+      this.loadingProvider.dismiss();
       this.updatePassword = false;
       return this.swalProvider.showInfo(error, 'error');
     }

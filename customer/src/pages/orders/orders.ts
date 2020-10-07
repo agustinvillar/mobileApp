@@ -207,7 +207,9 @@ export class OrdersPage {
   }
 
   filterOrders() {
-    this.orderFilter == this.filters.takeAway ? this.filteredOrders = this.filteredTakeAwayOrders : this.filteredOrders = this.filteredTableOrders;
+    this.filteredOrders = this.orderFilter == this.filters.takeAway ? 
+      this.filteredTakeAwayOrders : 
+      this.filteredTableOrders;
   }
 
   filterAllOrders() {
@@ -223,11 +225,11 @@ export class OrdersPage {
       });
       this.filteredTakeAwayOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType == this.orderTypes.TakeAway;
+        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
       });
       this.filteredTableOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType != this.orderTypes.TakeAway;
+        return order.orderType != this.orderTypes.TakeAway && !order.deleted && !order.items[0].isExtra;
       });
     }
   }
@@ -362,6 +364,7 @@ export class OrdersPage {
 
   deleteOrder(order) {
     this.orderProvider.deleteOrder(order.id);
+    this.filteredOrders.filter(filteredOrder => { return filteredOrder.id !== order.id; })
   }
 
   refundAndCancel(order) {
@@ -405,12 +408,7 @@ export class OrdersPage {
     this.orders.forEach(order => {
       let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
       let diff = this.timeNow.diff(orderTime, 'days');
-      if (diff > 0) {
-        order.canDelete = true;
-      }
-      else {
-        order.canDelete = false;
-      }
+      order.canDelete = diff > 0;
     })
   }
 
