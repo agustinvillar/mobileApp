@@ -58,6 +58,9 @@ const CREDIT_CARD = 'Tarjeta de Crédito';
 const CASH = 'Efectivo';
 const GEOPAY = 2;
 
+const resizeImages = require('./scripts/resizeImages');
+exports.resizeAllExistingImages = resizeImages.resizeAllExistingImages;
+
 /**
  * When an image is uploaded in the Storage bucket We generate a thumbnail automatically using
  * ImageMagick.
