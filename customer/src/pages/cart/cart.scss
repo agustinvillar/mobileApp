@@ -13,7 +13,10 @@ page-cart,
             font-size: 1.6rem;
             font-weight: 600;
             white-space: normal;
-           
+            
+            .item-name-col {
+              max-width: 86%;
+            }
             .extras-title {
               font-size: 1.6rem;
             }

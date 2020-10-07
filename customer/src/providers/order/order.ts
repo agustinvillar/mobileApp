@@ -12,6 +12,7 @@ import { StoreProvider } from '../store/store';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { Extra } from '../../models/extra';
+import { NotificationProvider } from '../notification/notification';
 
 
 @Injectable()
@@ -29,7 +30,8 @@ export class OrderProvider {
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider:CommonCodeProvider) { }
+    public commonCodeProvider:CommonCodeProvider,
+    public notificationProvider:NotificationProvider) { }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -211,6 +213,7 @@ export class OrderProvider {
             let shift = this.storeProvider.getCurrentShift(day);
             if (orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
               this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
+              this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_ORDER,null, null);
             }
           });
         });

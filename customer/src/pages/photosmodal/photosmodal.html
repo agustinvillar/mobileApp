@@ -13,7 +13,7 @@
   <ion-grid>
     <ion-row text-center *ngFor="let photo of store.photos">
       <ion-col>
-        <img imageViewer src="{{ photo }}">
+        <resizableImage [src]="photo" [size]="800" [imageViewer]="true"></resizableImage>
       </ion-col>
     </ion-row>
   </ion-grid>

@@ -59,6 +59,7 @@ export class Store {
   phone?: string;
   photo?: string;
   photos?: Array<string>;
+  resizedPhotos?: Array<any>;
   price?: number;
   promotions?: Array<Promotions>;
   publicInPlace?: string;
@@ -66,6 +67,8 @@ export class Store {
   softIntegrated?:boolean;
   softName?: string;
   softId?: string;
+  softCutleryId?: string;
+  softFeeId?: string;
   speciality?: string;
   stay?:number;
   storeFeedbacks?: Array<StoreFeedback>;

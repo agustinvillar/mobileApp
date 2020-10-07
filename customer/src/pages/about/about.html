@@ -6,10 +6,13 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div class="main-content">
-    <ion-slides loop="true" [autoplay]="store.photos && store.photos.length > 1 ? 3000 : false"
-      [pager]="store.photos && store.photos.length > 1"
+    <ion-slides loop="true" [autoplay]="store.resizedPhotos && store.resizedPhotos.length > 1 ? 3000 : false"
+      [pager]="store.resizedPhotos && store.resizedPhotos.length > 1"
+      *ngIf="store.resizedPhotos && store.resizedPhotos.length > 0"
       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }">
-      <ion-slide *ngFor="let photo of store.photos" [ngStyle]="{'background-image': 'url(' + photo + ')'}">
+      <ion-slide *ngFor="let photo of store.resizedPhotos" 
+        [ngStyle]="{'background-image': 'url(' + photo.resized + ')'}"
+      >
         <ion-row class="slide-header">
           <ion-col>
             <h1>{{ store.name}}</h1>
@@ -36,32 +39,35 @@
           </ion-col>
         </ion-row>
       </ion-slide>
-
-      <ion-slide *ngIf="!store.photos || store.photos.length == 0" class="no-photos">
-        <ion-row class="slide-header">
-          <ion-col>
-            <h1>{{ store.name}}</h1>
-          </ion-col>
-        </ion-row>
-        <ion-row *ngIf="user" class="slide-main">
-          <ion-col>
-            <ion-icon name="ios-heart-outline" class="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"
-              tappable></ion-icon>
-            <ion-icon name="ios-heart" color="primary" class="iconHeart" (click)="bookmark(store)"
-              [hidden]="!store.isFav" tappable></ion-icon>
-          </ion-col>
-        </ion-row>
-        <ion-row class="slide-footer">
-          <ion-col>
-            <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen && navigation!=2 && navigation!=3"
-              class="info-badge" color="danger">
-              sin disponibilidad
-            </ion-badge>
-          </ion-col>
-        </ion-row>
-      </ion-slide>
     </ion-slides>
+
+    <div *ngIf="!store.resizedPhotos || store.resizedPhotos.length == 0"
+      [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }"
+      class="no-image-cover" 
+    >
+      <ion-row class="slide-header">
+        <ion-col>
+          <h1>{{ store.name}}</h1>
+        </ion-col>
+      </ion-row>
+      <ion-row *ngIf="user" class="slide-main">
+        <ion-col>
+          <ion-icon name="ios-heart-outline" class="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"
+            tappable></ion-icon>
+          <ion-icon name="ios-heart" color="primary" class="iconHeart" (click)="bookmark(store)"
+            [hidden]="!store.isFav" tappable></ion-icon>
+        </ion-col>
+      </ion-row>
+      <ion-row class="slide-footer">
+        <ion-col>
+          <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
+          <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen && navigation!=2 && navigation!=3"
+            class="info-badge" color="danger">
+            sin disponibilidad
+          </ion-badge>
+        </ion-col>
+      </ion-row>
+    </div>
 
     <ion-segment [(ngModel)]="infoFilter" (click)="showSegment()" color="primary">
       <ion-segment-button [value]="filters.info">
@@ -324,7 +330,8 @@
             <ion-col *ngFor="let recommended of recommendedItems" (click)="viewItem(recommended)">
               <div class="recommended-img-div"
                 [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-                <img [src]="recommended.thumbnail" (load)="onImageLoad($event)" />
+                <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
+                </resizableImage>
               </div>
               <p class="recommended-name">{{ recommended.name }}</p>
               <p class="recommended-price" *ngIf="(navigation!=2 || !recommended.priceTA || recommended.priceTa<=0) && ((recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(recommended.categoryId).promotions && getPromotionsForItemCategory(recommended.categoryId).promotions.activated))">
@@ -372,8 +379,11 @@
                   <img *ngIf="item.thumbnail == '' || item.thumbnail == DEFAULT_ITEM_THUMB"
                     src="{{ !category.fileName || category.fileName == DEFAULT_ITEM_THUMB ? DEFAULT_IMG_PLACEHOLDER : category.fileName }}"
                     class="background-secondary">
-                  <img *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB" [src]="item.thumbnail"
+                  <resizableImage 
+                    *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB" 
+                    [src]="item.thumbnail" [size]="200"
                     (load)="onImageLoad($event)">
+                  </resizableImage>
                 </ion-thumbnail>
                 <ion-label>
                   <ion-row class="store-title-container">

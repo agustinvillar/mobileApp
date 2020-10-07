@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavParams, ModalController } from 'ionic-angular';
+import { NavParams, ModalController, Platform, ViewController } from 'ionic-angular';
 import { Payment } from "../../models/payment";
 import * as moment from 'moment';
 import * as Enums from '../../providers/enums';
@@ -18,7 +18,8 @@ export class ModalReceiptDetailsPage {
   isTableOpening: boolean;
   datePayment: moment.Moment;
 
-  constructor(public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot) {
+  constructor(public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,
+    public platform: Platform, public viewCtrl: ViewController) {
     this.myPayment = this.navParams.get('payment');
     if (this.myPayment.tableOpening) {
       this.opening = this.myPayment.tableOpening;
@@ -28,6 +29,10 @@ export class ModalReceiptDetailsPage {
       this.isTableOpening = false;
     }
     this.datePayment = moment(this.myPayment.paymentDate);
+  }
+
+  ionViewWillEnter(){
+    this.platformOnDismiss();
   }
 
   joinOptions(options) {
@@ -50,7 +55,16 @@ export class ModalReceiptDetailsPage {
         { photoShare: photo },
         { cssClass: "modal-auto-height" }
       );
+      modal.onDidDismiss(()=>{
+        this.platformOnDismiss();
+      })
       modal.present();
     })
+  }
+
+  platformOnDismiss(){
+    this.platform.registerBackButtonAction(() => {
+      this.viewCtrl.dismiss();
+    });
   }
 }

@@ -1,6 +1,6 @@
 import { NewCategory } from '../../models/newCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, MenuController, Platform, NavParams } from 'ionic-angular';
+import { NavController, ModalController, AlertController, MenuController, Platform, NavParams, Keyboard } from 'ionic-angular';
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
@@ -204,7 +204,7 @@ export class HomePage {
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
     public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard
   ) { }
 
   showLoader() {
@@ -245,6 +245,10 @@ export class HomePage {
     this.initButtonFilters();
     this.selectedFilters[id] = toggleValue;
     return toggleValue;
+  }
+  
+  closeKeyboard(){
+    this.keyboard.close();
   }
 
   ionViewWillEnter() {

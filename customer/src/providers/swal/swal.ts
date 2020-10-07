@@ -71,6 +71,28 @@ export class SwalProvider {
     }
   }
 
+  showInfoCustomButton(
+    content: string,
+    type: string,
+    timer: any = false,
+    confirmButton: boolean = true,
+    customClass: string = ''
+  ) {
+    let message = this.getInfoHtml(content, type, confirmButton);
+
+    this.show(
+      message,
+      {
+        timer: timer,
+        showConfirmButton: false,
+        customClass: customClass,
+        allowOutsideClick: false,
+        allowEnterKey: false,
+        allowEscapeKey: false
+      }
+    );
+  }
+
   showConfirm(
     confirmLabel: string,
     confirmId: string,

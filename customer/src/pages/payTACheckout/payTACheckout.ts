@@ -81,8 +81,6 @@ export class PayTACheckoutPage {
   marketPlace: Market;
   surcharge: number;
   surchargeEnabled: boolean;
-  cutleryPriceCharged: any;
-  appliedCultery: any;
   discounts: Discount[];
   loadingDiscounts: boolean;
 
@@ -124,8 +122,6 @@ export class PayTACheckoutPage {
         this.orderHour = booking.bookingHour;
         this.bookingDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
         this.generateHourValues(this.orderHour);
-        this.cutleryPriceCharged = booking.cutleryPriceCharged;
-
         this.calculateTotToPay();
         this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
           let books: any = res;
@@ -243,7 +239,6 @@ export class PayTACheckoutPage {
     this.loadingProvider.present('Espere...');
     if (this.isBooking) {
       this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
-      if (this.applyCutleryIfCorresponds()) this.bookingProvider.addCutleryFlagToBooking(this.bookingRef);
     }
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
@@ -429,13 +424,8 @@ export class PayTACheckoutPage {
     modal.present();
   }
 
-  applyCutleryIfCorresponds() {
-    this.isBooking && this.store.cutlery && this.store.culteryPrice && !this.cutleryPriceCharged ? this.appliedCultery = this.store.culteryPrice : this.appliedCultery = false;
-    return this.appliedCultery;
-  }
-
   calculateTotToPay() {
-    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode, this.applyCutleryIfCorresponds());
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
   }
 
   checkTime() {

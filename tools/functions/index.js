@@ -58,6 +58,9 @@ const CREDIT_CARD = 'Tarjeta de Crédito';
 const CASH = 'Efectivo';
 const GEOPAY = 2;
 
+const resizeImages = require('./scripts/resizeImages');
+exports.resizeAllExistingImages = resizeImages.resizeAllExistingImages;
+
 /**
  * When an image is uploaded in the Storage bucket We generate a thumbnail automatically using
  * ImageMagick.
@@ -445,10 +448,10 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
 
   if(flag){
-    var culteryPrice = parseFloat(taOrTo.culteryPrice);
+    var culteryPrice = parseFloat(taOrTo.cutleryPriceTotal);
     var cultery = culteryPrice!= null && culteryPrice > 0;
     var customerQuant;
-    taOrTo.payingForAll?customerQuant=taOrTo.culteryPriceAmount:customerQuant=0;
+    customerQuant=taOrTo.culteryPriceAmount;
     if(original.tableOpening!=undefined){
       taOrTo =original.tableOpening;
     }else{

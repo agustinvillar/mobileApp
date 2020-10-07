@@ -4,7 +4,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Store } from '../../models/store';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
-import { PaymentType } from './../../providers/enums';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
 
@@ -99,7 +98,7 @@ export class ApiStoreProvider {
     });
   }
 
-  sendPaymentToSR(store: Store, totalToPay: Number, payMethod: string, tableNumber: Number) {
+  sendCCPaymentToSR(store: Store, totalToPay: Number, payMethod: string, tableNumber: Number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendPayment';
       const body = { 
@@ -107,7 +106,7 @@ export class ApiStoreProvider {
         tableNumber: tableNumber, 
         monto: totalToPay, 
         formapago: payMethod, 
-        efectivo: (payMethod == PaymentType.EFECTIVO)
+        efectivo: false
       };
       const options = {
         headers: new HttpHeaders()
