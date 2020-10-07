@@ -24,7 +24,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 export class ItemPage {
   readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
-  readonly ITEM_PHOTO_SIZE: number = 800;
+  readonly ITEM_PHOTO_SIZE: number = 1400;
 
   item: Item;
   store: Store;
