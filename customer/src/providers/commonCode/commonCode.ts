@@ -409,7 +409,7 @@ export class CommonCodeProvider {
 
   async getResizedImg(imgUrl, size) {  
     try {
-      if (imgUrl.startsWith("data:")) { return imgUrl; }
+      if (imgUrl.startsWith("data:") || !firebase.auth().currentUser) { return imgUrl; }
 
       let imageRef = imgUrl.split('?')[0]; //remove parameters
       imageRef = decodeURIComponent(imageRef).replace(this.STORAGE_URL, '');
