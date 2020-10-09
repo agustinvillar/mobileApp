@@ -6,7 +6,7 @@
   <ion-grid>
     <ion-row class="title-row">
       <ion-col *ngIf="tableOpeningFamily">
-        <h1>Abriste la mesa #{{ tableOpeningFamily.tableNumberId }}</h1>
+        <h1>Abriste la mesa #{{ tableOpeningFamily.tableNumberToShow?tableOpeningFamily.tableNumberToShow:tableOpeningFamily.tableNumberId }}</h1>
       </ion-col>
     </ion-row>
     <ion-row>
