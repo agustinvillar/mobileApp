@@ -33,4 +33,6 @@ export class TableOpeningFamily {
   totalPaidByClient?:number;
   propina?:number;
   cutlery?: number;
+  artisticCutlery?:number;
+  totalToPayWithSurcharge?:number;
 }

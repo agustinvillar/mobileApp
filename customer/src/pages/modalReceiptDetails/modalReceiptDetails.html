@@ -95,6 +95,12 @@
             ${{ opening.cutleryPriceTotal }}
           </ion-col>
         </ion-row>
+        <ion-row *ngIf="opening.artisticCutleryTotal && opening.artisticCutleryTotal > 0">
+          <ion-col>Costo de cubierto artístico<span *ngIf="opening.culteryPriceAmount>1"> x{{opening.culteryPriceAmount}}</span>:</ion-col>
+          <ion-col class="unset-grow nowrap">
+            ${{ opening.artisticCutleryTotal }}
+          </ion-col>
+        </ion-row>
         <ion-row *ngIf="opening.propina > 0">
           <ion-col>Propina:</ion-col>
           <ion-col class="unset-grow">${{ opening.propina }}</ion-col>

@@ -118,7 +118,6 @@ export class PageDebtCheckoutPage {
       this.dismiss();
       this.debtSwal();
     }
-
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
@@ -241,7 +240,7 @@ export class PageDebtCheckoutPage {
         this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
       }
       if (nonCanceledOrders > 0) {
-        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice);
+        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice, this.tableFamily.artisticCutlery);
       } else {
         this.totalToPay = 0;
       }
