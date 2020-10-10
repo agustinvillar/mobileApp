@@ -26,7 +26,6 @@ import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
-import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 import { QRScanner } from '@ionic-native/qr-scanner';
@@ -383,7 +382,6 @@ import { ApprateProvider } from '../providers/apprate/apprate';
     CommonCodeProvider,
     WheelSelector,
     Push,
-    BarcodeScanner,
     Firebase,
     SettingsProvider,
     ApiStoreProvider,
