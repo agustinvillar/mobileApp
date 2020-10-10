@@ -29,6 +29,7 @@ import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
+import { QRScanner } from '@ionic-native/qr-scanner';
 
 
 
@@ -106,7 +107,7 @@ import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
-import { ModalqrPage } from '../pages/modalqr/modalqr';
+import { QrScannerPage } from '../pages/qrScanner/qrScanner';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { HoursModalPage } from '../pages/hoursModal/hoursModal';
@@ -177,7 +178,7 @@ import { ApprateProvider } from '../providers/apprate/apprate';
     MyApp,
     AboutPage,
     forgotPasswordPage,
-    ModalqrPage,
+    QrScannerPage,
     CartPage,
     ModalOrderPage,
     SelectBookingPage,
@@ -283,7 +284,7 @@ import { ApprateProvider } from '../providers/apprate/apprate';
     AboutPage,
     ModalOrderPage,
     ModalbookorderPage,
-    ModalqrPage,
+    QrScannerPage,
     NetworkunavailablePage,
     CartPage,
     forgotPasswordPage,
@@ -402,7 +403,8 @@ import { ApprateProvider } from '../providers/apprate/apprate';
     GooglePlus,
     NewsProvider,
     AnalyticsProvider,
-    ApprateProvider
+    ApprateProvider,
+    QRScanner
     /* import services */
   ]
 })

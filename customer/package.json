@@ -42,6 +42,7 @@
     "@ionic-native/network": "^4.20.0",
     "@ionic-native/open-native-settings": "^4.20.0",
     "@ionic-native/push": "^4.11.0",
+    "@ionic-native/qr-scanner": "^4.20.0",
     "@ionic-native/screenshot": "^4.20.0",
     "@ionic-native/social-sharing": "^4.20.0",
     "@ionic-native/splash-screen": "^4.20.0",
@@ -81,6 +82,7 @@
     "cordova-plugin-localization-strings": "3.2.1",
     "cordova-plugin-market": "^1.2.0",
     "cordova-plugin-network-information": "2.0.2",
+    "cordova-plugin-qrscanner": "git+https://git@github.com/danielzen/cordova-plugin-qrscanner.git",
     "cordova-plugin-request-location-accuracy": "^2.3.0",
     "cordova-plugin-splashscreen": "^5.0.3",
     "cordova-plugin-statusbar": "^2.4.3",
@@ -123,6 +125,7 @@
     "rxjs-compat": "^6.6.2",
     "sw-toolbox": "3.6.0",
     "sweetalert2": "^7.28.4",
+    "web": "0.0.2",
     "zone.js": "0.8.18"
   },
   "devDependencies": {
@@ -205,7 +208,8 @@
         "FACEBOOK_HYBRID_APP_EVENTS": "false",
         "FACEBOOK_ANDROID_SDK_VERSION": "5.13.0"
       },
-      "cordova-plugin-apprate": {}
+      "cordova-plugin-apprate": {},
+      "cordova-plugin-qrscanner": {}
     },
     "platforms": [
       "browser"

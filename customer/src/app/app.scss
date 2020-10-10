@@ -1605,3 +1605,14 @@ ion-segment {
     }
   }
 }
+
+
+ion-app.qrScannerPage .app-root, ion-app.qrScannerPage ion-modal {
+  display: none;
+}
+ion-app.qrScannerPage, ion-app.qrScannerPage ion-content, ion-app.qrScannerPage .nav-decor {
+  background: transparent none !important;
+}
+.display-block {
+  display: block !important;
+}
