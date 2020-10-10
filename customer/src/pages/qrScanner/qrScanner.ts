@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController } from 'ionic-angular';
+import { ViewController } from 'ionic-angular';
 import { QRScanner, QRScannerStatus } from '@ionic-native/qr-scanner';
 import { SwalProvider } from '../../providers/swal/swal';
 import { SEMI_BORDER_BOX_IMG } from '../../providers/constants';
-import { ERROR_ALLOW_CAMERA } from '../../providers/errors';
+import { ERROR_ALLOW_CAMERA, ERROR_TRY_AGAIN } from '../../providers/errors';
 
 
 @Component({
@@ -14,11 +14,8 @@ export class QrScannerPage {
   readonly SEMI_BORDER_BOX_IMG: string = SEMI_BORDER_BOX_IMG;
 
   constructor(
-    public navCtrl: NavController, public viewCtrl: ViewController, private qrScanner: QRScanner, 
-    public swalProvider: SwalProvider
-  ) {}
-
-  ionViewDidEnter() {
+    public viewCtrl: ViewController, private qrScanner: QRScanner, public swalProvider: SwalProvider
+  ) {
     this.scan();
   }
 
@@ -33,10 +30,15 @@ export class QrScannerPage {
         });        
         this.qrScanner.show();
       } else {
-        this.swalProvider.showInfo(ERROR_ALLOW_CAMERA, 'error');
-        this.qrScanner.openSettings();
+        this.openCameraSettings()
       }
-    }).catch((e) => console.log('Error: ', e));
+    }).catch((e) => {
+      console.log('Error: ', JSON.stringify(e));
+      e.name === 'CAMERA_ACCESS_DENIED' ? 
+        this.openCameraSettings() :
+        this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+      
+    });
   }
 
   private hideBackground() {
@@ -47,6 +49,11 @@ export class QrScannerPage {
     (window.document.querySelector('ion-app') as HTMLElement).classList.remove('qrScannerPage');
     this.qrScanner.hide();
     this.qrScanner.destroy();
+  }
+
+  async openCameraSettings() {
+    await this.swalProvider.showInfo(ERROR_ALLOW_CAMERA, 'error');
+    this.qrScanner.openSettings();
   }
 
   goBack(text: any = { closed: true }) {    
