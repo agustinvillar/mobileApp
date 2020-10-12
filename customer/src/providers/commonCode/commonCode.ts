@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, KOMMUNICATE_APP_ID } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import * as Enums from '../enums';
 import firebase from 'firebase';
 import { firebaseConfig } from '../../app/app.module';
-
+import { LoadingProvider } from '../loading/loading';
+declare var kommunicate: any;
 @Injectable()
 export class CommonCodeProvider {
   readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/'+ firebaseConfig.storageBucket +'/o/';
@@ -21,7 +22,7 @@ export class CommonCodeProvider {
   buttonClicked: boolean = false;
   showTutorial: boolean = true;
 
-  constructor() { }
+  constructor(public loadingProvider: LoadingProvider) { }
 
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
@@ -401,6 +402,19 @@ export class CommonCodeProvider {
     } catch (e) {
       return Promise.resolve(imgUrl);
     }
+  }
+
+  goToLiveService() {
+    this.loadingProvider.present();
+    let conversationObject = {
+      appId: KOMMUNICATE_APP_ID,
+      isUnique: true,
+      withPreChat: true,
+    };
+    kommunicate.conversationBuilder(conversationObject, () => {
+    }, () => {
+    });
+    this.loadingProvider.dismiss();
   }
 
 }
