@@ -129,6 +129,7 @@ export class ModalJoinTablePage {
             tableOpening.userId = this.tableProvider.getUserId();
             tableOpening.storeId = store.id;
             tableOpening.tableNumber = table.numberId;
+            tableOpening.tableNumberToShow = table.numberToShow?table.numberToShow:table.numberId;
             tableOpening.userName = this.user.name;
             tableOpening.closed = false;
             tableOpening.openedAt = createdAt;
