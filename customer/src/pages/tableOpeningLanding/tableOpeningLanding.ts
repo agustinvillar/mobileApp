@@ -30,7 +30,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-
+declare var kommunicate: any;
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -315,5 +315,20 @@ export class TableOpeningLandingPage {
         }
       });
     }
+  }
+
+  goToLiveService() {
+    this.loadingProvider.present('Cargando Servicio de Soporte');
+    let conversationObject = {
+      appId: '27273abc08727d1ac5850d038f4d6599e',
+      isUnique: true,
+      withPreChat: true,
+    };
+    kommunicate.conversationBuilder(conversationObject, (response) => {
+      console.log('Success Responde:', response);
+    }, (response) => {
+      console.log('Failure Response', response);
+    });
+    this.loadingProvider.dismiss();
   }
 }
