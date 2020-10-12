@@ -112,6 +112,7 @@ export class TableProvider {
       }
     }
     tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpening.totalPaidByClient);
+    tableOpening.totalToPayWithSurcharge = totalToPay + (tableOpening.surcharge?tableOpening.surcharge:0);
     return totalToPay;
   }
 
@@ -136,10 +137,12 @@ export class TableProvider {
     let totalToPayWithPropina = 0;
     let totalPaidByClient = 0;
     let cutleryAmount = 0;
+    let totalToPayWithSurcharge = 0;
     let someonePayingForAll = family.tableOpenings.find(to => {
       return to.payingForAll;
     });
     this.evaluateCulteryInFamily(family);
+    family.totalToPayWithSurcharge = 0;
     if (someonePayingForAll) {
       for (let tableOpening of family.tableOpenings) {
         if (tableOpening.id == someonePayingForAll.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash && !tableOpening.paymentId)) {
@@ -149,6 +152,7 @@ export class TableProvider {
           }
         }
       }
+      someonePayingForAll.totalToPayWithSurcharge += totalToPayWithSurcharge;
       someonePayingForAll.culteryPriceAmount = cutleryAmount;
       someonePayingForAll.cutleryPriceTotal = culteryPrice * cutleryAmount;
       someonePayingForAll.totalToPay = totalToPay;
@@ -175,17 +179,20 @@ export class TableProvider {
         totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice);
         tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
         totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
+        totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
       }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
     family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalPaidByClient);
+    family.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPayWithSurcharge);
     family.propina = this.commonCodeProvider.roundNumberTwoDecimals(family.totalToPayWithPropina - family.totalToPay);
   }
 
   calculateTotalToPayForAll(family: TableOpeningFamily, tableOpeningPaying: TableOpening, culteryPrice) {
     let totalToPay = 0;
     let cutleryAmount = 0;
+    let totalToPayWithSurcharge = 0;
     this.evaluateCulteryInFamily(family, tableOpeningPaying);
     for (let tableOpening of family.tableOpenings) {
       if (!tableOpening.closed && (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash))) {
@@ -200,6 +207,7 @@ export class TableProvider {
     tableOpeningPaying.totalToPay = totalToPay;
     this.calculateTip(tableOpeningPaying, totalToPay);
     tableOpeningPaying.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalToPayWithPropina);
+    tableOpeningPaying.totalToPayWithSurcharge += totalToPayWithSurcharge;
     if (tableOpeningPaying.surcharge) tableOpeningPaying.totalPaidByClient += tableOpeningPaying.surcharge;
     if (tableOpeningPaying.discounts) {
       for (let discount of tableOpeningPaying.discounts) {
@@ -211,11 +219,13 @@ export class TableProvider {
     family.totalToPay = 0;
     family.propina = 0;
     family.totalPaidByClient = 0;
+    family.totalToPayWithSurcharge = 0;
     family.tableOpenings.forEach(to => {
       if (!to.paidByOther && !to.payingForAll) {
         family.totalToPayWithPropina += to.totalToPayWithPropina;
         family.totalToPay += to.totalToPay;
         family.totalPaidByClient += this.commonCodeProvider.roundNumberTwoDecimals(to.totalPaidByClient ? to.totalPaidByClient : to.totalToPayWithPropina);
+        family.totalToPayWithSurcharge += this.commonCodeProvider.roundNumberTwoDecimals(to.totalToPayWithSurcharge);
       }
     });
     family.totalToPayWithPropina += tableOpeningPaying.totalToPayWithPropina;
@@ -224,6 +234,7 @@ export class TableProvider {
     family.propina = this.commonCodeProvider.roundNumberTwoDecimals(family.totalToPayWithPropina - family.totalToPay);
     family.totalPaidByClient += this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalPaidByClient);
     family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(family.totalPaidByClient);
+    family.totalToPayWithSurcharge += this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalToPayWithSurcharge);
   }
 
   evaluateCulteryInFamily(family: TableOpeningFamily, tableOpening?) {

@@ -41,4 +41,5 @@ export class TableOpening implements ISrOpening{
   discounts?:any;
   totalPaidByClient?:number;
   extras?: Array<Extra>;
+  totalToPayWithSurcharge?:number;
 }
