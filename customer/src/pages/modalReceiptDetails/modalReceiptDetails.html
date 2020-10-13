@@ -40,11 +40,13 @@
           <div *ngIf="!isTableOpening || order.status!='cancelado'">
             <div *ngFor="let item of order.items" class="item-container">
               <ion-row>
-                <ion-col class="unset-grow">{{ item.name }}</ion-col>
-                <ion-col *ngIf="item.options && item.options.length > 0" class="text-light">
-                  ({{ joinOptions(item.options) }})
+                <ion-col>
+                  {{ item.name }}
+                  <span *ngIf="item.options && item.options.length > 0" class="text-light">
+                    ({{ joinOptions(item.options) }})
+                  </span>
                 </ion-col>
-                <ion-col class="align-end">${{ item.total }}</ion-col>
+                <ion-col class="unset-grow">${{ item.total }}</ion-col>
               </ion-row> 
               <ion-row *ngIf="item.quantity > 1">
                 <ion-col>{{ item.quantity }} unidades x ${{ item.subTotal }}</ion-col>
@@ -87,14 +89,8 @@
           <ion-col>{{ discount.name }}:</ion-col>
           <ion-col class="unset-grow">-${{ discount.amount }}</ion-col>
         </ion-row>
-        <ion-row *ngIf="!opening.payingForAll && opening.culteryPrice && opening.culteryPrice > 0">
-          <ion-col>Costo de cubierto:</ion-col>
-          <ion-col class="unset-grow nowrap">
-            ${{ opening.culteryPrice }}
-          </ion-col>
-        </ion-row>
-        <ion-row *ngIf="opening.payingForAll && opening.cutleryPriceTotal && opening.cutleryPriceTotal > 0">
-          <ion-col>Costo de cubierto x{{opening.culteryPriceAmount}}:</ion-col>
+        <ion-row *ngIf="opening.cutleryPriceTotal && opening.cutleryPriceTotal > 0">
+          <ion-col>Costo de cubierto<span *ngIf="opening.culteryPriceAmount>1"> x{{opening.culteryPriceAmount}}</span>:</ion-col>
           <ion-col class="unset-grow nowrap">
             ${{ opening.cutleryPriceTotal }}
           </ion-col>
@@ -109,7 +105,7 @@
         </ion-row>
         <ion-row  class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ myPayment.totalToPay }}</ion-col>
+          <ion-col class="unset-grow">${{ myPayment.totalToPay.toFixed(2) }}</ion-col>
         </ion-row>
       </div>
     </div>

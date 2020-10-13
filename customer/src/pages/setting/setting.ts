@@ -154,6 +154,7 @@ export class SettingPage {
   save() {
     try {
       this.validateForm();
+      this.loadingProvider.present();
       this.userProvider.update(this.user).then(() => {
         if (this.updatePassword) {
           this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword).then(
@@ -169,10 +170,16 @@ export class SettingPage {
             )});
         } else {
           this.checkIfUploadedPhoto();
-          this.swalProvider.showInfo('¡Cambios guardados!', 'success');
+          this.swalProvider.showInfo('¡Cambios guardados!', 'success').then(() => {
+            setTimeout(() => { 
+              this.loadingProvider.dismiss();
+              Swal.close(); 
+            }, 300);
+          });
         }
       })
     } catch (error) {
+      this.loadingProvider.dismiss();
       this.updatePassword = false;
       return this.swalProvider.showInfo(error, 'error');
     }
@@ -270,12 +277,7 @@ export class SettingPage {
   }
 
   checkIfUploadedPhoto(){
-    if(this.user.photoUrl == 'assets/img/profile_image.svg'){
-      this.user.photoIsLoaded = false;
-    }
-    else{
-      this.user.photoIsLoaded = true;
-    }
+    this.user.photoIsLoaded = this.user.photoUrl !== 'assets/img/profile_image.svg';
   }
 
   changePhone() {

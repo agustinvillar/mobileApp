@@ -237,6 +237,7 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + user.id).update(user);
   }
 
+
   updateUserDotNet(user: User) {
     this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Login/SetUser';
@@ -610,6 +611,12 @@ export class UserProvider {
     let data = JSON.parse(JSON.stringify(customer.bookingDebt));
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       bookingDebt: data,
+    });
+  }
+
+  updateRatingPrompt(){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      didPromptRate: true
     });
   }
 

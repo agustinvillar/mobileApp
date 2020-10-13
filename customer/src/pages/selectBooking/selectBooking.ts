@@ -28,6 +28,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { CartProvider } from '../../providers/cart/cart';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
+import { NotificationProvider } from '../../providers/notification/notification';
 
 
 @Component({
@@ -59,7 +60,8 @@ export class SelectBookingPage {
     public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider
+    public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider,
+    public notificationProvider:NotificationProvider
   ) {
     this.loadingProvider.present('Cargando reservas...');
     this.user = userProvider.getCurrentUser();
@@ -237,6 +239,7 @@ export class SelectBookingPage {
                     this.hideLoader();
                     this.bookingsProvider.update(booking).then(() => {
                       this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
+                      this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.CANCELED_BOOKING,null, null);
                       const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
                       modalPhoto.present();
                     });

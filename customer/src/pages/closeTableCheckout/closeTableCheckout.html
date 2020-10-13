@@ -20,7 +20,7 @@
             <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
           <ion-item no-lines>
-            <ion-label>POS (Maestro - Visa)</ion-label>
+            <ion-label>maestro</ion-label>
             <ion-radio [value]="payMethods.POS" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
           <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
@@ -260,15 +260,13 @@
         </div>
         <div>
           <ion-row
-            *ngIf="tableOpening && (tableOpening.totalToPayWithPropina && tableOpening.culteryPrice > 0 || tableOpening.cutleryPriceTotal >0 )  && (!booking || !booking.cutleryPriceCharged || booking.userId != tableOpening.userId )">
+            *ngIf="tableOpening && (tableOpening.totalToPayWithPropina && tableOpening.culteryPrice > 0 || tableOpening.cutleryPriceTotal >0 )  && (!booking || booking.userId != tableOpening.userId )">
             <ion-col>Costo por cubiertos <span
                 *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>
             </ion-col>
             <ion-col class="unset-grow">
               <span
-                *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">${{ tableOpening.cutleryPriceTotal }}</span>
-              <span
-                *ngIf="!tableOpening || !tableOpening.culteryPriceAmount || 1>=tableOpening.culteryPriceAmount">${{ culteryPrice }}</span>
+                *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>0">${{ tableOpening.cutleryPriceTotal }}</span>
             </ion-col>
           </ion-row>
 

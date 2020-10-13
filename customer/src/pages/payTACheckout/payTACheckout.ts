@@ -35,6 +35,7 @@ import { Market } from '../../models/market';
 import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ApprateProvider } from '../../providers/apprate/apprate';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -80,8 +81,6 @@ export class PayTACheckoutPage {
   marketPlace:Market;
   surcharge: number;
   surchargeEnabled: boolean;
-  cutleryPriceCharged: any;
-  appliedCultery:any;
   discounts: Discount[];
   loadingDiscounts : boolean;
 
@@ -93,7 +92,7 @@ export class PayTACheckoutPage {
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
     public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider, private appRateProvider: ApprateProvider
   ) {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -123,8 +122,6 @@ export class PayTACheckoutPage {
         this.orderHour = booking.bookingHour;
         this.bookingDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
         this.generateHourValues(this.orderHour);
-        this.cutleryPriceCharged = booking.cutleryPriceCharged;
-      
         this.calculateTotToPay();
         this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
           let books: any = res;
@@ -242,7 +239,6 @@ export class PayTACheckoutPage {
     this.loadingProvider.present('Espere...');
     if (this.isBooking) {
       this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
-      if (this.applyCutleryIfCorresponds()) this.bookingProvider.addCutleryFlagToBooking(this.bookingRef);
     }
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
@@ -372,7 +368,11 @@ export class PayTACheckoutPage {
   }
 
   backToStart() {
-    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market:this.marketPlace });
+    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market:this.marketPlace }).then(()=>{
+      if(!this.user.didPromptRate){
+        this.appRateProvider.promptRate();
+      }
+    });
   }
 
   public handleRefusalToSetEmail(dismissMethod: string): void {
@@ -421,13 +421,8 @@ export class PayTACheckoutPage {
     modal.present();
   }
 
-  applyCutleryIfCorresponds() {
-    this.isBooking && this.store.cutlery && this.store.culteryPrice && !this.cutleryPriceCharged ? this.appliedCultery = this.store.culteryPrice : this.appliedCultery = false;
-    return this.appliedCultery;
-  }
-
   calculateTotToPay() {
-    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode, this.applyCutleryIfCorresponds());
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
   }
 
   checkTime() {

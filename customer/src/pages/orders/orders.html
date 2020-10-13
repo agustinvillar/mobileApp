@@ -50,7 +50,7 @@
 
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
       <div *ngFor="let order of filteredOrders">
-        <ion-card *ngIf="!order.deleted && (isTable || !order.items[0].isExtra)">
+        <ion-card>
           <ion-card-header
             *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && order.status != orderStatus.Servido && order.status != orderStatus.Servido && !isBooking && !isTable "
             text-center color="white" class="background-primary">
@@ -142,31 +142,36 @@
             <ion-item *ngFor="let item of order.items">
               <ion-row class="text-bold">
                 <ion-col>{{ item.name }}</ion-col>
-                <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span>
-                  <ion-col *ngIf="
-                    (orderFilter != filters.takeAway || !hasTAPrice(item)) && 
-                    !hasActivePromotion(item)
+                <ion-col *ngIf="item.quantity>1" class="unset-grow">
+                  <span>{{ item.quantity }}x</span>
+                </ion-col>
+                <ion-col class="unset-grow">
+                  <span *ngIf="
+                  (isTable && !hasActivePromotion(item)) || (isBooking && !hasActivePromotion(item)) || 
+                  ((orderFilter != filters.takeAway || !hasTAPrice(item)) && 
+                    !hasActivePromotion(item))
                   ">
                     ${{ item.price }}
-                  </ion-col>
-                  <ion-col *ngIf="
-                    (orderFilter != filters.takeAway || !hasTAPrice(item)) && 
-                    hasActivePromotion(item)
+                  </span>
+                  <span *ngIf="
+                   (isTable && hasActivePromotion(item)) || (isBooking && !hasActivePromotion(item)) || 
+                    ((orderFilter != filters.takeAway || !hasTAPrice(item)) && 
+                    hasActivePromotion(item))
                   ">
                     ${{ item.priceWithDiscount }}
-                  </ion-col>
-                  <ion-col *ngIf="
-                    (orderFilter == filters.takeAway && hasTAPrice(item)) && 
-                    !hasActivePromotion(item)
+                  </span>
+                  <span *ngIf="
+                    orderFilter == filters.takeAway && hasTAPrice(item) && 
+                    !hasActivePromotion(item) && (!isTable && !isBooking)
                   ">
                     ${{ item.priceTA }}
-                  </ion-col>
-                  <ion-col *ngIf="
-                    (orderFilter == filters.takeAway && hasTAPrice(item)) && 
-                    hasActivePromotion(item)
+                  </span>
+                  <span *ngIf="
+                    orderFilter == filters.takeAway && hasTAPrice(item) && 
+                    hasActivePromotion(item) && (!isTable && !isBooking)
                   ">
                     ${{ item.priceWithDiscountTA }}
-                  </ion-col>
+                  </span>
                 </ion-col>
               </ion-row>
               <div margin-left>
@@ -191,7 +196,6 @@
               <ion-col *ngIf="order.paidBy">
                 <b>Pagado por: {{ order.paidBy }}</b>
               </ion-col>
-
               <button ion-button outline *ngIf="order.orderType==orderTypes.TakeAway && order.status==orderStatus.Pronto && 
               aMonthPassed(order) && !order.isReviewed" (click)="feedback(order)">calificar pedido</button>
             </ion-row>

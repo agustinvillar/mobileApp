@@ -27,6 +27,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { NotificationProvider } from '../../providers/notification/notification';
 
 
 @Component({
@@ -70,7 +71,8 @@ export class OrdersPage {
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider,
     public itemProvider: ItemProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider
+    public takeAwayProvider: TakeAwayOpeningProvider,
+    public notificationProvider:NotificationProvider
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -167,9 +169,9 @@ export class OrdersPage {
   hasActivePromotion(item) {
     if (item.isExtra) return false;
     let categoryPromos = this.getPromotionsForItemCategory(item.categoryId, item.storeId);
-    return item.promotions && item.promotions.activated && 
-      categoryPromos.promotions && categoryPromos.promotions.activated;
+    return (item && item.promotions && item.promotions.activated) || (categoryPromos && categoryPromos.promotions && categoryPromos.promotions.activated);
   }
+
   hasTAPrice(item) {
     return item.priceTA && item.priceTA > 0;
   }
@@ -207,7 +209,9 @@ export class OrdersPage {
   }
 
   filterOrders() {
-    this.orderFilter == this.filters.takeAway ? this.filteredOrders = this.filteredTakeAwayOrders : this.filteredOrders = this.filteredTableOrders;
+    this.filteredOrders = this.orderFilter == this.filters.takeAway ? 
+      this.filteredTakeAwayOrders : 
+      this.filteredTableOrders;
   }
 
   filterAllOrders() {
@@ -223,11 +227,11 @@ export class OrdersPage {
       });
       this.filteredTakeAwayOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType == this.orderTypes.TakeAway;
+        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
       });
       this.filteredTableOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType != this.orderTypes.TakeAway;
+        return order.orderType != this.orderTypes.TakeAway && !order.deleted && !order.items[0].isExtra;
       });
     }
   }
@@ -362,6 +366,7 @@ export class OrdersPage {
 
   deleteOrder(order) {
     this.orderProvider.deleteOrder(order.id);
+    this.filteredOrders.filter(filteredOrder => { return filteredOrder.id !== order.id; })
   }
 
   refundAndCancel(order) {
@@ -379,6 +384,7 @@ export class OrdersPage {
     return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
       if (order.orderType !== Enums.orderType.Reserva) {
         this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
+        this.notificationProvider.addSoundNotification(order.store.id, Enums.SoundNotificationType.CANCELED_ORDER,null, Number(order.address));
       } else {
         this.generalProvider.getServerTime().then(time => {
           this.storeProvider.getStoreById(order.store.id).then(res => {
@@ -405,12 +411,7 @@ export class OrdersPage {
     this.orders.forEach(order => {
       let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
       let diff = this.timeNow.diff(orderTime, 'days');
-      if (diff > 0) {
-        order.canDelete = true;
-      }
-      else {
-        order.canDelete = false;
-      }
+      order.canDelete = diff > 0;
     })
   }
 

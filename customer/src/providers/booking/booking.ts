@@ -10,6 +10,7 @@ import * as Enums from '../enums';
 import { DEFAULT_STORE_LOGO } from '../constants';
 import { BehaviorSubject } from 'rxjs';
 import { Cart } from '../../models/cart';
+import { NotificationProvider } from '../notification/notification';
 
 /*
  Generated class for the OrderProvider provider.
@@ -28,7 +29,7 @@ export class BookingProvider {
 
 
 
-  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider, private notificationProvider:NotificationProvider) {
 
   }
 
@@ -105,18 +106,13 @@ export class BookingProvider {
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string, userName: string, userEmail: string) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
-    let tableNumber = 0;
-    let tableCapacity = 0;
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    if (this.tableBook) {
-      tableNumber = this.tableBook.numberId;
-      tableCapacity = this.tableBook.capacity;
-    }
     if (!store.logoImage) {
       store.logoImage = DEFAULT_STORE_LOGO;
     }
+    this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_BOOKING,bookingDateHour, null);
     return this.afs.collection<Bookings>('bookings').add({
       userId: this.userId,
       userName: userName,
@@ -161,12 +157,6 @@ export class BookingProvider {
     let booking = await this.afs.collection("bookings")
       .doc(bookingRef).ref.get()
     return booking.data();
-  }
-
-  addCutleryFlagToBooking(id) {
-    return this.afs.doc<Bookings>('bookings/' + id).update({
-      cutleryPriceCharged: true
-    });
   }
 
   async addOrderToBooking(cart: Cart, bookingRef: string) {

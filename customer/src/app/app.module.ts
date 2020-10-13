@@ -26,9 +26,9 @@ import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
-import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
+import { QRScanner } from '@ionic-native/qr-scanner';
 
 
 
@@ -106,7 +106,7 @@ import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
-import { ModalqrPage } from '../pages/modalqr/modalqr';
+import { QrScannerPage } from '../pages/qrScanner/qrScanner';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { HoursModalPage } from '../pages/hoursModal/hoursModal';
@@ -145,6 +145,9 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
+import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
+import { AppRate } from '@ionic-native/app-rate';
+import { ApprateProvider } from '../providers/apprate/apprate';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -174,7 +177,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     MyApp,
     AboutPage,
     forgotPasswordPage,
-    ModalqrPage,
+    QrScannerPage,
     CartPage,
     ModalOrderPage,
     SelectBookingPage,
@@ -237,7 +240,8 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
     PageDebtCheckoutPage,
-    TermsAndConditions
+    TermsAndConditions,
+    ResizableImageComponent
   ],
   imports: [
     HttpModule,
@@ -279,7 +283,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     AboutPage,
     ModalOrderPage,
     ModalbookorderPage,
-    ModalqrPage,
+    QrScannerPage,
     NetworkunavailablePage,
     CartPage,
     forgotPasswordPage,
@@ -340,7 +344,8 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
     PageDebtCheckoutPage,
-    TermsAndConditions
+    TermsAndConditions,
+    ResizableImageComponent
   ],
   providers: [
     LocationAccuracy,
@@ -356,6 +361,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     CategoryProvider,
     Keyboard,
     Market,
+    AppRate,
     Screenshot,
     CategoryStoreProvider,
     ItemProvider,
@@ -376,7 +382,6 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     CommonCodeProvider,
     WheelSelector,
     Push,
-    BarcodeScanner,
     Firebase,
     SettingsProvider,
     ApiStoreProvider,
@@ -395,7 +400,9 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
     Facebook,
     GooglePlus,
     NewsProvider,
-    AnalyticsProvider
+    AnalyticsProvider,
+    ApprateProvider,
+    QRScanner
     /* import services */
   ]
 })

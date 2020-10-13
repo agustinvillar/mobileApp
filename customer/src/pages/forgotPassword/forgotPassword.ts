@@ -47,7 +47,7 @@ export class forgotPasswordPage {
           btn.addEventListener("click", () => {
             Swal.close();
             this.generalProvider.resetPassword(this.email, this.newPassword).then(success =>{
-              this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false);
+              this.swalProvider.showInfo('Por favor revise su email.', 'success', 1200, false);
               this.nav.setRoot(LoginPage);
             }).catch((e)=>{
               this.swalProvider.showConfirm(
@@ -55,7 +55,7 @@ export class forgotPasswordPage {
                 'btnNewAccOk', 
                 'volver', 
                 'btnNewAccCancel',
-                e.error,
+                e.error.Message,
                 '¿Desea registrarse?',
                 'error'
               );             

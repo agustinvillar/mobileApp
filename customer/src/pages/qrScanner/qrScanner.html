@@ -1,0 +1,30 @@
+<ion-header no-border>
+  <ion-navbar hideBackButton>
+    <ion-title>escanear el QR</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="goBack()">
+        <img src="assets/icon/close_icon.svg"/>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-row>
+    <ion-col>
+      <p>coloca el código QR en el centro del rectángulo</p>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col class="side-col"></ion-col>
+    <ion-col class="image-container">
+      <img src="{{ SEMI_BORDER_BOX_IMG }}"/>
+    </ion-col>
+    <ion-col class="side-col"></ion-col>
+  </ion-row>
+  <ion-row class="bottom-row">
+    <ion-col></ion-col>
+  </ion-row>
+</ion-content>
+

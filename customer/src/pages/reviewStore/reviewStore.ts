@@ -14,6 +14,7 @@ import { LandingPage } from '../landing/landing';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -76,7 +77,8 @@ export class ReviewStorePage {
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
-    private swalProvider: SwalProvider, public userProvider:UserProvider, public orderProvider: OrderProvider
+    private swalProvider: SwalProvider, public userProvider:UserProvider, public orderProvider: OrderProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.store = this.navParams.get('store');
     this.generalProvider.getServerTime().then(time => {
@@ -101,6 +103,7 @@ export class ReviewStorePage {
       this.openingDate = date[0];
       this.openingHour = date[1];
     }
+    this.analyticsProvider.logButtonClicked('mn_displayRatingPage', 'REVIEWSTORE');
   }
 
   calculateStoreScore() {
@@ -131,6 +134,7 @@ export class ReviewStorePage {
     this.store.price = this.calculateTotalStorePrice();
     this.setClosedTableQuestion();
     this.storeProvider.updateReviewRating(this.store);
+    this.analyticsProvider.logButtonClicked('mn_rateStay', 'REVIEWSTORE');
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
     this.nav.setRoot(LandingPage);
     

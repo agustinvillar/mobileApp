@@ -20,7 +20,7 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
-      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (ionClear)="onCancelSearch($event)" margin-bottom>
+      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>
     </ion-searchbar>
 
     <div *ngIf="navigation != 3 && !searchTerm" class="recommended-container">
@@ -38,7 +38,8 @@
         <ion-col *ngFor="let recommended of recommendedItems" (click)="goToRecommendedStore(recommended)">
           <div class="recommended-img-div"
             [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-            <img [src]="recommended.thumbnail" (load)="onImageLoad($event)" />
+            <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
+            </resizableImage>
           </div>
           <p class="recommended-store-name">{{ recommended.storeName }}</p>
           <p class="recommended-name">{{ recommended.name }}</p>
@@ -96,8 +97,8 @@
           <ion-item>
             <ion-thumbnail item-start>
               <ion-row *ngIf="store.logoImage">
-                <img [src]="store.logoImage" (load)="store.loaded = true" [hidden]="!store.loaded" />
-                <img src="{{ DEFAULT_IMG_PLACEHOLDER }}" [hidden]="store.loaded">
+                <resizableImage [src]="store.logoImage" [size]="200">                  
+                </resizableImage>
               </ion-row>
               <ion-row *ngIf="!store.logoImage">
                 <img src="'assets/img/ionic.png'">

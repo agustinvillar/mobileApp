@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, MenuController, Platform } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
-import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
 import { Item } from "../../models/item";
 import { CartPage } from "../cart/cart";
 import Swal from 'sweetalert2'
@@ -56,7 +55,7 @@ export class CategoriesPage {
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
-    public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
+    public tableProvider: TableProvider, public menuCtrl: MenuController,
     public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider, private swalProvider: SwalProvider,
     public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider,
