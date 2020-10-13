@@ -2,22 +2,18 @@ import { Component } from '@angular/core';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
-import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { LandingPage } from '../landing/landing';
-import { QR_ACTION_JOIN_TABLE, MENOO_DOWNLOAD_URL } from '../../providers/constants';
+import { QR_ACTION_JOIN_TABLE, MENOO_DOWNLOAD_URL, SEMI_BORDER_BOX_IMG } from '../../providers/constants';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-shareTable',
   templateUrl: 'shareTable.html'
 })
 export class ShareTablePage {
+  readonly SEMI_BORDER_BOX_IMG: string = SEMI_BORDER_BOX_IMG;
+
   public tableOpeningFamily: TableOpeningFamily;
   private shortCode: string;
   private prevShortCode: string;
