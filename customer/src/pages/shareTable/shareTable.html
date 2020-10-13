@@ -19,7 +19,12 @@
       <h3>{{ shortCode }}</h3>
     </ion-card>
   
-    <ion-card *ngIf="tableOpeningFamily && qrCode" class="qr-card" text-center>
+    <ion-card 
+      *ngIf="tableOpeningFamily && qrCode" 
+      [ngStyle]="{ 'background-image': 'url(' + SEMI_BORDER_BOX_IMG + ')' }"
+      class="qr-card" 
+      text-center
+    >
       <h2>Código QR</h2>
       <ngx-qrcode [qrc-value]="qrCode"></ngx-qrcode>
     </ion-card>
