@@ -798,7 +798,3 @@ export class CloseTableCheckoutPage {
   }
 
 }
-
-
-
-declare var kommunicate: any;
