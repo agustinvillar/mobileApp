@@ -171,7 +171,7 @@ export class CartPage {
     let totalToPay = 0;
 
     try {
-      let address: any = "" + this.currentTableOpening.tableNumber;
+      let address: any = "" + this.currentTableOpening.tableNumberToShow?this.currentTableOpening.tableNumberToShow:this.currentTableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
       let items = [];
       let itemMessage = "";

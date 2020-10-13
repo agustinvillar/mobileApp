@@ -512,6 +512,7 @@ export class TableProvider {
             pending: true,
             storeId: this.currentTableFamily.storeId,
             tableNumber:this.currentTableFamily.tableNumberId,
+            tableNumberToShow:this.currentTableFamily.tableNumberToShow,
             isPOS: posPay
           })
         })
@@ -570,9 +571,12 @@ export class TableProvider {
           const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
           return t.get(storeReference.ref).then(doc => {
             let storeT = doc.data();
-            storeT.tables[family.tableNumberId - 1].isBusy = false;
-            storeT.tables[family.tableNumberId - 1].hasMovement = false;
-            storeT.tables[family.tableNumberId - 1].hasWaiter = false;
+            let table = storeT.tables.find(t=>{
+              return t.numberId == family.tableNumberId;
+            });
+            table.isBusy = false;
+            table.hasMovement = false;
+            table.hasWaiter = false;
             return t.update(storeReference.ref, {
               tables: storeT.tables,
             });
@@ -754,6 +758,7 @@ export class TableProvider {
           tableOpeningFamily.openedAtNumber = moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix();
           tableOpeningFamily.hostUserId = tableOpening.userId;
           tableOpeningFamily.tableNumberId = tableOpening.tableNumber;
+          tableOpeningFamily.tableNumberToShow = tableOpening.tableNumberToShow;
           tableOpeningFamily.totalToPay = 0;
           tableOpeningFamily.tableOpenings = data;
           tableOpeningFamily.activeGuestQuantity = 1;

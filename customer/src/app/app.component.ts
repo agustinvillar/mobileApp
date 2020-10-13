@@ -9,8 +9,6 @@ import Swal from 'sweetalert2'
 declare let HMSFusedLocation: any;
 declare let HMSLocationKit: any;
 declare let HMSPush: any;
-declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -590,16 +588,7 @@ export class MyApp {
   }
 
   goToLiveService() {
-    this.loadingProvider.present('Cargando Servicio de Soporte');
-    let conversationObject = {
-      appId: KOMMUNICATE_APP_ID,
-      isUnique: true,
-      withPreChat: true,
-    };
-    kommunicate.conversationBuilder(conversationObject, () => {
-    }, () => {
-    });
-    this.loadingProvider.dismiss();
+    this.commonCodeProvider.goToLiveService();
   }
 
   checkLocationPermission() {

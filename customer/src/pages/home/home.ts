@@ -154,7 +154,6 @@ export class HomePage {
   promotionfilterButtonColor: string = '#ffa07a';
   promotionfilterButtonTextColor: string = '#ffffff';
   restaurantfilterButtonColor: string = '#ffa07a';
-  barcodeData: any;
   restaurantfilterButtonTextColor: string = '#ffffff';
   noStoresInList: boolean = false;
   viewType: ViewTypes;
