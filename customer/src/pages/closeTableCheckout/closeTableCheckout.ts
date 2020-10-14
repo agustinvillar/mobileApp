@@ -235,7 +235,7 @@ export class CloseTableCheckoutPage {
     this.platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
         if (this.nav.canGoBack()) {
-          if (this.tableOpening.payingForAll) {
+          if (this.tableOpening.payingForAll ) {
             this.swalBackNavigationCancelPayForAll();
           } else {
             this.nav.pop();
@@ -685,30 +685,32 @@ export class CloseTableCheckoutPage {
   }
 
   swalBackNavigationCancelPayForAll() {
-    this.swalProvider.showConfirm(
-      'Ok',
-      'btnNewAccOk',
-      'volver',
-      'btnNewAccCancel',
-      ERROR_PAY_FOR_ALL_NAVIGATION_TITLE,
-      ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION,
-      'info'
-    );
-    let btn = document.getElementById("btnNewAccOk");
-    btn.addEventListener("click", () => {
-      this.loadingProvider.present();
-      Swal.close();
-      this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
-        this.tableOpening.payingForAll = false;
-        this.loadingProvider.dismiss();
-        this.nav.pop();
+    if(!this.tableFamily.closed && !this.tableOpening.closed){
+      this.swalProvider.showConfirm(
+        'Ok',
+        'btnNewAccOk',
+        'volver',
+        'btnNewAccCancel',
+        ERROR_PAY_FOR_ALL_NAVIGATION_TITLE,
+        ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION,
+        'info'
+      );
+      let btn = document.getElementById("btnNewAccOk");
+      btn.addEventListener("click", () => {
+        this.loadingProvider.present();
+        Swal.close();
+        this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
+          this.tableOpening.payingForAll = false;
+          this.loadingProvider.dismiss();
+          this.nav.pop();
+        });
       });
-    });
-    let btn2 = document.getElementById("btnNewAccCancel");
-    btn2.addEventListener("click", () => {
-      Swal.close();
-      this.select.close();
-    });
+      let btn2 = document.getElementById("btnNewAccCancel");
+      btn2.addEventListener("click", () => {
+        Swal.close();
+        this.select.close();
+      });
+    }
   }
 
   joinOptions(options) {

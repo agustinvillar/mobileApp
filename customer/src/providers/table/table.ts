@@ -718,12 +718,15 @@ export class TableProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          if (store.tables[tableOpening.tableNumber - 1].isBusy) {
+          let table = store.tables.find(t=>{
+            return t.numberId == tableOpening.tableNumber;
+          });
+          if (table.isBusy) {
             throw ERROR_TRANSACTION_TABLE_BUSY
           }
-          store.tables[tableOpening.tableNumber - 1].isBusy = true;
-          store.tables[tableOpening.tableNumber - 1].hasMovement = true;
-          store.tables[tableOpening.tableNumber - 1].hasWaiter = false;
+          table.isBusy = true;
+          table.hasMovement = true;
+          table.hasWaiter = false;
           return t.update(documentReference.ref, {
             tables: store.tables,
           })
