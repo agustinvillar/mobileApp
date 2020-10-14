@@ -41,6 +41,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Constants } from '../../models/constants';
 const FIFTEEN_DAYS = 15;
 
 @Component({
@@ -123,6 +124,7 @@ export class HomePage {
   filterSingleCategory: boolean = false;
   filterCount: number = 0;
   filterPriceRange: boolean = false;
+  filterByIMMAutho: boolean;
   priceRange: any = {
     upper: 2500,
     lower: 100
@@ -250,7 +252,8 @@ export class HomePage {
     this.keyboard.close();
   }
 
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
+    this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.showLoader();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");
@@ -965,13 +968,17 @@ export class HomePage {
       this.storesInList = this.storesInList.filter(store => { return store.market && store.market.id == this.marketPlace.id });
     }
     this.filteredStoreList = this.storesInList.filter(s => {
-      if(s.IMMAuthorization){
-        let date = moment(s.IMMAuthorization, 'YYYY/MM/DD');
-        let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY/MM/DD');
-        if(date >= now) return true;
-      }
+      let date = moment(s.IMMAuthorization, 'YYYY/MM/DD');
+      let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY/MM/DD');
+      if(date >= now) return true;
       return false;
     });
+    if(this.filterByIMMAutho) {
+      this.filteredStoreList = this.storesInList.filter(s => {
+        if(s.IMMAuthorization) return true;
+        return false;
+      });
+    }
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
