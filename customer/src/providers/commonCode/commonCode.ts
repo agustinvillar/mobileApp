@@ -455,6 +455,8 @@ export class CommonCodeProvider {
       if (co.trim(" ") == code.trim(" ")) return false;
     }
     return true;
+
+  }
   goToLiveService() {
     this.loadingProvider.present();
     let conversationObject = {
