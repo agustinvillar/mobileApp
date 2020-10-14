@@ -26,4 +26,5 @@ export class Bookings {
   tableFamilyId?:string;
   orders: Array<Order>;
   observations: string;
+  shareCode?:string;
 }

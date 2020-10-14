@@ -40,3 +40,7 @@ export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED= 'ahora también estás pagando po
 export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontró el código.';
 
 export const INVALID_TIP ='La propina no es válida'
+
+export const BOOKING_ALREADY_IN_BOOKING = 'Ya está unido a la reserva';
+export const BOOKING_CODE_NOT_EXISTS = 'Código no existe!';
+export const BOOKING_JOIN_SUCCESS = 'Unido a reserva exitosamente!';

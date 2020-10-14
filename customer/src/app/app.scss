@@ -24,7 +24,7 @@ body {
   float: right;
 }
 
-.newsModal{
+.newsModal {
   height: 100% !important;
   width: 95% !important;
   margin-top: 60%;
@@ -1134,6 +1134,23 @@ ion-segment {
       }
     }
   }
+
+  .swal-code-copy {
+    color: color($colors, primary);
+    margin-top: 10px;
+  }
+
+  .swal-code-copy-col1 {
+    margin-top: 30%;
+    font-size: 2em;
+  }
+
+  .swal-code-copy-col2 {
+    margin-top: 30%;
+  }
+
+
+
   .swal2-input {
     font-family: Poppins;
     font-size: 1.4rem !important;
@@ -1245,6 +1262,7 @@ ion-segment {
 .full-width {
   width: 100%;
 }
+
 .capitalize {
   text-transform: capitalize;
 }
@@ -1607,12 +1625,17 @@ ion-segment {
 }
 
 
-ion-app.qrScannerPage .app-root, ion-app.qrScannerPage ion-modal {
+ion-app.qrScannerPage .app-root,
+ion-app.qrScannerPage ion-modal {
   display: none;
 }
-ion-app.qrScannerPage, ion-app.qrScannerPage ion-content, ion-app.qrScannerPage .nav-decor {
+
+ion-app.qrScannerPage,
+ion-app.qrScannerPage ion-content,
+ion-app.qrScannerPage .nav-decor {
   background: transparent none !important;
 }
+
 .display-block {
   display: block !important;
 }
