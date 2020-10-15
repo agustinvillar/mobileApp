@@ -422,23 +422,20 @@ export class AboutPage {
   openTable(store) {
     this.user = this.userProvider.getCurrentUser();
     if (!this.user) { return this.navCtrl.push(LoginPage, { loginNeeded: true }); }
-
     this.loadingProvider.present('Cargando...');
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let i = now.day();
-      if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.storeIsOpen(this.store, now)) {
-        this.loadingProvider.dismiss();
-        this.nav.push(ModalJoinTablePage, { storeId: store.id });
-      } else {
-        this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(
-          'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre',
-          'error'
-        );
-        this.isOpen = false;
-      }
-    });
+    let now = this.generalProvider.getCalculatedTime();
+    let i = now.day();
+    if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.storeIsOpen(this.store, now)) {
+      this.loadingProvider.dismiss();
+      this.nav.push(ModalJoinTablePage, { storeId: store.id });
+    } else {
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(
+        'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre',
+        'error'
+      );
+      this.isOpen = false;
+    }
   }
 
   goToMap(store) {

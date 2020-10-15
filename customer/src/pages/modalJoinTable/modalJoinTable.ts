@@ -67,9 +67,7 @@ export class ModalJoinTablePage {
             'warning'
           );
         } else {
-          this.generalProvider.getServerTime().then(time => {
-            this.openTable(table, time);
-          });
+          this.openTable(table, this.generalProvider.getCalculatedTime());
         }
       } else {
         this.hideLoader();

@@ -371,11 +371,9 @@ export class TableProvider {
   registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, openingObservations?) {
     //If Family exists update it, if not create it
     if (tableOpeningFamily) {
-      return this.generalProvider.getServerTime().then(time => {
-        return this.generalProvider.getServerIncremental().then(incremental => {
-          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null).then(() => {
-            this.initializeAndAddNotification();
-          });
+      return this.generalProvider.getServerIncremental().then(incremental => {
+        return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, this.generalProvider.getCalculatedTime(), incremental, openingObservations, bookId ? bookId : null).then(() => {
+          this.initializeAndAddNotification();
         });
       });
     } else {
@@ -539,7 +537,7 @@ export class TableProvider {
   async transactionCloseTableOpening(paymentId, tableOpening, culteryPrice, orders, allPaid?) {
     // running the transaction
     const incre = await this.generalProvider.getServerIncremental();
-    const time = await this.generalProvider.getServerTime();
+    const time = this.generalProvider.getCalculatedTime();
     const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
 
     return firebase.firestore().runTransaction(t => {
@@ -621,33 +619,31 @@ export class TableProvider {
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
-      return this.generalProvider.getServerTime().then(time => {
-        return firebase.firestore().runTransaction(t => {
-          return t.get(documentReference.ref)
-            .then(doc => {
-              let family = doc.data();
-              let mom = moment(time, 'YYYY-MM-DD HH:mm');
-              let name;
-              name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
-              if (itemMessage) {
-                family.activityLog.push({
-                  date: Date.now(),
-                  message: mom.format('HH:mm') + ' ' + name + ' ha ordenado un/a ' + itemMessage,
-                  type: "newOrder"
-                });
-              }
-              tableOpening.totalToPay += totalToPay;
-              family.tableOpenings = family.tableOpenings.filter(to => {
-                return to.id != tableOpening.id;
+      return firebase.firestore().runTransaction(t => {
+        return t.get(documentReference.ref)
+          .then(doc => {
+            let family = doc.data();
+            let mom = this.generalProvider.getCalculatedTime();
+            let name;
+            name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
+            if (itemMessage) {
+              family.activityLog.push({
+                date: Date.now(),
+                message: mom.format('HH:mm') + ' ' + name + ' ha ordenado un/a ' + itemMessage,
+                type: "newOrder"
               });
-              family.tableOpenings.push(tableOpening);
-              this.commonCodeProvider.getFamilyOrders(family, orders);
-              this.calculateTotalToPayFamilyFull(family, culteryPrice);
-              family.updatedAt = incre;
-              let data = JSON.parse(JSON.stringify(family));
-              return t.update(documentReference.ref, data);
-            })
-        });
+            }
+            tableOpening.totalToPay += totalToPay;
+            family.tableOpenings = family.tableOpenings.filter(to => {
+              return to.id != tableOpening.id;
+            });
+            family.tableOpenings.push(tableOpening);
+            this.commonCodeProvider.getFamilyOrders(family, orders);
+            this.calculateTotalToPayFamilyFull(family, culteryPrice);
+            family.updatedAt = incre;
+            let data = JSON.parse(JSON.stringify(family));
+            return t.update(documentReference.ref, data);
+          })
       });
     });
   }

@@ -388,23 +388,21 @@ export class OrdersPage {
         this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
         this.notificationProvider.addSoundNotification(order.store.id, Enums.SoundNotificationType.CANCELED_ORDER,null, Number(order.address));
       } else {
-        this.generalProvider.getServerTime().then(time => {
-          this.storeProvider.getStoreById(order.store.id).then(res => {
-            this.store = res;
-            let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let day = this.store.daysSchedule[now.day()];
-            let shift = this.storeProvider.getCurrentShift(day);
+        this.storeProvider.getStoreById(order.store.id).then(res => {
+          this.store = res;
+          let now = this.generalProvider.getCalculatedTime();
+          let day = this.store.daysSchedule[now.day()];
+          let shift = this.storeProvider.getCurrentShift(day);
 
-            let bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
-            let orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
-            let orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
-            if (orderDate <= shift.closes) {
-              this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
-            }
-          },err=>{
-            this.swalProvider.showInfo(err,'error');
-          });
-        })
+          let bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
+          let orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
+          let orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+          if (orderDate <= shift.closes) {
+            this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
+          }
+        },err=>{
+          this.swalProvider.showInfo(err,'error');
+        });
       }
       this.hideLoader();
     });

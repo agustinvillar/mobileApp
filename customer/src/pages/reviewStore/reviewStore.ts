@@ -81,11 +81,9 @@ export class ReviewStorePage {
     private analyticsProvider: AnalyticsProvider
   ) {
     this.store = this.navParams.get('store');
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      this.myDate = currentTime;
-    });
+    let now = this.generalProvider.getCalculatedTime();
+    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    this.myDate = currentTime;
     let tableOpening = this.navParams.get("tableOpening");
     let takeAwayOpening = this.navParams.get("takeAwayOpening");
     

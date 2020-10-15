@@ -353,8 +353,7 @@ export class MyApp {
           }
 
         } else {
-          this.generalProvider.getServerTime().then(time => {
-            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            let now = this.generalProvider.getCalculatedTime();
             if (now.diff(user.lastVerificationMailSended, 'minutes') > RETRY_ACCOUNT_VERIFICATION) {
 
               this.swalProvider.showConfirm(
@@ -393,7 +392,6 @@ export class MyApp {
             } else {
               this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
             }
-          });
           this.logout();
         }
 

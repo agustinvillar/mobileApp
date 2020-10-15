@@ -56,9 +56,7 @@ export class BookingProvider {
 
   // mark order as reviewed
   cancelBooking(bookingId) {
-    this.generalProvider.getServerTime().then(time => {
-      return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString() });
-    });
+    return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(this.generalProvider.getCalculatedTime()).format('DD-MM-YYYY HH:mm').toString() });
   }
 
   caduceBooking(bookingId) {
@@ -67,11 +65,9 @@ export class BookingProvider {
 
   //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
-    this.generalProvider.getServerTime().then(time => {
-      return this.afs.doc('bookings/' + bookingId).update({
-        deleted: true,
-        cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()
-      });
+    return this.afs.doc('bookings/' + bookingId).update({
+      deleted: true,
+      cancellationDate: moment(this.generalProvider.getCalculatedTime()).format('DD-MM-YYYY HH:mm').toString()
     });
   }
 
@@ -96,9 +92,7 @@ export class BookingProvider {
     let status = Enums.bookingStatus.Aceptada;
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
-        this.generalProvider.getServerTime().then(time => {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage, userName, userEmail));
-        });
+        resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, this.generalProvider.getCalculatedTime(), incremental, store.logoImage, userName, userEmail));
       });
     });
   }
