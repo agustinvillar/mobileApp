@@ -103,12 +103,11 @@ export class ModalJoinTablePage {
     if (!data) { return this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error'); }
     if (!data.closed) {
       this.showOpenLoader();
-      this.evaluateQRCode(data).then(res => {
-
-      }, err => {
+      this.evaluateQRCode(data).catch(err => {
         this.swalProvider.showInfo(err, 'error');
         const error: ErrorLog = {
           error: JSON.stringify(err),
+          extraData: err.toString(),
           userId: this.user.email,
           page: "ModalJoinTablePage",
           function: "processQR",
@@ -117,7 +116,7 @@ export class ModalJoinTablePage {
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
         this.hideLoader();
-      })
+      });
     }
   }
 
