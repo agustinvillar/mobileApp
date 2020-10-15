@@ -66,12 +66,6 @@ export class SelectBookingPage {
     public notificationProvider: NotificationProvider
   ) {
     this.loadingProvider.present('Cargando reservas...');
-    this.user = userProvider.getCurrentUser();
-    this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
-      this.userProvider.bookingChecks(false);
-      this.bookings = res;
-      this.getBookings();
-    })
   }
 
   ionViewDidLoad() {
@@ -106,6 +100,12 @@ export class SelectBookingPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
+    this.user = this.userProvider.getCurrentUser();
+    this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
+      this.userProvider.bookingChecks(false);
+      this.bookings = res;
+      this.getBookings();
+    })
   }
 
   filterBookings() {

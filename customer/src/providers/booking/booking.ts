@@ -40,7 +40,6 @@ export class BookingProvider {
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('bookingState', 'asc').orderBy('bookingDate', 'asc'));
     this.all().subscribe(res => {
-      debugger;
       let books = res;
       this.bookings = books;
       this.bookingsSubject.next(books);
@@ -118,7 +117,6 @@ export class BookingProvider {
   replaceUserShareCode(code, userId, userName, userEmail) {
     return this.findShareBookingCode(code.trim()).then(aux => {
       let book: any = aux;
-      debugger;
       if (book.userId != userId) {
         return this.afs.doc('bookings/' + book.id).update({
           userId: userId,
@@ -129,7 +127,6 @@ export class BookingProvider {
         throw BOOKING_ALREADY_IN_BOOKING
       }
     }, err => {
-      debugger;
       throw err;
     });
   }
