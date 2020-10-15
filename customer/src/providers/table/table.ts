@@ -374,7 +374,7 @@ export class TableProvider {
     } else {
       return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(res => {
         this.initializeAndAddNotification();
-        this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED,null, tableOpening.tableNumber);
+        this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED,null, tableOpening.tableNumberToShow?tableOpening.tableNumberToShow:tableOpening.tableNumber);
         this.checkSoft(tableOpening)
       })
     }
@@ -512,7 +512,7 @@ export class TableProvider {
             pending: true,
             storeId: this.currentTableFamily.storeId,
             tableNumber:this.currentTableFamily.tableNumberId,
-            tableNumberToShow:this.currentTableFamily.tableNumberToShow,
+            tableNumberToShow:this.currentTableFamily.tableNumberToShow?this.currentTableFamily.tableNumberToShow:null,
             isPOS: posPay
           })
         })
@@ -810,7 +810,7 @@ export class TableProvider {
         });
     }).then(() => {
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-      if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED,null, this.currentTableFamily.tableNumberId);
+      if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED,null, this.currentTableFamily.tableNumberToShow?this.currentTableFamily.tableNumberToShow:this.currentTableFamily.tableNumberId);
     });
   }
 
