@@ -46,7 +46,7 @@ export class ModalJoinTablePage {
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
     public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider,
     public appCtrl: App, private analyticsProvider: AnalyticsProvider,
-    public logProvider:LogProvider
+    public logProvider: LogProvider
   ) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -103,9 +103,9 @@ export class ModalJoinTablePage {
     if (!data) { return this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error'); }
     if (!data.closed) {
       this.showOpenLoader();
-      this.evaluateQRCode(data).then(res=>{
+      this.evaluateQRCode(data).then(res => {
 
-      },err=>{
+      }, err => {
         this.swalProvider.showInfo(err, 'error');
         const error: ErrorLog = {
           error: JSON.stringify(err),
