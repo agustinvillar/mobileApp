@@ -534,6 +534,7 @@ export class CloseTableCheckoutPage {
           this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number(this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge));
           this.tableOpening.surcharge = surcharge;
           this.tableOpening.discounts = this.discounts;
+          
         })
       }
     }
