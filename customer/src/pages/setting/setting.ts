@@ -170,15 +170,12 @@ export class SettingPage {
             )});
         } else {
           this.checkIfUploadedPhoto();
-          this.swalProvider.showInfoCustomButton('¡Cambios guardados!', 'success');
-          let btn = document.getElementById("btnCloseSwal");
-          btn.addEventListener("click", () => {
+          this.swalProvider.showInfo('¡Cambios guardados!', 'success').then(() => {
             setTimeout(() => { 
               this.loadingProvider.dismiss();
               Swal.close(); 
             }, 300);
           });
-
         }
       })
     } catch (error) {
@@ -280,12 +277,7 @@ export class SettingPage {
   }
 
   checkIfUploadedPhoto(){
-    if(this.user.photoUrl == 'assets/img/profile_image.svg'){
-      this.user.photoIsLoaded = false;
-    }
-    else{
-      this.user.photoIsLoaded = true;
-    }
+    this.user.photoIsLoaded = this.user.photoUrl !== 'assets/img/profile_image.svg';
   }
 
   changePhone() {

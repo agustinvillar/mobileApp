@@ -1,23 +1,17 @@
-<ion-header no-border>
-  <ion-navbar hideBackButton></ion-navbar>
-</ion-header>
-
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <ion-row class="title-row">
-      <ion-col *ngIf="tableOpeningFamily">
-        <h1>Abriste la mesa #{{ tableOpeningFamily.tableNumberId }}</h1>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-      <ion-col>
-        <p>Desde aquí podrás realizar el pedido, compartir la mesa con otros usuarios Menoo, o cerrar la mesa.</p>
-      </ion-col>
-    </ion-row>
-
-    <!-- <div style="text-align: center; color:orangered;" >
-        <span  text-right style="text-align: center; font-size: 1em ; color:primary;" *ngIf="host">Administrador de la mesa</span>
-    </div > -->
+    <div class="main-info-container">    
+      <ion-row class="title-row">
+        <ion-col *ngIf="tableOpeningFamily">
+          <h1>Abriste la mesa #{{ tableOpeningFamily.tableNumberToShow?tableOpeningFamily.tableNumberToShow:tableOpeningFamily.tableNumberId }}</h1>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col>
+          <p>Desde aquí podrás realizar el pedido, compartir la mesa con otros usuarios Menoo, o cerrar la mesa.</p>
+        </ion-col>
+      </ion-row>
+    </div>
 
     <ion-row class="main-actions-container">
       <button ion-button block (click)="editOrder()" class="squared-button">
@@ -29,6 +23,7 @@
           </ion-col>
         </ion-row>
       </button>
+
       <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button">
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/ticket_icon.svg"></ion-col>
@@ -41,10 +36,14 @@
           </ion-col>
         </ion-row>
       </button>
-    </ion-row>
-    <ion-row class="secondary-actions-container">
-      <button *ngIf="host" ion-button block (click)="shareTableQR()" color="secondary-alternative"
-        class="squared-button">
+
+      <button 
+        ion-button block 
+        *ngIf="host"  
+        (click)="shareTableQR()" 
+        color="secondary-alternative"
+        class="squared-button action-middle-margin"
+      >
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/share_icon.svg"></ion-col>
           <ion-col>compartir mesa</ion-col>
@@ -53,6 +52,7 @@
           </ion-col>
         </ion-row>
       </button>
+
       <button *ngIf="host && tableOpeningFamily.tableOpenings.length>1" ion-button block (click)="seeGuests()"
         color="secondary-alternative" class="squared-button">
         <ion-row>
@@ -60,6 +60,7 @@
           <ion-col>ver invitados</ion-col>
         </ion-row>
       </button>
+
       <button ion-button block (click)="mozo()" color="secondary-alternative" class="squared-button">
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/bell_icon.svg"></ion-col>
@@ -69,6 +70,7 @@
           </ion-col>
         </ion-row>
       </button>
+
       <button ion-button block (click)="closeTable()" color="secondary-alternative" class="squared-button">
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/logout_icon.svg"></ion-col>
@@ -79,5 +81,12 @@
         </ion-row>
       </button>
     </ion-row>
+    
+    <ion-row text-center class="footer-fixed">
+      <ion-col>
+        <img src="../assets/icon/info_primary_icon.svg"/>
+        <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>      
+      </ion-col>
+    </ion-row> 
   </ion-grid>
 </ion-content>

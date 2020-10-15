@@ -25,6 +25,7 @@ export class TableOpening implements ISrOpening{
   cashPaymentConfirmed?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
+  tableNumberToShow?:number;
   payWithPOS?: boolean;
   paymentId?:string;
   culteryPrice?:number;

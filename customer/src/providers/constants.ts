@@ -8,6 +8,7 @@ export let DEFAULT_STORE_LOGO = 'assets/img/ionic.png';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
 export let DEFAULT_GALLERY_IMG = 'assets/img/no_gallery_img.svg';
 export let DEFAULT_IMG_PLACEHOLDER = 'assets/img/categories/imagen_de_carga.png';
+export let SEMI_BORDER_BOX_IMG = '../assets/img/semi_border_box.svg';
 export let RESIZED_IMG_FOLDER = 'resized';
 export let ITEM_DESCRIPTION_LENGTH = 45;
 export let BOOKING_DEBT_AMOUNT = 150;

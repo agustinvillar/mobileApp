@@ -171,7 +171,7 @@ export class CartPage {
     let totalToPay = 0;
 
     try {
-      let address: any = "" + this.currentTableOpening.tableNumber;
+      let address: any = "" + this.currentTableOpening.tableNumberToShow?this.currentTableOpening.tableNumberToShow:this.currentTableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
       let items = [];
       let itemMessage = "";
@@ -210,7 +210,7 @@ export class CartPage {
             );
           }
 
-          await this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, storeId, storeName);
+          await this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, null, null, this.currentTableOpening.userName, storeId, storeName);
           this.storeProvider.updateTableNotification(this.store, address);
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
           await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory());
