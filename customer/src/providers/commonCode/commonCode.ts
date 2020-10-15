@@ -417,4 +417,11 @@ export class CommonCodeProvider {
     this.loadingProvider.dismiss();
   }
 
+  getTableNumberToShow(table) {
+    if (table.tableNumberToShow) return table.tableNumberToShow;
+    else if (table.numberToShow) return table.numberToShow;
+    else if (table.tableNumber ) return table.tableNumber; 
+    else return table.tableNumberId;
+  }
+
 }
