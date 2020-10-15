@@ -656,6 +656,7 @@ export class TableProvider {
     this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
       tableId: tableOpening.id,
       tableNumber: tableOpening.tableNumber,
+      tableNumberToShow: tableOpening.tableNumberToShow,
       closedAt: tableOpening.closedAt,
       userName: tableOpening.userName,
       dismissed: false,
