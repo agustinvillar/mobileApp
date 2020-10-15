@@ -197,7 +197,10 @@ export class StoreProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          store.tables[tableNum - 1].notification = true;
+          let table = store.tables.find(t=>{
+            return t.numberId == tableNum;
+          });
+          table.notification = true;
           return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
               updatedAt: time,
