@@ -648,6 +648,8 @@ export class MyApp {
             }
             this.tableProvider.setFirsTimeHeard(false);
           }
+        }, err=>{
+          this.swalProvider.showInfo(err,'error');
         });
       }
     });

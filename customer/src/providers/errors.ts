@@ -12,8 +12,10 @@ export const ERROR_TRANSACTION_CANT_READ_FAMILY = "No se pudo abrir mesa. Hay un
 export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.";
 
 export const ERROR_INVALID_CODE = "Código Inválido. Vuelve a intentarlo o espera unos segundos.";
+export const ERROR_INVALID_CODE_NOT_EXISTS = "Código Inválido.";
 export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por cerrar.";
 export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";
+export const ERROR_STORE_NOT_EXISTS = "El restaurante no existe.";
 export const ERROR_STORE_IS_EDITING = "El restaurante no está disponible momentáneamente.";
 export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';
 export const ERROR_WRONG_STORE = 'La mesa que está escaneando no corresponde al restaurante que seleccionó';
