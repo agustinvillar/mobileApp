@@ -122,7 +122,7 @@ export class BookingProvider {
           userId: userId,
           userName: userName,
           userEmail: userEmail
-        })
+        });
       } else {
         throw BOOKING_ALREADY_IN_BOOKING
       }

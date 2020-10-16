@@ -29,7 +29,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { CartProvider } from '../../providers/cart/cart';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { NotificationProvider } from '../../providers/notification/notification';
-import { BOOKING_JOIN_SUCCESS } from '../../providers/errors';
+import { BOOKING_JOIN_SUCCESS, REFUND_ERROR, SWAL_GIVE_BOOKING_AWAY, SWAL_BOOKING_JOIN, SWAL_BOOKING_CANCEL_ERROR } from '../../providers/errors';
 
 declare var cordova: any;
 
@@ -250,7 +250,7 @@ export class SelectBookingPage {
                   });
                 }).catch(e => {
                   this.hideLoader();
-                  this.swalProvider.showInfo('La reserva no se ha cancelado.', 'error');
+                  this.swalProvider.showInfo(SWAL_BOOKING_CANCEL_ERROR, 'error');
                 });
               });
             });
@@ -267,18 +267,29 @@ export class SelectBookingPage {
     if (booking.shareCode) {
       this.showBookingCode(booking.shareCode);
     } else {
-      this.swalProvider.showConfirm('Ceder', 'confirmBookShare', 'Volver', 'cancelBookingShare', 'Ceder su reserva?', 'Si desea cederle su reserva a otro usuario de menoo presione ceder y se generará un codigo para que pueda compartir la reserva', 'info');
+      this.swalProvider.showConfirm('Ceder', 'confirmBookShare', 'Volver', 'cancelBookingShare', 'Ceder su reserva?', SWAL_GIVE_BOOKING_AWAY, 'warning');
       let btn = document.getElementById("confirmBookShare");
       btn.addEventListener("click", () => {
-        if (!booking.shareCode) {
-          this.loadingProvider.present();
-          this.commonCodeProvider.returnCode(4, 0).then(res => {
-            this.bookingsProvider.addBookinShareCode(booking.id, res).then(finished => {
-              this.showBookingCode(res);
-              this.loadingProvider.dismiss();
-            })
-          });
-        }
+        this.loadingProvider.present();
+        Swal.close();
+        this.paymentProvider.refundBooking(booking.id).then(() => {
+          this.orderProvider.cancelBookingOrders(booking).then(res => {
+            if (!booking.shareCode) {
+              this.commonCodeProvider.returnCode(4, 0).then(res => {
+                this.bookingsProvider.addBookinShareCode(booking.id, res).then(finished => {
+                  this.showBookingCode(res);
+                  this.loadingProvider.dismiss();
+                });
+              });
+            }
+          }, err => {
+            this.showCantCanelSwal();
+            this.loadingProvider.dismiss();
+          })
+        }, err => {
+          this.showCantCanelSwal();
+          this.loadingProvider.dismiss();
+        });
       });
       let btn2 = document.getElementById("cancelBookingShare");
       btn2.addEventListener("click", () => {
@@ -286,6 +297,11 @@ export class SelectBookingPage {
       });
     }
   }
+
+  showCantCanelSwal() {
+    this.swalProvider.showInfo(REFUND_ERROR, 'error');
+  }
+
 
   showBookingCode(code) {
     this.swalProvider.showCopyPaste('Codigo para compartir', code);
@@ -310,7 +326,7 @@ export class SelectBookingPage {
 
   joinBooking() {
     this.swalProvider.showInput(
-      'Ingrese un código de reserva compartido por otro usuario.',
+      SWAL_BOOKING_JOIN,
       'text',
       'código',
       'warning'
@@ -318,9 +334,9 @@ export class SelectBookingPage {
       if (input.value) {
         this.loadingProvider.present();
         let usr = this.userProvider.getCurrentUser();
-        this.bookingsProvider.replaceUserShareCode(input.value, this.userProvider.getUid(),usr.name,usr.email).then(() => {
+        this.bookingsProvider.replaceUserShareCode(input.value, this.userProvider.getUid(), usr.name, usr.email).then(() => {
           this.loadingProvider.dismiss();
-          this.swalProvider.showInfo(BOOKING_JOIN_SUCCESS,'success');
+          this.swalProvider.showInfo(BOOKING_JOIN_SUCCESS, 'success');
         }, err => {
           this.swalProvider.showInfo(err, 'error');
           this.loadingProvider.dismiss();
