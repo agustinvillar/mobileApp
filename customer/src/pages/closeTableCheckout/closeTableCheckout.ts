@@ -519,7 +519,7 @@ export class CloseTableCheckoutPage {
           return ord.status != Enums.orderStatus.Cancelado;
         }).length
         if (this.tableOpening.payingForAll) {
-          this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
+          this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
         } else {
           if (nonCanceledOrders > 0) {
             this.tableProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);

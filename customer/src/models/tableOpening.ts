@@ -44,5 +44,6 @@ export class TableOpening implements ISrOpening{
   extras?: Array<Extra>;
   artisticCutlery?:number;
   artisticCutleryTotal?:number;
+  artisticCutleryNumber?:number;
   totalToPayWithSurcharge?:number;
 }
