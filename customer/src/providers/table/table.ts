@@ -237,13 +237,15 @@ export class TableProvider {
       if (to.id != this.currentTableOpening.id && (!to.orders || to.orders.length <= 0)) tablesPaidCount++;
     })
     for (let to of family.tableOpenings) {
-      if (((to.id == this.currentTableOpening.id || (!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId)) && to.orders && to.orders.length >= 0)) {
+      if ((to.id == this.currentTableOpening.id || (!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId) && to.orders && to.orders.length > 0)) {
         if (family.tableOpenings.length - tablesPaidCount > 0) {
           to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery - tablesPaid) / ((family.tableOpenings.length) - tablesPaidCount)).toFixed(2)) : 0;
           if (tableOpening && to.id == tableOpening.id) tableOpening.culteryPriceAmount = to.culteryPriceAmount;
         } else {
           to.culteryPriceAmount = 0;
         }
+      } else {
+        to.culteryPriceAmount = 0;
       }
     }
   }
