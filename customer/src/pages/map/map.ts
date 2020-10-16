@@ -105,14 +105,11 @@ export class MapPage {
       if (!this.fromBooking) {
         google.maps.event.addListener(marker, 'click', () => {
           this.selectedStore = this.stores[i];
-
-          this.generalProvider.getServerTime().then(time => {
-            let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
-            this.swalProvider.showStoreInfo(this.selectedStore, openText).then((result) => {
-              if (result.value) {
-                this.nav.push(AboutPage, { store: this.selectedStore });
-              }
-            });
+          let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, this.generalProvider.getCalculatedTime()).text;
+          this.swalProvider.showStoreInfo(this.selectedStore, openText).then((result) => {
+            if (result.value) {
+              this.nav.push(AboutPage, { store: this.selectedStore });
+            }
           });
         });
       }

@@ -209,47 +209,45 @@ export class SelectBookingPage {
           this.bookingsProvider.deleteBooking(booking.id);
           this.loadingProvider.dismiss();
         } else {
-          this.generalProvider.getServerTime().then(time => {
-            let date = moment(booking.bookingDate);
-            let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let dateDifference = date.diff(now, 'minutes', true);
-            let potentialDebt = BOOKING_DEBT_AMOUNT;
-            let debt;
-            if (dateDifference < this.hourLengthInMinutes) {
-              debt = potentialDebt;
-            }
-            let swal = this.swalProvider.showCancelBooking(debt);
-            let btn = document.getElementById("btnBookingDismiss");
-            btn.addEventListener("click", () => {
-              setTimeout(function() { Swal.close(); }, 300);
-              this.loadingProvider.dismiss();
-            });
-            let btn2 = document.getElementById("btnBookingConfirm");
-            btn2.addEventListener("click", () => {
-              Swal.close();
-              this.loadingProvider.dismiss();
-              this.loadingProvider.present();
-              this.storeProvider.getStoreAsync(booking.store.id).then(st => {
-                let store: any = st;
-                this.paymentProvider.refundBooking(booking.id).then(() => {
-                  this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
-                    this.orderProvider.cancelBookingOrders(booking);
-                    booking.bookingState = Enums.bookingStatus.Cancelada;
-                    booking.cancellationDate = moment(time).format('DD-MM-YYYY HH:mm').toString();
-                    this.hideLoader();
-                    this.bookingsProvider.update(booking).then(() => {
-                      this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
-                      this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.CANCELED_BOOKING,null, null);
-                      const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
-                      modalPhoto.present();
-                    });
-                  }, () => {
-                    this.hideLoader();
-                  });
-                }).catch(e => {
+          let date = moment(booking.bookingDate);
+          let now = this.generalProvider.getCalculatedTime();
+          let dateDifference = date.diff(now, 'minutes', true);
+          let potentialDebt = BOOKING_DEBT_AMOUNT;
+          let debt;
+          if (dateDifference < this.hourLengthInMinutes) {
+            debt = potentialDebt;
+          }
+          let swal = this.swalProvider.showCancelBooking(debt);
+          let btn = document.getElementById("btnBookingDismiss");
+          btn.addEventListener("click", () => {
+            setTimeout(function() { Swal.close(); }, 300);
+            this.loadingProvider.dismiss();
+          });
+          let btn2 = document.getElementById("btnBookingConfirm");
+          btn2.addEventListener("click", () => {
+            Swal.close();
+            this.loadingProvider.dismiss();
+            this.loadingProvider.present();
+            this.storeProvider.getStoreAsync(booking.store.id).then(st => {
+              let store: any = st;
+              this.paymentProvider.refundBooking(booking.id).then(() => {
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
+                  this.orderProvider.cancelBookingOrders(booking);
+                  booking.bookingState = Enums.bookingStatus.Cancelada;
+                  booking.cancellationDate = (this.generalProvider.getCalculatedTime()).format('DD-MM-YYYY HH:mm').toString();
                   this.hideLoader();
-                  this.swalProvider.showInfo('La reserva no se ha cancelado.', 'error');
+                  this.bookingsProvider.update(booking).then(() => {
+                    this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
+                    this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.CANCELED_BOOKING,null, null);
+                    const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
+                    modalPhoto.present();
+                  });
+                }, () => {
+                  this.hideLoader();
                 });
+              }).catch(e => {
+                this.hideLoader();
+                this.swalProvider.showInfo('La reserva no se ha cancelado.', 'error');
               });
             });
           });

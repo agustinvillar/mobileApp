@@ -83,15 +83,13 @@ export class BookingCreationPage {
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
     let _daysConfig: DayConfig[] = [];
-    this.generalProvider.getServerTime().then(time => {
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentYear = today.year();
-      let currentMonth = today.month() + 1;
-      let nextMonth = currentMonth + 1;
-      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
-      this.storeChecks();
-    });
+    let today = this.generalProvider.getCalculatedTime();
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+    this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
+    this.storeChecks();
   }
   initAvailableCustomers() {
     let customers = [];
@@ -103,14 +101,12 @@ export class BookingCreationPage {
   }
   storeChecks() {
     this.checkIfItsEditing(this.store);
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      this.myDate = currentTime;
-      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = result.status != false;
-      this.openText = result.text;
-    });
+    let now = this.generalProvider.getCalculatedTime();
+    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    this.myDate = currentTime;
+    let result = this.commonCodeProvider.storeIsOpen(this.store, now);
+    this.isOpen = result.status != false;
+    this.openText = result.text;
   }
 
   checkIfItsEditing(store) {
@@ -217,34 +213,32 @@ export class BookingCreationPage {
 
   calculateOpenDays(store: Store) {
     return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(time => {
-        let today = moment(time, 'YYYY-MM-DD HH:mm');
-        let todayNum = today.date();
-        let daysLength = today.daysInMonth();
-        let currentYear = today.year();
-        let currentMonth = today.month() + 1;
-        let nextMonth = currentMonth + 1;
-        this._daysConfig = [];
-        if (todayNum <= daysLength) {
-          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time).then(res => {
-            if (currentMonth == 12) {
-              nextMonth = 1;
-              currentYear++;
-            }
-            let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-            let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-            resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time));
-          });
-        } else {
+      let today = this.generalProvider.getCalculatedTime();
+      let todayNum = today.date();
+      let daysLength = today.daysInMonth();
+      let currentYear = today.year();
+      let currentMonth = today.month() + 1;
+      let nextMonth = currentMonth + 1;
+      this._daysConfig = [];
+      if (todayNum <= daysLength) {
+        this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, today).then(res => {
           if (currentMonth == 12) {
             nextMonth = 1;
             currentYear++;
           }
           let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
           let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-          resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time));
+          resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, today));
+        });
+      } else {
+        if (currentMonth == 12) {
+          nextMonth = 1;
+          currentYear++;
         }
-      });
+        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+        resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, today));
+      }
     });
   }
 
@@ -378,7 +372,7 @@ export class BookingCreationPage {
           }
         });
       } else {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); 
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         this.createBooking(this.customerNumber, this.store);
       }
 
@@ -391,26 +385,24 @@ export class BookingCreationPage {
     });
   }
 
-  createBooking(guestQuantity, store) {    
+  createBooking(guestQuantity, store) {
     this.commonCodeProvider.clickButtonCall(() => {
       this.loadingProvider.present('Creando reserva...');
       let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
-      
+
       this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
-        this.generalProvider.getServerTime().then(t => {
-          this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-            this.bookingObservations, t, this.currentUser.name, this.currentUser.email).then((x) => {
-              this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
-              this.loadingProvider.dismiss();
-              this.userProvider.addBooking();
-              this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
-              this.commonCodeProvider.buttonClickedFalse();
-            }, () => {
-              this.loadingProvider.dismiss();
-              this.commonCodeProvider.buttonClickedFalse();
-              this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
-            });
-        });
+        this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
+          this.bookingObservations, this.generalProvider.getCalculatedTime(), this.currentUser.name, this.currentUser.email).then((x) => {
+            this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
+            this.loadingProvider.dismiss();
+            this.userProvider.addBooking();
+            this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
+            this.commonCodeProvider.buttonClickedFalse();
+          }, () => {
+            this.loadingProvider.dismiss();
+            this.commonCodeProvider.buttonClickedFalse();
+            this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
+          });
       }, () => {
         this.loadingProvider.dismiss();
         this.commonCodeProvider.buttonClickedFalse();

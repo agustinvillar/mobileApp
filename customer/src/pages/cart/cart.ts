@@ -253,42 +253,39 @@ export class CartPage {
 
   confirmTA() {
     this.loadingProvider.present('Creando el pedido...');
-    this.generalProvider.getServerTime().then(() => {
-      let takeAwayOpening = new TakeAwayOpening();
-      takeAwayOpening.userId = this.user.id;
-      takeAwayOpening.storeId = this.store.id;
-      takeAwayOpening.userName = this.user.name;
-      takeAwayOpening.userPhone = this.user.phone;
-      takeAwayOpening.observations = this.guestComment;
-      takeAwayOpening.extras = [];
-      for (let extra of this.extrasSeleccionados) {
-        takeAwayOpening.extras.push(extra);
-      }
-      takeAwayOpening.orders = [];
-      
-      this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
-      if (this.isBooking) {
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          isBooking: this.isBooking,
-          bookingRef: this.bookingRef,
-          guestComment: this.guestComment,
-        });
-      } else {
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          bookingRef: this.bookingRef,
-          guestComment: this.guestComment,
-          immediateTA:this.immediateTA,
-          market:this.marketPlace
-        });
-      }
-      this.hideLoader();
-    });
+    let takeAwayOpening = new TakeAwayOpening();
+    takeAwayOpening.userId = this.user.id;
+    takeAwayOpening.storeId = this.store.id;
+    takeAwayOpening.userName = this.user.name;
+    takeAwayOpening.userPhone = this.user.phone;
+    takeAwayOpening.observations = this.guestComment;
+    takeAwayOpening.extras = [];
+    for (let extra of this.extrasSeleccionados) {
+      takeAwayOpening.extras.push(extra);
+    }
+    takeAwayOpening.orders = [];
+    this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
+    if (this.isBooking) {
+      this.nav.push(PayTACheckoutPage, {
+        store: this.store,
+        takeAwayOpening: this.takeAwayOpening,
+        cart: this.cart,
+        isBooking: this.isBooking,
+        bookingRef: this.bookingRef,
+        guestComment: this.guestComment,
+      });
+    } else {
+      this.nav.push(PayTACheckoutPage, {
+        store: this.store,
+        takeAwayOpening: this.takeAwayOpening,
+        cart: this.cart,
+        bookingRef: this.bookingRef,
+        guestComment: this.guestComment,
+        immediateTA:this.immediateTA,
+        market:this.marketPlace
+      });
+    }
+    this.hideLoader();
   }
 
   updateCartTotal() {
