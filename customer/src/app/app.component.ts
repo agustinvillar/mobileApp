@@ -5,9 +5,7 @@ import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
-import Swal from 'sweetalert2'
-declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID } from '../providers/constants';
+import Swal from 'sweetalert2';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -560,16 +558,7 @@ export class MyApp {
   }
 
   goToLiveService() {
-    this.loadingProvider.present('Cargando Servicio de Soporte');
-    let conversationObject = {
-      appId: KOMMUNICATE_APP_ID,
-      isUnique: true,
-      withPreChat: true,
-    };
-    kommunicate.conversationBuilder(conversationObject, () => {
-    }, () => {
-    });
-    this.loadingProvider.dismiss();
+    this.commonCodeProvider.goToLiveService();
   }
 
   checkLocationPermission() {
@@ -659,6 +648,8 @@ export class MyApp {
             }
             this.tableProvider.setFirsTimeHeard(false);
           }
+        }, err=>{
+          this.swalProvider.showInfo(err,'error');
         });
       }
     });

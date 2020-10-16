@@ -31,7 +31,6 @@ import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
-
 @Component({
   selector: 'page-tableOpeningLanding',
   templateUrl: 'tableOpeningLanding.html'
@@ -315,5 +314,9 @@ export class TableOpeningLandingPage {
         }
       });
     }
+  }
+
+  goToLiveService() {
+    this.commonCodeProvider.goToLiveService();
   }
 }

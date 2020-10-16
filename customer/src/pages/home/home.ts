@@ -153,7 +153,6 @@ export class HomePage {
   promotionfilterButtonColor: string = '#ffa07a';
   promotionfilterButtonTextColor: string = '#ffffff';
   restaurantfilterButtonColor: string = '#ffa07a';
-  barcodeData: any;
   restaurantfilterButtonTextColor: string = '#ffffff';
   noStoresInList: boolean = false;
   viewType: ViewTypes;
@@ -1229,8 +1228,12 @@ export class HomePage {
   async goToRecommendedStore(item: Item) {
     this.analyticsProvider.logButtonClicked('mn_openRestByRecommendation', 'HOME');
     this.showLoader();
-    const store: Store = await this.storeProvider.getStoreById(item.storeId);
-    this.seeDetails(store);
+    try{
+      const store: Store = await this.storeProvider.getStoreById(item.storeId);
+      this.seeDetails(store);
+    }catch(err){
+      this.swalProvider.showInfo(err,'error');
+    }
   }
 
   ionViewDidLeave() {
