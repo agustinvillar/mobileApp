@@ -977,8 +977,10 @@ export class HomePage {
         }
         return false;
       });
+    } else {
+      this.filteredStoreList = this.storesInList;
     }
-    
+
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
