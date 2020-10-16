@@ -1115,28 +1115,27 @@ ion-segment {
       }
 
       .primary-button {
-        color: color($colors, white);
-        background: color($colors, primary);
-      }
-
-      .primary-button.activated {
-        background: color($colors, primary-dark);
-      }
-
-      .secondary-button {
         color: color($colors, primary);
         background: color($colors, white);
         border: solid 1px color($colors, primary);
       }
 
-      .secondary-button.activated {
+      .primary-button.activated {
         background: color($colors, light);
+      }
+
+      .secondary-button {
+        color: color($colors, white);
+        background: color($colors, primary);
+      }
+
+      .secondary-button.activated {
+        background: color($colors, primary-dark);
       }
     }
   }
 
   .swal-code-copy {
-    color: color($colors, primary);
     margin-top: 10px;
   }
 

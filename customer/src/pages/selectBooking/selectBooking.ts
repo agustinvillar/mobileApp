@@ -267,7 +267,7 @@ export class SelectBookingPage {
     if (booking.shareCode) {
       this.showBookingCode(booking.shareCode);
     } else {
-      this.swalProvider.showConfirm('Ceder', 'confirmBookShare', 'Cancelar', 'cancelBookingShare', 'Ceder su reserva?', 'Si desea cederle su reserva a otro usuario de menoo presione ceder y se generará un codigo para que pueda compartir la reserva', 'info');
+      this.swalProvider.showConfirm('Ceder', 'confirmBookShare', 'Volver', 'cancelBookingShare', 'Ceder su reserva?', 'Si desea cederle su reserva a otro usuario de menoo presione ceder y se generará un codigo para que pueda compartir la reserva', 'info');
       let btn = document.getElementById("confirmBookShare");
       btn.addEventListener("click", () => {
         if (!booking.shareCode) {
@@ -288,7 +288,7 @@ export class SelectBookingPage {
   }
 
   showBookingCode(code) {
-    this.swalProvider.showCopyPaste('Codigo para compartir:', code);
+    this.swalProvider.showCopyPaste('Codigo para compartir', code);
     let btn2 = document.getElementById("inputSwalCopyButton");
     btn2.addEventListener("click", () => {
       cordova.plugins.clipboard.copy(code);

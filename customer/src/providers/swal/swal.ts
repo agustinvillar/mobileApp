@@ -110,8 +110,9 @@ export class SwalProvider {
       {
         html: html,
         showCloseButton: true,
-        confirmButtonText: 'Ok',
-        showCancelButton: false,
+        showConfirmButton:false,
+        showCancelButton: true,
+        cancelButtonText: 'Volver',
       }
     );
   }
