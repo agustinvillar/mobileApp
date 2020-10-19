@@ -458,13 +458,13 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       taOrTo = original.taOpening;
       cultery = false;
     }
-   
+
     if(customerQuant>1){
       body+=  tableCol1 +`Costo por cubiertos `+customerQuant+` unidades: `+tableCol2+` $U`+(taOrTo.cutleryPriceTotal)+`</td></tr>`;
-      if(taOrTo.artisticCutleryTotal && taOrTo.artisticCutleryTotal > 0)  body+=  tableCol1 +`Costo por cubiertos artísticos `+customerQuant+` unidades: `+tableCol2+` $U`+(taOrTo.artisticCutleryTotal)+`</td></tr>`;
-    }else if(cultery){
-      body+=  tableCol1 +`Costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
-      if(taOrTo.artisticCutleryTotal && taOrTo.artisticCutleryTotal > 0)  body+=   tableCol1 +`Costo por cubiertos artísticos:`+tableCol2+` $U`+taOrTo.artisticCutleryTotal+`</td></tr>`;
+    }
+
+    if(taOrTo.artisticCutleryNumber && taOrTo.artisticCutleryNumber>0){
+      body+=  tableCol1 +`Costo por cubiertos artísticos `+taOrTo.artisticCutleryNumber+` unidades: `+tableCol2+` $U`+(taOrTo.artisticCutleryTotal)+`</td></tr>`;
     }
     
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
