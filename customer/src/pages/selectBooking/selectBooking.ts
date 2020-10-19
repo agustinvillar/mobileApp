@@ -273,19 +273,15 @@ export class SelectBookingPage {
         this.loadingProvider.present();
         Swal.close();
         this.paymentProvider.refundBooking(booking.id).then(() => {
-          this.orderProvider.cancelBookingOrders(booking).then(res => {
-            if (!booking.shareCode) {
-              this.commonCodeProvider.returnCode(4, 0).then(res => {
-                this.bookingsProvider.addBookinShareCode(booking.id, res).then(finished => {
-                  this.showBookingCode(res);
-                  this.loadingProvider.dismiss();
-                });
+          this.orderProvider.cancelBookingOrders(booking);
+          if (!booking.shareCode) {
+            this.commonCodeProvider.returnCode(4, 0).then(res => {
+              this.bookingsProvider.addBookinShareCode(booking.id, res).then(finished => {
+                this.showBookingCode(res);
+                this.loadingProvider.dismiss();
               });
-            }
-          }, err => {
-            this.showCantCanelSwal();
-            this.loadingProvider.dismiss();
-          })
+            });
+          }
         }, err => {
           this.showCantCanelSwal();
           this.loadingProvider.dismiss();
