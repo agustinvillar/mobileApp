@@ -1,0 +1,19 @@
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>iniciar sesión</ion-title>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content padding>
+  <div id="recaptcha-container"></div>
+
+  <ion-item>
+    <ion-label stacked>Número de Teléfono</ion-label>
+    <ion-input type="number" [(ngModel)]="phoneNumber"></ion-input>
+  </ion-item>
+
+  <button ion-button id="sign-in-button" (click)="signIn(phoneNumber)">
+    Iniciar Sesion
+  </button>
+</ion-content>

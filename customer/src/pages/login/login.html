@@ -31,9 +31,11 @@
     <ion-row class="bottom-links">
       <ion-col>
         <span class="link" (tap)="loginWithMail()" tappable>ingresar con email</span>
-        <span *ngIf="!loginNeeded" class="separator"> | </span>      
+        <span *ngIf="!loginNeeded" class="separator"> | </span>
+        <span class="link" (tap)="loginWithPhone()" tappable>ingresar con teléfono</span>
         <span *ngIf="!loginNeeded" class="link" (tap)="guestAccess()" tappable>seguir como invitado</span>
       </ion-col>
-    </ion-row> 
+    </ion-row>
+    <button ion-button block (click)="send()">Loguearse</button>
   </div>
 </ion-content>
