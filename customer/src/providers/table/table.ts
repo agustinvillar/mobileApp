@@ -212,7 +212,7 @@ export class TableProvider {
       }
     });
     for (let to of family.tableOpenings) {
-      if (((to.id == this.currentTableOpening.id || (!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId)) && to.orders && to.orders.length >= 0)) {
+      if (((to.id == this.currentTableOpening.id || (!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId)) && to.orders && to.orders.length > 0)) {
         if ((family.cutlery- tablesPaid) > 0) {
           to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? this.commonCodeProvider.roundNumberTwoDecimals((family.cutlery - tablesPaid) / ((family.tableOpenings.length) - tablesPaidCount)) : 0;
           if (tableOpening && to.id == tableOpening.id) {
