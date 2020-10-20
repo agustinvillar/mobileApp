@@ -115,7 +115,6 @@ export class TableProvider {
     if (tableOpening.surcharge) tableOpening.totalPaidByClient += tableOpening.surcharge;
 
     if (tableOpening.discounts) {
-      let cardDiscounts = [];
       for (let discount of tableOpening.discounts) {
         tableOpening.totalPaidByClient -= discount.Amount;
         if(discount.Type == 1) tableOpening.totalToPayWithSurcharge -= discount.Amount;
