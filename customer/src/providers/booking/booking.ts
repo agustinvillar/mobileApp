@@ -121,7 +121,8 @@ export class BookingProvider {
         return this.afs.doc('bookings/' + book.id).update({
           userId: userId,
           userName: userName,
-          userEmail: userEmail
+          userEmail: userEmail,
+          shareCode:null
         });
       } else {
         throw BOOKING_ALREADY_IN_BOOKING
