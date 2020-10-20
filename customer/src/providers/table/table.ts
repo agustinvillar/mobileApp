@@ -111,11 +111,14 @@ export class TableProvider {
     }
     this.calculateTip(tableOpening, totalToPay);
     tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
+    tableOpening.totalToPayWithSurcharge = 0;
     if (tableOpening.surcharge) tableOpening.totalPaidByClient += tableOpening.surcharge;
 
     if (tableOpening.discounts) {
+      let cardDiscounts = [];
       for (let discount of tableOpening.discounts) {
         tableOpening.totalPaidByClient -= discount.Amount;
+        if(discount.Type == 1) tableOpening.totalToPayWithSurcharge -= discount.Amount;
       }
     }
     tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpening.totalPaidByClient);
