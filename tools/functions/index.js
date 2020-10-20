@@ -464,7 +464,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
 
     if(taOrTo.artisticCutleryNumber && taOrTo.artisticCutleryNumber>0){
-      body+=  tableCol1 +`Costo por cubiertos artísticos `+taOrTo.artisticCutleryNumber+` unidades: `+tableCol2+` $U`+(taOrTo.artisticCutleryTotal)+`</td></tr>`;
+      body+=  tableCol1 +`Costo por cubierto artístico `+taOrTo.artisticCutleryNumber+` unidades: `+tableCol2+` $U`+(taOrTo.artisticCutleryTotal)+`</td></tr>`;
     }
     
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
