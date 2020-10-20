@@ -298,7 +298,6 @@ export class SelectBookingPage {
     this.swalProvider.showInfo(REFUND_ERROR, 'error');
   }
 
-
   showBookingCode(code) {
     this.swalProvider.showCopyPaste('Codigo para compartir', code);
     let btn2 = document.getElementById("inputSwalCopyButton");
