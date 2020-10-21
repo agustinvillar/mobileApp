@@ -125,7 +125,6 @@ export class CloseTableCheckoutPage {
 
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableFamily = res;
-      debugger;
       if (!this.tableOpening || !this.tableOpening.isPayingFlow) {
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
       }
