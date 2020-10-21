@@ -1229,8 +1229,12 @@ export class HomePage {
   async goToRecommendedStore(item: Item) {
     this.analyticsProvider.logButtonClicked('mn_openRestByRecommendation', 'HOME');
     this.showLoader();
-    const store: Store = await this.storeProvider.getStoreById(item.storeId);
-    this.seeDetails(store);
+    try{
+      const store: Store = await this.storeProvider.getStoreById(item.storeId);
+      this.seeDetails(store);
+    }catch(err){
+      this.swalProvider.showInfo(err,'error');
+    }
   }
 
   ionViewDidLeave() {

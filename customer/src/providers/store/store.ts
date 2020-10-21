@@ -13,6 +13,7 @@ import { Interval } from '../../models/interval';
 import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
+import { ERROR_STORE_NOT_EXISTS } from '../errors';
 
 
 @Injectable()
@@ -48,12 +49,15 @@ export class StoreProvider {
     let store;
     const db = firebase.firestore();
     const collection = db.doc('stores/' + id);
-
     return new Promise((resolve, reject) => {
       collection.get().then(doc => {
-        store = doc.data();
-        store.id = doc.id;
-        resolve(store);
+        if(doc && doc.exists){
+          store = doc.data();
+          store.id = doc.id;
+          resolve(store);
+        }else{
+          reject(ERROR_STORE_NOT_EXISTS);
+        }
       });
     });
   }

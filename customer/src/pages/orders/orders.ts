@@ -360,6 +360,8 @@ export class OrdersPage {
         this.swalProvider.showInfo('El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ', 'error', null);
         this.hideLoader();
       }
+    },err=>{
+      this.swalProvider.showInfo(err,'error');
     });
   }
 
@@ -399,6 +401,8 @@ export class OrdersPage {
             if (orderDate <= shift.closes) {
               this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
             }
+          },err=>{
+            this.swalProvider.showInfo(err,'error');
           });
         })
       }

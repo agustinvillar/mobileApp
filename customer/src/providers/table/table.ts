@@ -18,7 +18,7 @@ import * as Enums from '../../providers/enums';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
-import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE, ERROR_PAY_FOR_ALL_ALREADY_PAYING } from '../errors';
+import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE, ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS } from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 import { NotificationProvider } from '../notification/notification';
 
@@ -38,7 +38,7 @@ export class TableProvider {
     public commonCodeProvider: CommonCodeProvider,
     public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public logProvider: LogProvider, public srIntegrationProvider: SRIntegrationProvider,
-    public notificationProvider:NotificationProvider
+    public notificationProvider: NotificationProvider
   ) { }
 
   //INITIALIZERS
@@ -81,12 +81,12 @@ export class TableProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if(tableOpening.culteryPrice && Number(tableOpening.culteryPrice)>0){
+    if (tableOpening.culteryPrice && Number(tableOpening.culteryPrice) > 0) {
       cutleryPrice = tableOpening.culteryPrice;
     }
     cutleryPrice = Number(cutleryPrice);
     if (tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
-      tableOpening.cutleryPriceTotal =  Number((cutleryPrice* tableOpening.culteryPriceAmount).toFixed(2));
+      tableOpening.cutleryPriceTotal = Number((cutleryPrice * tableOpening.culteryPriceAmount).toFixed(2));
       totalToPay += tableOpening.cutleryPriceTotal;
     } else {
       tableOpening.cutleryPriceTotal = 0;
@@ -190,7 +190,7 @@ export class TableProvider {
     for (let tableOpening of family.tableOpenings) {
       if (!tableOpening.closed && (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash))) {
         totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice);
-        if (culteryPrice > 0 ) {
+        if (culteryPrice > 0) {
           cutleryAmount += tableOpening.culteryPriceAmount;
         }
       }
@@ -230,18 +230,18 @@ export class TableProvider {
     let tablesPaid = 0;
     let tablesPaidCount = 0;
     family.tableOpenings.forEach(to => {
-      if (to.id != this.currentTableOpening.id && (to.closed || to.isPayingFlow|| to.confirmationCash || to.paymentId)) {
+      if (to.id != this.currentTableOpening.id && (to.closed || to.isPayingFlow || to.confirmationCash || to.paymentId)) {
         tablesPaid += to.culteryPriceAmount ? to.culteryPriceAmount : 1;
         tablesPaidCount++;
       }
-      if(to.id != this.currentTableOpening.id && (!to.orders || to.orders.length<=0)) tablesPaidCount++;
+      if (to.id != this.currentTableOpening.id && (!to.orders || to.orders.length <= 0)) tablesPaidCount++;
     })
     for (let to of family.tableOpenings) {
-      if (((to.id == this.currentTableOpening.id || (!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId)) && to.orders && to.orders.length>=0)) {
-        if(family.tableOpenings.length-tablesPaidCount>0){
-          to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery-tablesPaid)/((family.tableOpenings.length)-tablesPaidCount)).toFixed(2)) : 0;
-          if(tableOpening && to.id==tableOpening.id) tableOpening.culteryPriceAmount = to.culteryPriceAmount;
-        }else{
+      if (((to.id == this.currentTableOpening.id || (!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId)) && to.orders && to.orders.length >= 0)) {
+        if (family.tableOpenings.length - tablesPaidCount > 0) {
+          to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery - tablesPaid) / ((family.tableOpenings.length) - tablesPaidCount)).toFixed(2)) : 0;
+          if (tableOpening && to.id == tableOpening.id) tableOpening.culteryPriceAmount = to.culteryPriceAmount;
+        } else {
           to.culteryPriceAmount = 0;
         }
       }
@@ -288,35 +288,40 @@ export class TableProvider {
   }
 
   findTableByCode(numberId: number, storeId: string) {
-    this.storeProvider.getStoreById(storeId).then(store => {
-      this.storeProvider.setCurrentStore(store);
-      this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
+    return new Promise<any>((resolve, reject) => {
+      this.storeProvider.getStoreById(storeId).then(store => {
+        this.storeProvider.setCurrentStore(store);
+        this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
+        resolve();
+      }, err => {
+        reject(err);
+      });
     });
   }
 
   getTableByQRCode(code: string, storeId) {
     return new Promise<any>((resolve, reject) => {
-      try {
-        resolve(this.findTableByCode(Number(code), storeId));
-      } catch (e) {
-        reject(e);
-      }
+      this.findTableByCode(Number(code), storeId).then(res=>{
+        resolve();
+      },err=>{
+        reject(err);
+      })
     });
   }
 
   getJoinTableByCode(tableFamilyCode, tableCode) {
     return new Promise<any>((resolve, reject) => {
-      try {
-        this.getTableFamilyFromIdQuery(tableFamilyCode).then(res => {
-          let fam: any = res;
-          this.currentTableFamily = fam;
-          resolve(this.findTableByCode(Number(tableCode), fam.storeId));
-        }).catch(err => {
+      this.getTableFamilyFromIdQuery(tableFamilyCode).then(res => {
+        let fam: any = res;
+        this.currentTableFamily = fam;
+        this.findTableByCode(Number(tableCode), fam.storeId).then(res=>{
+          resolve();
+        },err =>{
           reject(err);
         });
-      } catch (e) {
-        reject(e);
-      }
+      },err =>{
+        reject(err);
+      });
     });
   }
 
@@ -329,6 +334,8 @@ export class TableProvider {
       } else {
         this.events.publish('foundTableToOpenQR', null);
       }
+    }, err => {
+      throw err;
     });
   }
 
@@ -374,8 +381,12 @@ export class TableProvider {
     } else {
       return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(res => {
         this.initializeAndAddNotification();
-        this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED,null, tableOpening.tableNumber);
-        this.checkSoft(tableOpening)
+        this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumber);
+        try {
+          this.checkSoft(tableOpening)
+        } catch (err) {
+          throw err;
+        }
       })
     }
   }
@@ -390,6 +401,8 @@ export class TableProvider {
       if (store.softIntegrated && store.softName && store.softId) {
         this.srIntegrationProvider.openTable(store, tableOpening);
       }
+    }, err => {
+      throw err;
     });
   }
 
@@ -401,12 +414,16 @@ export class TableProvider {
     let query = collection.where('closed', '==', false).where('shortCode', '==', code);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          tf = doc.data();
-          tf.id = doc.id;
-          tfs.push(tf);
-        });
-        resolve(tfs);
+        if (snapshot && !snapshot.empty) {
+          snapshot.forEach(doc => {
+            tf = doc.data();
+            tf.id = doc.id;
+            tfs.push(tf);
+          });
+          resolve(tfs);
+        } else {
+          reject(ERROR_INVALID_CODE_NOT_EXISTS)
+        }
       });
     });
   }
@@ -511,8 +528,8 @@ export class TableProvider {
             userId: this.currentTableOpening.userId,
             pending: true,
             storeId: this.currentTableFamily.storeId,
-            tableNumber:this.currentTableFamily.tableNumberId,
-            tableNumberToShow:this.currentTableFamily.tableNumberToShow,
+            tableNumber: this.currentTableFamily.tableNumberId,
+            tableNumberToShow: this.currentTableFamily.tableNumberToShow,
             isPOS: posPay
           })
         })
@@ -571,7 +588,7 @@ export class TableProvider {
           const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
           return t.get(storeReference.ref).then(doc => {
             let storeT = doc.data();
-            let table = storeT.tables.find(t=>{
+            let table = storeT.tables.find(t => {
               return t.numberId == family.tableNumberId;
             });
             table.isBusy = false;
@@ -639,6 +656,7 @@ export class TableProvider {
     this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
       tableId: tableOpening.id,
       tableNumber: tableOpening.tableNumber,
+      tableNumberToShow: tableOpening.tableNumberToShow,
       closedAt: tableOpening.closedAt,
       userName: tableOpening.userName,
       dismissed: false,
@@ -718,7 +736,7 @@ export class TableProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          let table = store.tables.find(t=>{
+          let table = store.tables.find(t => {
             return t.numberId == tableOpening.tableNumber;
           });
           if (table.isBusy) {
@@ -810,7 +828,7 @@ export class TableProvider {
         });
     }).then(() => {
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-      if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED,null, this.currentTableFamily.tableNumberId);
+      if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED, null, this.currentTableFamily.tableNumberId);
     });
   }
 

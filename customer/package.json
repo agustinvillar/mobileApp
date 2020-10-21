@@ -125,6 +125,7 @@
     "promise-polyfill": "6.0.2",
     "rxjs": "^6.0.0",
     "rxjs-compat": "^6.6.2",
+    "shelljs": "^0.8.4",
     "sw-toolbox": "3.6.0",
     "sweetalert2": "^7.28.4",
     "web": "0.0.2",
