@@ -106,6 +106,9 @@
               <ion-row *ngIf="!store.canIopen" class="card-badge-container">
                 <ion-badge color="danger">cerrado</ion-badge>
               </ion-row>
+              <ion-row *ngIf="store.canIopen && store.activeCoupon" class="card-badge-container">
+                <ion-badge color="servido">descuento</ion-badge>
+              </ion-row>
             </ion-thumbnail>
             <ion-label>
               <ion-row class="store-title-container">

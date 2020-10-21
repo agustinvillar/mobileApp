@@ -32,9 +32,14 @@
         <ion-row class="slide-footer">
           <ion-col>
             <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen && navigation!=2 && navigation!=3"
-              class="info-badge" color="danger">
+            <ion-badge 
+              *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+              class="info-badge" color="danger"
+            >
               sin disponibilidad
+            </ion-badge>
+            <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
+              descuento
             </ion-badge>
           </ion-col>
         </ion-row>
@@ -61,10 +66,15 @@
       <ion-row class="slide-footer">
         <ion-col>
           <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-          <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen && navigation!=2 && navigation!=3"
-            class="info-badge" color="danger">
-            sin disponibilidad
-          </ion-badge>
+          <ion-badge 
+              *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+              class="info-badge" color="danger"
+            >
+              sin disponibilidad
+            </ion-badge>
+            <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
+              descuento
+            </ion-badge>
         </ion-col>
       </ion-row>
     </div>

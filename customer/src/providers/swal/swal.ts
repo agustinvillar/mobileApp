@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
+import moment from 'moment';
 
 @Injectable()
 export class SwalProvider {
@@ -173,12 +174,11 @@ export class SwalProvider {
   }
 
   showCouponDescription(cupon: OfferCupon) {
-    this.show(
+    return this.show(
       this.getCouponDescriptionHtml(cupon),
       {
         showConfirmButton: true,
-        confirmButtonText: 'volver',
-        allowOutsideClick: true
+        confirmButtonText: 'volver'
       }
     );
   }
@@ -212,33 +212,32 @@ export class SwalProvider {
       "</div>";
   }
 
-  getCouponDescriptionHtml(cupon: OfferCupon) {
-    let discount = cupon.discountNumber > 0 ? '$' + cupon.discountNumber : cupon.discountPercent + '%';
-    let img = this.getTypeImg('info');
+  getCouponDescriptionHtml(coupon: OfferCupon) {
+    const img = this.getTypeImg('info');
+    const discount = coupon.discountNumber > 0 ? 
+      '$' + coupon.discountNumber : 
+      coupon.discountPercent + '%';
 
     return "<div class='swal-container'>" +
-      "<ion-row class='swal-img'>" +
-      "<ion-col><img src='assets/img/" + img + "'></ion-col>" +
-      "</ion-row>" +
-      "<div class='main-content main-content-start'>" +
-      "<ion-row>" +
-      "<ion-col class='title-end'>Código: </ion-col>" +
-      "<ion-col>" + cupon.code + "</ion-col>" +
-      "</ion-row>" +
-      "<ion-row>" +
-      "<ion-col class='title-end'>Descripción: </ion-col>" +
-      "<ion-col>" + cupon.description + "</ion-col>" +
-      "</ion-row>" +
-      "<ion-row>" +
-      "<ion-col class='title-end'>Descuento: </ion-col>" +
-      "<ion-col>" + discount + "</ion-col>" +
-      "</ion-row>" +
-      "<ion-row>" +
-      "<ion-col class='title-end'>Vence: </ion-col>" +
-      "<ion-col>" + cupon.validUntil + "</ion-col>" +
-      "</ion-row>" +
-      "</div>" +
+        "<ion-row class='swal-img'>" +
+          "<ion-col><img src='assets/img/" + img + "'></ion-col>" +
+        "</ion-row>" +
+        "<div class='main-content main-content-start'>" +
+          this.getCouponInfoDiv(coupon.storeName, 'Restaurante: ') +
+          this.getCouponInfoDiv(coupon.code, 'Código: ') +
+          this.getCouponInfoDiv(coupon.description, 'Descripción: ') +
+          this.getCouponInfoDiv(discount, 'Descuento: ') +
+          this.getCouponInfoDiv(moment(coupon.validUntil).format('DD/MM/YYYY'), 'Válido hasta: ') +
+        "</div>" +
       "</div>";
+  }
+
+  getCouponInfoDiv(value, title) {
+    return !value ? '' : 
+      "<ion-row>" +
+        "<ion-col class='title-end nowrap'>" + title + "</ion-col>" +
+        "<ion-col>" + value + "</ion-col>" +
+      "</ion-row>";
   }
 
   getStoreInfoHtml(store: Store, openText: string) {

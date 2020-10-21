@@ -329,7 +329,6 @@ export class UserProvider {
 
     this.authUser = authData;
     this.newCategoryProvider.init();
-    this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
     this.tableProvider.init(authData);

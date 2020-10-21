@@ -11,8 +11,9 @@ export const ERROR_ALLOW_CAMERA = "Debes permitir acceder a tu cámara para pode
 export const ERROR_TRANSACTION_CANT_READ_FAMILY = "No se pudo abrir mesa. Hay un problema con la mesa.";
 export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.";
 
-export const ERROR_INVALID_CODE = "Código Inválido. Vuelve a intentarlo o espera unos segundos.";
-export const ERROR_INVALID_CODE_NOT_EXISTS = "Código Inválido.";
+export const ERROR_USED_COUPON = 'Ya agregaste o utilizaste éste cupón';
+export const ERROR_INVALID_CODE_NOT_EXISTS = "Código inválido.";
+export const ERROR_INVALID_CODE = "Código inválido. Vuelve a intentarlo o espera unos segundos.";
 export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por cerrar.";
 export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";
 export const ERROR_STORE_NOT_EXISTS = "El restaurante no existe.";

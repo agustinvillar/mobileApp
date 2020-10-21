@@ -173,19 +173,16 @@ export class HomePage {
     {
       id: 'sn7X0Q96ylTtErwQvf08',
       img: 'assets/img/pizza_img.svg',
-      // img: 'assets/img/categories/Originals/pizza.jpeg',
       title: 'pizza'
     },
     {
       id: 'Two0skoQf9YVAKyKRlKI',
       img: 'assets/img/sushi_img.svg',
-      // img: 'assets/img/categories/Originals/sushi.jpg',
       title: 'sushi'
     },
     {
       id: 'xgf3ohWGBw3bDlGAe78Z',
       img: 'assets/img/drink_img.svg',
-      // img: 'assets/img/categories/Originals/drink.jpg',
       title: 'bebida'
     }
   ];
@@ -551,7 +548,7 @@ export class HomePage {
   async initStores() {    
     this.itemList = this.itemProvider.getAllMemoryNoStore();
     this.applyViewToRestosList();
-    this.setStoreUserData();
+    this.setStoreData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
     this.getRecommended();
@@ -562,7 +559,7 @@ export class HomePage {
     this.noStoresInList = this.processedStoreList == undefined || this.processedStoreList.length == 0;
   }
 
-  setStoreUserData() {
+  setStoreData() {
     return this.storesInList.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.storesInList[key]);
@@ -570,6 +567,7 @@ export class HomePage {
         this.storesInList[key].isFav = this.user.favorites.includes(value.id);
       }
       this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
+      this.storesInList[key].activeCoupon = this.storeProvider.hasActiveCoupon(this.storesInList[key]);
     });
   }
 

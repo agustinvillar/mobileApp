@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
-import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { GeneralProvider } from '../API/general/general';
@@ -14,6 +13,7 @@ import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { ERROR_STORE_NOT_EXISTS } from '../errors';
+import { OfferCuponProvider } from '../offerCupon/offerCupon';
 
 
 @Injectable()
@@ -26,8 +26,11 @@ export class StoreProvider {
   allStores: Array<Store>;
   private storesSubscription: Subscription;
 
-  constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider: CommonCodeProvider,
-    public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
+  constructor(
+    public afs: AngularFirestore, public commonCodeProvider: CommonCodeProvider, 
+    public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, 
+    public offerCuponProvider: OfferCuponProvider
+  ) {
 
 
     this.storesSubject = new BehaviorSubject<Array<Store>>([]);
@@ -544,6 +547,15 @@ export class StoreProvider {
       if (num == 7) num = 0;
       closedDaysArray.push(num);
     }
+  }
+
+  hasActiveCoupon(store: Store) {
+    if (store.offerCupons) {
+      for (const coupon of store.offerCupons) {
+        if (this.offerCuponProvider.isActive(coupon)) return true;
+      }
+    }
+    return false;
   }
 
   ionViewDidLeave() {
