@@ -402,11 +402,7 @@ export class PayTACheckoutPage {
   }
 
   markCodeAsUsed() {
-    if (this.promotionalCode != undefined) {
-      this.promotionalCode.active = false;
-      this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
-      this.userProvider.updateOfferCupons(this.user);
-    }
+    this.userProvider.markCodeAsUsed(this.promotionalCode);
   }
 
   addCard() {

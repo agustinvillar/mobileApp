@@ -35,6 +35,7 @@ import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../provider
 import Swal from 'sweetalert2'
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
+import { OfferCupon } from '../../models/offerCupon';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
@@ -305,10 +306,22 @@ export class UserProvider {
     });
   }
 
+  markCodeAsUsed(coupon: OfferCupon) {
+    if (!coupon || !this.user.offerCupons) return;
+
+    this.currentUser.offerCupons.filter(userCoupon => userCoupon.couponId !== coupon.id); 
+    this.currentUser.offerCupons.push({ 
+      couponId: coupon.id, 
+      applied: true, 
+      appliedDate: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD")
+    });
+    this.updateOfferCupons(this.currentUser);
+  }
+
   updateOfferCupons(user: User) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      offerCupons: user.offerCupons,
+      offerCupons: user.offerCupons
     });
   }
 

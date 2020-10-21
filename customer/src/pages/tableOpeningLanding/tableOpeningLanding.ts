@@ -30,6 +30,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { AddCouponPage } from '../addCoupon/addCoupon';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -52,9 +53,8 @@ export class TableOpeningLandingPage {
   countTotalOrders: number;
   currentFamilyPeopleCount: number;
   countItems: number = 0;
-  storeSubscription: Subscription;
-  tableSubscription: Subscription;
-  orderSubscription: Subscription;
+  showCouponPage: boolean = true;
+  private subscriptions: Array<Subscription> = [];
 
   constructor(
     public nav: NavController, public navParams: NavParams, public platform: Platform, public menuCtrl: MenuController,
@@ -64,12 +64,12 @@ export class TableOpeningLandingPage {
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
-
     try {
       this.menuCtrl.enable(false);
       this.user = userProvider.getCurrentUser();
       this.host = false;
-      this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+
+      let storeSub = this.storeProvider.storesSubject.subscribe(res => {
         try {
           let storeId = this.navParams.get("storeId");
           this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
@@ -81,12 +81,15 @@ export class TableOpeningLandingPage {
           });
           if (restoExist) {
             this.store = restoExist;
+            this.checkStoreCoupons();
           }
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
-      this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      this.subscriptions.push(storeSub);
+
+      let tableSub = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         try {
           this.tableOpeningFamily = res;
           if (this.tableOpeningFamily) {
@@ -109,8 +112,10 @@ export class TableOpeningLandingPage {
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
+        this.subscriptions.push(tableSub);
       });
-      this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
+
+      let orderSub = this.orderProvider.ordersSubject.subscribe(() => {
         try {
           this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
           if (this.tableOpened && this.tableOpened.orders) {
@@ -120,6 +125,7 @@ export class TableOpeningLandingPage {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
+      this.subscriptions.push(orderSub);
     } catch (err) {
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
     }
@@ -135,9 +141,7 @@ export class TableOpeningLandingPage {
   }
 
   ionViewWillLeve() {
-    if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
-    if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
-    if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
+    this.subscriptions.forEach(sub => { if(sub) sub.unsubscribe() });
   }
 
   hideLoader() {
@@ -313,6 +317,13 @@ export class TableOpeningLandingPage {
           });
         }
       });
+    }
+  }
+
+  checkStoreCoupons() {
+    if (this.showCouponPage && this.storeProvider.hasActiveCoupon(this.store)) {
+      this.showCouponPage = false;
+      this.nav.push(AddCouponPage);
     }
   }
 
