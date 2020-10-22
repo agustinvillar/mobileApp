@@ -148,6 +148,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
+import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -199,6 +200,7 @@ import { ApprateProvider } from '../providers/apprate/apprate';
     HomePage,
     HelpPage,
     PromotionmodalPage,
+    PrivacyPolicyPage,
     LocationerrorPage,
     IoslocationerrorPage,
     HelpTakeAwayPage,
@@ -316,6 +318,7 @@ import { ApprateProvider } from '../providers/apprate/apprate';
     SettingPage,
     PhotosmodalPage,    
     ModalShareReceiptPage,
+    PrivacyPolicyPage,
     ShareAppPage,
     ShareTablePage,
     SplashPage,

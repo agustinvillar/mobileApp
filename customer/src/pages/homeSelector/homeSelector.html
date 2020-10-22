@@ -18,8 +18,11 @@
   </ion-grid>
   <div *ngIf="showTutorial" class="footer-fixed">
     <p text-center ion-text color="primary" class="link" (tap)="termsAndConditions()" tappable>
-      Ver términos, condiciones y política de privacidad
-    </p>  
+      Ver términos y condiciones
+    </p>
+    <p text-center ion-text color="primary" class="link" (tap)="privacyPolicy()" tappable>
+      Ver Política de Privacidad
+    </p>
     <button ion-button block color="primary" (click)="skip()" margin-bottom>
       aceptar términos y condiciones
     </button>
