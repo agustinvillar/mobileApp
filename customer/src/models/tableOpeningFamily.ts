@@ -1,4 +1,5 @@
 import { ActivityLog } from "./activityLog";
+import { OfferCupon } from "./offerCupon";
 import { TableOpening } from "./tableOpening";
 
 export class TableOpeningFamily {
@@ -34,4 +35,5 @@ export class TableOpeningFamily {
   totalPaidByClient?:number;
   propina?:number;
   cutlery?: number;
+  offerCupon?: OfferCupon;
 }

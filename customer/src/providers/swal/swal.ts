@@ -8,6 +8,13 @@ import moment from 'moment';
 export class SwalProvider {
   constructor() { }
 
+  showGeneric(message: string, type: string, options: any) {
+    return Swal({ 
+      html: this.getInfoHtml(message, type), 
+      ...options 
+    });
+  }
+
   show(
     content: string,
     options?: {

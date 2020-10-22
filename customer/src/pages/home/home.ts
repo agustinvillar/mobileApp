@@ -567,7 +567,7 @@ export class HomePage {
         this.storesInList[key].isFav = this.user.favorites.includes(value.id);
       }
       this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
-      this.storesInList[key].activeCoupon = this.storeProvider.hasActiveCoupon(this.storesInList[key]);
+      this.storesInList[key].activeCoupon = this.storeProvider.getActiveCoupon(this.storesInList[key]);
     });
   }
 

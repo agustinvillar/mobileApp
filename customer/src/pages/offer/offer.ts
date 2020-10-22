@@ -9,6 +9,7 @@ import { HelpPage } from '../help/help';
 import { AddCouponPage } from '../addCoupon/addCoupon';
 import { Subscription } from 'rxjs';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
 
 @Component({
   selector: 'page-offer',
@@ -20,7 +21,7 @@ export class OfferPage {
   storesCoupons: Array<OfferCupon> = [];
   userCoupons: Array<OfferCupon> = [];
   fromCheckout: boolean = false;
-  selectedCupon: OfferCupon;
+  storeId: string;
   private subscriptions: Array<Subscription> = [];
 
   constructor(
@@ -32,6 +33,9 @@ export class OfferPage {
   }
 
   async ionViewWillEnter() {
+    this.fromCheckout = this.navParams.get('fromCheckout');
+    this.storeId = this.navParams.get('storeId');
+    
     let sub = this.offerCuponProvider.couponsSubject.subscribe(coupons => { 
       this.loadingProvider.present();
       this.storesCoupons = coupons;
@@ -41,7 +45,6 @@ export class OfferPage {
     });
     this.subscriptions.push(sub);
 
-    this.fromCheckout = this.navParams.get('fromCheckout');
     this.platform.registerBackButtonAction(() => {
       this.dismiss();
     });
@@ -54,7 +57,9 @@ export class OfferPage {
   // apply and hide modal
   selectCoupon(coupon: OfferCupon) {
     if (this.fromCheckout) {
-      this.selectedCupon = coupon;
+      if (coupon.storeId !== this.storeId) {
+        return this.swalProvider.showInfo(ERROR_WRONG_STORE_COUPON, 'error');
+      }
       this.viewCtrl.dismiss(coupon);
     }
   }

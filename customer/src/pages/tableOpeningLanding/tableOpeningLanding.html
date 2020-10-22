@@ -82,7 +82,20 @@
       </button>
     </ion-row>
     
-    <ion-row text-center class="footer-fixed">
+    <ion-row *ngIf="this.storeActiveCoupon && !this.tableOpeningFamily.offerCupon" class="footer-fixed">
+      <ion-col text-right>
+        <span class="link" (tap)="getCouponSwal()" tappable>agregar cupón</span>
+      </ion-col>
+      <ion-col class="footer-divider">
+        <span>|</span>
+      </ion-col>
+      <ion-col text-left>
+        <img src="../assets/icon/info_primary_icon.svg"/>
+        <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>      
+      </ion-col>
+    </ion-row> 
+    
+    <ion-row *ngIf="!this.storeActiveCoupon || this.tableOpeningFamily.offerCupon" text-center class="footer-fixed">
       <ion-col>
         <img src="../assets/icon/info_primary_icon.svg"/>
         <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>      

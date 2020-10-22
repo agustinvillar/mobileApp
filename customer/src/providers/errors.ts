@@ -13,6 +13,7 @@ export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, p�
 
 export const ERROR_USED_COUPON = 'Ya agregaste o utilizaste éste cupón';
 export const ERROR_INVALID_CODE_NOT_EXISTS = "Código inválido.";
+export const ERROR_WRONG_STORE_COUPON = "El cupón no puede ser utilizado en este restaurante.";
 export const ERROR_INVALID_CODE = "Código inválido. Vuelve a intentarlo o espera unos segundos.";
 export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por cerrar.";
 export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";

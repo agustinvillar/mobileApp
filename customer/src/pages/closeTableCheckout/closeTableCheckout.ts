@@ -492,7 +492,7 @@ export class CloseTableCheckoutPage {
   }
 
   getPromoCodes() {
-    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
+    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true, storeId: this.store.id  });
     filterModal.onDidDismiss(data => {
       this.setPromoCode(data);
     });

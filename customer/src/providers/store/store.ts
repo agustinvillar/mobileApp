@@ -14,6 +14,7 @@ import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { ERROR_STORE_NOT_EXISTS } from '../errors';
 import { OfferCuponProvider } from '../offerCupon/offerCupon';
+import { OfferCupon } from '../../models/offerCupon';
 
 
 @Injectable()
@@ -549,13 +550,13 @@ export class StoreProvider {
     }
   }
 
-  hasActiveCoupon(store: Store) {
+  getActiveCoupon(store: Store): OfferCupon {
     if (store.offerCupons) {
       for (const coupon of store.offerCupons) {
-        if (this.offerCuponProvider.isActive(coupon)) return true;
+        if (this.offerCuponProvider.isActive(coupon)) return coupon;
       }
     }
-    return false;
+    return null;
   }
 
   ionViewDidLeave() {

@@ -27,10 +27,11 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
+import { ERROR_REDIRECTION_FAILED, ERROR_TRY_AGAIN } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { AddCouponPage } from '../addCoupon/addCoupon';
+import { OfferCupon } from '../../models/offerCupon';
+import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -53,7 +54,8 @@ export class TableOpeningLandingPage {
   countTotalOrders: number;
   currentFamilyPeopleCount: number;
   countItems: number = 0;
-  showCouponPage: boolean = true;
+  showCouponSwal: boolean = true;
+  storeActiveCoupon: OfferCupon;
   private subscriptions: Array<Subscription> = [];
 
   constructor(
@@ -61,12 +63,12 @@ export class TableOpeningLandingPage {
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
-    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider: CommonCodeProvider, public srIntegrationProvider: SRIntegrationProvider
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, 
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider, 
+    public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider
   ) {
     try {
-      this.menuCtrl.enable(false);
-      this.user = userProvider.getCurrentUser();
+      this.menuCtrl.enable(false);      
       this.host = false;
 
       let storeSub = this.storeProvider.storesSubject.subscribe(res => {
@@ -321,10 +323,83 @@ export class TableOpeningLandingPage {
   }
 
   checkStoreCoupons() {
-    if (this.showCouponPage && this.storeProvider.hasActiveCoupon(this.store)) {
-      this.showCouponPage = false;
-      this.nav.push(AddCouponPage);
+    if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal) return;
+    this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
+    if (this.storeActiveCoupon) {
+      this.showCouponSwal = false;
+      this.getCouponSwal();
     }
+  }
+
+  getCouponSwal() {
+    this.user = this.userProvider.getCurrentUser();
+    this.user.offerCupons.find(userCoupon => userCoupon.couponId === this.storeActiveCoupon.id) ?
+      this.showUseCouponSwal() :
+      this.showAddCouponSwal();
+  }
+
+  async showUseCouponSwal() {
+    const swalRes = await this.swalProvider.showGeneric(
+      '¿Deseas usar el cupón ' + this.storeActiveCoupon.code +'?', 
+      'question', 
+      {
+        'showConfirmButton': true,
+        'showCancelButton': true,
+        'confirmButtonText': 'usar cupón',
+        'cancelButtonText': 'volver',
+        'allowOutsideClick': false,
+        'allowEscapeKey': false
+      }
+    );
+    if (swalRes.value) {
+      try {
+        this.loadingProvider.present();
+        this.addCouponToTable(this.storeActiveCoupon);
+      } catch (error) {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo(error, 'error');
+      }
+    }
+  }
+
+  async showAddCouponSwal() {
+    const swalRes = await this.swalProvider.showGeneric(
+      '¿Deseas usar un cupón?', 
+      'question', 
+      {
+        'showConfirmButton': true,
+        'showCancelButton': true,
+        'input': 'text',
+        'inputPlaceholder': 'CÓDIGO',
+        'confirmButtonText': 'usar cupón',
+        'cancelButtonText': 'volver',
+        'allowOutsideClick': false,
+        'allowEscapeKey': false
+      }
+    );
+    if (swalRes.value) {
+      try {
+        this.loadingProvider.present();
+        let validCoupon = this.offerCuponProvider.checkCoupon(swalRes.value, this.user.offerCupons);
+        if (!validCoupon) { throw ERROR_TRY_AGAIN; }
+        
+        await this.userProvider.addOfferCupon({ 
+          couponId: validCoupon.id, 
+          applied: false
+        });   
+        this.addCouponToTable(validCoupon);           
+      } catch (error) {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo(error, 'error');
+      }
+    }
+  }
+
+  addCouponToTable(coupon: OfferCupon) {
+    //TO DO
+    this.tableOpeningFamily.offerCupon = coupon;
+    this.loadingProvider.dismiss();
+    this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);    
   }
 
   goToLiveService() {

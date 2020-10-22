@@ -4,6 +4,7 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { OfferCupon } from "../../models/offerCupon";
 import { GeneralProvider } from '../API/general/general';
 import { OfferCuponUser } from '../../models/offerCuponUser';
+import { ERROR_INVALID_CODE_NOT_EXISTS, ERROR_USED_COUPON } from '../../providers/errors';
 
 @Injectable()
 export class OfferCuponProvider {
@@ -67,6 +68,24 @@ export class OfferCuponProvider {
       });
     }
     return activeCoupons;
+  }
+
+  checkCoupon(code: string, userCoupons: OfferCuponUser[]) {
+    try {
+      let validCupon = this.activeCoupons.find(
+        coupon => coupon.code.toUpperCase() === code.toUpperCase()
+      );
+      if (!validCupon) { throw ERROR_INVALID_CODE_NOT_EXISTS; }
+
+      if (userCoupons && 
+        userCoupons.find(userCoupon => userCoupon.couponId === validCupon.id)
+      ) {
+        throw ERROR_USED_COUPON;
+      }
+      return validCupon;
+    } catch (error) {
+      throw error;
+    }
   }
 
   ionViewDidLeave() {

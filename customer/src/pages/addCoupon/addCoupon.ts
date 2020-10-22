@@ -9,8 +9,8 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
-import { ERROR_INVALID_CODE_NOT_EXISTS, ERROR_USED_COUPON } from '../../providers/errors';
-
+import { GeneralProvider } from '../../providers/API/general/general';
+import { ERROR_TRY_AGAIN } from '../../providers/errors';
 
 @Component({
   selector: 'page-addCoupon',
@@ -27,7 +27,7 @@ export class AddCouponPage {
   constructor(
     public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform,
     public offerCuponProvider: OfferCuponProvider, public menuCtrl: MenuController, public nav: NavController,
-    public loadingProvider: LoadingProvider
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider
   ) {
     let sub = this.offerCuponProvider.couponsSubject.subscribe(coupons => this.offerCupons = coupons);
     this.subscriptions.push(sub);
@@ -44,37 +44,20 @@ export class AddCouponPage {
   async addCupon() {
     try {
       this.loadingProvider.present();
-      let validCupon = this.offerCupons.find(
-        coupon => coupon.code.toUpperCase() === this.code.toUpperCase()
-      );
-      this.checkCoupon(validCupon);
+      let validCoupon = this.offerCuponProvider.checkCoupon(this.code, this.user.offerCupons);
+      if (!validCoupon) { throw ERROR_TRY_AGAIN; }
       
-      this.user.offerCupons.push({ couponId: validCupon.id, applied: false });
-      await this.userProvider.updateOfferCupons(this.user);
+      await this.userProvider.addOfferCupon({ 
+        couponId: validCoupon.id, 
+        applied: false
+      });      
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);
       this.nav.pop();
-    } catch (e) {
+    } catch (error) {
       this.loadingProvider.dismiss();
-      return this.showError(e);
+      this.swalProvider.showInfo(error, 'error');
     }
-  }
-
-  checkCoupon(coupon: OfferCupon) {
-    if (!coupon) { throw ERROR_INVALID_CODE_NOT_EXISTS; }
-
-    if (this.user.offerCupons) {
-      if (this.user.offerCupons.find(userCoupon => userCoupon.couponId === coupon.id)) {
-        throw ERROR_USED_COUPON;
-      }
-    } else {
-      this.user.offerCupons = new Array<OfferCuponUser>();
-    }
-  }
-
-  showError(error: string) {
-    this.loadingProvider.dismiss();
-    this.swalProvider.showInfo(error, 'error');
   }
 
   ionViewDidLeave() {

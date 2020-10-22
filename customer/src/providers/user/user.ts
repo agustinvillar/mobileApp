@@ -10,7 +10,6 @@ import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
 import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
-import { OfferCuponProvider } from "../offerCupon/offerCupon";
 import { PaymentProvider } from "../payment/payment";
 import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
@@ -36,6 +35,7 @@ import Swal from 'sweetalert2'
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { OfferCupon } from '../../models/offerCupon';
+import { OfferCuponUser } from '../../models/offerCuponUser';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
@@ -74,8 +74,8 @@ export class UserProvider {
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
-    public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
+    public newCategoryProvider: NewCategoryProvider, public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, 
+    public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
@@ -310,18 +310,19 @@ export class UserProvider {
     if (!coupon || !this.user.offerCupons) return;
 
     this.currentUser.offerCupons.filter(userCoupon => userCoupon.couponId !== coupon.id); 
-    this.currentUser.offerCupons.push({ 
+    this.addOfferCupon({ 
       couponId: coupon.id, 
       applied: true, 
-      appliedDate: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD")
+      appliedDate: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm")
     });
-    this.updateOfferCupons(this.currentUser);
   }
 
-  updateOfferCupons(user: User) {
-    this.currentUser = user;
+  addOfferCupon(couponUser: OfferCuponUser) {
+    if (!this.currentUser.offerCupons) { 
+      this.currentUser.offerCupons = new Array<OfferCuponUser>(); 
+    }     
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      offerCupons: user.offerCupons
+      offerCupons: [ ...this.currentUser.offerCupons, couponUser ]
     });
   }
 
