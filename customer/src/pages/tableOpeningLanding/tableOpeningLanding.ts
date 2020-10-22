@@ -354,7 +354,7 @@ export class TableOpeningLandingPage {
     if (swalRes.value) {
       try {
         this.loadingProvider.present();
-        this.addCouponToTable(this.storeActiveCoupon);
+        await this.addCouponToTable(this.storeActiveCoupon);
       } catch (error) {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error, 'error');
@@ -387,7 +387,7 @@ export class TableOpeningLandingPage {
           couponId: validCoupon.id, 
           applied: false
         });   
-        this.addCouponToTable(validCoupon);           
+        await this.addCouponToTable(validCoupon);           
       } catch (error) {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error, 'error');
@@ -395,9 +395,8 @@ export class TableOpeningLandingPage {
     }
   }
 
-  addCouponToTable(coupon: OfferCupon) {
-    //TO DO
-    this.tableOpeningFamily.offerCupon = coupon;
+  async addCouponToTable(coupon: OfferCupon) {
+    await this.tableProvider.transactionAddCoupon(this.tableOpened, coupon);
     this.loadingProvider.dismiss();
     this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);    
   }

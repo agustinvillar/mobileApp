@@ -307,10 +307,12 @@ export class UserProvider {
   }
 
   markCodeAsUsed(coupon: OfferCupon) {
-    if (!coupon || !this.user.offerCupons) return;
+    if (!coupon || !this.currentUser.offerCupons) return;
 
-    this.currentUser.offerCupons.filter(userCoupon => userCoupon.couponId !== coupon.id); 
-    this.addOfferCupon({ 
+    this.currentUser.offerCupons = this.currentUser.offerCupons.filter(
+      userCoupon => userCoupon.couponId !== coupon.id
+    ); 
+    return this.addOfferCupon({ 
       couponId: coupon.id, 
       applied: true, 
       appliedDate: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm")

@@ -18,9 +18,13 @@ import * as Enums from '../../providers/enums';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
-import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE, ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS } from '../errors';
+import { 
+    ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_PAY_FOR_ALL_ALREADY_PAYING, 
+    ERROR_INVALID_CODE_NOT_EXISTS, ERROR_TABLE_WITH_COUPON 
+} from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 import { NotificationProvider } from '../notification/notification';
+import { OfferCupon } from '../../models/offerCupon';
 
 @Injectable()
 export class TableProvider {
@@ -841,5 +845,43 @@ export class TableProvider {
   updateTableOpeningFamily(tableOpeningFamily: TableOpeningFamily) {
     let data = JSON.parse(JSON.stringify(tableOpeningFamily));
     return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+  }
+
+  async transactionAddCoupon(tableOpening: TableOpening, coupon: OfferCupon) {
+    const docRefTableFamily = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpening.tableFamilyId);  
+    const docRefCoupon = this.afs.doc<OfferCupon>('offerCupons/' + coupon.id);  
+    const docRefStore = this.afs.doc<Store>('stores/' + tableOpening.storeId);  
+    const docRefUser = this.afs.doc<User>('customers/' + tableOpening.userId);  
+
+    await firebase.firestore().runTransaction(async t => {
+      const tableDoc = await t.get(docRefTableFamily.ref);
+      let tableFamily = tableDoc.data();
+      if (tableFamily.offerCupon) throw ERROR_TABLE_WITH_COUPON;
+
+      const couponDoc = await t.get(docRefCoupon.ref);
+      let offerCoupon = couponDoc.data();
+
+      const storeDoc = await t.get(docRefStore.ref);
+      let store = storeDoc.data();
+
+      const userDoc = await t.get(docRefUser.ref);
+      let user = userDoc.data();
+      
+      tableFamily.tableOpenings.find(table => table.id === tableOpening.id).offerCupon = coupon;
+      await t.update(docRefTableFamily.ref, { 
+        offerCupon: coupon, 
+        tableOpenings: tableFamily.tableOpenings 
+      });
+
+      await t.update(docRefCoupon.ref, { used: offerCoupon.used + 1 });
+      
+      store.offerCupons.find(storeCoupon => storeCoupon.id === coupon.id).used++;
+      await t.update(docRefStore.ref, { offerCupons: store.offerCupons });
+
+      let userCoupon = user.offerCupons.find(userCoupon => userCoupon.couponId === coupon.id);
+      userCoupon.applied = true;
+      userCoupon.appliedDate = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm");
+      return t.update(docRefUser.ref, { offerCupons: user.offerCupons });
+    });
   }
 }
