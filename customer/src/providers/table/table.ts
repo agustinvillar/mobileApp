@@ -167,7 +167,7 @@ export class TableProvider {
           totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
         }
       }
-      tableOpeningPaying.totalToPayWithSurcharge += totalToPayWithSurcharge;
+      tableOpeningPaying.totalToPayWithSurcharge = totalToPayWithSurcharge;
       tableOpeningPaying.culteryPriceAmount = cutleryAmount;
       tableOpeningPaying.cutleryPriceTotal = culteryPrice * cutleryAmount;
       if (culteryPriceArtistic){
