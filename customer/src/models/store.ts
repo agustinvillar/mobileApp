@@ -93,6 +93,9 @@ export class Store {
   class?: string;
   offerCupons?: Array<OfferCupon>;
   activeCoupon?: boolean;
+  customDates?:Array<CustomDate>;
+  artisticCutleryFlag?:boolean;
+  artisticCutlery?:number;
 
   constructor() {
   }

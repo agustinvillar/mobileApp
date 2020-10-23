@@ -8,6 +8,8 @@ export class Constants {
   HUAWEI_VERSION: string;
   surcharge: number;
   surchargeEnabled: boolean;
+  IMMAuthorizationActive: boolean;
+  
   constructor() {
   }
 }
