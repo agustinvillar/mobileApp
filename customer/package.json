@@ -55,7 +55,7 @@
     "brmasker-ionic-3": "^1.6.3",
     "card": "^2.4.0",
     "com.darktalker.cordova.screenshot": "^0.1.6",
-    "cordova-android": "8.1.0",
+    "cordova-android": "^8.1.0",
     "cordova-browser": "6.0.0",
     "cordova-ios": "^5.1.1",
     "cordova-open-native-settings": "^1.5.2",
@@ -205,7 +205,8 @@
         "FACEBOOK_ANDROID_SDK_VERSION": "5.13.0"
       },
       "cordova-plugin-apprate": {},
-      "cordova-plugin-qrscanner": {}
+      "cordova-plugin-qrscanner": {},
+      "cordova-clipboard": {}
     },
     "platforms": [
       "browser",

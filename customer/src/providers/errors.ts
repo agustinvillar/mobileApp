@@ -44,7 +44,17 @@ export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED = 'ahora también estás pagando p
 
 export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontró el código.';
 
-export const INVALID_TIP = 'La propina no es válida';
+export const INVALID_TIP ='La propina no es válida'
+
+export const BOOKING_ALREADY_IN_BOOKING = 'Ya está unido a la reserva';
+export const BOOKING_CODE_NOT_EXISTS = 'Código no existe!';
+export const BOOKING_JOIN_SUCCESS = 'Unido a reserva exitosamente!';
+
+export const REFUND_ERROR = 'No se pudo realizar la devolución';
+
+export const SWAL_GIVE_BOOKING_AWAY = 'Si desea cederle su reserva a otro usuario de menoo presione ceder y se generará un código para que pueda compartir la reserva. ATENCIÓN: ceder la reserva cancelará cualquier orden previa que haya hecho.';
+export const SWAL_BOOKING_JOIN = 'Ingrese un código de reserva compartido por otro usuario.';
+export const SWAL_BOOKING_CANCEL_ERROR = 'La reserva no se ha cancelado.'
 
 export const INVALID_IMG_FORMAT = 'La imagen sólo puede ser del tipo JPEG, JPG o PNG';
 export const ERROR_IMG_UPLOAD = 'Error al subir la imagen, vuelve intentarlo.';
