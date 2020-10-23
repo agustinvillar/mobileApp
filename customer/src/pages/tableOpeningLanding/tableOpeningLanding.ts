@@ -66,7 +66,15 @@ export class TableOpeningLandingPage {
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, 
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider, 
     public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider
-  ) {
+  ) {}
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
+    })
+
     try {
       this.menuCtrl.enable(false);      
       this.host = false;
@@ -133,16 +141,7 @@ export class TableOpeningLandingPage {
     }
   }
 
-  ionViewWillEnter() {
-    this.platform.registerBackButtonAction(() => {
-      if (this.nav.canGoBack()) {
-        this.nav.pop();
-      }
-    })
-    this.menuCtrl.enable(false);
-  }
-
-  ionViewWillLeve() {
+  ionViewWillLeave() {
     this.subscriptions.forEach(sub => { if(sub) sub.unsubscribe() });
   }
 
@@ -333,7 +332,9 @@ export class TableOpeningLandingPage {
 
   getCouponSwal() {
     this.user = this.userProvider.getCurrentUser();
-    this.user.offerCupons.find(userCoupon => userCoupon.couponId === this.storeActiveCoupon.id) ?
+    this.user.offerCupons && this.user.offerCupons.find(
+      userCoupon => userCoupon.couponId === this.storeActiveCoupon.id
+    ) ?
       this.showUseCouponSwal() :
       this.showAddCouponSwal();
   }

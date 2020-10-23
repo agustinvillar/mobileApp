@@ -101,17 +101,15 @@ export class TableProvider {
     }else{
       tableOpening.artisticCutleryTotal =  0;
     }
-    if (tableOpening.promotionalCode) {
+    if (tableOpening.offerCupon) {
       let discountAmmount = 0;
-      if (tableOpening.promotionalCode.discountNumber) {
-        discountAmmount = tableOpening.promotionalCode.discountNumber;
-      } else if (tableOpening.promotionalCode.discountPercent) {
-        discountAmmount = totalToPay * (tableOpening.promotionalCode.discountPercent / 100);
+      if (tableOpening.offerCupon.discountNumber) {
+        discountAmmount = tableOpening.offerCupon.discountNumber;
+      } else if (tableOpening.offerCupon.discountPercent) {
+        discountAmmount = totalToPay * (tableOpening.offerCupon.discountPercent / 100);
       }
-      totalToPay = totalToPay - discountAmmount;
-      if (totalToPay < 0) {
-        totalToPay = 0;
-      }
+      tableOpening.discountAmmount = Math.min(totalToPay, discountAmmount);
+      totalToPay = totalToPay - tableOpening.discountAmmount;
     }
     this.calculateTip(tableOpening, totalToPay);
     tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
@@ -191,6 +189,7 @@ export class TableProvider {
       tableOpeningPaying.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalPaidByClient);
       totalPaidByClient+=tableOpeningPaying.totalPaidByClient;
     }
+    family.discountAmmount = 0;
     for (let tableOpening of family.tableOpenings) {
       if (!tableOpening.paidByOther && !tableOpening.payingForAll) {
         totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, culteryPriceArtistic);
@@ -199,12 +198,13 @@ export class TableProvider {
         totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
         propina += tableOpening.propina;
       }
+      if (tableOpening.discountAmmount > 0) { family.discountAmmount += tableOpening.discountAmmount; }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
     family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalPaidByClient);
     family.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPayWithSurcharge);
-    family.propina = this.commonCodeProvider.roundNumberTwoDecimals(propina);
+    family.propina = this.commonCodeProvider.roundNumberTwoDecimals(propina); 
   }
 
   evaluateCulteryInFamily(family: TableOpeningFamily, tableOpening?) {
@@ -841,6 +841,13 @@ export class TableProvider {
   }
 
   async transactionAddCoupon(tableOpening: TableOpening, coupon: OfferCupon) {
+    await this.transactionCouponChange(tableOpening, coupon, true);
+  }
+  async transactionRemoveCoupon(tableOpening: TableOpening, coupon: OfferCupon) {
+    await this.transactionCouponChange(tableOpening, coupon, false);
+  }
+
+  async transactionCouponChange(tableOpening: TableOpening, coupon: OfferCupon, addCoupon: boolean) {
     const docRefTableFamily = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpening.tableFamilyId);  
     const docRefCoupon = this.afs.doc<OfferCupon>('offerCupons/' + coupon.id);  
     const docRefStore = this.afs.doc<Store>('stores/' + tableOpening.storeId);  
@@ -849,31 +856,48 @@ export class TableProvider {
     await firebase.firestore().runTransaction(async t => {
       const tableDoc = await t.get(docRefTableFamily.ref);
       let tableFamily = tableDoc.data();
-      if (tableFamily.offerCupon) throw ERROR_TABLE_WITH_COUPON;
-
+      
       const couponDoc = await t.get(docRefCoupon.ref);
       let offerCoupon = couponDoc.data();
-
+      
       const storeDoc = await t.get(docRefStore.ref);
       let store = storeDoc.data();
-
+      
       const userDoc = await t.get(docRefUser.ref);
       let user = userDoc.data();
       
-      tableFamily.tableOpenings.find(table => table.id === tableOpening.id).offerCupon = coupon;
+      let couponData;
+      if (addCoupon) {
+        if (tableFamily.offerCupon) throw ERROR_TABLE_WITH_COUPON;
+        couponData = {
+          coupon: coupon,
+          used: offerCoupon.used + 1,
+          applied: true,
+          appliedDate: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm")
+        };
+      } else { //remove coupon
+        couponData = {
+          coupon: null,
+          used: offerCoupon.used - 1,
+          applied: false,
+          appliedDate: null
+        };
+      }
+
+      tableFamily.tableOpenings.find(table => table.id === tableOpening.id).offerCupon = couponData.coupon;
       await t.update(docRefTableFamily.ref, { 
-        offerCupon: coupon, 
+        offerCupon: couponData.coupon, 
         tableOpenings: tableFamily.tableOpenings 
       });
 
-      await t.update(docRefCoupon.ref, { used: offerCoupon.used + 1 });
+      await t.update(docRefCoupon.ref, { used: couponData.used });
       
-      store.offerCupons.find(storeCoupon => storeCoupon.id === coupon.id).used++;
+      store.offerCupons.find(storeCoupon => storeCoupon.id === coupon.id).used = couponData.used;
       await t.update(docRefStore.ref, { offerCupons: store.offerCupons });
 
       let userCoupon = user.offerCupons.find(userCoupon => userCoupon.couponId === coupon.id);
-      userCoupon.applied = true;
-      userCoupon.appliedDate = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm");
+      userCoupon.applied = couponData.applied;
+      userCoupon.appliedDate = couponData.appliedDate;
       return t.update(docRefUser.ref, { offerCupons: user.offerCupons });
     });
   }

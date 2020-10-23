@@ -887,6 +887,7 @@ ion-segment {
         flex-direction: column;
 
         .promo-text {
+          text-transform: none;
           font-weight: normal;
           color: color($colors, black);
           white-space: normal;
@@ -1166,20 +1167,20 @@ ion-segment {
       padding: 1rem 0.2rem !important;
       margin: 0.5rem 0 !important;
     }
-
     .swal2-confirm {
       color: color($colors, white) !important;
       background: color($colors, primary) !important;
     }
-
     .swal2-confirm.activated {
       background: color($colors, primary-dark) !important;
     }
-
     .swal2-cancel {
       color: color($colors, primary) !important;
       background: color($colors, white) !important;
       border: solid 1px color($colors, primary) !important;
+    }
+    .swal2-styled:focus {
+      box-shadow: none;
     }
   }
 }

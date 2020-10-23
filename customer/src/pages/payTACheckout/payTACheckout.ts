@@ -269,7 +269,7 @@ export class PayTACheckoutPage {
           }
         })
         .then(() => {
-          this.markCodeAsUsed();
+          // this.markCodeAsUsed();
           this.user.didTakeAway = true;
           this.userProvider.update(this.user)
           this.commonCodeProvider.buttonClickedFalse();
@@ -399,10 +399,6 @@ export class PayTACheckoutPage {
     this.promotionalCode = null;
     this.discountAmmount = 0;
     this.calculateTotToPay();
-  }
-
-  markCodeAsUsed() {
-    this.userProvider.markCodeAsUsed(this.promotionalCode);
   }
 
   addCard() {

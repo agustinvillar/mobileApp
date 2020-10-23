@@ -72,6 +72,8 @@ export class OfferCuponProvider {
 
   checkCoupon(code: string, userCoupons: OfferCuponUser[]) {
     try {
+      if (!this.activeCoupons) return null;
+
       let validCupon = this.activeCoupons.find(
         coupon => coupon.code.toUpperCase() === code.toUpperCase()
       );

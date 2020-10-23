@@ -38,6 +38,7 @@ import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTI
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
+import { OfferCupon } from '../../models/offerCupon';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -63,9 +64,7 @@ export class CloseTableCheckoutPage {
   tiposPropina = Enums.tipType;
   propina: any = 10;
   propinaCustom: any = '';
-  tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
-  promotionalCode: any;
-  discountAmmount: number = 0;
+  tipoPropina: Enums.tipType = Enums.tipType.PERCENT;  
   rut: string;
   culteryPrice: number = 0;
   booking: Bookings;
@@ -456,13 +455,7 @@ export class CloseTableCheckoutPage {
         this.commonCodeProvider.buttonClickedFalse();
         return false;
       }
-      this.cartProvider.clearCart();
-      if (this.promotionalCode != undefined) {
-        this.markCodeAsUsed();
-      } else {
-        this.tableOpening.discountAmmount = 0;
-      }
-      this.resetTableOpeningTip();
+      this.cartProvider.clearCart();      
       this.calculateTotalToPay();
       if (this.payMethod == Enums.PaymentType.EFECTIVO) {
         this.loading.present('Esperando confirmación del restaurante ...', false);
@@ -499,18 +492,22 @@ export class CloseTableCheckoutPage {
     filterModal.present();
   }
 
-  setPromoCode(coupon) {
-    if (coupon) {
-      this.promotionalCode = coupon;
-      if (this.promotionalCode) {
-        this.tableOpening.promotionalCode = this.promotionalCode;
-        this.calculateTotalToPay();
-      }
+  async setPromoCode(coupon: OfferCupon) {
+    if (!coupon) return;
+    try {
+      this.loadingProvider.present();
+      await this.tableProvider.transactionAddCoupon(this.tableOpening, coupon);
+      this.calculateTotalToPay();
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);    
+    } catch (error) {
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(error, 'error');
     }
   }
 
   calculateTotalToPay() {
-    if (!this.tableOpening.closed) {
+    if (this.tableOpening && !this.tableOpening.closed) {
       this.resetTableOpeningTip();
       this.tableOpening.culteryPriceAmount = 0;
       this.tableOpening.cutleryPriceTotal = 0;
@@ -540,14 +537,28 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  unsetPromoCode() {
-    this.promotionalCode = null;
-    this.discountAmmount = 0;
-    this.calculateTotalToPay();
-  }
+  async unsetPromoCode() {
+    const swalRes = await this.swalProvider.showGeneric(
+      '¿Desear quitar el cupón?',
+      'question',
+      {
+        'showConfirmButton': true,
+        'showCancelButton': true,
+        'confirmButtonText': 'quitar cupón',
+        'cancelButtonText': 'cancelar'
+      }
+    );
+    if (!swalRes.value) return;
 
-  markCodeAsUsed() {
-    this.userProvider.markCodeAsUsed(this.promotionalCode);
+    try {
+      this.loadingProvider.present();
+      await this.tableProvider.transactionRemoveCoupon(this.tableOpening, this.tableOpening.offerCupon);
+      this.calculateTotalToPay();
+      this.loadingProvider.dismiss();
+    } catch (error) {
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(error, 'error');
+    }
   }
 
   totalDiscounts(): number {
