@@ -8,6 +8,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SwalProvider } from '../../providers/swal/swal';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PrivacyPolicyPage } from '../privacy-policy/privacy-policy';
 
 @Component({
   selector: 'page-homeSelector',
@@ -71,6 +72,12 @@ export class HomeSelectorPage {
   termsAndConditions() {
     this.analyticsProvider.logButtonClicked('mn_seeTermsAndConditions', 'HOMESELECTOR');
     const modal = this.modalController.create(TermsAndConditions);
+    modal.present();
+  }
+
+  privacyPolicy(){
+    this.analyticsProvider.logButtonClicked('mn_seePolicyPrivacy', 'HOMESELECTOR');
+    const modal = this.modalController.create(PrivacyPolicyPage);
     modal.present();
   }
 }

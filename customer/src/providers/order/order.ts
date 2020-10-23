@@ -211,6 +211,7 @@ export class OrderProvider {
         storeId: storeId,
         storeName: storeName,
         printed: false,
+        incremental:increDate.Number,
       });
 
       //no notificar ordenes de reservas para turnos posteriores al actual
