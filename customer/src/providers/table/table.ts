@@ -198,7 +198,7 @@ export class TableProvider {
         totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
         propina += tableOpening.propina;
       }
-      if (tableOpening.discountAmmount > 0) { family.discountAmmount += tableOpening.discountAmmount; }
+      if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
