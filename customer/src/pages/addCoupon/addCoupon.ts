@@ -29,7 +29,7 @@ export class AddCouponPage {
     public offerCuponProvider: OfferCuponProvider, public menuCtrl: MenuController, public nav: NavController,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider
   ) {
-    let sub = this.offerCuponProvider.couponsSubject.subscribe(coupons => this.offerCupons = coupons);
+    let sub = this.offerCuponProvider.getCouponsSubject().subscribe(coupons => this.offerCupons = coupons);
     this.subscriptions.push(sub);
     this.user = userProvider.getCurrentUser();
     menuCtrl.enable(false);

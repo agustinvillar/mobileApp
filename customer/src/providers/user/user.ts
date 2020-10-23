@@ -34,8 +34,8 @@ import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../provider
 import Swal from 'sweetalert2'
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
-import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponUser } from '../../models/offerCuponUser';
+import { OfferCuponProvider } from '../offerCupon/offerCupon';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
@@ -75,7 +75,7 @@ export class UserProvider {
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, 
-    public events: Events, public generalProvider: GeneralProvider,
+    public events: Events, public generalProvider: GeneralProvider, public offerCuponProvider: OfferCuponProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
@@ -342,6 +342,7 @@ export class UserProvider {
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
     this.srIntegrationProvider.init();
+    this.offerCuponProvider.init();
   }
 
   bookingChecks(publishEvent) {

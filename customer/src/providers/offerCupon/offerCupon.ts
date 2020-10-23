@@ -20,12 +20,18 @@ export class OfferCuponProvider {
       'offerCupons',
       ref => ref.where('active', '==', true)
     );
+  }
 
+  init() {
     let sub = this.all().subscribe(async (coupons: OfferCupon[]) => {
       this.activeCoupons = coupons.filter(coupon => { return this.isActive(coupon) });
       this.couponsSubject.next(this.activeCoupons);
     });
     this.subscriptions.push(sub);
+  }
+
+  getCouponsSubject() {
+    return this.couponsSubject;
   }
 
   all() {

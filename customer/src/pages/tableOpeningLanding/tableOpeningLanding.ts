@@ -332,11 +332,12 @@ export class TableOpeningLandingPage {
 
   getCouponSwal() {
     this.user = this.userProvider.getCurrentUser();
-    this.user.offerCupons && this.user.offerCupons.find(
+    const userCoupon = this.user.offerCupons && this.user.offerCupons.find(
       userCoupon => userCoupon.couponId === this.storeActiveCoupon.id
-    ) ?
-      this.showUseCouponSwal() :
-      this.showAddCouponSwal();
+    ); 
+    if (userCoupon && userCoupon.applied) return;
+
+    userCoupon ? this.showUseCouponSwal() : this.showAddCouponSwal();
   }
 
   async showUseCouponSwal() {

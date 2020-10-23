@@ -36,7 +36,7 @@ export class OfferPage {
     this.fromCheckout = this.navParams.get('fromCheckout');
     this.storeId = this.navParams.get('storeId');
     
-    let sub = this.offerCuponProvider.couponsSubject.subscribe(coupons => { 
+    let sub = this.offerCuponProvider.getCouponsSubject().subscribe(coupons => { 
       this.loadingProvider.present();
       this.storesCoupons = coupons;
       this.user = this.userProvider.getCurrentUser();
