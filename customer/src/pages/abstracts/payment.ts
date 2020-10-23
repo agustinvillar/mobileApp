@@ -9,6 +9,7 @@ export abstract class PayPage {
     protected type: number;
     protected service: number;
     protected entityId: string;
+    protected offerCuponIds: string[] = [];
 
     constructor(protected loadingProvider: LoadingProvider, protected viewCtrl: ViewController, protected navParams: NavParams) {
         this.amount = this.navParams.get('amount');
@@ -17,6 +18,13 @@ export abstract class PayPage {
         this.service = this.navParams.get('service');
         this.entityId = this.navParams.get('entityId');
         this.service = this.service ? this.service : 0;
+
+        const offerCupons = this.navParams.get('offerCupons');
+        if (offerCupons) {
+            offerCupons.forEach(coupon => {                
+                this.offerCuponIds.push(coupon.id);
+            });
+        }
     }
 
     abstract checkout();

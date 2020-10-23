@@ -74,7 +74,7 @@ export class GeoPayProvider implements IPaymentProvider {
 
   pay(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
     storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
-    fingerPrint?: string) {
+    fingerPrint?: string, offerCuponIds?: string[]) {
 
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/Payment';
@@ -93,7 +93,8 @@ export class GeoPayProvider implements IPaymentProvider {
         "Card": card,
         "Type": type,
         "EntityId": entityId,
-        "FingerPrint": fingerPrint
+        "FingerPrint": fingerPrint,
+        "OfferCupons": JSON.stringify(offerCuponIds)
       };
       return this.http.post<number>(url, body, options).toPromise();
     });
@@ -101,7 +102,7 @@ export class GeoPayProvider implements IPaymentProvider {
 
   authorizePayment(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
     storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
-    fingerPrint?: string) {
+    fingerPrint?: string, offerCuponIds?: string[]) {
 
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/AuthorizePayment';
@@ -120,7 +121,8 @@ export class GeoPayProvider implements IPaymentProvider {
         "Card": card,
         "Type": type,
         "EntityId": entityId,
-        "FingerPrint": fingerPrint
+        "FingerPrint": fingerPrint,
+        "OfferCupons": JSON.stringify(offerCuponIds)
       };
       return this.http.post<number>(url, body, options).toPromise();
     });

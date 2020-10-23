@@ -24,6 +24,7 @@ import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
 import { PaymentForEmail, Discount } from '../API/model/PaymentForEmail';
 import { ModalController, Modal } from 'ionic-angular';
 import * as Enums from '../../providers/enums';
+import { OfferCupon } from '../../models/offerCupon';
 
 @Injectable()
 export class PaymentProvider {
@@ -298,8 +299,8 @@ export class PaymentProvider {
   }
 
   public getPaymentModal(data: {
-    amount: number, type: PaymentOrderType, entityId: string,
-    store: Store, card?: Card, service?: number, fingerPrint?: string
+    amount: number, type: PaymentOrderType, entityId: string, store: Store, 
+    card?: Card, service?: number, fingerPrint?: string, offerCupons?: OfferCupon[]
   },
     successCallback: (paymentId: number) => void, failCallback: () => void): Modal {
     const page = this.getPaymentPage(data.store);
@@ -310,7 +311,8 @@ export class PaymentProvider {
       service: data.service,
       card: data.card,
       entityId: data.entityId,
-      fingerPrint: data.fingerPrint
+      fingerPrint: data.fingerPrint,
+      offerCupons: data.offerCupons
     });
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true)

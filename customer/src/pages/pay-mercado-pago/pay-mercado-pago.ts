@@ -42,11 +42,12 @@ export class PayMercadoPagoPage extends PayPage {
 
       this.mercadoPagoProvider.createPaymentReference().then(reference => {
         this.generalProvider.getJsonWebToken().then(token => {
+          const offerCuponIds = this.offerCuponIds ? '&offerCupons='+this.offerCuponIds.join(',') : '';
 
           const url = API_URL + `MercadoPago/NewPayment?cards=${this.cardsId}&` +
             `jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&` +
             `reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&` +
-            `service=${this.service}&entityId=${this.entityId}`;
+            `service=${this.service}&entityId=${this.entityId}${offerCuponIds}`;
 
           const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
           const browser = this.iab.create(url, '_blank', options);
