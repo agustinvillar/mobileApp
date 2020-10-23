@@ -24,11 +24,11 @@ body {
   float: right;
 }
 
-.newsModal{
-  height: 100% !important;
-  width: 95% !important;
-  margin-top: 60%;
-  margin-left: 2%;
+.newsModal > *{
+  display: flex!important;
+  align-content: center!important;
+  align-items: center!important;
+  margin-top: 22rem !important;
 }
 
 .background-secondary {
