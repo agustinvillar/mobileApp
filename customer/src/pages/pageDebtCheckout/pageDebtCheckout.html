@@ -137,7 +137,8 @@
           <ion-col class="align-end" *ngIf="moroseDebt && tableOpening.culteryPrice && tableOpening.culteryPrice> 0">
             ${{ tableOpening.cutleryPriceTotal }}
           </ion-col>
-          <ion-col>Costo por cubierto artístico x{{opening.artisticCutleryNumber}}:</ion-col>
+          <ion-col *ngIf="moroseDebt && tableOpening.artisticCutleryTotal && tableOpening.artisticCutleryTotal> 0">Costo
+            por cubierto artístico x{{opening.artisticCutleryNumber}}:</ion-col>
           <ion-col class="align-end"
             *ngIf="moroseDebt && tableOpening.artisticCutleryTotal && tableOpening.artisticCutleryTotal> 0">
             ${{ tableOpening.artisticCutleryTotal }}
