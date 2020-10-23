@@ -56,6 +56,7 @@ export class TableOpeningLandingPage {
   countItems: number = 0;
   showCouponSwal: boolean = true;
   storeActiveCoupon: OfferCupon;
+  storeCouponUsed: boolean = false;
   private subscriptions: Array<Subscription> = [];
 
   constructor(
@@ -335,7 +336,7 @@ export class TableOpeningLandingPage {
     const userCoupon = this.user.offerCupons && this.user.offerCupons.find(
       userCoupon => userCoupon.couponId === this.storeActiveCoupon.id
     ); 
-    if (userCoupon && userCoupon.applied) return;
+    if (userCoupon && userCoupon.applied) return this.storeCouponUsed = true;
 
     userCoupon ? this.showUseCouponSwal() : this.showAddCouponSwal();
   }
