@@ -14,7 +14,7 @@ import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_TRY_AGAIN, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_INVALID_CODE_NOT_EXISTS } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_TRY_AGAIN, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_MENU_NOT_AVAILABLE } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -24,6 +24,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { AboutPage } from '../about/about';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
+import { Store } from '../../models/store';
 
 
 @Component({
@@ -122,8 +123,14 @@ export class ModalJoinTablePage {
 
   openTable(table, time) {
     this.storeProvider.getStoreById(table.storeId).then(res => {
-      let store: any = res;
-      if (store.inProduction && !store.isEditing) {
+      let store: Store = res;
+      let someActive: boolean = false;
+      store.categoryStore.forEach(cat=>{
+        if(cat.isActive){
+          someActive = true;
+        }
+      });
+      if (store.inProduction && !store.isEditing && someActive) {
         if (this.getIfOpen(store, time)) {
           this.userProvider.updateUserPosition().then(() => {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -154,7 +161,10 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
+        if(!someActive)
+          this.swalProvider.showInfo(ERROR_MENU_NOT_AVAILABLE, 'error');
+        else
+          !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
     }, err => {
       this.swalProvider.showInfo(err, 'error');
