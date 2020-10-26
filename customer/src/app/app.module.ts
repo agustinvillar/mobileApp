@@ -149,7 +149,7 @@ import { ResizableImageComponent } from '../components/resizableImage/resizableI
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
-
+import { NativeGeocoder } from '@ionic-native/native-geocoder';
 // AF2 Settings
 //DEPLOY CHANGES
 //TOGGLE TO TESTING
@@ -353,6 +353,7 @@ import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
   providers: [
     LocationAccuracy,
     StatusBar,
+    NativeGeocoder,
     Diagnostic,
     SplashScreen,
     FirebaseAnalytics,
