@@ -399,7 +399,11 @@ export class TableOpeningLandingPage {
   }
 
   async addCouponToTable(coupon: OfferCupon) {
-    await this.tableProvider.transactionAddCoupon(this.tableOpened, coupon);
+    await this.offerCuponProvider.transactionCouponUpdate({ 
+      'coupon': coupon, 
+      'action': 'add',
+      'tableOpening': this.tableOpened
+    });
     this.loadingProvider.dismiss();
     this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);    
   }

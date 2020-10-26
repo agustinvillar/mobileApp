@@ -94,10 +94,10 @@
       </div>
     </div>
     <div>
-      <ion-row class="coupon-button-container" text-right margin-bottom>
+      <ion-row *ngIf="takeAwayOpening" class="coupon-button-container" text-right margin-bottom>
         <ion-col>
           <button ion-button outline class="button-with-icon">
-            <ion-row *ngIf="!promotionalCode" (tap)="getPromoCodes()" tappable>
+            <ion-row *ngIf="!takeAwayOpening.offerCupon" (tap)="getPromoCodes()" tappable>
               <ion-col>
                 seleccionar cupón
               </ion-col>
@@ -105,17 +105,17 @@
                 <ion-icon name="ios-arrow-forward"></ion-icon>
               </ion-col>
             </ion-row>
-            <ion-row *ngIf="promotionalCode">
-              <ion-col *ngIf="promotionalCode.discountNumber != 0" class="promo-text">
-                <span>${{ promotionalCode.discountNumber }} - {{ promotionalCode.description }}</span>
+            <ion-row *ngIf="takeAwayOpening.offerCupon">
+              <ion-col *ngIf="takeAwayOpening.offerCupon.discountNumber" class="promo-text">
+                <span>cupón {{ takeAwayOpening.offerCupon.code }} - ${{ takeAwayOpening.offerCupon.discountNumber }}</span>
               </ion-col>
-              <ion-col *ngIf="promotionalCode.discountPercent != 0" class="promo-text">
-                <span>{{ promotionalCode.discountPercent }} % - {{ promotionalCode.description }}</span>
+              <ion-col *ngIf="takeAwayOpening.offerCupon.discountPercent" class="promo-text">
+                <span>cupón {{ takeAwayOpening.offerCupon.code }} - {{ takeAwayOpening.offerCupon.discountPercent }} %</span>
               </ion-col>
             </ion-row>
           </button>
         </ion-col>
-        <ion-col class="unset-grow" *ngIf="promotionalCode">
+        <ion-col class="unset-grow" *ngIf="takeAwayOpening.offerCupon">
           <button ion-button class="delete-button" (click)="unsetPromoCode()">
             <img src="assets/icon/trash_white_icon.svg">
           </button>
@@ -161,19 +161,10 @@
           <ion-col class="unset-grow" *ngIf="(extra.price>0)">${{ extra.price }}</ion-col>
         </ion-row>
       </div>
-      <div *ngIf="isBooking && appliedCultery && appliedCultery>0">
-        <ion-row padding-left>
-          <ion-col>Costo por cubiertos</ion-col>
-          <ion-col class="unset-grow">
-            ${{ appliedCultery }}
-          </ion-col>
-        </ion-row>
-      </div>
       <div>
-        <ion-row *ngIf="promotionalCode!=undefined" padding-left>
-          <ion-col>Cupón</ion-col>
-          <ion-col class="align-center">{{promotionalCode.code}}</ion-col>
-          <ion-col class="unset-grow nowrap">-${{discountAmmount}}</ion-col>
+        <ion-row *ngIf="takeAwayOpening.offerCupon" padding-left>
+          <ion-col>Cupón {{ takeAwayOpening.offerCupon.code }}</ion-col>
+          <ion-col class="unset-grow nowrap">-${{ takeAwayOpening.discountAmmount }}</ion-col>
         </ion-row>
       </div>
       <div *ngIf="this.surchargeEnabled">

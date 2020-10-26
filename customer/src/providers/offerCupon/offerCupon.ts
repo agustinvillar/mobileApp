@@ -4,7 +4,18 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { OfferCupon } from "../../models/offerCupon";
 import { GeneralProvider } from '../API/general/general';
 import { OfferCuponUser } from '../../models/offerCuponUser';
-import { ERROR_INVALID_CODE_NOT_EXISTS, ERROR_USED_COUPON } from '../../providers/errors';
+import { TableOpening } from '../../models/tableOpening';
+import { User } from '../../models/user';
+import { Store } from '../../models/store';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { 
+  ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS, 
+  ERROR_TABLE_WITH_COUPON, ERROR_OUT_OF_STOCK_COUPON 
+} from '../errors';
+import * as firebase from 'firebase/app';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { LogProvider } from '../log/log';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Injectable()
 export class OfferCuponProvider {
@@ -14,7 +25,7 @@ export class OfferCuponProvider {
   public couponsSubject: BehaviorSubject<Array<OfferCupon>> = new BehaviorSubject<Array<OfferCupon>>([]);
 
   constructor(
-    public afs: AngularFirestore, public generalProvider: GeneralProvider
+    public afs: AngularFirestore, public generalProvider: GeneralProvider, public logProvider: LogProvider
   ) {
     this.offerCuponsCollection = this.afs.collection<OfferCupon>(
       'offerCupons',
@@ -93,6 +104,93 @@ export class OfferCuponProvider {
       return validCupon;
     } catch (error) {
       throw error;
+    }
+  }
+
+  async transactionCouponUpdate(
+    data: { 
+      coupon: OfferCupon, 
+      action: 'add' | 'remove',
+      tableOpening?: TableOpening, 
+      takeAwayOpening?: TakeAwayOpening
+    }
+  ) {
+    try {
+      const userId = data.tableOpening ? data.tableOpening.userId : data.takeAwayOpening.orders[0].userId;
+      const storeId = data.tableOpening ? data.tableOpening.storeId : data.takeAwayOpening.storeId;
+
+      const docRefCoupon = this.afs.doc<OfferCupon>('offerCupons/' + data.coupon.id);  
+      const docRefStore = this.afs.doc<Store>('stores/' + storeId);        
+      const docRefUser = this.afs.doc<User>('customers/' + userId);  
+      
+      return await firebase.firestore().runTransaction(async t => {      
+        const couponDoc = await t.get(docRefCoupon.ref);
+        let offerCoupon = couponDoc.data();
+        
+        const storeDoc = await t.get(docRefStore.ref);
+        let store = storeDoc.data();
+        
+        const userDoc = await t.get(docRefUser.ref);
+        let user = userDoc.data();
+        
+        let couponData;
+        if (data.action === 'add') {
+          if (offerCoupon.used >= offerCoupon.quantity) throw ERROR_OUT_OF_STOCK_COUPON;
+          couponData = {
+            coupon: data.coupon,
+            used: offerCoupon.used + 1,
+            applied: true,
+            appliedDate: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm")
+          };
+        } else if (data.action === 'remove') {
+          couponData = {
+            coupon: null,
+            used: offerCoupon.used - 1,
+            applied: false,
+            appliedDate: null
+          };
+        }
+  
+        // update table
+        if (data.tableOpening) {          
+          const docRefTableFamily = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + data.tableOpening.tableFamilyId);  
+          const tableDoc = await t.get(docRefTableFamily.ref);
+          let tableFamily = tableDoc.data();
+          
+          if (data.action === 'add' && tableFamily.offerCupon) throw ERROR_TABLE_WITH_COUPON;
+  
+          tableFamily.tableOpenings.find(table => table.id === data.tableOpening.id).offerCupon = couponData.coupon;
+          await t.update(docRefTableFamily.ref, { 
+            offerCupon: couponData.coupon, 
+            tableOpenings: tableFamily.tableOpenings 
+          });
+        }
+  
+        // update offerCoupon
+        await t.update(docRefCoupon.ref, { used: couponData.used });
+        
+        // update store
+        store.offerCupons.find(storeCoupon => storeCoupon.id === data.coupon.id).used = couponData.used;
+        await t.update(docRefStore.ref, { offerCupons: store.offerCupons });
+  
+        // update user
+        let userCoupon = user.offerCupons.find(userCoupon => userCoupon.couponId === data.coupon.id);
+        userCoupon.applied = couponData.applied;
+        userCoupon.appliedDate = couponData.appliedDate;
+        await t.update(docRefUser.ref, { offerCupons: user.offerCupons });
+        return user;
+      });
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        extraData: e.toString(),
+        page: "offerCuponProvider",
+        function: "transactionCouponUpdate CPT23",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error)
+      throw e;
     }
   }
 

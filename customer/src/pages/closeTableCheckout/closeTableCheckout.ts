@@ -38,6 +38,7 @@ import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTI
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
+import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
 
 @Component({
@@ -100,7 +101,7 @@ export class CloseTableCheckoutPage {
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider,
-    private appRateProvider: ApprateProvider, public notificationProvider:NotificationProvider
+    private appRateProvider: ApprateProvider, public notificationProvider:NotificationProvider, public offerCuponProvider: OfferCuponProvider
   ) {
 
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -501,7 +502,11 @@ export class CloseTableCheckoutPage {
     if (!coupon) return;
     try {
       this.loadingProvider.present();
-      await this.tableProvider.transactionAddCoupon(this.tableOpening, coupon);
+      await this.offerCuponProvider.transactionCouponUpdate({ 
+        'coupon': coupon, 
+        'action': 'add',
+        'tableOpening': this.tableOpening
+      });
       this.calculateTotalToPay();
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);    
@@ -557,7 +562,11 @@ export class CloseTableCheckoutPage {
 
     try {
       this.loadingProvider.present();
-      await this.tableProvider.transactionRemoveCoupon(this.tableOpening, this.tableOpening.offerCupon);
+      await this.offerCuponProvider.transactionCouponUpdate({ 
+        'coupon': this.tableOpening.offerCupon, 
+        'action': 'remove',
+        'tableOpening': this.tableOpening
+      });
       this.calculateTotalToPay();
       this.loadingProvider.dismiss();
     } catch (error) {

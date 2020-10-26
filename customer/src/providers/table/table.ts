@@ -19,12 +19,11 @@ import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
 import { 
-    ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_PAY_FOR_ALL_ALREADY_PAYING, 
-    ERROR_INVALID_CODE_NOT_EXISTS, ERROR_TABLE_WITH_COUPON 
+    ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, 
+    ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS 
 } from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 import { NotificationProvider } from '../notification/notification';
-import { OfferCupon } from '../../models/offerCupon';
 
 @Injectable()
 export class TableProvider {
@@ -102,13 +101,11 @@ export class TableProvider {
       tableOpening.artisticCutleryTotal =  0;
     }
     if (tableOpening.offerCupon) {
-      let discountAmmount = 0;
       if (tableOpening.offerCupon.discountNumber) {
-        discountAmmount = tableOpening.offerCupon.discountNumber;
-      } else if (tableOpening.offerCupon.discountPercent) {
-        discountAmmount = totalToPay * (tableOpening.offerCupon.discountPercent / 100);
+        tableOpening.discountAmmount = Math.min(totalToPay, tableOpening.offerCupon.discountNumber);
+      } else if (tableOpening.offerCupon.discountPercent && tableOpening.offerCupon.discountPercent > 0 && tableOpening.offerCupon.discountPercent < 100) {
+        tableOpening.discountAmmount = totalToPay * tableOpening.offerCupon.discountPercent / 100;
       }
-      tableOpening.discountAmmount = Math.min(totalToPay, discountAmmount);
       totalToPay = totalToPay - tableOpening.discountAmmount;
     }
     this.calculateTip(tableOpening, totalToPay);
@@ -838,67 +835,5 @@ export class TableProvider {
   updateTableOpeningFamily(tableOpeningFamily: TableOpeningFamily) {
     let data = JSON.parse(JSON.stringify(tableOpeningFamily));
     return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
-  }
-
-  async transactionAddCoupon(tableOpening: TableOpening, coupon: OfferCupon) {
-    await this.transactionCouponChange(tableOpening, coupon, true);
-  }
-  async transactionRemoveCoupon(tableOpening: TableOpening, coupon: OfferCupon) {
-    await this.transactionCouponChange(tableOpening, coupon, false);
-  }
-
-  async transactionCouponChange(tableOpening: TableOpening, coupon: OfferCupon, addCoupon: boolean) {
-    const docRefTableFamily = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpening.tableFamilyId);  
-    const docRefCoupon = this.afs.doc<OfferCupon>('offerCupons/' + coupon.id);  
-    const docRefStore = this.afs.doc<Store>('stores/' + tableOpening.storeId);  
-    const docRefUser = this.afs.doc<User>('customers/' + tableOpening.userId);  
-
-    await firebase.firestore().runTransaction(async t => {
-      const tableDoc = await t.get(docRefTableFamily.ref);
-      let tableFamily = tableDoc.data();
-      
-      const couponDoc = await t.get(docRefCoupon.ref);
-      let offerCoupon = couponDoc.data();
-      
-      const storeDoc = await t.get(docRefStore.ref);
-      let store = storeDoc.data();
-      
-      const userDoc = await t.get(docRefUser.ref);
-      let user = userDoc.data();
-      
-      let couponData;
-      if (addCoupon) {
-        if (tableFamily.offerCupon) throw ERROR_TABLE_WITH_COUPON;
-        couponData = {
-          coupon: coupon,
-          used: offerCoupon.used + 1,
-          applied: true,
-          appliedDate: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm")
-        };
-      } else { //remove coupon
-        couponData = {
-          coupon: null,
-          used: offerCoupon.used - 1,
-          applied: false,
-          appliedDate: null
-        };
-      }
-
-      tableFamily.tableOpenings.find(table => table.id === tableOpening.id).offerCupon = couponData.coupon;
-      await t.update(docRefTableFamily.ref, { 
-        offerCupon: couponData.coupon, 
-        tableOpenings: tableFamily.tableOpenings 
-      });
-
-      await t.update(docRefCoupon.ref, { used: couponData.used });
-      
-      store.offerCupons.find(storeCoupon => storeCoupon.id === coupon.id).used = couponData.used;
-      await t.update(docRefStore.ref, { offerCupons: store.offerCupons });
-
-      let userCoupon = user.offerCupons.find(userCoupon => userCoupon.couponId === coupon.id);
-      userCoupon.applied = couponData.applied;
-      userCoupon.appliedDate = couponData.appliedDate;
-      return t.update(docRefUser.ref, { offerCupons: user.offerCupons });
-    });
   }
 }
