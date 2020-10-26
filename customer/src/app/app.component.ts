@@ -411,7 +411,7 @@ export class MyApp {
 
   getCurrentCity(userLat, userLng){
     this.nativeGeocoder.reverseGeocode(userLat, userLng)
-    .then((result: NativeGeocoderReverseResult[]) => console.log(result[0].locality))
+    .then((result: NativeGeocoderReverseResult[]) => this.userProvider.updateCurrentCity(result[0].locality))
     .catch((error: any) => console.log(error));
   }
 
