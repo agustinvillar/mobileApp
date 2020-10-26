@@ -175,7 +175,12 @@ export class PageDebtCheckoutPage {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
     this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.tableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
       .then(() => {
-        this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
+        this.paymentProvider.add({
+          user: this.user, 
+          tableOpening: this.tableOpening, 
+          tableOpeningFamily: this.tableFamily, 
+          paymentId: paymentId
+        });
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
       .then(() => {

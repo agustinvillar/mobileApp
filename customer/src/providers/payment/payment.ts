@@ -62,33 +62,40 @@ export class PaymentProvider {
     return this.currentUser;
   }
 
-  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
-    let tot = tableOpening.totalToPay;
-    if (debt) {
-      tot = debt;
+  add(
+    data: {
+      user: User, 
+      tableOpening: TableOpening, 
+      tableOpeningFamily: TableOpeningFamily, 
+      paymentId: number,
+      rut?: string
     }
-    this.getPaymentItemsFirebase(paymentId).then(res => {
+  ) {    
+    const tableOpeningFamily = data.tableOpening.payingForAll ? data.tableOpeningFamily : null;
+
+    this.getPaymentItemsFirebase(data.paymentId).then(res => {
     }, err => {
       this.generalProvider.getServerTime().then(time => {
         let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
-        let topening = JSON.parse(JSON.stringify(tableOpening));
+        let topening = JSON.parse(JSON.stringify(data.tableOpening));
         topening.orders = topening.orders.filter(o => {
           return o.status != Enums.orderStatus.Cancelado;
         });
-        this.getPaymentInfo(paymentId).then(pay => {
+        this.getPaymentInfo(data.paymentId).then(pay => {
           let payment: Payment = {
             userId: this.userId,
-            user: user,
+            user: data.user,
             tableOpening: topening,
+            tableOpeningFamily: tableOpeningFamily,
             mailSended: false,
             status: "Confirmed",
             totalToPay: pay.Amount,
             paymentDate: createdAt,
-            rut: rut,
+            rut: data.rut || null,
             type: "tableOpening",
             payMethod: pay.CardBrand,
             paymentType: pay.PaymentMethod,
-            paymentId: paymentId,
+            paymentId: data.paymentId,
             provider: pay.Provider,
             menooPercent: pay.MenooPercent,
             restoPercent: pay.RestoPercent,
