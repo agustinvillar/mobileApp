@@ -5,6 +5,10 @@ import * as moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ModalShareReceiptPage } from '../modal-share-receipt/modal-share-receipt';
 import { Screenshot } from '@ionic-native/screenshot';
+import { OfferCupon } from '../../models/offerCupon';
+import { TableProvider } from '../../providers/table/table';
+import { TableOpening } from '../../models/tableOpening';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
 
 @Component({
@@ -16,22 +20,30 @@ export class ModalReceiptDetailsPage {
   myPayment: Payment;
   opening: any;
   isTableOpening: boolean;
+  offerCoupon: OfferCupon;
   datePayment: moment.Moment;
 
-  constructor(public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,
-    public platform: Platform, public viewCtrl: ViewController) {
+  constructor(
+    public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,
+    public tableProvider: TableProvider, public platform: Platform, public viewCtrl: ViewController
+  ) {
     this.myPayment = this.navParams.get('payment');
     if (this.myPayment.tableOpening) {
-      this.opening = this.myPayment.tableOpening;
+      this.opening = this.myPayment.tableOpening;            
       this.isTableOpening = true;
+      this.tableProvider.getTableFamilyFromId(this.opening.tableFamilyId).take(1).subscribe(tableFamily => {
+        this.offerCoupon = tableFamily.offerCupon;
+        this.opening.discountAmmount = tableFamily.discountAmmount;
+      });
     } else {
       this.opening = this.myPayment.taOpening;
+      this.offerCoupon = this.opening.offerCupon;
       this.isTableOpening = false;
     }
     this.datePayment = moment(this.myPayment.paymentDate);
   }
 
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.platformOnDismiss();
   }
 
