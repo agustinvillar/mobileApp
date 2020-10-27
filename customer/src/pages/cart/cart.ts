@@ -30,6 +30,7 @@ import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Extra } from '../../models/extra';
 import { ExtrasModalPage } from '../extrasModal/extrasModal';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 @Component({
   selector: 'page-cart',
@@ -57,14 +58,15 @@ export class CartPage {
   immediateTA?:boolean;
   marketPlace:Market;
 
-  constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
+  constructor(
+    public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
     public logProvider: LogProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
     private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider, public commonCodeProvider: CommonCodeProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -171,7 +173,7 @@ export class CartPage {
     let totalToPay = 0;
 
     try {
-      let address: any = "" + this.currentTableOpening.tableNumberToShow?this.currentTableOpening.tableNumberToShow:this.currentTableOpening.tableNumber;
+      let address: any = "" + this.commonCodeProvider.getTableNumberToShow(this.currentTableOpening);
       totalToPay += Number(this.cart.total);
       let items = [];
       let itemMessage = "";
@@ -210,7 +212,7 @@ export class CartPage {
             );
           }
 
-          await this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, storeId, storeName);
+          await this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, null, null, this.currentTableOpening.userName, storeId, storeName);
           this.storeProvider.updateTableNotification(this.store, address);
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
           await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory());

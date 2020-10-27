@@ -29,7 +29,8 @@
         </ion-row>
       </div>
       
-      <div *ngFor="let category of menu" class="category-container">
+      <ng-container *ngFor="let category of menu">
+        <div *ngIf="(category.isActive || category.isActive == null || category.isActive == undefined)" class="category-container">
         <ion-row class="item-title">
           <ion-col>{{ category.name }}</ion-col>
           <div>
@@ -78,6 +79,7 @@
           </ion-card>
         </div>
       </div>
+      </ng-container>
     </div>
   </ion-grid>
 

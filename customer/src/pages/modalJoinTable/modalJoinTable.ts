@@ -14,7 +14,7 @@ import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_MENU_NOT_AVAILABLE, ERROR_STORE_CLOSED, ERROR_MARKET_CLOSED, ERROR_STORE_UNAVAILABLE, ERROR_TRY_AGAIN } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_MENU_NOT_AVAILABLE, ERROR_STORE_CLOSED, ERROR_MARKET_CLOSED, ERROR_STORE_UNAVAILABLE, ERROR_TRY_AGAIN, ERROR_INVALID_CODE_NOT_EXISTS } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -24,6 +24,8 @@ import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { AboutPage } from '../about/about';
+import { LogProvider } from '../../providers/log/log';
+import { ErrorLog } from '../../models/ErrorLog';
 
 
 @Component({
@@ -45,7 +47,8 @@ export class ModalJoinTablePage {
     public userProvider: UserProvider, private generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
     public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider,
-    public appCtrl: App, private analyticsProvider: AnalyticsProvider
+    public appCtrl: App, private analyticsProvider: AnalyticsProvider,
+    public logProvider: LogProvider
   ) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -102,8 +105,21 @@ export class ModalJoinTablePage {
     if (!data) { return this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error'); }
     if (!data.closed) {
       this.showOpenLoader();
-      this.evaluateQRCode(data);
-    }    
+      this.evaluateQRCode(data).catch(err => {
+        this.swalProvider.showInfo(ERROR_INVALID_CODE_NOT_EXISTS, 'error');
+        const error: ErrorLog = {
+          error: JSON.stringify(err),
+          extraData: err.toString(),
+          userId: this.user.email,
+          page: "ModalJoinTablePage",
+          function: "processQR",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.hideLoader();
+      });
+    }
   }
 
   openTable(table, time) {
@@ -119,7 +135,7 @@ export class ModalJoinTablePage {
             tableOpening.userId = this.tableProvider.getUserId();
             tableOpening.storeId = store.id;
             tableOpening.tableNumber = table.numberId;
-            tableOpening.tableNumberToShow = table.numberToShow?table.numberToShow:table.numberId;
+            tableOpening.tableNumberToShow = this.commonCodeProvider.getTableNumberToShow(table);
             tableOpening.userName = this.user.name;
             tableOpening.closed = false;
             tableOpening.openedAt = createdAt;
@@ -140,8 +156,10 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        !store.inProduction?this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error'):this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
+        !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
+    }, err => {
+      this.swalProvider.showInfo(err, 'error');
     });
   }
 
@@ -255,20 +273,33 @@ export class ModalJoinTablePage {
                 throw ERROR_INVALID_CODE;
               }
               break;
-            }
-            case QR_ACTION_BOOKING: {
-              //DO SOMETHING HERE
-            }
           }
-          resolve();
+          case QR_ACTION_MARKET_PLACE: {
+            let result = this.storeProvider.getStoresByMarketQR(codeAction[1]);
+            if (result && result.length > 0) {
+              this.userProvider.setNavigation(ViewTypes.MARKET_PLACE);
+              this.dismiss();
+              this.appCtrl.getRootNav().push(HomePage, { market: result[0].market })
+              resolve();
+            } else {
+              reject(ERROR_INVALID_CODE);
+            }
+            break;
+          }
+          case QR_ACTION_BOOKING: {
+            //DO SOMETHING HERE
+            resolve();
+          }
         }
-      } catch (e) {
-        this.swalProvider.showInfo(e, 'error');
-        this.hideLoader();
-        reject(e);
       }
-    });
-  }
+    }
+    catch (e) {
+      this.swalProvider.showInfo(e, 'error');
+      this.hideLoader();
+      reject(e);
+    };
+  });
+}
 
   private validateMarket(result: Store[]) {
     for (let i = 0; i < result.length; i++) {
@@ -277,6 +308,7 @@ export class ModalJoinTablePage {
       return false;
     }
   }
+  
 
   validateStore(store: Store){
     if(!store.availability || !store.categoryStore.find(c => c.isActive))

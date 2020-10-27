@@ -102,6 +102,26 @@ export class SwalProvider {
     );
   }
 
+  showCopyPaste(
+    title: string,
+    content:string,
+  ) {
+    let html = this.getCopyPasteHtml(title, content);
+
+    return Swal(
+      {
+        html: html,
+        showCloseButton: true,
+        showConfirmButton:false,
+        showCancelButton: true,
+        cancelButtonText: 'Volver',
+      }
+    );
+  }
+
+
+
+
   showNotification(msg: string, confirmLabel: string, type: string) {
     return this.show(
       this.getNotificationHtml(msg, confirmLabel, type)
@@ -149,7 +169,7 @@ export class SwalProvider {
     )
   }
 
-  showMinVersion(msg, buttonmsg, type){
+  showMinVersion(msg, buttonmsg, type) {
     return this.show(
       this.getMinVersionHtml(msg, buttonmsg, type)
     )
@@ -198,6 +218,18 @@ export class SwalProvider {
       "<ion-row class='swal-header'>" +
       "<ion-col>" + content + "</ion-col>" +
       "</ion-row>" +
+      "</div>";
+  }
+
+  getCopyPasteHtml(title: string, content:string) {
+    return "<div class='swal-container'>" +
+      "<ion-row class='swal-header'>" +
+      "<ion-col>" + title + "</ion-col>" +
+      "<div class='swal-code-copy'>" +
+      "<ion-col class='swal-code-copy-col1'>" + content + "</ion-col>" +
+      "<ion-col class='swal-code-copy-col2'><button id='inputSwalCopyButton' type='button role='button></button><img src='assets/icon/copy_icon.svg'></ion-col>" +
+      "</ion-row>" +
+      "</div>" +
       "</div>";
   }
 
@@ -329,8 +361,8 @@ export class SwalProvider {
       "</div>";
   }
 
-  getMinVersionHtml(msg: string, confirmLabel: string, type: string){
-   return "<div class='swal-container'>" +
+  getMinVersionHtml(msg: string, confirmLabel: string, type: string) {
+    return "<div class='swal-container'>" +
       "<ion-row class='swal-img'>" +
       "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>" +
       "</ion-row>" +
@@ -429,11 +461,11 @@ export class SwalProvider {
       "</div>";
   }
 
-  getNetworkUnavailableHTML(){
+  getNetworkUnavailableHTML() {
     return "¡Por favor verifique su conexion a internet antes de continuar utilizando Menoo!";
   }
 
-  getDatabaseStatusHTML(){
+  getDatabaseStatusHTML() {
     return "¡Menoo no esta disponible en este momento, intente mas tarde!"
   }
 

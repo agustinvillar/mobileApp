@@ -95,7 +95,7 @@ export class PaymentProvider {
             menooAmount: pay.MenooAmount,
             surcharge: pay.Surcharge,
             discounts: pay.Discounts.map(d => {
-              return { amount: d.Amount, name: d.Name }
+              return { amount: d.Amount, name: d.Name, type: d.Type}
             })
           };
           if (pay.Card) {
@@ -146,14 +146,14 @@ export class PaymentProvider {
             firstSixDigits: payment.Card.FirstSixDigits,
             lastFourDigits: payment.Card.LastFourDigits,
             paymentId: paymentId,
-            provider: payment.Provider,
+            provider: payment.Provider, 
             menooPercent: payment.MenooPercent,
             restoPercent: payment.RestoPercent,
             restoAmount: payment.RestoAmount,
             menooAmount: payment.MenooAmount,
             surcharge: payment.Surcharge,
             discounts: payment.Discounts.map(d => {
-              return { amount: d.Amount, name: d.Name }
+              return { amount: d.Amount, name: d.Name, type: d.Type }
             })
           }).catch(error => { throw error; })
         }).catch((e) => {

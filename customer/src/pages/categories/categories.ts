@@ -45,7 +45,7 @@ export class CategoriesPage {
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
   categoryRoute = CATEGORY_ROUTE;
-  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
+  menu: Array<{ name: string, isActive: boolean, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
@@ -127,6 +127,7 @@ export class CategoriesPage {
             if (items.length > 0) {
               this.menu.push({
                 name: category.name,
+                isActive: category.isActive,
                 fileName: category.thumbnail,
                 items: items,
                 promotion: category.promotions
@@ -142,6 +143,7 @@ export class CategoriesPage {
             if (items.length > 0) {
               this.menu.push({
                 name: category.name,
+                isActive: category.isActive,
                 fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
                 items: items,
                 promotion: category.promotions

@@ -1,16 +1,19 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, ALPHA_NUMERIC_ALPHABET, KOMMUNICATE_APP_ID } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import * as Enums from '../enums';
 import firebase from 'firebase';
 import { firebaseConfig } from '../../app/app.module';
+import { AngularFirestore } from 'angularfire2/firestore';
 
+import { LoadingProvider } from '../loading/loading';
+declare var kommunicate: any;
 @Injectable()
 export class CommonCodeProvider {
-  readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/'+ firebaseConfig.storageBucket +'/o/';
+  readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/' + firebaseConfig.storageBucket + '/o/';
 
   hoursInAday = 24;
   sundayArrayPosition = 0
@@ -21,7 +24,7 @@ export class CommonCodeProvider {
   buttonClicked: boolean = false;
   showTutorial: boolean = true;
 
-  constructor() { }
+  constructor(public loadingProvider: LoadingProvider, public afs: AngularFirestore) { }
 
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
@@ -374,7 +377,7 @@ export class CommonCodeProvider {
     return newArray;
   }
 
-  roundNumberTwoDecimals(num:any): number{
+  roundNumberTwoDecimals(num: any): number {
     return Number(num.toFixed(2));
   }
 
@@ -382,25 +385,96 @@ export class CommonCodeProvider {
     return text && text.indexOf(' ') !== -1 ? text.substr(0, text.indexOf(' ')) : text;
   }
 
-  async getResizedImg(imgUrl, size) {  
+  async getResizedImg(imgUrl, size) {
     try {
       if (imgUrl.startsWith("data:") || !firebase.auth().currentUser) { return imgUrl; }
 
       let imageRef = imgUrl.split('?')[0]; //remove parameters
       imageRef = decodeURIComponent(imageRef).replace(this.STORAGE_URL, '');
-      
+
       const fileSize = size + 'x' + size;
       const directory = imageRef.substring(0, imageRef.lastIndexOf('/'));
-      const ext = '.'+imageRef.split('.').pop();    
+      const ext = '.' + imageRef.split('.').pop();
       let filename = imageRef.split("/").pop().replace(ext, '');
-      
+
       const resizedImageUrl = directory + '/' + RESIZED_IMG_FOLDER + '/' + filename + '_' + fileSize + ext;
-      
+
       let storageRef = firebase.storage().ref(resizedImageUrl);
       return await storageRef.getDownloadURL();
     } catch (e) {
       return Promise.resolve(imgUrl);
     }
+  }
+
+  returnCode(length, stack) {
+    let code: any = this.randomString(length, ALPHA_NUMERIC_ALPHABET);
+    return new Promise((resolve, reject) => {
+      return this.saveNewAlphaNumericCode(code).then(res => {
+        resolve(code);
+      }, err => {
+        if (stack > 10) {
+          length++;
+        }
+        if (stack > 20) {
+          reject();
+        } else {
+          resolve(this.returnCode(length, stack + 1));
+        }
+      });
+    });
+  }
+
+  saveNewAlphaNumericCode(code) {
+    const documentReference = this.afs.doc('settings/' + 'alphaNumericCodes');
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const data: any = doc.data();
+          if (this.checkIfCodeExists(code, data.codes)) {
+            data.codes.push(code);
+            return t.update(documentReference.ref, {
+              codes: data.codes
+            });
+          } else {
+            throw 'exists';
+          }
+        });
+    });
+  }
+
+  randomString(length, chars) {
+    var result = '';
+    for (var i = length; i > 0; --i) result += chars[Math.floor(Math.random() * chars.length)];
+    return result;
+  }
+
+  checkIfCodeExists(code, codes) {
+    for (let co of codes) {
+      if (co.trim(" ") == code.trim(" ")) return false;
+    }
+    return true;
+
+  }
+  goToLiveService() {
+    this.loadingProvider.present();
+    let conversationObject = {
+      appId: KOMMUNICATE_APP_ID,
+      isUnique: true,
+      withPreChat: true,
+    };
+    kommunicate.conversationBuilder(conversationObject, () => {
+    }, () => {
+    });
+    this.loadingProvider.dismiss();
+  }
+
+  getTableNumberToShow(table) {
+    if (table.tableNumberToShow) return table.tableNumberToShow;
+    else if (table.numberToShow) return table.numberToShow;
+    else if (table.tableNumber ) return table.tableNumber; 
+    else return table.tableNumberId;
   }
 
 }
