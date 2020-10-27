@@ -126,7 +126,7 @@ export class ModalJoinTablePage {
       let store: Store = res;
       let someActive: boolean = false;
       store.categoryStore.forEach(cat=>{
-        if(cat.isActive){
+        if(cat.isActive || cat.isActive == undefined || cat.isActive == null){
           someActive = true;
         }
       });
