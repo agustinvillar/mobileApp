@@ -213,6 +213,8 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
   })
 });
 
+
+
 exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((snap, context) => {
   // Grab the current value of what was written to the Realtime Database
   const original = snap.data();
@@ -371,6 +373,31 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   // });
 });
 
+exports.sendNewPendingItemEmail = functions.firestore.document('pendingItems/{pendingItemId}').onCreate((snap)=>{
+  const original = snap.data();
+  const email = "soporte@menoo.com.uy"
+  const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=f4abbe26-25b2-4bf8-b020-75d7da35ec2c";
+  const logoLink = "https://www.menoo.com.uy/"
+  const color = "#ff5809";
+  const header = `Nuevo item pendiente`;
+  const pendingDate = new Date(original.timeStamp);
+  const time = `${pendingDate.getDate()}/${pendingDate.getMonth()}/${pendingDate}`
+  const detail = `Categoria: ${original.newItem.category}` + `<br>` + `Nombre: ${original.newItem.name}`+ `<br>` + `Descripcion: ${original.newItem.description}` + `<br>` + `Tipo: ${original.type}` + `<br>` + `Fecha: ${time}`;
+  var body = `<!DOCTYPE html><html><head> <meta charset="utf-8"> <meta http-equiv="x-ua-compatible" content="ie=edge"> <title>Email Pending Item</title> <meta name="viewport" content="width=device-width, initial-scale=1"> <style type="text/css"> body, table, td, a { -ms-text-size-adjust: 100%; /* 1 */ -webkit-text-size-adjust: 100%; /* 2 */ } table, td { mso-table-rspace: 0pt; mso-table-lspace: 0pt; } img { -ms-interpolation-mode: bicubic; } a[x-apple-data-detectors] { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; color: inherit !important; text-decoration: none !important; } div[style*="margin: 16px 0;"] { margin: 0 !important; } body { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; } table { border-collapse: collapse !important; } a { color: #1a82e2; } img { height: auto; line-height: 100%; text-decoration: none; border: 0; outline: none; } </style></head><body style="background-color: ${color}"> <div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;"> </div> <table border="0" cellpadding="0" cellspacing="0" width="100%"> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${color};"> <tr> <td align="center" valign="top" style="padding: 36px 24px;"><a href=${logoLink}> <img src=${logo} alt="Logo" border="0" width="200" style="display: block; width: 200px; max-width: 200px; min-width: 48px;"></a> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-bottom: 0%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; border-top: 3px solid #d4dadf;"> <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">${header}</h1> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top: 5%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <p style="margin: 0;">${detail}</p> </td> </tr> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10%; padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <div style=" border: 1px solid #C8C1BF;padding: 3%;"><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
+  const mailOptions = {
+    from: `${APP_NAME} <noreply@menoo.com.uy>`,
+    to: email,
+  };
+  var footerText = "Éste correo es autogenerado, por favor no responder. Por cualquier consulta, comuníquese a info@menoo.com.uy";
+  var line1 = "Por más info, visítanos!";
+  var line2 = "Menoo ® 2020";
+  var line3 = "Pza Independencia 831 of. 306, +598 2904 4928";
+  body += `</table></div></td> </tr><tr> <td align="center" bgcolor=${color} style="padding: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"> <p style="margin: 0;">${footerText}</p> </td> </tr> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"><p style="margin: 0;">${line1}<br>${line2}<br>${line3}</p></td> </tr> </table> </td> </tr> </table></body>`;
+  mailOptions.subject = 'Item de restuarante pendiente';
+  mailOptions.html = body;
+
+  return mailTransport.sendMail(mailOptions);
+});
 
 exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate((snap, context) => {
   // Grab the current value of what was written to the Realtime Database
