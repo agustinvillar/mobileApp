@@ -607,8 +607,7 @@ export class HomePage {
             && !store.disableBookings
             && !this.userInBlacklist(store.id)
             && store.categoryStore
-            && store.categoryStore.length > 0
-            && (store.city == this.user.currentCity));
+            && store.categoryStore.length > 0);
         });
         break;
       }
