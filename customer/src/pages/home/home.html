@@ -35,7 +35,8 @@
         [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''"
         class="recommended-row" 
       >
-        <ion-col *ngFor="let recommended of recommendedItems" (click)="goToRecommendedStore(recommended)">
+      <ng-container *ngFor="let recommended of recommendedItems">
+        <ion-col *ngIf="recommended.storeCity == user.currentCity" (click)="goToRecommendedStore(recommended)">
           <div class="recommended-img-div"
             [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
             <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
@@ -44,6 +45,7 @@
           <p class="recommended-store-name">{{ recommended.storeName }}</p>
           <p class="recommended-name">{{ recommended.name }}</p>
         </ion-col>
+       </ng-container>
       </ion-row>
 
       <ion-row class="recommended-row" *ngIf="recommendedItems.length === 0" >
