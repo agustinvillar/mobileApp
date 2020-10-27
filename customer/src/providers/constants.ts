@@ -1,6 +1,6 @@
-export const DEPLOY_VERSION = '1.0.54';
+export const DEPLOY_VERSION = '1.0.55';
 //DEPLOY CHANGES
-export const PROD_VERSION = '1.3.1';
+export const PROD_VERSION = '1.3.2';
 //RECORDAR CAMBIAR ESTA VARIABLE A PRODUCTION CUANDO SE SUBA UNA NUEVA VERSION DE LA APP (PARA ANALYTICS)
 export let BUILD_TYPE = 'PRODUCTION';
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
