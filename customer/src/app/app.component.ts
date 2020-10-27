@@ -104,6 +104,7 @@ export class MyApp {
   bookingSubscription: Subscription;
   storeSubscription: Subscription;
   isOAuthLogin: boolean = false;
+  isSubscribed: boolean = false;
 
   public pages = [
     {
@@ -355,6 +356,9 @@ export class MyApp {
                   (message)=>console.log('Error', message), // Error callback
               );
                 this.checkNewNews(authData.uid);
+                if(!this.isSubscribed){
+                  this.checkNewNews(authData.uid);
+                }
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
@@ -461,6 +465,7 @@ export class MyApp {
 
   checkNewNews(userId){
     this.newsProvider.getNewsByUser(userId).subscribe(n=>{
+      this.isSubscribed = true;
       if(n && n.length > 0){
         this.showNewsModal(n);
       }
