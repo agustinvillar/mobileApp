@@ -607,7 +607,8 @@ export class HomePage {
             && !store.disableBookings
             && !this.userInBlacklist(store.id)
             && store.categoryStore
-            && store.categoryStore.length > 0);
+            && store.categoryStore.length > 0
+            && (store.city == this.user.currentCity));
         });
         break;
       }
@@ -615,7 +616,7 @@ export class HomePage {
         this.pageTitle = "comer en restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return store.isResto;
+          return store.isResto && (store.city == this.user.currentCity);
         });
         break;
       }
@@ -623,7 +624,7 @@ export class HomePage {
         this.pageTitle = "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return store.isTakeAway
+          return store.isTakeAway && (store.city == this.user.currentCity)
         });
         break;
       }
