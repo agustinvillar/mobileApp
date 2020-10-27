@@ -303,7 +303,7 @@ export class ModalJoinTablePage {
 
   private validateMarket(result: Store[]) {
     for (let i = 0; i < result.length; i++) {
-      if (result[i].availability && result[i].categoryStore.find(c => c.isActive))
+      if (result[i].availability && result[i].categoryStore.find(c => c.isActive || c.isActive == null || c.isActive == undefined))
         return true;
       return false;
     }
@@ -311,7 +311,7 @@ export class ModalJoinTablePage {
   
 
   validateStore(store: Store){
-    if(!store.availability || !store.categoryStore.find(c => c.isActive))
+    if(!store.availability || !store.categoryStore.find(c => c.isActive || c.isActive == null || c.isActive == undefined))
       return false;
     return true;
   }
