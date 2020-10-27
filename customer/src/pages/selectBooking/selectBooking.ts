@@ -29,7 +29,9 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { CartProvider } from '../../providers/cart/cart';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { NotificationProvider } from '../../providers/notification/notification';
+import { BOOKING_JOIN_SUCCESS, REFUND_ERROR, SWAL_GIVE_BOOKING_AWAY, SWAL_BOOKING_JOIN, SWAL_BOOKING_CANCEL_ERROR } from '../../providers/errors';
 
+declare var cordova: any;
 
 @Component({
   selector: 'page-selectBooking',
@@ -61,15 +63,9 @@ export class SelectBookingPage {
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider,
-    public notificationProvider:NotificationProvider
+    public notificationProvider: NotificationProvider
   ) {
     this.loadingProvider.present('Cargando reservas...');
-    this.user = userProvider.getCurrentUser();
-    this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
-      this.userProvider.bookingChecks(false);
-      this.bookings = res;
-      this.getBookings();
-    })
   }
 
   ionViewDidLoad() {
@@ -104,6 +100,12 @@ export class SelectBookingPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
+    this.user = this.userProvider.getCurrentUser();
+    this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
+      this.userProvider.bookingChecks(false);
+      this.bookings = res;
+      this.getBookings();
+    })
   }
 
   filterBookings() {
@@ -239,7 +241,7 @@ export class SelectBookingPage {
                     this.hideLoader();
                     this.bookingsProvider.update(booking).then(() => {
                       this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
-                      this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.CANCELED_BOOKING,null, null);
+                      this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.CANCELED_BOOKING, null, null);
                       const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
                       modalPhoto.present();
                     });
@@ -248,7 +250,7 @@ export class SelectBookingPage {
                   });
                 }).catch(e => {
                   this.hideLoader();
-                  this.swalProvider.showInfo('La reserva no se ha cancelado.', 'error');
+                  this.swalProvider.showInfo(SWAL_BOOKING_CANCEL_ERROR, 'error');
                 });
               });
             });
@@ -259,6 +261,49 @@ export class SelectBookingPage {
   }
   goToMap(store) {
     this.nav.push(MapPage, { bookingStore: store });
+  }
+
+  shareBooking(booking) {
+    if (booking.shareCode) {
+      this.showBookingCode(booking.shareCode);
+    } else {
+      this.swalProvider.showConfirm('Ceder', 'confirmBookShare', 'Volver', 'cancelBookingShare', 'Ceder su reserva?', SWAL_GIVE_BOOKING_AWAY, 'warning');
+      let btn = document.getElementById("confirmBookShare");
+      btn.addEventListener("click", () => {
+        this.loadingProvider.present();
+        Swal.close();
+        this.paymentProvider.refundBooking(booking.id).then(() => {
+          this.orderProvider.cancelBookingOrders(booking);
+          if (!booking.shareCode) {
+            this.commonCodeProvider.returnCode(4, 0).then(res => {
+              this.bookingsProvider.addBookinShareCode(booking.id, res).then(finished => {
+                this.showBookingCode(res);
+                this.loadingProvider.dismiss();
+              });
+            });
+          }
+        }, err => {
+          this.showCantCanelSwal();
+          this.loadingProvider.dismiss();
+        });
+      });
+      let btn2 = document.getElementById("cancelBookingShare");
+      btn2.addEventListener("click", () => {
+        Swal.close();
+      });
+    }
+  }
+
+  showCantCanelSwal() {
+    this.swalProvider.showInfo(REFUND_ERROR, 'error');
+  }
+
+  showBookingCode(code) {
+    this.swalProvider.showCopyPaste('Codigo para compartir', code);
+    let btn2 = document.getElementById("inputSwalCopyButton");
+    btn2.addEventListener("click", () => {
+      cordova.plugins.clipboard.copy(code);
+    });
   }
 
   async addOrder(bookingId: string, store: any) {
@@ -273,4 +318,26 @@ export class SelectBookingPage {
   formatDate(date: string) {
     return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
   }
+
+  joinBooking() {
+    this.swalProvider.showInput(
+      SWAL_BOOKING_JOIN,
+      'text',
+      'código',
+      'warning'
+    ).then(async input => {
+      if (input.value) {
+        this.loadingProvider.present();
+        let usr = this.userProvider.getCurrentUser();
+        this.bookingsProvider.replaceUserShareCode(input.value, this.userProvider.getUid(), usr.name, usr.email).then(() => {
+          this.loadingProvider.dismiss();
+          this.swalProvider.showInfo(BOOKING_JOIN_SUCCESS, 'success');
+        }, err => {
+          this.swalProvider.showInfo(err, 'error');
+          this.loadingProvider.dismiss();
+        });
+      }
+    });
+  }
 }
+

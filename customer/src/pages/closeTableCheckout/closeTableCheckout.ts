@@ -515,15 +515,15 @@ export class CloseTableCheckoutPage {
       this.tableOpening.culteryPriceAmount = 0;
       this.tableOpening.cutleryPriceTotal = 0;
       if (this.tableFamily) {
+        this.tableProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
         let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
           return ord.status != Enums.orderStatus.Cancelado;
         }).length
         if (this.tableOpening.payingForAll) {
-          this.tableProvider.calculateTotalToPayForAll(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
+          this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
         } else {
           if (nonCanceledOrders > 0) {
-            this.tableProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
-            this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice));
+            this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.tableFamily.artisticCutlery);
           } else {
             this.tableOpening.totalToPay = 0;
             this.tableOpening.totalToPayWithPropina = 0;
@@ -531,9 +531,10 @@ export class CloseTableCheckoutPage {
         }
         this.evaluateIfDiscountsApply().then(res => {
           let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
-          this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number(this.tableOpening.totalToPayWithPropina - this.totalDiscounts() + surcharge));
+          this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number((this.tableOpening.totalToPayWithPropina) - this.totalDiscounts() + surcharge));
           this.tableOpening.surcharge = surcharge;
           this.tableOpening.discounts = this.discounts;
+          
         })
       }
     }
