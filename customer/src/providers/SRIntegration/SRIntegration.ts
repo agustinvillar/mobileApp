@@ -47,7 +47,7 @@ export class SRIntegrationProvider {
   }
 
   isSRStore(store: Store): boolean {
-    return store.softIntegrated && store.softName && store.softId && store.softName == StoreIntegration.SOFTRESTORAN ? true : false;
+    return store.softIntegrated && store.softId && store.softName == StoreIntegration.SOFTRESTORAN ? true : false;
   }
 
   getExternalTableOpening(tableFamilyId: string) {

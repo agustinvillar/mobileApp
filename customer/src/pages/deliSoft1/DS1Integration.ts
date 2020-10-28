@@ -13,7 +13,7 @@ export class DS1IntegrationProvider {
     }
 
     isDelySoft(store: Store): boolean {
-        return store.softIntegrated && store.softName && store.softId && store.softName == StoreIntegration.DELYSOFT ? true : false;
+        return store.softIntegrated && store.softId && store.softName == StoreIntegration.DELYSOFT ? true : false;
     }
 
     async sendOrdersToDS1Restaurant(store: Store, items: CartItem[]) {
