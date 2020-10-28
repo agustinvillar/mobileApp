@@ -223,7 +223,7 @@ export class CartPage {
               this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null
             );
           }
-          if (this.dsIntegrationProvider.isSRStore(this.store)) {
+          else if (this.dsIntegrationProvider.isDelySoft(this.store)) {
             this.dsIntegrationProvider.sendOrdersToDS1Restaurant(this.store, items);
           }
         } catch (e) {

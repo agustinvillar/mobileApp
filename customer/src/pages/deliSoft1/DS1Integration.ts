@@ -1,3 +1,4 @@
+import { StoreIntegration } from './../../providers/enums';
 import { CartItem } from './../../models/cart-item';
 import { Injectable } from "@angular/core";
 import { ItemDeliSoft } from "../../models/ItemDeliSoft";
@@ -11,9 +12,8 @@ export class DS1IntegrationProvider {
 
     }
 
-    isSRStore(store: Store): boolean {
-        //return store.softIntegrated && store.softName && store.softId ? true : false;
-        return true;
+    isDelySoft(store: Store): boolean {
+        return store.softIntegrated && store.softName && store.softId && store.softName == StoreIntegration.DELYSOFT ? true : false;
     }
 
     async sendOrdersToDS1Restaurant(store: Store, items: CartItem[]) {

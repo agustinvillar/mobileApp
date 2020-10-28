@@ -1,3 +1,4 @@
+import { StoreIntegration } from './../enums';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { ExternalTableOpening } from "../../models/ExternalTableOpening";
@@ -46,7 +47,7 @@ export class SRIntegrationProvider {
   }
 
   isSRStore(store: Store): boolean {
-    return store.softIntegrated && store.softName && store.softId ? true : false;
+    return store.softIntegrated && store.softName && store.softId && store.softName == StoreIntegration.SOFTRESTORAN ? true : false;
   }
 
   getExternalTableOpening(tableFamilyId: string) {
