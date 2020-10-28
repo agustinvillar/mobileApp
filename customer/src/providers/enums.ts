@@ -72,3 +72,7 @@ export enum SoundNotificationType {
     CANCELED_BOOKING = 'canceledBooking',
   }
   
+export enum StoreIntegration {
+    SOFTRESTORAN = "Soft Restaurant",
+    DELYSOFT_1 = "Delisoft"
+}
