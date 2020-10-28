@@ -262,8 +262,10 @@ export class SwalProvider {
           "<ion-col><img src='assets/img/" + img + "'></ion-col>" +
         "</ion-row>" +
         "<div class='main-content main-content-start'>" +
+          "<ion-row><ion-col class='align-center'>" +
+          coupon.description +
+          "</ion-col></ion-row>" +
           this.getCouponInfoDiv(coupon.code, 'Código: ') +
-          this.getCouponInfoDiv(coupon.description, 'Descripción: ') +
           this.getCouponInfoDiv(discount, 'Descuento: ') +
           this.getCouponInfoDiv(moment(coupon.validUntil).format('DD/MM/YYYY'), 'Válido hasta: ') +
         "</div>" +
