@@ -120,15 +120,12 @@ export class OfferCuponProvider {
       const storeId = data.tableOpening ? data.tableOpening.storeId : data.takeAwayOpening.storeId;
 
       const docRefCoupon = this.afs.doc<OfferCupon>('offerCupons/' + data.coupon.id);  
-      const docRefStore = this.afs.doc<Store>('stores/' + storeId);        
       const docRefUser = this.afs.doc<User>('customers/' + userId);  
-      
+      let storeUpdates = [];
+
       return await firebase.firestore().runTransaction(async t => {      
         const couponDoc = await t.get(docRefCoupon.ref);
         let offerCoupon = couponDoc.data();
-        
-        const storeDoc = await t.get(docRefStore.ref);
-        let store = storeDoc.data();
         
         const userDoc = await t.get(docRefUser.ref);
         let user = userDoc.data();
@@ -150,6 +147,24 @@ export class OfferCuponProvider {
             appliedDate: null
           };
         }
+
+        //get stores to update
+        for (let index = 0; index < offerCoupon.stores.length; index++) {
+          const docRefStore = this.afs.doc<Store>('stores/' + offerCoupon.stores[index].storeId);         
+          const doc = await t.get(docRefStore.ref);
+          const store = doc.data();
+          const storeCoupon = store.offerCupons.find(storeCoupon => {
+            return storeCoupon.id === offerCoupon.id;
+          });
+          storeCoupon.used = couponData.used;
+          if (offerCoupon.stores[index].storeId === storeId) { 
+            data.action === 'add' ? storeCoupon.usedInStore++ : storeCoupon.usedInStore--;
+          }
+          storeUpdates.push({
+            docRefStore: docRefStore,
+            offerCupons: store.offerCupons
+          });
+        }
   
         // update table
         if (data.tableOpening) {          
@@ -168,10 +183,13 @@ export class OfferCuponProvider {
   
         // update offerCoupon
         await t.update(docRefCoupon.ref, { used: couponData.used });
-        
-        // update store
-        store.offerCupons.find(storeCoupon => storeCoupon.id === data.coupon.id).used = couponData.used;
-        await t.update(docRefStore.ref, { offerCupons: store.offerCupons });
+
+        //update stores
+        for (let index = 0; index < storeUpdates.length; index++) {
+          await t.update(storeUpdates[index].docRefStore.ref, {
+            offerCupons: storeUpdates[index].offerCupons
+          });
+        }
   
         // update user
         let userCoupon = user.offerCupons.find(userCoupon => userCoupon.couponId === data.coupon.id);

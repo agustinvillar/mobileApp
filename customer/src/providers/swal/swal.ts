@@ -262,7 +262,6 @@ export class SwalProvider {
           "<ion-col><img src='assets/img/" + img + "'></ion-col>" +
         "</ion-row>" +
         "<div class='main-content main-content-start'>" +
-          this.getCouponInfoDiv(coupon.storeName, 'Restaurante: ') +
           this.getCouponInfoDiv(coupon.code, 'Código: ') +
           this.getCouponInfoDiv(coupon.description, 'Descripción: ') +
           this.getCouponInfoDiv(discount, 'Descuento: ') +

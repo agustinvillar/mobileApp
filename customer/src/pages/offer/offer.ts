@@ -57,10 +57,12 @@ export class OfferPage {
   // apply and hide modal
   selectCoupon(coupon: OfferCupon) {
     if (this.fromCheckout) {
-      if (coupon.storeId !== this.storeId) {
-        return this.swalProvider.showInfo(ERROR_WRONG_STORE_COUPON, 'error');
+      for (let index = 0; index < coupon.stores.length; index++) {
+        if (coupon.stores[index].storeId === this.storeId) {
+          return this.viewCtrl.dismiss(coupon);
+        }
       }
-      this.viewCtrl.dismiss(coupon);
+      return this.swalProvider.showInfo(ERROR_WRONG_STORE_COUPON, 'error');
     }
   }
 

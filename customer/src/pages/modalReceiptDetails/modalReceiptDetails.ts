@@ -7,8 +7,6 @@ import { ModalShareReceiptPage } from '../modal-share-receipt/modal-share-receip
 import { Screenshot } from '@ionic-native/screenshot';
 import { OfferCupon } from '../../models/offerCupon';
 import { TableProvider } from '../../providers/table/table';
-import { TableOpening } from '../../models/tableOpening';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
 
 @Component({
