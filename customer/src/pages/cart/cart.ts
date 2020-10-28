@@ -224,7 +224,7 @@ export class CartPage {
             );
           }
           if (this.dsIntegrationProvider.isSRStore(this.store)) {
-            this.dsIntegrationProvider.sendOrdersToDS1Restaurant(this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null);
+            this.dsIntegrationProvider.sendOrdersToDS1Restaurant(this.store, items);
           }
         } catch (e) {
           const error: ErrorLog = {

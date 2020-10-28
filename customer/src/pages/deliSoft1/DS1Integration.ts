@@ -1,15 +1,13 @@
+import { CartItem } from './../../models/cart-item';
 import { Injectable } from "@angular/core";
-import { CartItem } from "../../models/cart-item";
 import { ItemDeliSoft } from "../../models/ItemDeliSoft";
 import { Store } from "../../models/store";
-import { TableOpening } from "../../models/tableOpening";
-import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
 
 @Injectable()
 export class DS1IntegrationProvider {
-    
-    constructor(public apiStoreProvider: ApiStoreProvider){
+
+    constructor(public apiStoreProvider: ApiStoreProvider) {
 
     }
 
@@ -18,39 +16,15 @@ export class DS1IntegrationProvider {
         return true;
     }
 
-    async sendOrdersToDS1Restaurant(store: Store, items, tableNumber: string | Number, tableOpening: TableOpening, takeAwayOpening: TakeAwayOpening) {
+    async sendOrdersToDS1Restaurant(store: Store, items: CartItem[]) {
         try {
-            let ds1Orders = this.ConvertOrderToDeliSoft1(items, tableOpening, takeAwayOpening);
-            if (takeAwayOpening) {
-                ds1Orders.observations = takeAwayOpening.observations;
-            } else {
-                if (tableOpening.orders && tableOpening.orders[0]) {
-                    ds1Orders.observations = tableOpening.orders[0].guestComment;
-                }
-            }
-            await this.apiStoreProvider.sendOrderToStoreDS1(store, tableNumber, ds1Orders);
-          } catch(e) {
-              
-          }
+            const order = this.ConvertOrderToDeliSoft1(items, store.id);
+            await this.apiStoreProvider.sendOrderToDS1(order);
+        } catch (e) {
+            console.log(e);
+        }
     }
-    ConvertOrderToDeliSoft1(items: CartItem[], tableOpening: TableOpening, takeAwayOpening: TakeAwayOpening) : any {
-        let ds1Oders: Array<ItemDeliSoft> = [];
-    
-        items.forEach(item => {
-            let itemToAdd: ItemDeliSoft = {
-                storeId: item.storeId,
-                //pagaCon: TODO
-                retiraEnLocal: item.itemIsTA? 1 : 0,
-                subtotal: item.subTotal,
-                dtoAplicado: item.itemIsTA? item.priceTA - item.priceWithDiscountTA : item.price - item.priceWithDiscount,
-                monto: item.itemIsTA? item.priceTA : item.price,
-                //rut: todo
-                //razonSocial: todo
-                cantidadItems: item.quantity,
-                idMesa: tableOpening.tableNumber
-            }
-            ds1Oders.push(itemToAdd);
-        }); 
-        return ds1Oders;
+    ConvertOrderToDeliSoft1(items: CartItem[], storeId: string): ItemDeliSoft {
+        return { storeId: storeId, items: items };
     }
 }

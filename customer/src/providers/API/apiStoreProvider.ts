@@ -127,28 +127,16 @@ export class ApiStoreProvider {
     });
   }
 
-  sendOrderToStoreDS1(store: Store, tableNumber: string | Number, orders: Array<ItemDeliSoft>){
+  sendOrderToDS1(orders: ItemDeliSoft) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/DelySoft1/SendOrder';
-      const body = { 
-        dto: orders
-      }
+      const body = { orders: orders }
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          page: "ApiStoreProvider",
-          function: "sendTableOpeningDS1 DS1TO46",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error);
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
+      return this.http.post<any>(url, body, options).toPromise();
     });
   }
 }
