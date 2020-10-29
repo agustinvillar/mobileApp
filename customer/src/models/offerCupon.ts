@@ -10,7 +10,7 @@ export class OfferCupon {
   readonly discountNumber?:number;
   readonly stores: Array<{ storeId: string, storeName: string }>;
   used: number;
-  usedInStore: number;
+  usedInStore?: number;
 
   constructor() {
   }
