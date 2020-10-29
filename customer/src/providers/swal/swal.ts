@@ -286,7 +286,7 @@ export class SwalProvider {
       "</ion-row>" +
       "<ion-row>" +
       this.getIconHtml("map_description_icon") +
-      "<ion-col>" + store.address + ", " + store.city + "</ion-col>" +
+      "<ion-col>" + store.address + ", " + store.city.name ? store.city.name : store.city + "</ion-col>" +
       "</ion-row>" +
       "<ion-row>" +
       this.getIconHtml("gps_description_icon") +

@@ -251,7 +251,7 @@ export class ItemProvider {
         if (this.isRecommended(item)) {
           returnItem = item;
           returnItem.storeName = store.name;
-          returnItem.storeCity = store.city;
+          returnItem.storeCity = store.city.name ? store.city.name : store.city;
           break;
         }
       }    
