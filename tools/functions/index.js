@@ -601,3 +601,18 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
   }
 });
 
+exports.updateUserRoles = functions.firestore
+  .document('userRoles/{userRoleId}')
+  .onUpdate((change, context) => {
+    const newValue = change.after.data();
+    const customClaims = {
+      role: newValue.role
+    };
+
+    return admin.auth().setCustomUserClaims(context.params.userRoleId, customClaims)
+    .then(() => {
+      console.log(`Role Updated: ${newValue.email} - ${newValue.role}`)
+    })
+    .catch(error => console.log(error));
+});
+
