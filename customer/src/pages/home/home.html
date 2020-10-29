@@ -30,22 +30,32 @@
         </ion-col>
       </ion-row>
 
-      <ion-row 
-        *ngIf="recommendedItems.length > 0" 
-        [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''"
-        class="recommended-row" 
-      >
-      <ng-container *ngFor="let recommended of recommendedItems">
-        <ion-col *ngIf="recommended.storeCity == user.currentCity" (click)="goToRecommendedStore(recommended)">
-          <div class="recommended-img-div"
-            [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-            <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
-            </resizableImage>
-          </div>
-          <p class="recommended-store-name">{{ recommended.storeName }}</p>
-          <p class="recommended-name">{{ recommended.name }}</p>
-        </ion-col>
-       </ng-container>
+      <ion-row *ngIf="recommendedItems.length > 0" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''"
+        class="recommended-row">
+        <ng-container *ngFor="let recommended of recommendedItems">
+          <ng-container *ngIf="!recommended.storeCity.name">
+            <ion-col *ngIf="recommended.storeCity == user.currentCity" (click)="goToRecommendedStore(recommended)">
+              <div class="recommended-img-div"
+                [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+                <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">
+                </resizableImage>
+              </div>
+              <p class="recommended-store-name">{{ recommended.storeName }}</p>
+              <p class="recommended-name">{{ recommended.name }}</p>
+            </ion-col>
+          </ng-container>
+          <ng-container *ngIf="recommended.storeCity.name">
+            <ion-col *ngIf="recommended.storeCity.name == user.currentCity" (click)="goToRecommendedStore(recommended)">
+              <div class="recommended-img-div"
+                [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+                <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">
+                </resizableImage>
+              </div>
+              <p class="recommended-store-name">{{ recommended.storeName }}</p>
+              <p class="recommended-name">{{ recommended.name }}</p>
+            </ion-col>
+          </ng-container>
+        </ng-container>
       </ion-row>
 
       <ion-row class="recommended-row" *ngIf="recommendedItems.length === 0" >
@@ -129,9 +139,13 @@
                   <ion-col class="img-col">
                     <img src="assets/icon/map_description_icon.svg">
                   </ion-col>
-                  <ion-col>
+                  <ion-col *ngIf="!store.city.name">
                     {{ store.address }}
                     {{ store.neighborhood ? store.neighborhood.name : store.city }}
+                  </ion-col>
+                  <ion-col *ngIf="store.city.name">
+                    {{ store.address }}
+                    {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                   </ion-col>
                 </ion-row>
                 <ion-row>

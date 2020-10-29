@@ -615,7 +615,10 @@ export class HomePage {
         this.pageTitle = "comer en restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return store.isResto && (store.city == this.user.currentCity);
+          if(!store.city.name){
+            return store.isResto && (store.city == this.user.currentCity);
+          }
+            return store.isResto && (store.city == this.user.currentCity);
         });
         break;
       }
@@ -623,7 +626,12 @@ export class HomePage {
         this.pageTitle = "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return store.isTakeAway && (store.city == this.user.currentCity)
+          if(!store.city.name){
+            return store.isTakeAway && (store.city == this.user.currentCity)
+          }
+          else{
+            return store.isTakeAway && (store.city.name == this.user.currentCity)
+          }
         });
         break;
       }
