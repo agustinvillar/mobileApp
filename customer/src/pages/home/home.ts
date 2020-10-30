@@ -618,7 +618,9 @@ export class HomePage {
           if(!store.city.name){
             return store.isResto && (store.city == this.user.currentCity);
           }
+          else{
             return store.isResto && (store.city == this.user.currentCity);
+          }
         });
         break;
       }
