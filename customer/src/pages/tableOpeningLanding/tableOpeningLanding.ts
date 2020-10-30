@@ -289,13 +289,20 @@ export class TableOpeningLandingPage {
     toast.present();
   }
 
-  closeTableWithOutOrders() {
+  async closeTableWithOutOrders() {
     this.loadingProvider.present();
     this.cartProvider.clearCart();
+    if (this.tableOpened.offerCupon) {
+      await this.offerCuponProvider.transactionCouponUpdate({ 
+        'coupon': this.tableOpened.offerCupon, 
+        'action': 'remove',
+        'tableOpening': this.tableOpened
+      });
+    }
     this.executeCloseTableTransaction();
   }
 
-  executeCloseTableTransaction() {
+  executeCloseTableTransaction() {    
     this.tableProvider.transactionCloseTableOpening('', this.tableOpened, this.tableOpened.culteryPrice, this.orderProvider.getFamOrdersMemory()).then(() => {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
       this.hideLoader();
