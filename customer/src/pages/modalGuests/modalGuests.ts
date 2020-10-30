@@ -4,14 +4,6 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
 import { Subscription } from 'rxjs';
 
-
-
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-modalGuests',
   templateUrl: 'modalGuests.html',
@@ -40,13 +32,7 @@ export class ModalGuestsPage {
       }
     });
   }
-
-  dismiss() {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
-    this.viewCtrl.dismiss();
-  }
+  
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
       this.viewCtrl.dismiss();
@@ -58,7 +44,6 @@ export class ModalGuestsPage {
     })
   }
   ionViewWillLeave(){
-    if (this.subscription)  this.subscription.unsubscribe();
+    if (this.subscription) this.subscription.unsubscribe();
   }
-
 }
