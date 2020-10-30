@@ -619,7 +619,7 @@ export class HomePage {
             return store.isResto && (store.city == this.user.currentCity);
           }
           else{
-            return store.isResto && (store.city == this.user.currentCity);
+            return store.isResto && (store.city.name == this.user.currentCity);
           }
         });
         break;
