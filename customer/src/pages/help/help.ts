@@ -9,7 +9,7 @@ import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { DEPLOY_VERSION} from '../../providers/constants';
+import { DEPLOY_VERSION, PROD_VERSION} from '../../providers/constants';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 
 @Component({
@@ -25,6 +25,7 @@ export class HelpPage {
   showDescription: number = 0;
   faq: Array<any> = faqQuestions.data;
   deployVersion: string;
+  prodVersion: string;
   
   constructor(
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
@@ -33,6 +34,7 @@ export class HelpPage {
    
     menuCtrl.enable(false);
     this.deployVersion = DEPLOY_VERSION;
+    this.prodVersion = PROD_VERSION;
     this.initFAQ();
   }
 
