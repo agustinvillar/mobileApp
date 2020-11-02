@@ -6,7 +6,6 @@ import { Store } from '../../models/store';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
-import { ItemDeliSoft } from '../../models/ItemDeliSoft';
 
 @Injectable()
 export class ApiStoreProvider {
@@ -118,31 +117,6 @@ export class ApiStoreProvider {
           error: JSON.stringify(e),
           page: "ApiStoreProvider",
           function: "sendPaymentToSR SRP65",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error);
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-    });
-  }
-
-  sendOrderToStoreDS1(store: Store, tableNumber: string | Number, orders: Array<ItemDeliSoft>){
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/DelySoft1/SendOrder';
-      const body = { 
-        dto: orders
-      }
-      const options = {
-        headers: new HttpHeaders()
-          .append('Content-Type', 'application/json')
-          .append('Authorization', token)
-      };
-      return this.http.post<any>(url, body, options).toPromise().catch(e => {        
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          page: "ApiStoreProvider",
-          function: "sendTableOpeningDS1 DS1TO46",
           module: "mobileApp"
         }
         this.logProvider.addError(error);

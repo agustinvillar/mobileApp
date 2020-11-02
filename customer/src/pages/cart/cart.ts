@@ -31,7 +31,6 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Extra } from '../../models/extra';
 import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { DS1IntegrationProvider } from '../deliSoft1/DS1Integration';
 
 @Component({
   selector: 'page-cart',
@@ -66,7 +65,7 @@ export class CartPage {
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
     private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider, public dsIntegrationProvider: DS1IntegrationProvider,
+    public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider,
     private analyticsProvider: AnalyticsProvider, public commonCodeProvider: CommonCodeProvider
   ) {
     this.cart = this.cartProvider.get();
@@ -222,9 +221,6 @@ export class CartPage {
             this.srIntegrationProvider.sendOrdersToSoftRestaurant(
               this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null
             );
-          }
-          if (this.dsIntegrationProvider.isSRStore(this.store)) {
-            this.dsIntegrationProvider.sendOrdersToDS1Restaurant(this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null);
           }
         } catch (e) {
           const error: ErrorLog = {
