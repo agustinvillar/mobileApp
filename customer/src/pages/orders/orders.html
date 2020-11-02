@@ -181,6 +181,12 @@
                 </ion-row>
               </div>
             </ion-item>
+            <ion-item *ngIf="order.couponDiscount && !order.paidBy">
+              <ion-row class="text-bold">
+                <ion-col>Cupón {{ order.couponDiscount.code }}</ion-col>
+                <ion-col class="unset-grow">-${{ order.couponDiscount.amount }}</ion-col>
+              </ion-row>
+            </ion-item>
           </ion-row>
           <div class="summary-row">
             <ion-row class="nowrap">

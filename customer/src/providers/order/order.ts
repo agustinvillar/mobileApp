@@ -86,6 +86,23 @@ export class OrderProvider {
           return { id, ...data };
         });
       });
+  }  
+
+  getAllFamilyOrdersQuery(famId) {
+    let ta;
+    let tas = [];
+    let query = firebase.firestore().collection('orders').where('tableOpeningFamilyId', '==', famId);
+
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
+      });
+    });
   }
 
 
@@ -94,8 +111,7 @@ export class OrderProvider {
     let tas = [];
     const db = firebase.firestore();
     const collection = db.collection('orders');
-    let query = collection.where('userId', '==', this.userId)
-    collection.where('tableOpeningFamilyId', '==', famId)
+    let query = collection.where('userId', '==', this.userId).where('tableOpeningFamilyId', '==', famId);
 
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
