@@ -177,6 +177,7 @@ export class MyApp {
       })
       this.checkVersionCompatibility();
       networkProvider.initializeNetwork();
+      this.checkLocationEventSub();
       this.checkLocationPermission();
       this.startLocationInterval();
       settingsProvider.serverStatus();
@@ -557,6 +558,10 @@ export class MyApp {
     });
   }
 
+  checkLocationEventSub() {
+    this.events.subscribe('checkLocationEvent', () => this.checkLocationPermission());
+  }
+
   hideLoader() {
     this.loadingProvider.dismiss();
   }
@@ -583,11 +588,15 @@ export class MyApp {
       if (success) {
         Diagnostic.isLocationAuthorized().then((auth) => {
           if (!auth) {
-            Diagnostic.requestLocationAuthorization().then((status) => {
-              if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
-                this.requestAuthorization(status);
-              }
-            });
+            if (this.platform.is('ios')) {
+              this.activateLocationSwalIos();
+            } else {
+              Diagnostic.requestLocationAuthorization().then((status) => {
+                if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
+                  this.requestAuthorization(status);
+                }
+              });
+            }
           }
         });
       }

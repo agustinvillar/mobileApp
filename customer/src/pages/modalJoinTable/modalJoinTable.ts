@@ -107,7 +107,10 @@ export class ModalJoinTablePage {
         this.swalProvider.showInfo(ERROR_INVALID_CODE_NOT_EXISTS, 'error');
         const error: ErrorLog = {
           error: JSON.stringify(err),
-          extraData: err.toString(),
+          extraData: {
+            qrData: data,
+            error: err.toString()
+          },
           userId: this.user.email,
           page: "ModalJoinTablePage",
           function: "processQR",
