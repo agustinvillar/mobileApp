@@ -38,11 +38,9 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { Constants } from '../../models/constants';
-const FIFTEEN_DAYS = 15;
 
 @Component({
   selector: 'page-home',
@@ -350,13 +348,12 @@ export class HomePage {
     });
   }
 
-  showNewStoreSign(store: Store){
-    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
-    let diffDays = moment.duration((moment(now, 'YYYY-MM-DD')).diff(moment(store.createdAt, 'YYYY-MM-DD'))).asDays();
-    if(diffDays < FIFTEEN_DAYS && store.rating == 0){
-      return true;
-    }
-    return false;
+  isNewStore(store: Store){
+    const now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
+    const newStoreDate = moment(store.inProductionAt || store.createdAt, 'YYYY-MM-DD');
+    return !store.rating || 
+      store.rating == 0 ||
+      NEW_STORE_LABEL_DAYS > moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
   }
 
   // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
@@ -554,7 +551,7 @@ export class HomePage {
   async initStores() {    
     this.itemList = this.itemProvider.getAllMemoryNoStore();
     this.applyViewToRestosList();
-    this.setStoreUserData();
+    this.setStoreExtraData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
     this.getRecommended();
@@ -565,7 +562,7 @@ export class HomePage {
     this.noStoresInList = this.processedStoreList == undefined || this.processedStoreList.length == 0;
   }
 
-  setStoreUserData() {
+  setStoreExtraData() {
     return this.storesInList.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.storesInList[key]);
@@ -573,6 +570,7 @@ export class HomePage {
         this.storesInList[key].isFav = this.user.favorites.includes(value.id);
       }
       this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
+      this.storesInList[key].isNew = this.isNewStore(this.storesInList[key]);
     });
   }
 
