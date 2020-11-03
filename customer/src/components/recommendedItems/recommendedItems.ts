@@ -27,6 +27,13 @@ export class RecommendedItemsComponent {
 
   constructor(public events: Events) {}
 
+  async ngOnInit() {
+    if (!this.store) return;
+    this.recommendedItems.forEach(recommended => {
+      recommended.categoryStore = this.getPromotionsForItemCategory(recommended.categoryId);
+    });
+  }
+
   onImageLoad(e) {
     e.target.className = "background-secondary";
   }
@@ -35,8 +42,7 @@ export class RecommendedItemsComponent {
     this.events.publish('recommendedItemClick', item);
   }
 
-  getPromotionsForItemCategory(categoryId){
-    let cat = this.store.categoryStore.find(c => c.id == categoryId);
-    return cat;
+  getPromotionsForItemCategory(categoryId) {
+    return this.store.categoryStore.find(c => c.id == categoryId);
   }
 }
