@@ -351,9 +351,7 @@ export class HomePage {
   isNewStore(store: Store){
     const now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
     const newStoreDate = moment(store.inProductionAt || store.createdAt, 'YYYY-MM-DD');
-    return !store.rating || 
-      store.rating == 0 ||
-      NEW_STORE_LABEL_DAYS > moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
+    return NEW_STORE_LABEL_DAYS > moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
   }
 
   // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
