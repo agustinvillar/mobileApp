@@ -1,7 +1,7 @@
 <div *ngIf="recommendedItems && recommendedItems.length > 0" class="recommended-container">
-  <ion-row>
+  <ion-row *ngIf="options.mainTitle">
     <ion-col>
-      <h2>{{ mainTitle }}</h2>
+      <h2>{{ options.mainTitle }}</h2>
     </ion-col>
   </ion-row>
 
@@ -15,18 +15,18 @@
         <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
         </resizableImage>
       </div>
-      <p *ngIf="showStore" class="recommended-store-name">{{ recommended.storeName }}</p>
+      <p *ngIf="options.showStore" class="recommended-store-name">{{ recommended.storeName }}</p>
       <p class="recommended-name">{{ recommended.name }}</p>
-      <div *ngIf="showPrice" class="recommended-price">
-        <p *ngIf="(!isTA || !recommended.priceTA || recommended.priceTA<=0) && ((recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(recommended.categoryId).promotions && getPromotionsForItemCategory(recommended.categoryId).promotions.activated))">
+      <div *ngIf="options.showPrice" class="recommended-price">
+        <p *ngIf="(!options.isTA || !recommended.priceTA || recommended.priceTA<=0) && ((recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(recommended.categoryId).promotions && getPromotionsForItemCategory(recommended.categoryId).promotions.activated))">
           ${{ recommended.priceWithDiscount }}
         </p>
-        <p *ngIf="(!isTA || !recommended.priceTA || recommended.priceTA<=0) && ((!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(recommended.categoryId).promotions || (getPromotionsForItemCategory(recommended.categoryId).promotions && !getPromotionsForItemCategory(recommended.categoryId).promotions.activated)))">
+        <p *ngIf="(!options.isTA || !recommended.priceTA || recommended.priceTA<=0) && ((!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(recommended.categoryId).promotions || (getPromotionsForItemCategory(recommended.categoryId).promotions && !getPromotionsForItemCategory(recommended.categoryId).promotions.activated)))">
           ${{ recommended.price }}</p>
-        <p *ngIf="(isTA && recommended.priceTA && recommended.priceTA>0) && ((recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(recommended.categoryId).promotions && getPromotionsForItemCategory(recommended.categoryId).promotions.activated))">
+        <p *ngIf="(options.isTA && recommended.priceTA && recommended.priceTA>0) && ((recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(recommended.categoryId).promotions && getPromotionsForItemCategory(recommended.categoryId).promotions.activated))">
           ${{ recommended.priceWithDiscountTA }}
         </p>
-        <p *ngIf="(isTA && recommended.priceTA && recommended.priceTA>0) && ((!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(recommended.categoryId).promotions || (getPromotionsForItemCategory(recommended.categoryId).promotions && !getPromotionsForItemCategory(recommended.categoryId).promotions.activated)))">
+        <p *ngIf="(options.isTA && recommended.priceTA && recommended.priceTA>0) && ((!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(recommended.categoryId).promotions || (getPromotionsForItemCategory(recommended.categoryId).promotions && !getPromotionsForItemCategory(recommended.categoryId).promotions.activated)))">
           ${{ recommended.priceTA }}</p>
       </div>
     </ion-col>

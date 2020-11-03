@@ -51,6 +51,10 @@ const FIFTEEN_DAYS = 15;
 export class HomePage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly RECOMMENDED_QUANTITY: number = 10;
+  readonly recommendedOptions = {
+    mainTitle: "nuestras recomendaciones:",
+    showStore: true    
+  };
   
   // slides for slider
   public slides = [
@@ -1254,7 +1258,7 @@ export class HomePage {
     }
   }
 
-  ionViewDidLeave() {
+  ionViewWillLeave() {
     this.platform.registerBackButtonAction(()=>{
       this.nav.pop();
     })

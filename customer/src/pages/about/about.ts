@@ -42,12 +42,16 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
-  readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
   readonly STORE_PHOTOS_SIZE: number = 1400;
+  readonly RECOMMENDED_QUANTITY: number = 5;
+  recommendedOptions = {
+    mainTitle: 'Sugerencias del restaurante:',
+    showPrice: true    
+  };
 
   user: any;
   store: Store;
@@ -186,6 +190,7 @@ export class AboutPage {
       case ViewTypes.TAKE_AWAY: {
         this.navigation = 2;
         this.infoFilter = this.filters.menu;
+        this.recommendedOptions["isTA"] = true;
         break;
       }
       case ViewTypes.MARKET_PLACE: {

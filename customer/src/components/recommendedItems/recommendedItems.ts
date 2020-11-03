@@ -11,10 +11,17 @@ import { DEFAULT_IMG_PLACEHOLDER } from '../../providers/constants';
 export class RecommendedItemsComponent {
   @Input('store') store: Store;
   @Input('recommendedItems') recommendedItems: Array<Item> = [];
-  @Input('mainTitle') mainTitle: string;
-  @Input('showPrice') showPrice: boolean = false;
-  @Input('showStore') showStore: boolean = false;
-  @Input('isTA') isTA: boolean = false;
+  @Input('options') options: {
+    mainTitle?: string,
+    showPrice?: boolean,
+    showStore?: boolean,
+    isTA?: boolean
+  } = {
+    mainTitle: '',
+    showPrice: false,
+    showStore: false,
+    isTA: false
+  };
 
   readonly DEFAULT_IMG_PLACEHOLDER = DEFAULT_IMG_PLACEHOLDER;
 

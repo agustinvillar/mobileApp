@@ -29,10 +29,14 @@ import { CategoryPromotions } from '../../models/categoryPromotions';
   templateUrl: 'categories.html'
 })
 export class CategoriesPage {
-  readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
+  readonly RECOMMENDED_QUANTITY: number = 5;
+  readonly recommendedOptions = {
+    mainTitle: 'Sugerencias del restaurante:',
+    showPrice: true    
+  };
   
   store: any;
   isTakeAway: boolean = false;

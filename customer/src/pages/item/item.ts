@@ -21,9 +21,13 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
   templateUrl: 'item.html'
 })
 export class ItemPage {
-  readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly ITEM_PHOTO_SIZE: number = 1400;
+  readonly RECOMMENDED_QUANTITY: number = 5;
+  recommendedOptions = {
+    mainTitle: 'Sugerencias del restaurante:',
+    showPrice: true    
+  };
 
   item: Item;
   store: Store;
@@ -60,6 +64,7 @@ export class ItemPage {
     this.loadActiveOptionsAndQty();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
+    this.recommendedOptions["isTA"] = this.isTakeAway;
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
