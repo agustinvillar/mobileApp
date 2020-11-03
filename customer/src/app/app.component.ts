@@ -194,7 +194,10 @@ export class MyApp {
       this.intervalProvider.init();
       this.events.subscribe('network:offline', () => {
         this.hideLoader();
-        this.netUnavailable = swalProvider.show(ERROR_CHECK_NETWORK, { title: 'Problema de conexión', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false })
+        this.netUnavailable = swalProvider.showBlockingSwal({
+          content: ERROR_CHECK_NETWORK, 
+          type: 'warning'
+        });
       });
       this.events.subscribe('network:online', () => {
         if (this.netUnavailable) {
