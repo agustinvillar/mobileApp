@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform, Events } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { Item } from "../../models/item";
 import { CartPage } from "../cart/cart";
@@ -59,7 +59,7 @@ export class CategoriesPage {
     public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider, private swalProvider: SwalProvider,
     public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider,
-    public bookingProvider: BookingProvider,
+    public bookingProvider: BookingProvider, public events: Events
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
@@ -152,7 +152,9 @@ export class CategoriesPage {
           }
         }
         this.cartProvider.refreshCart();
-        this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStores);
+        if (this.recommendedItems.length == 0) {
+          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore);
+        }
         this.hideLoader();
       })
     )
@@ -211,6 +213,7 @@ export class CategoriesPage {
         }
       }
     });
+    this.events.subscribe('recommendedItemClick', item => this.viewItem(item));
   }
   ionViewDidLeave() {
     this.platform.registerBackButtonAction(() => {
@@ -283,6 +286,7 @@ export class CategoriesPage {
       }
       this.categoryItemsSubscription = [];
     }
+    this.events.unsubscribe('recommendedItemClick');
   }
 
   onImageLoad(e) {

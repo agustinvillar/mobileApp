@@ -333,9 +333,8 @@ export class HomePage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+    this.events.subscribe('recommendedItemClick', item => this.goToRecommendedStore(item));
   }
-
-
 
   marketBackButtonSwal(){
     this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
@@ -1254,5 +1253,6 @@ export class HomePage {
     this.events.unsubscribe('menu:opened');
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
     if (this.itemsSubscription) this.itemsSubscription.unsubscribe();
+    this.events.unsubscribe('recommendedItemClick');
   }
 }

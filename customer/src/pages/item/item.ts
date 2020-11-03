@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Platform, Events } from 'ionic-angular';
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -13,7 +13,6 @@ import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
-import { CategoryProvider } from '../../providers/category/category';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
@@ -47,11 +46,13 @@ export class ItemPage {
 
 
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-    public cartProvider: CartProvider, public platform: Platform,
+  constructor(
+    public nav: NavController, public alertController: AlertController, public navParams: NavParams,
+    public cartProvider: CartProvider, public platform: Platform, public events: Events,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
-    public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider, private categoryProvider: CategoryProvider,
-    private commonCodeProvider: CommonCodeProvider) {
+    public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider,
+    private commonCodeProvider: CommonCodeProvider
+  ) {
     this.loadingProvider.dismiss();
     this.item = navParams.get('item');
     this.hasImage = this.itemProvider.hasImage(this.item);
@@ -130,13 +131,14 @@ export class ItemPage {
         this.item.thumbnail, this.ITEM_PHOTO_SIZE
       );
     }
+    this.events.subscribe('recommendedItemClick', item => this.viewRecommended(item));
   }
 
   ionViewWillLeave() {
     if (this.subscription) this.subscription.unsubscribe();
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
-
+    this.events.unsubscribe('recommendedItemClick');
   }
 
   getPromotionsForItemCategory(categoryId) {
@@ -323,10 +325,6 @@ export class ItemPage {
       isBooking: this.isBooking,
       bookingRef: this.bookingRef
     })
-  }
-
-  onImageLoad(e) {
-    e.target.className = "background-secondary";
   }
 
   loadActiveOptionsAndQty() {

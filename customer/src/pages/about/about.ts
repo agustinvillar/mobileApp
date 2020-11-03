@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController } from 'ionic-angular';
+import { Navbar, ModalController, MenuController, Events } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
@@ -97,7 +97,7 @@ export class AboutPage {
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
     public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider, public events: Events
   ) {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
@@ -140,6 +140,7 @@ export class AboutPage {
         this.nav.pop();
       }
     }
+    this.events.subscribe('recommendedItemClick', item => this.viewItem(item));
   }
 
   ionViewWillLeave() {
@@ -151,6 +152,7 @@ export class AboutPage {
       }
       this.categoryItemsSubscription = [];
     }
+    this.events.unsubscribe('recommendedItemClick');
     this.hideLoader();
   }
 
