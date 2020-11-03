@@ -545,6 +545,7 @@ export class SwalProvider {
       "<div class='footer'>" +
       "<ion-row>" +
       '<button id="btnGiveOptionsOk" type="button" role="button" class="button secondary-button">activar ubicación</button>' +
+      '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
       "</ion-row>" +
       "</div>" +
       "</div>";

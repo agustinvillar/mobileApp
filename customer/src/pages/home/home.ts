@@ -41,7 +41,6 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { Constants } from '../../models/constants';
 const FIFTEEN_DAYS = 15;
 
 @Component({
@@ -583,7 +582,7 @@ export class HomePage {
 
   async checkUserPositionAndApplyView() {
     this.user = this.userProvider.getCurrentUser();
-
+    
     if (this.user) {
       if (!this.user.long || !this.user.lat) {
         await this.userProvider.updateUserPosition();
@@ -591,8 +590,13 @@ export class HomePage {
       }
       this.storeProvider.calculateDistance(this.user.lat, this.user.long);
     } else {
-      let userLocation = await this.geolocation.getCurrentPosition();
-      this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
+      try {
+        let userLocation = await this.geolocation.getCurrentPosition();
+        this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
+      } catch(e) {
+        this.loadingProvider.dismiss();
+        this.events.publish('checkLocationEvent');
+      }
     }
   }
 
@@ -662,6 +666,7 @@ export class HomePage {
   }
 
   orderByDistance() {
+    this.events.publish('checkLocationEvent');
     this.filteredStoreList.sort(function(a, b) {
       return a.distanceFromUser - b.distanceFromUser;
     });
@@ -1077,10 +1082,15 @@ export class HomePage {
         long: this.user.long
       }
     } else {
-      let userLocation = await this.geolocation.getCurrentPosition();
-      userDistance = {
-        lat: userLocation.coords.latitude,
-        long: userLocation.coords.longitude
+      try {
+        let userLocation = await this.geolocation.getCurrentPosition();
+        userDistance = {
+          lat: userLocation.coords.latitude,
+          long: userLocation.coords.longitude
+        }
+      } catch(e) {
+        this.loadingProvider.dismiss();
+        this.events.publish('checkLocationEvent');
       }
     }
 

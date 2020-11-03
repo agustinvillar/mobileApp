@@ -694,9 +694,6 @@ export class UserProvider {
         this.currentUser.lat = resp.coords.latitude;
         this.currentUser.long = resp.coords.longitude;
       }
-    }).catch(e => {
-      this.events.publish('checkLocationEvent');
-      throw(e);
     });
   }
   updateUserPositionWithUser(user) {
