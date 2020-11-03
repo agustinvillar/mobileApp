@@ -253,8 +253,8 @@ export class HomePage {
   }
 
   async ionViewWillEnter() {
-    this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.showLoader();
+    this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");
 
@@ -273,14 +273,18 @@ export class HomePage {
     }
     this.storeProvider.storesSubject.take(1).subscribe((stores: Store[]) => {
       this.storesInList = stores;
-      this.initStores();
+      this.initStores().then(()=>{
+        this.hideLoader();
+      });
     });
     this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
       this.itemList = res;      
     })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
-      this.initStores();
+      this.initStores().then(()=>{
+        this.hideLoader();
+      });
     });
     if(!this.categoriesFiltered){
       this.categoriesFiltered = new Array<NewCategory>();
@@ -558,7 +562,6 @@ export class HomePage {
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
     this.getRecommended();
-    this.hideLoader();
   }
 
   checkEmptyList() {
