@@ -37,11 +37,22 @@ page-homeSelector {
   }
   
   .footer-fixed {
-    .link {
-      margin: 0 0 2rem;
+    padding: 0;
+    .bottom-links {
+      margin: 0 0 1.4rem;
+      .separator {
+        margin: 0 0.6rem;
+        color: color($colors, 'primary');
+      }
+      .link {        
+        margin: 0;
+      }
     }
-    .button-inner {
-      font-size: 1.8rem;
+    .button-row {
+      padding: 0 6vw 2vh 6vw;
+      .button-inner {
+        font-size: 1.8rem;
+      }
     }
   }    
 
