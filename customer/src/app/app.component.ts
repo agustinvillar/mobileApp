@@ -41,7 +41,7 @@ import { SwalProvider } from '../providers/swal/swal';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED, NOT_DETERMINED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
 import moment from 'moment';
@@ -151,6 +151,8 @@ export class MyApp {
     }
   ];
 
+  readonly locationDeniedStatus = [ DENIED, DENIED_ONCE, DENIED_ALWAYS ];
+
 
   constructor(
     public platform: Platform, statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
@@ -177,6 +179,7 @@ export class MyApp {
       })
       this.checkVersionCompatibility();
       networkProvider.initializeNetwork();
+      this.checkLocationEventSub();
       this.checkLocationPermission();
       this.startLocationInterval();
       settingsProvider.serverStatus();
@@ -194,7 +197,10 @@ export class MyApp {
       this.intervalProvider.init();
       this.events.subscribe('network:offline', () => {
         this.hideLoader();
-        this.netUnavailable = swalProvider.show(ERROR_CHECK_NETWORK, { title: 'Problema de conexión', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false })
+        this.netUnavailable = swalProvider.showBlockingSwal({
+          content: ERROR_CHECK_NETWORK, 
+          type: 'warning'
+        });
       });
       this.events.subscribe('network:online', () => {
         if (this.netUnavailable) {
@@ -524,7 +530,7 @@ export class MyApp {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
-  activateLocationSwalIos() {
+  activateLocationSwalIos(navPop = false) {
     this.enteredSwal = true;
     this.swalProvider.showActivateLocation();
     let btn = document.getElementById("btnGiveOptionsOk");
@@ -533,7 +539,12 @@ export class MyApp {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
+    btn2.addEventListener("click", () => { 
+      this.commonCodeProvider.setTimeOut(() => { 
+        if (navPop) { this.nav.pop() };
+        Swal.close(); 
+      }, 300); 
+    });
   }
   activateGPS() {
     this.enteredSwal = true;
@@ -557,6 +568,10 @@ export class MyApp {
     });
   }
 
+  checkLocationEventSub() {
+    this.events.subscribe('checkLocationEvent', () => this.checkLocationPermission());
+  }
+
   hideLoader() {
     this.loadingProvider.dismiss();
   }
@@ -566,42 +581,42 @@ export class MyApp {
   }
 
   checkLocationPermission() {
-    if (this.platform.is('cordova')) {
-      if (this.platform.is('android') || this.platform.is('ios')) {
-        this.activateLocationCheck();
-        this.platform.resume.subscribe(() => {
-          Diagnostic.getLocationAuthorizationStatus().then(status => {
-            this.requestAuthorization(status)
-          })
-        });
-      }
+    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+      this.activateLocationCheck();
+      this.platform.resume.subscribe(() => {
+        Diagnostic.getLocationAuthorizationStatus().then(status => {
+          this.requestAuthorization(status)
+        })
+      });
     }
   }
 
-  activateLocationCheck() {
-    Diagnostic.isLocationEnabled().then(success => {
-      if (success) {
-        Diagnostic.isLocationAuthorized().then((auth) => {
-          if (!auth) {
-            Diagnostic.requestLocationAuthorization().then((status) => {
-              if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
-                this.requestAuthorization(status);
-              }
-            });
+  async activateLocationCheck() {
+    try {
+      const success = await Diagnostic.isLocationEnabled();
+      if (!success) { this.activateGPS(); }
+      
+      const auth = await Diagnostic.isLocationAuthorized();
+      if (!auth) {
+        if (this.platform.is('ios')) {
+          const locationAuthStatus = await Diagnostic.getLocationAuthorizationStatus();
+          if (locationAuthStatus.toUpperCase() !== NOT_DETERMINED) {
+            return this.activateLocationSwalIos();
           }
-        });
+        } 
+        const status = await Diagnostic.requestLocationAuthorization();
+        if (this.locationDeniedStatus.includes(status)) {
+          this.requestAuthorization(status);
+        }
       }
-      else {
-        this.activateGPS();
-      }
-    }).catch((e) => {
-      this.nav.setRoot(LocationerrorPage);
-    });
+    } catch(e) {
+      this.nav.setRoot(LocationerrorPage);      
+    }
   }
 
   requestAuthorization(status) {
     if (this.user) {
-      if (status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE) {
+      if (this.locationDeniedStatus.includes(status)) {
         if (this.platform.is('android')) {
           this.activateLocationSwalAndroid();
         } else if (this.platform.is('ios')) {
