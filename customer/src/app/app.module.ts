@@ -149,6 +149,7 @@ import { ResizableImageComponent } from '../components/resizableImage/resizableI
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
+import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -243,7 +244,8 @@ import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent
+    ResizableImageComponent,
+    RecommendedItemsComponent
   ],
   imports: [
     HttpModule,
@@ -348,7 +350,8 @@ import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent
+    ResizableImageComponent,
+    RecommendedItemsComponent
   ],
   providers: [
     LocationAccuracy,

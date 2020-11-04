@@ -50,6 +50,10 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 export class HomePage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly RECOMMENDED_QUANTITY: number = 10;
+  readonly recommendedOptions = {
+    mainTitle: "nuestras recomendaciones:",
+    showStore: true
+  };
   
   // slides for slider
   public slides = [
@@ -167,7 +171,6 @@ export class HomePage {
 
   pageFirstLoad: boolean = true;
   marketPlace: Market;
-  recommendedItems: Array<Item> = [];  
 
   filters = [
     {
@@ -322,18 +325,14 @@ export class HomePage {
       menu.swipeEnable(true);
       this.menuCtrl.enable(true);
     });
-    this.events.subscribe('allRecommendedItemsUpdate', () => {
-      this.getRecommended();
-    });
   }
 
   ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+    this.events.subscribe('recommendedItemClick', item => this.goToRecommendedStore(item));
   }
-
-
 
   marketBackButtonSwal(){
     this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
@@ -552,7 +551,6 @@ export class HomePage {
     this.setStoreExtraData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
-    this.getRecommended();
     this.hideLoader();
   }
 
@@ -1235,12 +1233,6 @@ export class HomePage {
     e.target.className = "background-secondary";
   }
 
-  getRecommended() {
-    if (this.recommendedItems.length == 0) {
-      this.recommendedItems = this.itemProvider.getHomeRecommended(this.processedStoreList, this.RECOMMENDED_QUANTITY);
-    }
-  }
-
   async goToRecommendedStore(item: Item) {
     this.analyticsProvider.logButtonClicked('mn_openRestByRecommendation', 'HOME');
     this.showLoader();
@@ -1252,7 +1244,7 @@ export class HomePage {
     }
   }
 
-  ionViewDidLeave() {
+  ionViewWillLeave() {
     this.platform.registerBackButtonAction(()=>{
       this.nav.pop();
     })
@@ -1261,5 +1253,6 @@ export class HomePage {
     this.events.unsubscribe('menu:opened');
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
     if (this.itemsSubscription) this.itemsSubscription.unsubscribe();
+    this.events.unsubscribe('recommendedItemClick');
   }
 }
