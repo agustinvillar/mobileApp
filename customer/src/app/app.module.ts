@@ -154,25 +154,25 @@ import { NumberVerificationPage } from '../pages/number-verification/number-veri
 //DEPLOY CHANGES
 //TOGGLE TO TESTING
  
-  export const firebaseConfig = {
-    apiKey: "AIzaSyAjcHeybtiiM3torFEsTfQILqSByDSm3A4",
-    authDomain: "comemosya.firebaseapp.com",
-    databaseURL: "https://comemosya.firebaseio.com",
-    projectId: "comemosya",
-    storageBucket: "comemosya.appspot.com",
-    messagingSenderId: "713407117701",
-    appId: "1:713407117701:web:e77c535235529bab",
-    measurementId: "G-S0WTBZJF4E"
- };
 //   export const firebaseConfig = {
-//   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
-//   authDomain: "menootest-9fa5a.firebaseapp.com",
-//   databaseURL: "https://menootest-9fa5a.firebaseio.com",
-//   projectId: "menootest-9fa5a",
-//   storageBucket: "menootest-9fa5a.appspot.com",
-//   messagingSenderId: "152369353977",
-//   appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
-// }; 
+//     apiKey: "AIzaSyAjcHeybtiiM3torFEsTfQILqSByDSm3A4",
+//     authDomain: "comemosya.firebaseapp.com",
+//     databaseURL: "https://comemosya.firebaseio.com",
+//     projectId: "comemosya",
+//     storageBucket: "comemosya.appspot.com",
+//     messagingSenderId: "713407117701",
+//     appId: "1:713407117701:web:e77c535235529bab",
+//     measurementId: "G-S0WTBZJF4E"
+//  };
+  export const firebaseConfig = {
+  apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
+  authDomain: "menootest-9fa5a.firebaseapp.com",
+  databaseURL: "https://menootest-9fa5a.firebaseio.com",
+  projectId: "menootest-9fa5a",
+  storageBucket: "menootest-9fa5a.appspot.com",
+  messagingSenderId: "152369353977",
+  appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
+}; 
 
 @NgModule({
   declarations: [
