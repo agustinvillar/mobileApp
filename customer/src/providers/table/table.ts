@@ -452,7 +452,7 @@ export class TableProvider {
   }
 
   transactionIsOnPayPage(tableOpening, paying, fam?) {
-    return firebase.firestore().runTransaction(t => {
+    return firebase.firestore().runTransaction(t => {      
       let id;
       if (this.currentTableFamily) {
         id = this.currentTableFamily.id;
@@ -461,23 +461,26 @@ export class TableProvider {
       }
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id);
       return t.get(documentReference.ref)
-        .then(doc => {
+        .then(async doc => {
           let family = doc.data();
           let someonePayingForAll = false;
           let tToChange;
+          const store: Store = await this.storeProvider.getStoreById(family.storeId);
           family.tableOpenings.forEach(t => {
             if (t.id != tableOpening.id && t.payingForAll && !t.closed) someonePayingForAll = true;
             if (t.id == tableOpening.id) {
               tToChange = t;
-              t.isPayingFlow = paying
+              t.isPayingFlow = paying;
               t.paidByOther = false;
+              this.calculateTotalToPayFamily(family, null, Number(store.culteryPrice));
             }
           });
           if (!paying && !tToChange.closed && someonePayingForAll) {
             tToChange.paidByOther = true;
           }
           return t.update(documentReference.ref, {
-            tableOpenings: family.tableOpenings,
+            discountAmmount: family.discountAmmount,
+            tableOpenings: family.tableOpenings
           })
         });
     });
@@ -507,6 +510,7 @@ export class TableProvider {
             }
           });
           return t.update(documentReference.ref, {
+            discountAmmount: family.discountAmmount,
             tableOpenings: family.tableOpenings,
             totalToPay: family.totalToPay,
             totalToPayWithPropina: family.totalToPayWithPropina,
