@@ -112,11 +112,11 @@
                 <ion-col>
                   {{ store.name }}
                 </ion-col>
-                <ion-col class="store-rating-container" *ngIf="store.rating > 0">
+                <ion-col class="store-rating-container" *ngIf="!store.isNew && store.rating">
                   <span>{{ store.rating | number:'1.1-1' }}</span>
                   <img src="assets/icon/star_icon.svg" />
                 </ion-col>
-                <ion-col class="store-rating-container" *ngIf="showNewStoreSign(store)" no-padding>
+                <ion-col class="store-rating-container" *ngIf="store.isNew" no-padding>
                   <ion-chip>
                     <ion-label>Nuevo</ion-label>
                   </ion-chip>
