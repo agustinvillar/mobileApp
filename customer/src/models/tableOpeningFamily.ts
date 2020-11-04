@@ -39,7 +39,5 @@ export class TableOpeningFamily {
   discountAmmount?: number;
   artisticCutlery?:number;
   artisticCutleryNumber?:number;
-  totalToPayWithSurcharge?:number;
-  offerCupon?: OfferCupon;
-  discountAmmount?: number;
+  totalToPayWithSurcharge?:number;;
 }
