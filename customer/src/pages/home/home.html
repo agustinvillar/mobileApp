@@ -24,9 +24,9 @@
     </ion-searchbar>
 
     <recommendedItems
-      *ngIf="navigation != 3 && !searchTerm"
-      [store]="store"
-      [recommendedItems]="recommendedItems"
+      *ngIf="navigation != 3 && !searchTerm && processedStoreList"
+      [stores]="processedStoreList"
+      [quantity]="RECOMMENDED_QUANTITY"
       [options]="recommendedOptions"
     >          
     </recommendedItems>

@@ -23,7 +23,6 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 export class ItemPage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly ITEM_PHOTO_SIZE: number = 1400;
-  readonly RECOMMENDED_QUANTITY: number = 5;
   recommendedOptions = {
     mainTitle: 'Sugerencias del restaurante:',
     showPrice: true    
@@ -45,7 +44,6 @@ export class ItemPage {
   bookingSubscription: Subscription;
   hasImage: boolean;
   priceTotal: number;
-  recommendedItems: Array<Item> = [];
   dishesQuantity: Array<{ show: boolean }> = [{ show: true }];
 
 
@@ -116,9 +114,6 @@ export class ItemPage {
           this.nav.popToRoot();
         }
       })
-    }
-    if (this.recommendedItems.length == 0) {
-      this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore, this.item);
     }
   }
 

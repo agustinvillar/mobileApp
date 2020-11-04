@@ -32,7 +32,6 @@ export class ItemProvider {
     });
     let recommendedSub = this.getAllRecommended().subscribe(res => {
       this.allRecommendedItems = res;
-      this.events.publish("allRecommendedItemsUpdate");
     });
 
     this.subscriptionsArray.push(allItemsSub, recommendedSub);

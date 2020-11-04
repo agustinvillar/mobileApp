@@ -3,14 +3,19 @@ import { Events } from 'ionic-angular';
 import { Item } from '../../models/item';
 import { Store } from '../../models/store';
 import { DEFAULT_IMG_PLACEHOLDER } from '../../providers/constants';
+import { ItemProvider } from '../../providers/item/item';
 
 @Component({
   selector: 'recommendedItems',
   templateUrl: 'recommendedItems.html'
 })
 export class RecommendedItemsComponent {
-  @Input('store') store: Store;
-  @Input('recommendedItems') recommendedItems: Array<Item> = [];
+  readonly DEFAULT_RECOMMENDED_QUANTITY: number = 5;
+  readonly DEFAULT_IMG_PLACEHOLDER = DEFAULT_IMG_PLACEHOLDER;
+
+  @Input('stores') stores: Store[];
+  @Input('item') item: Item;
+  @Input('quantity') quantity: number = this.DEFAULT_RECOMMENDED_QUANTITY;
   @Input('options') options: {
     mainTitle?: string,
     showPrice?: boolean,
@@ -22,16 +27,22 @@ export class RecommendedItemsComponent {
     showStore: false,
     isTA: false
   };
+  
+  recommendedItems: Array<Item> = [];
 
-  readonly DEFAULT_IMG_PLACEHOLDER = DEFAULT_IMG_PLACEHOLDER;
-
-  constructor(public events: Events) {}
+  constructor(public events: Events, public itemProvider: ItemProvider) {}
 
   async ngOnInit() {
-    if (!this.store) return;
-    this.recommendedItems.forEach(recommended => {
-      recommended.categoryStore = this.getPromotionsForItemCategory(recommended.categoryId);
-    });
+    if (!this.stores) return;
+
+    if (this.stores.length > 1) {
+      this.recommendedItems = this.itemProvider.getHomeRecommended(this.stores, this.quantity);
+    } else {
+      this.recommendedItems = this.itemProvider.getRecommended(this.quantity, this.stores[0].categoryStore, this.item);
+      this.recommendedItems.forEach(recommended => {
+        recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
+      });
+    }
   }
 
   onImageLoad(e) {
@@ -40,9 +51,5 @@ export class RecommendedItemsComponent {
 
   clickAction(item: Item) {
     this.events.publish('recommendedItemClick', item);
-  }
-
-  getPromotionsForItemCategory(categoryId) {
-    return this.store.categoryStore.find(c => c.id == categoryId);
   }
 }

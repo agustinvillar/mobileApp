@@ -53,7 +53,7 @@ export class HomePage {
   readonly RECOMMENDED_QUANTITY: number = 10;
   readonly recommendedOptions = {
     mainTitle: "nuestras recomendaciones:",
-    showStore: true    
+    showStore: true
   };
   
   // slides for slider
@@ -172,7 +172,6 @@ export class HomePage {
 
   pageFirstLoad: boolean = true;
   marketPlace: Market;
-  recommendedItems: Array<Item> = [];  
 
   filters = [
     {
@@ -326,9 +325,6 @@ export class HomePage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
       this.menuCtrl.enable(true);
-    });
-    this.events.subscribe('allRecommendedItemsUpdate', () => {
-      this.getRecommended();
     });
   }
 
@@ -559,7 +555,6 @@ export class HomePage {
     this.setStoreUserData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
-    this.getRecommended();
     this.hideLoader();
   }
 
@@ -1239,12 +1234,6 @@ export class HomePage {
 
   onImageLoad(e) {
     e.target.className = "background-secondary";
-  }
-
-  getRecommended() {
-    if (this.recommendedItems.length == 0) {
-      this.recommendedItems = this.itemProvider.getHomeRecommended(this.processedStoreList, this.RECOMMENDED_QUANTITY);
-    }
   }
 
   async goToRecommendedStore(item: Item) {

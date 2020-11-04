@@ -321,9 +321,8 @@
 
       <div *ngIf="infoFilter == filters.menu" class="menu-container">
         <recommendedItems
-          *ngIf="menu.length"
-          [store]="store"
-          [recommendedItems]="recommendedItems"
+          *ngIf="menu.length && navigation != 0"
+          [stores]="[store]"
           [options]="recommendedOptions"
         >          
         </recommendedItems>

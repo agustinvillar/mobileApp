@@ -13,11 +13,11 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <div class="menu-container">
-      <recommendedItems
-        [store]="store"
-        [recommendedItems]="recommendedItems"
+      <recommendedItems 
+        *ngIf="menu[0] && menu[0].items" 
+        [stores]="[store]" 
         [options]="recommendedOptions"
-      >          
+      >
       </recommendedItems>
       
       <ng-container *ngFor="let category of menu">

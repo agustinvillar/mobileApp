@@ -47,7 +47,6 @@ export class AboutPage {
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
   readonly STORE_PHOTOS_SIZE: number = 1400;
-  readonly RECOMMENDED_QUANTITY: number = 5;
   recommendedOptions = {
     mainTitle: 'Sugerencias del restaurante:',
     showPrice: true    
@@ -84,7 +83,6 @@ export class AboutPage {
   enteredOnceAlready: boolean = true;
   immediateTA: boolean;
   marketPlace: Market;
-  recommendedItems: Array<Item> = [];
 
   readonly filters = {
     info: 'info',
@@ -308,10 +306,7 @@ export class AboutPage {
           this.isTakeAwayOpen = false;
           this.nav.pop();
         }
-        this.cartProvider.refreshCart();      
-        if (this.navigation != 0 && this.recommendedItems.length == 0) {
-          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore);
-        }
+        this.cartProvider.refreshCart();              
         this.hideLoader();
       })
     )

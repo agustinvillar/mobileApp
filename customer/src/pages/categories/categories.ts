@@ -32,7 +32,6 @@ export class CategoriesPage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
-  readonly RECOMMENDED_QUANTITY: number = 5;
   readonly recommendedOptions = {
     mainTitle: 'Sugerencias del restaurante:',
     showPrice: true    
@@ -55,7 +54,6 @@ export class CategoriesPage {
   enteredOnceAlready: boolean = true;
   storeId:string;
   immediateTA?:boolean;
-  recommendedItems: Array<Item> = [];  
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -67,7 +65,8 @@ export class CategoriesPage {
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
-    this.storeId = this.navParams.get('store').id;
+    this.store = this.navParams.get('store');
+    this.storeId = this.store.id;
     if (this.cart.store && this.cart.store.id != this.storeId) {
       this.cartProvider.clearCart();
       this.cart = this.cartProvider.get();
@@ -156,9 +155,6 @@ export class CategoriesPage {
           }
         }
         this.cartProvider.refreshCart();
-        if (this.recommendedItems.length == 0) {
-          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore);
-        }
         this.hideLoader();
       })
     )
