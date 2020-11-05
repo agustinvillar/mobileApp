@@ -330,7 +330,7 @@ export class TableOpeningLandingPage {
   }
 
   checkStoreCoupons() {
-    if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal) return;
+    if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
     this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
     if (this.storeActiveCoupon) {
       this.showCouponSwal = false;

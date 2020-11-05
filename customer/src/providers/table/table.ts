@@ -840,4 +840,11 @@ export class TableProvider {
     let data = JSON.parse(JSON.stringify(tableOpeningFamily));
     return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
   }
+
+  isSomeonePaying() {
+    for (const tableOpening of this.currentTableFamily.tableOpenings) {
+      if (tableOpening.paidByOther || tableOpening.payingForAll) return true;
+    }
+    return false;
+  }
 }
