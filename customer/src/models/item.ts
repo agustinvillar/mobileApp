@@ -3,6 +3,7 @@ import { ItemReview } from "./item-review";
 import { NewCategory } from "./newCategory";
 import { ItemVariable } from "./itemVariable";
 import { CategoryPromotions } from "./categoryPromotions";
+import { CategoryStore } from "./categoryStore";
 
 export class Item {
   id?: string;
@@ -31,6 +32,7 @@ export class Item {
   softId?: string;
   recommended?: boolean;
   resizedThumbnail?: string;
+  categoryStore?: CategoryStore; 
   constructor() {
   }
 }

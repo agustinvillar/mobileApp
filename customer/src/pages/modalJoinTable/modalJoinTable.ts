@@ -107,7 +107,10 @@ export class ModalJoinTablePage {
         this.swalProvider.showInfo(ERROR_INVALID_CODE_NOT_EXISTS, 'error');
         const error: ErrorLog = {
           error: JSON.stringify(err),
-          extraData: err.toString(),
+          extraData: {
+            qrData: data,
+            error: err.toString()
+          },
           userId: this.user.email,
           page: "ModalJoinTablePage",
           function: "processQR",
@@ -125,29 +128,27 @@ export class ModalJoinTablePage {
       let store: any = res;
       if (store.inProduction && !store.isEditing) {
         if (this.getIfOpen(store, time)) {
-          this.userProvider.updateUserPosition().then(() => {
-            let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-            let tableOpening = new TableOpening();
-            tableOpening.id = Date.now().toString();
-            tableOpening.userId = this.tableProvider.getUserId();
-            tableOpening.storeId = store.id;
-            tableOpening.tableNumber = table.numberId;
-            tableOpening.tableNumberToShow = this.commonCodeProvider.getTableNumberToShow(table);
-            tableOpening.userName = this.user.name;
-            tableOpening.closed = false;
-            tableOpening.openedAt = createdAt;
-            tableOpening.orders = [];
-            tableOpening.totalToPay = 0;
-            tableOpening.userEmail = this.user.email;
-            tableOpening.capacity = table.capacity;
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking ? this.booking.id : null, this.booking ? this.booking.bookingObservations : null).then(suc => {
-              this.events.unsubscribe('foundTableToOpenQR');
-            }, (err) => {
-              this.hideLoader();
-              this.swalProvider.showInfo(err, 'error');
-            })
-          });
+          let now = moment(time, 'YYYY-MM-DD HH:mm');
+          let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+          let tableOpening = new TableOpening();
+          tableOpening.id = Date.now().toString();
+          tableOpening.userId = this.tableProvider.getUserId();
+          tableOpening.storeId = store.id;
+          tableOpening.tableNumber = table.numberId;
+          tableOpening.tableNumberToShow = this.commonCodeProvider.getTableNumberToShow(table);
+          tableOpening.userName = this.user.name;
+          tableOpening.closed = false;
+          tableOpening.openedAt = createdAt;
+          tableOpening.orders = [];
+          tableOpening.totalToPay = 0;
+          tableOpening.userEmail = this.user.email;
+          tableOpening.capacity = table.capacity;
+          this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking ? this.booking.id : null, this.booking ? this.booking.bookingObservations : null).then(suc => {
+            this.events.unsubscribe('foundTableToOpenQR');
+          }, (err) => {
+            this.hideLoader();
+            this.swalProvider.showInfo(err, 'error');
+          })
         } else {
           this.hideLoader();
           this.swalProvider.showInfo(ERROR_STORE_ABOUT_TO_CLOSE, 'error');

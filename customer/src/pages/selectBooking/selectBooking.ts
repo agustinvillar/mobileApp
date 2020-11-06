@@ -267,7 +267,7 @@ export class SelectBookingPage {
     if (booking.shareCode) {
       this.showBookingCode(booking.shareCode);
     } else {
-      this.swalProvider.showConfirm('Ceder', 'confirmBookShare', 'Volver', 'cancelBookingShare', 'Ceder su reserva?', SWAL_GIVE_BOOKING_AWAY, 'warning');
+      this.swalProvider.showConfirm('Ceder', 'confirmBookShare', 'Volver', 'cancelBookingShare', '¿Ceder su reserva?', SWAL_GIVE_BOOKING_AWAY, 'warning');
       let btn = document.getElementById("confirmBookShare");
       btn.addEventListener("click", () => {
         this.loadingProvider.present();

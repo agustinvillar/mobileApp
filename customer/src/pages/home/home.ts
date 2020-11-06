@@ -39,11 +39,9 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { Constants } from '../../models/constants';
-const FIFTEEN_DAYS = 15;
 
 @Component({
   selector: 'page-home',
@@ -53,6 +51,10 @@ const FIFTEEN_DAYS = 15;
 export class HomePage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly RECOMMENDED_QUANTITY: number = 10;
+  readonly recommendedOptions = {
+    mainTitle: "nuestras recomendaciones:",
+    showStore: true
+  };
   
   // slides for slider
   public slides = [
@@ -170,7 +172,6 @@ export class HomePage {
 
   pageFirstLoad: boolean = true;
   marketPlace: Market;
-  recommendedItems: Array<Item> = [];  
 
   filters = [
     {
@@ -325,18 +326,14 @@ export class HomePage {
       menu.swipeEnable(true);
       this.menuCtrl.enable(true);
     });
-    this.events.subscribe('allRecommendedItemsUpdate', () => {
-      this.getRecommended();
-    });
   }
 
   ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+    this.events.subscribe('recommendedItemClick', item => this.goToRecommendedStore(item));
   }
-
-
 
   marketBackButtonSwal(){
     this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
@@ -351,13 +348,10 @@ export class HomePage {
     });
   }
 
-  showNewStoreSign(store: Store){
-    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
-    let diffDays = moment.duration((moment(now, 'YYYY-MM-DD')).diff(moment(store.createdAt, 'YYYY-MM-DD'))).asDays();
-    if(diffDays < FIFTEEN_DAYS && store.rating == 0){
-      return true;
-    }
-    return false;
+  isNewStore(store: Store){
+    const now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
+    const newStoreDate = moment(store.inProductionAt || store.createdAt, 'YYYY-MM-DD');
+    return NEW_STORE_LABEL_DAYS > moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
   }
 
   // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
@@ -555,10 +549,9 @@ export class HomePage {
   async initStores() {    
     this.itemList = this.itemProvider.getAllMemoryNoStore();
     this.applyViewToRestosList();
-    this.setStoreUserData();
+    this.setStoreExtraData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
-    this.getRecommended();
     this.hideLoader();
   }
 
@@ -566,7 +559,7 @@ export class HomePage {
     this.noStoresInList = this.processedStoreList == undefined || this.processedStoreList.length == 0;
   }
 
-  setStoreUserData() {
+  setStoreExtraData() {
     return this.storesInList.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.storesInList[key]);
@@ -574,6 +567,7 @@ export class HomePage {
         this.storesInList[key].isFav = this.user.favorites.includes(value.id);
       }
       this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
+      this.storesInList[key].isNew = this.isNewStore(this.storesInList[key]);
     });
   }
 
@@ -584,7 +578,7 @@ export class HomePage {
 
   async checkUserPositionAndApplyView() {
     this.user = this.userProvider.getCurrentUser();
-
+    
     if (this.user) {
       if (!this.user.long || !this.user.lat) {
         await this.userProvider.updateUserPosition();
@@ -592,8 +586,13 @@ export class HomePage {
       }
       this.storeProvider.calculateDistance(this.user.lat, this.user.long);
     } else {
-      let userLocation = await this.geolocation.getCurrentPosition();
-      this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
+      try {
+        let userLocation = await this.geolocation.getCurrentPosition();
+        this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
+      } catch(e) {
+        this.loadingProvider.dismiss();
+        this.events.publish('checkLocationEvent');
+      }
     }
   }
 
@@ -663,6 +662,7 @@ export class HomePage {
   }
 
   orderByDistance() {
+    this.events.publish('checkLocationEvent');
     this.filteredStoreList.sort(function(a, b) {
       return a.distanceFromUser - b.distanceFromUser;
     });
@@ -1078,10 +1078,15 @@ export class HomePage {
         long: this.user.long
       }
     } else {
-      let userLocation = await this.geolocation.getCurrentPosition();
-      userDistance = {
-        lat: userLocation.coords.latitude,
-        long: userLocation.coords.longitude
+      try {
+        let userLocation = await this.geolocation.getCurrentPosition();
+        userDistance = {
+          lat: userLocation.coords.latitude,
+          long: userLocation.coords.longitude
+        }
+      } catch(e) {
+        this.loadingProvider.dismiss();
+        this.events.publish('checkLocationEvent');
       }
     }
 
@@ -1229,12 +1234,6 @@ export class HomePage {
     e.target.className = "background-secondary";
   }
 
-  getRecommended() {
-    if (this.recommendedItems.length == 0) {
-      this.recommendedItems = this.itemProvider.getHomeRecommended(this.processedStoreList, this.RECOMMENDED_QUANTITY);
-    }
-  }
-
   async goToRecommendedStore(item: Item) {
     this.analyticsProvider.logButtonClicked('mn_openRestByRecommendation', 'HOME');
     this.showLoader();
@@ -1246,7 +1245,7 @@ export class HomePage {
     }
   }
 
-  ionViewDidLeave() {
+  ionViewWillLeave() {
     this.platform.registerBackButtonAction(()=>{
       this.nav.pop();
     })
@@ -1255,5 +1254,6 @@ export class HomePage {
     this.events.unsubscribe('menu:opened');
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
     if (this.itemsSubscription) this.itemsSubscription.unsubscribe();
+    this.events.unsubscribe('recommendedItemClick');
   }
 }
