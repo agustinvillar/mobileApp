@@ -224,8 +224,6 @@ export class TableProvider {
           to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? this.commonCodeProvider.roundNumberTwoDecimals((family.cutlery - tablesPaid) / ((family.tableOpenings.length) - tablesPaidCount)) : 0;
           if (tableOpening && to.id == tableOpening.id) {
             tableOpening.culteryPriceAmount = to.culteryPriceAmount;
-          } else {
-            to.culteryPriceAmount = 0;
           }
         } else {
           to.culteryPriceAmount = 0;
@@ -234,8 +232,6 @@ export class TableProvider {
           to.artisticCutleryNumber = (family.artisticCutleryNumber && family.artisticCutleryNumber > 0) ? this.commonCodeProvider.roundNumberTwoDecimals((family.artisticCutleryNumber - tablesPaidArtisticCount) / ((family.tableOpenings.length) - tablesPaidCount)): 0;
           if (tableOpening && to.id == tableOpening.id) {
             tableOpening.artisticCutleryNumber = to.artisticCutleryNumber;
-          } else {
-            to.artisticCutleryNumber = 0;
           }
         } else {
           to.artisticCutleryNumber = 0;
