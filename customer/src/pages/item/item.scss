@@ -200,52 +200,6 @@ page-item {
       }
     }
 
-    .recommended-container {
-      h3 {
-        padding-left: 1rem;
-      }
-
-      .recommended-row {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        margin: 0 -6.15vw 1.6rem -6.15vw;
-
-        ion-col {
-          flex-grow: 0.5;
-          min-width: 45%;
-
-          p {
-            margin: 0;
-          }
-
-          .recommended-img-div {
-            background-position: center;
-            background-size: cover;
-            margin-bottom: 0.4rem;
-            height: 12vh;
-            border-radius: 8px;
-
-            img {
-              height: 100%;
-              width: 100%;
-              border-radius: 8px;
-              object-fit: cover;
-            }
-          }
-
-          .recommended-name {
-            font-size: 1.2rem;
-          }
-
-          .recommended-price {
-            font-family: Isidora;
-            font-size: 1.8rem;
-            font-weight: 600;
-          }
-        }
-      }
-    }
-
     .add-button-container {
       ion-col {
         .button {

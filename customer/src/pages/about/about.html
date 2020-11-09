@@ -330,33 +330,12 @@
       </div>
 
       <div *ngIf="infoFilter == filters.menu" class="menu-container">
-        <div *ngIf="recommendedItems.length > 0 && menu.length" class="recommended-container">
-          <ion-row>
-            <ion-col>
-              <h2>Sugerencias del restaurante:</h2>
-            </ion-col>
-          </ion-row>
-          <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
-            <ion-col *ngFor="let recommended of recommendedItems" (click)="viewItem(recommended)">
-              <div class="recommended-img-div"
-                [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-                <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
-                </resizableImage>
-              </div>
-              <p class="recommended-name">{{ recommended.name }}</p>
-              <p class="recommended-price" *ngIf="(navigation!=2 || !recommended.priceTA || recommended.priceTa<=0) && ((recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(recommended.categoryId).promotions && getPromotionsForItemCategory(recommended.categoryId).promotions.activated))">
-                ${{ recommended.priceWithDiscount }}
-              </p>
-              <p class="recommended-price" *ngIf="(navigation!=2 || !recommended.priceTA || recommended.priceTA<=0) && ((!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(recommended.categoryId).promotions || (getPromotionsForItemCategory(recommended.categoryId).promotions && !getPromotionsForItemCategory(recommended.categoryId).promotions.activated)))">
-                ${{ recommended.price }}</p>
-              <p class="recommended-price" *ngIf="(navigation==2 && recommended.priceTA && recommended.priceTA>0) && ((recommended.promotions && recommended.promotions.activated) || (getPromotionsForItemCategory(recommended.categoryId).promotions && getPromotionsForItemCategory(recommended.categoryId).promotions.activated))">
-                ${{ recommended.priceWithDiscountTA }}
-              </p>
-              <p class="recommended-price" *ngIf="(navigation==2 && recommended.priceTA && recommended.priceTA>0) && ((!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && (!getPromotionsForItemCategory(recommended.categoryId).promotions || (getPromotionsForItemCategory(recommended.categoryId).promotions && !getPromotionsForItemCategory(recommended.categoryId).promotions.activated)))">
-                ${{ recommended.priceTA }}</p>
-            </ion-col>
-          </ion-row>
-        </div>
+        <recommendedItems
+          *ngIf="menu.length && navigation != 0"
+          [stores]="[store]"
+          [options]="recommendedOptions"
+        >          
+        </recommendedItems>
 
         <div *ngFor="let category of menu" class="category-container">
           <ion-row class="item-title">

@@ -38,6 +38,7 @@ export class Store {
   hasAvailability?: boolean;
   id?: string;
   inProduction?:boolean;
+  inProductionAt?:string;
   instagram?:string;
   isActive?:boolean;
   isBlocked?: boolean;
