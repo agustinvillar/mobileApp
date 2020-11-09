@@ -81,32 +81,34 @@ export class TableProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if (tableOpening.culteryPrice && Number(tableOpening.culteryPrice) > 0) {
-      cutleryPrice = tableOpening.culteryPrice;
-    }
-    cutleryPrice = Number(cutleryPrice);
-    if (tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
-      tableOpening.cutleryPriceTotal = Number((cutleryPrice * tableOpening.culteryPriceAmount).toFixed(2));
-      totalToPay += tableOpening.cutleryPriceTotal;
-    } else {
-      tableOpening.cutleryPriceTotal = 0;
-    }
-    if(tableOpening.artisticCutleryNumber && tableOpening.artisticCutleryNumber > 0){
-      tableOpening.artisticCutleryTotal = artisticCutlery && tableOpening.artisticCutleryNumber ? Number((artisticCutlery * tableOpening.artisticCutleryNumber).toFixed(2)) : 0;
-      totalToPay += tableOpening.artisticCutleryTotal;
-    }else{
-      tableOpening.artisticCutleryTotal =  0;
-    }
-    if (tableOpening.promotionalCode) {
-      let discountAmmount = 0;
-      if (tableOpening.promotionalCode.discountNumber) {
-        discountAmmount = tableOpening.promotionalCode.discountNumber;
-      } else if (tableOpening.promotionalCode.discountPercent) {
-        discountAmmount = totalToPay * (tableOpening.promotionalCode.discountPercent / 100);
+    if(totalToPay>0){
+      if (tableOpening.culteryPrice && Number(tableOpening.culteryPrice) > 0) {
+        cutleryPrice = tableOpening.culteryPrice;
       }
-      totalToPay = totalToPay - discountAmmount;
-      if (totalToPay < 0) {
-        totalToPay = 0;
+      cutleryPrice = Number(cutleryPrice);
+      if (tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
+        tableOpening.cutleryPriceTotal = Number((cutleryPrice * tableOpening.culteryPriceAmount).toFixed(2));
+        totalToPay += tableOpening.cutleryPriceTotal;
+      } else {
+        tableOpening.cutleryPriceTotal = 0;
+      }
+      if(tableOpening.artisticCutleryNumber && tableOpening.artisticCutleryNumber > 0){
+        tableOpening.artisticCutleryTotal = artisticCutlery && tableOpening.artisticCutleryNumber ? Number((artisticCutlery * tableOpening.artisticCutleryNumber).toFixed(2)) : 0;
+        totalToPay += tableOpening.artisticCutleryTotal;
+      }else{
+        tableOpening.artisticCutleryTotal =  0;
+      }
+      if (tableOpening.promotionalCode) {
+        let discountAmmount = 0;
+        if (tableOpening.promotionalCode.discountNumber) {
+          discountAmmount = tableOpening.promotionalCode.discountNumber;
+        } else if (tableOpening.promotionalCode.discountPercent) {
+          discountAmmount = totalToPay * (tableOpening.promotionalCode.discountPercent / 100);
+        }
+        totalToPay = totalToPay - discountAmmount;
+        if (totalToPay < 0) {
+          totalToPay = 0;
+        }
       }
     }
     this.calculateTip(tableOpening, totalToPay);
@@ -222,6 +224,8 @@ export class TableProvider {
           to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? this.commonCodeProvider.roundNumberTwoDecimals((family.cutlery - tablesPaid) / ((family.tableOpenings.length) - tablesPaidCount)) : 0;
           if (tableOpening && to.id == tableOpening.id) {
             tableOpening.culteryPriceAmount = to.culteryPriceAmount;
+          } else {
+            to.culteryPriceAmount = 0;
           }
         } else {
           to.culteryPriceAmount = 0;
@@ -230,6 +234,8 @@ export class TableProvider {
           to.artisticCutleryNumber = (family.artisticCutleryNumber && family.artisticCutleryNumber > 0) ? this.commonCodeProvider.roundNumberTwoDecimals((family.artisticCutleryNumber - tablesPaidArtisticCount) / ((family.tableOpenings.length) - tablesPaidCount)): 0;
           if (tableOpening && to.id == tableOpening.id) {
             tableOpening.artisticCutleryNumber = to.artisticCutleryNumber;
+          } else {
+            to.artisticCutleryNumber = 0;
           }
         } else {
           to.artisticCutleryNumber = 0;
@@ -555,6 +561,7 @@ export class TableProvider {
           return to.id != tableOpening.id;
         })
         family.tableOpenings.push(tableOpening);
+        debugger;
         this.calculateTotalToPayFamily(family, null, culteryPrice);
         let closed = this.evaluateIfClose(family, tableOpening.userId, tableOpening.payingForAll);
         for (let to of family.tableOpenings) {
