@@ -158,32 +158,37 @@ export class UserProvider {
   }
 
   loginWithPhone(email, phone, appVerifier){
-    this.afAuth.auth.signInWithPhoneNumber(phone, appVerifier).then(async confirmationResult =>{ 
-      console.log(confirmationResult.verificationId);
-      let prompt = await this.alertCtrl.create({
-        title: "Ingresa el código de confirmación",
-        inputs: [{ name: 'confirmationCode', placeholder: 'Código de Confirmación'}],
-        buttons: [
-          {
-            text: 'Cancelar',
-            handler: data=>{ console.log('Cancelar'); }
-          },
-          {
-            text: 'Enviar',
-            handler: data=>{
-              confirmationResult.confirm(data.confirmationCode).then(result=>{
-                console.log(result);
-              }).catch(error=>{
-                console.log(error);
-              })
-            }
-          }
-        ],
-      });
-      await prompt.present();
-    }).catch(error=>{
-      console.error('Mensaje NO ENVIADO', error);
-    });
+    return Observable.create(observer=>{
+      this.phoneAuthenticateInDotNet(email, phone).then(token=>{
+        this.afAuth.auth.signInWithPhoneNumber(phone, appVerifier).then(async confirmationResult =>{
+          let prompt = await this.alertCtrl.create({
+            title: "Ingresa el código de confirmación",
+            inputs: [{ name: 'confirmationCode', placeholder: 'Código de Confirmación'}],
+            buttons: [
+              {
+                text: 'Cancelar',
+                handler: data=>{ console.log('Cancelar'); }
+              },
+              {
+                text: 'Enviar',
+                handler: data=>{
+                  confirmationResult.confirm(data.confirmationCode).then(result=>{
+                    this.updateUserPosition();
+                    observer.next()
+                  }).catch(error=>{
+                    console.log(error);
+                  })
+                }
+              }
+            ],
+          });
+          await prompt.present();
+        }).catch(error=>{
+          console.error('Mensaje NO ENVIADO', error);
+        });
+      })
+    })
+
   }
   isLoggedIn() {
     return this.loggedIn;
@@ -671,6 +676,20 @@ export class UserProvider {
         return reject(error);
       });
     });
+  }
+
+  phoneAuthenticateInDotNet(email: string, phone: string){
+    return new Promise<string>((resolve, reject)=>{
+      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      const url = API_URL + 'api/Login/CreateUserMobile';
+      const body = { PhoneNumber: phone, Email: email}
+      this.http.post<JsonWebToken>(url, body, options).subscribe(async response=>{
+        await this.storage.set('token', JSON.stringify(response));
+        return resolve(response.AccessToken)
+      }, error=>{
+        return reject(error);
+      })
+    })
   }
 
   oAuthAuthenticateInDotNet(user: any, source: number) {
