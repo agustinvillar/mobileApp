@@ -158,7 +158,9 @@ export class UserProvider {
   }
 
   loginWithPhone(email, phone, appVerifier){
-    return Observable.create(observer=>{
+    console.log(email);
+    console.log(phone);
+    console.log(appVerifier);
       this.phoneAuthenticateInDotNet(email, phone).then(token=>{
         this.afAuth.auth.signInWithPhoneNumber(phone, appVerifier).then(async confirmationResult =>{
           let prompt = await this.alertCtrl.create({
@@ -174,7 +176,6 @@ export class UserProvider {
                 handler: data=>{
                   confirmationResult.confirm(data.confirmationCode).then(result=>{
                     this.updateUserPosition();
-                    observer.next()
                   }).catch(error=>{
                     console.log(error);
                   })
@@ -187,7 +188,6 @@ export class UserProvider {
           console.error('Mensaje NO ENVIADO', error);
         });
       })
-    })
 
   }
   isLoggedIn() {
@@ -355,6 +355,7 @@ export class UserProvider {
   }
 
   getCurrent() {
+    console.log(this.authUser.uid);
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
 
@@ -681,7 +682,7 @@ export class UserProvider {
   phoneAuthenticateInDotNet(email: string, phone: string){
     return new Promise<string>((resolve, reject)=>{
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-      const url = API_URL + 'api/Login/CreateUserMobile';
+      const url = API_URL + 'api/Login/CreateCustomer';
       const body = { PhoneNumber: phone, Email: email}
       this.http.post<JsonWebToken>(url, body, options).subscribe(async response=>{
         await this.storage.set('token', JSON.stringify(response));

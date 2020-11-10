@@ -11,6 +11,7 @@ import { UserProvider } from '../../providers/user/user';
 export class NumberVerificationPage {
   public recaptchaVerifier: firebase.auth.RecaptchaVerifier;
   phoneNumber: any = '';
+  email: string = ''
   constructor(public navCtrl: NavController,public loadingProvider: LoadingProvider, public navParams: NavParams, private alertCtrl: AlertController,
     public userProvider: UserProvider) {
   }
@@ -22,6 +23,6 @@ export class NumberVerificationPage {
   signIn() {
     const appVerifier = this.recaptchaVerifier;
     const phoneNumberString = "+598" + this.phoneNumber;
-    this.userProvider.loginWithPhone('josebauzanboccardo@gmail.com', phoneNumberString, appVerifier)
+    this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier)
   }
 }
