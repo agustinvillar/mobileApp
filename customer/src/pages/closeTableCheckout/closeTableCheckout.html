@@ -308,6 +308,17 @@
             <ion-col class="unset-grow">-${{ discount.Amount }}</ion-col>
           </ion-row>
         </div>
+        <div *ngIf="tableOpening.storeDiscountAmount && tableOpening.storeDiscountAmount>0">
+          <ion-row>
+            <ion-col>Descuento de la casa <span *ngIf="tableOpening.storeDiscountType == 'percent'">%
+                {{tableOpening.storeDiscountAmount}}</span>
+            </ion-col>
+            <ion-col class="unset-grow"><span
+                *ngIf="tableOpening.storeDiscountType == 'amount'">-${{ tableOpening.storeDiscountAmount }}</span> <span
+                *ngIf="tableOpening.storeDiscountType == 'percent'">-${{ tableOpening.storeDiscountAmountCalculated }}</span>
+            </ion-col>
+          </ion-row>
+        </div>
       </div>
     </div>
 

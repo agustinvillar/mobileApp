@@ -40,4 +40,6 @@ export class TableOpeningFamily {
   totalToPayWithSurcharge?:number;
   offerCupon?: OfferCupon;
   discountAmmount?: number;
+  storeDiscountType?:string;
+  storeDiscountAmount?:number;
 }

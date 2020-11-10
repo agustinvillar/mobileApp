@@ -121,8 +121,6 @@ export class CloseTableCheckoutPage {
       storeId = this.store.id;
     }
     this.user = this.userProvider.getCurrentUser();
-
-
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableFamily = res;
       if (!this.tableOpening || !this.tableOpening.isPayingFlow) {
@@ -523,6 +521,10 @@ export class CloseTableCheckoutPage {
           this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
         } else {
           if (nonCanceledOrders > 0) {
+            if(this.tableFamily.storeDiscountAmount){
+              this.tableOpening.storeDiscountAmount = this.tableFamily.storeDiscountAmount;
+              this.tableOpening.storeDiscountType = this.tableFamily.storeDiscountType;
+            }
             this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.tableFamily.artisticCutlery);
           } else {
             this.tableOpening.totalToPay = 0;

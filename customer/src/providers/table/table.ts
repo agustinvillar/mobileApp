@@ -109,9 +109,10 @@ export class TableProvider {
         totalToPay = 0;
       }
     }
+    totalToPay = this.calculatestoreDiscount(tableOpening,totalToPay);
     this.calculateTip(tableOpening, totalToPay);
     tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
-    tableOpening.totalToPayWithSurcharge = totalToPay
+    tableOpening.totalToPayWithSurcharge = totalToPay;
     if (tableOpening.surcharge){
       tableOpening.totalPaidByClient += tableOpening.surcharge;
       tableOpening.totalToPayWithSurcharge += tableOpening.surcharge;
@@ -140,6 +141,21 @@ export class TableProvider {
     tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
   }
 
+  calculatestoreDiscount(tableOpening, totalToPay) {
+    if(tableOpening.storeDiscountAmount > 0){
+      if (tableOpening.storeDiscountType == 'amount') {
+        tableOpening.storeDiscountAmountCalculated = Number(tableOpening.storeDiscountAmount)
+        totalToPay -= tableOpening.storeDiscountAmountCalculated;
+      } else {
+        tableOpening.storeDiscountAmountCalculated =  Number((totalToPay * (tableOpening.storeDiscountAmount / 100)).toFixed(2))
+        totalToPay -=tableOpening.storeDiscountAmountCalculated;
+      }
+    }else{
+      tableOpening.storeDiscountAmountCalculated = 0;
+    }
+    return this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
+  }
+
   calculateTotalToPayFamily(family: TableOpeningFamily, tableOpeningPaying: TableOpening, culteryPrice) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
@@ -159,6 +175,10 @@ export class TableProvider {
     if (tableOpeningPaying) {
       for (let tableOpening of family.tableOpenings) {
         if (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash && !tableOpening.paymentId)) {
+          if(family.storeDiscountAmount && family.storeDiscountAmount>0){
+            tableOpening.storeDiscountAmount = family.storeDiscountAmount;
+            tableOpening.storeDiscountType = family.storeDiscountType;
+          }
           totalToPay += this.calculateTotalToPay(tableOpening, culteryPrice, culteryPriceArtistic);
           if (culteryPrice > 0) {
             cutleryAmount += tableOpening.culteryPriceAmount;
