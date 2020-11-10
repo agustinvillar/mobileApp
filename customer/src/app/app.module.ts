@@ -149,6 +149,8 @@ import { ResizableImageComponent } from '../components/resizableImage/resizableI
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { NumberVerificationPage } from '../pages/number-verification/number-verification';
+import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
+import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -202,6 +204,7 @@ import { NumberVerificationPage } from '../pages/number-verification/number-veri
     HomePage,
     HelpPage,
     PromotionmodalPage,
+    PrivacyPolicyPage,
     LocationerrorPage,
     IoslocationerrorPage,
     HelpTakeAwayPage,
@@ -245,7 +248,8 @@ import { NumberVerificationPage } from '../pages/number-verification/number-veri
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent
+    ResizableImageComponent,
+    RecommendedItemsComponent
   ],
   imports: [
     HttpModule,
@@ -321,6 +325,7 @@ import { NumberVerificationPage } from '../pages/number-verification/number-veri
     SettingPage,
     PhotosmodalPage,    
     ModalShareReceiptPage,
+    PrivacyPolicyPage,
     ShareAppPage,
     ShareTablePage,
     SplashPage,
@@ -350,7 +355,8 @@ import { NumberVerificationPage } from '../pages/number-verification/number-veri
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent
+    ResizableImageComponent,
+    RecommendedItemsComponent
   ],
   providers: [
     LocationAccuracy,

@@ -16,12 +16,19 @@
       </ion-slide>
     </ion-slides>
   </ion-grid>
+  
   <div *ngIf="showTutorial" class="footer-fixed">
-    <p text-center ion-text color="primary" class="link" (tap)="termsAndConditions()" tappable>
-      Ver términos, condiciones y política de privacidad
-    </p>  
-    <button ion-button block color="primary" (click)="skip()" margin-bottom>
-      aceptar términos y condiciones
-    </button>
+    <ion-row class="bottom-links" text-center>
+      <ion-col>
+        <span class="link" (tap)="termsAndConditions()" tappable>términos y condiciones</span>
+        <span class="separator"> | </span>      
+        <span class="link" (tap)="privacyPolicy()" tappable>política de privacidad</span>
+      </ion-col>
+    </ion-row>
+    <ion-row class="button-row">
+      <button ion-button block color="primary" (click)="skip()" margin-bottom>
+        aceptar términos y condiciones
+      </button>
+    </ion-row> 
   </div>
 </ion-content>

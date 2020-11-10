@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform, Events } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { Item } from "../../models/item";
 import { CartPage } from "../cart/cart";
@@ -29,10 +29,13 @@ import { CategoryPromotions } from '../../models/categoryPromotions';
   templateUrl: 'categories.html'
 })
 export class CategoriesPage {
-  readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
+  readonly recommendedOptions = {
+    mainTitle: 'Sugerencias del restaurante:',
+    showPrice: true    
+  };
   
   store: any;
   isTakeAway: boolean = false;
@@ -45,13 +48,12 @@ export class CategoriesPage {
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
   categoryRoute = CATEGORY_ROUTE;
-  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
+  menu: Array<{ name: string, isActive: boolean, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
   storeId:string;
   immediateTA?:boolean;
-  recommendedItems: Array<Item> = [];  
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -59,11 +61,12 @@ export class CategoriesPage {
     public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider, private swalProvider: SwalProvider,
     public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider,
-    public bookingProvider: BookingProvider,
+    public bookingProvider: BookingProvider, public events: Events
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
-    this.storeId = this.navParams.get('store').id;
+    this.store = this.navParams.get('store');
+    this.storeId = this.store.id;
     if (this.cart.store && this.cart.store.id != this.storeId) {
       this.cartProvider.clearCart();
       this.cart = this.cartProvider.get();
@@ -127,6 +130,7 @@ export class CategoriesPage {
             if (items.length > 0) {
               this.menu.push({
                 name: category.name,
+                isActive: category.isActive,
                 fileName: category.thumbnail,
                 items: items,
                 promotion: category.promotions
@@ -142,6 +146,7 @@ export class CategoriesPage {
             if (items.length > 0) {
               this.menu.push({
                 name: category.name,
+                isActive: category.isActive,
                 fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
                 items: items,
                 promotion: category.promotions
@@ -150,7 +155,6 @@ export class CategoriesPage {
           }
         }
         this.cartProvider.refreshCart();
-        this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStores);
         this.hideLoader();
       })
     )
@@ -209,6 +213,7 @@ export class CategoriesPage {
         }
       }
     });
+    this.events.subscribe('recommendedItemClick', item => this.viewItem(item));
   }
   ionViewDidLeave() {
     this.platform.registerBackButtonAction(() => {
@@ -281,6 +286,7 @@ export class CategoriesPage {
       }
       this.categoryItemsSubscription = [];
     }
+    this.events.unsubscribe('recommendedItemClick');
   }
 
   onImageLoad(e) {

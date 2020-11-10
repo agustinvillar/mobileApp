@@ -275,7 +275,7 @@ export class PayTACheckoutPage {
           this.commonCodeProvider.buttonClickedFalse();
           this.loadingProvider.dismiss();
           this.backToStart();
-          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false);
+          this.swalProvider.showInfo('Tu pedido ha sido generado, a espera de confirmación del local', 'success', 2000, false);
         });
     }).catch(e => {
       this.commonCodeProvider.buttonClickedFalse();

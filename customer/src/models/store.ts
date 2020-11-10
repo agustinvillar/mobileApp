@@ -37,6 +37,7 @@ export class Store {
   hasAvailability?: boolean;
   id?: string;
   inProduction?:boolean;
+  inProductionAt?:string;
   instagram?:string;
   isActive?:boolean;
   isBlocked?: boolean;
@@ -90,6 +91,9 @@ export class Store {
   IMMAuthorization?: string;
   createdAt?: string;
   class?: string;
+  customDates?:Array<CustomDate>;
+  artisticCutleryFlag?:boolean;
+  artisticCutlery?:number;
 
   constructor() {
   }

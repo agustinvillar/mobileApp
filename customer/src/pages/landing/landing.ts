@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, Events, MenuController, Platform, ModalController } from 'ionic-angular';
+import { NavController, Events, MenuController, Platform, ModalController, ModalCmp } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -13,6 +13,9 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LoginPage } from '../login/login';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { TableProvider } from '../../providers/table/table';
+import { QrScannerPage } from '../qrScanner/qrScanner';
+import { App } from 'ionic-angular';
 
 @Component({
   selector: 'page-landing',
@@ -29,12 +32,10 @@ export class LandingPage {
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider, public tableProvider:TableProvider,
+    private app:App
   ) {
-    this.events.subscribe("bookingIsClose", book => {
-      let component = this.navCtrl.getActive().component;
-      if ( component != SelectBookingPage && component!=ModalJoinTablePage)  this.checkBook();
-    })
+
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
@@ -66,23 +67,34 @@ export class LandingPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
+    this.events.subscribe("bookingIsClose", book => {
+      let component =  this.app.getActiveNav().getActive().component
+      if(component == ModalCmp) component =  this.app.getActiveNav().getActive().data.component;
+      if (component != SelectBookingPage && component!=ModalJoinTablePage && component!=QrScannerPage) this.checkBook();
+    })
   }
+
   ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
+    this.events.unsubscribe('bookingIsClose');
   }
 
   checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
-    if (book && !this.swalInprogress) {
+    if (!this.tableProvider.getCurrentTableOpening() && book && !this.swalInprogress && this.navCtrl.getActive().component !== ModalJoinTablePage && this.navCtrl.getActive().component !== QrScannerPage) {
       this.swalInprogress = true;
       this.blockBook = true;
       this.swalProvider.showUpcomingBooking();
       setTimeout(() => {
         let btn = document.getElementById("btnShowBookingsConfirm");
         btn.addEventListener("click", (e) => {
-          this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
-          Swal.close();
+          let component =  this.app.getActiveNav().getActive().component
+          if(component == ModalCmp) component =  this.app.getActiveNav().getActive().data.component;
+          if(!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage){
+            this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
+            Swal.close();
+          }
           this.swalInprogress = false;
         });
         let btn2 = document.getElementById("btnShowBookingsDismiss");
