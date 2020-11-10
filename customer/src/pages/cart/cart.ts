@@ -31,6 +31,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Extra } from '../../models/extra';
 import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { Order } from '../../models/order';
 
 @Component({
   selector: 'page-cart',
@@ -191,12 +192,23 @@ export class CartPage {
 
       if (!this.currentTableOpening.closed) {
         const increDate = await this.generalProvider.getServerIncrementalAndDate();
-        const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
+        const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
 
         try {                
-          await this.orderProvider.add(
-            this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName,logoImage, orderNum
-          );
+          const orders: Order[] = await this.orderProvider.add({
+            items: this.cart.items, 
+            address: address, 
+            tableOpeningFamilyId: this.currentTableFamily.id, 
+            tableOpeningId: this.currentTableOpening.id,  
+            userName: this.currentTableOpening.userName, 
+            guestComment: this.guestComment, 
+            incremental: increDate.Number, 
+            time: increDate.Date, 
+            storeId: storeId, 
+            storeName: storeName,
+            logoImage: logoImage, 
+            orderNum: orderNum
+          });
           this.hideLoader();
           this.swalProvider.showInfo(
             "<p>¡Tu pedido ha sido creado!</p>" +
@@ -218,9 +230,12 @@ export class CartPage {
           await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory());
 
           if (this.srIntegrationProvider.isSRStore(this.store)) {
-            this.srIntegrationProvider.sendOrdersToSoftRestaurant(
-              this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null
-            );
+            this.srIntegrationProvider.sendOrdersToSoftRestaurant({
+              store: this.store, 
+              orders: orders, 
+              tableNumber: this.currentTableOpening.tableNumber, 
+              tableOpening: this.currentTableOpening
+            });
           }
         } catch (e) {
           const error: ErrorLog = {

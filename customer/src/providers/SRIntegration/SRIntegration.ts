@@ -15,11 +15,15 @@ import { SettingsProvider } from '../settings/settings';
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import { CommonCodeProvider } from '../commonCode/commonCode';
+import { CartItem } from '../../models/cart-item';
+import { Order } from '../../models/order';
 
 @Injectable()
 export class SRIntegrationProvider {
-  readonly TA_TABLE_PREFIX = 'TA-';
-  readonly TA_TABLE_CAPACITY = 1;
+  readonly TA_TABLE_PREFIX: string = 'TA-';
+  readonly TA_TABLE_LENGTH: number = 4;
+  readonly TA_TABLE_CAPACITY: number = 1;
+
   private externalTableOpeningCollection: AngularFirestoreCollection<ExternalTableOpening>;
   private externalOrderCollection: AngularFirestoreCollection<ExternalOrder>;
   private defaultCutleryOrder: any = {
@@ -46,7 +50,7 @@ export class SRIntegrationProvider {
   }
 
   isSRStore(store: Store): boolean {
-    return store.softIntegrated && store.softName && store.softId ? true : false;
+    return Boolean(store.softIntegrated && store.softName && store.softId);
   }
 
   getExternalTableOpening(tableFamilyId: string) {
@@ -58,11 +62,20 @@ export class SRIntegrationProvider {
 
   async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, paymentId: number) {
     let createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
-    await this.sendOrdersToSoftRestaurant(store, takeAwayOpening.orders[0].items, createdTableNumber, null, takeAwayOpening);
+    await this.sendOrdersToSoftRestaurant({
+      store: store, 
+      orders: takeAwayOpening.orders, 
+      tableNumber: createdTableNumber, 
+      takeAwayOpening: takeAwayOpening
+    });
     
-    await this.sendCCPaymentToSoftRestaurant(
-      store, takeAwayOpening.totalToPay, paymentId, null, takeAwayOpening.id, createdTableNumber
-    );      
+    await this.sendCCPaymentToSoftRestaurant({
+      store: store, 
+      totalToPay: takeAwayOpening.totalToPay, 
+      paymentId: paymentId, 
+      takeAwayOpeningId: takeAwayOpening.id, 
+      tableNumber: createdTableNumber
+    });
 
     this.closeTakeAwayTable(store, createdTableNumber, takeAwayOpening.id);
   }
@@ -72,6 +85,7 @@ export class SRIntegrationProvider {
       const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening);
       await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, tableOpening.capacity);
       let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      
       this.externalTableOpeningCollection.doc(tableOpening.tableFamilyId).set({
         storeId: store.id,
         storeSoftId: store.softId,
@@ -105,6 +119,7 @@ export class SRIntegrationProvider {
       //check si ya no se habia cerrado la mesa para no duplicar envio a SR
       if (doc.exists && !doc.data().closed) {
         if (consumption) { await this.sendCutlery(store, tableOpeningFamily); }
+
         const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpeningFamily);
         await this.apiStoreProvider.sendTableClosedSR(store, tableNumber, tableOpeningFamily.id)
         
@@ -136,32 +151,43 @@ export class SRIntegrationProvider {
       this.defaultCutleryOrder.quantity = tableOpeningFamily.cutlery; 
       
       const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpeningFamily);
-      await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, [this.defaultCutleryOrder], ''); 
+      await this.apiStoreProvider.sendOrderToStoreSR({
+        store: store, 
+        tableNumber: tableNumber, 
+        orders: [ this.defaultCutleryOrder ]
+      }); 
       this.addExternalTableOrder(tableOpeningFamily.id, [this.defaultCutleryOrder], '');
     }
   }
 
-  async sendFee(store: Store, tableNumber: string | Number, tableOpeningId: string, takeAwayOpeningId: string) { 
+  async sendFee(data: {
+    store: Store, 
+    tableNumber: string | Number, 
+    tableOpeningId?: string, 
+    takeAwayOpeningId?: string
+  }) { 
     const feeAmount = this.settingsProvider.getSurcharge();
     if (feeAmount) {
-      this.defaultFeeOrder.id = store.softFeeId;
+      this.defaultFeeOrder.id = data.store.softFeeId;
       this.defaultFeeOrder.price = feeAmount;
-      await this.apiStoreProvider.sendOrderToStoreSR(
-        store, tableNumber, [this.defaultFeeOrder], ''
-      ); 
+      await this.apiStoreProvider.sendOrderToStoreSR({
+        store: data.store, 
+        tableNumber: data.tableNumber, 
+        orders: [ this.defaultFeeOrder ]
+      }); 
 
-      tableOpeningId ?
-        this.addExternalTableOrder(tableOpeningId, [this.defaultFeeOrder], '') :
-        this.addExternalTakeAwayOrder(takeAwayOpeningId, [this.defaultFeeOrder], '');
+      data.tableOpeningId ?
+        this.addExternalTableOrder(data.tableOpeningId, [this.defaultFeeOrder], '') :
+        this.addExternalTakeAwayOrder(data.takeAwayOpeningId, [this.defaultFeeOrder], '');
     }
   }
 
-  async openTakeAwayTable(store: Store, takeAwayOpeningId: string) {
+  async openTakeAwayTable(store: Store, takeAwayOpeningId: string): Promise<string> {
     try {
-      let tableNumber = this.TA_TABLE_PREFIX + takeAwayOpeningId.slice(takeAwayOpeningId.length - 4);
+      const tableNumber = this.TA_TABLE_PREFIX + takeAwayOpeningId.slice(takeAwayOpeningId.length - this.TA_TABLE_LENGTH);
       await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, this.TA_TABLE_CAPACITY);
 
-      let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      const createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       await this.externalOrderCollection.doc(takeAwayOpeningId).set({
         storeId: store.id,
         storeSoftId: store.softId,
@@ -170,8 +196,7 @@ export class SRIntegrationProvider {
         orders: [],
         createdAt: createdAt
       });
-
-      return tableNumber;
+      return Promise.resolve(tableNumber);
 
     } catch (e) {
       const error: ErrorLog = {
@@ -208,33 +233,42 @@ export class SRIntegrationProvider {
     }
   }
 
-  async sendOrdersToSoftRestaurant(
-    store: Store, items, tableNumber: string | Number, tableOpening: TableOpening, takeAwayOpening: TakeAwayOpening
-  ) {
+  async sendOrdersToSoftRestaurant(data: {
+    store: Store, 
+    orders: Order[], 
+    tableNumber: string | Number, 
+    tableOpening?: TableOpening, 
+    takeAwayOpening?: TakeAwayOpening
+  }) {
     try {
-      let softOrders = this.ConvertOrderToSoftRestaurant(items);      
+      let softOrders = this.convertOrdersToSoftRestaurant(data.orders);      
       let observations = '';
-      if (takeAwayOpening) {
-        observations = takeAwayOpening.observations;
+      if (data.takeAwayOpening) {
+        observations = data.takeAwayOpening.observations;
       } else {
-        if (tableOpening.orders && tableOpening.orders[0]) {
-          observations = tableOpening.orders[0].guestComment;
+        if (data.tableOpening.orders && data.tableOpening.orders[0]) {
+          observations = data.tableOpening.orders[0].guestComment;
         }
       }
+      if (data.tableOpening) { data.tableNumber = this.commonCodeProvider.getTableNumberToShow(data.tableOpening) };
 
-      if (tableOpening) { tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening) };
-      await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, softOrders, observations);      
+      await this.apiStoreProvider.sendOrderToStoreSR({
+        store: data.store, 
+        tableNumber: data.tableNumber, 
+        orders: softOrders, 
+        observations: observations
+      });
 
-      tableOpening ? 
-        this.addExternalTableOrder(tableOpening.tableFamilyId, softOrders, observations) : 
-        await this.addExternalTakeAwayOrder(takeAwayOpening.id, softOrders, observations);
+      data.tableOpening ? 
+        this.addExternalTableOrder(data.tableOpening.tableFamilyId, softOrders, observations) : 
+        await this.addExternalTakeAwayOrder(data.takeAwayOpening.id, softOrders, observations);
     } catch(e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
         function: "sendOrdersToSoftRestaurant SOT24",
         module: "mobileApp",
-        extraData: JSON.stringify(tableOpening)        
+        extraData: JSON.stringify(data.tableOpening)        
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
@@ -242,15 +276,37 @@ export class SRIntegrationProvider {
     }
   }
 
-  async sendCCPaymentToSoftRestaurant(
-    store: Store, totalToPay: Number, paymentId: number, tableFamilyId: string, takeAwayOpeningId: string, tableNumber: string | Number
-  ) {
+  async sendCCPaymentToSoftRestaurant(data: {
+    store: Store, 
+    totalToPay: Number, 
+    paymentId: number, 
+    tableFamilyId?: string, 
+    takeAwayOpeningId?: string, 
+    tableNumber: string | Number
+  }) {
     try {
-      await this.sendFee(store, tableNumber, tableFamilyId, takeAwayOpeningId);
-
-      const payment = await this.paymentProvider.getPaymentInfo(paymentId);
-      await this.apiStoreProvider.sendCCPaymentToSR(store, totalToPay, payment.CardBrand, tableNumber);
-      this.addExternalCCPayment(store, totalToPay, payment.CardBrand, tableNumber, tableFamilyId, takeAwayOpeningId);
+      await this.sendFee({ 
+        store: data.store, 
+        tableNumber: data.tableNumber, 
+        tableOpeningId: data.tableFamilyId, 
+        takeAwayOpeningId: data.takeAwayOpeningId
+      });
+      const payment = await this.paymentProvider.getPaymentInfo(data.paymentId);
+      await this.apiStoreProvider.sendCCPaymentToSR({
+        store: data.store, 
+        totalToPay: data.totalToPay, 
+        payMethod: payment.CardBrand, 
+        tableNumber: data.tableNumber
+      });
+      
+      this.addExternalCCPayment({ 
+        store: data.store, 
+        totalToPay: data.totalToPay, 
+        payMethod: payment.CardBrand, 
+        tableNumber: data.tableNumber, 
+        tableFamilyId: data.tableFamilyId, 
+        takeAwayOpeningId: data.takeAwayOpeningId 
+      });
 
     } catch (e) {
       const error: ErrorLog = {
@@ -265,12 +321,23 @@ export class SRIntegrationProvider {
     }
   }
 
-  async checkSoftRestCCPayment(store: Store, tableOpening: TableOpening, tableFamily: TableOpeningFamily, paymentId: number) {
+  async checkSoftRestCCPayment(data: {
+    store: Store, 
+    tableOpening: TableOpening, 
+    tableFamily: TableOpeningFamily, 
+    paymentId: number
+  }) {
+    const { store, tableOpening, tableFamily, paymentId } = data;
+
     if (this.isSRStore(store)) {    
       const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening);
-      await this.sendCCPaymentToSoftRestaurant(
-        store, tableOpening.totalToPay, paymentId, tableOpening.tableFamilyId, null, tableNumber
-      );
+      await this.sendCCPaymentToSoftRestaurant({
+        store: store, 
+        totalToPay: tableOpening.totalToPay, 
+        paymentId: paymentId, 
+        tableFamilyId: tableOpening.tableFamilyId, 
+        tableNumber: tableNumber
+      });
 
       if (tableFamily.closed) { this.closeTable(store, tableFamily, true); }
     }
@@ -280,78 +347,87 @@ export class SRIntegrationProvider {
     tableFamilyId: string, softOrders: Array<ItemSoftRestaurant>, observations: String
   ) {
     let doc = await this.getExternalTableOpening(tableFamilyId);
-    let tableData = { orders: [...doc.data().orders, ...softOrders] };
+    let tableData = { "orders": [...doc.data().orders, ...softOrders] };
     if (observations) { tableData["notes"] = [...doc.data().notes, observations]; };
 
-    return this.externalTableOpeningCollection.doc(tableFamilyId).update(tableData);
+    this.externalTableOpeningCollection.doc(tableFamilyId).update(tableData);
   }
 
   async addExternalTakeAwayOrder(
     takeAwayOpeningId: string, softOrders: Array<ItemSoftRestaurant>, observations: String
   ) {
     let doc = await this.getExternalTakeAwayOpening(takeAwayOpeningId);
-    let takeAwayData = { orders: [...doc.data().orders, ...softOrders] };
+    let takeAwayData = { "orders": [...doc.data().orders, ...softOrders] };
     if (observations) { takeAwayData["notes"] = [...doc.data().notes, observations]; };
 
     return await this.externalOrderCollection.doc(takeAwayOpeningId).update(takeAwayData);
   }
 
-  async addExternalCCPayment(
-    store: Store, totalToPay: Number, payMethod: string, tableNumber: string | Number, tableFamilyId: string, takeAwayOpeningId: string,
-  ) {
+  async addExternalCCPayment(data: {
+    store: Store, 
+    totalToPay: Number, 
+    payMethod: string, 
+    tableNumber: string | Number, 
+    tableFamilyId: string, 
+    takeAwayOpeningId: string
+  }) {
     let paymentSR = {
-      storeId: store.id, 
-      storeSoftId: store.softId, 
-      tableNumber: tableNumber, 
-      totalToPay: totalToPay, 
-      paymentMethod: payMethod, 
+      storeId: data.store.id, 
+      storeSoftId: data.store.softId, 
+      tableNumber: data.tableNumber, 
+      totalToPay: data.totalToPay, 
+      paymentMethod: data.payMethod, 
       cash: false
     };
 
-    if (tableFamilyId) {
-      let doc = await this.getExternalTableOpening(tableFamilyId);
+    if (data.tableFamilyId) {
+      let doc = await this.getExternalTableOpening(data.tableFamilyId);
       let payments = doc.data().payment ? doc.data().payment : [];
       payments.push(paymentSR);
 
-      this.externalTableOpeningCollection.doc(tableFamilyId).update({
+      this.externalTableOpeningCollection.doc(data.tableFamilyId).update({
         payment: payments
       });
     } else {
-      this.externalOrderCollection.doc(takeAwayOpeningId).update({
+      this.externalOrderCollection.doc(data.takeAwayOpeningId).update({
         payment: paymentSR
       });
     }
   }
 
-  ConvertOrderToSoftRestaurant(orders) {
-    let srOders: Array<ItemSoftRestaurant> = [];
+  convertOrdersToSoftRestaurant(orders: Order[]): ItemSoftRestaurant[] {
+    let srOders: ItemSoftRestaurant[] = [];
     
-    orders.forEach(item => {
-      let srItemOptions: Array<ItemSoftRestaurant> = [];
-      if (item.options){
-        item.options.forEach((option: ItemVariableDetail) => {
-          let itemSoftRestaurantOption : ItemSoftRestaurant = {
-            id: option.softId || '',
-            itemId: item.id,
-            name: option.name,
-            price: option.price,
-            quantity: item.quantity,
-            notes: item.guestComment
-          };
-          srItemOptions.push(itemSoftRestaurantOption);
-        });
-      }
-      let itemSoftRestaurant: ItemSoftRestaurant = {
-        id: item.softId || '',
-        itemId: item.id,
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        variations: srItemOptions,
-        notes: item.guestComment
-      };
-      srOders.push(itemSoftRestaurant);
-    }); 
+    orders.forEach((order: Order) => {      
+      order.items.forEach((item: CartItem) => {
+        let srItemOptions: Array<ItemSoftRestaurant> = [];
+        if (item.options){
+          item.options.forEach((option: ItemVariableDetail) => {
+            let itemSoftRestaurantOption : ItemSoftRestaurant = {
+              id: option.softId || '',
+              itemId: item.id,
+              orderId: order.id,
+              name: option.name,
+              price: option.price,
+              quantity: item.quantity,
+              notes: item.guestComment
+            };
+            srItemOptions.push(itemSoftRestaurantOption);
+          });
+        }
+        let itemSoftRestaurant: ItemSoftRestaurant = {
+          id: item.softId || '',
+          itemId: item.id,
+          orderId: order.id,
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity,
+          variations: srItemOptions,
+          notes: item.guestComment
+        };
+        srOders.push(itemSoftRestaurant);
+      }); 
+    });
     return srOders;
   }
 }

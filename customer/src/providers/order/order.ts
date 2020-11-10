@@ -19,6 +19,7 @@ import { LogProvider } from '../log/log';
 
 @Injectable()
 export class OrderProvider {
+  readonly TAKE_AWAY_HOUR_STRING = "Resto";
   private userId: string;
   currentOrder: any;
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject([]);
@@ -254,51 +255,57 @@ export class OrderProvider {
     }
   }
   // create new order
-  add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
-    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, logoImage, orderNum) {
-    bookingId = bookingId ? bookingId : 0;
-    let orderDate;
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let nowString = now.format("YYYY-MM-DD");
+  async add(data: {
+    items: Array<CartItem>, 
+    address: string, 
+    tableOpeningFamilyId: string, 
+    tableOpeningId: string, 
+    userName: string, 
+    guestComment: any, 
+    incremental: number, 
+    time: string, 
+    storeId: string, 
+    storeName: string, 
+    logoImage: string, 
+    orderNum: string
+  }): Promise<Order[]> {
+    let orders: Order[] = [];
+    let now = moment(data.time, 'YYYY-MM-DD HH:mm');
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-    if (orderType == Enums.orderType.Mesa) {
-      takeAwayHour = "Resto";
-      orderDate = nowStringHours;
-    } else {
-      nowString = moment(bookingDate).format("YYYY-MM-DD");
-      let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
-      orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
-    }
+
     let batch = firebase.firestore().batch();
     let orderRef;
-    for (let i of items) {
+    for (let i of data.items) {
       orderRef = this.afs.collection<Order>('orders').ref.doc();
-      batch.set(orderRef, {
+      const order: Order = {
+        id: orderRef.id,
         userId: this.userId,
-        address: address,
-        tableOpeningFamilyId: tableOpeningFamilyId,
-        tableOpeningId: tableOpeningId,
+        address: data.address,
+        tableOpeningFamilyId: data.tableOpeningFamilyId,
+        tableOpeningId: data.tableOpeningId,
         items: [i],
-        takeAwayHour: takeAwayHour,
-        orderType: orderType,
-        bookingId: bookingId,
-        guestComment: guestComment,
+        takeAwayHour: this.TAKE_AWAY_HOUR_STRING,
+        orderType: Enums.orderType.Mesa,
+        bookingId: 0,
+        guestComment: data.guestComment,
         madeAt: nowStringHours,
-        userName: userName,
-        updatedAt: incremental,
-        orderDate: orderDate,
-        orderNumber: orderNum,
+        userName: data.userName,
+        updatedAt: data.incremental,
+        orderDate: nowStringHours,
+        orderNumber: data.orderNum,
         status: Enums.orderStatus.Preparando,
         total: i.total,
         store: {
-          id: storeId,
-          name: storeName,
-          logoImage: logoImage ? logoImage : "",
+          id: data.storeId,
+          name: data.storeName,
+          logoImage: data.logoImage ? data.logoImage : "",
         }
-      });
+      };
+      orders.push(order);
+      batch.set(orderRef, order);
     }
-    return batch.commit();
+    await batch.commit();
+    return Promise.resolve(orders);
   }
   addOrderTa(
     id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, 
