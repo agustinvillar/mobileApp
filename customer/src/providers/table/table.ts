@@ -123,6 +123,7 @@ export class TableProvider {
       }
     }
     tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpening.totalPaidByClient);
+    debugger;
     return totalToPay;
   }
 

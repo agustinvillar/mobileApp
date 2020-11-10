@@ -433,6 +433,28 @@ export class OrderProvider {
     }
   }
 
+  getBookingOrders(bookId){
+    let order;
+    let orders = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('bookingId', '==', bookId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        if(snapshot.empty){
+          reject(null);
+        }else{
+          snapshot.forEach(doc => {
+            order = doc.data();
+            order.id = doc.id;
+            orders.push(order);
+          });
+          resolve(orders);
+        }
+      });
+    });
+  }
+
   generateId() {
     return this.afs.createId();
   }

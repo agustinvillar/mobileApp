@@ -179,14 +179,21 @@ export class TableOpeningLandingPage {
     this.nav.push(ModalGuestsPage, { tableOpeningFamily: this.tableOpeningFamily });
   }
 
-  closeTable() {
+  async closeTable() {
     this.loadingProvider.present();
     this.countPreparing = 0;
     this.countsPending = 0
     this.countTotalOrders = 0;
+    let bookOrders
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
+    if (this.tableOpeningFamily.bookingId) {
+      await this.orderProvider.getBookingOrders(this.tableOpeningFamily.bookingId).then(res => {
+        bookOrders = res;
+      })
+    }
+    this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
     this.orderProvider.getFamilyOrdersQuery(this.tableOpeningFamily.id).then(res => {
       this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
       this.checkIfPendingOrders(this.tableOpened);
@@ -213,13 +220,35 @@ export class TableOpeningLandingPage {
         let btn2 = document.getElementById("btncheckCartCancel");
         btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
       } else {
-        if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+        if (this.hasConsumption(bookOrders)) {
+          debugger;
           this.presentCloseTableQuestionSwal();
         } else {
           this.presentNoConsumptionSwal();
         }
       }
     });
+  }
+
+  hasConsumption(bookOrders) {
+    debugger;
+    return (this.countTotalOrders && this.countTotalOrders != 0 &&
+      this.countsPending != this.countTotalOrders) ||
+      (this.tableOpened.artisticCutleryNumber &&
+        this.tableOpened.artisticCutleryNumber > 0 &&
+        this.tableOpened.culteryPriceAmount &&
+        this.tableOpened.culteryPriceAmount > 0 &&
+        bookOrders && bookOrders.length > 0 &&
+        this.checkIfActiveBookingOrders(bookOrders))
+
+  }
+
+
+  checkIfActiveBookingOrders(bookOrders) {
+    for (let order of bookOrders) {
+      if (order.status != Enums.orderStatus.Cancelado) return true;
+    }
+    return false;
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
