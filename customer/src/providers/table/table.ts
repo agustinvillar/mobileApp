@@ -175,7 +175,7 @@ export class TableProvider {
     if (tableOpeningPaying) {
       for (let tableOpening of family.tableOpenings) {
         if (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash && !tableOpening.paymentId)) {
-          if(family.storeDiscountAmount && family.storeDiscountAmount>0){
+          if(family.storeDiscountAmount){
             tableOpening.storeDiscountAmount = family.storeDiscountAmount;
             tableOpening.storeDiscountType = family.storeDiscountType;
           }

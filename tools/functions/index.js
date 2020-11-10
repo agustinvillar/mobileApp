@@ -493,6 +493,11 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     if(taOrTo.artisticCutleryNumber && taOrTo.artisticCutleryNumber>0){
       body+=  tableCol1 +`Costo por cubierto artístico `+taOrTo.artisticCutleryNumber+` unidades: `+tableCol2+` $U`+(taOrTo.artisticCutleryTotal)+`</td></tr>`;
     }
+
+    
+    if(taOrTo.storeDiscountAmount && taOrTo.storeDiscountAmount>0){
+      body+=  tableCol1 +`Descuento de la casa `+ (taOrTo.storeDiscountType == 'percent')? '%'+taOrTo.storeDiscountAmount:""+tableCol2+` $`+(taOrTo.storeDiscountAmountCalculated)+`</td></tr>`;
+    }
     
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
         body+=  tableCol1 +`Propina:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
