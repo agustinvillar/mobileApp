@@ -308,7 +308,7 @@ export class OrderProvider {
     return Promise.resolve(orders);
   }
   addOrderTa(
-    id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, 
+    id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: Enums.orderType, 
     takeAwayHour: string, isBooking: boolean, bookingId: any, bookingDate: any, userName: string, 
     guestComment: any, incremental, time, storeId, storeName, logoImage, orderNum, extras: Array<Extra>,
     userPhone: string
