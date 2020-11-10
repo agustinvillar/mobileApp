@@ -22,7 +22,7 @@ export class Order {
   tableOpeningFamilyId?: string;
   tableOpeningId?:string;
   takeAwayHour?: string;
-  orderType: string;
+  orderType: Enums.orderType;
   guestComment?: string;
   bookingId?: any;
   orderDate?:string;

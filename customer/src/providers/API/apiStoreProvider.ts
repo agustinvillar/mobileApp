@@ -29,7 +29,7 @@ export class ApiStoreProvider {
           .append('Authorization', token)
       };
       return this.http.post<any>(url, body, options).toPromise();
-      
+
     } catch(e) {        
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -111,7 +111,7 @@ export class ApiStoreProvider {
   async sendCancelToStoreSR(store: Store, tableNumber: string | Number, orderId: string) {
     try {
       const token = await this.generalProvider.getJsonWebToken();
-      const url = API_URL + 'api/SoftRest/SendOrder';
+      const url = API_URL + 'api/SoftRest/CancelOrder';
       const body = { 
         storeId: Number(store.softId), 
         tableNumber: tableNumber, 

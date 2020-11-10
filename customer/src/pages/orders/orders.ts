@@ -29,6 +29,7 @@ import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { TableOpening } from '../../models/tableOpening';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 
 @Component({
@@ -71,9 +72,8 @@ export class OrdersPage {
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider,
-    public itemProvider: ItemProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider,
-    public notificationProvider:NotificationProvider
+    public takeAwayProvider: TakeAwayOpeningProvider, public notificationProvider: NotificationProvider,
+    public itemProvider: ItemProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -332,7 +332,7 @@ export class OrdersPage {
     if (moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT) {
       this.refundAndCancel(order);
     } else {
-      this.swalProvider.showInfo('No se puede cancelar la orden estando a menos de ' + BOOKING_ORDER_CANCEL_LIMIT + ' minutos de la resera', 'error', null);
+      this.swalProvider.showInfo('No se puede cancelar la orden estando a menos de ' + BOOKING_ORDER_CANCEL_LIMIT + ' minutos de la resera', 'error');
       this.hideLoader();
     }
   }
@@ -372,40 +372,37 @@ export class OrdersPage {
     this.filteredOrders.filter(filteredOrder => { return filteredOrder.id !== order.id; })
   }
 
-  refundAndCancel(order) {
-    this.paymentProvider.refundByOrder(order.id).then(() => {
-      this.cancel(order).then(res => {
-        this.hideLoader();
-      })
-    }).catch(() => {
+  async refundAndCancel(order) {
+    try {
+      await this.paymentProvider.refundByOrder(order.id);
+      await this.cancel(order);      
       this.hideLoader();
-      this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
-    });
+    } catch(e) {
+      this.hideLoader();
+      this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'error');
+    }
   }
 
   cancel(order) {
-    return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+    return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(async () => {
+      this.store = await this.storeProvider.getStoreById(order.store.id);
+      
       if (order.orderType !== Enums.orderType.Reserva) {
+        this.srIntegrationProvider.checkCancelSR(this.store, order);
         this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
         this.notificationProvider.addSoundNotification(order.store.id, Enums.SoundNotificationType.CANCELED_ORDER,null, Number(order.address));
       } else {
-        this.generalProvider.getServerTime().then(time => {
-          this.storeProvider.getStoreById(order.store.id).then(res => {
-            this.store = res;
-            let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let day = this.store.daysSchedule[now.day()];
-            let shift = this.storeProvider.getCurrentShift(day);
+        const time = await this.generalProvider.getServerTime();        
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        let day = this.store.daysSchedule[now.day()];
+        let shift = this.storeProvider.getCurrentShift(day);
 
-            let bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
-            let orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
-            let orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
-            if (orderDate <= shift.closes) {
-              this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
-            }
-          },err=>{
-            this.swalProvider.showInfo(err,'error');
-          });
-        })
+        let bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
+        let orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
+        let orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+        if (orderDate <= shift.closes) {
+          this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
+        }
       }
       this.hideLoader();
     });

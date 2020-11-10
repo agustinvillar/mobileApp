@@ -70,5 +70,9 @@ export enum SoundNotificationType {
     PAYMENT_RECIEVED = 'paymentReceived',
     NEW_BOOKING = 'newBooking',
     CANCELED_BOOKING = 'canceledBooking',
-  }
+}
   
+export enum UpdateType {
+    ADD = 'ADD',
+    CANCEL = 'CANCEL'
+}
