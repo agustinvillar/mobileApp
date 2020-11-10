@@ -153,6 +153,7 @@ export class TableProvider {
     }else{
       tableOpening.storeDiscountAmountCalculated = 0;
     }
+    if(totalToPay<0) totalToPay = 0;
     return this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
   }
 
