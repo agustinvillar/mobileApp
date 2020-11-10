@@ -332,6 +332,7 @@ export class OrderProvider {
     }
     if (items && items.length > 0) {
       this.afs.doc<Order>('orders/' + id).set({
+        id: id,
         userId: this.userId,
         address: address,
         tableOpeningId: tableOpeningId,
