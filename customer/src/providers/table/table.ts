@@ -32,7 +32,6 @@ export class TableProvider {
   public tableOpeningFamilySubject: BehaviorSubject<TableOpeningFamily> = new BehaviorSubject(null);
   private subscriptionCurrentTableFamily: Subscription;
   private tableOpeningFamilyFirstTimeHeard: boolean = true;
-  private hasBookOrders: boolean = false;
 
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
@@ -50,13 +49,6 @@ export class TableProvider {
 
   InitializeSubscriptionToTableOpeningFamily(id) {
     this.subscriptionCurrentTableFamily = this.getTableFamilyFromId(id).subscribe(res => {
-      if(!this.currentTableFamily && res){
-        if (res.bookingId) {
-          this.orderProvider.getBookingOrders(res.bookingId).then(res => {
-            this.hasBookOrders = this.checkIfActiveBookingOrders(res);
-          });
-        }
-      }
       this.currentTableFamily = res;
       this.currentTableOpening = this.getTableOpeningFromFamily();
       this.storeProvider.getStoreById(this.currentTableFamily.storeId).then(res=>{
@@ -104,7 +96,7 @@ export class TableProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if(totalToPay > 0 || this.hasBookOrders){
+    if(totalToPay > 0 || this.currentTableFamily.hasActiveBookOrders){
       if (tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
         tableOpening.cutleryPriceTotal = Number((this.currentTableFamily.culteryPricePerHead * tableOpening.culteryPriceAmount).toFixed(2));
         totalToPay += tableOpening.cutleryPriceTotal;
@@ -394,16 +386,26 @@ export class TableProvider {
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(res => {
-        this.initializeAndAddNotification();
-        this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumber);
-        try {
-          this.checkSoft(tableOpening)
-        } catch (err) {
-          throw err;
-        }
-      })
+      if(bookId) {
+        this.orderProvider.getBookingOrders(bookId).then(res => {
+          this.registerNewFamily(tableOpening, bookId,openingObservations,this.checkIfActiveBookingOrders(res));
+        });
+      }else{
+        this.registerNewFamily(tableOpening, bookId,openingObservations,false);
+      }
     }
+  }
+
+  registerNewFamily(tableOpening, bookId,openingObservations,hasActiveBookOrders){
+    return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null, hasActiveBookOrders).then(res => {
+      this.initializeAndAddNotification();
+      this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumber);
+      try {
+        this.checkSoft(tableOpening)
+      } catch (err) {
+        throw err;
+      }
+    })
   }
 
   initializeAndAddNotification() {
@@ -742,7 +744,7 @@ export class TableProvider {
   // adds tableFamily reference to the user
   // ocuppies table in the store
   // sets the booking to assisted if necessary
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, openingObservations?: string) {
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, openingObservations?: string, hasActiveBookOrders?) {
     tableOpening.totalToPay = 0;
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
@@ -773,6 +775,7 @@ export class TableProvider {
           if (bookId) {
             tableOpeningFamily.bookingId = bookId;
           }
+          tableOpeningFamily.hasActiveBookOrders = hasActiveBookOrders
           tableOpeningFamily.activityLog = new Array<ActivityLog>();
           let mom = this.generalProvider.getCalculatedTime();
           let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
