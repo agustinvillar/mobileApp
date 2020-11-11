@@ -283,7 +283,6 @@ export class SelectBookingPage {
             });
           }
         }, err => {
-          debugger;
           this.showCantCanelSwal();
           this.loadingProvider.dismiss();
         });

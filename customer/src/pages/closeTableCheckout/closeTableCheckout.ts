@@ -101,7 +101,7 @@ export class CloseTableCheckoutPage {
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider,
-    private appRateProvider: ApprateProvider, public notificationProvider:NotificationProvider
+    private appRateProvider: ApprateProvider, public notificationProvider: NotificationProvider
   ) {
 
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -145,6 +145,7 @@ export class CloseTableCheckoutPage {
           this.rut = "";
           if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
             this.culteryPrice = Number(this.store.culteryPrice);
+            this.tableFamily.culteryPricePerHead = this.culteryPrice;
           }
         }
         if (this.tableOpening.confirmationCash) {
@@ -216,6 +217,7 @@ export class CloseTableCheckoutPage {
           this.store = restoExist;
           if (restoExist.cutlery) {
             this.culteryPrice = restoExist.culteryPrice;
+            this.tableFamily.culteryPricePerHead = this.culteryPrice;
           }
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
@@ -235,7 +237,7 @@ export class CloseTableCheckoutPage {
     this.platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
         if (this.nav.canGoBack()) {
-          if (this.tableOpening.payingForAll ) {
+          if (this.tableOpening.payingForAll) {
             this.swalBackNavigationCancelPayForAll();
           } else {
             this.nav.pop();
@@ -307,7 +309,7 @@ export class CloseTableCheckoutPage {
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
     this.stopListeningToSubscription();
-    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), isPOS).then(suc => {
+    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.orderProvider.getFamOrdersMemory(), isPOS).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
       if (!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
     });
@@ -328,7 +330,7 @@ export class CloseTableCheckoutPage {
       }, paymentId => {
         this.commonCodeProvider.buttonClickedFalse();
         this.swalPaymentApproved();
-        this.notificationProvider.addSoundNotification(this.store.id, Enums.SoundNotificationType.PAYMENT_RECIEVED,null, null);
+        this.notificationProvider.addSoundNotification(this.store.id, Enums.SoundNotificationType.PAYMENT_RECIEVED, null, null);
         this.closeTableAndGoHome(paymentId);
       }, () => {
         this.resumeListeningToSubscription();
@@ -351,7 +353,7 @@ export class CloseTableCheckoutPage {
 
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
+    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
       .then(tableFamily => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         if (this.store) {
@@ -517,9 +519,9 @@ export class CloseTableCheckoutPage {
       if (this.tableFamily) {
         this.tableProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
         if (this.tableOpening.payingForAll) {
-          this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
+          this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
         } else {
-          this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.tableFamily.artisticCutlery);
+          this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
         }
         this.evaluateIfDiscountsApply().then(res => {
           let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
@@ -677,7 +679,7 @@ export class CloseTableCheckoutPage {
   }
 
   swalBackNavigationCancelPayForAll() {
-    if(!this.tableFamily.closed && !this.tableOpening.closed){
+    if (!this.tableFamily.closed && !this.tableOpening.closed) {
       this.swalProvider.showConfirm(
         'Ok',
         'btnNewAccOk',
@@ -731,9 +733,9 @@ export class CloseTableCheckoutPage {
       (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
       (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted)
     );
-    if (!this.showTip) { 
-      this.fixedTip(0) ;
-    }else{
+    if (!this.showTip) {
+      this.fixedTip(0);
+    } else {
       if (!this.propina) this.propina = 10;
     }
     this.calculateTotalToPay();

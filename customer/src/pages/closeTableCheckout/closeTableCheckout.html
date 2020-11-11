@@ -260,7 +260,7 @@
         </div>
         <div>
           <ion-row
-            *ngIf="tableOpening && (tableOpening.totalToPayWithPropina && tableOpening.culteryPrice > 0 || tableOpening.cutleryPriceTotal >0 )">
+            *ngIf="tableOpening && tableOpening.cutleryPriceTotal >0 ">
             <ion-col>Costo por cubiertos x{{tableOpening.culteryPriceAmount}}
             </ion-col>
             <ion-col class="unset-grow">

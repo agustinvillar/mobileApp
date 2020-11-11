@@ -112,7 +112,7 @@ export class PageDebtCheckoutPage {
       this.tableOpening = this.moroseDebt.tableOp;
       this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100));
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
+        this.tableFamily.culteryPricePerHead = Number(this.store.culteryPrice);
       }
       this.calculateTotalToPay();
       this.dismiss();
@@ -125,7 +125,7 @@ export class PageDebtCheckoutPage {
       if (restoExist && !restoExist.isEditing) {
         this.store = restoExist;
         if (restoExist.cutlery) {
-          this.tableOpening.culteryPrice = restoExist.culteryPrice;
+          this.tableFamily.culteryPricePerHead = restoExist.culteryPrice;
         }
         this.calculateTotalToPay();
         this.loadingProvider.dismiss();
@@ -173,7 +173,7 @@ export class PageDebtCheckoutPage {
 
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.tableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
+    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.orderProvider.getFamOrdersMemory())
       .then(() => {
         this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
@@ -237,10 +237,11 @@ export class PageDebtCheckoutPage {
         return ord.status != Enums.orderStatus.Cancelado;
       }).length
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
+        this.tableFamily.culteryPricePerHead = Number(this.store.culteryPrice);
       }
       if (nonCanceledOrders > 0) {
-        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice, this.tableFamily.artisticCutlery);
+        this.tableProvider.evaluateCulteryInFamily(this.tableFamily,this.tableOpening);
+        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
       } else {
         this.totalToPay = 0;
       }

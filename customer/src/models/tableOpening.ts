@@ -28,7 +28,6 @@ export class TableOpening implements ISrOpening{
   tableNumberToShow?:number;
   payWithPOS?: boolean;
   paymentId?:string;
-  culteryPrice?:number;
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;

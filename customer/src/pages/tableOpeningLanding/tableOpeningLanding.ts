@@ -65,9 +65,18 @@ export class TableOpeningLandingPage {
     public commonCodeProvider: CommonCodeProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
 
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
+    })
+    this.menuCtrl.enable(false);
     try {
       this.menuCtrl.enable(false);
-      this.user = userProvider.getCurrentUser();
+      this.user = this.userProvider.getCurrentUser();
       this.host = false;
       this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
         try {
@@ -81,6 +90,7 @@ export class TableOpeningLandingPage {
           });
           if (restoExist) {
             this.store = restoExist;
+            if(this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
           }
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
@@ -89,6 +99,7 @@ export class TableOpeningLandingPage {
       this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         try {
           this.tableOpeningFamily = res;
+          if(this.store) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
           if (this.tableOpeningFamily) {
             this.tableOpened = this.tableProvider.getCurrentTableOpening();
             if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
@@ -123,15 +134,6 @@ export class TableOpeningLandingPage {
     } catch (err) {
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
     }
-  }
-
-  ionViewWillEnter() {
-    this.platform.registerBackButtonAction(() => {
-      if (this.nav.canGoBack()) {
-        this.nav.pop();
-      }
-    })
-    this.menuCtrl.enable(false);
   }
 
   ionViewWillLeve() {
@@ -184,19 +186,13 @@ export class TableOpeningLandingPage {
     this.countPreparing = 0;
     this.countsPending = 0
     this.countTotalOrders = 0;
-    let bookOrders
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    if (this.tableOpeningFamily.bookingId) {
-      await this.orderProvider.getBookingOrders(this.tableOpeningFamily.bookingId).then(res => {
-        bookOrders = res;
-      })
-    }
-    this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
     this.orderProvider.getFamilyOrdersQuery(this.tableOpeningFamily.id).then(res => {
       this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
       this.checkIfPendingOrders(this.tableOpened);
+      this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
       this.hideLoader();
       if (this.countPreparing > 0) {
         this.swalProvider.showConfirm(
@@ -220,8 +216,7 @@ export class TableOpeningLandingPage {
         let btn2 = document.getElementById("btncheckCartCancel");
         btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
       } else {
-        if (this.hasConsumption(bookOrders)) {
-          debugger;
+        if (this.hasConsumption()) {
           this.presentCloseTableQuestionSwal();
         } else {
           this.presentNoConsumptionSwal();
@@ -230,25 +225,8 @@ export class TableOpeningLandingPage {
     });
   }
 
-  hasConsumption(bookOrders) {
-    debugger;
-    return (this.countTotalOrders && this.countTotalOrders != 0 &&
-      this.countsPending != this.countTotalOrders) ||
-      (this.tableOpened.artisticCutleryNumber &&
-        this.tableOpened.artisticCutleryNumber > 0 &&
-        this.tableOpened.culteryPriceAmount &&
-        this.tableOpened.culteryPriceAmount > 0 &&
-        bookOrders && bookOrders.length > 0 &&
-        this.checkIfActiveBookingOrders(bookOrders))
-
-  }
-
-
-  checkIfActiveBookingOrders(bookOrders) {
-    for (let order of bookOrders) {
-      if (order.status != Enums.orderStatus.Cancelado) return true;
-    }
-    return false;
+  hasConsumption() {
+    return this.tableProvider.calculateTotalToPay(this.tableOpened) > 0;
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
@@ -278,7 +256,7 @@ export class TableOpeningLandingPage {
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
       setTimeout(function() { Swal.close(); }, 300);
-      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
+      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily});
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
     btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
@@ -319,7 +297,7 @@ export class TableOpeningLandingPage {
   }
 
   executeCloseTableTransaction() {
-    this.tableProvider.transactionCloseTableOpening('', this.tableOpened, this.tableOpened.culteryPrice, this.orderProvider.getFamOrdersMemory()).then(() => {
+    this.tableProvider.transactionCloseTableOpening('', this.tableOpened, this.orderProvider.getFamOrdersMemory()).then(() => {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
       this.hideLoader();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
