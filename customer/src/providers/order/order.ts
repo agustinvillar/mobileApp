@@ -308,7 +308,7 @@ export class OrderProvider {
     return Promise.resolve(orders);
   }
 
-  addOrderTa(data: {
+  async addOrderTa(data: {
     orderId: string, 
     takeAwayOpening: TakeAwayOpening, 
     orderType: Enums.orderType, 
@@ -319,7 +319,8 @@ export class OrderProvider {
     time: string, 
     orderNum: string
   }) {
-    const order = data.takeAwayOpening.orders[0];
+    let order = data.takeAwayOpening.orders[0];
+    order.id = data.orderId;
     if (!order || !order.items) throw "no order error";
 
     const now = moment(data.time, 'YYYY-MM-DD HH:mm');
@@ -330,8 +331,8 @@ export class OrderProvider {
       nowStringHours.format("YYYY-MM-DD HH:mm") :
       moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
     
-    this.afs.doc<Order>('orders/' + data.orderId).set({
-      id: data.orderId,
+    await this.afs.doc<Order>('orders/' + data.orderId).set({
+      id: order.id,
       userId: this.userId,
       tableOpeningId: data.takeAwayOpening.id,
       orderType: data.orderType,
@@ -353,7 +354,8 @@ export class OrderProvider {
         logoImage: order.store.logoImage || ''
       },
       extras: data.takeAwayOpening.extras
-    });
+    });    
+    return Promise.resolve(data.takeAwayOpening);
   }
 
   batchSendPendingToServed(orders) {

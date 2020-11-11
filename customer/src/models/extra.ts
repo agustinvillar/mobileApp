@@ -1,4 +1,5 @@
 export class Extra{
+  softId?: string;
   id?: string;
   name: string;
   price: number;
