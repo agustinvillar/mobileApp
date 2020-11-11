@@ -193,7 +193,7 @@ export class OrderProvider {
     store: Store,
     address?: string, 
     openingId: string, 
-    orderType: string, 
+    orderType: Enums.orderType, 
     takeAwayHour?: string, 
     bookingId?: any, 
     bookingDate?: string, 
@@ -229,7 +229,7 @@ export class OrderProvider {
         storeId: data.store.id,
         storeName: data.store.name,
         printed: false,
-        incremental:increDate.Number,
+        incremental: increDate.Number
       });
 
       //no notificar ordenes de reservas para turnos posteriores al actual

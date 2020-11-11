@@ -301,7 +301,7 @@ export class SRIntegrationProvider {
   }
 
   async checkCancelSR(store: Store, order: Order) {
-    if (!this.isSRStore(store) || orderType.Reserva) return;
+    if (!this.isSRStore(store) || order.orderType === orderType.Reserva) return;
     
     let cancelData: any = {
       store: store,
