@@ -158,9 +158,6 @@ export class UserProvider {
   }
 
   loginWithPhone(email, phone, appVerifier){
-    console.log(email);
-    console.log(phone);
-    console.log(appVerifier);
       this.phoneAuthenticateInDotNet(email, phone).then(token=>{
         this.afAuth.auth.signInWithPhoneNumber(phone, appVerifier).then(async confirmationResult =>{
           let prompt = await this.alertCtrl.create({
@@ -187,9 +184,9 @@ export class UserProvider {
         }).catch(error=>{
           console.error('Mensaje NO ENVIADO', error);
         });
-      })
-
+      });
   }
+
   isLoggedIn() {
     return this.loggedIn;
   }
