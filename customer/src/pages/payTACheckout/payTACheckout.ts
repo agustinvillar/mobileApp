@@ -249,8 +249,6 @@ export class PayTACheckoutPage {
           if (!this.isBooking) {
             orderType = Enums.orderType.TakeAway;
           }
-          let storeId = this.takeAwayOpening.orders[0].store.id;
-          let storeName = this.takeAwayOpening.orders[0].store.name;
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then((orderNum: string) => {
@@ -265,7 +263,16 @@ export class PayTACheckoutPage {
                   time: time, 
                   orderNum: orderNum
                 });
-                this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
+                this.orderProvider.addOrderFamily({ 
+                  items: this.takeAwayOpening.orders[0].items, 
+                  store: this.takeAwayOpening.orders[0].store,
+                  openingId: this.takeAwayOpening.id, 
+                  orderType: orderType, 
+                  takeAwayHour: this.takeAwayOpening.takeAwayHour, 
+                  bookingId: this.bookingRef, 
+                  bookingDate: this.bookingDate, 
+                  userName: this.takeAwayOpening.userName
+                });
               });
             });
           });

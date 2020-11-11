@@ -178,8 +178,6 @@ export class CartPage {
       totalToPay += Number(this.cart.total);
       let items = [];
       let itemMessage = "";
-      let storeId = this.cart.store.id;
-      let storeName = this.cart.store.name;
       let logoImage = this.cart.store.logoImage;
 
       this.addExtrasAsOrder();
@@ -204,8 +202,7 @@ export class CartPage {
             guestComment: this.guestComment, 
             incremental: increDate.Number, 
             time: increDate.Date, 
-            storeId: storeId, 
-            storeName: storeName,
+            store: this.cart.store,
             logoImage: logoImage, 
             orderNum: orderNum
           });
@@ -224,7 +221,14 @@ export class CartPage {
             );
           }
 
-          await this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, null, null, this.currentTableOpening.userName, storeId, storeName);
+          await this.orderProvider.addOrderFamily({
+            items: items, 
+            store: this.cart.store,
+            address: address, 
+            openingId: this.currentTableFamily.id, 
+            orderType: Enums.orderType.Mesa, 
+            userName: this.currentTableOpening.userName
+          });
           this.storeProvider.updateTableNotification(this.store, address);
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
           await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory());

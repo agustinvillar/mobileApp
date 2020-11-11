@@ -11,16 +11,16 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { StoreProvider } from '../store/store';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
-import { Extra } from '../../models/extra';
 import { NotificationProvider } from '../notification/notification';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { Store } from '../../models/store';
 
 
 @Injectable()
 export class OrderProvider {
-  readonly TAKE_AWAY_HOUR_STRING = "Resto";
+  readonly TABLE_TA_HOUR_STRING = "Resto";
   private userId: string;
   currentOrder: any;
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject([]);
@@ -188,64 +188,64 @@ export class OrderProvider {
     return allOtherOrders;
   }
 
-  async addOrderFamily(
-    items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, 
-    takeAwayHour: string, bookingId?: any, bookingDate?: any, userName?: string, 
-    storeId?: string, storeName?: string
-  ) {
-    try {     
-      bookingId = bookingId ? bookingId : 0;
-  
-      let orderDate;
+  async addOrderFamily(data : {
+    items: Array<CartItem>, 
+    store: Store,
+    address?: string, 
+    openingId: string, 
+    orderType: string, 
+    takeAwayHour?: string, 
+    bookingId?: any, 
+    bookingDate?: string, 
+    userName: string
+  }) {
+    try {       
       const increDate = await this.generalProvider.getServerIncrementalAndDate();
       const now = moment(increDate.Date, 'YYYY-MM-DD HH:mm');
       const nowStringHours = now.format("YYYY-MM-DD HH:mm");
-      const time = now.toDate().valueOf();
-      const i = now.day();
-      
-      let nowString = now.format("YYYY-MM-DD");
-      if (orderType == Enums.orderType.Mesa) {
-        takeAwayHour = "Resto";
+        
+      let orderDate;
+      if (data.orderType == Enums.orderType.Mesa) {
         orderDate = nowStringHours;
       } else {
-        nowString = moment(bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+        let nowString = moment(data.bookingDate).format("YYYY-MM-DD");
+        let orderMoment = moment(nowString + " " + data.takeAwayHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
       
       await this.afs.collection<OrderFamily>('orderFamily').add({
         userId: this.userId,
-        address: address,
-        tableOpeningFamilyId: tableOpeningFamilyId,
-        takeAwayHour: takeAwayHour,
-        orderType: orderType,
-        bookingId: bookingId,
+        address: data.address || '',
+        tableOpeningFamilyId: data.openingId,
+        takeAwayHour: data.orderType === Enums.orderType.Mesa ? this.TABLE_TA_HOUR_STRING : data.takeAwayHour,
+        orderType: data.orderType,
+        bookingId: data.bookingId || 0,
         madeAt: nowStringHours,
-        userName: userName,
-        createdAt: time,
+        userName: data.userName,
+        createdAt: now.toDate().valueOf(),
         orderDate: orderDate,
         total: 0,
-        items: items,
-        storeId: storeId,
-        storeName: storeName,
+        items: data.items,
+        storeId: data.store.id,
+        storeName: data.store.name,
         printed: false,
         incremental:increDate.Number,
       });
 
       //no notificar ordenes de reservas para turnos posteriores al actual
-      let sub = this.storeProvider.get(storeId).subscribe(store => {
-        sub.unsubscribe();
+      const i = now.day();
+      this.storeProvider.get(data.store.id).take(1).subscribe(store => {
         let day = store.daysSchedule[i];
         let shift = this.storeProvider.getCurrentShift(day);
-        if (orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
-          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
-          this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_ORDER,null, null);
+        if (data.orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
+          this.adminNotificationBadgesProvider.addNotificationOrder(store.id, data.orderType);
+          this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_ORDER, null, null);
         }
       });
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        extraData: tableOpeningFamilyId,
+        extraData: data.openingId,
         page: "OrderProvider",
         function: "addOrderFamily A423",
         module: "mobileApp"
@@ -263,11 +263,10 @@ export class OrderProvider {
     tableOpeningFamilyId: string, 
     tableOpeningId: string, 
     userName: string, 
-    guestComment: any, 
+    guestComment: string, 
     incremental: number, 
     time: string, 
-    storeId: string, 
-    storeName: string, 
+    store: Store, 
     logoImage: string, 
     orderNum: string
   }): Promise<Order[]> {
@@ -285,7 +284,7 @@ export class OrderProvider {
         tableOpeningFamilyId: data.tableOpeningFamilyId,
         tableOpeningId: data.tableOpeningId,
         items: [i],
-        takeAwayHour: this.TAKE_AWAY_HOUR_STRING,
+        takeAwayHour: this.TABLE_TA_HOUR_STRING,
         orderType: Enums.orderType.Mesa,
         bookingId: 0,
         guestComment: data.guestComment,
@@ -297,8 +296,8 @@ export class OrderProvider {
         status: Enums.orderStatus.Preparando,
         total: i.total,
         store: {
-          id: data.storeId,
-          name: data.storeName,
+          id: data.store.id,
+          name: data.store.name,
           logoImage: data.logoImage ? data.logoImage : "",
         }
       };
