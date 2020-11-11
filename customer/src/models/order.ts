@@ -8,7 +8,7 @@ export class Order {
   total?: number;
   canCancel?: boolean;
   canDelete?: boolean;
-  address: string;
+  address?: string;
   deleted?: boolean;
   status?: Enums.orderStatus;
   madeAt?: string;

@@ -15,6 +15,7 @@ import { Extra } from '../../models/extra';
 import { NotificationProvider } from '../notification/notification';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
 
 @Injectable()
@@ -254,6 +255,7 @@ export class OrderProvider {
       this.logProvider.sendErrorViaEmail(error);
     }
   }
+
   // create new order
   async add(data: {
     items: Array<CartItem>, 
@@ -269,12 +271,11 @@ export class OrderProvider {
     logoImage: string, 
     orderNum: string
   }): Promise<Order[]> {
-    let orders: Order[] = [];
-    let now = moment(data.time, 'YYYY-MM-DD HH:mm');
-    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-
+    const nowStringHours = moment(data.time, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD HH:mm");
+    
     let batch = firebase.firestore().batch();
     let orderRef;
+    let orders: Order[] = [];
     for (let i of data.items) {
       orderRef = this.afs.collection<Order>('orders').ref.doc();
       const order: Order = {
@@ -307,58 +308,53 @@ export class OrderProvider {
     await batch.commit();
     return Promise.resolve(orders);
   }
-  addOrderTa(
-    id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: Enums.orderType, 
-    takeAwayHour: string, isBooking: boolean, bookingId: any, bookingDate: any, userName: string, 
-    guestComment: any, incremental, time, storeId, storeName, logoImage, orderNum, extras: Array<Extra>,
-    userPhone: string
-  ) {
-    bookingId = bookingId ? bookingId : 0;
-    if (!guestComment) {
-      guestComment = "";
-    }
-    let orderDate;
-    let status = Enums.orderStatus.Pendiente;
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let nowString = now.format("YYYY-MM-DD");
-    let nownow = now.format("YYYY-MM-DD HH:mm");
-    let nowStringHours = moment(nowString + " " + takeAwayHour, 'YYYY-MM-DD HH:mm');
-    let nowFormatted = JSON.parse(JSON.stringify(nownow));
-    if (orderType == Enums.orderType.TakeAway) {
-      orderDate = nowStringHours.format("YYYY-MM-DD HH:mm");
-    } else {
-      orderDate = moment(bookingDate).format("YYYY-MM-DD HH:mm");
-      status = Enums.orderStatus.Preparando
-    }
-    if (items && items.length > 0) {
-      this.afs.doc<Order>('orders/' + id).set({
-        id: id,
-        userId: this.userId,
-        address: address,
-        tableOpeningId: tableOpeningId,
-        items: items,
-        takeAwayHour: takeAwayHour,
-        orderType: orderType,
-        guestComment: guestComment,
-        bookingId: bookingId,
-        madeAt: nowFormatted,
-        userName: userName,
-        userPhone: userPhone,
-        updatedAt: incremental,
-        orderDate: orderDate,
-        orderNumber: orderNum,
-        status: status,
-        isReviewed: false,
-        store: {
-          id: storeId,
-          name: storeName,
-          logoImage: logoImage ? logoImage : ""
-        },
-        extras: extras
-      });
-    } else {
-      throw "no order error";
-    }
+
+  addOrderTa(data: {
+    orderId: string, 
+    takeAwayOpening: TakeAwayOpening, 
+    orderType: Enums.orderType, 
+    bookingId: string, 
+    bookingDate: string, 
+    guestComment: string, 
+    incremental: number, 
+    time: string, 
+    orderNum: string
+  }) {
+    const order = data.takeAwayOpening.orders[0];
+    if (!order || !order.items) throw "no order error";
+
+    const now = moment(data.time, 'YYYY-MM-DD HH:mm');
+    const nowStringHours = moment(now.format("YYYY-MM-DD") + " " + data.takeAwayOpening.takeAwayHour, 'YYYY-MM-DD HH:mm');    
+    const nowFormatted = JSON.parse(JSON.stringify(now.format("YYYY-MM-DD HH:mm")));
+
+    const orderDate = data.orderType == Enums.orderType.TakeAway ?
+      nowStringHours.format("YYYY-MM-DD HH:mm") :
+      moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
+    
+    this.afs.doc<Order>('orders/' + data.orderId).set({
+      id: data.orderId,
+      userId: this.userId,
+      tableOpeningId: data.takeAwayOpening.id,
+      orderType: data.orderType,
+      takeAwayHour: data.takeAwayOpening.takeAwayHour,
+      items: order.items,
+      guestComment: data.guestComment || '',
+      bookingId: data.bookingId || 0,
+      madeAt: nowFormatted,
+      userName: data.takeAwayOpening.userName,
+      userPhone: data.takeAwayOpening.userPhone,
+      updatedAt: data.incremental,
+      orderDate: orderDate,
+      orderNumber: data.orderNum,
+      status: data.orderType === Enums.orderType.TakeAway ? Enums.orderStatus.Pendiente : Enums.orderStatus.Preparando,
+      isReviewed: false,
+      store: {
+        id: order.store.id,
+        name: order.store.id,
+        logoImage: order.store.logoImage || ''
+      },
+      extras: data.takeAwayOpening.extras
+    });
   }
 
   batchSendPendingToServed(orders) {
