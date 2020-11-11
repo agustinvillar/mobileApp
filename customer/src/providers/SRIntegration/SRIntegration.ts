@@ -502,25 +502,25 @@ export class SRIntegrationProvider {
           item.options.forEach((option: ItemVariableDetail) => {
             let itemSoftRestaurantOption : ItemSoftRestaurant = {
               id: option.softId || '',
-              itemId: item.id,
+              itemId: item.id || '',
               orderId: order.id,
               name: option.name,
               price: option.price,
               quantity: item.quantity,
-              notes: item.guestComment
+              notes: item.guestComment || ''
             };
             srItemOptions.push(itemSoftRestaurantOption);
           });
         }
         let itemSoftRestaurant: ItemSoftRestaurant = {
           id: item.softId || '',
-          itemId: item.id,
+          itemId: item.id || '',
           orderId: order.id,
           name: item.name,
           price: item.price,
           quantity: item.quantity,
           variations: srItemOptions,
-          notes: item.guestComment
+          notes: item.guestComment || ''
         };
         srOders.push(itemSoftRestaurant);
       }); 
