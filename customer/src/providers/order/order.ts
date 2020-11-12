@@ -15,6 +15,8 @@ import { Extra } from '../../models/extra';
 import { NotificationProvider } from '../notification/notification';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
+import { Payment } from '../../models/payment';
+import { PaymentProvider } from '../payment/payment';
 
 
 @Injectable()
@@ -29,12 +31,15 @@ export class OrderProvider {
 
   private orderCollection: AngularFirestoreCollection<Order>;
   private famOrdersSubscription: Subscription;
+  private payments: Payment[];
 
   constructor(
     public afs: AngularFirestore, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, 
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider:CommonCodeProvider, 
-    public notificationProvider: NotificationProvider, public logProvider: LogProvider
-  ) { }
+    public notificationProvider: NotificationProvider, public logProvider: LogProvider,
+    public paymentProvider: PaymentProvider
+  ) { 
+  }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -254,7 +259,7 @@ export class OrderProvider {
     }
   }
   // create new order
-  add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+  async add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, logoImage, orderNum) {
     bookingId = bookingId ? bookingId : 0;
@@ -272,6 +277,7 @@ export class OrderProvider {
     }
     let batch = firebase.firestore().batch();
     let orderRef;
+    let total;
     for (let i of items) {
       orderRef = this.afs.collection<Order>('orders').ref.doc();
       batch.set(orderRef, {
@@ -300,7 +306,7 @@ export class OrderProvider {
     }
     return batch.commit();
   }
-  addOrderTa(
+  async addOrderTa(
     id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, 
     takeAwayHour: string, isBooking: boolean, bookingId: any, bookingDate: any, userName: string, 
     guestComment: any, incremental, time, storeId, storeName, logoImage, orderNum, extras: Array<Extra>,
@@ -323,6 +329,14 @@ export class OrderProvider {
       orderDate = moment(bookingDate).format("YYYY-MM-DD HH:mm");
       status = Enums.orderStatus.Preparando
     }
+    let total = 0;
+    this.payments = await this.paymentProvider.getAll();
+    const payments = this.payments.filter(p => {
+      return p.taOpening ? p.taOpening.id == tableOpeningId
+        : p.tableOpening.id == tableOpeningId;
+    });
+    if (payments.length == 1)
+      total = payments[0].totalToPay;
     if (items && items.length > 0) {
       this.afs.doc<Order>('orders/' + id).set({
         userId: this.userId,
@@ -334,12 +348,14 @@ export class OrderProvider {
         guestComment: guestComment,
         bookingId: bookingId,
         madeAt: nowFormatted,
+        orderDiscounts: payments[0].discounts,
         userName: userName,
         userPhone: userPhone,
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,
         status: status,
+        totalWithCardDiscounts: total,
         isReviewed: false,
         store: {
           id: storeId,
