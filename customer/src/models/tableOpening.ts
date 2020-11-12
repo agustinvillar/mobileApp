@@ -21,6 +21,7 @@ export class TableOpening implements ISrOpening{
   discountAmmount?: number;
   payMethod?: string;
   storeLogoImage?: string;
+  storeName?:string;
   confirmationCash?: boolean;
   cashPaymentConfirmed?: boolean;
   orders?: Array<Order>;
