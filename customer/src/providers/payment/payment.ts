@@ -218,6 +218,24 @@ export class PaymentProvider {
     }
   }
 
+  getAllPaymentsByUserId(userId){
+    let pay;
+    let payments = [];
+    const db = firebase.firestore();
+    const collection = db.collection('payments');
+    let query = collection.where('userId', '==', userId).orderBy('paymentDate', 'desc')
+    return new Promise<Payment[]>((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          pay = doc.data();
+          pay.id = doc.id;
+          payments.push(pay);
+        });
+        resolve(payments);
+      });
+    });
+  }
+
   updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
     return firebase.firestore().runTransaction(t => {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)

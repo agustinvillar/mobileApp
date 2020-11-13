@@ -306,6 +306,7 @@ export class OrderProvider {
     }
     return batch.commit();
   }
+
   async addOrderTa(
     id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, 
     takeAwayHour: string, isBooking: boolean, bookingId: any, bookingDate: any, userName: string, 
@@ -330,13 +331,14 @@ export class OrderProvider {
       status = Enums.orderStatus.Preparando
     }
     let total = 0;
-    this.payments = await this.paymentProvider.getAll();
-    const payments = this.payments.filter(p => {
+    let discounts = [];
+    this.payments = await this.paymentProvider.getAllPaymentsByUserId(this.userId);
+    const payment = this.payments.find(p => {
       return p.taOpening ? p.taOpening.id == tableOpeningId
         : p.tableOpening.id == tableOpeningId;
     });
-    if (payments.length == 1)
-      total = payments[0].totalToPay;
+    total = payment.totalToPay;
+    discounts = payment.discounts;
     if (items && items.length > 0) {
       this.afs.doc<Order>('orders/' + id).set({
         userId: this.userId,
@@ -348,7 +350,7 @@ export class OrderProvider {
         guestComment: guestComment,
         bookingId: bookingId,
         madeAt: nowFormatted,
-        orderDiscounts: payments[0].discounts,
+        orderDiscounts: discounts,
         userName: userName,
         userPhone: userPhone,
         updatedAt: incremental,
