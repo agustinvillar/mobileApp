@@ -36,8 +36,7 @@ export class OrderProvider {
   constructor(
     public afs: AngularFirestore, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, 
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider:CommonCodeProvider, 
-    public notificationProvider: NotificationProvider, public logProvider: LogProvider,
-    public paymentProvider: PaymentProvider
+    public notificationProvider: NotificationProvider, public logProvider: LogProvider
   ) { 
   }
 
@@ -330,15 +329,6 @@ export class OrderProvider {
       orderDate = moment(bookingDate).format("YYYY-MM-DD HH:mm");
       status = Enums.orderStatus.Preparando
     }
-    let total = 0;
-    let discounts = [];
-    this.payments = await this.paymentProvider.getAllPaymentsByUserId(this.userId);
-    const payment = this.payments.find(p => {
-      return p.taOpening ? p.taOpening.id == tableOpeningId
-        : p.tableOpening.id == tableOpeningId;
-    });
-    total = payment.totalToPay;
-    discounts = payment.discounts;
     if (items && items.length > 0) {
       this.afs.doc<Order>('orders/' + id).set({
         userId: this.userId,
@@ -350,14 +340,12 @@ export class OrderProvider {
         guestComment: guestComment,
         bookingId: bookingId,
         madeAt: nowFormatted,
-        orderDiscounts: discounts,
         userName: userName,
         userPhone: userPhone,
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,
         status: status,
-        totalWithCardDiscounts: total,
         isReviewed: false,
         store: {
           id: storeId,
@@ -431,6 +419,20 @@ export class OrderProvider {
         });
       });
     }
+  }
+
+  updateDiscounts(tableOpeningId, discounts, total){
+  return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpeningId)).get().take(1).subscribe((ord)=>{
+      ord.forEach(o=>{
+        return this.generalProvider.getServerIncremental().then(time=>{
+          this.afs.doc<Order>('orders/' + o.id).update({
+            orderDiscounts: discounts,
+            totalWithCardDiscounts: total,
+            updatedAt: time
+          });
+        });
+      });
+    });
   }
 
   cancelBookingOrders(booking) {

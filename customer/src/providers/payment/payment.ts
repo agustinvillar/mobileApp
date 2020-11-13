@@ -24,6 +24,7 @@ import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
 import { PaymentForEmail, Discount } from '../API/model/PaymentForEmail';
 import { ModalController, Modal } from 'ionic-angular';
 import * as Enums from '../../providers/enums';
+import { OrderProvider } from '../order/order';
 
 @Injectable()
 export class PaymentProvider {
@@ -39,7 +40,7 @@ export class PaymentProvider {
 
   constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
-    private modalCtrl: ModalController) {
+    private modalCtrl: ModalController, private orderProvider: OrderProvider) {
   }
 
   init(userId) {
@@ -155,6 +156,8 @@ export class PaymentProvider {
             discounts: payment.Discounts.map(d => {
               return { amount: d.Amount, name: d.Name, type: d.Type }
             })
+          }).then(()=>{
+            this.orderProvider.updateDiscounts(taOpening.id, payment.Discounts, payment.Amount);
           }).catch(error => { throw error; })
         }).catch((e) => {
           const error: ErrorLog = {
