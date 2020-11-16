@@ -107,6 +107,12 @@ export class CommonCodeProvider {
     if (!store.availability || (store.daysSchedule && store.daysSchedule[i] && !store.daysSchedule[i].open)) {
       return { text: 'Cerrado hoy', status: false };
     }
+    if (store.closedDaysCalendar) {
+      let isDayInClosedDays = store.closedDaysCalendar.find(time => {
+        return moment(time, 'YYYY-MM-DD').format('YYYY-MM-DD') == date.format('YYYY-MM-DD');
+      });
+      if (isDayInClosedDays) return { text: 'Cerrado por el día', status: false };
+    }
     if (!store.daysSchedule || !store.daysSchedule[i]) {
       return { text: 'Sin horarios', status: false };
     }
@@ -473,7 +479,7 @@ export class CommonCodeProvider {
   getTableNumberToShow(table) {
     if (table.tableNumberToShow) return table.tableNumberToShow;
     else if (table.numberToShow) return table.numberToShow;
-    else if (table.tableNumber ) return table.tableNumber; 
+    else if (table.tableNumber) return table.tableNumber;
     else return table.tableNumberId;
   }
 
