@@ -189,21 +189,7 @@ export class PayTACheckoutPage {
   }
 
   async payWithCard() {
-    if (this.takeAwayOpening.offerCupon) {
-      try {
-        const user = await this.offerCuponProvider.transactionCouponUpdate({ 
-          'coupon': this.takeAwayOpening.offerCupon, 
-          'action': 'add',
-          'takeAwayOpening': this.takeAwayOpening
-        });
-        this.user.offerCupons = user.offerCupons;
-      } catch (e) {
-        this.logError('payWithCard', e);
-        this.takeAwayOpening.offerCupon = null;
-        return this.calculateTotalToPay();
-      }  
-    }
-    
+    await this.checkCouponUse();    
     this.loadingProvider.dismiss();
     const total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
       this.takeAwayOpening.totalToPay
@@ -215,18 +201,13 @@ export class PayTACheckoutPage {
       entityId: this.entityId,
       store: this.store,
       card: this.selectedCard,
-      fingerPrint: this.fingerPrintSessionId
+      fingerPrint: this.fingerPrintSessionId,
+      offerCupons: [ this.takeAwayOpening.offerCupon || null ]
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, async() => {
       this.loadingProvider.present();
-      if (this.takeAwayOpening.offerCupon) {
-        await this.offerCuponProvider.transactionCouponUpdate({ 
-          'coupon': this.takeAwayOpening.offerCupon, 
-          'action': 'remove',
-          'takeAwayOpening': this.takeAwayOpening
-        });
-      }
+      await this.revertUsedCoupon();
       this.calculateTotalToPay();
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
@@ -535,6 +516,36 @@ export class PayTACheckoutPage {
       }
     }
     return totalDiscounts;
+  }
+
+  async checkCouponUse() {
+    try {
+      if (!this.takeAwayOpening.offerCupon) return;
+
+      const user = await this.offerCuponProvider.transactionCouponUpdate({ 
+        coupon: this.takeAwayOpening.offerCupon, 
+        action: 'add',
+        takeAwayOpening: this.takeAwayOpening
+      });
+      this.user.offerCupons = user.offerCupons;
+    } catch (e) {
+      this.logError('checkCouponUse', e);
+      this.takeAwayOpening.offerCupon = null;
+      return this.calculateTotalToPay();
+    }
+  }
+
+  async revertUsedCoupon() {
+    try {
+      if (!this.takeAwayOpening.offerCupon) return;
+      await this.offerCuponProvider.transactionCouponUpdate({ 
+        coupon: this.takeAwayOpening.offerCupon, 
+        action: 'remove',
+        takeAwayOpening: this.takeAwayOpening
+      });
+    } catch (e) {
+      this.logError('revertUsedCoupon', e);
+    }
   }
 
   logError(method: string, e: string) {
