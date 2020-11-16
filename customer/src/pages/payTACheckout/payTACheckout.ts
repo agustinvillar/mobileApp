@@ -202,7 +202,8 @@ export class PayTACheckoutPage {
       store: this.store,
       card: this.selectedCard,
       fingerPrint: this.fingerPrintSessionId,
-      offerCupons: [ this.takeAwayOpening.offerCupon || null ]
+      offerCupons: [ this.takeAwayOpening.offerCupon || null ],
+      discountAmount: this.takeAwayOpening.discountAmmount
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, async() => {

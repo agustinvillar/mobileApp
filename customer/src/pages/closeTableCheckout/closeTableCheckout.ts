@@ -315,11 +315,13 @@ export class CloseTableCheckoutPage {
 
   payWithCreditCard() {
     this.tableOpening.isPayingFlow = true;
-    this.stopListeningToSubscription();
+    this.stopListeningToSubscription();    
     this.tableProvider.transactionIsOnPayPage(this.tableOpening, true).then(res => {
       let offerCupons = [];
+      let offerCouponDiscount = 0;
       if (this.tableOpening.offerCupon || (this.tableOpening.payingForAll && this.tableFamily.offerCupon)) {
         offerCupons.push(this.tableFamily.offerCupon)
+        offerCouponDiscount = this.tableFamily.discountAmmount ? this.tableFamily.discountAmmount : this.tableOpening.discountAmmount;
       }
       const modal = this.paymentProvider.getPaymentModal({
         amount: this.payAmount(),
@@ -329,7 +331,8 @@ export class CloseTableCheckoutPage {
         card: this.selectedCard,
         service: this.tableOpening.propina,
         fingerPrint: this.fingerPrintSessionId,
-        offerCupons: offerCupons
+        offerCupons: offerCupons,
+        discountAmount: offerCouponDiscount
       }, paymentId => {
         this.commonCodeProvider.buttonClickedFalse();
         this.swalPaymentApproved();

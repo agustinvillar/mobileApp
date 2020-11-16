@@ -307,20 +307,12 @@ export class PaymentProvider {
 
   public getPaymentModal(data: {
     amount: number, type: PaymentOrderType, entityId: string, store: Store, 
-    card?: Card, service?: number, fingerPrint?: string, offerCupons?: OfferCupon[]
+    card?: Card, service?: number, fingerPrint?: string, offerCupons?: OfferCupon[],
+    discountAmount?: number
   },
     successCallback: (paymentId: number) => void, failCallback: () => void): Modal {
     const page = this.getPaymentPage(data.store);
-    const modal = this.modalCtrl.create(page, {
-      amount: data.amount,
-      type: data.type,
-      store: data.store,
-      service: data.service,
-      card: data.card,
-      entityId: data.entityId,
-      fingerPrint: data.fingerPrint,
-      offerCupons: data.offerCupons
-    });
+    const modal = this.modalCtrl.create(page, data);
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true)
         successCallback(data.PaymentId);
