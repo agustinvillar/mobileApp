@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController, Events } from 'ionic-angular';
+import { Navbar, ModalController, MenuController, Events, Keyboard } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
@@ -83,6 +83,8 @@ export class AboutPage {
   enteredOnceAlready: boolean = true;
   immediateTA: boolean;
   marketPlace: Market;
+  searchTerm: string;
+  searchPlaceholder: string = "Busca por plato o por categoría";
 
   readonly filters = {
     info: 'info',
@@ -99,7 +101,7 @@ export class AboutPage {
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
     public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider,
-    private analyticsProvider: AnalyticsProvider, public events: Events
+    private analyticsProvider: AnalyticsProvider, public events: Events, private keyboard: Keyboard
   ) {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
@@ -248,7 +250,6 @@ export class AboutPage {
     this.categoryItemsSubscription.push(
       this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
         if (res.length === 0) { return; }
-
         let aux: any = res;
         this.menu = [];
         this.store.categoryStore = this.store.categoryStore.sort(function(a, b) {
@@ -560,6 +561,85 @@ export class AboutPage {
         const resizedPhoto = await this.commonCodeProvider.getResizedImg(photo, this.STORE_PHOTOS_SIZE);
         this.store.resizedPhotos.push({ resized: resizedPhoto, original: photo });
       }
+    }
+  }
+
+  triggerInput(ev: any) {
+    let val = ev.target.value;
+    this.searchTerm = val;
+    if(this.searchTerm == ""){
+      if(this.subscription){
+        this.subscription.unsubscribe();
+      }
+      this.initItemsSubs();
+    }
+    else{
+      this.applyNameFilter();
+    }
+  }
+
+  logFocus(){
+    this.analyticsProvider.logButtonClicked('mn_searchItemAbout', 'ABOUT');
+  }
+
+  closeKeyboard(){
+    this.keyboard.close();
+  }
+
+  onCancelSearch(ev: any) {
+    this.searchTerm = "";
+    if(this.subscription){
+      this.subscription.unsubscribe();
+    }
+    this.initItemsSubs();
+  }
+
+  searchByWord() {
+    if (this.searchTerm && this.searchTerm.trim() != '') {
+      this.filterBySearchTerm(this.searchTerm);
+    }
+  }
+
+  async filterBySearchTerm(searchTerm: String) {
+    this.menu.forEach(cat=>{
+     cat.items = cat.items.filter((item: Item) => {
+        // fix para items viejos con category como Object en vez de String
+        let category;
+        let auxOldItem: any = item;
+        if (typeof (item.category) === 'string') {
+          category = item.category;
+        } else if (auxOldItem.category.name) {
+          category = auxOldItem.category.name;
+        }
+        return this.compareSearchStrings(item.name, searchTerm)
+          || this.compareSearchStrings(category, searchTerm)
+          || this.compareSearchStrings(item.description, searchTerm)
+          || (item.customCategory && this.searchInCategoryFilters(item, searchTerm));
+      });
+    });
+  }
+
+  compareSearchStrings(compareTo: String, searchTerm: String) {
+    if (searchTerm && compareTo &&
+      compareTo.toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+        .toLowerCase()
+        .indexOf(searchTerm.toLowerCase()) > -1
+    ) { return true; }
+    return false;
+  }
+
+  searchInCategoryFilters(item: Item, searchTerm: String) {
+    for (let catFilter of item.categoryFilters) {
+      if (this.compareSearchStrings(catFilter.name, searchTerm)) { return true; }
+    }
+    return false;
+  }
+
+  applyNameFilter(){
+    if(this.searchTerm){
+      this.searchByWord();
     }
   }
 }

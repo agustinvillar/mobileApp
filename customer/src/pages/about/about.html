@@ -326,9 +326,11 @@
           [options]="recommendedOptions"
         >          
         </recommendedItems>
-
+        <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
+        (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>
+      </ion-searchbar>
         <div *ngFor="let category of menu" class="category-container">
-          <ion-row class="item-title">
+          <ion-row *ngIf="category.items.length > 0" class="item-title">
             <ion-col>{{ category.name }}</ion-col>
             <div>
               <ion-col *ngIf="category.promotion && category.promotion.activated">
