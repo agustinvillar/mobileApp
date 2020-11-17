@@ -15,5 +15,24 @@
     "offline" : "Sin conexión",
     "noName" : "Sin nombre",
     "FaqTitle" : "FAQ"
-	}
+  },
+  "app_android": {
+    "emailEt": "Email",
+    "nameEt": "Nombre",
+    "phoneNumberEt": "Teléfono",
+    "prechat_screen_text": "Sólo necesitamos algunos datos para poder comenzar!",
+    "start_conversation": "Iniciar Chat",
+    "default_start_new_conversation": "Iniciar nuevo chat",
+    "prechat_screen_toast_error_message": "Por favor, ingrese un teléfono o email",
+    "invalid_email_id": "Por favor, ingrese una dirección de email válidao",
+    "JUST_NOW": "Justo ahora",
+    "YESTERDAY": "Ayer",
+    "km_read": "Leer",
+    "km_not_read": "Aún no leído",
+    "km_not_sent": "No enviado",
+    "attachment_string": "Adjunto",
+    "user_logout_info": "Desonectado satisfactoriamente",
+    "please_wait_info": "Por favor, espere un momento",
+    "enter_message_hint": "Escribir ..."
+  }
 }

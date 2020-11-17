@@ -256,7 +256,7 @@ export class PayTACheckoutPage {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
                 this.orderProvider.addOrderTa(this.entityId, this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, logoImage, orderNum, this.takeAwayOpening.extras, this.takeAwayOpening.userPhone);
-                this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
+                this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
               });
             });
           });
@@ -278,7 +278,7 @@ export class PayTACheckoutPage {
           this.commonCodeProvider.buttonClickedFalse();
           this.loadingProvider.dismiss();
           this.backToStart();
-          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false);
+          this.swalProvider.showInfo('Tu pedido ha sido generado, a espera de confirmación del local', 'success', 2000, false);
         });
     }).catch(e => {
       this.commonCodeProvider.buttonClickedFalse();

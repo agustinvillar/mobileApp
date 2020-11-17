@@ -42,6 +42,26 @@ export class SwalProvider {
     });
   }
 
+  showBlockingSwal(data: {
+    content: string,
+    type: string,
+    timer?: number,
+    customClass?: string
+  }) {
+    const message = this.getInfoHtml(data.content, data.type);
+    let options = {
+      showConfirmButton: false,
+      showCancelButton: false,
+      showCloseButton: false,
+      allowOutsideClick: false,
+      allowEnterKey: false,
+      allowEscapeKey: false
+    };
+    if (data.timer) { options["timer"] = data.timer; }
+    if (data.customClass) { options["customClass"] = data.customClass; }
+    return this.show(message, options);
+  }
+
   showInfo(
     content: string,
     type: string,
@@ -49,42 +69,14 @@ export class SwalProvider {
     confirmButton: boolean = true,
     customClass: string = ''
   ) {
-    let message = this.getInfoHtml(content, type, confirmButton);
+    let message = this.getInfoHtml(content, type);
 
-    this.show(
+    return this.show(
       message,
       {
         timer: timer,
-        showConfirmButton: false,
-        customClass: customClass,
-        allowOutsideClick: false,
-        allowEnterKey: false,
-        allowEscapeKey: false
-      }
-    );
-
-    if (confirmButton) {
-      let btn = document.getElementById("btnCloseSwal");
-      btn.addEventListener("click", () => {
-        setTimeout(function() { Swal.close(); }, 300);
-      });
-    }
-  }
-
-  showInfoCustomButton(
-    content: string,
-    type: string,
-    timer: any = false,
-    confirmButton: boolean = true,
-    customClass: string = ''
-  ) {
-    let message = this.getInfoHtml(content, type, confirmButton);
-
-    this.show(
-      message,
-      {
-        timer: timer,
-        showConfirmButton: false,
+        showConfirmButton: confirmButton,
+        confirmButtonText: 'volver',
         customClass: customClass,
         allowOutsideClick: false,
         allowEnterKey: false,
@@ -127,6 +119,24 @@ export class SwalProvider {
       }
     );
   }
+
+  showCopyPaste(
+    title: string,
+    content:string,
+  ) {
+    let html = this.getCopyPasteHtml(title, content);
+
+    return Swal(
+      {
+        html: html,
+        showCloseButton: true,
+        showConfirmButton:false,
+        showCancelButton: true,
+        cancelButtonText: 'Volver',
+      }
+    );
+  }
+
 
   showNotification(msg: string, confirmLabel: string, type: string) {
     return this.show(
@@ -175,7 +185,7 @@ export class SwalProvider {
     )
   }
 
-  showMinVersion(msg, buttonmsg, type){
+  showMinVersion(msg, buttonmsg, type) {
     return this.show(
       this.getMinVersionHtml(msg, buttonmsg, type)
     )
@@ -227,17 +237,20 @@ export class SwalProvider {
       "</div>";
   }
 
-  getInfoHtml(content: string, type: string, confirmButton: boolean) {
-    let img = this.getTypeImg(type);
+  getCopyPasteHtml(title: string, content:string) {
+    return "<div class='swal-container'>" +
+      "<ion-row class='swal-header'>" +
+      "<ion-col>" + title + "</ion-col>" +
+      "<div class='swal-code-copy'>" +
+      "<ion-col class='swal-code-copy-col1'>" + content + "</ion-col>" +
+      "<ion-col class='swal-code-copy-col2'><button id='inputSwalCopyButton' type='button role='button></button><img src='assets/icon/copy_icon.svg'></ion-col>" +
+      "</ion-row>" +
+      "</div>" +
+      "</div>";
+  }
 
-    let footer = '';
-    if (confirmButton) {
-      footer = "<div class='footer'>" +
-        "<ion-row>" +
-        '<button id="btnCloseSwal" type="button" role="button" class="button primary-button">volver</button>' +
-        "</ion-row>" +
-        "</div>";
-    }
+  getInfoHtml(content: string, type: string) {
+    let img = this.getTypeImg(type);
 
     return "<div class='swal-container'>" +
       "<ion-row class='swal-img'>" +
@@ -246,7 +259,6 @@ export class SwalProvider {
       "<ion-row class='swal-header'>" +
       "<ion-col>" + content + "</ion-col>" +
       "</ion-row>" +
-      footer +
       "</div>";
   }
 
@@ -365,8 +377,8 @@ export class SwalProvider {
       "</div>";
   }
 
-  getMinVersionHtml(msg: string, confirmLabel: string, type: string){
-   return "<div class='swal-container'>" +
+  getMinVersionHtml(msg: string, confirmLabel: string, type: string) {
+    return "<div class='swal-container'>" +
       "<ion-row class='swal-img'>" +
       "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>" +
       "</ion-row>" +
@@ -463,14 +475,6 @@ export class SwalProvider {
       "</ion-row>" +
       "</div>" +
       "</div>";
-  }
-
-  getNetworkUnavailableHTML(){
-    return "¡Por favor verifique su conexion a internet antes de continuar utilizando Menoo!";
-  }
-
-  getDatabaseStatusHTML(){
-    return "¡Menoo no esta disponible en este momento, intente mas tarde!"
   }
 
   getCancelBookingHtml(debt) {

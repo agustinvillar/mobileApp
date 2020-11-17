@@ -1,0 +1,38 @@
+page-qrScanner {  
+  ion-header {
+    background-color: rgba(255, 255, 255, 0.6);
+    .toolbar-title {
+      color: color($colors, primary) !important;
+    }
+  }
+
+  ion-content {    
+    ion-col {
+      background-color: rgba(255, 255, 255, 0.6);
+      p {
+        font-family: Isidora;
+        margin: 12.5% 12.5% 17.5%;
+        font-size: 2.7rem;
+        font-weight: 600;
+      }
+    }
+    
+    .image-container {
+      padding: 1rem;
+      background: transparent none;
+      text-align: center;
+      img {
+        height: 100%;
+        width: 100%;
+      }
+    }
+
+    .side-col {
+      flex-grow: unset;
+      padding: 5%;
+    }
+    .bottom-row {
+      flex: 1;
+    }
+  }
+}

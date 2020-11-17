@@ -19,7 +19,7 @@
   <div class="footer-fixed">
     <ion-row>
       <button ion-button block outline (click)="backToStart()" class="white-button">Volver a Inicio</button>
-      <button ion-button block (click)="feedback(store)">Calificar Restaurante</button>
+      <button ion-button block *ngIf="consumption || tableOpening.totalToPay > 0" (click)="feedback(store)">Calificar Restaurante</button>
     </ion-row>
   </div>
 </ion-content>

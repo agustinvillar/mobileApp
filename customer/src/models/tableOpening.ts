@@ -25,6 +25,7 @@ export class TableOpening implements ISrOpening{
   cashPaymentConfirmed?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
+  tableNumberToShow?:number;
   payWithPOS?: boolean;
   paymentId?:string;
   culteryPrice?:number;
@@ -41,4 +42,8 @@ export class TableOpening implements ISrOpening{
   discounts?:any;
   totalPaidByClient?:number;
   extras?: Array<Extra>;
+  artisticCutlery?:number;
+  artisticCutleryTotal?:number;
+  artisticCutleryNumber?:number;
+  totalToPayWithSurcharge?:number;
 }

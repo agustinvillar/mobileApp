@@ -14,6 +14,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { SettingsProvider } from '../settings/settings';
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/ErrorLog';
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
 @Injectable()
 export class SRIntegrationProvider {
@@ -35,7 +36,8 @@ export class SRIntegrationProvider {
 
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
-    public paymentProvider: PaymentProvider, public logProvider: LogProvider, public settingsProvider: SettingsProvider
+    public paymentProvider: PaymentProvider, public logProvider: LogProvider, public settingsProvider: SettingsProvider,
+    public commonCodeProvider: CommonCodeProvider
   ) {}
 
   init() {
@@ -68,14 +70,14 @@ export class SRIntegrationProvider {
 
   async openTable(store: Store, tableOpening: TableOpening) {
     try {
-      await this.apiStoreProvider.sendTableOpeningSR(store, tableOpening.tableNumber, tableOpening.capacity);
-
+      const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening);
+      await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, tableOpening.capacity);
       let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       this.externalTableOpeningCollection.doc(tableOpening.tableFamilyId).set({
         storeId: store.id,
         storeSoftId: store.softId,
-        tableNumber: tableOpening.tableNumber,
-        guestQuantity: tableOpening.capacity,
+        tableNumber: tableNumber,
+        guestQuantity: tableOpening.capacity || 0,
         swIntegratorName: store.softName,
         orders: [],
         notes: [],
@@ -104,7 +106,8 @@ export class SRIntegrationProvider {
       //check si ya no se habia cerrado la mesa para no duplicar envio a SR
       if (doc.exists && !doc.data().closed) {
         if (consumption) { await this.sendCutlery(store, tableOpeningFamily); }
-        await this.apiStoreProvider.sendTableClosedSR(store, tableOpeningFamily.tableNumberId, tableOpeningFamily.id)
+        const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpeningFamily);
+        await this.apiStoreProvider.sendTableClosedSR(store, tableNumber, tableOpeningFamily.id)
         
         let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
         this.externalTableOpeningCollection.doc(tableOpeningFamily.id).update({
@@ -132,14 +135,14 @@ export class SRIntegrationProvider {
       this.defaultCutleryOrder.id = store.softCutleryId;
       this.defaultCutleryOrder.price = store.culteryPrice;
       this.defaultCutleryOrder.quantity = tableOpeningFamily.cutlery; 
-      await this.apiStoreProvider.sendOrderToStoreSR(
-        store, tableOpeningFamily.tableNumberId, [this.defaultCutleryOrder], ''
-      ); 
+      
+      const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpeningFamily);
+      await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, [this.defaultCutleryOrder], ''); 
       this.addExternalTableOrder(tableOpeningFamily.id, [this.defaultCutleryOrder], '');
     }
   }
 
-  async sendFee(store: Store, tableNumber: number, tableOpeningId: string, takeAwayOpeningId: string) { 
+  async sendFee(store: Store, tableNumber: string | Number, tableOpeningId: string, takeAwayOpeningId: string) { 
     const feeAmount = this.settingsProvider.getSurcharge();
     if (feeAmount) {
       this.defaultFeeOrder.id = store.softFeeId;
@@ -189,7 +192,7 @@ export class SRIntegrationProvider {
       this.apiStoreProvider.sendTableClosedSR(store, tableNumber, takeAwayOpeningId);
 
       let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
-      this.externalTableOpeningCollection.doc(takeAwayOpeningId).update({
+      this.externalOrderCollection.doc(takeAwayOpeningId).update({
         closed: true,
         closedAt: closedAt
       });
@@ -207,7 +210,7 @@ export class SRIntegrationProvider {
   }
 
   async sendOrdersToSoftRestaurant(
-    store: Store, items, tableNumber: any, tableOpening: TableOpening, takeAwayOpening: TakeAwayOpening
+    store: Store, items, tableNumber: string | Number, tableOpening: TableOpening, takeAwayOpening: TakeAwayOpening
   ) {
     try {
       let softOrders = this.ConvertOrderToSoftRestaurant(items);
@@ -220,7 +223,9 @@ export class SRIntegrationProvider {
         }
       }
       const isTakeAway = takeAwayOpening != undefined;
+      if (tableOpening) { tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening) };
       await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, softOrders, observations, isTakeAway);      
+
       tableOpening ? 
         this.addExternalTableOrder(tableOpening.tableFamilyId, softOrders, observations) : 
         await this.addExternalTakeAwayOrder(takeAwayOpening.id, softOrders, observations);
@@ -239,7 +244,7 @@ export class SRIntegrationProvider {
   }
 
   async sendCCPaymentToSoftRestaurant(
-    store: Store, totalToPay: Number, paymentId: number, tableFamilyId: string, takeAwayOpeningId: string, tableNumber: any
+    store: Store, totalToPay: Number, paymentId: number, tableFamilyId: string, takeAwayOpeningId: string, tableNumber: string | Number
   ) {
     try {
       await this.sendFee(store, tableNumber, tableFamilyId, takeAwayOpeningId);
@@ -263,8 +268,9 @@ export class SRIntegrationProvider {
 
   async checkSoftRestCCPayment(store: Store, tableOpening: TableOpening, tableFamily: TableOpeningFamily, paymentId: number) {
     if (this.isSRStore(store)) {    
+      const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening);
       await this.sendCCPaymentToSoftRestaurant(
-        store, tableOpening.totalToPay, paymentId, tableOpening.tableFamilyId, null, tableOpening.tableNumber
+        store, tableOpening.totalToPay, paymentId, tableOpening.tableFamilyId, null, tableNumber
       );
 
       if (tableFamily.closed) { this.closeTable(store, tableFamily, true); }
@@ -292,7 +298,7 @@ export class SRIntegrationProvider {
   }
 
   async addExternalCCPayment(
-    store: Store, totalToPay: Number, payMethod: string, tableNumber: Number, tableFamilyId: string, takeAwayOpeningId: string,
+    store: Store, totalToPay: Number, payMethod: string, tableNumber: string | Number, tableFamilyId: string, takeAwayOpeningId: string,
   ) {
     let paymentSR = {
       storeId: store.id, 

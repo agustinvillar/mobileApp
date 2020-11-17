@@ -13,6 +13,8 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { Extra } from '../../models/extra';
 import { NotificationProvider } from '../notification/notification';
+import { ErrorLog } from '../../models/ErrorLog';
+import { LogProvider } from '../log/log';
 
 
 @Injectable()
@@ -28,10 +30,11 @@ export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
   private famOrdersSubscription: Subscription;
 
-  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider:CommonCodeProvider,
-    public notificationProvider:NotificationProvider) { }
+  constructor(
+    public afs: AngularFirestore, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, 
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider:CommonCodeProvider, 
+    public notificationProvider: NotificationProvider, public logProvider: LogProvider
+  ) { }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -83,6 +86,23 @@ export class OrderProvider {
           return { id, ...data };
         });
       });
+  }  
+
+  getAllFamilyOrdersQuery(famId) {
+    let ta;
+    let tas = [];
+    let query = firebase.firestore().collection('orders').where('tableOpeningFamilyId', '==', famId);
+
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
+      });
+    });
   }
 
 
@@ -91,8 +111,7 @@ export class OrderProvider {
     let tas = [];
     const db = firebase.firestore();
     const collection = db.collection('orders');
-    let query = collection.where('userId', '==', this.userId)
-    collection.where('tableOpeningFamilyId', '==', famId)
+    let query = collection.where('userId', '==', this.userId).where('tableOpeningFamilyId', '==', famId);
 
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
@@ -167,58 +186,72 @@ export class OrderProvider {
     return allOtherOrders;
   }
 
-  addOrderFamily(
+  async addOrderFamily(
     items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, 
-    takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, 
+    takeAwayHour: string, bookingId?: any, bookingDate?: any, userName?: string, 
     storeId?: string, storeName?: string
   ) {
-    bookingId = bookingId ? bookingId : 0;
-    let orderDate;
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let i = now.day();
+    try {     
+      bookingId = bookingId ? bookingId : 0;
+  
+      let orderDate;
+      const increDate = await this.generalProvider.getServerIncrementalAndDate();
+      const now = moment(increDate.Date, 'YYYY-MM-DD HH:mm');
+      const nowStringHours = now.format("YYYY-MM-DD HH:mm");
+      const time = now.toDate().valueOf();
+      const i = now.day();
+      
       let nowString = now.format("YYYY-MM-DD");
-      let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-      let nowFormatted = JSON.parse(JSON.stringify(nowString));
       if (orderType == Enums.orderType.Mesa) {
         takeAwayHour = "Resto";
         orderDate = nowStringHours;
       } else {
-        let bookingDateString = moment(bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(bookingDateString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+        nowString = moment(bookingDate).format("YYYY-MM-DD");
+        let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
-      return this.generalProvider.getServerIncremental().then(time => {
-        this.afs.collection<OrderFamily>('orderFamily').add({
-          userId: this.userId,
-          address: address,
-          tableOpeningFamilyId: tableOpeningFamilyId,
-          takeAwayHour: takeAwayHour,
-          orderType: orderType,
-          bookingId: bookingId,
-          madeAt: nowStringHours,
-          userName: userName,
-          createdAt: time,
-          orderDate: orderDate,
-          total: 0,
-          items: items,
-          storeId: storeId,
-          storeName: storeName,
-          printed: false,
-        }).then(() => {
-          //no notificar ordenes de reservas para turnos posteriores al actual
-          let sub = this.storeProvider.get(storeId).subscribe(store => {
-            sub.unsubscribe();
-            let day = store.daysSchedule[i];
-            let shift = this.storeProvider.getCurrentShift(day);
-            if (orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
-              this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
-              this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_ORDER,null, null);
-            }
-          });
-        });
+      
+      await this.afs.collection<OrderFamily>('orderFamily').add({
+        userId: this.userId,
+        address: address,
+        tableOpeningFamilyId: tableOpeningFamilyId,
+        takeAwayHour: takeAwayHour,
+        orderType: orderType,
+        bookingId: bookingId,
+        madeAt: nowStringHours,
+        userName: userName,
+        createdAt: time,
+        orderDate: orderDate,
+        total: 0,
+        items: items,
+        storeId: storeId,
+        storeName: storeName,
+        printed: false,
+        incremental:increDate.Number,
       });
-    });
+
+      //no notificar ordenes de reservas para turnos posteriores al actual
+      let sub = this.storeProvider.get(storeId).subscribe(store => {
+        sub.unsubscribe();
+        let day = store.daysSchedule[i];
+        let shift = this.storeProvider.getCurrentShift(day);
+        if (orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
+          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
+          this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_ORDER,null, null);
+        }
+      });
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        extraData: tableOpeningFamilyId,
+        page: "OrderProvider",
+        function: "addOrderFamily A423",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
   }
   // create new order
   add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
@@ -229,7 +262,6 @@ export class OrderProvider {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-    let nowFormatted = JSON.parse(JSON.stringify(nowString));
     if (orderType == Enums.orderType.Mesa) {
       takeAwayHour = "Resto";
       orderDate = nowStringHours;

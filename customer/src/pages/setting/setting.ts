@@ -17,6 +17,8 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
+import { DEFAULT_AVATAR } from "../../providers/constants";
+import { INVALID_IMG_FORMAT, ERROR_IMG_UPLOAD, ERROR_CARD_REMOVAL } from "../../providers/errors";
 
 @Component({
   selector: 'page-setting',
@@ -170,15 +172,12 @@ export class SettingPage {
             )});
         } else {
           this.checkIfUploadedPhoto();
-          this.swalProvider.showInfoCustomButton('¡Cambios guardados!', 'success');
-          let btn = document.getElementById("btnCloseSwal");
-          btn.addEventListener("click", () => {
+          this.swalProvider.showInfo('¡Cambios guardados!', 'success').then(() => {
             setTimeout(() => { 
               this.loadingProvider.dismiss();
               Swal.close(); 
             }, 300);
           });
-
         }
       })
     } catch (error) {
@@ -196,25 +195,30 @@ export class SettingPage {
     this.nav.push(ModalReceiptsPage);
   }
 
-  uploadUserPhoto() {
-    let storageRef = firebase.storage().ref();
-    let file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
-    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+  async uploadUserPhoto() {
+    this.loadingProvider.present();    
+    const file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
+    const supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+
     if (!supported.some(t => t == file.type.trim().toLocaleLowerCase())) {
-      this.swalProvider.showInfo(
-        'La imagen sólo puede ser del tipo JPEG,  JPG o PNG',
-        'error'
-      );
+      this.loadingProvider.dismiss();
+      return this.swalProvider.showInfo(INVALID_IMG_FORMAT, 'error');
     }
-    else {
+
+    try {
       for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
-        let path = `/images/${selectedFile.name}`;
-        let iRef = storageRef.child(path);
-        iRef.put(selectedFile).then((snapshot) => {
-          this.user.photoUrl = snapshot.downloadURL;
-          this.user.photoIsLoaded = true;
-        })
+        let path = '/images/' + new Date().getTime() +'_'+ selectedFile.name;
+        let iRef = firebase.storage().ref().child(path);    
+        
+        const snapshot = await iRef.put(selectedFile);
+        this.user.photoUrl = await snapshot.ref.getDownloadURL();
+        this.user.photoIsLoaded = true;
+        this.loadingProvider.dismiss();
       }
+    } catch (e) {
+      console.log('ERROR: ', e)
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(ERROR_IMG_UPLOAD, 'error');
     }
   }
 
@@ -239,10 +243,7 @@ export class SettingPage {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
-        this.swalProvider.showInfo(
-          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
-          'error'
-        );
+        this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
         this.loadingProvider.dismiss();
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -268,24 +269,13 @@ export class SettingPage {
     return modal.present();
   }
   
-  removePhoto(user){
-    user.photoUrl = 'assets/img/profile_image.svg'
+  removePhoto(user) {
+    user.photoUrl = DEFAULT_AVATAR;
     user.photoIsLoaded = false;
   }
 
-  imageDidLoad(){
-    if(this.user.photoUrl != 'assets/img/profile_image.svg'){
-      this.user.photoIsLoaded = true;
-    }
-  }
-
-  checkIfUploadedPhoto(){
-    if(this.user.photoUrl == 'assets/img/profile_image.svg'){
-      this.user.photoIsLoaded = false;
-    }
-    else{
-      this.user.photoIsLoaded = true;
-    }
+  checkIfUploadedPhoto() {
+    this.user.photoIsLoaded = this.user.photoUrl !== DEFAULT_AVATAR;
   }
 
   changePhone() {

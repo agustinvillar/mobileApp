@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController } from 'ionic-angular';
+import { Navbar, ModalController, MenuController, Events } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
@@ -42,12 +42,15 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
-  readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
   readonly STORE_PHOTOS_SIZE: number = 1400;
+  recommendedOptions = {
+    mainTitle: 'Sugerencias del restaurante:',
+    showPrice: true    
+  };
 
   user: any;
   store: Store;
@@ -80,7 +83,6 @@ export class AboutPage {
   enteredOnceAlready: boolean = true;
   immediateTA: boolean;
   marketPlace: Market;
-  recommendedItems: Array<Item> = [];
 
   readonly filters = {
     info: 'info',
@@ -97,7 +99,7 @@ export class AboutPage {
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
     public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider, public events: Events
   ) {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
@@ -140,6 +142,7 @@ export class AboutPage {
         this.nav.pop();
       }
     }
+    this.events.subscribe('recommendedItemClick', item => this.viewItem(item));
   }
 
   ionViewWillLeave() {
@@ -151,6 +154,7 @@ export class AboutPage {
       }
       this.categoryItemsSubscription = [];
     }
+    this.events.unsubscribe('recommendedItemClick');
     this.hideLoader();
   }
 
@@ -184,6 +188,7 @@ export class AboutPage {
       case ViewTypes.TAKE_AWAY: {
         this.navigation = 2;
         this.infoFilter = this.filters.menu;
+        this.recommendedOptions["isTA"] = true;
         break;
       }
       case ViewTypes.MARKET_PLACE: {
@@ -301,10 +306,7 @@ export class AboutPage {
           this.isTakeAwayOpen = false;
           this.nav.pop();
         }
-        this.cartProvider.refreshCart();      
-        if (this.navigation != 0 && this.recommendedItems.length == 0) {
-          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore);
-        }
+        this.cartProvider.refreshCart();              
         this.hideLoader();
       })
     )

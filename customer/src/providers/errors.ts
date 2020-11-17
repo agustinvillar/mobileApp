@@ -6,13 +6,16 @@ export const EXPIRED_SESSION = "La sesión ha expirado";
 export const ERROR_INVALID_USER = "Usuario o Contraseña incorrecto, verifique e intente nuevamente";
 
 export const ERROR_AGREE_TERMS = "Debes aceptar los términos y condiciones para continuar";
+export const ERROR_ALLOW_CAMERA = "Debes permitir acceder a tu cámara para poder abrir una mesa";
 
 export const ERROR_TRANSACTION_CANT_READ_FAMILY = "No se pudo abrir mesa. Hay un problema con la mesa.";
 export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.";
 
 export const ERROR_INVALID_CODE = "Código Inválido. Vuelve a intentarlo o espera unos segundos.";
+export const ERROR_INVALID_CODE_NOT_EXISTS = "Código Inválido.";
 export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por cerrar.";
 export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";
+export const ERROR_STORE_NOT_EXISTS = "El restaurante no existe.";
 export const ERROR_STORE_IS_EDITING = "El restaurante no está disponible momentáneamente.";
 export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';
 export const ERROR_WRONG_STORE = 'La mesa que está escaneando no corresponde al restaurante que seleccionó';
@@ -32,10 +35,24 @@ export const ERROR_TRY_AGAIN = 'Por favor, vuelva intentarlo más tarde. Nuestro
 export const ERROR_REDIRECTION_FAILED = 'Hubo un problema, por favor reinicie la aplicación.';
 export const ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION = 'si abandona esta pantalla se olvidará su elección de pagar por todos, permitiendo a los demás integrantes seguir pidiendo.';
 export const ERROR_PAY_FOR_ALL_NAVIGATION_TITLE = '¿Desea dejar de pagar por todos?';
-export const ERROR_PAY_FOR_ALL_ALREADY_PAYING= ' ya está pagando por todos';
-export const ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES= 'Sus invitados ya han pagado o están pagando.';
-export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED= 'ahora también estás pagando por ';
+export const ERROR_PAY_FOR_ALL_ALREADY_PAYING = ' ya está pagando por todos';
+export const ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES = 'Sus invitados ya han pagado o están pagando.';
+export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED = 'ahora también estás pagando por ';
 
 export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontró el código.';
 
 export const INVALID_TIP ='La propina no es válida'
+
+export const BOOKING_ALREADY_IN_BOOKING = 'Ya está unido a la reserva';
+export const BOOKING_CODE_NOT_EXISTS = 'Código no existe!';
+export const BOOKING_JOIN_SUCCESS = 'Unido a reserva exitosamente!';
+
+export const REFUND_ERROR = 'No se pudo realizar la devolución';
+
+export const SWAL_GIVE_BOOKING_AWAY = 'Si desea cederle su reserva a otro usuario de menoo presione ceder y se generará un código para que pueda compartir la reserva. ATENCIÓN: ceder la reserva cancelará cualquier orden previa que haya hecho.';
+export const SWAL_BOOKING_JOIN = 'Ingrese un código de reserva compartido por otro usuario.';
+export const SWAL_BOOKING_CANCEL_ERROR = 'La reserva no se ha cancelado.'
+
+export const INVALID_IMG_FORMAT = 'La imagen sólo puede ser del tipo JPEG, JPG o PNG';
+export const ERROR_IMG_UPLOAD = 'Error al subir la imagen, vuelve intentarlo.';
+export const ERROR_CARD_REMOVAL = 'Error al borrar la tarjeta, vuelve intentarlo.';

@@ -118,7 +118,6 @@ export class PageDebtCheckoutPage {
       this.dismiss();
       this.debtSwal();
     }
-
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
@@ -241,7 +240,7 @@ export class PageDebtCheckoutPage {
         this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
       }
       if (nonCanceledOrders > 0) {
-        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice);
+        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice, this.tableFamily.artisticCutlery);
       } else {
         this.totalToPay = 0;
       }
@@ -330,18 +329,7 @@ export class PageDebtCheckoutPage {
   }
 
   goToLiveService() {
-    this.loading.present('Cargando Servicio de Soporte');
-    let conversationObject = {
-      appId: '27273abc08727d1ac5850d038f4d6599e',
-      isUnique: true,
-      withPreChat: true,
-    };
-    kommunicate.conversationBuilder(conversationObject, (response) => {
-      console.log('Success Responde:', response);
-    }, (response) => {
-      console.log('Failure Response', response);
-    });
-    this.loading.dismiss();
+    this.commonCodeProvider.goToLiveService();
   }
 
   ionViewDidLeave() {
@@ -451,4 +439,3 @@ export class PageDebtCheckoutPage {
     this.hideLoader();
   }
 }
-declare var kommunicate: any;

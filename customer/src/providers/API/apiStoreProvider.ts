@@ -14,7 +14,7 @@ export class ApiStoreProvider {
     private http: HttpClient, private generalProvider: GeneralProvider, public logProvider: LogProvider
   ) {}
 
-  sendTableOpeningSR(store: Store, tableNumber, tableCapacity: Number) {
+  sendTableOpeningSR(store: Store, tableNumber: string | Number, tableCapacity: Number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendTable';
       const body = { 
@@ -41,7 +41,7 @@ export class ApiStoreProvider {
     });
   }
 
-  sendTableClosedSR(store: Store, tableNumber, tableOpeningId: string) {
+  sendTableClosedSR(store: Store, tableNumber: string | Number, tableOpeningId: string) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/CloseTable';
       const body = { 
@@ -68,7 +68,8 @@ export class ApiStoreProvider {
     });
   }
 
-  sendOrderToStoreSR(store: Store, tableNumber: Number, orders: Array<ItemSoftRestaurant>, observations: String, isTakeaway? : boolean) {
+  sendOrderToStoreSR(store: Store, tableNumber: string | Number, orders: Array<ItemSoftRestaurant>, 
+    observations: string, isTakeaway? : boolean) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendOrder';
       let body = { 
@@ -98,7 +99,7 @@ export class ApiStoreProvider {
     });
   }
 
-  sendCCPaymentToSR(store: Store, totalToPay: Number, payMethod: string, tableNumber: Number) {
+  sendCCPaymentToSR(store: Store, totalToPay: Number, payMethod: string, tableNumber: string | Number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendPayment';
       const body = { 

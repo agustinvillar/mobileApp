@@ -28,6 +28,7 @@ import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { NotificationProvider } from '../../providers/notification/notification';
+import { TableOpening } from '../../models/tableOpening';
 
 
 @Component({
@@ -107,7 +108,7 @@ export class OrdersPage {
             this.shownDescriptions.push(order.orderNumber);
           });
         } else {
-          this.orders.forEach(order => this.getPayingUser(order));           
+          this.orders.forEach(order => this.getTableFamilyData(order));           
           this.filterOrders();
         }
       }
@@ -360,6 +361,8 @@ export class OrdersPage {
         this.swalProvider.showInfo('El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ', 'error', null);
         this.hideLoader();
       }
+    },err=>{
+      this.swalProvider.showInfo(err,'error');
     });
   }
 
@@ -399,6 +402,8 @@ export class OrdersPage {
             if (orderDate <= shift.closes) {
               this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
             }
+          },err=>{
+            this.swalProvider.showInfo(err,'error');
           });
         })
       }
@@ -439,14 +444,41 @@ export class OrdersPage {
       && !this.isTable;
   }
 
-  async getPayingUser(order) {
-    if (order.tableOpeningFamilyId && !this.isTable) {
-      const table: TableOpeningFamily = await this.tableProvider.getTableFamilyFromIdQuery(order.tableOpeningFamilyId);
-      for (let i = 0; i < table.tableOpenings.length; i++) {
-        if (table.tableOpenings[i].payingForAll && table.tableOpenings[i].id !== order.tableOpeningId) {
-          order.paidBy = table.tableOpenings[i].userName;
-          break;
-        }          
+  async getTableFamilyData(order: Order) {
+    if (this.isTable || !order.tableOpeningFamilyId) return;
+    
+    let paidAll;
+    const table: TableOpeningFamily = await this.tableProvider.getTableFamilyFromIdQuery(order.tableOpeningFamilyId);          
+    for (let i = 0; i < table.tableOpenings.length; i++) {
+      let tableOpening = table.tableOpenings[i];
+
+      if (tableOpening.id === order.tableOpeningId) {
+        if (tableOpening.payingForAll) {
+          this.getTableDiscount(table, order); 
+          paidAll = true; 
+          break;        
+        }
+        this.getTableDiscount(tableOpening, order);
+      } else if (tableOpening.payingForAll) { 
+        order.paidBy = tableOpening.userName; 
+        return;
+      } 
+    }
+
+    if (paidAll) {
+      const tableOrders: any = await this.orderProvider.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
+      order.items = [];
+      tableOrders.forEach(tableOrder => { 
+        if (tableOrder.status === 'servido') { order.items = [ ...order.items, ...tableOrder.items ]; }
+      });
+    }
+  }
+
+  getTableDiscount(table: TableOpening | TableOpeningFamily, order: Order) {
+    if (table.offerCupon && table.discountAmmount) {
+      order.couponDiscount = {
+        code: table.offerCupon.code,
+        amount: table.discountAmmount
       }
     }
   }

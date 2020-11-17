@@ -11,6 +11,7 @@ import { DEFAULT_STORE_LOGO } from '../constants';
 import { BehaviorSubject } from 'rxjs';
 import { Cart } from '../../models/cart';
 import { NotificationProvider } from '../notification/notification';
+import { BOOKING_ALREADY_IN_BOOKING, BOOKING_CODE_NOT_EXISTS } from '../errors';
 
 /*
  Generated class for the OrderProvider provider.
@@ -29,7 +30,7 @@ export class BookingProvider {
 
 
 
-  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider, private notificationProvider:NotificationProvider) {
+  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider, private notificationProvider: NotificationProvider) {
 
   }
 
@@ -87,6 +88,50 @@ export class BookingProvider {
     });
   }
 
+  addBookinShareCode(id, code) {
+    return this.afs.doc<Bookings>('bookings/' + id).update({
+      shareCode: code,
+    })
+  }
+
+  findShareBookingCode(code) {
+    let book;
+    const db = firebase.firestore();
+    const collection = db.collection('bookings');
+    let query = collection.where('shareCode', '==', code)
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        if (snapshot && !snapshot.empty) {
+          snapshot.forEach(doc => {
+            book = doc.data();
+            book.id = doc.id;
+            resolve(book);
+          });
+        } else {
+          reject(BOOKING_CODE_NOT_EXISTS);
+        }
+      });
+    });
+  }
+
+  replaceUserShareCode(code, userId, userName, userEmail) {
+    return this.findShareBookingCode(code.trim()).then(aux => {
+      let book: any = aux;
+      if (book.userId != userId) {
+        return this.afs.doc('bookings/' + book.id).update({
+          userId: userId,
+          userName: userName,
+          userEmail: userEmail,
+          shareCode:null
+        });
+      } else {
+        throw BOOKING_ALREADY_IN_BOOKING
+      }
+    }, err => {
+      throw err;
+    });
+  }
+
   //create new booking
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userEmail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -106,19 +151,13 @@ export class BookingProvider {
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string, userName: string, userEmail: string) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
-    let tableNumber = 0;
-    let tableCapacity = 0;
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    if (this.tableBook) {
-      tableNumber = this.tableBook.numberId;
-      tableCapacity = this.tableBook.capacity;
-    }
     if (!store.logoImage) {
       store.logoImage = DEFAULT_STORE_LOGO;
     }
-    this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_BOOKING,bookingDateHour, null);
+    this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_BOOKING, bookingDateHour, null);
     return this.afs.collection<Bookings>('bookings').add({
       userId: this.userId,
       userName: userName,
