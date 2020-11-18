@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Platform, Events } from 'ionic-angular';
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -13,7 +13,6 @@ import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
-import { CategoryProvider } from '../../providers/category/category';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
@@ -22,9 +21,12 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
   templateUrl: 'item.html'
 })
 export class ItemPage {
-  readonly RECOMMENDED_QUANTITY: number = 5;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly ITEM_PHOTO_SIZE: number = 1400;
+  recommendedOptions = {
+    mainTitle: 'Sugerencias del restaurante:',
+    showPrice: true    
+  };
 
   item: Item;
   store: Store;
@@ -42,16 +44,17 @@ export class ItemPage {
   bookingSubscription: Subscription;
   hasImage: boolean;
   priceTotal: number;
-  recommendedItems: Array<Item> = [];
   dishesQuantity: Array<{ show: boolean }> = [{ show: true }];
 
 
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-    public cartProvider: CartProvider, public platform: Platform,
+  constructor(
+    public nav: NavController, public alertController: AlertController, public navParams: NavParams,
+    public cartProvider: CartProvider, public platform: Platform, public events: Events,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
-    public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider, private categoryProvider: CategoryProvider,
-    private commonCodeProvider: CommonCodeProvider) {
+    public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider,
+    private commonCodeProvider: CommonCodeProvider
+  ) {
     this.loadingProvider.dismiss();
     this.item = navParams.get('item');
     this.hasImage = this.itemProvider.hasImage(this.item);
@@ -59,6 +62,7 @@ export class ItemPage {
     this.loadActiveOptionsAndQty();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
+    this.recommendedOptions["isTA"] = this.isTakeAway;
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
@@ -111,9 +115,6 @@ export class ItemPage {
         }
       })
     }
-    if (this.recommendedItems.length == 0) {
-      this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.store.categoryStore, this.item);
-    }
   }
 
   checkIfItsEditing(store) {
@@ -130,13 +131,14 @@ export class ItemPage {
         this.item.thumbnail, this.ITEM_PHOTO_SIZE
       );
     }
+    this.events.subscribe('recommendedItemClick', item => this.viewRecommended(item));
   }
 
   ionViewWillLeave() {
     if (this.subscription) this.subscription.unsubscribe();
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
-
+    this.events.unsubscribe('recommendedItemClick');
   }
 
   getPromotionsForItemCategory(categoryId) {
@@ -323,10 +325,6 @@ export class ItemPage {
       isBooking: this.isBooking,
       bookingRef: this.bookingRef
     })
-  }
-
-  onImageLoad(e) {
-    e.target.className = "background-secondary";
   }
 
   loadActiveOptionsAndQty() {

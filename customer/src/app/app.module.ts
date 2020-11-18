@@ -150,6 +150,8 @@ import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
+import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
+
 // AF2 Settings
 //DEPLOY CHANGES
 //TOGGLE TO TESTING
@@ -243,7 +245,8 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent
+    ResizableImageComponent,
+    RecommendedItemsComponent
   ],
   imports: [
     HttpModule,
@@ -348,7 +351,8 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent
+    ResizableImageComponent,
+    RecommendedItemsComponent
   ],
   providers: [
     LocationAccuracy,

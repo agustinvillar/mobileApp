@@ -13,24 +13,15 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <div class="menu-container">
-      <div *ngIf="recommendedItems.length > 0" class="recommended-container">
-        <ion-row>
-          <ion-col><h2>Sugerencias del restaurante:</h2></ion-col>
-        </ion-row>
-        <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
-          <ion-col *ngFor="let recommended of recommendedItems" (click)="viewItem(recommended)">
-            <div class="recommended-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-              <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
-              </resizableImage>
-            </div>
-            <p class="recommended-name">{{ recommended.name }}</p>
-            <p class="recommended-price">${{ recommended.price }}</p>
-          </ion-col>
-        </ion-row>
-      </div>
+      <recommendedItems 
+        *ngIf="menu[0] && menu[0].items" 
+        [stores]="[store]" 
+        [options]="recommendedOptions"
+      >
+      </recommendedItems>
       
       <ng-container *ngFor="let category of menu">
-        <div *ngIf="category.isActive" class="category-container">
+        <div *ngIf="(category.isActive || category.isActive == null || category.isActive == undefined)" class="category-container">
         <ion-row class="item-title">
           <ion-col>{{ category.name }}</ion-col>
           <div>
@@ -88,7 +79,7 @@
       (click)="goToCart()"
       ion-button block color="primary"
       [disabled]="!(cart.total > 0)">
-      confirmar pedido
+      ver pedido
     </button>
   </ion-row>
 </ion-content>

@@ -23,58 +23,13 @@
       (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>
     </ion-searchbar>
 
-    <div *ngIf="navigation != 3 && !searchTerm" class="recommended-container">
-      <ion-row>
-        <ion-col>
-          <h2>nuestras recomendaciones:</h2>
-        </ion-col>
-      </ion-row>
-
-      <ion-row *ngIf="recommendedItems.length > 0" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''"
-        class="recommended-row">
-        <ng-container *ngFor="let recommended of recommendedItems">
-          <ng-container *ngIf="!recommended.storeCity.name">
-            <ion-col *ngIf="recommended.storeCity == user.currentCity && navigation !=0" (click)="goToRecommendedStore(recommended)">
-              <div class="recommended-img-div"
-                [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-                <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">
-                </resizableImage>
-              </div>
-              <p class="recommended-store-name">{{ recommended.storeName }}</p>
-              <p class="recommended-name">{{ recommended.name }}</p>
-            </ion-col>
-          </ng-container>
-          <ng-container *ngIf="recommended.storeCity.name">
-            <ion-col *ngIf="recommended.storeCity.name == user.currentCity && navigation !=0" (click)="goToRecommendedStore(recommended)">
-              <div class="recommended-img-div"
-                [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-                <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">
-                </resizableImage>
-              </div>
-              <p class="recommended-store-name">{{ recommended.storeName }}</p>
-              <p class="recommended-name">{{ recommended.name }}</p>
-            </ion-col>
-          </ng-container>
-          <ion-col *ngIf="navigation == 0" (click)="goToRecommendedStore(recommended)">
-            <div class="recommended-img-div"
-              [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-              <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">
-              </resizableImage>
-            </div>
-            <p class="recommended-store-name">{{ recommended.storeName }}</p>
-            <p class="recommended-name">{{ recommended.name }}</p>
-          </ion-col>
-        </ng-container>
-      </ion-row>
-
-      <ion-row class="recommended-row" *ngIf="recommendedItems.length === 0" >
-        <ion-col *ngFor="let index of [0,1,2]">
-          <div class="recommended-img-div bordered-div" 
-            [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-          </div>
-        </ion-col>
-      </ion-row>
-    </div>
+    <recommendedItems
+      *ngIf="navigation != 3 && !searchTerm && processedStoreList"
+      [stores]="processedStoreList"
+      [quantity]="RECOMMENDED_QUANTITY"
+      [options]="recommendedOptions"
+    >          
+    </recommendedItems>
 
     <div class="filters-container">
       <ion-row>        
@@ -133,11 +88,11 @@
                 <ion-col>
                   {{ store.name }}
                 </ion-col>
-                <ion-col class="store-rating-container" *ngIf="store.rating > 0">
+                <ion-col class="store-rating-container" *ngIf="!store.isNew && store.rating">
                   <span>{{ store.rating | number:'1.1-1' }}</span>
                   <img src="assets/icon/star_icon.svg" />
                 </ion-col>
-                <ion-col class="store-rating-container" *ngIf="showNewStoreSign(store)" no-padding>
+                <ion-col class="store-rating-container" *ngIf="store.isNew" no-padding>
                   <ion-chip>
                     <ion-label>Nuevo</ion-label>
                   </ion-chip>
