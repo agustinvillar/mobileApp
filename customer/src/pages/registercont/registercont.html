@@ -1,0 +1,39 @@
+<ion-header no-border>
+  <ion-navbar color="white" align-title="center">
+    <ion-title>registrarse</ion-title>
+  </ion-navbar>
+</ion-header>
+
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid>
+    <p class="main-title">Últimos datos para finalizar el registro</p>
+
+    <!-- Login form -->
+    <ion-list no-lines class="register-form form-list" [formGroup]="registerForm">
+      <ion-item>
+        <ion-label stacked>Nombre</ion-label>
+        <ion-input type="text" formControlName="name" placeholder="tu nombre" text-center></ion-input>
+      </ion-item>
+      <p class="error-msg" *ngIf="!isControlOk('name', 'required') && wasTouched('name')">El nombre es requerido</p>
+      <p class="error-msg" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Mínimo 2 letras</p>
+      <p class="error-msg" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Máximo 50 letras</p>
+      <p class="error-msg" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</p>
+
+      <ion-item>
+        <ion-label stacked>Celular</ion-label>
+        <ion-icon name="call" slot="end"></ion-icon>
+        <ion-input type="tel" formControlName="phone" placeholder="099 111 222 333" text-center></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label stacked>Contraseña</ion-label>
+        <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label stacked>Repetir Contraseña</ion-label>
+        <ion-input type="password" formControlName="confirmPassword" placeholder="contraseña" text-center></ion-input>
+      </ion-item>
+      <button class="nextBtn" ion-button block color="primary" (click)="register()">siguiente</button>
+    </ion-list>
+  </ion-grid>
+
+</ion-content>

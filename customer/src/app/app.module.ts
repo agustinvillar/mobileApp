@@ -150,6 +150,8 @@ import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
+import { RegistercontPage } from '../pages/registercont/registercont';
+import { RegisterphonecontPage } from '../pages/registerphonecont/registerphonecont';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -193,6 +195,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     PayTACheckoutPage,
     ModalbookorderPage,
     ChatDetailPage,
+    RegistercontPage,
     ChatsPage,
     ResetpasswordPage,
     FiltersPage,
@@ -214,6 +217,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     OfferPage,
     RegisterPage,
     ReviewStorePage,
+    RegisterphonecontPage,
     SettingPage,
     ShareAppPage,
     ShareTablePage,
@@ -299,6 +303,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
+    RegisterphonecontPage,
     PayTACheckoutPage,
     FiltersPage,
     CloseTablePage,
@@ -308,6 +313,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     MapPage,
     HelpPage,
     HelpTakeAwayPage,
+    RegistercontPage,
     FavoritePage,
     HomePage,
     HomeSelectorPage,

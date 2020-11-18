@@ -1,15 +1,90 @@
 page-register,
 .register {
   .main-title {
-    margin: 2.7vh 0 0.5vh 0; /* 16px 0 3px 0 (325x593) */
+    margin: 2.7vh 0 0.5vh 0;
+    /* 16px 0 3px 0 (325x593) */
   }
+
   .register-form {
     flex-grow: 1;
     margin-bottom: 0px;
   }
+
   .registered {
-    margin-bottom: 3.37vh; /* 20px (325x593) */
+    margin-bottom: 3.37vh;
+    /* 20px (325x593) */
     font-size: 1.6rem;
     text-decoration: underline;
-  }   
+  }
+
+  .nextBtn {
+    height: 12%;
+    width: 89%;
+    margin-left: 6%;
+  }
+
+  .login-button {
+    height: 12%;
+    text-transform: none;
+    color: black;
+    border-color: black;
+    background-color: white;
+    margin-top: 10%;
+    .button-inner {
+      justify-content: start;
+    }
+
+    img {
+      width: 2.1rem;
+    }
+
+    ion-icon {
+      font-size: 1.5em;
+    }
+  }
+
+  .facebook-button {
+    img {
+      width: 2.3rem;
+    }
+  }
+    .line1 {
+      width: 40%;
+      color: #979797;
+      margin-top: 11%;
+      margin-left: 2%;
+    }
+    .line2{
+      width: 40%;
+      color: #979797;
+      margin-top: -6.2%;
+      margin-left: 55%;
+    }
+
+  .or {
+    width: 5%;
+    color: #979797;
+    margin-left: 47.5%;
+    margin-top: -6%;
+  }
+
+  .bottom-links {
+    margin: 4rem 0 1rem;
+    .separator {
+      margin: 0 0.6rem;
+      color: color($colors, 'primary');
+    }
+    .link {     
+      margin-top: 1.4rem;
+      margin-bottom: 1.2rem;
+      span {
+        font-family: Isidora;
+        font-size: 1.6rem;
+      }
+    }
+  }
+  .scroll-content
+  {
+    padding-bottom: 0 !important;
+  }
 }

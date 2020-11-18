@@ -1,17 +1,17 @@
 import { Component } from '@angular/core';
-import { NavController, Platform } from 'ionic-angular';
+import { NavController } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
 import { AngularFireAuth } from 'angularfire2/auth';
-import { passRegex, emailPattern, namePattern } from '../../providers/constants';
+import { emailPattern, phonePattern } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
-import { LoginPage } from '../login/login';
-import { GeneralProvider } from '../../providers/API/general/general';
-import moment from 'moment';
-import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { RegistercontPage } from '../registercont/registercont';
+import { Keyboard } from 'ionic-native';
+import { RegisterType } from '../../providers/enums';
+import { RegisterphonecontPage } from '../registerphonecont/registerphonecont';
 
 
 @Component({
@@ -19,106 +19,101 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
   templateUrl: 'register.html'
 })
 export class RegisterPage {
-  email: any;
-  password: any;
-  confirmPassword: any;
-  name: any;
-  registerForm : FormGroup;
+  email: string;
+  phone: string
+  registerFormEmail: FormGroup;
+  registerFormPhone: FormGroup;
+  registerType: number = 0;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
-    public afAuth: AngularFireAuth, private platform: Platform, public formBuilder : FormBuilder, 
-    private swalProvider: SwalProvider, private generalProvider: GeneralProvider, private analyticsProvider: AnalyticsProvider
+    public afAuth: AngularFireAuth, public formBuilder : FormBuilder, 
+    private swalProvider: SwalProvider,private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard
   ) {
-    this.registerForm = formBuilder.group({
-      'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-      'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
-      'confirmPassword' : new FormControl('', Validators.required),
-      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(namePattern)]))
+    this.registerFormEmail = formBuilder.group({
+      'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required]))
     });
-  }
-
-  isControlOk(name : string, typeError : string){
-    let frmControl: AbstractControl = this.registerForm.get(name);
-    return !frmControl.hasError(typeError);
-  }
-  wasTouched(name : string){
-    let frmControl: AbstractControl = this.registerForm.get(name);
-    return frmControl.touched;
-  }
-  ionViewDidEnter(){
-    this.platform.registerBackButtonAction(()=>{
-      this.nav.pop();
+    this.registerFormPhone = formBuilder.group({
+      'phone' : new FormControl('', Validators.compose([Validators.pattern(phonePattern), Validators.required]))  
     })
   }
 
-  validateForm(){
-    let controls : any  = this.registerForm.controls;
+  ionViewDidEnter(){
+    Keyboard.disableScroll(true);
+  }
 
-    if(this.registerForm.valid){
-      this.name = controls.name.value;
-      this.password = controls.password.value;
-      this.confirmPassword = controls.confirmPassword.value;
+  ionViewDidLeave(){
+    Keyboard.disableScroll(false);
+  }
+
+  isControlOkEmail(name: string, typeError: string){
+    let frmControl: AbstractControl = this.registerFormEmail.get(name);
+    return !frmControl.hasError(typeError);
+  }
+
+  wasTouchedEmail(name: string){
+    let frmControl: AbstractControl = this.registerFormEmail.get(name);
+    return frmControl.touched;
+  }
+
+  isControlOkPhone(name: string, typeError: string){
+    let frmControl: AbstractControl = this.registerFormPhone.get(name);
+    return !frmControl.hasError(typeError);
+  }
+
+  wasTouchedPhone(name: string){
+    let frmControl: AbstractControl = this.registerFormPhone.get(name);
+    return frmControl.touched;
+  }
+
+  validateFormEmail(){
+    let controls = this.registerFormEmail.controls;
+    if(this.registerFormEmail.valid){
       this.email = controls.email.value;
-
-      if (this.password != this.confirmPassword){
-        throw "Las contraseñas no coinciden";
-      }
     }
-    else if(!controls.name.valid){
-      if(controls.name.errors.required) throw "El nombre no puede ser vacío";
-      else throw "El nombre no es válido";
-    } 
     else if (!controls.email.valid) {
-      if(controls.email.errors.required) throw "El email no puede ser vacío";
+      if(controls.email.errors.required) throw "El email no puede estar vacío";
       else throw "El correo electrónico no es válido";
-    }
-    else if(!controls.password.valid) {
-      if(controls.password.errors.pattern)
-        throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
-      if(controls.password.errors.required)
-        throw "Ingrese una contraseña";
-    }
-    else if(!controls.confirmPassword.valid){
-      throw 'Ingrese su constraseña nuevamente';
     }
   }
 
-  // register and go to home page
-  register() {
-    try {
-      this.validateForm();
-    } catch (error) {
-      this.swalProvider.showInfo(error, 'error');
-      return;
+  validateFormPhone(){
+    let controls = this.registerFormPhone.controls;
+    if(this.registerFormPhone.valid){
+      this.phone = controls.phone.value;
     }
-    
-    this.loadingProvider.present('Cargando...');
-    this.userProvider.isRegistering = true;
-    this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
-      this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
-        this.loadingProvider.dismiss();
-        // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
-        // authData.sendEmailVerification();
-         this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
-        this.userProvider.getUserById(authData.user.uid).subscribe(user =>{
-          this.generalProvider.getServerTime().then(time =>{
-            user.id = authData.user.uid;
-            user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
-            this.userProvider.updateFromId(user);
-          })
-        });
-        this.nav.push(LoginPage);
-      }).catch(error => {
-        this.userProvider.isRegistering = false;
-        this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(error.error.Message, 'error');
-      });
-    }).catch(error => {
-      this.userProvider.isRegistering = false;
-      this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error.error.Message, 'error');
-    });
+    else if(!controls.phone.valid){
+      if(controls.phone.errors.required) throw "El celular no puede estar vacío";
+      else throw "El celular no es válido";
+    }
+  }
+
+  registerWithEmail(){
+    this.registerType = RegisterType.Email;
+  }
+
+  registerWithEmailCont() {
+    try{
+      this.validateFormEmail();
+      this.nav.push(RegistercontPage, {email: this.email});
+    }
+    catch(error){
+      this.swalProvider.showInfo(error, 'error');
+    }
+  }
+
+  registerWithPhone(){
+    this.registerType = RegisterType.Phone;
+  }
+
+  registerWithPhoneCont(){
+    try{
+      this.validateFormPhone();
+      this.nav.push(RegisterphonecontPage, {phone: this.phone});
+    }
+    catch(error){
+      this.swalProvider.showInfo(error, 'error');
+    }
   }
 
   // go to login page

@@ -9,25 +9,40 @@ page-login,
       }
     }
   }
-
+  
   ion-content {
     background-color: color($colors, white) !important;
 
     ion-grid {
+      margin-bottom: 20%;
       .img-row{
         flex: 1;
-        padding: 10% 2% 5%;
         height: 100%;
         ion-col {
           height: 100%;
           ion-row {
             height: 100%;
             img {
-              height: 100%;
+              height: 110%;
             }
           }
         }
       }
+    }
+
+    .loginButton{
+      position: absolute;
+      width: 80%;
+      height: 46px;
+      left: 10%;
+      top: 80%;
+    }
+    .registerButton{
+      position: absolute;
+      width: 80%;
+      height: 46px;
+      left: 10%;
+      top: 88%;
     }
 
     .footer-fixed {
@@ -64,7 +79,7 @@ page-login,
           margin: 0 0.6rem;
           color: color($colors, 'primary');
         }
-        .link {        
+        .link {     
           margin-top: 1.4rem;
           margin-bottom: 1.2rem;
           span {

@@ -71,4 +71,8 @@ export enum SoundNotificationType {
     NEW_BOOKING = 'newBooking',
     CANCELED_BOOKING = 'canceledBooking',
   }
-  
+
+export enum RegisterType{
+    Email = 0,
+    Phone = 1
+}
