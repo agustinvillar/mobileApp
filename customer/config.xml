@@ -179,5 +179,4 @@
     <plugin name="kommunicate-cordova-plugin" spec="0.5.0" />
     <plugin name="cordova-plugin-splashscreen" spec="^5.0.3" />
     <plugin name="cordova-plugin-device" spec="^1.1.7" />
-    <allow-navigation href="http://localhost:8100" sessionid="ee3fb8bd" />
 </widget>
