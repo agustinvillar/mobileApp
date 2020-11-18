@@ -734,6 +734,8 @@ export class CloseTableCheckoutPage {
   onChangePaymentMethod() {
     if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
+    } else {
+      this.propina = 0;
     }
     if (!this.propina) this.propina = 10;
     this.calculateTotalToPay();
