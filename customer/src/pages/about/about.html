@@ -329,6 +329,10 @@
         <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
         (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>
       </ion-searchbar>
+      <div *ngIf="!itemsFound">
+        <p>no se encontraron platos XD</p>
+      </div>
+      <ng-container *ngIf="itemsFound">
         <div *ngFor="let category of menu" class="category-container">
           <ion-row *ngIf="category.items.length > 0" class="item-title">
             <ion-col>{{ category.name }}</ion-col>
@@ -389,6 +393,7 @@
             </ion-card>
           </div>
         </div>
+      </ng-container>
       </div>
     </ion-grid>
   </div>

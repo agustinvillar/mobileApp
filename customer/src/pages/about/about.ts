@@ -85,7 +85,7 @@ export class AboutPage {
   marketPlace: Market;
   searchTerm: string;
   searchPlaceholder: string = "Busca por plato o por categoría";
-  itemsFound: boolean = false;
+  itemsFound: boolean = true;
 
   readonly filters = {
     info: 'info',
@@ -573,6 +573,7 @@ export class AboutPage {
         this.subscription.unsubscribe();
       }
       this.initItemsSubs();
+      this.itemsFound = true;
     }
     else{
       this.applyNameFilter();
@@ -593,6 +594,7 @@ export class AboutPage {
       this.subscription.unsubscribe();
     }
     this.initItemsSubs();
+    this.itemsFound = true;
   }
 
   searchByWord() {
@@ -602,9 +604,7 @@ export class AboutPage {
   }
 
   async filterBySearchTerm(searchTerm: String) {
-    let i = this.menu.length;
-    this.menu.forEach((cat)=>{
-      i--;
+    this.menu.forEach((cat, index)=>{
      cat.items = cat.items.filter((item: Item) => {
         // fix para items viejos con category como Object en vez de String
         let category;
@@ -619,7 +619,7 @@ export class AboutPage {
           || this.compareSearchStrings(item.description, searchTerm)
           || (item.customCategory && this.searchInCategoryFilters(item, searchTerm));
       });
-      this.searchReturnedAnyItems(cat, i);
+      this.searchReturnedAnyItems(cat, index);
     });
   }
 
@@ -648,10 +648,14 @@ export class AboutPage {
   }
 
   searchReturnedAnyItems(cat, index){
-    if(cat.items.length > 0)
+    console.log(index);
+    let entered: boolean = false;
+    if(cat.items.length > 0){
       this.itemsFound = true;
+      entered = true;
+    }
     else
-      if(index == 0)
+      if(index == this.menu.length && !entered)
         this.itemsFound = false;
   }
 }
