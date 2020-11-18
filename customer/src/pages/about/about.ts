@@ -604,8 +604,9 @@ export class AboutPage {
   }
 
   async filterBySearchTerm(searchTerm: String) {
-    this.menu.forEach((cat, index)=>{
-     cat.items = cat.items.filter((item: Item) => {
+    for (let i = 0; i < this.menu.length; i++) {
+      const cat = this.menu[i];
+      cat.items = cat.items.filter((item: Item) => {
         // fix para items viejos con category como Object en vez de String
         let category;
         let auxOldItem: any = item;
@@ -619,8 +620,8 @@ export class AboutPage {
           || this.compareSearchStrings(item.description, searchTerm)
           || (item.customCategory && this.searchInCategoryFilters(item, searchTerm));
       });
-      this.searchReturnedAnyItems(cat, index);
-    });
+    }
+    this.searchReturnedAnyItems(this.menu);
   }
 
   compareSearchStrings(compareTo: String, searchTerm: String) {
@@ -647,15 +648,18 @@ export class AboutPage {
     }
   }
 
-  searchReturnedAnyItems(cat, index){
-    console.log(index);
+  searchReturnedAnyItems(menu){
     let entered: boolean = false;
-    if(cat.items.length > 0){
+    menu.forEach(cat=>{
+      if(cat.items.length > 0){
+        entered = true;
+      }
+    });
+    if(entered){
       this.itemsFound = true;
-      entered = true;
     }
-    else
-      if(index == this.menu.length && !entered)
-        this.itemsFound = false;
+    else{
+      this.itemsFound = false;
+    }
   }
 }

@@ -329,9 +329,18 @@
         <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
         (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>
       </ion-searchbar>
-      <div *ngIf="!itemsFound">
-        <p>no se encontraron platos XD</p>
-      </div>
+      <ion-row *ngIf="!itemsFound" class="no-info-container">
+        <ion-col align-self-center no-padding>
+          <ion-row justify-content-center>
+            <img src="assets/img/unavailabe_image.svg" no-margin />
+          </ion-row>
+          <ion-row text-center>
+            <ion-col>
+              el restaurante no contiene ningún plato con esas características
+            </ion-col>
+          </ion-row>
+        </ion-col>
+      </ion-row>
       <ng-container *ngIf="itemsFound">
         <div *ngFor="let category of menu" class="category-container">
           <ion-row *ngIf="category.items.length > 0" class="item-title">
