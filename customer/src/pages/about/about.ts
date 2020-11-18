@@ -85,6 +85,7 @@ export class AboutPage {
   marketPlace: Market;
   searchTerm: string;
   searchPlaceholder: string = "Busca por plato o por categoría";
+  itemsFound: boolean = false;
 
   readonly filters = {
     info: 'info',
@@ -601,7 +602,9 @@ export class AboutPage {
   }
 
   async filterBySearchTerm(searchTerm: String) {
-    this.menu.forEach(cat=>{
+    let i = this.menu.length;
+    this.menu.forEach((cat)=>{
+      i--;
      cat.items = cat.items.filter((item: Item) => {
         // fix para items viejos con category como Object en vez de String
         let category;
@@ -616,6 +619,7 @@ export class AboutPage {
           || this.compareSearchStrings(item.description, searchTerm)
           || (item.customCategory && this.searchInCategoryFilters(item, searchTerm));
       });
+      this.searchReturnedAnyItems(cat, i);
     });
   }
 
@@ -641,5 +645,13 @@ export class AboutPage {
     if(this.searchTerm){
       this.searchByWord();
     }
+  }
+
+  searchReturnedAnyItems(cat, index){
+    if(cat.items.length > 0)
+      this.itemsFound = true;
+    else
+      if(index == 0)
+        this.itemsFound = false;
   }
 }
