@@ -44,6 +44,8 @@ import { NotificationProvider } from '../../providers/notification/notification'
   templateUrl: 'closeTableCheckout.html'
 })
 export class CloseTableCheckoutPage {
+  readonly DEFAULT_TIP: number = 10;
+
   get paymentProviderEnum() { return PAYMENT_PROVIDER; }
   get paymentMethod() { return PaymentType; }
   @ViewChild('selectPayMethod') select: Select;
@@ -61,7 +63,7 @@ export class CloseTableCheckoutPage {
   payMethod: Enums.PaymentType;
   payMethods = Enums.PaymentType;
   tiposPropina = Enums.tipType;
-  propina: any = 10;
+  propina: any = this.DEFAULT_TIP;
   propinaCustom: any = '';
   tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
   promotionalCode: any;
@@ -108,7 +110,7 @@ export class CloseTableCheckoutPage {
   }
 
   ionViewWillEnter() {
-    if (!this.propina) this.propina = 10;
+    this.propina = this.propina || this.DEFAULT_TIP;
     this.onChangePaymentMethod();
   }
 
@@ -731,11 +733,13 @@ export class CloseTableCheckoutPage {
     modal.present();
   }
 
-  onChangePaymentMethod() {
+  onChangePaymentMethod() {    
     if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
+      this.fixedTip(0);
+    } else {
+      this.propina = this.propina || this.DEFAULT_TIP;
     }
-    if (!this.propina) this.propina = 10;
     this.calculateTotalToPay();
   }
 
