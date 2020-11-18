@@ -10,6 +10,7 @@ import { CategoryStore } from '../../models/categoryStore';
 import { StoreProvider } from '../store/store';
 import { Store } from '../../models/store';
 import { Events } from 'ionic-angular';
+import { User } from '../../models/user';
 
 
 @Injectable()
@@ -19,7 +20,6 @@ export class ItemProvider {
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
   public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   items: Array<Item>;
-
   private subscriptionsArray: Subscription[] = [];
 
   constructor(
@@ -220,7 +220,7 @@ export class ItemProvider {
   }
 
   //get one item from each store
-  getHomeRecommended(storeList: Array<Store>, quantity?: number) {
+  getHomeRecommended(storeList: Array<Store>, quantity?: number, user?: User) {
     let sortedStoreList = this.commonProvider.cloneArray(storeList);
     sortedStoreList.sort((a: Store, b: Store) => {
       if (!a.class) return 0;
@@ -237,7 +237,10 @@ export class ItemProvider {
         if (quantity && recommendedItems.length === quantity) break;
       }
     }
-    return recommendedItems;
+      recommendedItems = recommendedItems.filter(ri=>{
+        return ri.storeCity == user.currentCity;
+      });
+      return recommendedItems;
   }
 
   getStoreRecommended(store: Store) {
@@ -271,5 +274,4 @@ export class ItemProvider {
       if (sub) { sub.unsubscribe(); }
     })
   }
-
 }
