@@ -226,15 +226,14 @@ export class BookingCreationPage {
         let nextMonth = currentMonth + 1;
         this._daysConfig = [];
         if (todayNum <= daysLength) {
-          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time).then(res => {
-            if (currentMonth == 12) {
-              nextMonth = 1;
-              currentYear++;
-            }
-            let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-            let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-            resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time));
-          });
+          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time);
+          if (currentMonth == 12) {
+            nextMonth = 1;
+            currentYear++;
+          }
+          let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+          let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+          resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time));
         } else {
           if (currentMonth == 12) {
             nextMonth = 1;
@@ -255,56 +254,37 @@ export class BookingCreationPage {
         date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
         disable: true
       })
+      startDay++;
     }
-    return this.storeProvider.checkClosedDaysAndGeneratArray(store).then(res => {
-      let closedDay: any = res;
-      for (var i = startDay; i <= monthLength; i++) {
-        let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-        if (closedDay && closedDay.length > 0) {
-          for (let day of closedDay) {
-            let dayofdate = moment(date).day();
-            if (moment(date).day() == day) {
-              flag = false;
-              this._daysConfig.push({
-                date: date.toDate(),
-                disable: true
-              })
-            }
-          }
-          if (flag) {
+    for (var i = startDay; i <= monthLength; i++) {
+      let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
+      if (store.closedDaysCalendar && store.closedDaysCalendar.length > 0) {
+        for (let day of store.closedDaysCalendar) {
+
+          let dayofdate = moment(date).format('YYYY-MM-DD')
+          if (dayofdate == moment(day).format('YYYY-MM-DD')) {
+            flag = false;
             this._daysConfig.push({
               date: date.toDate(),
-              disable: false
+              disable: true
             })
           }
-          flag = true;
-        } else {
+        }
+        if (flag) {
           this._daysConfig.push({
             date: date.toDate(),
             disable: false
           })
         }
-        if (store.customDates) {
-          for (let day of store.customDates) {
-            if (day.date == moment(date).format("YYYY-MM-DD")) {
-              if (!day.state) {
-                this._daysConfig = this._daysConfig.filter(d => {
-                  return moment(d.date).format('YYYY-MM-DD') != day.date;
-                });
-                this._daysConfig.push({
-                  date: date.toDate(),
-                  disable: false
-                });
-              } else {
-                this._daysConfig = this._daysConfig.filter(d => {
-                  return moment(d.date).format('YYYY-MM-DD') != day.date;
-                });
-              }
-            }
-          }
-        }
+        flag = true;
+      } else {
+        this._daysConfig.push({
+          date: date.toDate(),
+          disable: false
+        })
       }
-    })
+    }
+
   }
 
   getHoursFromDataBase() {
@@ -378,7 +358,7 @@ export class BookingCreationPage {
           }
         });
       } else {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); 
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         this.createBooking(this.customerNumber, this.store);
       }
 
@@ -391,11 +371,11 @@ export class BookingCreationPage {
     });
   }
 
-  createBooking(guestQuantity, store) {    
+  createBooking(guestQuantity, store) {
     this.commonCodeProvider.clickButtonCall(() => {
       this.loadingProvider.present('Creando reserva...');
       let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
-      
+
       this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
         this.generalProvider.getServerTime().then(t => {
           this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
