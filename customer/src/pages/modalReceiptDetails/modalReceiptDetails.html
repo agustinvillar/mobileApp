@@ -7,7 +7,9 @@
     <div margin-top margin-bottom>
       <div class="main-title">
         <ion-row>
-          <ion-col><h1>{{opening.orders[0].store.name}}</h1></ion-col>
+          <ion-col>
+            <h1>{{opening.orders[0].store.name}}</h1>
+          </ion-col>
         </ion-row>
       </div>
       <div>
@@ -35,7 +37,7 @@
           <ion-col>detalle del consumo</ion-col>
         </ion-row>
       </div>
-      <div padding-left>
+      <div *ngIf="!opening.manualPayment" padding-left>
         <div *ngFor="let order of opening.orders">
           <div *ngIf="!isTableOpening || order.status!='cancelado'">
             <div *ngFor="let item of order.items" class="item-container">
@@ -47,27 +49,33 @@
                   </span>
                 </ion-col>
                 <ion-col class="unset-grow">${{ item.total }}</ion-col>
-              </ion-row> 
+              </ion-row>
               <ion-row *ngIf="item.quantity > 1">
                 <ion-col>{{ item.quantity }} unidades x ${{ item.subTotal }}</ion-col>
-              </ion-row> 
+              </ion-row>
             </div>
           </div>
         </div>
-  
-        <div *ngIf="opening.extras && !isTableOpening">      
+        <div *ngIf="opening.extras && !isTableOpening">
           <div *ngFor="let extra of opening.extras">
             <ion-row *ngIf="extra.price > 0">
               <ion-col>{{ extra.name }}</ion-col>
               <ion-col class="unset-grow">${{ extra.price }}</ion-col>
-            </ion-row> 
+            </ion-row>
           </div>
         </div>
       </div>
-  
+
+      <div *ngIf="opening.manualPayment">
+        <ion-row>
+          <ion-col>Pago digitado en caja:</ion-col>
+          <ion-col class="unset-grow">${{ myPayment.totalToPay.toFixed(2) }}</ion-col>
+        </ion-row>
+      </div>
+
       <div class="dashed-divider"></div>
-  
-      <div padding-left>
+
+      <div *ngIf="!opening.manualPayment" padding-left>
         <ion-row *ngIf="opening.subTotal">
           <ion-col>Subtotal:</ion-col>
           <ion-col class="unset-grow">${{ opening.subTotal }}</ion-col>
@@ -109,11 +117,18 @@
           <ion-col>Adicional por servicio:</ion-col>
           <ion-col class="unset-grow">${{ myPayment.surcharge }}</ion-col>
         </ion-row>
-        <ion-row  class="total-row">
+        <ion-row class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
           <ion-col class="unset-grow">${{ myPayment.totalToPay.toFixed(2) }}</ion-col>
         </ion-row>
       </div>
+    </div>
+
+    <div *ngIf="opening.manualPayment">
+      <ion-row class="total-row">
+        <ion-col class="align-end">TOTAL:</ion-col>
+        <ion-col class="unset-grow">${{ myPayment.totalToPay.toFixed(2) }}</ion-col>
+      </ion-row>
     </div>
 
     <div margin-bottom>
@@ -123,9 +138,12 @@
         </ion-row>
       </div>
       <div padding-left>
-        <ion-row>
+        <ion-row *ngIf="!opening.manualPayment">
           <ion-col>{{myPayment.paymentType}}</ion-col>
           <ion-col class="capitalize">{{myPayment.payMethod}}</ion-col>
+        </ion-row>
+        <ion-row *ngIf="opening.manualPayment">
+          <ion-col class="capitalize">Pago en caja</ion-col>
         </ion-row>
         <ion-row *ngIf="myPayment.lastFourDigits">
           <ion-col>************{{myPayment.lastFourDigits}}</ion-col>
@@ -139,10 +157,10 @@
     <ion-item *ngIf="myPayment.status == paymentStatus.REFUNDED">
       <h1 class="refunded">REEMBOLSADO</h1>
     </ion-item>
-  </ion-grid>  
+  </ion-grid>
 
   <ion-row class="footer-fixed" (tap)="shareReceipt()" tappable>
     <ion-col class="link-lg">compartir recibo</ion-col>
-    <ion-col><img src="assets/icon/social_share_icon.svg"/></ion-col>
-  </ion-row>  
+    <ion-col><img src="assets/icon/social_share_icon.svg" /></ion-col>
+  </ion-row>
 </ion-content>
