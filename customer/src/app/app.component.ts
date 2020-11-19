@@ -281,7 +281,7 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
-        this.getCurrentCity(user.lat, user.long);
+        this.getCurrentCity();
         if (this.userProvider.isMailVerified()) {
           this.fcm.getToken(authData.uid);
           // set current user
@@ -418,10 +418,15 @@ export class MyApp {
     });
   }
 
-  getCurrentCity(userLat, userLng){
-    this.nativeGeocoder.reverseGeocode(userLat, userLng)
-    .then((result: NativeGeocoderReverseResult[]) => this.userProvider.updateCurrentCity(result[0].locality))
-    .catch((error: any) => console.log(error));
+  async getCurrentCity() {
+    try {
+      await this.userProvider.updateUserPosition();
+      const { lat, long } = this.userProvider.getCurrentUser();
+      const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+      this.userProvider.updateCurrentCity(lat, long, result[0].locality)
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   checkVersionCompatibility() {

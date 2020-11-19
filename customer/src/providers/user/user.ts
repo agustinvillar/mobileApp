@@ -323,9 +323,11 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
 
-  updateCurrentCity(currentCity){
+  updateCurrentCity(lat, long, currentCity){
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      currentCity: currentCity
+      currentCity: currentCity,
+      lat: lat,
+      long: long
     })
   }
 
