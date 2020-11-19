@@ -103,9 +103,13 @@
                   <ion-col class="img-col">
                     <img src="assets/icon/map_description_icon.svg">
                   </ion-col>
-                  <ion-col>
+                  <ion-col *ngIf="!store.city.name">
                     {{ store.address }}
                     {{ store.neighborhood ? store.neighborhood.name : store.city }}
+                  </ion-col>
+                  <ion-col *ngIf="store.city.name">
+                    {{ store.address }}
+                    {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                   </ion-col>
                 </ion-row>
                 <ion-row>

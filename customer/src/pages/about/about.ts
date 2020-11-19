@@ -373,7 +373,7 @@ export class AboutPage {
     this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
       && this.store.categoryStore
       && this.store.categoryStore.length > 0
-      && this.store.availability;
+      && this.store.availability && this.commonCodeProvider.checkCalendar(this.store, this.generalProvider.getCalculatedTime()).status
     if(this.navigation != 0 && this.showSign) {
       if (!this.isTakeAwayOpen) {
         this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info');
@@ -527,8 +527,7 @@ export class AboutPage {
   }
 
   viewItem(item) {
-    if((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3 )&& 
-    this.commonCodeProvider.storeIsOpen(this.store, this.generalProvider.getCalculatedTime()).status)){
+    if((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3) && this.isTakeAwayOpen)){
       this.user = this.userProvider.getCurrentUser();
       if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
       this.loadingProvider.present();
@@ -537,6 +536,8 @@ export class AboutPage {
         store: this.store,
         isTakeAway: this.navigation==2
       })
+    }else{
+      return;
     }
   }
 
