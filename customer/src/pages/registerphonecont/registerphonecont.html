@@ -5,7 +5,7 @@
 </ion-header>
 
 
-<ion-content padding>
+<ion-content>
   <ion-grid *ngIf="!isRegisteringWithPhone">
     <p class="main-title">Últimos datos para finalizar el registro</p>
 
@@ -32,15 +32,47 @@
 
   <ion-grid *ngIf="isRegisteringWithPhone">
     <p class="main-title">Ingrese el código de confirmación</p>
+    <h3>Código de 6 dígitos</h3>
+    <ion-row class="otp-box">
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput1" name="a" #a (keyup)="moveFocus($event,b,'')" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput2" name="b" #b (keyup)="moveFocus($event,c,a)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput3" name="c" #c (keyup)="moveFocus($event,d,b)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput4" name="d" #d (keyup)="moveFocus($event,e,c)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput5" name="e" #e (keyup)="moveFocus($event,f,d)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput6" name="f" #f (keyup)="moveFocus($event,'',e)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+    </ion-row>
 
-    <!-- Login form -->
-    <ion-list no-lines class="register-form form-list" [formGroup]="confirmationForm">
-      <ion-item>
-        <ion-label stacked>Código de 6 dígitos</ion-label>
-        <ion-input type="number" formControlName="sixDigitCode" placeholder="tu nombre" text-center></ion-input>
-      </ion-item>
-      <div id="recaptcha-container" class="recaptcha"></div>
-      <button class="nextBtn" ion-button block color="primary" (click)="enterCode()">siguiente</button>
-    </ion-list>
+    <div id="recaptcha-container" class="recaptcha"></div>
+    <button class="nextBtn" ion-button block color="primary" (click)="enterCode()">siguiente</button>
   </ion-grid>
 </ion-content>

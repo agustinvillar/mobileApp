@@ -5,6 +5,7 @@ import { UserProvider } from '../../providers/user/user';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { namePattern, emailPattern } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-registerphonecont',
@@ -22,9 +23,10 @@ export class RegisterphonecontPage {
   confirmation;
   sixDigitCode: number;
   confirmationForm: FormGroup;
+  codeInput: Array<number> = [];
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private userProvider: UserProvider,
-    private formBuilder: FormBuilder, private swalProvider: SwalProvider) {
+    private formBuilder: FormBuilder, private swalProvider: SwalProvider, private loadingProvider: LoadingProvider) {
     this.phoneNumber = navParams.get('phone');
 
     this.registerPhoneForm = formBuilder.group({
@@ -32,7 +34,12 @@ export class RegisterphonecontPage {
       'email': new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailPattern)]))
     });
     this.confirmationForm = formBuilder.group({
-      'sixDigitCode': new FormControl('', Validators.compose([Validators.required, Validators.minLength(6), Validators.maxLength(6)]))
+      'codeInput1': new FormControl('', Validators.compose([Validators.required])),
+      'codeInput2': new FormControl('', Validators.compose([Validators.required])),
+      'codeInput3': new FormControl('', Validators.compose([Validators.required])),
+      'codeInput4': new FormControl('', Validators.compose([Validators.required])),
+      'codeInput5': new FormControl('', Validators.compose([Validators.required])),
+      'codeInput6': new FormControl('', Validators.compose([Validators.required])),
     })
   }
 
@@ -61,9 +68,9 @@ export class RegisterphonecontPage {
 
   validateConfirmationForm(){
     let controls = this.confirmationForm.controls;
-
     if(this.confirmationForm.valid){
-      this.sixDigitCode = controls.sixDigitCode.value;
+      this.sixDigitCode = controls.codeInput1.value + controls.codeInput2.value + controls.codeInput3.value
+       + controls.codeInput4.value + controls.codeInput5.value + controls.codeInput6.value;
     }
     else if(!controls.sixDigitCode.valid){
       throw "El código ingresado no es válido";
@@ -71,23 +78,28 @@ export class RegisterphonecontPage {
   }
 
   async signIn() {
-    try{
-      this.validateRegisterPhoneForm();
-      const appVerifier = this.recaptchaVerifier;
-      const phoneNumberString = "+598" + this.phoneNumber;
-      try{
-        this.confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
-        this.isRegisteringWithPhone = true;
-      }
-      catch(err){
-        this.swalProvider.showInfo('Ha ocurrido un error al registrarse con celular, por favor intente mas tarde', 'error');
-        this.isRegisteringWithPhone = false;
-      }
-    }
-    catch(err){
-      this.swalProvider.showInfo(err, 'error');
-    }
-    
+    this.isRegisteringWithPhone = true;
+    // try{
+    //   this.loadingProvider.present(null, true);
+    //   this.validateRegisterPhoneForm();
+    //   const appVerifier = this.recaptchaVerifier;
+    //   const phoneNumberString = "+598" + this.phoneNumber;
+    //   try{
+    //     this.confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
+    //     this.isRegisteringWithPhone = true;
+    //     this.loadingProvider.dismiss();
+    //   }
+    //   catch(err){
+    //     console.log(err);
+    //     this.loadingProvider.dismiss();
+    //     this.swalProvider.showInfo('Ha ocurrido un error al registrarse con celular, por favor intente mas tarde', 'error');
+    //     this.isRegisteringWithPhone = false;
+    //   }
+    // }
+    // catch(err){
+    //   this.loadingProvider.dismiss();
+    //   this.swalProvider.showInfo(err, 'error');
+    // }
   }
 
   isControlOkName(name: string, typeError: string){
@@ -102,15 +114,36 @@ export class RegisterphonecontPage {
 
   enterCode(){
     try{
-      this.validateConfirmationForm();
-      this.confirmation.confirm(this.sixDigitCode).then((result)=>{
-        this.userProvider.updateUserPosition();
-      }).catch(err=>{
-        console.log(err);
-      })
+      console.log(this.sixDigitCode)
+      // this.loadingProvider.present(null, true);
+      // this.validateConfirmationForm();
+      // this.confirmation.confirm(this.sixDigitCode).then((result)=>{
+      //   this.userProvider.updateUserPosition();
+      //   this.loadingProvider.dismiss();
+      // }).catch(err=>{
+      //   console.log(err);
+      // });
     }
     catch(err){
+      this.loadingProvider.dismiss();
       this.swalProvider.showInfo(err, 'error');
+    }
+  }
+  
+  moveFocus(event, nextElement, previousElement) {
+    console.log(event.keyCode);
+    if (event.keyCode === 8 && previousElement) {
+      previousElement.setFocus();
+    } else if (event.keyCode >= 48 && event.keyCode <= 57) {
+      if (nextElement) {
+        nextElement.setFocus();
+      }
+    } else if (event.keyCode >= 96 && event.keyCode <= 105) {
+      if (nextElement) {
+        nextElement.setFocus();
+      }
+    } else {
+      event.path[0].value = '';
     }
   }
 
