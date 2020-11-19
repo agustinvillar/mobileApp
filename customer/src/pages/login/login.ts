@@ -15,15 +15,12 @@ export class LoginPage {
   loginNeeded: boolean = false;
   showAppleLogin: boolean;
 
-  constructor(
-    public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController, 
-    private platform: Platform, protected navParams: NavParams
-  ) {
+  constructor(public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController, 
+    private platform: Platform, protected navParams: NavParams) {
     this.loginNeeded = this.navParams.get('loginNeeded');
     this.menuCtrl.swipeEnable(false);    
     this.showAppleLogin = this.platform.is('ios');    
   }
-
 
   ionViewDidEnter(){
     this.platform.registerBackButtonAction(()=>{

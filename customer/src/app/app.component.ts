@@ -257,6 +257,7 @@ export class MyApp {
   tryToAuthenticate(authData) {
     if (!this.isOAuthLogin) { 
       if (authData) {
+        console.log(authData);
         this.generalProvider.getJsonWebToken().then(res => {
           this.mainFlow(authData);
         }, err => {
@@ -278,6 +279,7 @@ export class MyApp {
     // set provider init data
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
+      console.log(user);
       if (user) {
         if (this.userProvider.isMailVerified()) {
           this.fcm.getToken(authData.uid);
