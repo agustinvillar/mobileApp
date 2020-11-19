@@ -107,6 +107,9 @@ export class CommonCodeProvider {
     if (!store.availability || (store.daysSchedule && store.daysSchedule[i] && !store.daysSchedule[i].open)) {
       return { text: 'Cerrado hoy', status: false };
     }
+    let checkDate = this.checkCalendar(store, date);
+    if(!checkDate.status) return checkDate;
+
     if (!store.daysSchedule || !store.daysSchedule[i]) {
       return { text: 'Sin horarios', status: false };
     }
@@ -115,6 +118,17 @@ export class CommonCodeProvider {
     let text = this.buildTimeText(result.open, result.closes, result.secondOpen, result.secondCloses);
     return { text: text, status: status };
   }
+
+  checkCalendar(store, date){
+    if (store.closedDaysCalendar) {
+      let isDayInClosedDays = store.closedDaysCalendar.find(time => {
+        return moment(time).format('YYYY-MM-DD') == date.format('YYYY-MM-DD');
+      });
+      if (isDayInClosedDays) return { text: 'Cerrado por el día', status: false };
+    }
+    return { text: '', status: true };
+  }
+
 
   concatIntervalArray(array1, array2, amountOfIntervals, today) {
     let i = 0;
@@ -473,7 +487,7 @@ export class CommonCodeProvider {
   getTableNumberToShow(table) {
     if (table.tableNumberToShow) return table.tableNumberToShow;
     else if (table.numberToShow) return table.numberToShow;
-    else if (table.tableNumber ) return table.tableNumber; 
+    else if (table.tableNumber) return table.tableNumber;
     else return table.tableNumberId;
   }
 

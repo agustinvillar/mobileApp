@@ -91,9 +91,9 @@ export class Store {
   IMMAuthorization?: string;
   createdAt?: string;
   class?: string;
-  customDates?:Array<CustomDate>;
   artisticCutleryFlag?:boolean;
   artisticCutlery?:number;
+  closedDaysCalendar?:Array<any>;
 
   constructor() {
   }

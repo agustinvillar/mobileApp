@@ -71,7 +71,6 @@ export class CloseTableCheckoutPage {
   booking: Bookings;
   cards: Card[];
   selectedCard: Card;
-  showTip: boolean;
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
@@ -736,15 +735,7 @@ export class CloseTableCheckoutPage {
     if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
     }
-    this.showTip = this.store && this.payMethod == PaymentType.TARJETA && (
-      (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
-      (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted)
-    );
-    if (!this.showTip) { 
-      this.fixedTip(0) ;
-    }else{
-      if (!this.propina) this.propina = 10;
-    }
+    if (!this.propina) this.propina = 10;
     this.calculateTotalToPay();
   }
 
