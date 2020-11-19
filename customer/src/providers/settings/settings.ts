@@ -117,6 +117,22 @@ export class SettingsProvider {
     })
   }
 
+  getAndroidVersion() : Promise<string>{
+    return new Promise((resolve) => {
+      this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
+        resolve(res.ANDROID_VERSION);
+      });
+    })
+  }
+
+  getIOSVersion() : Promise<string>{
+    return new Promise((resolve) => {
+      this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
+        resolve(res.IOS_VERSION);
+      });
+    })
+  }
+
   getShareNums() {
     return this.afs.collection('settings').doc<ShareTableNumber>('shareTableNumber').valueChanges();
   }

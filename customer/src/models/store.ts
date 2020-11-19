@@ -6,6 +6,7 @@ import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
 import { Promotions } from "./promotions";
 import { Market } from "./market";
+import { Cities } from "./cities";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -19,7 +20,7 @@ export class Store {
   maxUsQty?: number;
   canIopen?:boolean;
   categoryStore?: Array<CategoryStore>;
-  city?: string;
+  city?: Cities;
   closedDay?: string;
   closedDays?:Array<CustomDate>;
   commentNumber?: number;
@@ -37,6 +38,7 @@ export class Store {
   hasAvailability?: boolean;
   id?: string;
   inProduction?:boolean;
+  inProductionAt?:string;
   instagram?:string;
   isActive?:boolean;
   isBlocked?: boolean;
@@ -90,9 +92,9 @@ export class Store {
   IMMAuthorization?: string;
   createdAt?: string;
   class?: string;
-  customDates?:Array<CustomDate>;
   artisticCutleryFlag?:boolean;
   artisticCutlery?:number;
+  closedDaysCalendar?:Array<any>;
 
   constructor() {
   }

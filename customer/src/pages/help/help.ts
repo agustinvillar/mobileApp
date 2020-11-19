@@ -9,8 +9,10 @@ import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { DEPLOY_VERSION} from '../../providers/constants';
+import { DEPLOY_VERSION, PROD_VERSION} from '../../providers/constants';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'page-help',
@@ -24,16 +26,25 @@ export class HelpPage {
   isTakeAway:any;
   showDescription: number = 0;
   faq: Array<any> = faqQuestions.data;
-  deployVersion: string;
+  prodVersion: string;
   
   constructor(
-    public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
-    public navParams: NavParams, public platform: Platform, private modalController : ModalController
+    public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController, private userProvider: UserProvider,
+    public navParams: NavParams, public platform: Platform, private modalController : ModalController, private settingProvider: SettingsProvider
   ) {
-   
-    menuCtrl.enable(false);
-    this.deployVersion = DEPLOY_VERSION;
-    this.initFAQ();
+    if(this.platform.is('android')){
+      this.settingProvider.getAndroidVersion().then(version => {
+        this.prodVersion = version;
+        menuCtrl.enable(false);
+        this.initFAQ();
+      });
+    } else {
+      this.settingProvider.getIOSVersion().then(version => {
+        this.prodVersion = version;
+        menuCtrl.enable(false);
+        this.initFAQ();
+      });
+    }
   }
 
   ionViewWillEnter() {

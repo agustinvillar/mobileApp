@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform, MenuController } from 'ionic-angular';
+import { NavController, NavParams, Platform, MenuController, Events } from 'ionic-angular';
 import { Geolocation } from '@ionic-native/geolocation';
 declare var google: any;
 import { SwalProvider } from '../../providers/swal/swal';
@@ -23,10 +23,12 @@ export class MapPage {
   fromBooking = false;
   reload:boolean; 
 
-  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
+  constructor(
+    public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
     private platform: Platform, private swalProvider: SwalProvider, public commonCodeProvider: CommonCodeProvider,
-    private generalProvider: GeneralProvider, public menuCtrl: MenuController) {
-      platform.registerBackButtonAction(() =>{
+    private generalProvider: GeneralProvider, public menuCtrl: MenuController, public events: Events
+  ) {
+      this.platform.registerBackButtonAction(() =>{
         nav.pop();
       })
       this.stores = this.navParams.get('stores');
@@ -48,7 +50,7 @@ export class MapPage {
       this.userLat = resp.coords.latitude;
       this.userLong = resp.coords.longitude;
       this.initializeMap();
-    });
+    }).catch(() => this.events.publish('checkLocationEvent'));
   }
 
   initializeMap() {
