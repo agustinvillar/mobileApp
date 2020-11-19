@@ -1,18 +1,32 @@
-<!--
-  Generated template for the RegisterphonecontPage page.
-
-  See http://ionicframework.com/docs/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar>
-    <ion-title>registerphonecont</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white" align-title="center">
+    <ion-title>registrarse</ion-title>
   </ion-navbar>
-
 </ion-header>
 
 
 <ion-content padding>
+  <ion-grid>
+    <p class="main-title">Últimos datos para finalizar el registro</p>
 
+    <!-- Login form -->
+    <ion-list no-lines class="register-form form-list" [formGroup]="registerPhoneForm">
+      <ion-item>
+        <ion-label stacked>Nombre</ion-label>
+        <ion-input type="text" formControlName="name" placeholder="tu nombre" text-center></ion-input>
+      </ion-item>
+      <p class="error-msg" *ngIf="!isControlOkName('name', 'required') && wasTouchedName('name')">El nombre es requerido</p>
+      <p class="error-msg" *ngIf="!isControlOkName('name', 'minlength') && wasTouchedName('name')">Mínimo 2 letras</p>
+      <p class="error-msg" *ngIf="!isControlOkName('name', 'maxlength') && wasTouchedName('name')">Máximo 50 letras</p>
+      <p class="error-msg" *ngIf="!isControlOkName('name', 'pattern') && wasTouchedName('name')">Ingrese un nombre válido</p>
+
+      <ion-item>
+        <ion-label stacked>Correo electrónico</ion-label>
+        <ion-icon name="call" slot="end"></ion-icon>
+        <ion-input type="email" formControlName="email" placeholder="nombre@ejemplo.com" text-center></ion-input>
+      </ion-item>
+      <div id="recaptcha-container" class="recaptcha"></div>
+      <button class="nextBtn" ion-button block color="primary" (click)="register()">siguiente</button>
+    </ion-list>
+  </ion-grid>
 </ion-content>

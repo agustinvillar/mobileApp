@@ -15,14 +15,4 @@ export class NumberVerificationPage {
   constructor(public navCtrl: NavController,public loadingProvider: LoadingProvider, public navParams: NavParams, private alertCtrl: AlertController,
     public userProvider: UserProvider) {
   }
-  
-  ionViewDidLoad() {
-    this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container');
-  }
-
-  signIn() {
-    const appVerifier = this.recaptchaVerifier;
-    const phoneNumberString = "+598" + this.phoneNumber;
-    this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier)
-  }
 }
