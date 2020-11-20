@@ -32,8 +32,8 @@
 
   <ion-grid *ngIf="isRegisteringWithPhone">
     <p class="main-title">Ingrese el código de confirmación</p>
-    <h3>Código de 6 dígitos</h3>
-    <ion-row class="otp-box">
+    <h3 class="codeText">Código de 6 dígitos</h3>
+    <ion-row style="--ion-background-color: rgb(206, 197, 148);" class="otp-box">
       <ion-col>
         <div>
           <ion-input formControlName="codeInput1" name="a" #a (keyup)="moveFocus($event,b,'')" type="tel" placeholder="0" maxlength="1">
@@ -71,8 +71,8 @@
         </div>
       </ion-col>
     </ion-row>
-
     <div id="recaptcha-container" class="recaptcha"></div>
-    <button class="nextBtn" ion-button block color="primary" (click)="enterCode()">siguiente</button>
   </ion-grid>
+  <button *ngIf="isRegisteringWithPhone" ion-button outline class="nextBtn" block color="primary" (click)="enterCode()">reenviar código</button>
+  <button *ngIf="isRegisteringWithPhone" ion-button class="nextBtn" block color="primary" (click)="enterCode()">siguiente</button>
 </ion-content>
