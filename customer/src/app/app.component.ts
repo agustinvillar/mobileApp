@@ -423,7 +423,7 @@ export class MyApp {
       await this.userProvider.updateUserPosition();
       const { lat, long } = this.userProvider.getCurrentUser();
       const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
-      let department = result[0].administrativeArea.split(' ')[2];
+      let department = result[0].administrativeArea.replace('Departamento de ', '');
       this.userProvider.updateCurrentCity(lat, long, department)
     } catch (error) {
       console.log(error);
