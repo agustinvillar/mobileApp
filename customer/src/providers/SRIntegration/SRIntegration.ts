@@ -455,7 +455,7 @@ export class SRIntegrationProvider {
       let tableData;
   
       if (data.type === UpdateType.ADD) {
-        tableData = { orders: [ ...doc.data().orders, ...data.softOrders ] };
+        tableData = { orders: [ ...doc.data().orders, JSON.stringify(data.softOrders) ] };
         if (data.observations) { tableData["notes"] = [...doc.data().notes, data.observations]; };
       } else if (data.type === UpdateType.CANCEL) {
         tableData = { cancelledOrders: [ ...doc.data().cancelledOrders, data.orderId ] };
