@@ -48,7 +48,7 @@ export class PayMercadoPagoPage extends PayPage {
             jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&
             reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&
             service=${this.service}&entityId=${this.entityId}&
-            discountAmount=${this.discountAmount}&${offerCuponIds}`;
+            discountAmount=${this.discountAmount}${offerCuponIds}`;
 
           const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
           const browser = this.iab.create(url, '_blank', options);
