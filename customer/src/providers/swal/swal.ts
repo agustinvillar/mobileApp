@@ -42,6 +42,26 @@ export class SwalProvider {
     });
   }
 
+  showBlockingSwal(data: {
+    content: string,
+    type: string,
+    timer?: number,
+    customClass?: string
+  }) {
+    const message = this.getInfoHtml(data.content, data.type);
+    let options = {
+      showConfirmButton: false,
+      showCancelButton: false,
+      showCloseButton: false,
+      allowOutsideClick: false,
+      allowEnterKey: false,
+      allowEscapeKey: false
+    };
+    if (data.timer) { options["timer"] = data.timer; }
+    if (data.customClass) { options["customClass"] = data.customClass; }
+    return this.show(message, options);
+  }
+
   showInfo(
     content: string,
     type: string,
@@ -116,8 +136,6 @@ export class SwalProvider {
       }
     );
   }
-
-
 
 
   showNotification(msg: string, confirmLabel: string, type: string) {
@@ -286,7 +304,7 @@ export class SwalProvider {
       "</ion-row>" +
       "<ion-row>" +
       this.getIconHtml("map_description_icon") +
-      "<ion-col>" + store.address + ", " + store.city + "</ion-col>" +
+      "<ion-col>" + store.address + ", " + store.city.name ? store.city.name : store.city + "</ion-col>" +
       "</ion-row>" +
       "<ion-row>" +
       this.getIconHtml("gps_description_icon") +
@@ -457,14 +475,6 @@ export class SwalProvider {
       "</ion-row>" +
       "</div>" +
       "</div>";
-  }
-
-  getNetworkUnavailableHTML() {
-    return "¡Por favor verifique su conexion a internet antes de continuar utilizando Menoo!";
-  }
-
-  getDatabaseStatusHTML() {
-    return "¡Menoo no esta disponible en este momento, intente mas tarde!"
   }
 
   getCancelBookingHtml(debt) {
