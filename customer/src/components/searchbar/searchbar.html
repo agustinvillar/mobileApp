@@ -1,0 +1,3 @@
+<ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
+(ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>
+</ion-searchbar>

@@ -254,6 +254,9 @@ export class HomePage {
   }
 
   async ionViewWillEnter() {
+    this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
+      this.itemList = res;      
+    })
     this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.showLoader();
     this.loaderDelay = false;
@@ -276,9 +279,6 @@ export class HomePage {
       this.storesInList = stores;
       this.initStores();
     });
-    this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
-      this.itemList = res;      
-    })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
       this.initStores();
