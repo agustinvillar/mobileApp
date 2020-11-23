@@ -640,6 +640,10 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + id).valueChanges();
   }
 
+  getUserByPhone(phone){
+    return this.afs.collection<User>('customers', ref => ref.where('phone', '==', phone)).valueChanges().take(1);
+  }
+
   getCurrentTakeAway() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges().subscribe(snapshot => {
       this.events.publish('takea', snapshot.didTakeAway);

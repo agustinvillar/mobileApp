@@ -24,14 +24,22 @@
         <ion-icon name="call" slot="end"></ion-icon>
         <ion-input type="tel" formControlName="phone" placeholder="099 111 222 333" text-center></ion-input>
       </ion-item>
+      <p class="error-msg" *ngIf="!isControlOk('phone', 'required') && wasTouched('phone')">El celular es requerido</p>
+      <p class="error-msg" *ngIf="!isControlOk('phone', 'pattern') && wasTouched('phone')">Ingrese un celular válido</p>
+
       <ion-item>
         <ion-label stacked>Contraseña</ion-label>
         <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
       </ion-item>
+      <p class="error-msg" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">La constraseña es requerida</p>
+      <p class="error-msg" *ngIf="!isControlOk('password', 'pattern') && wasTouched('password')">La contraseña debe tener al menos 8 caracteres, una letra minúscula y una letra mayúscula</p>
+
       <ion-item>
         <ion-label stacked>Repetir Contraseña</ion-label>
         <ion-input type="password" formControlName="confirmPassword" placeholder="contraseña" text-center></ion-input>
       </ion-item>
+      <p class="error-msg" *ngIf="!isControlOk('confirmPassword', 'required') && wasTouched('confirmPassword')">Ingrese la contraseña nuevamente</p>
+
       <button class="nextBtn" ion-button block color="primary" (click)="register()">siguiente</button>
     </ion-list>
   </ion-grid>

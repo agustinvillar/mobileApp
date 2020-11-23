@@ -35,15 +35,7 @@ export class RegisterPage {
     });
     this.registerFormPhone = formBuilder.group({
       'phone' : new FormControl('', Validators.compose([Validators.pattern(phonePattern), Validators.required]))  
-    })
-  }
-
-  ionViewDidEnter(){
-    Keyboard.disableScroll(true);
-  }
-
-  ionViewDidLeave(){
-    Keyboard.disableScroll(false);
+    });
   }
 
   isControlOkEmail(name: string, typeError: string){

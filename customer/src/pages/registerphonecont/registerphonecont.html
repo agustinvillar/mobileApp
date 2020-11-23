@@ -15,22 +15,24 @@
         <ion-label stacked>Nombre</ion-label>
         <ion-input type="text" formControlName="name" placeholder="tu nombre" text-center></ion-input>
       </ion-item>
-      <p class="error-msg" *ngIf="!isControlOkName('name', 'required') && wasTouchedName('name')">El nombre es requerido</p>
-      <p class="error-msg" *ngIf="!isControlOkName('name', 'minlength') && wasTouchedName('name')">Mínimo 2 letras</p>
-      <p class="error-msg" *ngIf="!isControlOkName('name', 'maxlength') && wasTouchedName('name')">Máximo 50 letras</p>
-      <p class="error-msg" *ngIf="!isControlOkName('name', 'pattern') && wasTouchedName('name')">Ingrese un nombre válido</p>
-
+      <p class="error-msg" *ngIf="!isControlOK('name', 'required') && wasTouched('name')">El nombre es requerido</p>
+      <p class="error-msg" *ngIf="!isControlOK('name', 'minlength') && wasTouched('name')">Mínimo 2 letras</p>
+      <p class="error-msg" *ngIf="!isControlOK('name', 'maxlength') && wasTouched('name')">Máximo 50 letras</p>
+      <p class="error-msg" *ngIf="!isControlOK('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</p>
       <ion-item>
         <ion-label stacked>Correo electrónico</ion-label>
         <ion-icon name="call" slot="end"></ion-icon>
         <ion-input type="email" formControlName="email" placeholder="nombre@ejemplo.com" text-center></ion-input>
       </ion-item>
-      <div id="recaptcha-container" class="recaptcha"></div>
-      <button class="nextBtn" ion-button block color="primary" (click)="signIn()">siguiente</button>
+      <p class="error-msg" *ngIf="!isControlOK('email', 'required') && wasTouched('email')">El email es requerido</p>
+      <p class="error-msg" *ngIf="!isControlOK('email', 'pattern') && wasTouched('email')">El email ingresado no es válido</p>
     </ion-list>
   </ion-grid>
-
-  <ion-grid *ngIf="isRegisteringWithPhone">
+  <ion-grid class="captchaGrid">
+    <div id="recaptcha-container" [ngStyle]="{display: isRegisteringWithPhone ? 'none' : 'block'}" class="recaptcha"></div>
+    <button *ngIf="!isRegisteringWithPhone" class="nextBtn" ion-button block color="primary" (click)="signIn()">siguiente</button>
+  </ion-grid>
+  <ion-grid id="gridConfirm" [formGroup]="confirmationForm" *ngIf="isRegisteringWithPhone">
     <p class="main-title">Ingrese el código de confirmación</p>
     <h3 class="codeText">Código de 6 dígitos</h3>
     <ion-row style="--ion-background-color: rgb(206, 197, 148);" class="otp-box">
@@ -71,8 +73,7 @@
         </div>
       </ion-col>
     </ion-row>
-    <div id="recaptcha-container" class="recaptcha"></div>
   </ion-grid>
-  <button *ngIf="isRegisteringWithPhone" ion-button outline class="nextBtn" block color="primary" (click)="enterCode()">reenviar código</button>
-  <button *ngIf="isRegisteringWithPhone" ion-button class="nextBtn" block color="primary" (click)="enterCode()">siguiente</button>
+  <button *ngIf="isRegisteringWithPhone" ion-button outline class="resendBtn" block color="primary" (click)="resendCode()">reenviar código</button>
+  <button *ngIf="isRegisteringWithPhone" ion-button class="nextBtnRegister" block color="primary" (click)="enterCode()">siguiente</button>
 </ion-content>

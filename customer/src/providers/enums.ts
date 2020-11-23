@@ -76,3 +76,8 @@ export enum RegisterType{
     Email = 0,
     Phone = 1
 }
+
+export enum LoginType{
+    Email = 0,
+    Phone = 1
+}

@@ -4,6 +4,7 @@ import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { RegisterPage } from '../register/register';
+import { LogincontPage } from '../logincont/logincont';
 
 @Component({
   selector: 'page-login',
@@ -38,6 +39,10 @@ export class LoginPage {
 
   goBack() {
     this.nav.pop();
+  }
+
+  login(){
+    this.nav.push(LogincontPage);
   }
 
   guestAccess() {

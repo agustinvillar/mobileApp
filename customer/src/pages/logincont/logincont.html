@@ -1,0 +1,140 @@
+<ion-header no-border>
+  <ion-navbar color="white" align-title="center">
+    <ion-title>iniciar sesión</ion-title>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content>
+  <ion-grid *ngIf="loginType == 0 && !isLoginInWithPhone">
+
+    <!-- Login form -->
+    <ion-list no-lines class="login-form form-list" [formGroup]="loginFormMail">
+      <ion-item>
+        <ion-label stacked>Correo electrónico</ion-label>
+        <ion-input type="email" formControlName="email" placeholder="nombre@ejemplo.com" text-center></ion-input>
+      </ion-item>
+      <p class="error-msg" *ngIf="!isControlOkEmail('email', 'required') && wasTouchedEmail('email')">El email es requerido</p>
+      <p class="error-msg" *ngIf="!isControlOkEmail('email', 'pattern') && wasTouchedEmail('email')">Ingrese un email válido</p>
+      <ion-item>
+        <ion-label stacked>Constraseña</ion-label>
+        <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
+      </ion-item>
+      <p class="error-msg" *ngIf="!isControlOkEmail('password', 'required') && wasTouchedEmail('password')">La contraseña es requerida</p>
+      <div text-center>
+        <ion-row class="forgot-link">
+          <ion-col>
+            <span class="link" tappable>¿Olvidaste tu contraseña?</span>
+          </ion-col>
+        </ion-row>  
+      </div>
+      <button class="nextBtn" ion-button block color="primary" (click)="loginWithEmailCont()">siguiente</button>
+      <div class="separatorDiv">
+        <hr class="line1">
+        <p class="or">o</p>
+        <hr class="line2">
+      </div>
+      <button class="login-button" ion-button icon-left block outline (click)="loginWithPhone()" margin-bottom>
+        <ion-icon name="call"></ion-icon>
+        <div class="full-width">Iniciar sesión con celular</div>
+      </button>
+      <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
+        <img src="assets/icon/facebook-icon.svg">
+        <div class="full-width">Continuar con Facebook</div>
+      </button> 
+      <button class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
+        <img src="assets/icon/google-icon.svg">
+        <div class="full-width">Continuar con Google</div>
+      </button>   
+      <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
+        <ion-icon name="logo-apple"></ion-icon>
+        <div class="full-width">Continuar con Apple</div>
+      </button>
+    </ion-list>
+  </ion-grid>
+  <ion-grid *ngIf="loginType == 1 && !isLoginInWithPhone">
+
+    <!-- Login form -->
+    <ion-list no-lines class="login-form form-list" [formGroup]="loginFormPhone">
+      <ion-item>
+        <ion-label stacked>Celular</ion-label>
+        <ion-input type="tel" formControlName="phone" placeholder="099 111 222 333" text-center></ion-input>
+      </ion-item>
+      <div id="recaptcha-container" class="recaptcha"></div>
+      <p class="error-msg" *ngIf="!isControlOkPhone('phone', 'required') && wasTouchedPhone('phone')">El email es requerido</p>
+      <p class="error-msg" *ngIf="!isControlOkPhone('phone', 'pattern') && wasTouchedPhone('phone')">Ingrese un email válido</p>
+      <button class="nextBtn" ion-button block color="primary" (click)="loginWithPhoneCont()">siguiente</button>
+
+        <hr class="line1">
+        <p class="or">o</p>
+        <hr class="line2">
+
+      <button class="login-button-phone" ion-button icon-left block outline (click)="loginWithEmail()" margin-bottom>
+        <ion-icon name="mail"></ion-icon>
+        <div class="full-width">Iniciar sesión con correo</div>
+      </button>
+      <button class="login-button-phone facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
+        <img src="assets/icon/facebook-icon.svg">
+        <div class="full-width">Continuar con Facebook</div>
+      </button> 
+      <button class="login-button-phone" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
+        <img src="assets/icon/google-icon.svg">
+        <div class="full-width">Continuar con Google</div>
+      </button>   
+      <button *ngIf="showAppleLogin" class="login-button-phone" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
+        <ion-icon name="logo-apple"></ion-icon>
+        <div class="full-width">Continuar con Apple</div>
+      </button>
+    </ion-list>
+  </ion-grid>
+  <ion-grid *ngIf="isLoginInWithPhone && loginType == 1" id="gridConfirm" [formGroup]="confirmationForm">
+    <p class="main-title">Ingrese el código de confirmación</p>
+    <h3 class="codeText">Código de 6 dígitos</h3>
+    <ion-row style="--ion-background-color: rgb(206, 197, 148);" class="otp-box">
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput1" name="a" #a (keyup)="moveFocus($event,b,'')" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput2" name="b" #b (keyup)="moveFocus($event,c,a)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput3" name="c" #c (keyup)="moveFocus($event,d,b)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput4" name="d" #d (keyup)="moveFocus($event,e,c)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput5" name="e" #e (keyup)="moveFocus($event,f,d)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div>
+          <ion-input formControlName="codeInput6" name="f" #f (keyup)="moveFocus($event,'',e)" type="tel" placeholder="0" maxlength="1">
+          </ion-input>
+        </div>
+      </ion-col>
+    </ion-row>
+    <button class="nextBtnFinish" ion-button block color="primary" (click)="finishPhoneLogin()">siguiente</button>
+  </ion-grid>
+  <div text-center>
+    <ion-row class="bottom-links">
+      <ion-col>
+        <span *ngIf="!loginNeeded" class="link" (tap)="guestAccess()" tappable>¿No tienes una cuenta?</span>
+      </ion-col>
+    </ion-row>  
+  </div>
+</ion-content>

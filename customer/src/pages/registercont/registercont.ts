@@ -27,61 +27,60 @@ export class RegistercontPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public platform: Platform, public swalProvider: SwalProvider, public loadingProvider: LoadingProvider,
     public userProvider: UserProvider, public afAuth: AngularFireAuth, public generalProvider: GeneralProvider) {
-      this.email = navParams.get('email');
+    this.email = navParams.get('email');
     this.registerForm = formBuilder.group({
-      'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
-      'confirmPassword' : new FormControl('', Validators.required),
-      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(namePattern)])),
+      'password': new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
+      'confirmPassword': new FormControl('', Validators.required),
+      'name': new FormControl('', Validators.compose([Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(namePattern)])),
       'phone': new FormControl('', Validators.compose([Validators.required, Validators.minLength(8)]))
     });
   }
 
-  isControlOk(name : string, typeError : string){
+  isControlOk(name: string, typeError: string) {
     let frmControl: AbstractControl = this.registerForm.get(name);
     return !frmControl.hasError(typeError);
   }
-  wasTouched(name : string){
+  wasTouched(name: string) {
     let frmControl: AbstractControl = this.registerForm.get(name);
     return frmControl.touched;
   }
-  ionViewDidEnter(){
-    this.platform.registerBackButtonAction(()=>{
+  ionViewDidEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.navCtrl.pop();
     });
   }
 
-  validateForm(){
-    let controls : any  = this.registerForm.controls;
-
-    if(this.registerForm.valid){
+  validateForm() {
+    let controls = this.registerForm.controls;
+    if (controls.password.value != controls.confirmPassword.value) {
+      throw "Las contraseñas no coinciden";
+    }
+    else if (this.registerForm.valid) {
       this.name = controls.name.value;
       this.password = controls.password.value;
       this.confirmPassword = controls.confirmPassword.value;
       this.phone = controls.phone.value;
     }
-    else if (this.password != this.confirmPassword){
-        throw "Las contraseñas no coinciden";
-    }
-    else if(!controls.name.valid){
-      if(controls.name.errors.required) throw "El nombre no puede ser vacío";
+    else if (!controls.name.valid) {
+      if (controls.name.errors.required) throw "El nombre no puede ser vacío";
       else throw "El nombre no es válido";
-    } 
-    else if(!controls.password.valid) {
-      if(controls.password.errors.pattern)
+    }
+    else if (!controls.phone.valid) {
+      if (controls.phone.errors.minlength) throw "Ingrese un número de teléfono válido";
+      else throw "Ingrese un celular";
+    }
+    else if (!controls.password.valid) {
+      if (controls.password.errors.pattern)
         throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
-      if(controls.password.errors.required)
+      if (controls.password.errors.required)
         throw "Ingrese una contraseña";
     }
-    else if(!controls.confirmPassword.valid){
-      throw 'Ingrese su constraseña nuevamente';
-    }
-    else if(!controls.phone.valid){
-      if(controls.phone.errors.minlength) throw "Ingrese un número de teléfono válido";
-      else throw "Ingrese un celular";
+    else if (!controls.confirmPassword.valid) {
+      throw "Ingrese su constraseña nuevamente";
     }
   }
 
-  register(){
+  register() {
     try {
       this.validateForm();
     } catch (error) {

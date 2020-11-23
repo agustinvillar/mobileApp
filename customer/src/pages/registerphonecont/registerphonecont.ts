@@ -40,98 +40,102 @@ export class RegisterphonecontPage {
       'codeInput4': new FormControl('', Validators.compose([Validators.required])),
       'codeInput5': new FormControl('', Validators.compose([Validators.required])),
       'codeInput6': new FormControl('', Validators.compose([Validators.required])),
-    })
+    });
   }
 
-  
+
   ionViewDidLoad() {
     this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container');
-    this.recaptchaVerifier.render().then((renderId)=>{
+    this.recaptchaVerifier.render().then((renderId) => {
       this.renderedCaptchaId = renderId;
     })
   }
 
-  validateRegisterPhoneForm(){
+  validateRegisterPhoneForm() {
     let controls = this.registerPhoneForm.controls;
 
-    if(this.registerPhoneForm.valid){
+    if (this.registerPhoneForm.valid) {
       this.name = controls.name.value;
       this.email = controls.name.value;
     }
-    else if(!controls.name.valid){
+    else if (!controls.name.valid) {
       throw "Ingrese un nombre válido";
     }
-    else if(!controls.email.valid){
+    else if (!controls.email.valid) {
       throw "Ingrese un email válido"
     }
   }
 
-  validateConfirmationForm(){
+  validateConfirmationForm() {
     let controls = this.confirmationForm.controls;
-    if(this.confirmationForm.valid){
+    if (this.confirmationForm.valid) {
       this.sixDigitCode = controls.codeInput1.value + controls.codeInput2.value + controls.codeInput3.value
-       + controls.codeInput4.value + controls.codeInput5.value + controls.codeInput6.value;
+        + controls.codeInput4.value + controls.codeInput5.value + controls.codeInput6.value;
     }
-    else if(!controls.sixDigitCode.valid){
+    else if (!controls.sixDigitCode.valid) {
       throw "El código ingresado no es válido";
     }
   }
 
   async signIn() {
-    this.isRegisteringWithPhone = true;
-    // try{
-    //   this.loadingProvider.present(null, true);
-    //   this.validateRegisterPhoneForm();
-    //   const appVerifier = this.recaptchaVerifier;
-    //   const phoneNumberString = "+598" + this.phoneNumber;
-    //   try{
-    //     this.confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
-    //     this.isRegisteringWithPhone = true;
-    //     this.loadingProvider.dismiss();
-    //   }
-    //   catch(err){
-    //     console.log(err);
-    //     this.loadingProvider.dismiss();
-    //     this.swalProvider.showInfo('Ha ocurrido un error al registrarse con celular, por favor intente mas tarde', 'error');
-    //     this.isRegisteringWithPhone = false;
-    //   }
-    // }
-    // catch(err){
-    //   this.loadingProvider.dismiss();
-    //   this.swalProvider.showInfo(err, 'error');
-    // }
-  }
-
-  isControlOkName(name: string, typeError: string){
-    let frmControl: AbstractControl = this.registerPhoneForm.get(name);
-    return !frmControl.hasError(typeError);
-  }
-
-  wasTouchedName(name: string){
-    let frmControl: AbstractControl = this.registerPhoneForm.get(name);
-    return frmControl.touched;
-  }
-
-  enterCode(){
-    try{
-      console.log(this.sixDigitCode)
-      // this.loadingProvider.present(null, true);
-      // this.validateConfirmationForm();
-      // this.confirmation.confirm(this.sixDigitCode).then((result)=>{
-      //   this.userProvider.updateUserPosition();
-      //   this.loadingProvider.dismiss();
-      // }).catch(err=>{
-      //   console.log(err);
-      // });
+    try {
+      this.loadingProvider.present(null, true);
+      this.validateRegisterPhoneForm();
+      const appVerifier = this.recaptchaVerifier;
+      const phoneNumberString = "+598" + this.phoneNumber;
+      try {
+        this.confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
+        this.isRegisteringWithPhone = true;
+        this.loadingProvider.dismiss();
+      }
+      catch (err) {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo('Ha ocurrido un error al registrarse con celular, por favor intente mas tarde', 'error');
+        this.isRegisteringWithPhone = false;
+      }
     }
-    catch(err){
+    catch (err) {
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(err, 'error');
     }
   }
-  
+
+  isControlOk(name: string, typeError: string) {
+    let frmControl: AbstractControl = this.registerPhoneForm.get(name);
+    return !frmControl.hasError(typeError);
+  }
+
+  wasTouched(name: string) {
+    let frmControl: AbstractControl = this.registerPhoneForm.get(name);
+    return frmControl.touched;
+  }
+
+  enterCode(confirmationE?) {
+    try {
+      this.loadingProvider.present(null, true);
+      this.validateConfirmationForm();
+      (confirmationE ? confirmationE : this.confirmation).confirm(this.sixDigitCode).then((result) => {
+        this.userProvider.updateUserPosition();
+        this.loadingProvider.dismiss();
+      }).catch(err => {
+        console.log(err);
+      });
+    }
+    catch (err) {
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(err, 'error');
+    }
+  }
+
+  async resendCode() {
+    let confirmation;
+    const appVerifier = this.recaptchaVerifier;
+    const phoneNumberString = "+598" + this.phoneNumber;
+    confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
+    this.enterCode(confirmation);
+  }
+
   moveFocus(event, nextElement, previousElement) {
-    console.log(event.keyCode);
     if (event.keyCode === 8 && previousElement) {
       previousElement.setFocus();
     } else if (event.keyCode >= 48 && event.keyCode <= 57) {

@@ -153,6 +153,7 @@ import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
 import { RegistercontPage } from '../pages/registercont/registercont';
 import { RegisterphonecontPage } from '../pages/registerphonecont/registerphonecont';
+import { LogincontPage } from '../pages/logincont/logincont';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -217,6 +218,7 @@ import { RegisterphonecontPage } from '../pages/registerphonecont/registerphonec
     ItemPage,
     LoginPage,
     LoginWithMailPage,
+    LogincontPage,
     OfferPage,
     RegisterPage,
     ReviewStorePage,
@@ -325,6 +327,7 @@ import { RegisterphonecontPage } from '../pages/registerphonecont/registerphonec
     ItemPage,
     LoginPage,
     LoginWithMailPage,
+    LogincontPage,
     OfferPage,
     RegisterPage,
     ReviewStorePage,
