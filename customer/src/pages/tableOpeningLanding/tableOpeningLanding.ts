@@ -77,6 +77,7 @@ export class TableOpeningLandingPage {
       this.menuCtrl.enable(false);
       this.user = this.userProvider.getCurrentUser();
       this.host = false;
+     
       this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
         try {
           let storeId = this.navParams.get("storeId");
