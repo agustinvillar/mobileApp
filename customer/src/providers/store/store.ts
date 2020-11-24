@@ -121,6 +121,38 @@ export class StoreProvider {
     })
   }
 
+  getRestoMenusOnce(storeId) {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('restoMenu').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if(doc.data()){
+          menus = doc.data().restoMenu;
+          resolve(menus);
+        }else{
+          resolve(null);
+        }
+      });
+    });
+  }
+
+  getPreLoadedMenusOnce(storeId) {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('preLoadedMenus').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if(doc.data()){
+          menus = doc.data();
+          resolve(menus);
+        }else{
+          resolve(null);
+        }
+      });
+    });
+  }
+
   setStoreAvailability(storeId: string, available: boolean) {
     return this.afs.doc('stores/' + storeId).update({ 'hasAvailability': available });
   }
