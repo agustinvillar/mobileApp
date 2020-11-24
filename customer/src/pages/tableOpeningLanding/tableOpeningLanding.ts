@@ -67,15 +67,15 @@ export class TableOpeningLandingPage {
 
   }
 
-  ionViewWillEnter() {
+  ionViewDidEnter() {
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();
       }
-    })
+    });
     try {
       this.menuCtrl.enable(false);
-      this.user = userProvider.getCurrentUser();
+      this.user = this.userProvider.getCurrentUser();
       this.host = false;
       this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
         try {
@@ -135,16 +135,7 @@ export class TableOpeningLandingPage {
     }
   }
 
-  ionViewWillEnter() {
-    this.platform.registerBackButtonAction(() => {
-      if (this.nav.canGoBack()) {
-        this.nav.pop();
-      }
-    })
-    this.menuCtrl.enable(false);
-  }
-
-  ionViewWillLeve() {
+  ionViewDidLeave() {
     if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
     if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
