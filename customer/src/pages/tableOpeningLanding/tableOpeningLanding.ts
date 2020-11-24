@@ -65,6 +65,14 @@ export class TableOpeningLandingPage {
     public commonCodeProvider: CommonCodeProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
 
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
+    })
     try {
       this.menuCtrl.enable(false);
       this.user = userProvider.getCurrentUser();
@@ -73,6 +81,7 @@ export class TableOpeningLandingPage {
         try {
           let storeId = this.navParams.get("storeId");
           this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+          if(this.tableOpeningFamily && !this.store) this.orderProvider.subscribeFamilyOrders(this.tableOpeningFamily.id);
           if (this.tableOpeningFamily) {
             storeId = this.tableOpeningFamily.storeId;
           }
@@ -88,6 +97,7 @@ export class TableOpeningLandingPage {
       });
       this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         try {
+          if(!this.tableOpeningFamily && res) this.orderProvider.subscribeFamilyOrders(res.id);
           this.tableOpeningFamily = res;
           if (this.tableOpeningFamily) {
             this.tableOpened = this.tableProvider.getCurrentTableOpening();
@@ -138,6 +148,7 @@ export class TableOpeningLandingPage {
     if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
     if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
+    this.orderProvider.unsubscribeFamilyOrders();
   }
 
   hideLoader() {
