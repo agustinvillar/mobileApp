@@ -223,20 +223,22 @@ export class CategoriesPage {
     if (this.restoMenu.restoMenuType) {
       type = this.restoMenu.restoMenuType;
       if (type.differentMenuByCase) {
+        return this.findMenu(type.menuTableOpeningRef);
+      } else {
+        return this.findMenu(type.menuGlobalRef);
+      }
+    } else {
+      throw 'err';
+    }
+  }
 
-      } else if (type.menuGlobalRef) {
-        if (this.allMenus && this.allMenus.length > 0) {
-          let findMenu = this.allMenus.find(m => {
-            return m.id == type.menuGlobalRef.id;
-          });
-          if (findMenu) {
-            return findMenu;
-          } else {
-            throw 'err';
-          }
-        } else {
-          throw 'err';
-        }
+  findMenu(typeToEvaluate) {
+    if (typeToEvaluate) {
+      let findMenu = this.allMenus.find(m => {
+        return m.id == typeToEvaluate.id;
+      });
+      if (findMenu) {
+        return findMenu;
       } else {
         throw 'err';
       }
