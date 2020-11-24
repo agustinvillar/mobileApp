@@ -513,7 +513,7 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
-    if (!this.tableOpening.closed) {
+    if (this.tableOpening && !this.tableOpening.closed) {
       this.resetTableOpeningTip();
       this.tableOpening.culteryPriceAmount = 0;
       this.tableOpening.cutleryPriceTotal = 0;
