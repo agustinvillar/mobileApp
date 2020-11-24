@@ -67,21 +67,22 @@ export class TableOpeningLandingPage {
 
   }
 
-  ionViewWillEnter() {
+  ionViewDidEnter() {
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();
       }
-    })
-    this.menuCtrl.enable(false);
+    });
     try {
       this.menuCtrl.enable(false);
       this.user = this.userProvider.getCurrentUser();
       this.host = false;
+     
       this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
         try {
           let storeId = this.navParams.get("storeId");
           this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+          if(this.tableOpeningFamily && !this.store) this.orderProvider.subscribeFamilyOrders(this.tableOpeningFamily.id);
           if (this.tableOpeningFamily) {
             storeId = this.tableOpeningFamily.storeId;
           }
@@ -98,6 +99,7 @@ export class TableOpeningLandingPage {
       });
       this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         try {
+          if(!this.tableOpeningFamily && res) this.orderProvider.subscribeFamilyOrders(res.id);
           this.tableOpeningFamily = res;
           if(this.store) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
           if (this.tableOpeningFamily) {
@@ -136,10 +138,11 @@ export class TableOpeningLandingPage {
     }
   }
 
-  ionViewWillLeve() {
+  ionViewDidLeave() {
     if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
     if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
+    this.orderProvider.unsubscribeFamilyOrders();
   }
 
   hideLoader() {

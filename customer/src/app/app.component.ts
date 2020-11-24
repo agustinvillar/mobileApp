@@ -5,6 +5,7 @@ import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
+import { NativeGeocoder, NativeGeocoderReverseResult, NativeGeocoderForwardResult, NativeGeocoderOptions } from '@ionic-native/native-geocoder';
 import Swal from 'sweetalert2';
 
 // import provider
@@ -31,7 +32,7 @@ import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCh
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { Market } from '@ionic-native/market';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
@@ -165,7 +166,8 @@ export class MyApp {
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
     public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
-    public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider
+    public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider,
+    public nativeGeocoder: NativeGeocoder
   ) {
     platform.ready().then(() => {
       this.firebaseAnalytics.logEvent('mn_app_loaded', {loaded: true});
@@ -279,6 +281,7 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
+        this.getCurrentCity();
         if (this.userProvider.isMailVerified()) {
           this.fcm.getToken(authData.uid);
           // set current user
@@ -413,6 +416,17 @@ export class MyApp {
         this.nav.setRoot(LoginPage);
       }
     });
+  }
+
+  async getCurrentCity() {
+    try {
+      await this.userProvider.updateUserPosition();
+      const { lat, long } = this.userProvider.getCurrentUser();
+      const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+      this.userProvider.updateCurrentCity(lat, long, result[0].locality)
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   checkVersionCompatibility() {
