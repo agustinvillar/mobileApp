@@ -319,7 +319,7 @@ export class TableProvider {
   }
 
   getTableByShortCode(code: string) {
-    this.returnTableFamilyByCode(code).then(tFamilies => {
+    return this.returnTableFamilyByCode(code).then(tFamilies => {
       let tableFamily: any = tFamilies[0];
       if (tableFamily) {
         this.currentTableFamily = tableFamily;
@@ -327,9 +327,9 @@ export class TableProvider {
       } else {
         this.events.publish('foundTableToOpenQR', null);
       }
-    }, err => {
+    }).catch(err=>{
       throw err;
-    });
+    })
   }
 
   getTableOpeningFromFamily() {
