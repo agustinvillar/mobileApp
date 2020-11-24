@@ -39,6 +39,7 @@
     "@ionic-native/location-accuracy": "^5.26.0",
     "@ionic-native/market": "^4.20.0",
     "@ionic-native/mobile-accessibility": "^4.20.0",
+    "@ionic-native/native-geocoder": "^4.20.0",
     "@ionic-native/network": "^4.20.0",
     "@ionic-native/open-native-settings": "^4.20.0",
     "@ionic-native/push": "^4.11.0",
@@ -224,7 +225,8 @@
       },
       "cordova-plugin-apprate": {},
       "cordova-plugin-qrscanner": {},
-      "cordova-clipboard": {}
+      "cordova-clipboard": {},
+      "cordova-plugin-nativegeocoder": {}
     },
     "platforms": [
       "browser",

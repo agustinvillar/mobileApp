@@ -323,6 +323,14 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
 
+  updateCurrentCity(lat, long, currentCity){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      currentCity: currentCity,
+      lat: lat,
+      long: long
+    })
+  }
+
   // init other service providers with userId
   initProviders(authData: firebase.User) {
     // set current user

@@ -90,7 +90,7 @@
   <ion-row class="footer-fixed">
     <button ion-button block color="primary" [disabled]="store == undefined || cart.total == 0" (click)="buy()">
       <span *ngIf="this.isTakeAway">pagar pedido</span>
-      <span *ngIf="!this.isTakeAway">confirmar pedido</span>
+      <span *ngIf="!this.isTakeAway">Pedir</span>
     </button>
   </ion-row>
 </ion-content>

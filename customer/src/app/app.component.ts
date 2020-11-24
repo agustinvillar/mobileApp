@@ -9,6 +9,7 @@ import Swal from 'sweetalert2'
 declare let HMSFusedLocation: any;
 declare let HMSLocationKit: any;
 declare let HMSPush: any;
+import { NativeGeocoder, NativeGeocoderReverseResult, NativeGeocoderForwardResult, NativeGeocoderOptions } from '@ionic-native/native-geocoder';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -172,7 +173,8 @@ export class MyApp {
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
     public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
     public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider,
-    private device: Device
+    private device: Device,
+    public nativeGeocoder: NativeGeocoder
   ) {
     platform.ready().then(() => {
       HMSLocationKit.init();
@@ -288,6 +290,7 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
+        this.getCurrentCity();
         if (this.userProvider.isMailVerified()) {
           // set current user
           this.events.publish("gotTestingQuestion");
@@ -435,6 +438,17 @@ export class MyApp {
         this.nav.setRoot(LoginPage);
       }
     });
+  }
+
+  async getCurrentCity() {
+    try {
+      await this.userProvider.updateUserPosition();
+      const { lat, long } = this.userProvider.getCurrentUser();
+      const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+      this.userProvider.updateCurrentCity(lat, long, result[0].locality)
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   checkVersionCompatibility() {
