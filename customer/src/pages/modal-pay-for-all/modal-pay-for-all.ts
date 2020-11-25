@@ -30,38 +30,45 @@ export class ModalPayForAllPage {
   userId: string;
   shownDescriptions: Array<string> = [];
   loaded;
-  tableOpening:TableOpening;
-  orderSubscription:Subscription;
-  familySubscription:Subscription;
+  tableOpening: TableOpening;
+  orderSubscription: Subscription;
+  familySubscription: Subscription;
+  familyOrders: any;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public userProvider: UserProvider, public viewCtrl: ViewController,
     public orderProvider: OrderProvider, public tableProvider: TableProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider,
-    public commonCodeProvider:CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider) {
     this.loaded = false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.tableOpening = this.navParams.get('tableOpening');
     this.userId = this.userProvider.getUid();
 
-    this.orderSubscription = this.orderProvider.familyOrdersSubject.subscribe(res => {
-    
-      this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableOpeningFamily, this.tableOpening);
+    this.orderSubscription = this.orderProvider.ordersSubject.subscribe(async res => {
+      this.getOrders();
       this.loaded = true;
       this.loadingProvider.dismiss();
     });
-
-    this.familySubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
-      let orders = this.orderProvider.getFamOrdersMemory();
-      this.tableOpeningFamily = res; 
-      this.commonCodeProvider.getFamilyOrders(this.tableOpeningFamily, orders);
-      this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableOpeningFamily, this.tableOpening);
-      if(!this.checkIfIcanStillPay(res)){
+    this.familySubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(async res => {
+      this.tableOpeningFamily = res;
+      await this.getOrders()
+      if (this.familyOrders) {
+        this.orderProvider.loadOrdersFamily(this.tableOpeningFamily, this.familyOrders);
+        this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableOpeningFamily, this.tableOpening);
+      }
+      if (!this.checkIfIcanStillPay(res)) {
         Swal.close();
         this.swalProvider.showInfo(ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES, 'error');
         this.viewCtrl.dismiss();
       }
     });
+  }
+
+  async getOrders() {
+    this.familyOrders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);
+    this.orderProvider.loadOrdersFamily(this.tableOpeningFamily, this.familyOrders);
+    this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableOpeningFamily, this.tableOpening);
   }
 
   ionViewDidLeave() {
@@ -70,10 +77,10 @@ export class ModalPayForAllPage {
   }
 
 
-  checkIfIcanStillPay(tableOpeningFamily){
+  checkIfIcanStillPay(tableOpeningFamily) {
     let canPayForAll = false;
-    for(let to of tableOpeningFamily.tableOpenings){
-      if(to.id != this.tableOpening.id) canPayForAll = canPayForAll || (!to.closed && !to.confirmationCash && !to.isPayingFlow);
+    for (let to of tableOpeningFamily.tableOpenings) {
+      if (to.id != this.tableOpening.id) canPayForAll = canPayForAll || (!to.closed && !to.confirmationCash && !to.isPayingFlow);
     }
     return canPayForAll;
   }
@@ -98,7 +105,7 @@ export class ModalPayForAllPage {
   };
 
   acceptAll() {
-    let text = "<p>"+PAY_FOR_ALL_CONFIRM+"</p>";
+    let text = "<p>" + PAY_FOR_ALL_CONFIRM + "</p>";
 
     this.swalProvider.showConfirm(
       'Aceptar',
@@ -118,9 +125,9 @@ export class ModalPayForAllPage {
     btn2.addEventListener("click", () => {
       this.loadingProvider.present();
       Swal.close();
-      this.tableProvider.transactionPayAll(this.tableOpening, true).then(res=>{
+      this.tableProvider.transactionPayAll(this.tableOpening, true).then(res => {
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
-      }, err=>{
+      }, err => {
         this.swalProvider.showInfo(err, 'error');
         this.viewCtrl.dismiss();
         this.loadingProvider.dismiss();
