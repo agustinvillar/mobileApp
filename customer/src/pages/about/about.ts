@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController, Events, Keyboard } from 'ionic-angular';
+import { Navbar, ModalController, MenuController, Events} from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
@@ -29,7 +29,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
-import { Market } from 'ionic-native';
+import { Market, Keyboard} from 'ionic-native';
 import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, ERROR_MENU_NOT_AVAILABLE } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
@@ -135,6 +135,7 @@ export class AboutPage {
 
   ionViewDidLoad() {
     if (this.infoFilter == this.filters.info) { this.initializeMap(); }
+    Keyboard.disableScroll(false);
   }
 
   ionViewDidEnter() {
@@ -585,7 +586,7 @@ export class AboutPage {
   }
 
   closeKeyboard(){
-    this.keyboard.close();
+    Keyboard.close();
   }
 
   onCancelSearch(ev: any) {
