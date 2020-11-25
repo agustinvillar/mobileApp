@@ -1,4 +1,4 @@
-export const DEPLOY_VERSION = '1.0.59';
+export const DEPLOY_VERSION = '1.0.58';
 export const PROD_VERSION = '1.3.5';
 export let BUILD_TYPE = 'PRODUCTION';
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
