@@ -590,9 +590,8 @@ export class AboutPage {
 
   onCancelSearch(ev: any) {
     this.searchTerm = "";
-    if(this.subscription){
+    if(this.subscription)
       this.subscription.unsubscribe();
-    }
     this.initItemsSubs();
     this.itemsFound = true;
   }
@@ -604,6 +603,9 @@ export class AboutPage {
   }
 
   async filterBySearchTerm(searchTerm: String) {
+    if(this.subscription)
+      this.subscription.unsubscribe();
+    this.initItemsSubs();
     for (let i = 0; i < this.menu.length; i++) {
       const cat = this.menu[i];
       cat.items = cat.items.filter((item: Item) => {
