@@ -197,6 +197,7 @@ export class TableOpeningLandingPage {
     this.tableOpened.orders = this.orderProvider.loadOrdersTable(this.tableOpened.id);
     (this.tableOpened.id);
     this.checkIfPendingOrders(this.tableOpened);
+    this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
     this.hideLoader();
     if (this.countPreparing > 0) {
       this.swalProvider.showConfirm(
@@ -211,7 +212,7 @@ export class TableOpeningLandingPage {
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
         Swal.close();
-        if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+        if (this.hasConsumption()) {
           this.presentCloseTableQuestionSwal();
         } else {
           this.presentNoConsumptionSwal();
@@ -220,7 +221,7 @@ export class TableOpeningLandingPage {
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
     } else {
-      if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+      if (this.hasConsumption()) {
         this.presentCloseTableQuestionSwal();
       } else {
         this.presentNoConsumptionSwal();
