@@ -21,6 +21,7 @@ export class ModalReceiptDetailsPage {
   constructor(public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,
     public platform: Platform, public viewCtrl: ViewController) {
     this.myPayment = this.navParams.get('payment');
+    debugger;
     if (this.myPayment.tableOpening) {
       this.opening = this.myPayment.tableOpening;
       this.isTableOpening = true;
