@@ -153,7 +153,7 @@ export class PageDebtCheckoutPage {
 
   payAmount() {
     return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ?
-    this.totalToPay + this.surcharge
+      this.totalToPay + this.surcharge
       : this.totalToPay;
   }
 
@@ -172,32 +172,35 @@ export class PageDebtCheckoutPage {
   }
 
   executeCloseTableTransaction(paymentId) {
-    this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.orderProvider.getFamOrdersMemory())
-      .then(() => {
-        this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
-        this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
-      })
-      .then(() => {
-        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-        this.tableProvider.closedTablePush(this.tableOpening);
-        this.hideLoader();
-        this.dismiss();
-      })
-      .catch((e) => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CloseTableCheckoutPage",
-          function: "closeTableAndGoHome L186",
-          module: "mobileApp"
-        }
-        this.dismiss();
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-        this.hideLoader();
-      });
+    this.orderProvider.getAllFamilyOrdersQuery(this.tableFamily.id).then(res => {
+      let orders: any = res;
+      this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
+      this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, orders)
+        .then(() => {
+          this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
+          this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
+        })
+        .then(() => {
+          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+          this.tableProvider.closedTablePush(this.tableOpening);
+          this.hideLoader();
+          this.dismiss();
+        })
+        .catch((e) => {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: this.user.email,
+            page: "CloseTableCheckoutPage",
+            function: "closeTableAndGoHome L186",
+            module: "mobileApp"
+          }
+          this.dismiss();
+          this.logProvider.addError(error)
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+          this.hideLoader();
+        });
+    })
   }
 
   toggleDetail() {
@@ -307,7 +310,7 @@ export class PageDebtCheckoutPage {
   }
 
   debtSwal() {
-    let text = "<p>"+DEBT_SWAL_TITLE+"</p><p>"+DEBT_SWAL_TEXT+"</p>";
+    let text = "<p>" + DEBT_SWAL_TITLE + "</p><p>" + DEBT_SWAL_TEXT + "</p>";
     this.swalProvider.showConfirm(
       'atención al usuario',
       'btnGiveAssistance',
@@ -338,7 +341,6 @@ export class PageDebtCheckoutPage {
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
     if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
     if (this.subscribeAllOrders) this.subscribeAllOrders.unsubscribe();
-    this.orderProvider.unsubscribeFamilyOrders();
     if (this.notificationSubscription) this.notificationSubscription.unsubscribe(); this.notificationSubscription = null;
     this.hideLoader();
   }
