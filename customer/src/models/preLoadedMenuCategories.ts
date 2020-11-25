@@ -1,6 +1,6 @@
 
 export class PreLoadedMenuCategories{
-    customCat:string;
-    customCatName?:string;
+    catId:string;
+    catName?:string;
     items?:Array<{id:string, name:string}>;
 }

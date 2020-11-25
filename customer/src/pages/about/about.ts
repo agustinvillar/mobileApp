@@ -268,7 +268,7 @@ export class AboutPage {
             menu = this.evaluateRestoMenu();
             for (let cat of menu.categories) {
               category = this.store.categoryStore.find(c => {
-                return c.id == cat.customCat;
+                return c.id == cat.catId;
               });
               items = this.loadAllItems(cat.items, aux);
               if (category) {
