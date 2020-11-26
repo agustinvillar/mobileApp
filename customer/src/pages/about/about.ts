@@ -215,7 +215,7 @@ export class AboutPage {
         let aux: any = await this.storeProvider.getRestoMenusOnce(this.store.id);
         this.restoMenu = aux;
         aux = await this.storeProvider.getPreLoadedMenusOnce(this.store.id);
-        this.allMenus = aux.menu;
+        this.allMenus = aux?aux.menu:null;
         this.storeChecks();
         this.checkIfItsEditing(this.store);
         this.initItemsSubs();
