@@ -5,7 +5,7 @@ import { OfferCupon } from '../../models/offerCupon';
 
 @Injectable()
 export class SwalProvider {
-  swalInProgress: boolean = false;
+  swalInProgress: boolean;
   constructor() { }
 
   show(
