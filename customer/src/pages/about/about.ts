@@ -630,7 +630,6 @@ export class AboutPage {
   compareSearchStrings(compareTo: String, searchTerm: String) {
     if (searchTerm && compareTo &&
       compareTo.toLowerCase()
-        .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
         .toLowerCase()
         .indexOf(searchTerm.toLowerCase()) > -1
