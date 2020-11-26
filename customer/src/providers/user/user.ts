@@ -557,7 +557,7 @@ export class UserProvider {
 
       let btnCloseSwal = document.getElementById("btnCloseSwal");
       btnCloseSwal.addEventListener("click", async() => {
-        Swal.close();
+        Swal.clickCancel();
         let existingAccount;
         if (providers[0] === this.OAUTH_GOOGLE) {
           existingAccount = await this.loginWithGoogle(true);

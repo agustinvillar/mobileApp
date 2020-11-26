@@ -208,15 +208,17 @@ export class TableOpeningLandingPage {
       );
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
         if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+          console.log('entro1');
           this.presentCloseTableQuestionSwal();
         } else {
+          console.log('entro2');
           this.presentNoConsumptionSwal();
         }
       });
       let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
     } else {
       if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
         this.presentCloseTableQuestionSwal();
@@ -249,14 +251,14 @@ export class TableOpeningLandingPage {
       '',
       'question'
     );
-
+    console.log(this.swalProvider.swalInProgress);
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      Swal.clickCancel();
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
   }
 
   presentNoConsumptionSwal() {
@@ -272,11 +274,11 @@ export class TableOpeningLandingPage {
 
     let btn = document.getElementById("btnNoConsumptionOk");
     btn.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
       this.closeTableWithOutOrders();
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
-    btn2.addEventListener("click", () => Swal.close());
+    btn2.addEventListener("click", () => Swal.clickCancel());
   }
   presentCloseTableConfirmation() {
     let toast = this.toastCtrl.create({

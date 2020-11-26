@@ -163,13 +163,13 @@ export class AboutPage {
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
     });
   }
 
@@ -411,12 +411,12 @@ export class AboutPage {
     });
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
-      Swal.close();
+      Swal.clickCancel();
       this.openTable(store);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
-      Swal.close();
+      Swal.clickCancel();
       this.createBooking(store);
     });
   }

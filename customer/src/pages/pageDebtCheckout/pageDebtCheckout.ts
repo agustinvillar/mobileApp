@@ -321,12 +321,12 @@ export class PageDebtCheckoutPage {
     );
 
     let btn = document.getElementById("btnGiveOptionsBack");
-    btn.addEventListener("click", () => { Swal.close(); });
+    btn.addEventListener("click", () => { Swal.clickCancel(); });
 
     let btn2 = document.getElementById("btnGiveAssistance");
     btn2.addEventListener("click", () => {
       this.goToLiveService()
-      Swal.close();
+      Swal.clickCancel();
     });
 
   }
@@ -365,7 +365,7 @@ export class PageDebtCheckoutPage {
 
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
       this.loadingProvider.present('Borrando...');
       this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
         this.cards = cards;
@@ -390,7 +390,7 @@ export class PageDebtCheckoutPage {
     });
     let btn2 = document.getElementById("btnDeleteCardCancel");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
     });
   }
 

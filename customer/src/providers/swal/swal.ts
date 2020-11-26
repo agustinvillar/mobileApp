@@ -5,7 +5,7 @@ import { OfferCupon } from '../../models/offerCupon';
 
 @Injectable()
 export class SwalProvider {
-  swalInProgress: boolean;
+  public swalInProgress: boolean;
   constructor() { }
 
   show(
@@ -24,6 +24,7 @@ export class SwalProvider {
       customClass?: string
     }
   ) {
+    console.log('L27', this.swalInProgress);
     if(!this.swalInProgress){
       this.swalInProgress = true;
       if (!options) { options = {}; }
@@ -42,12 +43,15 @@ export class SwalProvider {
         customClass: options.customClass,
         focusConfirm: false,
         focusCancel: false,
-        onAfterClose: (()=>{
+        onClose: (()=>{
+          console.log('entro');
           this.swalInProgress = false;
+          console.log(this.swalInProgress);
         })
       });
     }
   }
+
 
   showBlockingSwal(data: {
     content: string,
