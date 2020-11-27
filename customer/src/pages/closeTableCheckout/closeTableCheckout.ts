@@ -123,8 +123,6 @@ export class CloseTableCheckoutPage {
       storeId = this.store.id;
     }
     this.user = this.userProvider.getCurrentUser();
-
-
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(async res => {
       this.tableFamily = res;
       if (!this.tableOpening || !this.tableOpening.isPayingFlow) {
@@ -134,7 +132,6 @@ export class CloseTableCheckoutPage {
         if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
         this.tableFamily = res;
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
-
         if (!this.tableFamily.closed && !this.tableOpening.closed && !this.tableOpening.isPayingFlow) {
           await this.getOrders();
           this.checkIfSomeoneJoinedPayForAll();

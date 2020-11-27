@@ -174,7 +174,7 @@ export class TableProvider {
       for (let tableOpening of family.tableOpenings) {
         if (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash && !tableOpening.paymentId)) {
           totalToPay += this.calculateTotalToPay(tableOpening);
-          if (family.culteryPricePerHead > 0) {
+          if (this.currentTableFamily.culteryPricePerHead > 0) {
             cutleryAmount += tableOpening.culteryPriceAmount;
           }
           if (tableOpening.artisticCutleryNumber) artisticCutleryNumber += tableOpening.artisticCutleryNumber;
@@ -219,17 +219,14 @@ export class TableProvider {
 
   evaluateCulteryInFamily(family: TableOpeningFamily, tableOpening?) {
     let tablesPaid = 0;
-    let tablesPaidCount = 0;
     let tablesPaidArtisticCount = 0;
     let remainingToPay = family.tableOpenings.length;
     family.tableOpenings.forEach(to => {
       if (to.id != this.currentTableOpening.id && (to.closed || to.isPayingFlow || to.confirmationCash || to.paymentId)) {
         tablesPaid += this.commonCodeProvider.numExists(to.culteryPriceAmount)? to.culteryPriceAmount : 1;
-        if(this.commonCodeProvider.numExists(to.culteryPriceAmount) && to.culteryPriceAmount>0) tablesPaidCount++;
         remainingToPay--;
         if (this.commonCodeProvider.numExists(family.artisticCutleryNumber) && family.artisticCutleryNumber > 0) tablesPaidArtisticCount+=to.artisticCutleryNumber;
       } else if (to.id != this.currentTableOpening.id && (!to.orders || to.orders.length <= 0)) {
-        tablesPaidCount++;
         remainingToPay--;
       }
     });
@@ -515,7 +512,6 @@ export class TableProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let family = doc.data();
-
           let posPay = false;
           if (isPOS) { posPay = true; }
           family.tableOpenings = family.tableOpenings.filter(to => {
