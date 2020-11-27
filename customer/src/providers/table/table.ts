@@ -320,7 +320,7 @@ export class TableProvider {
   }
 
   getTableByShortCode(code: string) {
-    this.returnTableFamilyByCode(code).then(tFamilies => {
+    return this.returnTableFamilyByCode(code).then(tFamilies => {
       let tableFamily: any = tFamilies[0];
       if (tableFamily) {
         this.currentTableFamily = tableFamily;
@@ -328,9 +328,9 @@ export class TableProvider {
       } else {
         this.events.publish('foundTableToOpenQR', null);
       }
-    }, err => {
+    }).catch(err=>{
       throw err;
-    });
+    })
   }
 
   getTableOpeningFromFamily() {
@@ -499,7 +499,7 @@ export class TableProvider {
             return to.id != tableOpening.id;
           });
           family.tableOpenings.push(tableOpening);
-          this.commonCodeProvider.getFamilyOrders(family, orders);
+          this.orderProvider.loadOrdersFamily(family, orders);
           family.tableOpenings.forEach(to => {
             if (to.id == tableOpening.id) {
               to.confirmationCash = true;
@@ -546,7 +546,7 @@ export class TableProvider {
         let closedAt = mom.format("DD-MM-YYYY HH:mm");
         let name;
         let family = doc.data();
-        this.commonCodeProvider.getFamilyOrders(family, orders);
+        this.orderProvider.loadOrdersFamily(family, orders);
         let changeHost = this.istHost();
         name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
         let message;
@@ -639,7 +639,7 @@ export class TableProvider {
                 return to.id != tableOpening.id;
               });
               family.tableOpenings.push(tableOpening);
-              this.commonCodeProvider.getFamilyOrders(family, orders);
+              this.orderProvider.loadOrdersFamily(family, orders);
               this.calculateTotalToPayFamily(family, null, culteryPrice);
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));

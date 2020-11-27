@@ -46,6 +46,8 @@ import { OfferCupon } from '../../models/offerCupon';
   templateUrl: 'closeTableCheckout.html'
 })
 export class CloseTableCheckoutPage {
+  readonly DEFAULT_TIP: number = 10;
+
   get paymentProviderEnum() { return PAYMENT_PROVIDER; }
   get paymentMethod() { return PaymentType; }
   @ViewChild('selectPayMethod') select: Select;
@@ -63,7 +65,7 @@ export class CloseTableCheckoutPage {
   payMethod: Enums.PaymentType;
   payMethods = Enums.PaymentType;
   tiposPropina = Enums.tipType;
-  propina: any = 10;
+  propina: any = this.DEFAULT_TIP;
   propinaCustom: any = '';
   tipoPropina: Enums.tipType = Enums.tipType.PERCENT;  
   rut: string;
@@ -71,7 +73,6 @@ export class CloseTableCheckoutPage {
   booking: Bookings;
   cards: Card[];
   selectedCard: Card;
-  showTip: boolean;
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
@@ -91,6 +92,7 @@ export class CloseTableCheckoutPage {
   prevFamily: TableOpeningFamily;
   totalToPay: number = 0;
   listenToSubscription: boolean = true;
+  famOrders:any;
 
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
@@ -109,7 +111,7 @@ export class CloseTableCheckoutPage {
   }
 
   ionViewWillEnter() {
-    if (!this.propina) this.propina = 10;
+    this.propina = this.propina || this.DEFAULT_TIP;
     this.onChangePaymentMethod();
   }
 
@@ -123,20 +125,18 @@ export class CloseTableCheckoutPage {
     this.user = this.userProvider.getCurrentUser();
 
 
-    this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+    this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(async res => {
       this.tableFamily = res;
       if (!this.tableOpening || !this.tableOpening.isPayingFlow) {
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
       }
       if (this.listenToSubscription) {
-
         if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
         this.tableFamily = res;
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
+
         if (!this.tableFamily.closed && !this.tableOpening.closed && !this.tableOpening.isPayingFlow) {
-          this.payAllOrders = this.orderProvider.getFamOrdersMemory();
-          this.commonCodeProvider.getFamilyOrders(this.tableFamily, this.payAllOrders);
-          this.payAllOrders = this.commonCodeProvider.filterPayForAllOrders(this.payAllOrders, this.tableFamily, this.tableOpening);
+          await this.getOrders();
           this.checkIfSomeoneJoinedPayForAll();
           this.calculateTotalToPay();
           if (this.tableOpening.payingForAll && !this.tableOpening.paidByOther) this.loadingProvider.dismiss();
@@ -163,14 +163,10 @@ export class CloseTableCheckoutPage {
     });
 
     if (this.subscribeAllOrders) this.subscribeAllOrders.unsubscribe();
-    this.orderProvider.subscribeFamilyOrders(this.tableFamily.id);
 
-    this.subscribeAllOrders = this.orderProvider.familyOrdersSubject.subscribe(res => {
+    this.subscribeAllOrders = this.orderProvider.ordersSubject.subscribe(async res => {
       if (this.listenToSubscription) {
-        this.commonCodeProvider.getFamilyOrders(this.tableFamily, res);
-        this.payAllOrders = this.orderProvider.getFamOrdersMemory();
-        this.payAllOrders = this.commonCodeProvider.filterPayForAllOrders(this.payAllOrders, this.tableFamily, this.tableOpening);
-        this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableFamily, this.tableOpening);
+        await this.getOrders();
         if (this.prevOrders) {
           let prevCancAmount = this.prevOrders.filter(or => {
             return or.status == Enums.orderStatus.Cancelado;
@@ -235,7 +231,7 @@ export class CloseTableCheckoutPage {
     this.platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
         if (this.nav.canGoBack()) {
-          if (this.tableOpening.payingForAll ) {
+          if (this.tableOpening.payingForAll) {
             this.swalBackNavigationCancelPayForAll();
           } else {
             this.nav.pop();
@@ -243,6 +239,15 @@ export class CloseTableCheckoutPage {
         }
       }
     });
+  }
+
+  async getOrders() {
+    if (this.tableFamily) {
+      this.famOrders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableFamily.id);
+      this.orderProvider.loadOrdersFamily(this.tableFamily, this.famOrders);
+      this.payAllOrders = this.orderProvider.filterPayForAllOrders(this.famOrders, this.tableFamily, this.tableOpening);
+      this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableFamily, this.tableOpening);
+    }
   }
 
   ionViewCanLeave() {
@@ -307,7 +312,7 @@ export class CloseTableCheckoutPage {
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
     this.stopListeningToSubscription();
-    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), isPOS).then(suc => {
+    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.famOrders, isPOS).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
       if (!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
     });
@@ -336,7 +341,7 @@ export class CloseTableCheckoutPage {
       }, paymentId => {
         this.commonCodeProvider.buttonClickedFalse();
         this.swalPaymentApproved();
-        this.notificationProvider.addSoundNotification(this.store.id, Enums.SoundNotificationType.PAYMENT_RECIEVED,null, null);
+        this.notificationProvider.addSoundNotification(this.store.id, Enums.SoundNotificationType.PAYMENT_RECIEVED, null, null);
         this.closeTableAndGoHome(paymentId);
       }, () => {
         this.resumeListeningToSubscription();
@@ -358,8 +363,9 @@ export class CloseTableCheckoutPage {
   }
 
   executeCloseTableTransaction(paymentId) {
+
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.orderProvider.getFamOrdersMemory(), this.tableOpening.payingForAll)
+    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.famOrders, this.tableOpening.payingForAll)
       .then(tableFamily => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         if (this.store) {
@@ -550,7 +556,7 @@ export class CloseTableCheckoutPage {
           this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number((this.tableOpening.totalToPayWithPropina) - this.totalDiscounts() + surcharge));
           this.tableOpening.surcharge = surcharge;
           this.tableOpening.discounts = this.discounts;
-          
+
         })
       }
     }
@@ -647,7 +653,6 @@ export class CloseTableCheckoutPage {
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
     if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
     if (this.subscribeAllOrders) this.subscribeAllOrders.unsubscribe();
-    this.orderProvider.unsubscribeFamilyOrders();
     if (this.notificationSubscription) this.notificationSubscription.unsubscribe(); this.notificationSubscription = null;
     this.hideLoader();
   }
@@ -716,7 +721,7 @@ export class CloseTableCheckoutPage {
   }
 
   swalBackNavigationCancelPayForAll() {
-    if(!this.tableFamily.closed && !this.tableOpening.closed){
+    if (!this.tableFamily.closed && !this.tableOpening.closed) {
       this.swalProvider.showConfirm(
         'Ok',
         'btnNewAccOk',
@@ -765,15 +770,9 @@ export class CloseTableCheckoutPage {
   onChangePaymentMethod() {
     if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
-    }
-    this.showTip = this.store && this.payMethod == PaymentType.TARJETA && (
-      (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
-      (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted)
-    );
-    if (!this.showTip) { 
-      this.fixedTip(0) ;
-    }else{
-      if (!this.propina) this.propina = 10;
+      this.fixedTip(0);
+    } else {
+      this.propina = this.propina || this.DEFAULT_TIP;
     }
     this.calculateTotalToPay();
   }

@@ -4,6 +4,7 @@ import { Item } from '../../models/item';
 import { Store } from '../../models/store';
 import { DEFAULT_IMG_PLACEHOLDER } from '../../providers/constants';
 import { ItemProvider } from '../../providers/item/item';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'recommendedItems',
@@ -30,13 +31,13 @@ export class RecommendedItemsComponent {
   
   recommendedItems: Array<Item> = [];
 
-  constructor(public events: Events, public itemProvider: ItemProvider) {}
+  constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider) {}
 
   async ngOnInit() {
     if (!this.stores) return;
 
     if (this.stores.length > 1) {
-      this.recommendedItems = this.itemProvider.getHomeRecommended(this.stores, this.quantity);
+      this.recommendedItems = this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser());
     } else {
       this.recommendedItems = this.itemProvider.getRecommended(this.quantity, this.stores[0].categoryStore, this.item);
       this.recommendedItems.forEach(recommended => {

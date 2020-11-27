@@ -10,6 +10,7 @@ export class User {
   name?: string;
   phone?: string;
   photoUrl?: string;
+  currentCity?: string;
   firstLogin?: boolean;
   didTakeAway?: boolean;
   favorites?: Array<string>;

@@ -527,21 +527,6 @@ export class StoreProvider {
     return { open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm') }
   }
 
-  checkClosedDaysAndGeneratArray(store) {
-    return new Promise((resolve, reject) => {
-      let closedDaysArray = new Array<Number>();
-      this.getIntervalsOnce(store.id).then(res => {
-        let intervals: any = res;
-        if (intervals) {
-          for (let i = 0; i < intervals.length; i++) {
-            this.evaluateAndPush(intervals[this.commonCodeProvider.getTomorrow(i)].day, closedDaysArray, i);
-          }
-        }
-        resolve(closedDaysArray);
-      });
-    });
-  }
-
   evaluateAndPush(day, closedDaysArray, num) {
     if (day.length == 0) {
       num++;

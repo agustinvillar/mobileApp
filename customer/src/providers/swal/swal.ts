@@ -311,7 +311,7 @@ export class SwalProvider {
       "</ion-row>" +
       "<ion-row>" +
       this.getIconHtml("map_description_icon") +
-      "<ion-col>" + store.address + ", " + store.city + "</ion-col>" +
+      "<ion-col>" + store.address + ", " + store.city.name ? store.city.name : store.city + "</ion-col>" +
       "</ion-row>" +
       "<ion-row>" +
       this.getIconHtml("gps_description_icon") +
@@ -536,8 +536,8 @@ export class SwalProvider {
       "</div>" +
       "<div class='footer'>" +
       "<ion-row>" +
-      '<button id="btnCreateBookingCancel" type="button" role="button" class="button secondary-button">cancelar</button>' +
-      '<button id="btnCreateBookingOk" type="button" role="button" class="button primary-button">crear reserva</button>' +
+      '<button id="btnCreateBookingOk" type="button" role="button" class="button secondary-button">crear reserva</button>'+
+      '<button id="btnCreateBookingCancel" type="button" role="button" class="button primary-button">cancelar</button>' +
       "</ion-row>" +
       "</div>" +
       "</div>";

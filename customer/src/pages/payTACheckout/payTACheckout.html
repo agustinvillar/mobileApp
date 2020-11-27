@@ -176,7 +176,7 @@
       <div *ngIf="this.discounts">
         <ion-row *ngFor="let discount of this.discounts" padding-left>
           <ion-col>{{discount.Name}}</ion-col>
-          <ion-col class="unset-grow">-${{ discount.Amount }}</ion-col>
+          <ion-col class="unset-grow nowrap">-${{ discount.Amount }}</ion-col>
         </ion-row>
       </div>
       <div class="content-margin" *ngIf="this.loadingDiscounts">
