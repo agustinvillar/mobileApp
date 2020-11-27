@@ -187,6 +187,31 @@ page-about {
     color: color($colors, about-icons)
   }
 
+  ion-searchbar {    
+    background-color: color($colors, secondary) !important;
+    border: none !important;
+    border-radius: 35px;
+    height: 6.75vh;
+    min-height: 6.75vh !important;
+    margin: 1.6rem 0;
+    
+    input {
+      background-color: color($colors, secondary) !important;
+      padding-left: 10vw !important;
+    }
+    .searchbar-search-icon {
+      background-image: url('../assets/icon/search_icon.svg') !important;
+      background-size: 2.95vh !important;
+      height: 2.95vh !important;
+      width: 2.95vh !important;     
+      top: 20% !important; 
+      left: 2% !important;
+    }
+    .searchbar-clear-icon {
+      background-image: url('../assets/icon/close_icon.svg') !important;
+      background-size: 1.5vh !important;
+    }
+  }
 }
 
 
