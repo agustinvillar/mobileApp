@@ -24,7 +24,6 @@ export class SwalProvider {
       customClass?: string
     }
   ) {
-    console.log('L27', this.swalInProgress);
     if(!this.swalInProgress){
       this.swalInProgress = true;
       if (!options) { options = {}; }
@@ -44,9 +43,7 @@ export class SwalProvider {
         focusConfirm: false,
         focusCancel: false,
         onClose: (()=>{
-          console.log('entro');
           this.swalInProgress = false;
-          console.log(this.swalInProgress);
         })
       });
     }
