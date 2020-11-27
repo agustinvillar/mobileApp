@@ -126,7 +126,7 @@ export class TableOpeningLandingPage {
         this.subscriptions.push(tableSub);
       });
 
-      let orderSub = this.orderProvider.ordersSubject.subscribe(() => {
+      let orderSub = this.orderProvider.ordersSubject.subscribe(async () => {
         try {
           if (this.tableOpeningFamily.id) {
             let orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);
