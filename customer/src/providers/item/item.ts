@@ -198,7 +198,7 @@ export class ItemProvider {
       menu = this.evaluateRestoMenu(store.id, view);
       if (menu) {
         for (let cat of menu.categories) {
-          items = this.loadAllItems(items,cat.items, this.allRecommendedItems[store.id], store);
+          items = this.loadAllItems(items, cat.items, this.allRecommendedItems[store.id], store, true);
         }
         return items;
       }
@@ -244,9 +244,8 @@ export class ItemProvider {
         }
       }
     }
-    if (recommendedItems && recommendedItems.length > 0){
+    if (recommendedItems && recommendedItems.length > 0)
       return recommendedItems.slice(0, quantity);
-    }
     else
       return this.getByMostSold(store, quantity, currentItem, view);
   }
@@ -254,7 +253,7 @@ export class ItemProvider {
   getByMostSold(store: Store, quantity: number, currentItem: Item, view) {
     let categories = store.categoryStore;
     let items = this.getFilteredItemList(store, view);
-    if(items && items.length > 0){
+    if (items && items.length > 0) {
       let mostSoldItems = items.filter(item => {
         let filterItem = currentItem ? (currentItem.id != item.id) : true;
         let result = this.hasImage(item) && filterItem;
@@ -332,7 +331,7 @@ export class ItemProvider {
     }
   }
 
-  loadAllItems(itemsToAdd, itemRef, memoryItems, store) {
+  loadAllItems(itemsToAdd, itemRef, memoryItems, store, preventRpeatedItems?) {
     let item;
     let itemCat;
     for (let it of itemRef) {
@@ -343,7 +342,10 @@ export class ItemProvider {
         itemCat = store.categoryStore.find(cat => {
           return cat.id == item.categoryId;
         });
-        if (item.isActive && itemCat && (itemCat.isActive == undefined || itemCat.isActive == true)) itemsToAdd.push(item);
+        let exists = itemsToAdd.find(it=>{
+          return it.id == item.id;
+        })
+        if ((!preventRpeatedItems || !exists ) && item.isActive && itemCat && (itemCat.isActive == undefined || itemCat.isActive == true)) itemsToAdd.push(item);
       }
     }
     return itemsToAdd;

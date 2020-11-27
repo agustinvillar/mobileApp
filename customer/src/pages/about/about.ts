@@ -267,10 +267,11 @@ export class AboutPage {
             let category;
             menu = this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
             for (let cat of menu.categories) {
+              items = [];
               category = this.store.categoryStore.find(c => {
                 return c.id == cat.catId;
               });
-              items = this.itemProvider.loadAllItems(cat.items, aux, this.store);
+              items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
               if (category) {
                 if (items && items.length > 0) {
                   this.menu.push({
@@ -297,7 +298,8 @@ export class AboutPage {
 
   loadTraditionalMenu(aux) {
     let catego;
-    this.store.categoryStore = this.store.categoryStore.sort(function(a, b) {
+    let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
+    categoryStoreArray = this.store.categoryStore.sort(function(a, b) {
       let nameA = a.name.toUpperCase(); // ignore upper and lowercase
       let nameB = b.name.toUpperCase(); // ignore upper and lowercase
       if (nameA < nameB) {
@@ -311,7 +313,7 @@ export class AboutPage {
       return cat.isActive != false;
     });
     let hasItems = false;
-    for (let category of this.store.categoryStore) {
+    for (let category of categoryStoreArray) {
       if (category.customCategory) {
         let items = aux.sort((a, b) => {
           return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });

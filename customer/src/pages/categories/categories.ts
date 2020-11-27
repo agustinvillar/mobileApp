@@ -121,10 +121,11 @@ export class CategoriesPage {
             let category;
             menu = this.evaluateRestoMenu();
             for (let cat of menu.categories) {
+              items = [];
               category = this.store.categoryStore.find(c => {
                 return c.id == cat.catId;
               });
-              items = this.itemProvider.loadAllItems(cat.items, aux, this.store);
+              items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
               if (category) {
                 if (items && items.length > 0) {
                   this.menu.push({

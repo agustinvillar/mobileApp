@@ -28,7 +28,6 @@ export class RecommendedItemsComponent {
       showStore: false,
       isTA: false
     };
-
   recommendedItems: Array<Item> = [];
 
   constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider) { }
