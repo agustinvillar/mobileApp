@@ -265,12 +265,12 @@ export class AboutPage {
             let menu;
             let items;
             let category;
-            menu = this.evaluateRestoMenu();
+            menu = this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
             for (let cat of menu.categories) {
               category = this.store.categoryStore.find(c => {
                 return c.id == cat.catId;
               });
-              items = this.loadAllItems(cat.items, aux);
+              items = this.itemProvider.loadAllItems(cat.items, aux, this.store);
               if (category) {
                 if (items && items.length > 0) {
                   this.menu.push({
@@ -293,24 +293,6 @@ export class AboutPage {
         }
       })
     );
-  }
-
-  loadAllItems(itemRef, memoryItems) {
-    let items = [];
-    let item;
-    let itemCat;
-    for (let it of itemRef) {
-      item = memoryItems.find(i => {
-        return i.id == it.id;
-      });
-      if (item) {
-        itemCat = this.store.categoryStore.find(cat => {
-          return cat.id == item.categoryId;
-        });
-        if (item.isActive && itemCat && (itemCat.isActive == undefined || itemCat.isActive == true)) items.push(item);
-      }
-    }
-    return items;
   }
 
   loadTraditionalMenu(aux) {
@@ -372,40 +354,6 @@ export class AboutPage {
     }
     this.cartProvider.refreshCart();
     this.hideLoader();
-  }
-
-  evaluateRestoMenu() {
-    let type: RestoMenuByType;
-    if (this.restoMenu.restoMenuType) {
-      type = this.restoMenu.restoMenuType;
-      if (type.differentMenuByCase) {
-        let viewType = this.userProvider.getNavigation();
-        if (viewType == ViewTypes.TAKE_AWAY) {
-          return this.findMenu(type.menuTakeAwayRef);
-        } else {
-          return this.findMenu(type.menuTableOpeningRef);
-        }
-      } else {
-        return this.findMenu(type.menuGlobalRef);
-      }
-    } else {
-      throw 'err';
-    }
-  }
-
-  findMenu(typeToEvaluate) {
-    if (typeToEvaluate) {
-      let findMenu = this.allMenus.find(m => {
-        return m.id == typeToEvaluate.id;
-      });
-      if (findMenu) {
-        return findMenu;
-      } else {
-        throw 'err';
-      }
-    } else {
-      throw 'err';
-    }
   }
 
   storeChecks() {

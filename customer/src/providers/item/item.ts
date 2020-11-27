@@ -4,13 +4,17 @@ import { Item } from "../../models/item";
 import { ItemReview } from "../../models/item-review";
 import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
-import { CommonCodeProvider } from '../commonCode/commonCode';
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
-import { CategoryStore } from '../../models/categoryStore';
 import { StoreProvider } from '../store/store';
 import { Store } from '../../models/store';
 import { Events } from 'ionic-angular';
 import { User } from '../../models/user';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { RestoMenuByType } from '../../models/restoMenuByType';
+import { ViewTypes } from '../user/user';
+import { RestoMenu } from '../../models/restoMenu';
+import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { CategoryStore } from '../../models/categoryStore';
 
 
 @Injectable()
@@ -21,10 +25,12 @@ export class ItemProvider {
   public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   items: Array<Item>;
   private subscriptionsArray: Subscription[] = [];
+  private allMenus: Array<RestoMenu>;
+  private allPreloadedMenus: Array<PreLoadedMenu>;
 
   constructor(
-    public afs: AngularFirestore, private commonProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    public events: Events
+    private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public storeProvider: StoreProvider,
+    public events: Events,
   ) {
     let allItemsSub = this.allSnapshot().subscribe(res => {
       this.allItems = res;
@@ -33,7 +39,14 @@ export class ItemProvider {
     let recommendedSub = this.getAllRecommended().subscribe(res => {
       this.allRecommendedItems = res;
     });
-
+    this.storeProvider.getAllPreLoadedMenusOnce().then(res => {
+      let aux: any = res;
+      this.allPreloadedMenus = aux;
+    })
+    this.storeProvider.getAllRestoMenus().then(res => {
+      let aux: any = res;
+      this.allMenus = aux;
+    })
     this.subscriptionsArray.push(allItemsSub, recommendedSub);
   }
 
@@ -148,11 +161,11 @@ export class ItemProvider {
     });
   }
 
-  getAllRecommended() {    
+  getAllRecommended() {
     return this.afs.collection<Item>('items', ref =>
       ref.where('recommended', '==', true)
-      .where('isActive', '==', true)      
-      .orderBy('name', 'asc')
+        .where('isActive', '==', true)
+        .orderBy('name', 'asc')
     ).snapshotChanges().map(actions => {
       let item;
       let items = [];
@@ -160,8 +173,10 @@ export class ItemProvider {
         const data = a.payload.doc.data() as Item;
         const id = a.payload.doc.id;
         item = { id, ...data };
-        if (!items[item.storeId]) { items[item.storeId] = []; }
-        items[item.storeId].push(item);
+        if (this.hasImage(item)) {
+          if (!items[item.storeId]) { items[item.storeId] = []; }
+          items[item.storeId].push(item);
+        }
       });
       return items;
     });
@@ -176,52 +191,25 @@ export class ItemProvider {
     return this.afs.doc<Item>('items/' + id).valueChanges();
   }
 
-  getRecommended(quantity: number, categories?: CategoryStore[], currentItem?: Item) {
-    let recommendedItems = this.items.filter(item => {
-      let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      let result = this.isRecommended(item) && filterItem;
-      if(result && categories) {
-        for (let index = 0; index < categories.length; index++) {
-          if(categories[index].id == item.id || categories[index].id == item.categoryId){
-            if(categories[index].isActive != false) return true;
-            return false;
-          }
+  getFilteredItemList(store, view) {
+    let menu;
+    let items = [];
+    try {
+      menu = this.evaluateRestoMenu(store.id, view);
+      if (menu) {
+        for (let cat of menu.categories) {
+          items = this.loadAllItems(items,cat.items, this.allRecommendedItems[store.id], store);
         }
+        return items;
       }
-      return false;
-    });
-    if (recommendedItems.length > 0)
-      return recommendedItems.slice(0, quantity);
-    else
-      return this.getByMostSold(categories, quantity, currentItem);
-  }
-
-  getByMostSold(categories?: CategoryStore[], quantity?: number, currentItem?: Item) {
-    let mostSoldItems = this.items.filter(item => {
-      let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      let result = this.hasImage(item) && filterItem;
-      if(result && categories) {
-        for (let index = 0; index < categories.length; index++) {
-          if(categories[index].id == item.id || categories[index].id == item.categoryId){
-            if(categories[index].isActive != false) return true;
-            return false;
-          }
-        }
-      }
-      return false;
-    });
-
-    mostSoldItems.sort((a, b) => {
-      if (a.soldCount > b.soldCount) { return -1 }
-      if (a.soldCount < b.soldCount) { return 1 }
-      return 0;
-    });
-    return quantity ? mostSoldItems.slice(0, quantity) : mostSoldItems;
+    } catch (err) {
+      return this.allRecommendedItems[store.id];
+    }
   }
 
   //get one item from each store
-  getHomeRecommended(storeList: Array<Store>, quantity?: number, user?: User) {
-    let sortedStoreList = this.commonProvider.cloneArray(storeList);
+  getHomeRecommended(storeList: Array<Store>, quantity?: number, user?: User, view?) {
+    let sortedStoreList = this.commonCodeProvider.cloneArray(storeList);
     sortedStoreList.sort((a: Store, b: Store) => {
       if (!a.class) return 0;
       if (!b.class || a.class < b.class) { return -1; }
@@ -229,36 +217,65 @@ export class ItemProvider {
       return 0;
     });
 
-    let recommendedItems = []; 
-    for (let index = 0; index < sortedStoreList.length; index++) { 
-      let item = this.getStoreRecommended(sortedStoreList[index]);
-      if (item) { 
-        recommendedItems.push(item);
+    let recommendedItems = [];
+    for (let index = 0; index < sortedStoreList.length; index++) {
+      let items = this.getStoreRecommended(sortedStoreList[index], null, quantity, view);
+      if (items) {
+        recommendedItems.push(items[0]);
         if (quantity && recommendedItems.length === quantity) break;
       }
     }
-      recommendedItems = recommendedItems.filter(ri=>{
-        return ri.storeCity == user.currentCity;
-      });
-      return recommendedItems;
+    recommendedItems = recommendedItems.filter(ri => {
+      return ri.storeCity == user.currentCity;
+    });
+    return recommendedItems;
   }
 
-  getStoreRecommended(store: Store) {
-    let returnItem;
-    let items = this.allRecommendedItems[store.id];
 
-    if (items) {
-      for (let index = 0; index < items.length; index++) { 
-        let item = items[index];
+  getStoreRecommended(store: Store, currentItem, quantity: number, view) {
+    let recommendedItems = this.getFilteredItemList(store, view);
+    if (recommendedItems) {
+      for (let index = 0; index < recommendedItems.length; index++) {
+        let item = recommendedItems[index];
         if (this.isRecommended(item)) {
-          returnItem = item;
-          returnItem.storeName = store.name;
-          returnItem.storeCity = store.city.name ? store.city.name : store.city;
-          break;
+          item = item;
+          item.storeName = store.name;
+          item.storeCity = store.city.name ? store.city.name : store.city;
         }
-      }    
+      }
     }
-    return returnItem;
+    if (recommendedItems && recommendedItems.length > 0){
+      return recommendedItems.slice(0, quantity);
+    }
+    else
+      return this.getByMostSold(store, quantity, currentItem, view);
+  }
+
+  getByMostSold(store: Store, quantity: number, currentItem: Item, view) {
+    let categories = store.categoryStore;
+    let items = this.getFilteredItemList(store, view);
+    if(items && items.length > 0){
+      let mostSoldItems = items.filter(item => {
+        let filterItem = currentItem ? (currentItem.id != item.id) : true;
+        let result = this.hasImage(item) && filterItem;
+        if (result && categories) {
+          for (let index = 0; index < categories.length; index++) {
+            if (categories[index].id == item.id || categories[index].id == item.categoryId) {
+              if (categories[index].isActive != false) return true;
+              return false;
+            }
+          }
+        }
+        return false;
+      });
+      mostSoldItems.sort((a, b) => {
+        if (a.soldCount > b.soldCount) { return -1 }
+        if (a.soldCount < b.soldCount) { return 1 }
+        return 0;
+      });
+      return quantity ? mostSoldItems.slice(0, quantity) : mostSoldItems;
+    }
+    return null;
   }
 
   isRecommended(item) {
@@ -274,4 +291,62 @@ export class ItemProvider {
       if (sub) { sub.unsubscribe(); }
     })
   }
+
+  evaluateRestoMenu(storeId, navigation) {
+    let restoMenu = this.allMenus.find(menu => {
+      return menu.storeId == storeId;
+    });
+    if (restoMenu) {
+      let type: RestoMenuByType;
+      if (restoMenu.restoMenuType) {
+        type = restoMenu.restoMenuType;
+        if (type.differentMenuByCase) {
+          let viewType = navigation;
+          if (viewType == ViewTypes.TAKE_AWAY) {
+            return this.findMenu(type.menuTakeAwayRef);
+          } else {
+            return this.findMenu(type.menuTableOpeningRef);
+          }
+        } else {
+          return this.findMenu(type.menuGlobalRef);
+        }
+      } else {
+        throw 'err';
+      }
+    }
+    throw 'err';
+  }
+
+  findMenu(typeToEvaluate) {
+    if (typeToEvaluate) {
+      let findMenu = this.allPreloadedMenus.find(m => {
+        return m.id == typeToEvaluate.id;
+      });
+      if (findMenu) {
+        return findMenu;
+      } else {
+        throw 'err';
+      }
+    } else {
+      throw 'err';
+    }
+  }
+
+  loadAllItems(itemsToAdd, itemRef, memoryItems, store) {
+    let item;
+    let itemCat;
+    for (let it of itemRef) {
+      item = memoryItems.find(i => {
+        return i.id == it.id;
+      });
+      if (item) {
+        itemCat = store.categoryStore.find(cat => {
+          return cat.id == item.categoryId;
+        });
+        if (item.isActive && itemCat && (itemCat.isActive == undefined || itemCat.isActive == true)) itemsToAdd.push(item);
+      }
+    }
+    return itemsToAdd;
+  }
+
 }

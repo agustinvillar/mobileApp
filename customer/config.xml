@@ -3,7 +3,7 @@
     <name>Menoo</name>
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
-    <content src="index.html" />
+    <content original-src="index.html" src="http://localhost:8103" />
     <access origin="*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
@@ -179,4 +179,5 @@
     <plugin name="kommunicate-cordova-plugin" spec="0.5.0" />
     <plugin name="cordova-plugin-splashscreen" spec="^5.0.3" />
     <plugin name="cordova-plugin-device" spec="^1.1.7" />
+    <allow-navigation href="http://localhost:8103" sessionid="25eb2fa7" />
 </widget>

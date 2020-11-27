@@ -326,10 +326,8 @@
         <recommendedItems
           *ngIf="menu.length && navigation != 0"
           [stores]="[store]"
-          [options]="recommendedOptions"
-        >          
+          [options]="recommendedOptions">          
         </recommendedItems>
-
         <div *ngFor="let category of menu" class="category-container">
           <ion-row class="item-title">
             <ion-col>{{ category.name }}</ion-col>

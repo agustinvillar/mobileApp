@@ -51,11 +51,11 @@ export class StoreProvider {
     const collection = db.doc('stores/' + id);
     return new Promise((resolve, reject) => {
       collection.get().then(doc => {
-        if(doc && doc.exists){
+        if (doc && doc.exists) {
           store = doc.data();
           store.id = doc.id;
           resolve(store);
-        }else{
+        } else {
           reject(ERROR_STORE_NOT_EXISTS);
         }
       });
@@ -121,16 +121,64 @@ export class StoreProvider {
     })
   }
 
+  getAllRestoMenus() {
+    let menu;
+    let menus = [];
+    const db = firebase.firestore();
+    const collection = db.collection('restoMenu');
+    return new Promise((resolve, reject) => {
+      collection.get().then(snapshot => {
+        if (snapshot.empty) {
+          reject();
+        } else {
+          snapshot.forEach(doc => {
+            let data = doc.data();
+            if (data.restoMenu) {
+              menu = data.restoMenu;
+              menu.storeId = doc.id;
+              menus.push(menu);
+            }
+          });
+          resolve(menus);
+        }
+      });
+    });
+  }
+
+  getAllPreLoadedMenusOnce() {
+    let menu;
+    let menus = [];
+    const db = firebase.firestore();
+    const collection = db.collection('preLoadedMenus');
+    return new Promise((resolve, reject) => {
+      collection.get().then(snapshot => {
+        if (snapshot.empty) {
+          reject();
+        } else {
+          snapshot.forEach(doc => {
+            let data = doc.data();
+            if (data.menu) {
+              menu = doc.data().menu;
+              menu.storeId = doc.id;
+              this.commonCodeProvider.concatArray(menus, menu);
+            }
+          });
+          resolve(menus);
+        }
+      });
+    });
+  }
+
   getRestoMenusOnce(storeId) {
     let menus;
     const db = firebase.firestore();
     const doc = db.collection('restoMenu').doc(storeId);
     return new Promise((resolve, reject) => {
       doc.get().then(doc => {
-        if(doc.data()){
+        if (doc.data()) {
           menus = doc.data().restoMenu;
           resolve(menus);
-        }else{
+        } else {
           resolve(null);
         }
       });
@@ -143,10 +191,10 @@ export class StoreProvider {
     const doc = db.collection('preLoadedMenus').doc(storeId);
     return new Promise((resolve, reject) => {
       doc.get().then(doc => {
-        if(doc.data()){
+        if (doc.data()) {
           menus = doc.data();
           resolve(menus);
-        }else{
+        } else {
           resolve(null);
         }
       });

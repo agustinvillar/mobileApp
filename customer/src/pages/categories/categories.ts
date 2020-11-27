@@ -124,7 +124,7 @@ export class CategoriesPage {
               category = this.store.categoryStore.find(c => {
                 return c.id == cat.catId;
               });
-              items = this.loadAllItems(cat.items, aux);
+              items = this.itemProvider.loadAllItems(cat.items, aux, this.store);
               if (category) {
                 if (items && items.length > 0) {
                   this.menu.push({
@@ -148,24 +148,6 @@ export class CategoriesPage {
         }
       })
     );
-  }
-
-  loadAllItems(itemRef, memoryItems) {
-    let items = [];
-    let item;
-    let itemCat;
-    for (let it of itemRef) {
-      item = memoryItems.find(i => {
-        return i.id == it.id;
-      });
-      if (item) {
-        itemCat = this.store.categoryStore.find(cat => {
-          return cat.id == item.categoryId;
-        });
-        if (item.isActive && itemCat && (itemCat.isActive == undefined || itemCat.isActive == true)) items.push(item);
-      }
-    }
-    return items;
   }
 
   loadTraditionalMenu(aux) {
@@ -223,24 +205,9 @@ export class CategoriesPage {
     if (this.restoMenu.restoMenuType) {
       type = this.restoMenu.restoMenuType;
       if (type.differentMenuByCase) {
-        return this.findMenu(type.menuTableOpeningRef);
+        return this.itemProvider.findMenu(type.menuTableOpeningRef);
       } else {
-        return this.findMenu(type.menuGlobalRef);
-      }
-    } else {
-      throw 'err';
-    }
-  }
-
-  findMenu(typeToEvaluate) {
-    if (typeToEvaluate) {
-      let findMenu = this.allMenus.find(m => {
-        return m.id == typeToEvaluate.id;
-      });
-      if (findMenu) {
-        return findMenu;
-      } else {
-        throw 'err';
+        return this.itemProvider.findMenu(type.menuGlobalRef);
       }
     } else {
       throw 'err';
