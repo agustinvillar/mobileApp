@@ -119,6 +119,8 @@ export class CategoriesPage {
             let menu;
             let items;
             let category;
+            let allCats = this.categoryProvider.getCategories();
+            let findGeneralCat;
             menu = this.evaluateRestoMenu();
             for (let cat of menu.categories) {
               items = [];
@@ -127,11 +129,17 @@ export class CategoriesPage {
               });
               items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
               if (category) {
+                if (!category.customCategory) {
+                  findGeneralCat = allCats.find(c => {
+                    return c.id == category.id;
+                  });
+                  if (findGeneralCat) category = findGeneralCat;
+                }
                 if (items && items.length > 0) {
                   this.menu.push({
                     name: category.name,
                     isActive: category.isActive && category.isActive == false ? false : true,
-                    fileName: category.thumbnail ? category.thumbnail : null,
+                    fileName: category.customCategory ? category.thumbnail : category && category.fileName ? this.categoryRoute + category.fileName : '',
                     items: items,
                     promotion: category.promotions ? category.promotions : null,
                   });

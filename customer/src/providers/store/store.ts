@@ -14,6 +14,8 @@ import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { ERROR_STORE_NOT_EXISTS } from '../errors';
+import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { RestoMenu } from '../../models/restoMenu';
 
 
 @Injectable()
@@ -141,6 +143,28 @@ export class StoreProvider {
           });
           resolve(menus);
         }
+      });
+    });
+  }
+
+  listenToPreLoadedMenus(){
+    return this.afs.collection<RestoMenu>('restoMenu')
+    .snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as any;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  listenToRestoMenus(){
+    return this.afs.collection<PreLoadedMenu>('preLoadedMenus')
+    .snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as any;
+        const id = a.payload.doc.id;
+        return { id, ...data };
       });
     });
   }

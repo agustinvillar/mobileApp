@@ -39,14 +39,15 @@ export class ItemProvider {
     let recommendedSub = this.getAllRecommended().subscribe(res => {
       this.allRecommendedItems = res;
     });
-    this.storeProvider.getAllPreLoadedMenusOnce().then(res => {
-      let aux: any = res;
-      this.allPreloadedMenus = aux;
-    })
-    this.storeProvider.getAllRestoMenus().then(res => {
-      let aux: any = res;
-      this.allMenus = aux;
-    })
+    this.storeProvider.listenToRestoMenus().subscribe(res => {
+      this.getRestoMenus();
+    });
+    this.storeProvider.listenToPreLoadedMenus().subscribe(res => {
+      this.getPreLoadedMenus();
+    });
+    this.getPreLoadedMenus();
+    this.getRestoMenus();
+
     this.subscriptionsArray.push(allItemsSub, recommendedSub);
   }
 
@@ -73,6 +74,20 @@ export class ItemProvider {
       this.subsToStoreItem.push(newSub);
       return newSub.subject;
     }
+  }
+
+  getPreLoadedMenus() {
+    this.storeProvider.getAllPreLoadedMenusOnce().then(res => {
+      let aux: any = res;
+      this.allPreloadedMenus = aux;
+    })
+  }
+
+  getRestoMenus() {
+    this.storeProvider.getAllRestoMenus().then(res => {
+      let aux: any = res;
+      this.allMenus = aux;
+    })
   }
 
   getAllMemory() {
@@ -342,10 +357,10 @@ export class ItemProvider {
         itemCat = store.categoryStore.find(cat => {
           return cat.id == item.categoryId;
         });
-        let exists = itemsToAdd.find(it=>{
+        let exists = itemsToAdd.find(it => {
           return it.id == item.id;
         })
-        if ((!preventRpeatedItems || !exists ) && item.isActive && itemCat && (itemCat.isActive == undefined || itemCat.isActive == true)) itemsToAdd.push(item);
+        if ((!preventRpeatedItems || !exists) && item.isActive && itemCat && (itemCat.isActive == undefined || itemCat.isActive == true)) itemsToAdd.push(item);
       }
     }
     return itemsToAdd;

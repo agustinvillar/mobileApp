@@ -265,6 +265,8 @@ export class AboutPage {
             let menu;
             let items;
             let category;
+            let allCats = this.categoryProvider.getCategories();
+            let findGeneralCat;
             menu = this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
             for (let cat of menu.categories) {
               items = [];
@@ -273,10 +275,16 @@ export class AboutPage {
               });
               items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
               if (category) {
+                if(!category.customCategory){
+                  findGeneralCat = allCats.find(c=>{
+                    return c.id == category.id;
+                  });
+                  if(findGeneralCat) category = findGeneralCat;
+                }
                 if (items && items.length > 0) {
                   this.menu.push({
                     name: category.name,
-                    fileName: category.thumbnail,
+                    fileName: category.customCategory? category.thumbnail:category && category.fileName ? this.categoryRoute + category.fileName : '',
                     promotion: category.promotions,
                     items: items
                   });
