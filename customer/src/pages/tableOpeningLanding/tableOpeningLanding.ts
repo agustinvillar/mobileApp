@@ -211,7 +211,7 @@ export class TableOpeningLandingPage {
       );
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
-        Swal.close();
+Swal.clickCancel();
         if (this.hasConsumption()) {
           this.presentCloseTableQuestionSwal();
         } else {
@@ -219,7 +219,7 @@ export class TableOpeningLandingPage {
         }
       });
       let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
     } else {
       if (this.hasConsumption()) {
         this.presentCloseTableQuestionSwal();
@@ -256,14 +256,13 @@ export class TableOpeningLandingPage {
       '',
       'question'
     );
-
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      setTimeout(function() {   Swal.clickCancel(); }, 300);
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily});
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
   }
 
   presentNoConsumptionSwal() {
@@ -279,11 +278,11 @@ export class TableOpeningLandingPage {
 
     let btn = document.getElementById("btnNoConsumptionOk");
     btn.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
       this.closeTableWithOutOrders();
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
-    btn2.addEventListener("click", () => Swal.close());
+    btn2.addEventListener("click", () => Swal.clickCancel());
   }
   presentCloseTableConfirmation() {
     let toast = this.toastCtrl.create({

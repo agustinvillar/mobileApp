@@ -309,10 +309,10 @@ export class OrdersPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.clickCancel(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300));
+    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function () { Swal.clickCancel(); }, 300));
   }
 
   cancelOrder(order: Order) {

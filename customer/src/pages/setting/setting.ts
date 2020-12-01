@@ -175,7 +175,7 @@ export class SettingPage {
           this.swalProvider.showInfo('¡Cambios guardados!', 'success').then(() => {
             setTimeout(() => { 
               this.loadingProvider.dismiss();
-              Swal.close(); 
+              Swal.clickCancel(); 
             }, 300);
           });
         }
@@ -239,7 +239,7 @@ export class SettingPage {
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
       this.loadingProvider.present('Borrando...');
-      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.clickCancel(); }, 300);
       this.paymentProvider.deleteCard(card).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
@@ -260,7 +260,7 @@ export class SettingPage {
     });
     let btn2 = document.getElementById("btnDeleteCardCancel");
     btn2.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.clickCancel(); }, 300);
     });
   }
 
@@ -303,9 +303,9 @@ export class SettingPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present();
       this.events.publish("user:logout");
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
   }
 }
