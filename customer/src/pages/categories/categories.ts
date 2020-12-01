@@ -251,7 +251,7 @@ export class CategoriesPage {
         let aux: any = await this.storeProvider.getRestoMenusOnce(this.store.id);
         this.restoMenu = aux;
         aux = await this.storeProvider.getPreLoadedMenusOnce(this.store.id);
-        this.allMenus = aux.menu;
+        this.allMenus = aux?aux.menu:null;
         this.checkIfItsEditing(restoExist);
         this.initItemsSubs();
       } else {
