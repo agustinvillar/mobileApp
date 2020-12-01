@@ -529,8 +529,8 @@ export class SwalProvider {
       "</div>" +
       "<div class='footer'>" +
       "<ion-row>" +
-      '<button id="btnCreateBookingCancel" type="button" role="button" class="button secondary-button">cancelar</button>' +
-      '<button id="btnCreateBookingOk" type="button" role="button" class="button primary-button">crear reserva</button>' +
+      '<button id="btnCreateBookingOk" type="button" role="button" class="button secondary-button">crear reserva</button>'+
+      '<button id="btnCreateBookingCancel" type="button" role="button" class="button primary-button">cancelar</button>' +
       "</ion-row>" +
       "</div>" +
       "</div>";
