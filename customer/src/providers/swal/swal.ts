@@ -149,7 +149,7 @@ export class SwalProvider {
           showCloseButton: true,
           showConfirmButton:false,
           showCancelButton: true,
-          cancelButtonText: 'Volver',
+          cancelButtonText: 'volver',
           onAfterClose: (()=>{
             this.swalInProgress = false;
           })

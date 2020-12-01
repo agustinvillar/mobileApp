@@ -210,10 +210,8 @@ export class TableOpeningLandingPage {
       btn.addEventListener("click", () => {
         Swal.clickCancel();
         if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
-          console.log('entro1');
           this.presentCloseTableQuestionSwal();
         } else {
-          console.log('entro2');
           this.presentNoConsumptionSwal();
         }
       });
@@ -251,7 +249,6 @@ export class TableOpeningLandingPage {
       '',
       'question'
     );
-    console.log(this.swalProvider.swalInProgress);
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
       Swal.clickCancel();
