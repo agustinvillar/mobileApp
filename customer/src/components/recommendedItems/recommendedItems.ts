@@ -23,26 +23,26 @@ export class RecommendedItemsComponent {
     showStore?: boolean,
     isTA?: boolean
   } = {
-    mainTitle: '',
-    showPrice: false,
-    showStore: false,
-    isTA: false
-  };
-  
+      mainTitle: '',
+      showPrice: false,
+      showStore: false,
+      isTA: false
+    };
   recommendedItems: Array<Item> = [];
 
-  constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider) {}
+  constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider) { }
 
-  async ngOnInit() {
+  ngOnInit() {
     if (!this.stores) return;
-
     if (this.stores.length > 1) {
-      this.recommendedItems = this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser());
+      this.recommendedItems = this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser(), this.userProvider.getNavigation());
     } else {
-      this.recommendedItems = this.itemProvider.getRecommended(this.quantity, this.stores[0].categoryStore, this.item);
-      this.recommendedItems.forEach(recommended => {
-        recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
-      });
+      this.recommendedItems = this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation());
+      if (this.recommendedItems) {
+        this.recommendedItems.forEach(recommended => {
+          recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
+        });
+      }
     }
   }
 

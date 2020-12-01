@@ -222,7 +222,7 @@ export class MyApp {
               }
             })
           }
-          Swal.close();
+          Swal.clickCancel();
         }
       });
       this.events.subscribe('status', (stat) => {
@@ -239,7 +239,7 @@ export class MyApp {
                 }
               })
             }
-            Swal.close();
+            Swal.clickCancel();
           }
         }
       })
@@ -402,7 +402,7 @@ export class MyApp {
               );
               let btnResend = document.getElementById("btnResendMail");
               btnResend.addEventListener("click", (e: Event) => {
-                Swal.close();
+                Swal.clickCancel();
                 authData.sendEmailVerification();
                 Swal({
                   title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
@@ -415,7 +415,7 @@ export class MyApp {
               });
               let btnCancel = document.getElementById("btnCancel");
               btnCancel.addEventListener("click", (e: Event) => {
-                Swal.close();
+                Swal.clickCancel();
               });
               this.userProvider.getUserById(authData.uid).subscribe(user => {
                 this.generalProvider.getServerTime().then(time => {
@@ -556,7 +556,7 @@ export class MyApp {
       Diagnostic.getLocationAuthorizationStatus().then(success => {
         if (success == DENIED_ALWAYS) {
           this.nav.setRoot(LocationerrorPage);
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+          this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
         }
         else {
           Diagnostic.requestLocationAuthorization().then(() => {
@@ -565,14 +565,14 @@ export class MyApp {
           }, err => {
             this.nav.setRoot(LocationerrorPage);
           });
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+          this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
         }
       })
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
       this.nav.setRoot(LocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
   }
   activateLocationSwalIos(navPop = false) {
@@ -581,13 +581,13 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => { 
       this.commonCodeProvider.setTimeOut(() => { 
         if (navPop) { this.nav.pop() };
-        Swal.close(); 
+        Swal.clickCancel(); 
       }, 300); 
     });
   }
@@ -609,7 +609,7 @@ export class MyApp {
           this.nav.setRoot(LocationerrorPage);
         }
       });
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
   }
 
@@ -837,13 +837,13 @@ export class MyApp {
       this.swalProvider.showClearCart();
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
       });
     } else {
       this.proceedOpenPage(page);
