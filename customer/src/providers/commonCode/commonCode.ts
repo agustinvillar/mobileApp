@@ -8,9 +8,11 @@ import * as Enums from '../enums';
 import firebase from 'firebase';
 import { firebaseConfig } from '../../app/app.module';
 import { AngularFirestore } from 'angularfire2/firestore';
-
 import { LoadingProvider } from '../loading/loading';
+import { RestoMenuByType } from '../../models/restoMenuByType';
+import { ViewTypes } from '../user/user';
 declare var kommunicate: any;
+
 @Injectable()
 export class CommonCodeProvider {
   readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/' + firebaseConfig.storageBucket + '/o/';
@@ -108,7 +110,7 @@ export class CommonCodeProvider {
       return { text: 'Cerrado hoy', status: false };
     }
     let checkDate = this.checkCalendar(store, date);
-    if(!checkDate.status) return checkDate;
+    if (!checkDate.status) return checkDate;
 
     if (!store.daysSchedule || !store.daysSchedule[i]) {
       return { text: 'Sin horarios', status: false };
@@ -119,7 +121,7 @@ export class CommonCodeProvider {
     return { text: text, status: status };
   }
 
-  checkCalendar(store, date){
+  checkCalendar(store, date) {
     if (store.closedDaysCalendar) {
       let isDayInClosedDays = store.closedDaysCalendar.find(time => {
         return moment(time).format('YYYY-MM-DD') == date.format('YYYY-MM-DD');
@@ -471,5 +473,6 @@ export class CommonCodeProvider {
     else if (table.tableNumber) return table.tableNumber;
     else return table.tableNumberId;
   }
+
 
 }

@@ -15,17 +15,17 @@
       </ion-row>
       <ion-row radio-group [(ngModel)]="payMethod">
         <ion-col>
+          <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
+            <ion-label>tarjeta</ion-label>
+            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
+          </ion-item>
           <ion-item no-lines>
             <ion-label>efectivo</ion-label>
             <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
           <ion-item no-lines>
-            <ion-label>maestro</ion-label>
+            <ion-label>solicitar POS</ion-label>
             <ion-radio [value]="payMethods.POS" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
-          </ion-item>
-          <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
-            <ion-label>tarjeta</ion-label>
-            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
         </ion-col>
       </ion-row>
