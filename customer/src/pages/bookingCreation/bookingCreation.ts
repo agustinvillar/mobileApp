@@ -349,7 +349,7 @@ export class BookingCreationPage {
     btn.addEventListener("click", () => {
       this.analyticsProvider.logButtonClicked('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION')
       if (!this.currentUser.phoneVerified) {
-        Swal.close();
+        Swal.clickCancel();
         let modal = this.modalCtrl.create(SendCodePhonePage);
         modal.present();
         modal.onDidDismiss(response => {
@@ -358,7 +358,7 @@ export class BookingCreationPage {
           }
         });
       } else {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
         this.createBooking(this.customerNumber, this.store);
       }
 
@@ -367,7 +367,7 @@ export class BookingCreationPage {
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", () => {
       this.analyticsProvider.logButtonClicked('mn_cancelConfirmBooking', 'BOOKING_CREATION');
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
   }
 

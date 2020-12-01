@@ -5,6 +5,7 @@ import { OfferCupon } from '../../models/offerCupon';
 
 @Injectable()
 export class SwalProvider {
+  public swalInProgress: boolean;
   constructor() { }
 
   show(
@@ -23,24 +24,31 @@ export class SwalProvider {
       customClass?: string
     }
   ) {
-    if (!options) { options = {}; }
-    return Swal({
-      html: content,
-      timer: options.timer,
-      title: options.title,
-      showCancelButton: options.showCancelButton,
-      showConfirmButton: options.showConfirmButton,
-      cancelButtonText: options.cancelButtonText,
-      confirmButtonText: options.confirmButtonText,
-      allowOutsideClick: options.allowOutsideClick,
-      allowEscapeKey: options.allowEscapeKey,
-      allowEnterKey: options.allowEnterKey,
-      showCloseButton: options.showCloseButton,
-      customClass: options.customClass,
-      focusConfirm: false,
-      focusCancel: false
-    });
+    if(!this.swalInProgress){
+      this.swalInProgress = true;
+      if (!options) { options = {}; }
+      return Swal({
+        html: content,
+        timer: options.timer,
+        title: options.title,
+        showCancelButton: options.showCancelButton,
+        showConfirmButton: options.showConfirmButton,
+        cancelButtonText: options.cancelButtonText,
+        confirmButtonText: options.confirmButtonText,
+        allowOutsideClick: options.allowOutsideClick,
+        allowEscapeKey: options.allowEscapeKey,
+        allowEnterKey: options.allowEnterKey,
+        showCloseButton: options.showCloseButton,
+        customClass: options.customClass,
+        focusConfirm: false,
+        focusCancel: false,
+        onClose: (()=>{
+          this.swalInProgress = false;
+        })
+      });
+    }
   }
+
 
   showBlockingSwal(data: {
     content: string,
@@ -105,36 +113,49 @@ export class SwalProvider {
     inputPlaceholder: string,
     type: string
   ) {
-    let html = this.getInputHtml(content, type);
 
-    return Swal(
-      {
-        html: html,
-        input: inputType,
-        inputPlaceholder: inputPlaceholder,
-        showCloseButton: true,
-        confirmButtonText: 'continuar',
-        showCancelButton: true,
-        cancelButtonText: 'cancelar'
-      }
-    );
+    if(!this.swalInProgress){
+      this.swalInProgress = true;
+      let html = this.getInputHtml(content, type);
+
+      return Swal(
+        {
+          html: html,
+          input: inputType,
+          inputPlaceholder: inputPlaceholder,
+          showCloseButton: true,
+          confirmButtonText: 'continuar',
+          showCancelButton: true,
+          cancelButtonText: 'cancelar',
+          onAfterClose: (()=>{
+            this.swalInProgress = false;
+          })
+        }
+      );
+    }
   }
 
   showCopyPaste(
     title: string,
     content:string,
   ) {
-    let html = this.getCopyPasteHtml(title, content);
+    if(!this.swalInProgress){
+      this.swalInProgress = true;
+      let html = this.getCopyPasteHtml(title, content);
 
-    return Swal(
-      {
-        html: html,
-        showCloseButton: true,
-        showConfirmButton:false,
-        showCancelButton: true,
-        cancelButtonText: 'Volver',
-      }
-    );
+      return Swal(
+        {
+          html: html,
+          showCloseButton: true,
+          showConfirmButton:false,
+          showCancelButton: true,
+          cancelButtonText: 'volver',
+          onAfterClose: (()=>{
+            this.swalInProgress = false;
+          })
+        }
+      );
+    }
   }
 
 

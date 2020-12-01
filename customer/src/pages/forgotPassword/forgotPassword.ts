@@ -45,7 +45,7 @@ export class forgotPasswordPage {
         );
         let btn = document.getElementById("btnforgotPasswordOk");
           btn.addEventListener("click", () => {
-            Swal.close();
+            Swal.clickCancel();
             this.generalProvider.resetPassword(this.email, this.newPassword).then(success =>{
               this.swalProvider.showInfo('Por favor revise su email.', 'success', 1200, false);
               this.nav.setRoot(LoginPage);
@@ -61,15 +61,15 @@ export class forgotPasswordPage {
               );             
               let btn = document.getElementById("btnNewAccOk");
               btn.addEventListener("click", () => {
-                Swal.close();
+                Swal.clickCancel();
                 this.nav.setRoot(RegisterPage);
               });
               let btn2 = document.getElementById("btnNewAccCancel");
-              btn2.addEventListener("click", () =>  Swal.close());
+              btn2.addEventListener("click", () =>  Swal.clickCancel());
             });
           });
           let btn2 = document.getElementById("btnforgotPasswordCancel");
-          btn2.addEventListener("click", () =>  Swal.close());
+          btn2.addEventListener("click", () =>  Swal.clickCancel());
       }else{
         this.swalProvider.showInfo('Ingrese su correo por favor.', 'warning');
       }
