@@ -40,6 +40,7 @@ export class ItemProvider {
       this.allRecommendedItems = res;
     });
     this.storeProvider.listenToRestoMenus().subscribe(res => {
+      this.getPreLoadedMenus();
       this.getRestoMenus();
     });
     this.storeProvider.listenToPreLoadedMenus().subscribe(res => {
