@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController, Events } from 'ionic-angular';
+import { Navbar, ModalController, MenuController, Events} from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
@@ -29,7 +29,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
-import { Market } from 'ionic-native';
+import { Market, Keyboard} from 'ionic-native';
 import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, ERROR_MENU_NOT_AVAILABLE } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
@@ -88,6 +88,9 @@ export class AboutPage {
   marketPlace: Market;
   restoMenu: RestoMenu;
   allMenus: Array<PreLoadedMenu>;
+  searchTerm: string;
+  searchPlaceholder: string = "Busca por plato o por categoría";
+  itemsFound: boolean = true;
 
   readonly filters = {
     info: 'info',
@@ -104,7 +107,7 @@ export class AboutPage {
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
     public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider,
-    private analyticsProvider: AnalyticsProvider, public events: Events
+    private analyticsProvider: AnalyticsProvider, public events: Events, private keyboard: Keyboard
   ) {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
@@ -137,6 +140,7 @@ export class AboutPage {
 
   ionViewDidLoad() {
     if (this.infoFilter == this.filters.info) { this.initializeMap(); }
+    Keyboard.disableScroll(false);
   }
 
   ionViewDidEnter() {
@@ -615,6 +619,105 @@ export class AboutPage {
         const resizedPhoto = await this.commonCodeProvider.getResizedImg(photo, this.STORE_PHOTOS_SIZE);
         this.store.resizedPhotos.push({ resized: resizedPhoto, original: photo });
       }
+    }
+  }
+
+  triggerInput(ev: any) {
+    let val = ev.target.value;
+    this.searchTerm = val;
+    if(this.searchTerm == ""){
+      if(this.subscription){
+        this.subscription.unsubscribe();
+      }
+      this.initItemsSubs();
+      this.itemsFound = true;
+    }
+    else{
+      this.applyNameFilter();
+    }
+  }
+
+  logFocus(){
+    this.analyticsProvider.logButtonClicked('mn_searchItemAbout', 'ABOUT');
+  }
+
+  closeKeyboard(){
+    Keyboard.close();
+  }
+
+  onCancelSearch(ev: any) {
+    this.searchTerm = "";
+    if(this.subscription)
+      this.subscription.unsubscribe();
+    this.initItemsSubs();
+    this.itemsFound = true;
+  }
+
+  searchByWord() {
+    if (this.searchTerm && this.searchTerm.trim() != '') {
+      this.filterBySearchTerm(this.searchTerm);
+    }
+  }
+
+  async filterBySearchTerm(searchTerm: String) {
+    if(this.subscription)
+      this.subscription.unsubscribe();
+    this.initItemsSubs();
+    for (let i = 0; i < this.menu.length; i++) {
+      const cat = this.menu[i];
+      cat.items = cat.items.filter((item: Item) => {
+        // fix para items viejos con category como Object en vez de String
+        let category;
+        let auxOldItem: any = item;
+        if (typeof (item.category) === 'string') {
+          category = item.category;
+        } else if (auxOldItem.category.name) {
+          category = auxOldItem.category.name;
+        }
+        return this.compareSearchStrings(item.name, searchTerm)
+          || this.compareSearchStrings(category, searchTerm)
+          || this.compareSearchStrings(item.description, searchTerm)
+          || (item.customCategory && this.searchInCategoryFilters(item, searchTerm));
+      });
+    }
+    this.searchReturnedAnyItems(this.menu);
+  }
+
+  compareSearchStrings(compareTo: String, searchTerm: String) {
+    if (searchTerm && compareTo &&
+      compareTo.toLowerCase()
+        .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+        .toLowerCase()
+        .indexOf(searchTerm.toLowerCase()) > -1
+    ) { return true; }
+    return false;
+  }
+
+  searchInCategoryFilters(item: Item, searchTerm: String) {
+    for (let catFilter of item.categoryFilters) {
+      if (this.compareSearchStrings(catFilter.name, searchTerm)) { return true; }
+    }
+    return false;
+  }
+
+  applyNameFilter(){
+    if(this.searchTerm){
+      this.searchByWord();
+    }
+  }
+
+  searchReturnedAnyItems(menu){
+    let entered: boolean = false;
+    menu.forEach(cat=>{
+      if(cat.items.length > 0){
+        entered = true;
+      }
+    });
+    if(entered){
+      this.itemsFound = true;
+    }
+    else{
+      this.itemsFound = false;
     }
   }
 }
