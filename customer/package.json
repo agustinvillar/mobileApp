@@ -50,6 +50,8 @@
     "@ionic-native/wheel-selector": "^4.12.0",
     "@ionic/storage": "^2.1.3",
     "@toverux/ngx-sweetalert2": "^4.0.0",
+    "@types/node": "^10.9.1",
+    "@types/npm": "^2.0.30",
     "angularfire2": "^5.4.2",
     "app-scripts": "0.0.0",
     "autoprefixer": "^7.1.6",
