@@ -198,7 +198,7 @@ export class CloseTableCheckoutPage {
           let btn2 = document.getElementById("btnGiveOptionsCancel");
           btn2.addEventListener("click", e => {
             this.notificationUserProvider.deleteNotification(noti);
-            this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+            this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
           })
         }
       }
@@ -648,7 +648,7 @@ export class CloseTableCheckoutPage {
 
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
       this.loadingProvider.present('Borrando...');
       this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
         this.cards = cards;
@@ -673,7 +673,7 @@ export class CloseTableCheckoutPage {
     });
     let btn2 = document.getElementById("btnDeleteCardCancel");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
     });
   }
 
@@ -704,7 +704,7 @@ export class CloseTableCheckoutPage {
       let btn = document.getElementById("btnNewAccOk");
       btn.addEventListener("click", () => {
         this.loadingProvider.present();
-        Swal.close();
+        Swal.clickCancel();
         this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
           this.tableOpening.payingForAll = false;
           this.loadingProvider.dismiss();
@@ -713,7 +713,7 @@ export class CloseTableCheckoutPage {
       });
       let btn2 = document.getElementById("btnNewAccCancel");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
         this.select.close();
       });
     }
