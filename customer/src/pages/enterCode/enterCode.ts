@@ -18,7 +18,7 @@ export class EnterCodePage {
   constructor(
     public platform: Platform, public menuCtrl: MenuController, public nav: NavController,
     public loadingProvider: LoadingProvider, public tableProvider: TableProvider,
-    public swalProvider:SwalProvider
+    public swalProvider: SwalProvider
   ) {
 
   }
@@ -32,11 +32,10 @@ export class EnterCodePage {
   }
 
   enterCode() {
-    try{
-      this.tableProvider.getTableByShortCode(this.code)
-    }catch(err){
-      this.swalProvider.showInfo(err,'error');
-    }
+    this.tableProvider.getTableByShortCode(this.code).catch(err => {
+      this.swalProvider.showInfo(err, 'error');
+      this.loadingProvider.dismiss();
+    })
     this.loadingProvider.present('Procesando código...');
     this.nav.pop();
   }

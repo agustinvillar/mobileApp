@@ -22,6 +22,9 @@ import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import { CategoryPromotions } from '../../models/categoryPromotions';
+import { RestoMenu } from '../../models/restoMenu';
+import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { RestoMenuByType } from '../../models/restoMenuByType';
 
 
 @Component({
@@ -34,9 +37,9 @@ export class CategoriesPage {
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
   readonly recommendedOptions = {
     mainTitle: 'Sugerencias del restaurante:',
-    showPrice: true    
+    showPrice: true
   };
-  
+
   store: any;
   isTakeAway: boolean = false;
   isBooking: boolean;
@@ -48,12 +51,14 @@ export class CategoriesPage {
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
   categoryRoute = CATEGORY_ROUTE;
-  menu: Array<{ name: string, isActive: boolean, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
+  menu: Array<{ name: string, isActive: boolean, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions> }> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
-  storeId:string;
-  immediateTA?:boolean;
+  storeId: string;
+  immediateTA?: boolean;
+  restoMenu: RestoMenu;
+  allMenus: Array<PreLoadedMenu>;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -104,60 +109,118 @@ export class CategoriesPage {
   }
 
   initItemsSubs() {
-    let catego;
     this.categoryItemsSubscription.push(
       this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
         if (res.length === 0) { return; }
-        
         let aux: any = res;
         this.menu = [];
-        this.store.categoryStore.sort(function(a, b) {
-          let nameA = a.name.toUpperCase(); // ignore upper and lowercase
-          let nameB = b.name.toUpperCase(); // ignore upper and lowercase
-          if (nameA < nameB) {
-            return -1;
-          }
-          if (nameA > nameB) {
-            return 1;
-          }
-          return 0;
-        });
-        for (let category of this.store.categoryStore) {
-          if (category.customCategory) {
-            let items = aux.filter(item => {
-              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
-            })
-            if (items.length > 0) {
-              this.menu.push({
-                name: category.name,
-                isActive: category.isActive,
-                fileName: category.thumbnail,
-                items: items,
-                promotion: category.promotions
+        if (this.restoMenu) {
+          try {
+            let menu;
+            let items;
+            let category;
+            let allCats = this.categoryProvider.getCategories();
+            let findGeneralCat;
+            menu = this.evaluateRestoMenu();
+            for (let cat of menu.categories) {
+              items = [];
+              category = this.store.categoryStore.find(c => {
+                return c.id == cat.catId;
               });
+              items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
+              if (category) {
+                if (!category.customCategory) {
+                  findGeneralCat = allCats.find(c => {
+                    return c.id == category.id;
+                  });
+                  if (findGeneralCat) category = findGeneralCat;
+                }
+                if (items && items.length > 0) {
+                  this.menu.push({
+                    name: category.name,
+                    isActive: category.isActive && category.isActive == false ? false : true,
+                    fileName: category.customCategory ? category.thumbnail : category && category.fileName ? this.categoryRoute + category.fileName : '',
+                    items: items,
+                    promotion: category.promotions ? category.promotions : null,
+                  });
+                }
+              } else {
+                this.loadTraditionalMenu(aux);
+              }
             }
-          } else {
-            let items = aux.filter(item => {
-              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
-            })
-            catego = this.categoryProvider.getCategories().find(cat => {
-              return cat.id == category.categoryId || cat.id == category.id;
-            });
-            if (items.length > 0) {
-              this.menu.push({
-                name: category.name,
-                isActive: category.isActive,
-                fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
-                items: items,
-                promotion: category.promotions
-              });
-            }
+            this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
+          } catch (err) {
+            this.loadTraditionalMenu(aux);
           }
+        } else {
+          this.loadTraditionalMenu(aux);
         }
-        this.cartProvider.refreshCart();
-        this.hideLoader();
       })
-    )
+    );
+  }
+
+  loadTraditionalMenu(aux) {
+    this.menu = [];
+    let catego;
+    this.store.categoryStore.sort(function(a, b) {
+      let nameA = a.name.toUpperCase(); // ignore upper and lowercase
+      let nameB = b.name.toUpperCase(); // ignore upper and lowercase
+      if (nameA < nameB) {
+        return -1;
+      }
+      if (nameA > nameB) {
+        return 1;
+      }
+      return 0;
+    });
+    for (let category of this.store.categoryStore) {
+      if (category.customCategory) {
+        let items = aux.filter(item => {
+          return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+        })
+        if (items.length > 0) {
+          this.menu.push({
+            name: category.name,
+            isActive: category.isActive,
+            fileName: category.thumbnail,
+            items: items,
+            promotion: category.promotions
+          });
+        }
+      } else {
+        let items = aux.filter(item => {
+          return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+        })
+        catego = this.categoryProvider.getCategories().find(cat => {
+          return cat.id == category.categoryId || cat.id == category.id;
+        });
+        if (items.length > 0) {
+          this.menu.push({
+            name: category.name,
+            isActive: category.isActive,
+            fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
+            items: items,
+            promotion: category.promotions
+          });
+        }
+      }
+    }
+    this.cartProvider.refreshCart();
+    this.hideLoader();
+  }
+
+  evaluateRestoMenu() {
+    let type: RestoMenuByType;
+    if (this.restoMenu.restoMenuType) {
+      type = this.restoMenu.restoMenuType;
+      if (type.differentMenuByCase) {
+        return this.itemProvider.findMenu(type.menuTableOpeningRef);
+      } else {
+        return this.itemProvider.findMenu(type.menuGlobalRef);
+      }
+    } else {
+      throw 'err';
+    }
   }
 
 
@@ -178,15 +241,21 @@ export class CategoriesPage {
   }
 
   ionViewWillEnter() {
-    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+    this.loadingProvider.present();
+    this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
       let restoExist = res.find(sto => {
         return sto.id == this.storeId;
       })
       if (restoExist) {
         this.store = restoExist;
+        let aux: any = await this.storeProvider.getRestoMenusOnce(this.store.id);
+        this.restoMenu = aux;
+        aux = await this.storeProvider.getPreLoadedMenusOnce(this.store.id);
+        this.allMenus = aux?aux.menu:null;
         this.checkIfItsEditing(restoExist);
         this.initItemsSubs();
       } else {
+        this.loadingProvider.dismiss();
         this.nav.push(HomePage);
       }
     });
@@ -207,7 +276,7 @@ export class CategoriesPage {
           this.confirmLeaving();
         }
         else {
-          if(this.nav.canGoBack()){
+          if (this.nav.canGoBack()) {
             this.nav.pop();
           }
         }
@@ -228,23 +297,23 @@ export class CategoriesPage {
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
   }
 
   goToCart() {
-    let data = { isTakeAway: this.isTakeAway, store: this.store, immediateTA:this.immediateTA };
+    let data = { isTakeAway: this.isTakeAway, store: this.store, immediateTA: this.immediateTA };
     if (this.isTakeAway) {
       if (this.isBooking) {
         data["isBooking"] = true;
         data["bookingRef"] = this.bookingRef;
-        
+
         this.nav.push(CartPage, data);
       } else {
         this.nav.push(CartPage, data);

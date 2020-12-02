@@ -49,7 +49,7 @@ export class ResetpasswordPage {
         });
         let btn = document.getElementById("btnforgotPasswordOk");
         btn.addEventListener("click", (e:Event) => {
-          Swal.close();
+          Swal.clickCancel();
           this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword)
           Swal({
             type: 'success',
@@ -60,7 +60,7 @@ export class ResetpasswordPage {
         this.navCtrl.setRoot(LoginPage);
         });
         let btn2 = document.getElementById("btnforgotPasswordCancel");
-        btn2.addEventListener("click", (e:Event) =>  Swal.close());
+        btn2.addEventListener("click", (e:Event) =>  Swal.clickCancel());
   }
   validateForm(){
     let controls = this.resetPasswordForm.controls;
