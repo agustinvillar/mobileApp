@@ -89,6 +89,7 @@ export class TableOpeningLandingPage {
           });
           if (restoExist) {
             this.store = restoExist;
+            if(this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
           }
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
@@ -97,6 +98,7 @@ export class TableOpeningLandingPage {
       this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         try {
           this.tableOpeningFamily = res;
+          if(this.store) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
           if (this.tableOpeningFamily) {
             this.tableOpened = this.tableProvider.getCurrentTableOpening();
             if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
@@ -184,7 +186,7 @@ export class TableOpeningLandingPage {
     this.nav.push(ModalGuestsPage, { tableOpeningFamily: this.tableOpeningFamily });
   }
 
-  closeTable() {
+  async closeTable() {
     this.loadingProvider.present();
     this.countPreparing = 0;
     this.countsPending = 0
@@ -195,6 +197,7 @@ export class TableOpeningLandingPage {
     this.tableOpened.orders = this.orderProvider.loadOrdersTable(this.tableOpened.id);
     (this.tableOpened.id);
     this.checkIfPendingOrders(this.tableOpened);
+    this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
     this.hideLoader();
     if (this.countPreparing > 0) {
       this.swalProvider.showConfirm(
@@ -208,8 +211,8 @@ export class TableOpeningLandingPage {
       );
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
-        Swal.clickCancel();
-        if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+Swal.clickCancel();
+        if (this.hasConsumption()) {
           this.presentCloseTableQuestionSwal();
         } else {
           this.presentNoConsumptionSwal();
@@ -218,12 +221,16 @@ export class TableOpeningLandingPage {
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
     } else {
-      if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+      if (this.hasConsumption()) {
         this.presentCloseTableQuestionSwal();
       } else {
         this.presentNoConsumptionSwal();
       }
     }
+  }
+
+  hasConsumption() {
+    return this.tableProvider.calculateTotalToPay(this.tableOpened) > 0;
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
@@ -251,8 +258,8 @@ export class TableOpeningLandingPage {
     );
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
+      setTimeout(function() {   Swal.clickCancel(); }, 300);
+      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily});
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
     btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
@@ -295,7 +302,7 @@ export class TableOpeningLandingPage {
   executeCloseTableTransaction() {
     this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id).then(res => {
       let orders: any = res;
-      this.tableProvider.transactionCloseTableOpening('', this.tableOpened, this.tableOpened.culteryPrice, orders).then(() => {
+      this.tableProvider.transactionCloseTableOpening('', this.tableOpened, orders).then(() => {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
         this.hideLoader();
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);

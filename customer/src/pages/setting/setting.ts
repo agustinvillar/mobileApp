@@ -192,6 +192,7 @@ export class SettingPage {
   }
 
   seeMyReceipts() {
+    this.loadingProvider.present();
     this.nav.push(ModalReceiptsPage);
   }
 
