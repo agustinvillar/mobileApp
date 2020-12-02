@@ -258,7 +258,7 @@ Swal.clickCancel();
     );
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
-      setTimeout(function() {   Swal.clickCancel(); }, 300);
+      Swal.clickCancel();
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily});
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
