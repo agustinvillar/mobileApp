@@ -14,6 +14,8 @@ import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { ERROR_STORE_NOT_EXISTS } from '../errors';
+import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { RestoMenu } from '../../models/restoMenu';
 
 
 @Injectable()
@@ -51,11 +53,11 @@ export class StoreProvider {
     const collection = db.doc('stores/' + id);
     return new Promise((resolve, reject) => {
       collection.get().then(doc => {
-        if(doc && doc.exists){
+        if (doc && doc.exists) {
           store = doc.data();
           store.id = doc.id;
           resolve(store);
-        }else{
+        } else {
           reject(ERROR_STORE_NOT_EXISTS);
         }
       });
@@ -119,6 +121,108 @@ export class StoreProvider {
     return this.stores.find(st => {
       return qrCode == st.takeAwayCode;
     })
+  }
+
+  getAllRestoMenus() {
+    let menu;
+    let menus = [];
+    const db = firebase.firestore();
+    const collection = db.collection('restoMenu');
+    return new Promise((resolve, reject) => {
+      collection.get().then(snapshot => {
+        if (snapshot.empty) {
+          reject();
+        } else {
+          snapshot.forEach(doc => {
+            let data = doc.data();
+            if (data.restoMenu) {
+              menu = data.restoMenu;
+              menu.storeId = doc.id;
+              menus.push(menu);
+            }
+          });
+          resolve(menus);
+        }
+      });
+    });
+  }
+
+  listenToPreLoadedMenus(){
+    return this.afs.collection<RestoMenu>('restoMenu')
+    .snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as any;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  listenToRestoMenus(){
+    return this.afs.collection<PreLoadedMenu>('preLoadedMenus')
+    .snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as any;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  getAllPreLoadedMenusOnce() {
+    let menu;
+    let menus = [];
+    const db = firebase.firestore();
+    const collection = db.collection('preLoadedMenus');
+    return new Promise((resolve, reject) => {
+      collection.get().then(snapshot => {
+        if (snapshot.empty) {
+          reject();
+        } else {
+          snapshot.forEach(doc => {
+            let data = doc.data();
+            if (data.menu) {
+              menu = doc.data().menu;
+              menu.storeId = doc.id;
+              this.commonCodeProvider.concatArray(menus, menu);
+            }
+          });
+          resolve(menus);
+        }
+      });
+    });
+  }
+
+  getRestoMenusOnce(storeId) {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('restoMenu').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if (doc.data()) {
+          menus = doc.data().restoMenu;
+          resolve(menus);
+        } else {
+          resolve(null);
+        }
+      });
+    });
+  }
+
+  getPreLoadedMenusOnce(storeId) {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('preLoadedMenus').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if (doc.data()) {
+          menus = doc.data();
+          resolve(menus);
+        } else {
+          resolve(null);
+        }
+      });
+    });
   }
 
   setStoreAvailability(storeId: string, available: boolean) {
@@ -521,21 +625,6 @@ export class StoreProvider {
       return { open: zeroHourFormatted, closes: closesFormatted }
     }
     return { open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm') }
-  }
-
-  checkClosedDaysAndGeneratArray(store) {
-    return new Promise((resolve, reject) => {
-      let closedDaysArray = new Array<Number>();
-      this.getIntervalsOnce(store.id).then(res => {
-        let intervals: any = res;
-        if (intervals) {
-          for (let i = 0; i < intervals.length; i++) {
-            this.evaluateAndPush(intervals[this.commonCodeProvider.getTomorrow(i)].day, closedDaysArray, i);
-          }
-        }
-        resolve(closedDaysArray);
-      });
-    });
   }
 
   evaluateAndPush(day, closedDaysArray, num) {

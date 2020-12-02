@@ -6,7 +6,12 @@
   <ion-grid>
     <div margin-top margin-bottom>
       <div class="main-title">
-        <ion-row>
+        <ion-row *ngIf="opening && opening.store">
+          <ion-col>
+            <h1>{{opening.storeName}}</h1>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="opening && !opening.store && opening.orders && opening.orders[0] && opening.orders[0].store">
           <ion-col>
             <h1>{{opening.orders[0].store.name}}</h1>
           </ion-col>
@@ -65,14 +70,12 @@
           </div>
         </div>
       </div>
-
       <div *ngIf="opening.manualPayment">
         <ion-row>
           <ion-col>Pago digitado en caja:</ion-col>
           <ion-col class="unset-grow">${{ myPayment.totalToPay.toFixed(2) }}</ion-col>
         </ion-row>
       </div>
-
       <div class="dashed-divider"></div>
 
       <div *ngIf="!opening.manualPayment" padding-left>
@@ -119,7 +122,8 @@
         </ion-row>
         <ion-row class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ myPayment.totalToPay.toFixed(2) }}</ion-col>
+          <ion-col *ngIf="!opening.totalPaidByClient" class="unset-grow">${{ opening.totalToPay }}</ion-col>
+          <ion-col *ngIf="opening.totalPaidByClient" class="unset-grow">${{ opening.totalPaidByClient }}</ion-col>
         </ion-row>
       </div>
     </div>
