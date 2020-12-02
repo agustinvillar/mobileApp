@@ -112,7 +112,7 @@ export class PageDebtCheckoutPage {
       this.tableOpening = this.moroseDebt.tableOp;
       this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100));
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
+        this.tableFamily.culteryPricePerHead = Number(this.store.culteryPrice);
       }
       this.calculateTotalToPay();
       this.dismiss();
@@ -125,7 +125,7 @@ export class PageDebtCheckoutPage {
       if (restoExist && !restoExist.isEditing) {
         this.store = restoExist;
         if (restoExist.cutlery) {
-          this.tableOpening.culteryPrice = restoExist.culteryPrice;
+          this.tableFamily.culteryPricePerHead = restoExist.culteryPrice;
         }
         this.calculateTotalToPay();
         this.loadingProvider.dismiss();
@@ -175,7 +175,7 @@ export class PageDebtCheckoutPage {
     this.orderProvider.getAllFamilyOrdersQuery(this.tableFamily.id).then(res => {
       let orders: any = res;
       this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
-      this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.tableOpening.culteryPrice, orders)
+      this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, orders)
         .then(() => {
           this.paymentProvider.add({
             user: this.user, 
@@ -245,10 +245,11 @@ export class PageDebtCheckoutPage {
         return ord.status != Enums.orderStatus.Cancelado;
       }).length
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
+        this.tableFamily.culteryPricePerHead = Number(this.store.culteryPrice);
       }
       if (nonCanceledOrders > 0) {
-        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice, this.tableFamily.artisticCutlery);
+        this.tableProvider.evaluateCulteryInFamily(this.tableFamily,this.tableOpening);
+        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
       } else {
         this.totalToPay = 0;
       }
@@ -326,12 +327,12 @@ export class PageDebtCheckoutPage {
     );
 
     let btn = document.getElementById("btnGiveOptionsBack");
-    btn.addEventListener("click", () => { Swal.close(); });
+    btn.addEventListener("click", () => { Swal.clickCancel(); });
 
     let btn2 = document.getElementById("btnGiveAssistance");
     btn2.addEventListener("click", () => {
       this.goToLiveService()
-      Swal.close();
+      Swal.clickCancel();
     });
 
   }
@@ -370,7 +371,7 @@ export class PageDebtCheckoutPage {
 
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
       this.loadingProvider.present('Borrando...');
       this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
         this.cards = cards;
@@ -395,7 +396,7 @@ export class PageDebtCheckoutPage {
     });
     let btn2 = document.getElementById("btnDeleteCardCancel");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
     });
   }
 

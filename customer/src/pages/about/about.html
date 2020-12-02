@@ -336,8 +336,7 @@
         <recommendedItems
           *ngIf="menu.length && navigation != 0"
           [stores]="[store]"
-          [options]="recommendedOptions"
-        >          
+          [options]="recommendedOptions">          
         </recommendedItems>
         <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
         (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>

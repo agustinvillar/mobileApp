@@ -123,8 +123,6 @@ export class CloseTableCheckoutPage {
       storeId = this.store.id;
     }
     this.user = this.userProvider.getCurrentUser();
-
-
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(async res => {
       this.tableFamily = res;
       if (!this.tableOpening || !this.tableOpening.isPayingFlow) {
@@ -134,7 +132,6 @@ export class CloseTableCheckoutPage {
         if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
         this.tableFamily = res;
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
-
         if (!this.tableFamily.closed && !this.tableOpening.closed && !this.tableOpening.isPayingFlow) {
           await this.getOrders();
           this.checkIfSomeoneJoinedPayForAll();
@@ -145,6 +142,7 @@ export class CloseTableCheckoutPage {
           this.rut = "";
           if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
             this.culteryPrice = Number(this.store.culteryPrice);
+            this.tableFamily.culteryPricePerHead = this.culteryPrice;
           }
         }
         if (this.tableOpening.confirmationCash) {
@@ -198,7 +196,7 @@ export class CloseTableCheckoutPage {
           let btn2 = document.getElementById("btnGiveOptionsCancel");
           btn2.addEventListener("click", e => {
             this.notificationUserProvider.deleteNotification(noti);
-            this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+            this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
           })
         }
       }
@@ -212,6 +210,7 @@ export class CloseTableCheckoutPage {
           this.store = restoExist;
           if (restoExist.cutlery) {
             this.culteryPrice = restoExist.culteryPrice;
+            this.tableFamily.culteryPricePerHead = this.culteryPrice;
           }
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
@@ -312,7 +311,7 @@ export class CloseTableCheckoutPage {
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
     this.stopListeningToSubscription();
-    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.culteryPrice, this.famOrders, isPOS).then(suc => {
+    this.tableProvider.transactionConfirmationCash(this.tableOpening, this.famOrders, isPOS).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
       if (!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
     });
@@ -365,7 +364,7 @@ export class CloseTableCheckoutPage {
   executeCloseTableTransaction(paymentId) {
 
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.culteryPrice, this.famOrders, this.tableOpening.payingForAll)
+    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.famOrders, this.tableOpening.payingForAll)
       .then(tableFamily => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         if (this.store) {
@@ -538,26 +537,17 @@ export class CloseTableCheckoutPage {
       this.tableOpening.cutleryPriceTotal = 0;
       if (this.tableFamily) {
         this.tableProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
-        let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
-          return ord.status != Enums.orderStatus.Cancelado;
-        }).length
         if (this.tableOpening.payingForAll) {
-          this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
+          this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
         } else {
-          if (nonCanceledOrders > 0) {
-            this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.tableFamily.artisticCutlery);
-          } else {
-            this.tableOpening.totalToPay = 0;
-            this.tableOpening.totalToPayWithPropina = 0;
-          }
+          this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
         }
         this.evaluateIfDiscountsApply().then(res => {
           let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
           this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number((this.tableOpening.totalToPayWithPropina) - this.totalDiscounts() + surcharge));
           this.tableOpening.surcharge = surcharge;
           this.tableOpening.discounts = this.discounts;
-
-        })
+        });
       }
     }
   }
@@ -678,7 +668,7 @@ export class CloseTableCheckoutPage {
 
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
       this.loadingProvider.present('Borrando...');
       this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
         this.cards = cards;
@@ -703,7 +693,7 @@ export class CloseTableCheckoutPage {
     });
     let btn2 = document.getElementById("btnDeleteCardCancel");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
     });
   }
 
@@ -734,7 +724,7 @@ export class CloseTableCheckoutPage {
       let btn = document.getElementById("btnNewAccOk");
       btn.addEventListener("click", () => {
         this.loadingProvider.present();
-        Swal.close();
+        Swal.clickCancel();
         this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
           this.tableOpening.payingForAll = false;
           this.loadingProvider.dismiss();
@@ -743,7 +733,7 @@ export class CloseTableCheckoutPage {
       });
       let btn2 = document.getElementById("btnNewAccCancel");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
         this.select.close();
       });
     }

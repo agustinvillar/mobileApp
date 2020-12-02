@@ -339,12 +339,12 @@ export class HomePage {
     this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
     let btnAccept = document.getElementById('btnGiveOptionsAccept');
     btnAccept.addEventListener('click', ()=>{
-      Swal.close();
+      Swal.clickCancel();
       this.navCtrl.pop();
     });
     let btnCancel = document.getElementById('btnGiveOptionsCancel');
     btnCancel.addEventListener('click', ()=>{
-      Swal.close();
+      Swal.clickCancel();
     });
   }
 
@@ -370,13 +370,13 @@ export class HomePage {
       this.swalProvider.showClearCartEnter();
       let btn = document.getElementById("btnTakeAwayEnterConfirm");
       btn.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
         this.cartProvider.emptyCart();
         this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
       });
       let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
       });
     } else {
       this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});

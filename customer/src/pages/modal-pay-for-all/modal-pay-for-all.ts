@@ -58,7 +58,7 @@ export class ModalPayForAllPage {
         this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableOpeningFamily, this.tableOpening);
       }
       if (!this.checkIfIcanStillPay(res)) {
-        Swal.close();
+        Swal.clickCancel();
         this.swalProvider.showInfo(ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES, 'error');
         this.viewCtrl.dismiss();
       }
@@ -119,12 +119,12 @@ export class ModalPayForAllPage {
 
     let btn = document.getElementById("btnGiveOptionsBack");
     btn.addEventListener("click", () => {
-      Swal.close();
+      Swal.clickCancel();
     });
     let btn2 = document.getElementById("btnAceptPayForAll");
     btn2.addEventListener("click", () => {
       this.loadingProvider.present();
-      Swal.close();
+      Swal.clickCancel();
       this.tableProvider.transactionPayAll(this.tableOpening, true).then(res => {
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
       }, err => {
