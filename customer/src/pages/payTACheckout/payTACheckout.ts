@@ -77,12 +77,12 @@ export class PayTACheckoutPage {
   selectedCard: Card;
   entityId: string;
   fingerPrintSessionId: string;
-  immediateTA?:boolean;
-  marketPlace:Market;
+  immediateTA?: boolean;
+  marketPlace: Market;
   surcharge: number;
   surchargeEnabled: boolean;
   discounts: Discount[];
-  loadingDiscounts : boolean;
+  loadingDiscounts: boolean;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -135,15 +135,15 @@ export class PayTACheckoutPage {
         });
       });
     } else {
-      if(this.immediateTA){
+      if (this.immediateTA) {
         this.orderHour = moment().add(1, 'minutes').format('HH:mm');
-      }else{
+      } else {
         this.orderHour = "";
-        this.orderHour =  Number(this.store.takeAwayMargin) ? moment().add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
-        this.orderHour =  moment(this.orderHour, 'HH:mm').add(1, 'minutes').format('HH:mm');
+        this.orderHour = Number(this.store.takeAwayMargin) ? moment().add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
+        this.orderHour = moment(this.orderHour, 'HH:mm').add(1, 'minutes').format('HH:mm');
         this.generateHourValues(this.orderHour);
       }
-   
+
     }
 
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -155,7 +155,7 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-  
+
   }
 
   ngOnInit() {
@@ -172,7 +172,7 @@ export class PayTACheckoutPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-      this.nav.push(HomePage, {market:this.marketPlace});
+      this.nav.push(HomePage, { market: this.marketPlace });
     }
   }
 
@@ -262,11 +262,14 @@ export class PayTACheckoutPage {
           });
         })
         .then(() => { this.cartProvider.emptyCart(); })
-        .then(() => { 
-          this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
+        .then(async () => {
+          let softRestNumber;
           if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
-            this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
+            softRestNumber = await this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId);
           }
+          if (softRestNumber)
+            this.takeAwayOpening.externalId = softRestNumber;
+          this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
         })
         .then(() => {
           this.markCodeAsUsed();
@@ -329,10 +332,10 @@ export class PayTACheckoutPage {
       }
       this.checkTime().then(res => {
         let checkTime = res;
-        if(this.isBooking){
+        if (this.isBooking) {
           this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT');
         }
-        else{
+        else {
           this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
         }
         if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
@@ -358,7 +361,7 @@ export class PayTACheckoutPage {
             this.payWithCard();
           }
         } else {
-          if(!this.orderHour || this.orderHour == "") 
+          if (!this.orderHour || this.orderHour == "")
             this.errorText = ERROR_MUST_INDICATE_TIME;
           this.commonCodeProvider.buttonClickedFalse();
           this.swalProvider.showInfo(this.errorText, 'error');
@@ -463,7 +466,7 @@ export class PayTACheckoutPage {
 
   joinOptions(options) {
     return options.map(option => {
-     return option.qty>1?option.name + " x "+option.qty:option.name
+      return option.qty > 1 ? option.name + " x " + option.qty : option.name
     }).join(", ");
   }
 
@@ -510,13 +513,13 @@ export class PayTACheckoutPage {
       Swal.clickCancel();
     });
   }
-  selectCreditCard(){
+  selectCreditCard() {
     this.discounts = [];
     this.loadingDiscounts = true;
     this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
       this.loadingDiscounts = false;
-    }).catch(()=>{
+    }).catch(() => {
       this.loadingDiscounts = false;
     });
   }
