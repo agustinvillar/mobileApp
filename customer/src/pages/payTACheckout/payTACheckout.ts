@@ -191,9 +191,11 @@ export class PayTACheckoutPage {
   async payWithCard() {
     await this.checkCouponUse();    
     this.loadingProvider.dismiss();
-    const total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
+    let total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
       this.takeAwayOpening.totalToPay
       : this.takeAwayOpening.totalToPay + this.surcharge;
+
+    total = this.takeAwayOpening.paySurcharge ? total : 0;
 
     const modal = this.paymentProvider.getPaymentModal({
       amount: total,
@@ -366,15 +368,16 @@ export class PayTACheckoutPage {
     if (!coupon) return;
     try {
       this.loadingProvider.present();
-      this.takeAwayOpening.offerCupon = coupon;      
-      this.calculateTotalToPay();      
+      this.takeAwayOpening.offerCupon = coupon;
+      this.calculateTotalToPay();
+      if (this.selectedCard)
+        this.selectCreditCard();
       this.loadingProvider.dismiss();
-      this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);    
+      this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);
     } catch (error) {
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error, 'error');
     }
-  
   }
   
   async unsetPromoCode() {
@@ -394,6 +397,8 @@ export class PayTACheckoutPage {
       this.loadingProvider.present();
       this.takeAwayOpening.offerCupon = null;
       this.calculateTotalToPay();
+      if (this.selectedCard)
+        this.selectCreditCard();
       this.loadingProvider.dismiss();
     } catch (error) {
       this.loadingProvider.dismiss();
@@ -412,9 +417,9 @@ export class PayTACheckoutPage {
     });
     modal.present();
   }
-
+1
   calculateTotalToPay() {
-    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening);
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.surcharge);
   }
 
   checkTime() {

@@ -11,7 +11,7 @@ export class TakeAwayOpeningProvider {
   private userId: string;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
-  constructor(public afs: AngularFirestore) {  }
+  constructor(public afs: AngularFirestore) { }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -29,7 +29,7 @@ export class TakeAwayOpeningProvider {
   }
 
   //create new booking
-  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {        
+  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
@@ -81,7 +81,7 @@ export class TakeAwayOpeningProvider {
   }
 
 
-  calculateTotalToPay(takeAway: TakeAwayOpening) {
+  calculateTotalToPay(takeAway: TakeAwayOpening, surcharge: number) {
     let totalToPay = 0;
     for (let i = 0; i < takeAway.orders[0].items.length; i++) {
       totalToPay = totalToPay + takeAway.orders[0].items[i].total;
@@ -91,18 +91,23 @@ export class TakeAwayOpeningProvider {
         totalToPay += Number(extra.price);
       }
     }
-    takeAway.subTotal = totalToPay;    
-    
+    takeAway.subTotal = totalToPay;
+
     if (takeAway.offerCupon) {
       if (takeAway.offerCupon.discountNumber) {
-        takeAway.discountAmmount = Math.min(takeAway.offerCupon.discountNumber, totalToPay);      
+
+        //Si aplica tocar el recargo.
+        const discountAmountSurcharge = Math.min(takeAway.offerCupon.discountNumber, totalToPay + surcharge);
+        takeAway.paySurcharge = (totalToPay - discountAmountSurcharge) > 0;
+
+        takeAway.discountAmmount = Math.min(takeAway.offerCupon.discountNumber, totalToPay);
       } else if (takeAway.offerCupon.discountPercent && takeAway.offerCupon.discountPercent > 0 && takeAway.offerCupon.discountPercent < 100) {
         takeAway.discountAmmount = totalToPay * takeAway.offerCupon.discountPercent / 100;
       }
       totalToPay = totalToPay - takeAway.discountAmmount;
     } else {
       takeAway.discountAmmount = 0;
-    }    
+    }
     takeAway.totalToPay = totalToPay;
   }
 
