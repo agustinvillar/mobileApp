@@ -9,6 +9,7 @@ export class TableOpeningFamily {
   hostUserId?:string;
   bookingId?: string;
   bookingObservations?:string
+  hasActiveBookOrders?:boolean;
   updatedAt?:number;
   openedAt?: string;
   openedAtNumber?:number;

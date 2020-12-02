@@ -15,17 +15,17 @@
       </ion-row>
       <ion-row radio-group [(ngModel)]="payMethod">
         <ion-col>
+          <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
+            <ion-label>tarjeta</ion-label>
+            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
+          </ion-item>
           <ion-item no-lines>
             <ion-label>efectivo</ion-label>
             <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
           <ion-item no-lines>
-            <ion-label>maestro</ion-label>
+            <ion-label>solicitar POS</ion-label>
             <ion-radio [value]="payMethods.POS" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
-          </ion-item>
-          <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
-            <ion-label>tarjeta</ion-label>
-            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -79,8 +79,8 @@
       </ion-row>
     </div>
 
-    <div *ngIf="payMethod == payMethods.TARJETA">
-      <div class="tip-buttons-container" margin-bottom>
+    <div>
+      <div *ngIf="payMethod == payMethods.TARJETA" class="tip-buttons-container" margin-bottom>
         <ion-row>
           <ion-col>
             <h3>Servicio</h3>
@@ -260,7 +260,7 @@
         </div>
         <div>
           <ion-row
-            *ngIf="tableOpening && (tableOpening.totalToPayWithPropina && tableOpening.culteryPrice > 0 || tableOpening.cutleryPriceTotal >0 )">
+            *ngIf="tableOpening && tableOpening.cutleryPriceTotal >0 ">
             <ion-col>Costo por cubiertos x{{tableOpening.culteryPriceAmount}}
             </ion-col>
             <ion-col class="unset-grow">

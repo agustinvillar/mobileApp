@@ -5,6 +5,7 @@ import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
+import { NativeGeocoder, NativeGeocoderReverseResult, NativeGeocoderForwardResult, NativeGeocoderOptions } from '@ionic-native/native-geocoder';
 import Swal from 'sweetalert2';
 
 // import provider
@@ -31,7 +32,7 @@ import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCh
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { Market } from '@ionic-native/market';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
@@ -165,7 +166,8 @@ export class MyApp {
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
     public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
-    public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider
+    public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider,
+    public nativeGeocoder: NativeGeocoder
   ) {
     platform.ready().then(() => {
       this.firebaseAnalytics.logEvent('mn_app_loaded', {loaded: true});
@@ -211,7 +213,7 @@ export class MyApp {
               }
             })
           }
-          Swal.close();
+          Swal.clickCancel();
         }
       });
       this.events.subscribe('status', (stat) => {
@@ -228,7 +230,7 @@ export class MyApp {
                 }
               })
             }
-            Swal.close();
+            Swal.clickCancel();
           }
         }
       })
@@ -279,6 +281,7 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
+        this.getCurrentCity();
         if (this.userProvider.isMailVerified()) {
           this.fcm.getToken(authData.uid);
           // set current user
@@ -377,7 +380,7 @@ export class MyApp {
               );
               let btnResend = document.getElementById("btnResendMail");
               btnResend.addEventListener("click", (e: Event) => {
-                Swal.close();
+                Swal.clickCancel();
                 authData.sendEmailVerification();
                 Swal({
                   title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
@@ -390,7 +393,7 @@ export class MyApp {
               });
               let btnCancel = document.getElementById("btnCancel");
               btnCancel.addEventListener("click", (e: Event) => {
-                Swal.close();
+                Swal.clickCancel();
               });
               this.userProvider.getUserById(authData.uid).subscribe(user => {
                 this.generalProvider.getServerTime().then(time => {
@@ -413,6 +416,17 @@ export class MyApp {
         this.nav.setRoot(LoginPage);
       }
     });
+  }
+
+  async getCurrentCity() {
+    try {
+      await this.userProvider.updateUserPosition();
+      const { lat, long } = this.userProvider.getCurrentUser();
+      const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+      this.userProvider.updateCurrentCity(lat, long, result[0].locality)
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   checkVersionCompatibility() {
@@ -511,7 +525,7 @@ export class MyApp {
       Diagnostic.getLocationAuthorizationStatus().then(success => {
         if (success == DENIED_ALWAYS) {
           this.nav.setRoot(LocationerrorPage);
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+          this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
         }
         else {
           Diagnostic.requestLocationAuthorization().then(() => {
@@ -520,14 +534,14 @@ export class MyApp {
           }, err => {
             this.nav.setRoot(LocationerrorPage);
           });
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+          this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
         }
       })
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
       this.nav.setRoot(LocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
   }
   activateLocationSwalIos(navPop = false) {
@@ -536,13 +550,13 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => { 
       this.commonCodeProvider.setTimeOut(() => { 
         if (navPop) { this.nav.pop() };
-        Swal.close(); 
+        Swal.clickCancel(); 
       }, 300); 
     });
   }
@@ -564,7 +578,7 @@ export class MyApp {
           this.nav.setRoot(LocationerrorPage);
         }
       });
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
   }
 
@@ -792,13 +806,13 @@ export class MyApp {
       this.swalProvider.showClearCart();
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
       });
     } else {
       this.proceedOpenPage(page);

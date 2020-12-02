@@ -99,7 +99,7 @@ export class OrdersPage {
         let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
         if (tableFam && !tableFam.closed) {
           this.isTable = true;
-          this.filteredOrders = this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening().id).sort(function (a, b) {
+          this.filteredOrders = this.orderProvider.loadOrdersTable(this.tableProvider.getCurrentTableOpening().id).sort(function (a, b) {
             if (a.orderDate > b.orderDate) { return -1 }
             if (a.orderDate < b.orderDate) { return 1 }
             return 0;
@@ -309,10 +309,10 @@ export class OrdersPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.clickCancel(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300));
+    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function () { Swal.clickCancel(); }, 300));
   }
 
   cancelOrder(order: Order) {
