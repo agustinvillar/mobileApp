@@ -32,7 +32,7 @@ export class RecommendedItemsComponent {
 
   constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider) { }
 
-  async ngOnInit() {
+  ngOnInit() {
     if (!this.stores) return;
     if (this.stores.length > 1) {
       this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser(), this.userProvider.getNavigation()).then(res=>{
