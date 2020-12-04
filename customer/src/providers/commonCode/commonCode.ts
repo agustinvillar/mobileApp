@@ -474,5 +474,8 @@ export class CommonCodeProvider {
     else return table.tableNumberId;
   }
 
+  numExists(val){
+    return val!=undefined && val!=null;
+  }
 
 }
