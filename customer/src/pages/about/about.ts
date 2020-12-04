@@ -260,7 +260,7 @@ export class AboutPage {
 
   initItemsSubs() {
     this.categoryItemsSubscription.push(
-      this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+      this.itemProvider.subToStoreItems(this.store.id).subscribe(async res => {
         if (res.length === 0) { return; }
         let aux: any = res;
         this.menu = [];
@@ -271,7 +271,7 @@ export class AboutPage {
             let category;
             let allCats = this.categoryProvider.getCategories();
             let findGeneralCat;
-            menu = this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
+            menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
             for (let cat of menu.categories) {
               items = [];
               category = this.store.categoryStore.find(c => {
