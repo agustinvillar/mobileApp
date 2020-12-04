@@ -32,17 +32,21 @@ export class RecommendedItemsComponent {
 
   constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider) { }
 
-  async ngOnInit() {
+  ngOnInit() {
     if (!this.stores) return;
     if (this.stores.length > 1) {
-      this.recommendedItems = await this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser(), this.userProvider.getNavigation());
+      this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser(), this.userProvider.getNavigation()).then(res=>{
+        this.recommendedItems =  res;
+      })
     } else {
-      this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation());
-      if (this.recommendedItems) {
-        this.recommendedItems.forEach(recommended => {
-          recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
-        });
-      }
+      this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation()).then(res=>{
+        this.recommendedItems =  res;
+        if (this.recommendedItems) {
+          this.recommendedItems.forEach(recommended => {
+            recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
+          });
+        }
+      })
     }
   }
 
