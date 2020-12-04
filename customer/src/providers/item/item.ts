@@ -311,6 +311,9 @@ export class ItemProvider {
     if(!this.allMenus){
       await this.getRestoMenus();
     }
+    if(!this.allPreloadedMenus){
+      await this.getPreLoadedMenus();
+    }
     let restoMenu = this.allMenus.find(menu => {
       return menu.storeId == storeId;
     });
