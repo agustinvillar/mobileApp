@@ -610,6 +610,7 @@ export class TableProvider {
             table.isBusy = false;
             table.hasMovement = false;
             table.hasWaiter = false;
+            table.openedManually = false;
             return t.update(storeReference.ref, {
               tables: storeT.tables,
             });
