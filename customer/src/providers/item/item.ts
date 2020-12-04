@@ -207,11 +207,11 @@ export class ItemProvider {
     return this.afs.doc<Item>('items/' + id).valueChanges();
   }
 
-  getFilteredItemList(store, view) {
+ async getFilteredItemList(store, view) {
     let menu;
     let items = [];
     try {
-      menu = this.evaluateRestoMenu(store.id, view);
+      menu = await this.evaluateRestoMenu(store.id, view);
       if (menu) {
         for (let cat of menu.categories) {
           items = this.loadAllItems(items, cat.items, this.allRecommendedItems[store.id], store, true);
@@ -224,7 +224,7 @@ export class ItemProvider {
   }
 
   //get one item from each store
-  getHomeRecommended(storeList: Array<Store>, quantity?: number, user?: User, view?) {
+  async getHomeRecommended(storeList: Array<Store>, quantity?: number, user?: User, view?) {
     let sortedStoreList = this.commonCodeProvider.cloneArray(storeList);
     sortedStoreList.sort((a: Store, b: Store) => {
       if (!a.class) return 0;
@@ -235,7 +235,7 @@ export class ItemProvider {
 
     let recommendedItems = [];
     for (let index = 0; index < sortedStoreList.length; index++) {
-      let items = this.getStoreRecommended(sortedStoreList[index], null, quantity, view);
+      let items = await this.getStoreRecommended(sortedStoreList[index], null, quantity, view);
       if (items) {
         recommendedItems.push(items[0]);
         if (quantity && recommendedItems.length === quantity) break;
@@ -248,8 +248,8 @@ export class ItemProvider {
   }
 
 
-  getStoreRecommended(store: Store, currentItem, quantity: number, view) {
-    let recommendedItems = this.getFilteredItemList(store, view);
+  async getStoreRecommended(store: Store, currentItem, quantity: number, view) {
+    let recommendedItems = await this.getFilteredItemList(store, view);
     if (recommendedItems) {
       for (let index = 0; index < recommendedItems.length; index++) {
         let item = recommendedItems[index];
@@ -263,12 +263,12 @@ export class ItemProvider {
     if (recommendedItems && recommendedItems.length > 0)
       return recommendedItems.slice(0, quantity);
     else
-      return this.getByMostSold(store, quantity, currentItem, view);
+      return await this.getByMostSold(store, quantity, currentItem, view);
   }
 
-  getByMostSold(store: Store, quantity: number, currentItem: Item, view) {
+  async getByMostSold(store: Store, quantity: number, currentItem: Item, view) {
     let categories = store.categoryStore;
-    let items = this.getFilteredItemList(store, view);
+    let items = await this.getFilteredItemList(store, view);
     if (items && items.length > 0) {
       let mostSoldItems = items.filter(item => {
         let filterItem = currentItem ? (currentItem.id != item.id) : true;
@@ -307,7 +307,10 @@ export class ItemProvider {
     })
   }
 
-  evaluateRestoMenu(storeId, navigation) {
+  async evaluateRestoMenu(storeId, navigation) {
+    if(!this.allMenus){
+      await this.getRestoMenus();
+    }
     let restoMenu = this.allMenus.find(menu => {
       return menu.storeId == storeId;
     });
