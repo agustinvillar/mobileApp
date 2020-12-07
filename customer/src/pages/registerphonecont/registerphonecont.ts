@@ -110,11 +110,11 @@ export class RegisterphonecontPage {
     return frmControl.touched;
   }
 
-  enterCode(confirmationE?) {
+  enterCode() {
     try {
       this.loadingProvider.present(null, true);
       this.validateConfirmationForm();
-      (confirmationE ? confirmationE : this.confirmation).confirm(this.sixDigitCode).then((result) => {
+      this.confirmation.confirm(this.sixDigitCode).then((result) => {
         this.userProvider.updateUserPosition();
         this.loadingProvider.dismiss();
       }).catch(err => {
@@ -128,11 +128,20 @@ export class RegisterphonecontPage {
   }
 
   async resendCode() {
-    let confirmation;
-    const appVerifier = this.recaptchaVerifier;
-    const phoneNumberString = "+598" + this.phoneNumber;
-    confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
-    this.enterCode(confirmation);
+    console.log('entro');
+    try{
+      this.loadingProvider.present();
+        const appVerifier = this.recaptchaVerifier;
+        console.log(appVerifier);
+        const phoneNumberString = "+598" + this.phoneNumber;
+        console.log(phoneNumberString);
+        console.log(this.email);
+        this.confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
+        this.loadingProvider.dismiss();
+    }
+    catch(err){
+      console.log(err);
+    }
   }
 
   moveFocus(event, nextElement, previousElement) {

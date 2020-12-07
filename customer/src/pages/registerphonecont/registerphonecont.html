@@ -15,17 +15,17 @@
         <ion-label stacked>Nombre</ion-label>
         <ion-input type="text" formControlName="name" placeholder="tu nombre" text-center></ion-input>
       </ion-item>
-      <p class="error-msg" *ngIf="!isControlOK('name', 'required') && wasTouched('name')">El nombre es requerido</p>
-      <p class="error-msg" *ngIf="!isControlOK('name', 'minlength') && wasTouched('name')">Mínimo 2 letras</p>
-      <p class="error-msg" *ngIf="!isControlOK('name', 'maxlength') && wasTouched('name')">Máximo 50 letras</p>
-      <p class="error-msg" *ngIf="!isControlOK('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</p>
+      <p class="error-msg" *ngIf="!isControlOk('name', 'required') && wasTouched('name')">El nombre es requerido</p>
+      <p class="error-msg" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Mínimo 2 letras</p>
+      <p class="error-msg" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Máximo 50 letras</p>
+      <p class="error-msg" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</p>
       <ion-item>
         <ion-label stacked>Correo electrónico</ion-label>
         <ion-icon name="call" slot="end"></ion-icon>
         <ion-input type="email" formControlName="email" placeholder="nombre@ejemplo.com" text-center></ion-input>
       </ion-item>
-      <p class="error-msg" *ngIf="!isControlOK('email', 'required') && wasTouched('email')">El email es requerido</p>
-      <p class="error-msg" *ngIf="!isControlOK('email', 'pattern') && wasTouched('email')">El email ingresado no es válido</p>
+      <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El email es requerido</p>
+      <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">El email ingresado no es válido</p>
     </ion-list>
   </ion-grid>
   <ion-grid class="captchaGrid">
