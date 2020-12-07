@@ -121,6 +121,7 @@ export class CategoriesPage {
             let category;
             let allCats = this.categoryProvider.getCategories();
             let findGeneralCat;
+            let loadedItems;
             menu = this.evaluateRestoMenu();
             for (let cat of menu.categories) {
               items = [];
@@ -136,6 +137,7 @@ export class CategoriesPage {
                   if (findGeneralCat) category = findGeneralCat;
                 }
                 if (items && items.length > 0) {
+                  loadedItems = true;
                   this.menu.push({
                     name: category.name,
                     isActive: category.isActive && category.isActive == false ? false : true,
@@ -144,10 +146,9 @@ export class CategoriesPage {
                     promotion: category.promotions ? category.promotions : null,
                   });
                 }
-              } else {
-                this.loadTraditionalMenu(aux);
-              }
+              } 
             }
+            if(!loadedItems) this.loadTraditionalMenu(aux);
             this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
           } catch (err) {
             this.loadTraditionalMenu(aux);
