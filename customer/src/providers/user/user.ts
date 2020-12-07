@@ -17,7 +17,7 @@ import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
-import { Events, Platform } from 'ionic-angular';
+import { Events, Platform, AlertController } from 'ionic-angular';
 import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
@@ -78,7 +78,8 @@ export class UserProvider {
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
-    public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider
+    public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
+    public alertCtrl: AlertController
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -155,6 +156,37 @@ export class UserProvider {
       });
     });
   }
+
+  loginWithPhone(email, phone, appVerifier){
+      this.phoneAuthenticateInDotNet(email, phone).then(token=>{
+        this.afAuth.auth.signInWithPhoneNumber(phone, appVerifier).then(async confirmationResult =>{
+          let prompt = await this.alertCtrl.create({
+            title: "Ingresa el código de confirmación",
+            inputs: [{ name: 'confirmationCode', placeholder: 'Código de Confirmación'}],
+            buttons: [
+              {
+                text: 'Cancelar',
+                handler: data=>{ console.log('Cancelar'); }
+              },
+              {
+                text: 'Enviar',
+                handler: data=>{
+                  confirmationResult.confirm(data.confirmationCode).then(result=>{
+                    this.updateUserPosition();
+                  }).catch(error=>{
+                    console.log(error);
+                  })
+                }
+              }
+            ],
+          });
+          await prompt.present();
+        }).catch(error=>{
+          console.error('Mensaje NO ENVIADO', error);
+        });
+      });
+  }
+
   isLoggedIn() {
     return this.loggedIn;
   }
@@ -320,6 +352,7 @@ export class UserProvider {
   }
 
   getCurrent() {
+    console.log(this.authUser.uid);
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
 
@@ -649,6 +682,20 @@ export class UserProvider {
         return reject(error);
       });
     });
+  }
+
+  phoneAuthenticateInDotNet(email: string, phone: string){
+    return new Promise<string>((resolve, reject)=>{
+      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      const url = API_URL + 'api/Login/CreateCustomer';
+      const body = { PhoneNumber: phone, Email: email}
+      this.http.post<JsonWebToken>(url, body, options).subscribe(async response=>{
+        await this.storage.set('token', JSON.stringify(response));
+        return resolve(response.AccessToken)
+      }, error=>{
+        return reject(error);
+      })
+    })
   }
 
   oAuthAuthenticateInDotNet(user: any, source: number) {

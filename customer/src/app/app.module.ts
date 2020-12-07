@@ -148,6 +148,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
+import { NumberVerificationPage } from '../pages/number-verification/number-verification';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
@@ -157,12 +158,14 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
 //TOGGLE TO TESTING
  
 //   export const firebaseConfig = {
-//    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-//    authDomain: "comemosya.firebaseapp.com",
-//    databaseURL: "https://comemosya.firebaseio.com",
-//    projectId: "comemosya",
-//    storageBucket: "comemosya.appspot.com",
-//    messagingSenderId: "713407117701"
+//     apiKey: "AIzaSyAjcHeybtiiM3torFEsTfQILqSByDSm3A4",
+//     authDomain: "comemosya.firebaseapp.com",
+//     databaseURL: "https://comemosya.firebaseio.com",
+//     projectId: "comemosya",
+//     storageBucket: "comemosya.appspot.com",
+//     messagingSenderId: "713407117701",
+//     appId: "1:713407117701:web:e77c535235529bab",
+//     measurementId: "G-S0WTBZJF4E"
 //  };
   export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
@@ -226,6 +229,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     ModalReceiptDetailsPage,
     OrdersPage,
     NewsmodalPage,
+    NumberVerificationPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalGuestsPage,
@@ -294,6 +298,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
+    NumberVerificationPage,
     NewsmodalPage,
     BookingCreationPage,
     BookingCreationLandingPage,
