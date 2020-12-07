@@ -223,12 +223,12 @@ export class SelectBookingPage {
             let swal = this.swalProvider.showCancelBooking(debt);
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
-              setTimeout(function() { Swal.close(); }, 300);
+              setTimeout(function() { Swal.clickCancel(); }, 300);
               this.loadingProvider.dismiss();
             });
             let btn2 = document.getElementById("btnBookingConfirm");
             btn2.addEventListener("click", () => {
-              Swal.close();
+              Swal.clickCancel();
               this.loadingProvider.dismiss();
               this.loadingProvider.present();
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
@@ -271,7 +271,7 @@ export class SelectBookingPage {
       let btn = document.getElementById("confirmBookShare");
       btn.addEventListener("click", () => {
         this.loadingProvider.present();
-        Swal.close();
+        Swal.clickCancel();
         this.paymentProvider.refundBooking(booking.id).then(() => {
           this.orderProvider.cancelBookingOrders(booking);
           if (!booking.shareCode) {
@@ -289,7 +289,7 @@ export class SelectBookingPage {
       });
       let btn2 = document.getElementById("cancelBookingShare");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
       });
     }
   }

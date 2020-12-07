@@ -216,8 +216,6 @@ export class BookingProvider {
       this.afs.collection("bookings")
         .doc(bookingRef).ref.update({
           orders: booking.orders,
-          // bookingState:Enums.bookingStatus.asistida,
-          stayConfirmed: true
         });
     }
   }

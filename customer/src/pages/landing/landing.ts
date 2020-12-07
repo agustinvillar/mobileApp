@@ -93,13 +93,13 @@ export class LandingPage {
           if(component == ModalCmp) component =  this.app.getActiveNav().getActive().data.component;
           if(!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage){
             this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
-            Swal.close();
+            Swal.clickCancel();
           }
           this.swalInprogress = false;
         });
         let btn2 = document.getElementById("btnShowBookingsDismiss");
         btn2.addEventListener("click", (e) => {
-          Swal.close();
+          Swal.clickCancel();
           this.swalInprogress = false;
         });
       }, 100);
@@ -114,13 +114,13 @@ export class LandingPage {
       this.swalProvider.showClearCartEnter();
       let btn = document.getElementById("btnTakeAwayEnterConfirm");
       btn.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
         this.cartProvider.emptyCart();
         this.proceedBooking();
       });
       let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
       });
     } else {
       this.proceedBooking()
@@ -149,13 +149,13 @@ export class LandingPage {
       this.swalProvider.showClearCartEnter();
       let btn = document.getElementById("btnTakeAwayEnterConfirm");
       btn.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
         this.cartProvider.emptyCart();
         this.proceedEatInRestaurant();
       });
       let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
       });
     } else {
       this.proceedEatInRestaurant();

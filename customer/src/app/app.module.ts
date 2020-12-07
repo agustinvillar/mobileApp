@@ -150,6 +150,7 @@ import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { NumberVerificationPage } from '../pages/number-verification/number-verification';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
+import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
 
 // AF2 Settings
@@ -361,6 +362,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
   providers: [
     LocationAccuracy,
     StatusBar,
+    NativeGeocoder,
     Diagnostic,
     SplashScreen,
     FirebaseAnalytics,
