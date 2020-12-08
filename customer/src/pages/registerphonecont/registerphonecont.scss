@@ -4,16 +4,12 @@ page-registerphonecont {
     /* 16px 0 3px 0 (325x593) */
   }
 
-  .codeText{
-      margin: 2.7vh 0 0.5vh 0;
-  }
-
   .otp-box {
     margin-top: 10%;
     ion-input {
       text-align: center;
-      border: 1px solid #e1e5e8;
-      border-radius: 5px;
+      border-bottom: 1px solid #e1e5e8;
+      border-radius: 3px;
       width: 120%;
       font-size: 20px;
     }
