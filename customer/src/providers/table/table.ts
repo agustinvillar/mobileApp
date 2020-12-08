@@ -123,8 +123,8 @@ export class TableProvider {
         if (totalToPay < 0) {
           totalToPay = 0;
         }
+        totalToPay = totalToPay - tableOpening.discountAmmount;
       }
-      totalToPay = totalToPay - tableOpening.discountAmmount;
     }
     this.calculateTip(tableOpening, totalToPay);
     tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;

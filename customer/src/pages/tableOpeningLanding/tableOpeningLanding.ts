@@ -218,7 +218,7 @@ export class TableOpeningLandingPage {
       );
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
-Swal.clickCancel();
+        Swal.clickCancel();
         if (this.hasConsumption()) {
           this.presentCloseTableQuestionSwal();
         } else {
@@ -237,6 +237,7 @@ Swal.clickCancel();
   }
 
   hasConsumption() {
+    console.log(this.tableProvider.calculateTotalToPay(this.tableOpened), this.tableOpened)
     return this.tableProvider.calculateTotalToPay(this.tableOpened) > 0;
   }
 
