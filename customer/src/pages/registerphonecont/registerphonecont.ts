@@ -22,8 +22,10 @@ export class RegisterphonecontPage {
   isRegisteringWithPhone: boolean = false;
   confirmation;
   sixDigitCode: number;
+  codeResend: boolean = false;
   confirmationForm: FormGroup;
   codeInput: Array<number> = [];
+  recaptchaVerifierResend: firebase.auth.RecaptchaVerifier;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private userProvider: UserProvider,
     private formBuilder: FormBuilder, private swalProvider: SwalProvider, private loadingProvider: LoadingProvider) {
@@ -128,16 +130,18 @@ export class RegisterphonecontPage {
   }
 
   async resendCode() {
-    console.log('entro');
+    this.codeResend = true;
     try{
-      this.loadingProvider.present();
-        const appVerifier = this.recaptchaVerifier;
-        console.log(appVerifier);
-        const phoneNumberString = "+598" + this.phoneNumber;
-        console.log(phoneNumberString);
-        console.log(this.email);
-        this.confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
-        this.loadingProvider.dismiss();
+      this.recaptchaVerifierResend = new firebase.auth.RecaptchaVerifier('recaptcha-container-resend');
+      this.recaptchaVerifierResend.render().then(() => {
+        this.recaptchaVerifierResend.verify().then(async (asd)=>{
+          this.loadingProvider.present();
+          const appVerifier = this.recaptchaVerifierResend;
+          const phoneNumberString = "+598" + this.phoneNumber;
+          this.confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
+          this.loadingProvider.dismiss();
+        });
+      });
     }
     catch(err){
       console.log(err);

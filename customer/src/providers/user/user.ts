@@ -161,36 +161,8 @@ export class UserProvider {
      return new Promise<any>((resolve,reject)=>{
       this.phoneAuthenticateInDotNet(email, phone).then(token=>{
         resolve(this.afAuth.auth.signInWithPhoneNumber(phone,appVerifier));
-     }) 
-      //  return new Promise<any>((resolve, reject)=>{
-      //   resolve(this.afAuth.auth.signInWithPhoneNumber(phone, appVerifier));
-      //  })
-        // .then(async confirmationResult =>{
-          // let prompt = await this.alertCtrl.create({
-          //   title: "Ingresa el código de confirmación",
-          //   inputs: [{ name: 'confirmationCode', placeholder: 'Código de Confirmación'}],
-          //   buttons: [
-          //     {
-          //       text: 'Cancelar',
-          //       handler: data=>{ console.log('Cancelar'); }
-          //     },
-          //     {
-          //       text: 'Enviar',
-          //       handler: data=>{
-          //         confirmationResult.confirm(data.confirmationCode).then(result=>{
-          //           this.updateUserPosition();
-          //         }).catch(error=>{
-          //           console.log(error);
-          //         })
-          //       }
-          //     }
-          //   ],
-          // });
-          // await prompt.present();
-        // }).catch(error=>{
-        //   console.error('Mensaje NO ENVIADO', error);
-        // });
-      });
+     });
+    });
   }
 
   isLoggedIn() {

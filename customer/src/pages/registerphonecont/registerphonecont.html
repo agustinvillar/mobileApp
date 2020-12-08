@@ -28,9 +28,12 @@
       <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">El email ingresado no es válido</p>
     </ion-list>
   </ion-grid>
-  <ion-grid class="captchaGrid">
+  <ion-grid *ngIf="!codeResend" class="captchaGrid">
     <div id="recaptcha-container" [ngStyle]="{display: isRegisteringWithPhone ? 'none' : 'block'}" class="recaptcha"></div>
     <button *ngIf="!isRegisteringWithPhone" class="nextBtn" ion-button block color="primary" (click)="signIn()">siguiente</button>
+  </ion-grid>
+  <ion-grid  *ngIf="codeResend" class="captchaGrid">
+    <div id="recaptcha-container-resend" [ngStyle]="{display: isRegisteringWithPhone ? 'none' : 'block'}" class="recaptcha"></div>
   </ion-grid>
   <ion-grid id="gridConfirm" [formGroup]="confirmationForm" *ngIf="isRegisteringWithPhone">
     <p class="main-title">Ingrese el código de confirmación</p>
