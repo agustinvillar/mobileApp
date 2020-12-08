@@ -330,7 +330,6 @@ export class UserProvider {
   }
 
   getCurrent() {
-    console.log(this.authUser.uid);
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
 
