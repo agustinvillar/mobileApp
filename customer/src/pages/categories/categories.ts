@@ -110,7 +110,7 @@ export class CategoriesPage {
 
   initItemsSubs() {
     this.categoryItemsSubscription.push(
-      this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+      this.itemProvider.subToStoreItems(this.store.id).subscribe(async res => {
         if (res.length === 0) { return; }
         let aux: any = res;
         this.menu = [];
@@ -125,7 +125,8 @@ export class CategoriesPage {
             menu = this.evaluateRestoMenu();
             for (let cat of menu.categories) {
               items = [];
-              category = this.store.categoryStore.find(c => {
+              let categories = await this.categoryProvider.returnAllCats(this.store.id);
+              category = categories.find(c => {
                 return c.id == cat.catId;
               });
               items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
@@ -146,9 +147,9 @@ export class CategoriesPage {
                     promotion: category.promotions ? category.promotions : null,
                   });
                 }
-              } 
+              }
             }
-            if(!loadedItems) this.loadTraditionalMenu(aux);
+            if (!loadedItems) this.loadTraditionalMenu(aux);
             this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
           } catch (err) {
             this.loadTraditionalMenu(aux);
@@ -252,7 +253,7 @@ export class CategoriesPage {
         let aux: any = await this.storeProvider.getRestoMenusOnce(this.store.id);
         this.restoMenu = aux;
         aux = await this.storeProvider.getPreLoadedMenusOnce(this.store.id);
-        this.allMenus = aux?aux.menu:null;
+        this.allMenus = aux ? aux.menu : null;
         this.checkIfItsEditing(restoExist);
         this.initItemsSubs();
       } else {

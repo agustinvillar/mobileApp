@@ -275,7 +275,8 @@ export class AboutPage {
             menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
             for (let cat of menu.categories) {
               items = [];
-              category = this.store.categoryStore.find(c => {
+              let categories = await this.categoryProvider.returnAllCats(this.store.id);
+              category = categories.find(c => {
                 return c.id == cat.catId;
               });
               items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
