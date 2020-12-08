@@ -131,6 +131,7 @@ export class LogincontPage {
       this.validateEmailForm();
       this.loadingProvider.present();
       await this.userProvider.login(this.email, this.password).subscribe(authData => {
+        this.loadingProvider.dismiss();
       }, error => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(
@@ -138,7 +139,6 @@ export class LogincontPage {
           'error'
         );
       });
-      this.loadingProvider.dismiss();
     }
     catch (error) {
       this.swalProvider.showInfo(error, 'error');

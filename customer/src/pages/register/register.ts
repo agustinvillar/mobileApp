@@ -12,6 +12,7 @@ import { RegistercontPage } from '../registercont/registercont';
 import { Keyboard } from 'ionic-native';
 import { RegisterType } from '../../providers/enums';
 import { RegisterphonecontPage } from '../registerphonecont/registerphonecont';
+import { LogincontPage } from '../logincont/logincont';
 
 
 @Component({
@@ -34,7 +35,7 @@ export class RegisterPage {
       'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required]))
     });
     this.registerFormPhone = formBuilder.group({
-      'phone' : new FormControl('', Validators.compose([Validators.pattern(phonePattern), Validators.required]))  
+      'phone' : new FormControl('', Validators.compose([Validators.pattern(phonePattern), Validators.maxLength(9), Validators.required]))  
     });
   }
 
@@ -106,6 +107,22 @@ export class RegisterPage {
     catch(error){
       this.swalProvider.showInfo(error, 'error');
     }
+  }
+
+  loginPush(){
+    this.nav.setRoot(LogincontPage);
+  }
+
+  loginWithFacebook() {
+    this.userProvider.loginWithFacebook();
+  }
+
+  loginWithGoogle() {
+    this.userProvider.loginWithGoogle();
+  }
+
+  loginWithApple() {
+    this.userProvider.loginWithApple();
   }
 
   // go to login page

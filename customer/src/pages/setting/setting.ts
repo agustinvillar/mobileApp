@@ -303,9 +303,21 @@ export class SettingPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present();
       this.events.publish("user:logout");
-      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
+      if(this.platform.is('ios')){
+        this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
+      }
+      else{
+        Swal.clickCancel();
+      }
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
+    backBtn.addEventListener("click", () =>{
+      if(this.platform.is('ios')){
+        this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
+      }
+      else{
+        Swal.clickCancel();
+      }
+    });
   }
 }

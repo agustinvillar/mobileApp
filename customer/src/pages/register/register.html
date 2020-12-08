@@ -52,7 +52,7 @@
         <ion-input type="tel" formControlName="phone" placeholder="099 111 222 333" text-center></ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOkPhone('phone', 'required') && wasTouchedPhone('phone')">El celular es requerido</p>
-      <p class="error-msg" *ngIf="!isControlOkPhone('phone', 'pattern') && wasTouchedPhone('phone')">Ingrese un celular válido</p>
+      <p class="error-msg" *ngIf="(!isControlOkPhone('phone', 'pattern') || !isControlOkPhone('phone', 'maxlength')) && wasTouchedPhone('phone')">Ingrese un celular válido</p>
       <button class="nextBtn" ion-button block color="primary" (click)="registerWithPhoneCont()">siguiente</button>
 
         <hr class="line1">
@@ -80,7 +80,7 @@
   <div text-center>
     <ion-row class="bottom-links">
       <ion-col>
-        <span *ngIf="!loginNeeded" class="link" (tap)="guestAccess()" tappable>¿Ya tienes una cuenta?</span>
+        <span *ngIf="!loginNeeded" class="link" (tap)="loginPush()" tappable>¿Ya tienes una cuenta?</span>
       </ion-col>
     </ion-row>  
   </div>
