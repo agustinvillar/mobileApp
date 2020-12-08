@@ -123,33 +123,37 @@ export class CategoriesPage {
             let findGeneralCat;
             let loadedItems;
             menu = this.evaluateRestoMenu();
-            for (let cat of menu.categories) {
-              items = [];
-              category = this.store.categoryStore.find(c => {
-                return c.id == cat.catId;
-              });
-              items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
-              if (category) {
-                if (!category.customCategory) {
-                  findGeneralCat = allCats.find(c => {
-                    return c.id == category.id;
-                  });
-                  if (findGeneralCat) category = findGeneralCat;
+            this.categoryProvider.returnAllCats(this.store.id).then(res=>{
+              let categories:any = res;
+              this.menu = [];
+              for (let cat of menu.categories) {
+                items = [];
+                category = categories.find(c => {
+                  return c.id == cat.catId;
+                });
+                items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
+                if (category) {
+                  if (!category.customCategory) {
+                    findGeneralCat = allCats.find(c => {
+                      return c.id == category.id;
+                    });
+                    if (findGeneralCat) category = findGeneralCat;
+                  }
+                  if (items && items.length > 0) {
+                    loadedItems = true;
+                    this.menu.push({
+                      name: category.name,
+                      isActive: category.isActive && category.isActive == false ? false : true,
+                      fileName: category.customCategory ? category.thumbnail : category && category.fileName ? this.categoryRoute + category.fileName : '',
+                      items: items,
+                      promotion: category.promotions ? category.promotions : null,
+                    });
+                  }
                 }
-                if (items && items.length > 0) {
-                  loadedItems = true;
-                  this.menu.push({
-                    name: category.name,
-                    isActive: category.isActive && category.isActive == false ? false : true,
-                    fileName: category.customCategory ? category.thumbnail : category && category.fileName ? this.categoryRoute + category.fileName : '',
-                    items: items,
-                    promotion: category.promotions ? category.promotions : null,
-                  });
-                }
-              } 
-            }
-            if(!loadedItems) this.loadTraditionalMenu(aux);
-            this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
+              }
+              if (!loadedItems) this.loadTraditionalMenu(aux);
+              this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
+            })
           } catch (err) {
             this.loadTraditionalMenu(aux);
           }
@@ -252,7 +256,7 @@ export class CategoriesPage {
         let aux: any = await this.storeProvider.getRestoMenusOnce(this.store.id);
         this.restoMenu = aux;
         aux = await this.storeProvider.getPreLoadedMenusOnce(this.store.id);
-        this.allMenus = aux?aux.menu:null;
+        this.allMenus = aux ? aux.menu : null;
         this.checkIfItsEditing(restoExist);
         this.initItemsSubs();
       } else {
