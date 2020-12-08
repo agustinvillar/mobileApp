@@ -130,7 +130,7 @@ export class TableOpeningLandingPage {
 
       let orderSub = this.orderProvider.ordersSubject.subscribe(async () => {
         try {
-          if (this.tableOpeningFamily.id) {
+          if (this.tableOpeningFamily && this.tableOpeningFamily.id) {
             let orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);
             this.orderProvider.loadOrdersFamily(this.tableOpeningFamily, orders);
           } else {
