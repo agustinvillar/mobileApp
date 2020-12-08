@@ -150,6 +150,7 @@ import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { NumberVerificationPage } from '../pages/number-verification/number-verification';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
+import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
 import { RegistercontPage } from '../pages/registercont/registercont';
 import { RegisterphonecontPage } from '../pages/registerphonecont/registerphonecont';
@@ -370,6 +371,7 @@ import { LogincontPage } from '../pages/logincont/logincont';
   providers: [
     LocationAccuracy,
     StatusBar,
+    NativeGeocoder,
     Diagnostic,
     SplashScreen,
     FirebaseAnalytics,

@@ -333,6 +333,14 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
 
+  updateCurrentCity(lat, long, currentCity){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      currentCity: currentCity,
+      lat: lat,
+      long: long
+    })
+  }
+
   // init other service providers with userId
   initProviders(authData: firebase.User) {
     // set current user
@@ -559,7 +567,7 @@ export class UserProvider {
 
       let btnCloseSwal = document.getElementById("btnCloseSwal");
       btnCloseSwal.addEventListener("click", async() => {
-        Swal.close();
+        Swal.clickCancel();
         let existingAccount;
         if (providers[0] === this.OAUTH_GOOGLE) {
           existingAccount = await this.loginWithGoogle(true);
