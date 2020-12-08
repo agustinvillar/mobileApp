@@ -22,8 +22,9 @@ export abstract class PayPage {
 
         const offerCupons = this.navParams.get('offerCupons');
         if (offerCupons) {
-            offerCupons.forEach(coupon => {                
-                this.offerCuponIds.push(coupon.id);
+            offerCupons.forEach(coupon => {
+                if (coupon)
+                    this.offerCuponIds.push(coupon.id);
             });
         }
     }
