@@ -237,7 +237,6 @@ export class TableOpeningLandingPage {
   }
 
   hasConsumption() {
-    console.log(this.tableProvider.calculateTotalToPay(this.tableOpened), this.tableOpened)
     return this.tableProvider.calculateTotalToPay(this.tableOpened) > 0;
   }
 
