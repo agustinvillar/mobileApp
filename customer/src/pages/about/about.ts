@@ -273,9 +273,10 @@ export class AboutPage {
             let findGeneralCat;
             let loadedItems;
             menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
+            let categories = await this.categoryProvider.returnAllCats(this.store.id);
+            this.menu = [];
             for (let cat of menu.categories) {
               items = [];
-              let categories = await this.categoryProvider.returnAllCats(this.store.id);
               category = categories.find(c => {
                 return c.id == cat.catId;
               });

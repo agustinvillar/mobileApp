@@ -110,7 +110,7 @@ export class CategoriesPage {
 
   initItemsSubs() {
     this.categoryItemsSubscription.push(
-      this.itemProvider.subToStoreItems(this.store.id).subscribe(async res => {
+      this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
         if (res.length === 0) { return; }
         let aux: any = res;
         this.menu = [];
@@ -123,34 +123,37 @@ export class CategoriesPage {
             let findGeneralCat;
             let loadedItems;
             menu = this.evaluateRestoMenu();
-            for (let cat of menu.categories) {
-              items = [];
-              let categories = await this.categoryProvider.returnAllCats(this.store.id);
-              category = categories.find(c => {
-                return c.id == cat.catId;
-              });
-              items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
-              if (category) {
-                if (!category.customCategory) {
-                  findGeneralCat = allCats.find(c => {
-                    return c.id == category.id;
-                  });
-                  if (findGeneralCat) category = findGeneralCat;
-                }
-                if (items && items.length > 0) {
-                  loadedItems = true;
-                  this.menu.push({
-                    name: category.name,
-                    isActive: category.isActive && category.isActive == false ? false : true,
-                    fileName: category.customCategory ? category.thumbnail : category && category.fileName ? this.categoryRoute + category.fileName : '',
-                    items: items,
-                    promotion: category.promotions ? category.promotions : null,
-                  });
+            this.categoryProvider.returnAllCats(this.store.id).then(res=>{
+              let categories:any = res;
+              this.menu = [];
+              for (let cat of menu.categories) {
+                items = [];
+                category = categories.find(c => {
+                  return c.id == cat.catId;
+                });
+                items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
+                if (category) {
+                  if (!category.customCategory) {
+                    findGeneralCat = allCats.find(c => {
+                      return c.id == category.id;
+                    });
+                    if (findGeneralCat) category = findGeneralCat;
+                  }
+                  if (items && items.length > 0) {
+                    loadedItems = true;
+                    this.menu.push({
+                      name: category.name,
+                      isActive: category.isActive && category.isActive == false ? false : true,
+                      fileName: category.customCategory ? category.thumbnail : category && category.fileName ? this.categoryRoute + category.fileName : '',
+                      items: items,
+                      promotion: category.promotions ? category.promotions : null,
+                    });
+                  }
                 }
               }
-            }
-            if (!loadedItems) this.loadTraditionalMenu(aux);
-            this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
+              if (!loadedItems) this.loadTraditionalMenu(aux);
+              this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
+            })
           } catch (err) {
             this.loadTraditionalMenu(aux);
           }
