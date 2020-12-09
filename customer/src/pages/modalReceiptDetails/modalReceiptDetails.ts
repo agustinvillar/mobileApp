@@ -20,6 +20,7 @@ export class ModalReceiptDetailsPage {
   isTableOpening: boolean;
   offerCoupon: OfferCupon;
   datePayment: moment.Moment;
+  total: number;
 
   constructor(
     public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,
@@ -39,6 +40,7 @@ export class ModalReceiptDetailsPage {
       this.isTableOpening = false;
     }
     this.datePayment = moment(this.myPayment.paymentDate);
+    this.total = this.opening.totalPaidByClient || this.opening.totalToPay;
   }
 
   ionViewWillEnter() {

@@ -115,13 +115,12 @@
         </ion-row>
         <ion-row class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col *ngIf="!opening.totalPaidByClient" class="unset-grow">${{ opening.totalToPay }}</ion-col>
-          <ion-col *ngIf="opening.totalPaidByClient" class="unset-grow">${{ opening.totalPaidByClient }}</ion-col>
+          <ion-col class="unset-grow">${{ total }}</ion-col>
         </ion-row>
       </div>
     </div>
 
-    <div margin-bottom>
+    <div *ngIf="total" margin-bottom>
       <div class="section-title">
         <ion-row>
           <ion-col>comprobante de venta</ion-col>
@@ -141,6 +140,7 @@
         </ion-row>
       </div>
     </div>
+
     <ion-item *ngIf="myPayment.status == paymentStatus.REFUNDED">
       <h1 class="refunded">REEMBOLSADO</h1>
     </ion-item>
