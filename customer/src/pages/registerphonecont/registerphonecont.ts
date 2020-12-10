@@ -118,6 +118,7 @@ export class RegisterphonecontPage {
       this.validateConfirmationForm();
       this.confirmation.confirm(this.sixDigitCode).then((result) => {
         this.userProvider.updateUserPosition();
+        this.userProvider.updateUserName(this.name);
         this.loadingProvider.dismiss();
       }).catch(err => {
         console.log(err);

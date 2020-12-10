@@ -724,6 +724,12 @@ export class UserProvider {
     });
   }
 
+  updateUserName(userName){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      name: userName
+    });
+  }
+
   updateUserPosition() {
     return this.geolocation.getCurrentPosition().then((resp) => {
       if (this.currentUser) {
