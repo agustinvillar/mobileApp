@@ -58,7 +58,7 @@ export class RegisterphonecontPage {
 
     if (this.registerPhoneForm.valid) {
       this.name = controls.name.value;
-      this.email = controls.name.value;
+      this.email = controls.email.value;
     }
     else if (!controls.name.valid) {
       throw "Ingrese un nombre válido";
