@@ -417,7 +417,7 @@ export class PayTACheckoutPage {
     });
     modal.present();
   }
-1
+
   calculateTotalToPay() {
     this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.surcharge);
   }

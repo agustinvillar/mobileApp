@@ -112,7 +112,9 @@ export class TableProvider {
       }else{
         tableOpening.artisticCutleryTotal =  0;
       }
-      if (tableOpening.offerCupon) {
+      if (!tableOpening.offerCupon) {
+        tableOpening.discountAmmount = 0;
+      } else {
         let discountAmmount = 0;
         if (tableOpening.offerCupon.discountNumber) {
           tableOpening.discountAmmount = Math.min(totalToPay, tableOpening.offerCupon.discountNumber);
@@ -126,6 +128,15 @@ export class TableProvider {
         totalToPay = totalToPay - tableOpening.discountAmmount;
       }
     }
+
+    //Si aplica tocar el recargo.
+    const discountAmountSurcharge = Math.min(tableOpening.discountAmmount, totalToPay + tableOpening.surcharge);
+    if (tableOpening.surcharge && totalToPay <= discountAmountSurcharge) {
+      tableOpening.surcharge = 0;
+      tableOpening.tipAmount = 0;
+      tableOpening.tipPercentage = 0;
+    }
+
     this.calculateTip(tableOpening, totalToPay);
     tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
     tableOpening.totalToPayWithSurcharge = totalToPay
