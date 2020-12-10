@@ -108,14 +108,14 @@ export class OrdersPage {
             this.shownDescriptions.push(order.orderNumber);
           });
         } else {
-          this.orders.forEach(order => this.getTableFamilyData(order));           
+          // this.orders.forEach(order => this.getTableFamilyData(order));           
           this.filterOrders();
         }
       }
     });
 
     //DO CLEAR ON VIEW LEAVE
-    this.canCancelInterval = this.commonCodeProvider.setInterval(() => {
+    this.canCancelInterval = setInterval(() => {
       this.canCancel();
     }, 10000);
   }
@@ -188,9 +188,6 @@ export class OrdersPage {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
   }
-  ionViewDidLeave() {
-    this.canCancelInterval.clear();
-  }
 
   goBack() {
     this.navCtrl.pop();
@@ -210,9 +207,25 @@ export class OrdersPage {
   }
 
   filterOrders() {
+    let takeAwayLength = this.filteredTakeAwayOrders.length;
+    let tableOrdersLength = this.filteredTableOrders.length;
     this.filteredOrders = this.orderFilter == this.filters.takeAway ? 
-      this.filteredTakeAwayOrders : 
-      this.filteredTableOrders;
+      this.commonCodeProvider.cloneArray(this.filteredTakeAwayOrders).slice(0,takeAwayLength>10?10:takeAwayLength) : 
+      this.commonCodeProvider.cloneArray(this.filteredTableOrders).slice(0,tableOrdersLength>10?10:tableOrdersLength) ;
+  }
+
+  doInfinite(infiniteScroll){
+    setTimeout(() => {
+      let takeAwayLength = this.filteredTakeAwayOrders.length;
+    let tableOrdersLength = this.filteredTableOrders.length;
+    let filterOrderLength = this.filteredOrders.length;
+    this.filteredOrders = this.orderFilter == this.filters.takeAway ? 
+    this.commonCodeProvider.cloneArray(this.filteredTakeAwayOrders).slice(0,takeAwayLength>(filterOrderLength+10)?(filterOrderLength+10):takeAwayLength) : 
+    this.commonCodeProvider.cloneArray(this.filteredTableOrders).slice(0,tableOrdersLength>(filterOrderLength+10)?(filterOrderLength+10):tableOrdersLength) ;
+      infiniteScroll.complete();
+    }, 500);
+  
+
   }
 
   filterAllOrders() {
@@ -427,6 +440,7 @@ export class OrdersPage {
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
     if (this.bookingSubscription) { this.bookingSubscription.unsubscribe() }
+    clearInterval(this.canCancelInterval);
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
   }

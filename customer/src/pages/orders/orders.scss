@@ -1,6 +1,7 @@
 page-orders {  
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
+  font-family: Poppins;
   .page-text {
     margin-bottom: 0;
     p {
@@ -18,6 +19,7 @@ page-orders {
     }
   }
   .card-badge-container {
+
     align-self: center;
     ion-badge {
       margin: 0 !important;
@@ -28,4 +30,9 @@ page-orders {
     font-size: 1.4rem;
     align-self: flex-end;
   }
+  .order-cards{
+    padding-left:5%;
+    padding-right: 5%;
+  }
+
 }

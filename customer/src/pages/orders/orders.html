@@ -47,9 +47,9 @@
         </ion-row>
       </ion-col>
     </ion-row>
-
+  </ion-grid>
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
-      <div *ngFor="let order of filteredOrders">
+      <div *ngFor="let order of filteredOrders" class="order-cards">
         <ion-card>
           <ion-card-header
             *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && order.status != orderStatus.Servido && order.status != orderStatus.Servido && !isBooking && !isTable "
@@ -214,7 +214,13 @@
         </ion-card>
       </div>
     </ion-list>
-  </ion-grid>
+  <ion-infinite-scroll (ionInfinite)="doInfinite($event)">
+    <ion-infinite-scroll-content
+    loadingSpinner="crescent"
+    loadingText="Cargando órdenes...">
+  </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
   <ion-row class="footer-fixed" *ngIf="isBooking">
     <button (click)="editOrder()" ion-button block color="primary">
       Agregar orden
