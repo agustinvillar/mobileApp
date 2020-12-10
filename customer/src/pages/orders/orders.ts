@@ -291,7 +291,7 @@ export class OrdersPage {
       let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
       let madeAt = moment(order.madeAt, 'YYYY-MM-DD HH:mm');
       let diffmade = this.timeNow.diff(madeAt, 'minutes');
-      if (diffmade <= 10) {
+      if (order.orderType == Enums.orderType.Mesa && diffmade <= 10) {
         order.canCancel = true;
       } else if (order.orderType == Enums.orderType.TakeAway && (diffmade <= TAKEAWAY_CANCEL_GRACE || orderTime.diff(this.timeNow, 'minutes') >= TAKEAWAY_CANCEL_LIMIT)) {
         order.canCancel = true;
@@ -301,6 +301,13 @@ export class OrdersPage {
         order.canCancel = false;
       }
     });
+    this.filteredTakeAwayOrders = this.orders.filter(order => {
+      return order.orderType == this.orderTypes.TakeAway && !order.deleted;
+    });
+    this.filteredTableOrders = this.orders.filter(order => {
+      return order.orderType != this.orderTypes.TakeAway && !order.deleted && !order.items[0].isExtra;
+    });
+    this.filterOrders();
   }
   filterBookingOrders() {
     this.filteredOrders = this.orders.filter(order => {
