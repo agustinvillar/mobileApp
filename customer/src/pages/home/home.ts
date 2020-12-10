@@ -126,6 +126,8 @@ export class HomePage {
   filterSingleCategory: boolean = false;
   filterCount: number = 0;
   filterPriceRange: boolean = false;
+  filterPromotions: boolean = false;
+  filterDiscounts: boolean = false;
   filterByIMMAutho: boolean;
   priceRange: any = {
     upper: 2500,
@@ -531,6 +533,8 @@ export class HomePage {
 
           this.filterAvailable = data.availability;
           this.filterOpen = data.open;
+          this.filterPromotions = data.promotions;
+          this.filterDiscounts = data.discounts;
           this.priceRange = data.priceRange;
           if (this.priceRange.upper != 2500 || this.priceRange.lower != 100)
             this.filterPriceRange = true;
@@ -820,6 +824,37 @@ export class HomePage {
     return this.commonCodeProvider.storeIsOpen(store, time).status != false;
   }
 
+  filterByCardDiscounts(){
+    this.filteredStoreList = this.filteredStoreList.filter((store: Store)=>{
+      return store.cardDiscounts && store.cardDiscounts.length > 0;
+    });
+  }
+
+  filterByPromotions(){
+    this.filteredStoreList = this.filteredStoreList.filter((store: Store)=>{
+      return this.getIfStoreHasCatOrItemsWithPromotions(store)
+    })
+  }
+
+  getIfStoreHasCatOrItemsWithPromotions(store:Store){
+    let itemOrCat: boolean = false;
+    for (let i = 0; i < store.categoryStore.length; i++) {
+      const category = store.categoryStore[i];
+      if(category.promotions && category.promotions.activated)
+        itemOrCat = true;
+      this.itemProvider.findByCategoryId(category.id, store.id, 'name', 'asc').then((items: Item[])=>{
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          if(item.promotions && item.promotions.activated)
+          itemOrCat = true;
+        }
+      });
+    }
+    return itemOrCat;
+  }
+
+
+
   onlyAvailable() {
     this.AvailablefilterButtonColor = "#ffffff";
     this.AvailablefilterButtonTextColor = "#ffa07a";
@@ -907,6 +942,8 @@ export class HomePage {
     this.filterSingleCategory = false;
     this.filterPriceRange = false;
     this.filterOpen = false;
+    this.filterPromotions = false;
+    this.filterDiscounts = false;
     this.filterClose = false;
     this.filterStar = false;
     this.filterAvailable = false;
@@ -1052,6 +1089,16 @@ export class HomePage {
     }
     if (this.filterOpen) {
       this.onlyOpen();
+      this.filterCount++;
+      filterApplied = true;
+    }
+    if (this.filterDiscounts){
+      this.filterByCardDiscounts();
+      this.filterCount++;
+      filterApplied = true;
+    }
+    if(this.filterPromotions){
+      this.filterByPromotions();
       this.filterCount++;
       filterApplied = true;
     }
