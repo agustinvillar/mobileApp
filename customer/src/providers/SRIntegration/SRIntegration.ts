@@ -87,6 +87,8 @@ export class SRIntegrationProvider {
 
   async openTable(store: Store, tableOpening: TableOpening) {
     try {
+      if (!this.isSRStore(store)) return;
+      
       const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening);
       await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, tableOpening.capacity);
       let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');

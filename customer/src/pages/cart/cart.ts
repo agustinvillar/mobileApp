@@ -231,8 +231,8 @@ export class CartPage {
           });
           this.storeProvider.updateTableNotification(this.store, address);
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-          let orders = await this.orderProvider.getAllFamilyOrdersQuery(this.currentTableFamily.id);
-          await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableFamily.culteryPricePerHead, orders);
+          const familyOrders = await this.orderProvider.getAllFamilyOrdersQuery(this.currentTableFamily.id);
+          await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableFamily.culteryPricePerHead, familyOrders);
           if (this.srIntegrationProvider.isSRStore(this.store)) {
             this.srIntegrationProvider.sendOrdersToSoftRestaurant({
               store: this.store, 
