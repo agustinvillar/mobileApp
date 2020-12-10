@@ -15,6 +15,7 @@ import { SettingsProvider } from '../settings/settings';
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import { CommonCodeProvider } from '../commonCode/commonCode';
+import { StoreIntegration } from '../enums';
 
 @Injectable()
 export class SRIntegrationProvider {
@@ -46,7 +47,7 @@ export class SRIntegrationProvider {
   }
 
   isSRStore(store: Store): boolean {
-    return store.softIntegrated && store.softName && store.softId ? true : false;
+    return store.softIntegrated && store.softId && store.softName == StoreIntegration.SOFTRESTORAN ? true : false;
   }
 
   getExternalTableOpening(tableFamilyId: string) {

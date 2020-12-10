@@ -260,7 +260,7 @@ export class AboutPage {
 
   initItemsSubs() {
     this.categoryItemsSubscription.push(
-      this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+      this.itemProvider.subToStoreItems(this.store.id).subscribe(async res => {
         if (res.length === 0) { return; }
         let aux: any = res;
         this.menu = [];
@@ -271,10 +271,13 @@ export class AboutPage {
             let category;
             let allCats = this.categoryProvider.getCategories();
             let findGeneralCat;
-            menu = this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
+            let loadedItems;
+            menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
+            let categories = await this.categoryProvider.returnAllCats(this.store.id);
+            this.menu = [];
             for (let cat of menu.categories) {
               items = [];
-              category = this.store.categoryStore.find(c => {
+              category = categories.find(c => {
                 return c.id == cat.catId;
               });
               items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
@@ -286,6 +289,7 @@ export class AboutPage {
                   if(findGeneralCat) category = findGeneralCat;
                 }
                 if (items && items.length > 0) {
+                  loadedItems = true;
                   this.menu.push({
                     name: category.name,
                     fileName: category.customCategory? category.thumbnail:category && category.fileName ? this.categoryRoute + category.fileName : '',
@@ -293,10 +297,9 @@ export class AboutPage {
                     items: items
                   });
                 }
-              } else {
-                this.loadTraditionalMenu(aux);
-              }
+              } 
             }
+            if(!loadedItems) this.loadTraditionalMenu(aux);
             this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
           } catch (err) {
             this.loadTraditionalMenu(aux);

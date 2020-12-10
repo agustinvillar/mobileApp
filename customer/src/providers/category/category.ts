@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Category } from "../../models/category";
 import firebase from 'firebase';
+import { MY_CATEGORY_TITLE, SYSTEM_CATEGORY_TITLE } from '../messages';
 
 /*
  Generated class for the CategoryProvider provider.
@@ -38,6 +39,76 @@ export class CategoryProvider {
       });
     });
   }
+
+  async returnAllCats(storeId) {
+    let totalCategories = [];
+    await this.getAllCategorys().then(async all => {
+      let allcat: any = all;
+      await this.getAllCustomCategories(storeId).then(allcustom => {
+        let allcatCustom: any = allcustom
+        allcatCustom.map(customCat => {
+          customCat.group = MY_CATEGORY_TITLE;
+          customCat.customCategory = true;
+        });
+        this.sortCats(allcustom);
+        allcat.map(systemCat => {
+          systemCat.group = SYSTEM_CATEGORY_TITLE;
+        });
+        this.sortCats(allcat);
+        totalCategories = [...allcatCustom, ...allcat];
+      });
+    });
+    return totalCategories;
+  }
+
+  sortCats(categories){
+    categories.sort(function(a, b) {
+      if (a.name > b.name) {
+        return 1;
+      }
+      if (a.name < b.name) {
+        return -1;
+      }
+      return 0;
+    });
+  }
+
+  getAllCategorys() {
+    let categories = [];
+    let cat;
+    const db = firebase.firestore();
+    const collection = db.collection('category');
+    let query = collection.orderBy('name');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          cat = doc.data()
+          cat.id = doc.id;
+          categories.push(cat)
+        });
+        resolve(categories);
+      })
+    })
+  }
+
+  getAllCustomCategories(storeId) {
+    let customCategories = [];
+    let ccat;
+    const db = firebase.firestore();
+    const collection = db.collection('customCategories');
+    let query = collection.where('storeId', '==', storeId).orderBy('name');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ccat = doc.data()
+          ccat.id = doc.id;
+          customCategories.push(ccat)
+        });
+        resolve(customCategories);
+      })
+    })
+  }
+
   // get list of categories
 
   async getCategoryName(value: string): Promise<string> {
