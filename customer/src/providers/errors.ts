@@ -56,3 +56,4 @@ export const SWAL_BOOKING_CANCEL_ERROR = 'La reserva no se ha cancelado.'
 export const INVALID_IMG_FORMAT = 'La imagen sólo puede ser del tipo JPEG, JPG o PNG';
 export const ERROR_IMG_UPLOAD = 'Error al subir la imagen, vuelve intentarlo.';
 export const ERROR_CARD_REMOVAL = 'Error al borrar la tarjeta, vuelve intentarlo.';
+export const ERROR_INVALID_NUMBER = 'Ingrese un número válido';

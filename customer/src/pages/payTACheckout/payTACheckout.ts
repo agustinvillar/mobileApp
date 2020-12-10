@@ -32,10 +32,11 @@ import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Market } from '../../models/market';
-import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
+import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME, ERROR_INVALID_NUMBER } from '../../providers/errors';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ApprateProvider } from '../../providers/apprate/apprate';
+import { SWAL_INPUT_TABLE_NUMBER } from '../../providers/messages';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -77,12 +78,13 @@ export class PayTACheckoutPage {
   selectedCard: Card;
   entityId: string;
   fingerPrintSessionId: string;
-  immediateTA?:boolean;
-  marketPlace:Market;
+  immediateTA?: boolean;
+  marketPlace: Market;
   surcharge: number;
   surchargeEnabled: boolean;
   discounts: Discount[];
-  loadingDiscounts : boolean;
+  loadingDiscounts: boolean;
+  tableNumber?: number;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -135,15 +137,15 @@ export class PayTACheckoutPage {
         });
       });
     } else {
-      if(this.immediateTA){
+      if (this.immediateTA) {
         this.orderHour = moment().add(1, 'minutes').format('HH:mm');
-      }else{
+      } else {
         this.orderHour = "";
-        this.orderHour =  Number(this.store.takeAwayMargin) ? moment().add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
-        this.orderHour =  moment(this.orderHour, 'HH:mm').add(1, 'minutes').format('HH:mm');
+        this.orderHour = Number(this.store.takeAwayMargin) ? moment().add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
+        this.orderHour = moment(this.orderHour, 'HH:mm').add(1, 'minutes').format('HH:mm');
         this.generateHourValues(this.orderHour);
       }
-   
+
     }
 
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -155,7 +157,7 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-  
+
   }
 
   ngOnInit() {
@@ -172,7 +174,7 @@ export class PayTACheckoutPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-      this.nav.push(HomePage, {market:this.marketPlace});
+      this.nav.push(HomePage, { market: this.marketPlace });
     }
   }
 
@@ -255,17 +257,17 @@ export class PayTACheckoutPage {
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-                this.orderProvider.addOrderTa(this.entityId, this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, logoImage, orderNum, this.takeAwayOpening.extras, this.takeAwayOpening.userPhone);
+                this.orderProvider.addOrderTa(this.entityId, this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, logoImage, orderNum, this.takeAwayOpening.extras, this.takeAwayOpening.userPhone, this.tableNumber);
                 this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
               });
             });
           });
         })
         .then(() => { this.cartProvider.emptyCart(); })
-        .then(() => { 
+        .then(() => {
           this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
           if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
-            this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
+            this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId);
           }
         })
         .then(() => {
@@ -296,7 +298,31 @@ export class PayTACheckoutPage {
 
   finishTA() {
     if (this.user.phoneVerified) {
-      this.buy();
+      if (this.store.marketAskTableNumber && !this.tableNumber) {
+        this.swalProvider.showInput(
+          SWAL_INPUT_TABLE_NUMBER,
+          'number',
+          'Mesa',
+          'warning'
+        ).then(async input => {
+          if (input.value) {
+            try{
+              if(this.commonCodeProvider.validateNum(input.value)){
+                this.tableNumber = input.value;
+                this.buy();
+              }else{
+                this.swalProvider.showInfo(ERROR_INVALID_NUMBER, 'error');
+              }
+            }catch(err){
+              this.swalProvider.showInfo(ERROR_INVALID_NUMBER, 'error');
+            }
+          } else {
+            Swal.showValidationMessage(ERROR_INVALID_NUMBER);
+          }
+        });
+      } else {
+        this.buy();
+      }
     } else {
       let modal = this.modalCtrl.create(SendCodePhonePage);
       modal.present();
@@ -329,10 +355,10 @@ export class PayTACheckoutPage {
       }
       this.checkTime().then(res => {
         let checkTime = res;
-        if(this.isBooking){
+        if (this.isBooking) {
           this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT');
         }
-        else{
+        else {
           this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
         }
         if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
@@ -358,7 +384,7 @@ export class PayTACheckoutPage {
             this.payWithCard();
           }
         } else {
-          if(!this.orderHour || this.orderHour == "") 
+          if (!this.orderHour || this.orderHour == "")
             this.errorText = ERROR_MUST_INDICATE_TIME;
           this.commonCodeProvider.buttonClickedFalse();
           this.swalProvider.showInfo(this.errorText, 'error');
@@ -368,8 +394,8 @@ export class PayTACheckoutPage {
   }
 
   backToStart() {
-    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market:this.marketPlace }).then(()=>{
-      if(!this.user.didPromptRate){
+    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market: this.marketPlace }).then(() => {
+      if (!this.user.didPromptRate) {
         this.appRateProvider.promptRate();
       }
     });
@@ -463,7 +489,7 @@ export class PayTACheckoutPage {
 
   joinOptions(options) {
     return options.map(option => {
-     return option.qty>1?option.name + " x "+option.qty:option.name
+      return option.qty > 1 ? option.name + " x " + option.qty : option.name
     }).join(", ");
   }
 
@@ -510,13 +536,13 @@ export class PayTACheckoutPage {
       Swal.clickCancel();
     });
   }
-  selectCreditCard(){
+  selectCreditCard() {
     this.discounts = [];
     this.loadingDiscounts = true;
     this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
       this.loadingDiscounts = false;
-    }).catch(()=>{
+    }).catch(() => {
       this.loadingDiscounts = false;
     });
   }

@@ -6,3 +6,5 @@ export const DEBT_SWAL_TEXT ='Para seguir usando la aplicación por favor salde 
 
 export const MY_CATEGORY_TITLE = 'Mis categorías';
 export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
+
+export const SWAL_INPUT_TABLE_NUMBER = 'Ingrese el número de la mesa en la que se encuentra';

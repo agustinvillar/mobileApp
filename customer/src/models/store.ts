@@ -95,6 +95,7 @@ export class Store {
   artisticCutleryFlag?:boolean;
   artisticCutlery?:number;
   closedDaysCalendar?:Array<any>;
+  marketAskTableNumber?:boolean;
 
   constructor() {
   }
