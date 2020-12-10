@@ -106,6 +106,7 @@ export class TakeAwayOpeningProvider {
       }
       totalToPay = totalToPay - takeAway.discountAmmount;
     } else {
+      takeAway.paySurcharge = true;
       takeAway.discountAmmount = 0;
     }
     takeAway.totalToPay = totalToPay;

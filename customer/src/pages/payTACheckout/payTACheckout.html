@@ -27,7 +27,7 @@
       </ion-row>
     </div>
 
-    <div class="payment-method-container">
+    <div *ngIf="takeAwayOpening.paySurcharge" class="payment-method-container">
       <ion-row>
         <ion-col>
           <h3 *ngIf="this.isBooking">tus medios de pago</h3>
@@ -93,6 +93,7 @@
         </ion-row>
       </div>
     </div>
+    
     <div>
       <ion-row *ngIf="takeAwayOpening" class="coupon-button-container" text-right margin-bottom>
         <ion-col>
