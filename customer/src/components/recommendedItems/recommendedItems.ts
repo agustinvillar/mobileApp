@@ -4,6 +4,7 @@ import { Item } from '../../models/item';
 import { Store } from '../../models/store';
 import { DEFAULT_IMG_PLACEHOLDER } from '../../providers/constants';
 import { ItemProvider } from '../../providers/item/item';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'recommendedItems',
@@ -22,26 +23,30 @@ export class RecommendedItemsComponent {
     showStore?: boolean,
     isTA?: boolean
   } = {
-    mainTitle: '',
-    showPrice: false,
-    showStore: false,
-    isTA: false
-  };
-  
+      mainTitle: '',
+      showPrice: false,
+      showStore: false,
+      isTA: false
+    };
   recommendedItems: Array<Item> = [];
 
-  constructor(public events: Events, public itemProvider: ItemProvider) {}
+  constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider) { }
 
-  async ngOnInit() {
+  ngOnInit() {
     if (!this.stores) return;
-
     if (this.stores.length > 1) {
-      this.recommendedItems = this.itemProvider.getHomeRecommended(this.stores, this.quantity);
+      this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser(), this.userProvider.getNavigation()).then(res=>{
+        this.recommendedItems =  res;
+      })
     } else {
-      this.recommendedItems = this.itemProvider.getRecommended(this.quantity, this.stores[0].categoryStore, this.item);
-      this.recommendedItems.forEach(recommended => {
-        recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
-      });
+      this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation()).then(res=>{
+        this.recommendedItems =  res;
+        if (this.recommendedItems) {
+          this.recommendedItems.forEach(recommended => {
+            recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
+          });
+        }
+      })
     }
   }
 

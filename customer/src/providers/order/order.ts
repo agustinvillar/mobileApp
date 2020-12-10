@@ -16,7 +16,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { Store } from '../../models/store';
-
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 @Injectable()
 export class OrderProvider {
@@ -24,13 +24,10 @@ export class OrderProvider {
   private userId: string;
   currentOrder: any;
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject([]);
-  public familyOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject([]);
   public tableOrders: Array<Order> = [];
   public allOrders: Array<Order> = [];
-  public famOrders:Array<Order> = [];
 
   private orderCollection: AngularFirestoreCollection<Order>;
-  private famOrdersSubscription: Subscription;
 
   constructor(
     public afs: AngularFirestore, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, 
@@ -64,21 +61,6 @@ export class OrderProvider {
     });
   }
 
-  subscribeFamilyOrders(famId) {
-    this.famOrdersSubscription = this.allFamilyOrders(famId).subscribe(res => {
-      this.famOrders = res;
-      this.familyOrdersSubject.next(res);
-    })
-  }
-
-  getFamOrdersMemory(){
-    return this.famOrders;
-  }
-
-  unsubscribeFamilyOrders() {
-    if (this.famOrdersSubscription) this.famOrdersSubscription.unsubscribe();
-  }
-
   allFamilyOrders(famId) {
     return this.afs.collection<Order>('orders',
       ref => ref.where('tableOpeningFamilyId', '==', famId).orderBy('madeAt', 'desc')).snapshotChanges().map(actions => {
@@ -94,7 +76,6 @@ export class OrderProvider {
     let ta;
     let tas = [];
     let query = firebase.firestore().collection('orders').where('tableOpeningFamilyId', '==', famId);
-
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -107,14 +88,12 @@ export class OrderProvider {
     });
   }
 
-
-  getFamilyOrdersQuery(famId) {
+  getToOrdersQuery(famId) {
     let ta;
     let tas = [];
     const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('userId', '==', this.userId).where('tableOpeningFamilyId', '==', famId);
-
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -127,7 +106,15 @@ export class OrderProvider {
     });
   }
 
-  getOrdersForTable(tableOpeningId: string) {
+  loadOrdersFamily(family: TableOpeningFamily, familyOrders) {
+    for (let to of family.tableOpenings) {
+      to.orders = familyOrders.filter(o => {
+        return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
+      });
+    }
+  }
+
+  loadOrdersTable(tableOpeningId: string) {
     this.tableOrders = [];
     for (let order of this.allOrders) {
       if (order.tableOpeningId == tableOpeningId) {
@@ -135,6 +122,16 @@ export class OrderProvider {
       }
     }
     return this.tableOrders;
+  }
+
+  filterPayForAllOrders(orders, family, tableOpening) {
+    let newArray = [];
+    for (let to of family.tableOpenings) {
+      this.commonCodeProvider.concatArray(newArray, orders.filter(o => {
+        return o.tableOpeningId == to.id && !to.closed && (tableOpening.id == to.id || (!to.isPayingFlow && !to.confirmationCash)) && o.status != Enums.orderStatus.Cancelado;
+      }))
+    }
+    return newArray;
   }
 
   getCurrenOrderList() {
@@ -436,6 +433,28 @@ export class OrderProvider {
       }
       return batch.commit();
     }
+  }
+
+  getBookingOrders(bookId){
+    let order;
+    let orders = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('bookingId', '==', bookId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        if(snapshot.empty){
+          reject(null);
+        }else{
+          snapshot.forEach(doc => {
+            order = doc.data();
+            order.id = doc.id;
+            orders.push(order);
+          });
+          resolve(orders);
+        }
+      });
+    });
   }
 
   generateId() {

@@ -70,7 +70,7 @@ export class NotificationUserAlert {
     
     let btn1 = document.getElementById("btnGiveOptionsAccept");
     btn1.addEventListener("click", e =>{
-      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function(){ Swal.clickCancel(); }, 300);
       this.removeNotification(notification).then(() =>{
         confirmButton.btnAction();
       })
@@ -78,7 +78,7 @@ export class NotificationUserAlert {
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", e =>{
       this.removeNotification(notification);
-      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function(){ Swal.clickCancel(); }, 300);
     })
   }
 
@@ -90,7 +90,7 @@ export class NotificationUserAlert {
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", e =>{
       this.removeNotification(notification);
-      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function(){ Swal.clickCancel(); }, 300);
     })
   }
   

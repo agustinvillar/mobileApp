@@ -28,7 +28,11 @@ export class ModalReceiptsPage {
         this.nav.setRoot(LandingPage)
       }
     });
-    this.myPayments = paymentProvider.getAll();
+
+  }
+
+  ionViewWillEnter() {
+    this.myPayments = this.paymentProvider.getAll();
     this.myPayments.sort((p1, p2) => {
       const dateP1 = moment(p1.paymentDate);
       const dateP2 = moment(p2.paymentDate);
@@ -39,6 +43,10 @@ export class ModalReceiptsPage {
       else
         return 0;
     });
+
+  }
+  ionViewDidEnter() {
+    this.loadingProvider.dismiss();
   }
 
   getOpening(payment: Payment) {

@@ -20,6 +20,7 @@ export class TableOpening {
   discountAmmount?: number;
   payMethod?: string;
   storeLogoImage?: string;
+  storeName?:string;
   confirmationCash?: boolean;
   cashPaymentConfirmed?: boolean;
   orders?: Array<Order>;
@@ -27,7 +28,6 @@ export class TableOpening {
   tableNumberToShow?:number;
   payWithPOS?: boolean;
   paymentId?:string;
-  culteryPrice?:number;
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;

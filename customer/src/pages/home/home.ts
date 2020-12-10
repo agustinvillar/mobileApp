@@ -254,8 +254,8 @@ export class HomePage {
   }
 
   async ionViewWillEnter() {
-    this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.showLoader();
+    this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");
 
@@ -274,14 +274,18 @@ export class HomePage {
     }
     this.storeProvider.storesSubject.take(1).subscribe((stores: Store[]) => {
       this.storesInList = stores;
-      this.initStores();
+      this.initStores().then(()=>{
+        this.hideLoader();
+      });
     });
     this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
       this.itemList = res;      
     })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
-      this.initStores();
+      this.initStores().then(()=>{
+        this.hideLoader();
+      });
     });
     if(!this.categoriesFiltered){
       this.categoriesFiltered = new Array<NewCategory>();
@@ -338,12 +342,12 @@ export class HomePage {
     this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
     let btnAccept = document.getElementById('btnGiveOptionsAccept');
     btnAccept.addEventListener('click', ()=>{
-      Swal.close();
+      Swal.clickCancel();
       this.navCtrl.pop();
     });
     let btnCancel = document.getElementById('btnGiveOptionsCancel');
     btnCancel.addEventListener('click', ()=>{
-      Swal.close();
+      Swal.clickCancel();
     });
   }
 
@@ -369,13 +373,13 @@ export class HomePage {
       this.swalProvider.showClearCartEnter();
       let btn = document.getElementById("btnTakeAwayEnterConfirm");
       btn.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
         this.cartProvider.emptyCart();
         this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
       });
       let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        Swal.clickCancel();
       });
     } else {
       this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
@@ -614,7 +618,12 @@ export class HomePage {
         this.pageTitle = "comer en restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return store.isResto;
+          if(!store.city.name){
+            return store.isResto && (store.city == this.user.currentCity);
+          }
+          else{
+            return store.isResto && (store.city.name == this.user.currentCity);
+          }
         });
         break;
       }
@@ -622,7 +631,12 @@ export class HomePage {
         this.pageTitle = "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return store.isTakeAway
+          if(!store.city.name){
+            return store.isTakeAway && (store.city == this.user.currentCity)
+          }
+          else{
+            return store.isTakeAway && (store.city.name == this.user.currentCity)
+          }
         });
         break;
       }
@@ -970,7 +984,7 @@ export class HomePage {
     
     if(this.filterByIMMAutho) {
       this.filteredStoreList = this.storesInList.filter(s => {
-        if(s.IMMAuthorization){
+        if(s.IMMAuthorization && s.IMMAuthorization != ""){
           let date = moment(s.IMMAuthorization, 'YYYY/MM/DD');
           let now = moment(this.generalProvider.getCalculatedTime().format('YYYY/MM/DD'), 'YYYY/MM/DD');
           if(date >= now) return true;

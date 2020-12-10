@@ -76,3 +76,11 @@ export enum UpdateType {
     ADD = 'ADD',
     CANCEL = 'CANCEL'
 }
+
+export enum StoreIntegration {
+    NONE = "Ninguno",
+    SOFTRESTORAN = "SoftRestaurant",
+    DELISOFT_1 = "Delisoft 1",
+    DELISOFT_2 = "Delisoft 2",
+    ICG = "ICG",
+} 

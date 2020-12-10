@@ -18,7 +18,8 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 import { CartItem } from '../../models/cart-item';
 import { Order } from '../../models/order';
 import { Extra } from '../../models/extra';
-import { orderType, UpdateType } from '../enums';
+import { orderType, UpdateType, StoreIntegration } from '../enums';
+
 @Injectable()
 export class SRIntegrationProvider {
   readonly TA_TABLE_PREFIX: string = 'TA-';
@@ -51,7 +52,7 @@ export class SRIntegrationProvider {
   }
 
   isSRStore(store: Store): boolean {
-    return Boolean(store.softIntegrated && store.softName && store.softId);
+    return Boolean(store.softIntegrated && store.softName == StoreIntegration.SOFTRESTORAN && store.softId);
   }
 
   getExternalTableOpening(tableFamilyId: string) {
