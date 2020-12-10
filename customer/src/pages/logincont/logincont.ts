@@ -115,9 +115,15 @@ export class LogincontPage {
       const phone = '+598' + this.phone;
       const appVerifier = this.recaptchaVerifier;
       this.userProvider.getUserByPhone(phone).subscribe(async (user) => {
-        this.confirmation = await this.userProvider.loginWithPhone(user[0].email, user[0].phone, appVerifier);
-        this.isLoginInWithPhone = true;
-        this.loadingProvider.dismiss();
+        if(user.length > 0){
+          this.confirmation = await this.userProvider.loginWithPhone(user[0].email, user[0].phone, appVerifier);
+          this.isLoginInWithPhone = true;
+          this.loadingProvider.dismiss();
+        }
+        else{
+          this.loadingProvider.dismiss();
+          this.swalProvider.showInfo("No se pudo encontrar ningun usuario con el numero ingresado, verifique que su celular sea correcto e intente nuevamente", "error");
+        }
       });
     }
     catch (err) {
