@@ -16,6 +16,8 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { Store } from '../../models/store';
+import { Payment } from '../../models/payment';
+import { PaymentProvider } from '../payment/payment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 @Injectable()
@@ -28,12 +30,15 @@ export class OrderProvider {
   public allOrders: Array<Order> = [];
 
   private orderCollection: AngularFirestoreCollection<Order>;
+  private famOrdersSubscription: Subscription;
+  private payments: Payment[];
 
   constructor(
     public afs: AngularFirestore, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, 
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider:CommonCodeProvider, 
     public notificationProvider: NotificationProvider, public logProvider: LogProvider
-  ) { }
+  ) { 
+  }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -415,6 +420,20 @@ export class OrderProvider {
         });
       });
     }
+  }
+
+  updateDiscounts(tableOpeningId, discounts, total){
+  return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpeningId)).get().take(1).subscribe((ord)=>{
+      ord.forEach(o=>{
+        return this.generalProvider.getServerIncremental().then(time=>{
+          this.afs.doc<Order>('orders/' + o.id).update({
+            orderDiscounts: discounts,
+            totalWithCardDiscounts: total,
+            updatedAt: time
+          });
+        });
+      });
+    });
   }
 
   cancelBookingOrders(booking) {
