@@ -272,12 +272,14 @@ export class PayTACheckoutPage {
         this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
       }
       this.user.didTakeAway = true;
+      this.user.offerCupons = this.userProvider.getCurrentUser().offerCupons;
       this.userProvider.update(this.user);
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
       this.backToStart();
       this.swalProvider.showInfo('Tu pedido ha sido generado, a espera de confirmación del local', 'success', 2000, false);
     } catch(e) {
+      await this.revertUsedCoupon();
       this.logError('completeTakeAway', e);
       throw(e);
     }
@@ -528,12 +530,11 @@ export class PayTACheckoutPage {
     try {
       if (!this.takeAwayOpening.offerCupon) return;
 
-      const user = await this.offerCuponProvider.transactionCouponUpdate({ 
+      await this.offerCuponProvider.transactionCouponUpdate({ 
         coupon: this.takeAwayOpening.offerCupon, 
         action: Enums.UpdateType.ADD,
         takeAwayOpening: this.takeAwayOpening
-      });
-      this.user.offerCupons = user.offerCupons;
+      });      
     } catch (e) {
       this.logError('checkCouponUse', e);
       this.takeAwayOpening.offerCupon = null;
