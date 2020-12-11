@@ -302,7 +302,7 @@ export class OrderProvider {
     id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, 
     takeAwayHour: string, isBooking: boolean, bookingId: any, bookingDate: any, userName: string, 
     guestComment: any, incremental, time, storeId, storeName, logoImage, orderNum, extras: Array<Extra>,
-    userPhone: string
+    userPhone: string, isMarket?
   ) {
     bookingId = bookingId ? bookingId : 0;
     if (!guestComment) {
@@ -339,6 +339,7 @@ export class OrderProvider {
         orderNumber: orderNum,
         status: status,
         isReviewed: false,
+        isMarket: isMarket?true:false,
         store: {
           id: storeId,
           name: storeName,

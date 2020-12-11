@@ -37,4 +37,7 @@ export class Order {
   paidBy?: string;
   extras?: Array<Extra>;
   couponDiscount?: { code: string, amount: number };
+  loadDiscounts?:Array<any>;
+  isMarket?:boolean;
+  surcharge?:number;
 }
