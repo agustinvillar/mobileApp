@@ -28,7 +28,7 @@
       </ion-segment-button>
     </ion-segment>
   </div>
-  <ion-grid>
+  <ion-grid *ngIf="(!isTable && !isBooking ) || filteredOrders?.length == 0">
     <div *ngIf="!isTable && !isBooking && orderFilter == filters.restaurant" class="page-text">
       <p>Aquí podés ver lo que consumiste en el restaurante.</p>
     </div>
@@ -205,11 +205,11 @@
             <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
           </ion-row>
           <ion-row>
+              <ion-col *ngIf="order.paidBy">
+                  <b>Pagado por: {{ order.paidBy }}</b>
+                </ion-col>
             <ion-col *ngIf="hasReceipt(order)" (tap)="seeReceipt(order)" class="link-lg receipt-center">
               ver recibo
-            </ion-col>
-            <ion-col *ngIf="order.paidBy">
-              <b>Pagado por: {{ order.paidBy }}</b>
             </ion-col>
             <button ion-button outline *ngIf="order.orderType==orderTypes.TakeAway && order.status==orderStatus.Pronto && 
               aMonthPassed(order) && !order.isReviewed" (click)="feedback(order)">calificar pedido</button>
@@ -223,14 +223,15 @@
       </ion-card>
     </div>
   </ion-list>
-  <ion-infinite-scroll (ionInfinite)="doInfinite($event)">
-    <ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Cargando órdenes...">
-    </ion-infinite-scroll-content>
-  </ion-infinite-scroll>
 
-  <ion-row class="footer-fixed" *ngIf="isBooking">
+
+  <ion-row class="footer-fixed edit-order-bottom" *ngIf="isBooking">
     <button (click)="editOrder()" ion-button block color="primary">
       Agregar orden
     </button>
   </ion-row>
+    <ion-infinite-scroll *ngIf="!isTable && !isBooking" (ionInfinite)="doInfinite($event)">
+    <ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Cargando órdenes...">
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
 </ion-content>

@@ -41,4 +41,13 @@ page-orders {
     text-align: center;
   }
 
+  .edit-order-bottom{
+    padding: 0 6vw 2vh 6vw;
+    position:fixed;
+    bottom:1%;
+    right:1%;
+    width:100%;
+    z-index:9999;
+  }
+
 }
