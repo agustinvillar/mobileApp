@@ -170,7 +170,7 @@ export class HomePage {
   navigation: number = 0;
   arrayBookings: any;
   currentOrderSubscription: Subscription;
-
+  itemsByStore: any;
   pageFirstLoad: boolean = true;
   marketPlace: Market;
 
@@ -830,30 +830,33 @@ export class HomePage {
     });
   }
 
-  filterByPromotions(){
-    this.filteredStoreList = this.filteredStoreList.filter((store: Store)=>{
+  async filterByPromotions(){
+    this.filteredStoreList = this.filteredStoreList.filter((store: Store) => {
       return this.getIfStoreHasCatOrItemsWithPromotions(store)
-    })
+    });
   }
 
   getIfStoreHasCatOrItemsWithPromotions(store:Store){
     let itemOrCat: boolean = false;
     for (let i = 0; i < store.categoryStore.length; i++) {
       const category = store.categoryStore[i];
-      if(category.promotions && category.promotions.activated)
+      if(category.storeId == "WwXD0NJBpbg1K3sKftKv"){
+        console.log(category);
+      }
+      if (category.promotions && category.promotions.activated && category.isActive)
         itemOrCat = true;
-      this.itemProvider.findByCategoryId(category.id, store.id, 'name', 'asc').then((items: Item[])=>{
-        for (let i = 0; i < items.length; i++) {
-          const item = items[i];
-          if(item.promotions && item.promotions.activated)
-          itemOrCat = true;
-        }
-      });
+    }
+    let items: any;
+    items = this.itemList.filter(i=>{ return i.storeId == store.id});
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if(item.storeId == "WwXD0NJBpbg1K3sKftKv")
+        console.log(item);
+      if (item.promotions && item.promotions.activated && item.isActive)
+        itemOrCat = true;
     }
     return itemOrCat;
   }
-
-
 
   onlyAvailable() {
     this.AvailablefilterButtonColor = "#ffffff";
