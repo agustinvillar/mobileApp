@@ -306,7 +306,7 @@ export class TableOpeningLandingPage {
     if (this.tableOpened.offerCupon) {
       await this.offerCuponProvider.transactionCouponUpdate({ 
         'coupon': this.tableOpened.offerCupon, 
-        'action': 'remove',
+        'action': Enums.UpdateType.REMOVE,
         'tableOpening': this.tableOpened
       });
     }
@@ -422,7 +422,7 @@ export class TableOpeningLandingPage {
   async addCouponToTable(coupon: OfferCupon) {
     await this.offerCuponProvider.transactionCouponUpdate({ 
       'coupon': coupon, 
-      'action': 'add',
+      'action': Enums.UpdateType.ADD,
       'tableOpening': this.tableOpened
     });
     this.loadingProvider.dismiss();

@@ -530,7 +530,7 @@ export class PayTACheckoutPage {
 
       const user = await this.offerCuponProvider.transactionCouponUpdate({ 
         coupon: this.takeAwayOpening.offerCupon, 
-        action: 'add',
+        action: Enums.UpdateType.ADD,
         takeAwayOpening: this.takeAwayOpening
       });
       this.user.offerCupons = user.offerCupons;
@@ -546,7 +546,7 @@ export class PayTACheckoutPage {
       if (!this.takeAwayOpening.offerCupon) return;
       await this.offerCuponProvider.transactionCouponUpdate({ 
         coupon: this.takeAwayOpening.offerCupon, 
-        action: 'remove',
+        action: Enums.UpdateType.REMOVE,
         takeAwayOpening: this.takeAwayOpening
       });
     } catch (e) {

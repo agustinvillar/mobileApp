@@ -516,7 +516,7 @@ export class CloseTableCheckoutPage {
       this.loadingProvider.present();
       await this.offerCuponProvider.transactionCouponUpdate({ 
         'coupon': coupon, 
-        'action': 'add',
+        'action': Enums.UpdateType.ADD,
         'tableOpening': this.tableOpening
       });
       await this.calculateTotalToPay();
@@ -575,7 +575,7 @@ export class CloseTableCheckoutPage {
       this.loadingProvider.present();
       await this.offerCuponProvider.transactionCouponUpdate({ 
         'coupon': this.tableOpening.offerCupon, 
-        'action': 'remove',
+        'action': Enums.UpdateType.REMOVE,
         'tableOpening': this.tableOpening
       });
       await this.calculateTotalToPay();

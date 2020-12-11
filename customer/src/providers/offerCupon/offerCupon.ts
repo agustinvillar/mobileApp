@@ -1,21 +1,20 @@
 import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { BehaviorSubject, Subscription } from 'rxjs';
-import { OfferCupon } from "../../models/offerCupon";
+
 import { GeneralProvider } from '../API/general/general';
+import { LogProvider } from '../log/log';
+
+import { OfferCupon } from "../../models/offerCupon";
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { TableOpening } from '../../models/tableOpening';
-import { User } from '../../models/user';
-import { Store } from '../../models/store';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { 
-  ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS, 
-  ERROR_TABLE_WITH_COUPON, ERROR_OUT_OF_STOCK_COUPON 
-} from '../errors';
-import * as firebase from 'firebase/app';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/ErrorLog';
+
+import { UpdateType } from '../../providers/enums';
+import { ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS } from '../errors';
+import { API_URL } from '../constants';
 
 @Injectable()
 export class OfferCuponProvider {
@@ -25,7 +24,8 @@ export class OfferCuponProvider {
   public couponsSubject: BehaviorSubject<Array<OfferCupon>> = new BehaviorSubject<Array<OfferCupon>>([]);
 
   constructor(
-    public afs: AngularFirestore, public generalProvider: GeneralProvider, public logProvider: LogProvider
+    public afs: AngularFirestore, public generalProvider: GeneralProvider, public http: HttpClient,
+    public logProvider: LogProvider
   ) {
     this.offerCuponsCollection = this.afs.collection<OfferCupon>(
       'offerCupons',
@@ -110,7 +110,7 @@ export class OfferCuponProvider {
   async transactionCouponUpdate(
     data: { 
       coupon: OfferCupon, 
-      action: 'add' | 'remove',
+      action: UpdateType.ADD | UpdateType.REMOVE,
       tableOpening?: TableOpening, 
       takeAwayOpening?: TakeAwayOpening
     }
@@ -119,85 +119,20 @@ export class OfferCuponProvider {
       const userId = data.tableOpening ? data.tableOpening.userId : data.takeAwayOpening.orders[0].userId;
       const storeId = data.tableOpening ? data.tableOpening.storeId : data.takeAwayOpening.storeId;
 
-      const docRefCoupon = this.afs.doc<OfferCupon>('offerCupons/' + data.coupon.id);  
-      const docRefUser = this.afs.doc<User>('customers/' + userId);  
-      let storeUpdates = [];
-
-      return await firebase.firestore().runTransaction(async t => {      
-        const couponDoc = await t.get(docRefCoupon.ref);
-        let offerCoupon = couponDoc.data();
-        
-        const userDoc = await t.get(docRefUser.ref);
-        let user = userDoc.data();
-        
-        let couponData;
-        if (data.action === 'add') {
-          if (offerCoupon.used >= offerCoupon.quantity) throw ERROR_OUT_OF_STOCK_COUPON;
-          couponData = {
-            coupon: data.coupon,
-            used: offerCoupon.used + 1,
-            applied: true,
-            appliedDate: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm")
-          };
-        } else if (data.action === 'remove') {
-          couponData = {
-            coupon: null,
-            used: offerCoupon.used - 1,
-            applied: false,
-            appliedDate: null
-          };
-        }
-
-        //get stores to update
-        for (let index = 0; index < offerCoupon.stores.length; index++) {
-          const docRefStore = this.afs.doc<Store>('stores/' + offerCoupon.stores[index].storeId);         
-          const doc = await t.get(docRefStore.ref);
-          const store = doc.data();
-          const storeCoupon = store.offerCupons.find(storeCoupon => {
-            return storeCoupon.id === offerCoupon.id;
-          });
-          storeCoupon.used = couponData.used;
-          if (offerCoupon.stores[index].storeId === storeId) { 
-            data.action === 'add' ? storeCoupon.usedInStore++ : storeCoupon.usedInStore--;
-          }
-          storeUpdates.push({
-            docRefStore: docRefStore,
-            offerCupons: store.offerCupons
-          });
-        }
-  
-        // update table
-        if (data.tableOpening) {          
-          const docRefTableFamily = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + data.tableOpening.tableFamilyId);  
-          const tableDoc = await t.get(docRefTableFamily.ref);
-          let tableFamily = tableDoc.data();
-          
-          if (data.action === 'add' && tableFamily.offerCupon) throw ERROR_TABLE_WITH_COUPON;
-  
-          tableFamily.tableOpenings.find(table => table.id === data.tableOpening.id).offerCupon = couponData.coupon;
-          await t.update(docRefTableFamily.ref, { 
-            offerCupon: couponData.coupon, 
-            tableOpenings: tableFamily.tableOpenings 
-          });
-        }
-  
-        // update offerCoupon
-        await t.update(docRefCoupon.ref, { used: couponData.used });
-
-        //update stores
-        for (let index = 0; index < storeUpdates.length; index++) {
-          await t.update(storeUpdates[index].docRefStore.ref, {
-            offerCupons: storeUpdates[index].offerCupons
-          });
-        }
-  
-        // update user
-        let userCoupon = user.offerCupons.find(userCoupon => userCoupon.couponId === data.coupon.id);
-        userCoupon.applied = couponData.applied;
-        userCoupon.appliedDate = couponData.appliedDate;
-        await t.update(docRefUser.ref, { offerCupons: user.offerCupons });
-        return user;
-      });
+      const token = await this.generalProvider.getJsonWebToken();
+      const url = API_URL + '/api/Payments/Coupon';
+      const options = { 
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
+      };
+      const body = { 
+        couponId: data.coupon.id,
+        storeId: storeId,
+        tableOpeningId: data.tableOpening ? data.tableOpening.id : null,
+        uid: userId,
+        action: data.action === UpdateType.ADD ? 0 : 1
+      };
+      return this.http.post<any>(url, body, options).toPromise();
+      
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
