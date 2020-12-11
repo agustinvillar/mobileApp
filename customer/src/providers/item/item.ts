@@ -32,6 +32,10 @@ export class ItemProvider {
     private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events,
   ) {
+
+  }
+
+  init(){
     let allItemsSub = this.allSnapshot().subscribe(res => {
       this.allItems = res;
       this.subsToAllItemSubject.next(res);
@@ -41,14 +45,12 @@ export class ItemProvider {
     });
     this.storeProvider.listenToRestoMenus().subscribe(res => {
       let aux:any = res;
-      console.log('cargando menus');
       if(aux && aux.length>0) this.allMenus = aux;
       this.getPreLoadedMenus();
       this.getRestoMenus();
     });
     this.storeProvider.listenToPreLoadedMenus().subscribe(res => {
       let aux:any = res;
-      console.log('cargando pre menus');
       if(aux && aux.length>0) this.allPreloadedMenus = aux;
       this.getPreLoadedMenus();
       this.getRestoMenus();
@@ -95,7 +97,6 @@ export class ItemProvider {
     this.storeProvider.getAllRestoMenus().then(res => {
       let aux: any = res;
       if(aux && aux.length>0) this.allMenus = aux;
-      console.log('all resto menus', this.allMenus);
     })
   }
 
@@ -219,7 +220,6 @@ export class ItemProvider {
     let menu;
     let items = [];
     try {
-      console.log('store', store);
       menu = await this.evaluateRestoMenu(store.id, view);
       if (menu) {
         for (let cat of menu.categories) {
@@ -228,7 +228,6 @@ export class ItemProvider {
         return items;
       }
     } catch (err) {
-      console.log('error', err);
       return store?this.allRecommendedItems[store.id]:[];
     }
   }
@@ -259,7 +258,6 @@ export class ItemProvider {
 
   async getStoreRecommended(store: Store, currentItem, quantity: number, view) {
     let recommendedItems = await this.getFilteredItemList(store, view);
-    console.log('recom item', recommendedItems)
     if (recommendedItems) {
       for (let index = 0; index < recommendedItems.length; index++) {
         let item = recommendedItems[index];
@@ -318,15 +316,14 @@ export class ItemProvider {
   }
 
   async evaluateRestoMenu(storeId, navigation) {
-    debugger;
-    console.log('checking remcomended ', this.allMenus)
     if(!this.allMenus){
       await this.getRestoMenus();
     }
     if(!this.allPreloadedMenus){
       await this.getPreLoadedMenus();
     }
-    let restoMenu = this.allMenus.find(menu => {
+    let restoMenu;
+    if(this.allMenus) restoMenu = this.allMenus.find(menu => {
       return menu.storeId == storeId;
     });
     if (restoMenu) {

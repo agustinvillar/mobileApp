@@ -33,7 +33,6 @@ export class RecommendedItemsComponent {
   constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider) { }
 
   ngOnInit() {
-    console.log('llamando remcomendados');
     setTimeout(() => {
       if (!this.stores) return;
       if (this.stores.length > 1) {
@@ -42,7 +41,6 @@ export class RecommendedItemsComponent {
         })
       } else {
         this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation()).then(res=>{
-          console.log('result store rec', res)
           this.recommendedItems =  res;
           if (this.recommendedItems) {
             this.recommendedItems.forEach(recommended => {
