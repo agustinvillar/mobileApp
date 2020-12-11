@@ -41,6 +41,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'page-home',
@@ -830,27 +831,32 @@ export class HomePage {
     });
   }
 
-  filterByPromotions(){
-    this.filteredStoreList = this.filteredStoreList.filter((store: Store)=>{
-      return this.getIfStoreHasCatOrItemsWithPromotions(store)
-    })
+  async filterByPromotions(){
+   this.filteredStoreList = filter(this.filteredStoreList, async store=>{
+    return this.getIfStoreHasCatWithPromotions(store) || await this.getIfStoreHasItemPromotions(store);
+    });
   }
 
-  getIfStoreHasCatOrItemsWithPromotions(store:Store){
-    let itemOrCat: boolean = false;
+  getIfStoreHasCatWithPromotions(store:Store){
+    let hasProm: boolean = false;
     for (let i = 0; i < store.categoryStore.length; i++) {
       const category = store.categoryStore[i];
-      if(category.promotions && category.promotions.activated)
-        itemOrCat = true;
-      this.itemProvider.findByCategoryId(category.id, store.id, 'name', 'asc').then((items: Item[])=>{
-        for (let i = 0; i < items.length; i++) {
-          const item = items[i];
-          if(item.promotions && item.promotions.activated)
-          itemOrCat = true;
-        }
-      });
+      if(category.promotions && category.promotions.activated){
+        hasProm = true;
+      }
     }
-    return itemOrCat;
+    return hasProm;
+  }
+
+  async getIfStoreHasItemPromotions(store: Store){
+    let hasProm: boolean = false;
+    let items: any = await this.itemProvider.findByStoreId(store.id, 'name', 'asc');
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if(item.promotions && item.promotions.activated)
+          hasProm = true;
+      }
+      return hasProm;
   }
 
 
