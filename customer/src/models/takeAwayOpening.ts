@@ -1,9 +1,8 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
 import { Extra } from "./extra";
-import { ISrOpening } from "./srOpening";
 
-export class TakeAwayOpening implements ISrOpening{
+export class TakeAwayOpening {
   id?: string;
   userId: string;
   storeId: string;

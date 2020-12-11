@@ -248,29 +248,47 @@ export class PayTACheckoutPage {
     try {
       this.loadingProvider.present();
       if (this.isBooking) {
-        await this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
+        this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
       const time = await this.generalProvider.getServerTime();
-      // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-      const resp = await this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time);
-
-      this.takeAwayOpening.id = resp.id;
-      let orderType = this.isBooking ? Enums.orderType.Reserva : Enums.orderType.TakeAway;
-      let logoImage = this.takeAwayOpening.orders[0].store.logoImage;
-      let storeId = this.takeAwayOpening.orders[0].store.id;
-      let storeName = this.takeAwayOpening.orders[0].store.name;
       
+      // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
+      const resp = await this.takeAwayProvider.registerTakeAwayOpening(this.takeAwayOpening, time);
+      this.takeAwayOpening.id = resp.id;
+      const orderType = !this.isBooking ? Enums.orderType.TakeAway : Enums.orderType.Reserva;
+
       const incremental = await this.generalProvider.getServerIncremental();
-      const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
-      await Promise.all([
-        this.orderProvider.addOrderTa(this.entityId, this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, logoImage, orderNum, this.takeAwayOpening.extras, this.takeAwayOpening.userPhone),
-        this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName)
-      ]);
+      const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
+
+      this.takeAwayOpening = await this.orderProvider.addOrderTa({ 
+        orderId: this.entityId, 
+        takeAwayOpening: this.takeAwayOpening, 
+        orderType: orderType, 
+        bookingId: this.bookingRef, 
+        bookingDate: this.bookingDate, 
+        guestComment: this.guestComment, 
+        incremental: incremental, 
+        time: time, 
+        orderNum: orderNum
+      });
+
+      await this.orderProvider.addOrderFamily({ 
+        items: this.takeAwayOpening.orders[0].items, 
+        store: this.takeAwayOpening.orders[0].store,
+        openingId: this.takeAwayOpening.id, 
+        orderType: orderType, 
+        takeAwayHour: this.takeAwayOpening.takeAwayHour, 
+        bookingId: this.bookingRef, 
+        bookingDate: this.bookingDate, 
+        userName: this.takeAwayOpening.userName
+      });
+
       this.cartProvider.emptyCart(); 
+      
       await this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
       if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
         this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
-      }
+      }      
       this.user.didTakeAway = true;
       this.user.offerCupons = this.userProvider.getCurrentUser().offerCupons;
       this.userProvider.update(this.user);

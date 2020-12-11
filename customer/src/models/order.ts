@@ -9,7 +9,7 @@ export class Order {
   total?: number;
   canCancel?: boolean;
   canDelete?: boolean;
-  address: string;
+  address?: string;
   deleted?: boolean;
   status?: Enums.orderStatus;
   madeAt?: string;
@@ -23,7 +23,7 @@ export class Order {
   tableOpeningFamilyId?: string;
   tableOpeningId?:string;
   takeAwayHour?: string;
-  orderType: string;
+  orderType: Enums.orderType;
   orderDiscounts?: Discount[];
   guestComment?: string;
   bookingId?: any;
