@@ -16,8 +16,6 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { Store } from '../../models/store';
-import { Payment } from '../../models/payment';
-import { PaymentProvider } from '../payment/payment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 @Injectable()
@@ -30,8 +28,6 @@ export class OrderProvider {
   public allOrders: Array<Order> = [];
 
   private orderCollection: AngularFirestoreCollection<Order>;
-  private famOrdersSubscription: Subscription;
-  private payments: Payment[];
 
   constructor(
     public afs: AngularFirestore, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, 
