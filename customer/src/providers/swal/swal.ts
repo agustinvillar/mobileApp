@@ -321,6 +321,7 @@ export class SwalProvider {
 
   getStoreInfoHtml(store: Store, openText: string) {
     let logoImg = store.logoImage ? store.logoImage : 'assets/img/ionic.png';
+    let city = store.city.name ? store.city.name : store.city;
     return "<div class='swal-container'>" +
       "<div class='main-content main-content-wide'>" +
       "<ion-row class='margin-top'>" +
@@ -332,7 +333,7 @@ export class SwalProvider {
       "</ion-row>" +
       "<ion-row>" +
       this.getIconHtml("map_description_icon") +
-      "<ion-col>" + store.address + ", " + store.city.name ? store.city.name : store.city + "</ion-col>" +
+      "<ion-col>" + store.address + ", " + city + "</ion-col>" +
       "</ion-row>" +
       "<ion-row>" +
       this.getIconHtml("gps_description_icon") +

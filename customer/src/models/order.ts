@@ -1,6 +1,7 @@
 import { CartItem } from "./cart-item";
 import * as Enums from '../providers/enums';
 import { Extra } from "./extra";
+import { Discount } from "./payment";
 
 export class Order {
   id?: string;
@@ -23,6 +24,7 @@ export class Order {
   tableOpeningId?:string;
   takeAwayHour?: string;
   orderType: string;
+  orderDiscounts?: Discount[];
   guestComment?: string;
   bookingId?: any;
   orderDate?:string;
@@ -37,4 +39,5 @@ export class Order {
   paidBy?: string;
   extras?: Array<Extra>;
   couponDiscount?: { code: string, amount: number };
+  totalWithCardDiscounts?: number;
 }

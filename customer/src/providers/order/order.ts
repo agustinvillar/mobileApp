@@ -15,6 +15,8 @@ import { Extra } from '../../models/extra';
 import { NotificationProvider } from '../notification/notification';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
+import { Payment } from '../../models/payment';
+import { PaymentProvider } from '../payment/payment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
@@ -27,12 +29,15 @@ export class OrderProvider {
   public allOrders: Array<Order> = [];
 
   private orderCollection: AngularFirestoreCollection<Order>;
+  private famOrdersSubscription: Subscription;
+  private payments: Payment[];
 
   constructor(
     public afs: AngularFirestore, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, 
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider:CommonCodeProvider, 
     public notificationProvider: NotificationProvider, public logProvider: LogProvider
-  ) { }
+  ) { 
+  }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -252,7 +257,7 @@ export class OrderProvider {
     }
   }
   // create new order
-  add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+  async add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, logoImage, orderNum) {
     bookingId = bookingId ? bookingId : 0;
@@ -270,6 +275,7 @@ export class OrderProvider {
     }
     let batch = firebase.firestore().batch();
     let orderRef;
+    let total;
     for (let i of items) {
       orderRef = this.afs.collection<Order>('orders').ref.doc();
       batch.set(orderRef, {
@@ -298,7 +304,8 @@ export class OrderProvider {
     }
     return batch.commit();
   }
-  addOrderTa(
+
+  async addOrderTa(
     id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, 
     takeAwayHour: string, isBooking: boolean, bookingId: any, bookingDate: any, userName: string, 
     guestComment: any, incremental, time, storeId, storeName, logoImage, orderNum, extras: Array<Extra>,
@@ -411,6 +418,20 @@ export class OrderProvider {
         });
       });
     }
+  }
+
+  updateDiscounts(tableOpeningId, discounts, total){
+  return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpeningId)).get().take(1).subscribe((ord)=>{
+      ord.forEach(o=>{
+        return this.generalProvider.getServerIncremental().then(time=>{
+          this.afs.doc<Order>('orders/' + o.id).update({
+            orderDiscounts: discounts,
+            totalWithCardDiscounts: total,
+            updatedAt: time
+          });
+        });
+      });
+    });
   }
 
   cancelBookingOrders(booking) {
