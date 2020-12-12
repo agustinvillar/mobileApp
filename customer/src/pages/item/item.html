@@ -3,12 +3,13 @@
     <div *ngIf="!hasImage">
       <ion-row margin-top>
         <ion-col class="item-close-button">
-          <img src="assets/icon/close_icon.svg" (click)="goBack()" />
+          <img src="assets/icon/close_icon.svg" (click)="goBack($event)" />
         </ion-col>
       </ion-row>
     </div>
 
     <div *ngIf="hasImage" class="main-img-container"
+      (click)="viewItemPhoto(item.resizedThumbnail)"
       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
       <ion-row class="img-row" 
         [ngStyle]="{'background-image': 
@@ -18,7 +19,7 @@
           <ion-row>
             <ion-col class="item-photo-title">{{ item.name }}</ion-col>
             <ion-col class="item-close-button">
-              <img src="assets/icon/close_icon_white.svg" (click)="goBack()" />
+              <img src="assets/icon/close_icon_white.svg" (click)="goBack($event)" />
             </ion-col>
           </ion-row>
         </ion-col>
