@@ -848,87 +848,37 @@ export class HomePage {
       let storePushed2 = false;
       const store = this.filteredStoreList[i];
       storeMenu = allMenus.find(am => { return am.storeId == store.id });
-      if(storeMenu && storeMenu.restoMenuType){
+      if (storeMenu && storeMenu.restoMenuType) {
         if (storeMenu.restoMenuType.menuGlobalRef) {
-          storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuGlobalRef.id })
-          if (storePreloadedMenu) {
-            let categories = [];
-            for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
-              const cats = storePreloadedMenu.categories[l];
-              let categoryFind = store.categoryStore.find(c => c.id == cats.catId)
-              categories.push(categoryFind);
-              for (let z = 0; z < cats.items.length; z++) {
-                const item = cats.items[z];
-                let itemFound = this.itemList.find(i => i.id == item.id);
-                if (itemFound.promotions && itemFound.promotions.activated && itemFound.isActive && !storePushed1) {
-                  filterAux.push(store);
-                  storePushed1 = true;
-                }
-              }
-            }
-            if (categories[0]) {
-              for (let n = 0; n < categories[0].length; n++) {
-                const cat = categories[0][n];
-                if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed1) {
-                  filterAux.push(store);
-                  storePushed1 = true;
-                }
-              }
-            }
-          }
+          storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuGlobalRef.id });
         }
-        else if(storeMenu.restoMenuType.menuTableOpeningRef){
+        else if (storeMenu.restoMenuType.menuTableOpeningRef) {
           storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuTableOpeningRef.id })
-          if (storePreloadedMenu) {
-            let categories = [];
-            for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
-              const cats = storePreloadedMenu.categories[l];
-              let categoryFind = store.categoryStore.find(c => c.id == cats.catId)
-              categories.push(categoryFind);
-              for (let z = 0; z < cats.items.length; z++) {
-                const item = cats.items[z];
-                let itemFound = this.itemList.find(i => i.id == item.id);
-                if (itemFound.promotions && itemFound.promotions.activated && itemFound.isActive && !storePushed1) {
-                  filterAux.push(store);
-                  storePushed1 = true;
-                }
-              }
-            }
-            if (categories[0]) {
-              for (let n = 0; n < categories[0].length; n++) {
-                const cat = categories[0][n];
-                if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed1) {
-                  filterAux.push(store);
-                  storePushed1 = true;
-                }
+        }
+        else if (storeMenu.restoMenuType.menuTakeAwayRef) {
+          storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuTakeAwayRef.id })
+        }
+        if (storePreloadedMenu) {
+          let categories = [];
+          for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
+            const cats = storePreloadedMenu.categories[l];
+            let categoryFind = store.categoryStore.find(c => c.id == cats.catId)
+            categories.push(categoryFind);
+            for (let z = 0; z < cats.items.length; z++) {
+              const item = cats.items[z];
+              let itemFound = this.itemList.find(i => i.id == item.id);
+              if (itemFound.promotions && itemFound.promotions.activated && itemFound.isActive && !storePushed1) {
+                filterAux.push(store);
+                storePushed1 = true;
               }
             }
           }
-        }
-        else if(storeMenu.restoMenuType.menuTakeAwayRef){
-          storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuTakeAwayRef.id })
-          if (storePreloadedMenu) {
-            let categories = [];
-            for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
-              const cats = storePreloadedMenu.categories[l];
-              let categoryFind = store.categoryStore.find(c => c.id == cats.catId)
-              categories.push(categoryFind);
-              for (let z = 0; z < cats.items.length; z++) {
-                const item = cats.items[z];
-                let itemFound = this.itemList.find(i => i.id == item.id);
-                if (itemFound.promotions && itemFound.promotions.activated && itemFound.isActive && !storePushed1) {
-                  filterAux.push(store);
-                  storePushed1 = true;
-                }
-              }
-            }
-            if (categories[0]) {
-              for (let n = 0; n < categories[0].length; n++) {
-                const cat = categories[0][n];
-                if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed1) {
-                  filterAux.push(store);
-                  storePushed1 = true;
-                }
+          if (categories[0]) {
+            for (let n = 0; n < categories[0].length; n++) {
+              const cat = categories[0][n];
+              if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed1) {
+                filterAux.push(store);
+                storePushed1 = true;
               }
             }
           }
