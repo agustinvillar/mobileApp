@@ -206,34 +206,25 @@ export class TableOpeningLandingPage {
     this.checkIfPendingOrders(this.tableOpened);
     this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
     this.hideLoader();
+
     if (this.countPreparing > 0) {
-      this.swalProvider.showConfirm(
-        'pagar mesa',
-        'btncheckCartOk',
-        'volver',
-        'btncheckCartCancel',
-        '¡Algunos de sus pedidos están siendo preparados aún!',
-        'Si continuas los pedidos se \ncancelarán y serán facturados.',
-        'warning'
-      );
-      let btn = document.getElementById("btncheckCartOk");
-      btn.addEventListener("click", () => {
-        Swal.clickCancel();
-        if (this.hasConsumption()) {
-          this.presentCloseTableQuestionSwal();
-        } else {
-          this.presentNoConsumptionSwal();
+      const swalRes = await this.swalProvider.showGeneric(
+        `<b>¡Algunos de sus pedidos están siendo preparados aún!</b>
+        <p class="text-medium">Si continuas los pedidos se
+        <br>cancelarán y serán facturados.</p>`,
+        'warning',
+        {
+          'showCancelButton': true,
+          'confirmButtonText': 'pagar mesa',
+          'cancelButtonText': 'volver'
         }
-      });
-      let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
-    } else {
-      if (this.hasConsumption()) {
-        this.presentCloseTableQuestionSwal();
-      } else {
+      );
+      if (!swalRes.value) return;            
+    } 
+
+    this.hasConsumption() ? 
+        this.presentCloseTableQuestionSwal() :
         this.presentNoConsumptionSwal();
-      }
-    }
   }
 
   hasConsumption() {
@@ -253,44 +244,37 @@ export class TableOpeningLandingPage {
     }
   }
 
-  presentCloseTableQuestionSwal() {
-    this.swalProvider.showConfirm(
-      'pagar mesa',
-      'closeTableBtn',
-      'volver',
-      'closeTableCancelBtn',
+  async presentCloseTableQuestionSwal() {
+    const swalRes = await this.swalProvider.showGeneric(
       '¿Quieres pagar tu mesa?',
-      '',
-      'question'
+      'question',
+      {
+        'showCancelButton': true,
+        'confirmButtonText': 'pagar mesa',
+        'cancelButtonText': 'volver'
+      }
     );
-    let btn = document.getElementById("closeTableBtn");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily});
-    });
-    let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
+    if (!swalRes.value) return; 
+  
+    this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily}); 
   }
 
-  presentNoConsumptionSwal() {
-    this.swalProvider.showConfirm(
-      'pagar mesa',
-      'btnNoConsumptionOk',
-      'volver',
-      'btnNoConsumptionCancel',
-      '¿Quieres pagar tu mesa?',
-      'No se ha consumido nada, la mesa se cerrará automáticamente.',
-      'question'
+  async presentNoConsumptionSwal() {
+    const swalRes = await this.swalProvider.showGeneric(
+      `<b>¿Quieres pagar tu mesa?</b>
+      <p class="text-medium">No se ha consumido nada, la mesa se cerrará automáticamente.</p>`,
+      'question',
+      {
+        'showCancelButton': true,
+        'confirmButtonText': 'pagar mesa',
+        'cancelButtonText': 'volver'
+      }
     );
-
-    let btn = document.getElementById("btnNoConsumptionOk");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.closeTableWithOutOrders();
-    });
-    let btn2 = document.getElementById("btnNoConsumptionCancel");
-    btn2.addEventListener("click", () => Swal.clickCancel());
+    if (!swalRes.value) return; 
+  
+    this.closeTableWithOutOrders();
   }
+  
   presentCloseTableConfirmation() {
     let toast = this.toastCtrl.create({
       message: "¡La mesa ha sido cerrada!",
