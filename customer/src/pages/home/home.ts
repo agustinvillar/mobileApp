@@ -830,7 +830,7 @@ export class HomePage {
     });
   }
 
-  async filterByPromotions(){
+ filterByPromotions(){
     this.filteredStoreList = this.filteredStoreList.filter((store: Store) => {
       return this.getIfStoreHasCatOrItemsWithPromotions(store)
     });
