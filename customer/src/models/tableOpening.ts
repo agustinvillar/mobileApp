@@ -45,4 +45,5 @@ export class TableOpening {
   artisticCutleryTotal?:number;
   artisticCutleryNumber?:number;
   totalToPayWithSurcharge?:number;
+  manualPayment?:boolean;
 }

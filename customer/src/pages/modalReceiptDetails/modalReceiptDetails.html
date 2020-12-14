@@ -42,7 +42,7 @@
           <ion-col>detalle del consumo</ion-col>
         </ion-row>
       </div>
-      <div padding-left>
+      <div *ngIf="!opening.manualPayment" padding-left>
         <div *ngFor="let order of opening.orders">
           <div *ngIf="!isTableOpening || order.status!='cancelado'">
             <div *ngFor="let item of order.items" class="item-container">
@@ -61,7 +61,6 @@
             </div>
           </div>
         </div>
-
         <div *ngIf="opening.extras && !isTableOpening">
           <div *ngFor="let extra of opening.extras">
             <ion-row *ngIf="extra.price > 0">
@@ -71,10 +70,15 @@
           </div>
         </div>
       </div>
-
+      <div *ngIf="opening.manualPayment">
+        <ion-row>
+          <ion-col>Pago digitado en caja:</ion-col>
+          <ion-col class="unset-grow">${{ myPayment.totalToPay.toFixed(2) }}</ion-col>
+        </ion-row>
+      </div>
       <div class="dashed-divider"></div>
 
-      <div padding-left>
+      <div *ngIf="!opening.manualPayment" padding-left>
         <ion-row *ngIf="opening.subTotal">
           <ion-col>Subtotal:</ion-col>
           <ion-col class="unset-grow">${{ opening.subTotal }}</ion-col>
@@ -124,6 +128,13 @@
       </div>
     </div>
 
+    <div *ngIf="opening.manualPayment">
+      <ion-row class="total-row">
+        <ion-col class="align-end">TOTAL:</ion-col>
+        <ion-col class="unset-grow">${{ myPayment.totalToPay.toFixed(2) }}</ion-col>
+      </ion-row>
+    </div>
+
     <div margin-bottom>
       <div class="section-title">
         <ion-row>
@@ -131,9 +142,12 @@
         </ion-row>
       </div>
       <div padding-left>
-        <ion-row>
+        <ion-row *ngIf="!opening.manualPayment">
           <ion-col>{{myPayment.paymentType}}</ion-col>
           <ion-col class="capitalize">{{myPayment.payMethod}}</ion-col>
+        </ion-row>
+        <ion-row *ngIf="opening.manualPayment">
+          <ion-col class="capitalize">Pago en caja</ion-col>
         </ion-row>
         <ion-row *ngIf="myPayment.lastFourDigits">
           <ion-col>************{{myPayment.lastFourDigits}}</ion-col>
