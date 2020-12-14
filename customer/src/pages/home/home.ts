@@ -840,9 +840,6 @@ export class HomePage {
     let itemOrCat: boolean = false;
     for (let i = 0; i < store.categoryStore.length; i++) {
       const category = store.categoryStore[i];
-      if(category.storeId == "WwXD0NJBpbg1K3sKftKv"){
-        console.log(category);
-      }
       if (category.promotions && category.promotions.activated && category.isActive)
         itemOrCat = true;
     }
@@ -850,8 +847,6 @@ export class HomePage {
     items = this.itemList.filter(i=>{ return i.storeId == store.id});
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
-      if(item.storeId == "WwXD0NJBpbg1K3sKftKv")
-        console.log(item);
       if (item.promotions && item.promotions.activated && item.isActive)
         itemOrCat = true;
     }
