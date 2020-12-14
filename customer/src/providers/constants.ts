@@ -55,7 +55,7 @@ export const PRIVACY_POLICY_URL = "https://help.menoo.com.uy/article/Pol%C3%ADti
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
 //TOGGLE TO TESTING
-export const API_URL = 'https://testing.menooservices.com/';
+export const API_URL = 'https://localhost:44391/';
 export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
 
 export const GOOGLE_WEB_CLIENT_ID = '713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com';

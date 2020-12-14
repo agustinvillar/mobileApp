@@ -1,3 +1,4 @@
+import { DiscountType } from './../../providers/API/model/PaymentForEmail';
 import { API_URL } from './../../providers/constants';
 import { PaymentType, PaymentOrderType } from './../../providers/enums';
 import { Card } from './../../models/card';
@@ -284,11 +285,13 @@ export class PayTACheckoutPage {
       });
 
       this.cartProvider.emptyCart(); 
-      
+
       await this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
       if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
-        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
-      }      
+        const discount = this.discounts.filter(d => d.Type == DiscountType.DISCOUNT)[0];
+        const discountPercent = (discount && discount.Percent) ? discount.Percent : 0;
+        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent);
+      }
       this.user.didTakeAway = true;
       this.user.offerCupons = this.userProvider.getCurrentUser().offerCupons;
       this.userProvider.update(this.user);

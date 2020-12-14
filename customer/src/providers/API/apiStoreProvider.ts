@@ -1,3 +1,4 @@
+import { Discount } from './../../models/payment';
 import { GeneralProvider } from './general/general';
 import { API_URL } from './../constants';
 import { Injectable } from '@angular/core';
@@ -76,7 +77,9 @@ export class ApiStoreProvider {
     store: Store, 
     tableNumber: string | Number, 
     orders: Array<ItemSoftRestaurant>, 
-    observations?: string
+    observations?: string,
+    discountPercent? : number,
+    type? : 'takeaway' | 'mandarorden'
   }) {
     try {
       const token = await this.generalProvider.getJsonWebToken();
@@ -85,7 +88,9 @@ export class ApiStoreProvider {
         storeId: Number(data.store.softId), 
         tableNumber: data.tableNumber, 
         notes: data.observations || '',
-        orders: data.orders
+        orders: data.orders,
+        discountPercent : Number(data.discountPercent),
+        tipo : data.type
       };
       const options = {
         headers: new HttpHeaders()

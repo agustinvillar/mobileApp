@@ -1,3 +1,4 @@
+import { Discount } from './../../models/payment';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { ApiStoreProvider } from '../API/apiStoreProvider';
@@ -62,7 +63,7 @@ export class SRIntegrationProvider {
     return this.externalOrderCollection.doc(takeAwayOpeningId).ref.get();
   }
 
-  async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, paymentId: number) {
+  async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, discount? : number) {
     let createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
 
     await this.sendOrdersToSoftRestaurant({
@@ -70,19 +71,9 @@ export class SRIntegrationProvider {
       orders: takeAwayOpening.orders,
       tableNumber: createdTableNumber, 
       takeAwayOpening: takeAwayOpening,
-      takeAwayExtras: takeAwayOpening.extras
+      takeAwayExtras: takeAwayOpening.extras,
+      discountPercent : discount
     });
-    
-    await this.sendCCPaymentToSoftRestaurant({
-      store: store, 
-      totalToPay: takeAwayOpening.totalToPay, 
-      paymentId: paymentId, 
-      takeAwayOpeningId: takeAwayOpening.id, 
-      tableNumber: createdTableNumber,
-      TAOrderId: takeAwayOpening.orders[0].id
-    });
-
-    this.closeTakeAwayTable(store, createdTableNumber, takeAwayOpening.id);
   }
 
   async openTable(store: Store, tableOpening: TableOpening) {
@@ -207,7 +198,6 @@ export class SRIntegrationProvider {
   async openTakeAwayTable(store: Store, takeAwayOpeningId: string): Promise<string> {
     try {
       const tableNumber = this.TA_TABLE_PREFIX + takeAwayOpeningId.slice(takeAwayOpeningId.length - this.TA_TABLE_LENGTH);
-      await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, this.TA_TABLE_CAPACITY);
 
       const createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       await this.externalOrderCollection.doc(takeAwayOpeningId).set({
@@ -262,7 +252,8 @@ export class SRIntegrationProvider {
     tableNumber: string | Number, 
     tableOpening?: TableOpening, 
     takeAwayOpening?: TakeAwayOpening,
-    takeAwayExtras?: Extra[]
+    takeAwayExtras?: Extra[],
+    discountPercent? : number
   }) {
     try {
       let softOrders = this.convertOrdersToSoftRestaurant(data.orders, data.takeAwayExtras);
@@ -280,7 +271,9 @@ export class SRIntegrationProvider {
         store: data.store, 
         tableNumber: data.tableNumber, 
         orders: softOrders, 
-        observations: observations
+        observations: observations,
+        discountPercent : data.discountPercent,
+        type : data.takeAwayOpening ? 'takeaway' : 'mandarorden'
       });
 
       data.tableOpening ? 
