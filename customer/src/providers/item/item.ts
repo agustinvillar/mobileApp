@@ -95,6 +95,14 @@ export class ItemProvider {
     return this.items;
   }
 
+  getAllMenus(){
+    return this.allMenus;
+  }
+
+  getAllPreloadedMenus(){
+    return this.allPreloadedMenus;
+  }
+
   getAllMemoryNoStore() {
     return this.allItems;
   }
