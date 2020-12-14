@@ -99,7 +99,8 @@ export class TableProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if(totalToPay > 0 || this.currentTableFamily.hasActiveBookOrders){
+    
+    if (totalToPay > 0 || this.currentTableFamily.hasActiveBookOrders) {
       if (tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
         tableOpening.cutleryPriceTotal = Number((this.currentTableFamily.culteryPricePerHead * tableOpening.culteryPriceAmount).toFixed(2));
         totalToPay += tableOpening.cutleryPriceTotal;
@@ -115,26 +116,22 @@ export class TableProvider {
       if (!tableOpening.offerCupon) {
         tableOpening.discountAmmount = 0;
       } else {
-        let discountAmmount = 0;
         if (tableOpening.offerCupon.discountNumber) {
           tableOpening.discountAmmount = Math.min(totalToPay, tableOpening.offerCupon.discountNumber);
         }else if (tableOpening.offerCupon.discountPercent && tableOpening.offerCupon.discountPercent > 0 && tableOpening.offerCupon.discountPercent < 100) {
           tableOpening.discountAmmount = totalToPay * tableOpening.offerCupon.discountPercent / 100;
         }
-        totalToPay = totalToPay - discountAmmount;
-        if (totalToPay < 0) {
-          totalToPay = 0;
+
+        //Si aplica tocar el recargo.
+        const discountAmountSurcharge = Math.min(tableOpening.discountAmmount, totalToPay + tableOpening.surcharge);
+        if (tableOpening.surcharge && totalToPay <= discountAmountSurcharge) {
+          tableOpening.surcharge = 0;
+          tableOpening.tipAmount = 0;
+          tableOpening.tipPercentage = 0;
         }
+        
         totalToPay = totalToPay - tableOpening.discountAmmount;
       }
-    }
-
-    //Si aplica tocar el recargo.
-    const discountAmountSurcharge = Math.min(tableOpening.discountAmmount, totalToPay + tableOpening.surcharge);
-    if (tableOpening.surcharge && totalToPay <= discountAmountSurcharge) {
-      tableOpening.surcharge = 0;
-      tableOpening.tipAmount = 0;
-      tableOpening.tipPercentage = 0;
     }
 
     this.calculateTip(tableOpening, totalToPay);
