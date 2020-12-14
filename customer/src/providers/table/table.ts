@@ -415,9 +415,7 @@ export class TableProvider {
 
   checkSoft(tableOpening) {
     this.storeProvider.getStoreById(tableOpening.storeId).then((store: Store) => {
-      if (store.softIntegrated && store.softName && store.softId) {
-        this.srIntegrationProvider.openTable(store, tableOpening);
-      }
+      this.srIntegrationProvider.openTable(store, tableOpening);
     }, err => {
       throw err;
     });

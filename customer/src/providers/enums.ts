@@ -70,12 +70,17 @@ export enum SoundNotificationType {
     PAYMENT_RECIEVED = 'paymentReceived',
     NEW_BOOKING = 'newBooking',
     CANCELED_BOOKING = 'canceledBooking',
-  }
+}
+  
+export enum UpdateType {
+    ADD = 'ADD',
+    CANCEL = 'CANCEL'
+}
 
-  export enum StoreIntegration {
+export enum StoreIntegration {
     NONE = "Ninguno",
     SOFTRESTORAN = "SoftRestaurant",
     DELISOFT_1 = "Delisoft 1",
     DELISOFT_2 = "Delisoft 2",
     ICG = "ICG",
-  } 
+} 

@@ -1,9 +1,8 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
-import { ISrOpening } from "./srOpening";
 import { Extra } from "./extra";
 
-export class TableOpening implements ISrOpening{
+export class TableOpening {
   observations?: string;
   id?: string;
   userId?: string;
