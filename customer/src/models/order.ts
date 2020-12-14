@@ -37,5 +37,4 @@ export class Order {
   paidBy?: string;
   extras?: Array<Extra>;
   couponDiscount?: { code: string, amount: number };
-  tableNumber?:number;
 }
