@@ -833,8 +833,7 @@ export class HomePage {
   }
 
   async filterByPromotions() {
-    let auxFilteredStores = await this.getIfStoreHasCatOrItemsWithPromotions();
-    this.filteredStoreList = auxFilteredStores;
+    this.filteredStoreList = await this.getIfStoreHasCatOrItemsWithPromotions();
   }
 
   async getIfStoreHasCatOrItemsWithPromotions() {
@@ -844,8 +843,7 @@ export class HomePage {
     let storeMenu: RestoMenu;
     let storePreloadedMenu: PreLoadedMenu;
     for (let i = 0; i < this.filteredStoreList.length; i++) {
-      let storePushed1 = false;
-      let storePushed2 = false;
+      let storePushed = false;
       const store = this.filteredStoreList[i];
       storeMenu = allMenus.find(am => { return am.storeId == store.id });
       if (storeMenu && storeMenu.restoMenuType) {
@@ -864,41 +862,51 @@ export class HomePage {
             const cats = storePreloadedMenu.categories[l];
             let categoryFind = store.categoryStore.find(c => c.id == cats.catId)
             categories.push(categoryFind);
-            for (let z = 0; z < cats.items.length; z++) {
-              const item = cats.items[z];
-              let itemFound = this.itemList.find(i => i.id == item.id);
-              if (itemFound.promotions && itemFound.promotions.activated && itemFound.isActive && !storePushed1) {
-                filterAux.push(store);
-                storePushed1 = true;
+            if(!storePushed){
+              for (let z = 0; z < cats.items.length; z++) {
+                const item = cats.items[z];
+                let itemFound = this.itemList.find(i => i.id == item.id);
+                if (itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
+                  filterAux.push(store);
+                  storePushed = true;
+                  break;
+                }
               }
             }
           }
-          if (categories[0]) {
+          if (categories[0] && !storePushed) {
             for (let n = 0; n < categories[0].length; n++) {
               const cat = categories[0][n];
-              if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed1) {
+              if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed) {
                 filterAux.push(store);
-                storePushed1 = true;
+                storePushed = true;
+                break;
               }
             }
           }
         }
       }
       else {
-        for (let i = 0; i < store.categoryStore.length; i++) {
-          const category = store.categoryStore[i];
-          if (category.promotions && category.promotions.activated && category.isActive && !storePushed2) {
-            filterAux.push(store);
-            storePushed2 = true;
+        if(!storePushed){
+          for (let i = 0; i < store.categoryStore.length; i++) {
+            const category = store.categoryStore[i];
+            if (category.promotions && category.promotions.activated && category.isActive) {
+              filterAux.push(store);
+              storePushed = true;
+              break;
+            }
           }
         }
         let items: any;
         items = this.itemList.filter(i => { return i.storeId == store.id });
-        for (let i = 0; i < items.length; i++) {
-          const item = items[i];
-          if (item.promotions && item.promotions.activated && item.isActive && !storePushed2) {
-            filterAux.push(store);
-            storePushed2 = true;
+        if(!storePushed){
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            if (item.promotions && item.promotions.activated && item.isActive) {
+              filterAux.push(store);
+              storePushed = true;
+              break;
+            }
           }
         }
       }
