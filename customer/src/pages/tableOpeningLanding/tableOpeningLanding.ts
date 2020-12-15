@@ -228,7 +228,7 @@ export class TableOpeningLandingPage {
   }
 
   hasConsumption() {
-    return this.tableProvider.calculateTotalToPay(this.tableOpened) > 0 || this.tableOpened.offerCupon;
+    return this.tableOpened.orders && this.tableOpened.orders.length > 0;
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {

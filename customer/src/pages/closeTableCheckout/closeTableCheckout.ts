@@ -489,14 +489,11 @@ export class CloseTableCheckoutPage {
   }
 
   closeTable() {
-    this.loadingProvider.present();
     this.commonCodeProvider.clickButtonCall(async () => {
       if (!this.validate()) return;
 
       this.cartProvider.clearCart();      
-      await this.calculateTotalToPay();      
-      this.loadingProvider.dismiss();
-      
+      await this.calculateTotalToPay();            
       if (this.totalToPay === 0) return this.payWithCoupon();
 
       switch (this.payMethod) {
