@@ -348,7 +348,7 @@ export class OrderProvider {
       isReviewed: false,
       store: {
         id: order.store.id,
-        name: order.store.id,
+        name: order.store.name,
         logoImage: order.store.logoImage || ''
       },
       extras: data.takeAwayOpening.extras
