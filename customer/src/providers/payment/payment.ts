@@ -316,6 +316,22 @@ export class PaymentProvider {
     });
   }
 
+  async payWithCoupon(data: {
+    storeId: string,
+    type: PaymentOrderType,
+    entity: string,
+    offerCupons: OfferCupon[],
+    discountAmount: number
+  }): Promise<number> {
+    const token = await this.generalProvider.getJsonWebToken();
+    const url = API_URL + '/api/Payments/ZeroPayment';
+    const options = { 
+      headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
+    };
+    const body = data;
+    return this.http.post<any>(url, body, options).toPromise();
+  }
+
   private getPaymentPage(store?: Store): any {
     if (store && store.paymentProvider)
 

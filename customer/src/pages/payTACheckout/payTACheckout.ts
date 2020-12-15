@@ -188,7 +188,26 @@ export class PayTACheckoutPage {
     this.hideDetail = !this.hideDetail;
   }
 
+  async payWithCoupon() {
+    await this.checkCouponUse();
+    try {
+      const paymentId: number = await this.paymentProvider.payWithCoupon({
+        storeId: this.store.id,
+        type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
+        entity: this.entityId,
+        offerCupons: [ this.takeAwayOpening.offerCupon ],
+        discountAmount: this.takeAwayOpening.discountAmmount
+      });
+      this.completeTakeAway(paymentId);
+    } catch(e) {
+      this.revertPayment();
+    }
+  }
+
   async payWithCard() {
+    if (this.payMethod !== Enums.PaymentType.TARJETA) 
+      return this.swalProvider.showInfo(ERROR_SELECT_CARD, 'error');
+
     await this.checkCouponUse();    
     this.loadingProvider.dismiss();
     let total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
@@ -208,15 +227,19 @@ export class PayTACheckoutPage {
       discountAmount: this.takeAwayOpening.discountAmmount
     }, paymentId => {
       this.completeTakeAway(paymentId);
-    }, async() => {
-      this.loadingProvider.present();
-      await this.revertUsedCoupon();
-      this.calculateTotalToPay();
-      this.commonCodeProvider.buttonClickedFalse();
-      this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(ERROR_PAYMENT_FAILED, 'error');
+    }, () => {
+      this.revertPayment();
     });
     modal.present();
+  }
+
+  async revertPayment() {
+    this.loadingProvider.present();
+    await this.revertUsedCoupon();
+    this.calculateTotalToPay();
+    this.commonCodeProvider.buttonClickedFalse();
+    this.loadingProvider.dismiss();
+    this.swalProvider.showInfo(ERROR_PAYMENT_FAILED, 'error');
   }
 
   ionViewDidLoad() {
@@ -244,7 +267,7 @@ export class PayTACheckoutPage {
     }
   }
 
-  async completeTakeAway(paymentId) {
+  async completeTakeAway(paymentId: number) {
     try {
       this.loadingProvider.present();
       if (this.isBooking) {
@@ -299,7 +322,6 @@ export class PayTACheckoutPage {
     } catch(e) {
       await this.revertUsedCoupon();
       this.logError('completeTakeAway', e);
-      throw(e);
     }
   }
 
@@ -319,47 +341,48 @@ export class PayTACheckoutPage {
   }
 
   buy() {
-    this.commonCodeProvider.clickButtonCall(() => {
-      this.loadingProvider.present();
-      if (this.cards && this.cards.length == 0) {
-        this.loadingProvider.dismiss();
-        this.commonCodeProvider.buttonClickedFalse();
-        return this.swalProvider.showInfo(ERROR_NO_CARDS, 'error');
-      }
-      if (this.payMethod == undefined || this.payMethod.length == 0) {
-        this.loadingProvider.dismiss();
-        this.commonCodeProvider.buttonClickedFalse();
-        return this.swalProvider.showInfo(ERROR_SELECT_PAYMENT_METHOD, 'error');
-      }
-      if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
-        this.loadingProvider.dismiss();
-        this.commonCodeProvider.buttonClickedFalse();
-        return this.swalProvider.showInfo(ERROR_SELECT_CARD, 'error');
-      }
-      this.checkTime().then(res => {
-        let checkTime = res;
-        if(this.isBooking){
-          this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT');
-        }
-        else{
-          this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
-        }
-        if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
-          this.takeAwayOpening.takeAwayHour = this.orderHour;
-          this.takeAwayOpening.userName = this.user.name;
-          this.takeAwayOpening.payMethod = this.payMethod;
-          this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-          this.calculateTotalToPay();
-          if (this.payMethod == Enums.PaymentType.TARJETA) {
-            this.payWithCard();
-          }
-        } else {
-          if(!this.orderHour || this.orderHour == "") 
-            this.errorText = ERROR_MUST_INDICATE_TIME;
+    this.commonCodeProvider.clickButtonCall(async() => {
+      this.loadingProvider.present();      
+
+      if (this.takeAwayOpening.paySurcharge) {
+        if (this.cards && this.cards.length == 0) {
+          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
-          this.swalProvider.showInfo(this.errorText, 'error');
+          return this.swalProvider.showInfo(ERROR_NO_CARDS, 'error');
         }
-      });
+        if (this.payMethod == undefined || this.payMethod.length == 0) {
+          this.loadingProvider.dismiss();
+          this.commonCodeProvider.buttonClickedFalse();
+          return this.swalProvider.showInfo(ERROR_SELECT_PAYMENT_METHOD, 'error');
+        }
+        if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
+          this.loadingProvider.dismiss();
+          this.commonCodeProvider.buttonClickedFalse();
+          return this.swalProvider.showInfo(ERROR_SELECT_CARD, 'error');
+        }
+      }
+
+      const checkTime = await this.checkTime();
+      this.isBooking ?
+        this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
+        this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
+      
+      if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
+        this.takeAwayOpening.takeAwayHour = this.orderHour;
+        this.takeAwayOpening.userName = this.user.name;
+        this.takeAwayOpening.payMethod = this.payMethod;
+        this.takeAwayOpening.storeLogoImage = this.store.logoImage;
+        this.calculateTotalToPay();
+        
+        this.takeAwayOpening.paySurcharge ?
+          this.payWithCard() :
+          this.payWithCoupon();
+      } else {
+        if(!this.orderHour || this.orderHour == "") 
+          this.errorText = ERROR_MUST_INDICATE_TIME;
+        this.commonCodeProvider.buttonClickedFalse();
+        this.swalProvider.showInfo(this.errorText, 'error');
+      }
     })
   }
 

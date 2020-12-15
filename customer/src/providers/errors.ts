@@ -64,3 +64,4 @@ export const ERROR_CARD_REMOVAL = 'Error al borrar la tarjeta, vuelve intentarlo
 export const ERROR_NO_CARDS = 'No tienes tarjetas para pagar.';
 export const ERROR_SELECT_PAYMENT_METHOD = 'Seleccione método de pago por favor.';
 export const ERROR_SELECT_CARD = 'Seleccione una tarjeta por favor.';
+export const ERROR_ADD_CARD = 'Para continuar con el pago debe agregar una tarjeta';
