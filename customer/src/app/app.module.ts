@@ -12,6 +12,7 @@ import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -359,6 +360,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     StatusBar,
     NativeGeocoder,
     Diagnostic,
+    PhotoViewer,
     SplashScreen,
     FirebaseAnalytics,
     Network,
