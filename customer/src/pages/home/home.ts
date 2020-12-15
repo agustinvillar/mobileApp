@@ -41,6 +41,8 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { RestoMenu } from '../../models/restoMenu';
+import { PreLoadedMenu } from '../../models/preLoadedMenu';
 
 @Component({
   selector: 'page-home',
@@ -126,6 +128,8 @@ export class HomePage {
   filterSingleCategory: boolean = false;
   filterCount: number = 0;
   filterPriceRange: boolean = false;
+  filterPromotions: boolean = false;
+  filterDiscounts: boolean = false;
   filterByIMMAutho: boolean;
   priceRange: any = {
     upper: 2500,
@@ -168,7 +172,7 @@ export class HomePage {
   navigation: number = 0;
   arrayBookings: any;
   currentOrderSubscription: Subscription;
-
+  itemsByStore: any;
   pageFirstLoad: boolean = true;
   marketPlace: Market;
 
@@ -531,6 +535,8 @@ export class HomePage {
 
           this.filterAvailable = data.availability;
           this.filterOpen = data.open;
+          this.filterPromotions = data.promotions;
+          this.filterDiscounts = data.discounts;
           this.priceRange = data.priceRange;
           if (this.priceRange.upper != 2500 || this.priceRange.lower != 100)
             this.filterPriceRange = true;
@@ -820,6 +826,94 @@ export class HomePage {
     return this.commonCodeProvider.storeIsOpen(store, time).status != false;
   }
 
+  filterByCardDiscounts(){
+    this.filteredStoreList = this.filteredStoreList.filter((store: Store)=>{
+      return store.cardDiscounts && store.cardDiscounts.length > 0;
+    });
+  }
+
+  async filterByPromotions() {
+    this.filteredStoreList = await this.getIfStoreHasCatOrItemsWithPromotions();
+  }
+
+  async getIfStoreHasCatOrItemsWithPromotions() {
+    let filterAux = [];
+    let allMenus = this.itemProvider.getAllMenus();
+    let allPreloadedMenus = this.itemProvider.getAllPreloadedMenus();
+    let storeMenu: RestoMenu;
+    let storePreloadedMenu: PreLoadedMenu;
+    for (let i = 0; i < this.filteredStoreList.length; i++) {
+      let storePushed = false;
+      const store = this.filteredStoreList[i];
+      storeMenu = allMenus.find(am => { return am.storeId == store.id });
+      if (storeMenu && storeMenu.restoMenuType) {
+        if (storeMenu.restoMenuType.menuGlobalRef) {
+          storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuGlobalRef.id });
+        }
+        else if (storeMenu.restoMenuType.menuTableOpeningRef) {
+          storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuTableOpeningRef.id })
+        }
+        else if (storeMenu.restoMenuType.menuTakeAwayRef) {
+          storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuTakeAwayRef.id })
+        }
+        if (storePreloadedMenu) {
+          let categories = [];
+          for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
+            const cats = storePreloadedMenu.categories[l];
+            let categoryFind = store.categoryStore.find(c => c.id == cats.catId)
+            categories.push(categoryFind);
+            if(!storePushed){
+              for (let z = 0; z < cats.items.length; z++) {
+                const item = cats.items[z];
+                let itemFound = this.itemList.find(i => i.id == item.id);
+                if (itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
+                  filterAux.push(store);
+                  storePushed = true;
+                  break;
+                }
+              }
+            }
+          }
+          if (categories[0] && !storePushed) {
+            for (let n = 0; n < categories[0].length; n++) {
+              const cat = categories[0][n];
+              if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed) {
+                filterAux.push(store);
+                storePushed = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+      else {
+        if(!storePushed){
+          for (let i = 0; i < store.categoryStore.length; i++) {
+            const category = store.categoryStore[i];
+            if (category.promotions && category.promotions.activated && category.isActive) {
+              filterAux.push(store);
+              storePushed = true;
+              break;
+            }
+          }
+        }
+        let items: any;
+        items = this.itemList.filter(i => { return i.storeId == store.id });
+        if(!storePushed){
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            if (item.promotions && item.promotions.activated && item.isActive) {
+              filterAux.push(store);
+              storePushed = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+    return filterAux;
+  }
+
   onlyAvailable() {
     this.AvailablefilterButtonColor = "#ffffff";
     this.AvailablefilterButtonTextColor = "#ffa07a";
@@ -907,6 +1001,8 @@ export class HomePage {
     this.filterSingleCategory = false;
     this.filterPriceRange = false;
     this.filterOpen = false;
+    this.filterPromotions = false;
+    this.filterDiscounts = false;
     this.filterClose = false;
     this.filterStar = false;
     this.filterAvailable = false;
@@ -1052,6 +1148,16 @@ export class HomePage {
     }
     if (this.filterOpen) {
       this.onlyOpen();
+      this.filterCount++;
+      filterApplied = true;
+    }
+    if (this.filterDiscounts){
+      this.filterByCardDiscounts();
+      this.filterCount++;
+      filterApplied = true;
+    }
+    if(this.filterPromotions){
+      await this.filterByPromotions();
       this.filterCount++;
       filterApplied = true;
     }
