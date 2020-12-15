@@ -335,7 +335,7 @@ export class CloseTableCheckoutPage {
     this.commonCodeProvider.buttonClickedFalse();
     this.swalPaymentApproved();
     this.notificationProvider.addSoundNotification(this.store.id, Enums.SoundNotificationType.PAYMENT_RECIEVED, null, null);
-    this.closeTableAndGoHome(paymentId);
+    this.executeCloseTableTransaction(paymentId);
   }
 
   async payWithCoupon() {
@@ -387,14 +387,6 @@ export class CloseTableCheckoutPage {
     if (!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
   }
 
-  closeTableAndGoHome(paymentId) {
-    this.tableProvider.getTableFamilyFromIdQuery(this.tableFamily.id).then(res => {
-      let aux: any = res;
-      this.tableFamily = aux;
-      this.executeCloseTableTransaction(paymentId)
-    })
-  }
-
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
     this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.famOrders, this.tableOpening.payingForAll)
@@ -434,7 +426,7 @@ export class CloseTableCheckoutPage {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "CloseTableCheckoutPage",
-          function: "closeTableAndGoHome L186",
+          function: "executeCloseTableTransaction L186",
           module: "mobileApp"
         }
         this.resumeListeningToSubscription();

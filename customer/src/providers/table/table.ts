@@ -500,7 +500,7 @@ export class TableProvider {
           let family = doc.data();
           let someonePayingForAll = false;
           let tToChange;
-          const store: Store = await this.storeProvider.getStoreById(family.storeId);
+
           family.tableOpenings.forEach(t => {
             if (t.id != tableOpening.id && t.payingForAll && !t.closed) someonePayingForAll = true;
             if (t.id == tableOpening.id) {
