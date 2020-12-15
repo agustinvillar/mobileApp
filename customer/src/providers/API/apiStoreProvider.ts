@@ -89,7 +89,7 @@ export class ApiStoreProvider {
         tableNumber: data.tableNumber, 
         notes: data.observations || '',
         orders: data.orders,
-        discountPercent : Number(data.discountPercent),
+        porcentajeDescuento : Number(data.discountPercent),
         tipo : data.type
       };
       const options = {

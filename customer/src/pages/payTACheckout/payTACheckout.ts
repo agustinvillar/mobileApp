@@ -288,7 +288,7 @@ export class PayTACheckoutPage {
 
       await this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
       if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
-        const discount = this.discounts.filter(d => d.Type == DiscountType.DISCOUNT)[0];
+        const discount = this.discounts.filter(d => d.Type.valueOf() == DiscountType.DISCOUNT.valueOf())[0];
         const discountPercent = (discount && discount.Percent) ? discount.Percent : 0;
         this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent);
       }
