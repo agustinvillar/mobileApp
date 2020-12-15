@@ -62,7 +62,7 @@ export class SRIntegrationProvider {
     return this.externalOrderCollection.doc(takeAwayOpeningId).ref.get();
   }
 
-  async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, paymentId: number) {
+  async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, paymentId: number, discountPercent? : number) {
     let createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
 
     await this.sendOrdersToSoftRestaurant({
@@ -70,7 +70,8 @@ export class SRIntegrationProvider {
       orders: takeAwayOpening.orders,
       tableNumber: createdTableNumber, 
       takeAwayOpening: takeAwayOpening,
-      takeAwayExtras: takeAwayOpening.extras
+      takeAwayExtras: takeAwayOpening.extras,
+      discountPercent : discountPercent
     });
     
     await this.sendCCPaymentToSoftRestaurant({
@@ -262,7 +263,8 @@ export class SRIntegrationProvider {
     tableNumber: string | Number, 
     tableOpening?: TableOpening, 
     takeAwayOpening?: TakeAwayOpening,
-    takeAwayExtras?: Extra[]
+    takeAwayExtras?: Extra[],
+    discountPercent? : number
   }) {
     try {
       let softOrders = this.convertOrdersToSoftRestaurant(data.orders, data.takeAwayExtras);
@@ -280,7 +282,8 @@ export class SRIntegrationProvider {
         store: data.store, 
         tableNumber: data.tableNumber, 
         orders: softOrders, 
-        observations: observations
+        observations: observations,
+        discountPercent : data.discountPercent
       });
 
       data.tableOpening ? 
