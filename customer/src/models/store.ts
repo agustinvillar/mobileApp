@@ -20,6 +20,7 @@ export class Store {
   bookingGuestQty?:number;
   maxUsQty?: number;
   canIopen?:boolean;
+  cardDiscounts?:any;
   categoryStore?: Array<CategoryStore>;
   city?: Cities;
   closedDay?: string;
