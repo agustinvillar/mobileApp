@@ -388,7 +388,7 @@ export class TableOpeningLandingPage {
     if (swalRes.value) {
       try {
         this.loadingProvider.present();
-        let validCoupon = this.offerCuponProvider.checkCoupon(swalRes.value, this.user.offerCupons);
+        let validCoupon = this.offerCuponProvider.checkCoupon(swalRes.value, this.user.offerCupons, this.store.id);
         if (!validCoupon) { throw ERROR_TRY_AGAIN; }
         
         await this.userProvider.addOfferCupon({ 

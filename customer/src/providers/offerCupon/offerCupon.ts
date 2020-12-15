@@ -13,7 +13,7 @@ import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { ErrorLog } from '../../models/ErrorLog';
 
 import { UpdateType } from '../../providers/enums';
-import { ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS } from '../errors';
+import { ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_WRONG_STORE_COUPON } from '../errors';
 import { API_URL } from '../constants';
 
 @Injectable()
@@ -87,7 +87,7 @@ export class OfferCuponProvider {
     return activeCoupons;
   }
 
-  checkCoupon(code: string, userCoupons: OfferCuponUser[]) {
+  checkCoupon(code: string, userCoupons: OfferCuponUser[], storeId?: string) {
     try {
       if (!this.activeCoupons) return null;
 
@@ -101,6 +101,18 @@ export class OfferCuponProvider {
       ) {
         throw ERROR_USED_COUPON;
       }
+
+      if (storeId) {
+        let couponFound;
+        for (let i = 0; i < validCupon.stores.length; i++) {
+          if (validCupon.stores[i].storeId === storeId) {
+            couponFound = true;
+            break;
+          }          
+        }   
+        if (!couponFound) throw ERROR_WRONG_STORE_COUPON;
+      }
+
       return validCupon;
     } catch (error) {
       throw error;
