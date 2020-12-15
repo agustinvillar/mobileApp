@@ -282,7 +282,7 @@ export class PayTACheckoutPage {
       if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
         const discount = this.discounts.filter(d => d.Type.valueOf() == DiscountType.DISCOUNT.valueOf())[0];
         const discountPercent = (discount && discount.Percent) ? Number(discount.Percent) : 0;
-        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent);
+        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId, discountPercent);
       }
 
       this.markCodeAsUsed();
