@@ -331,7 +331,7 @@ export class CloseTableCheckoutPage {
     this.swalPaymentDeclined();
   }
 
-  paymentApproved(paymentId: number) {
+  paymentApproved(paymentId: number) {    
     this.commonCodeProvider.buttonClickedFalse();
     this.swalPaymentApproved();
     this.notificationProvider.addSoundNotification(this.store.id, Enums.SoundNotificationType.PAYMENT_RECIEVED, null, null);
@@ -355,7 +355,6 @@ export class CloseTableCheckoutPage {
     } catch(e) {
       this.paymentDeclined();
     }
-    this.loadingProvider.dismiss();
   }
 
   async payWithCreditCard() {
@@ -397,7 +396,6 @@ export class CloseTableCheckoutPage {
   }
 
   executeCloseTableTransaction(paymentId) {
-
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
     this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.famOrders, this.tableOpening.payingForAll)
       .then(tableFamily => {
