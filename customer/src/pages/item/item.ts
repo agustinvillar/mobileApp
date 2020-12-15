@@ -14,6 +14,7 @@ import * as Enums from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { PhotoViewer } from '@ionic-native/photo-viewer';
 
 
 @Component({
@@ -53,7 +54,7 @@ export class ItemPage {
     public cartProvider: CartProvider, public platform: Platform, public events: Events,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider,
-    private commonCodeProvider: CommonCodeProvider
+    private commonCodeProvider: CommonCodeProvider, public photoViewer: PhotoViewer
   ) {
     this.loadingProvider.dismiss();
     this.item = navParams.get('item');
@@ -146,7 +147,8 @@ export class ItemPage {
     return cat;
   }
 
-  goBack() {
+  goBack(event) {
+    event.stopPropagation();
     this.nav.pop();
   }
 
@@ -276,6 +278,11 @@ export class ItemPage {
         }
       });
     }
+  }
+
+  viewItemPhoto(itemThumb){
+    if(itemThumb)
+      this.photoViewer.show(itemThumb, undefined, {share: false});
   }
 
   checkOptionsRestrictions(option: ItemVariable) {
