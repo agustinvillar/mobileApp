@@ -344,7 +344,7 @@
         </ion-col>
       </ion-row>
       <ng-container *ngIf="itemsFound">
-        <div *ngFor="let category of menu" class="category-container">
+        <div *ngFor="let category of filteredMenu" class="category-container">
           <ion-row *ngIf="category.items.length > 0" class="item-title">
             <ion-col>{{ category.name }}</ion-col>
             <div>
