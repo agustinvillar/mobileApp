@@ -803,7 +803,7 @@ export class CloseTableCheckoutPage {
     modal.present();
   }
 
-  onChangePaymentMethod() {
+  async onChangePaymentMethod() {
     this.loadingProvider.present();
     if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
@@ -811,9 +811,8 @@ export class CloseTableCheckoutPage {
     } else {
       this.propina = this.propina || this.DEFAULT_TIP;
     }
-    this.calculateTotalToPay().then(res=>{
-      this.loadingProvider.dismiss();
-    })
+    await this.calculateTotalToPay();
+    this.loadingProvider.dismiss();
   }
 
   selectCashOrPos() {
@@ -823,10 +822,8 @@ export class CloseTableCheckoutPage {
 
   selectCreditCard() {
     this.payMethod = PaymentType.TARJETA;
-    this.onChangePaymentMethod();
-    this.discounts = [];
     this.loadingDiscounts = true;
-    this.getDiscounts();
+    this.onChangePaymentMethod();
   }
   dismiss() {
     this.hideLoader();
