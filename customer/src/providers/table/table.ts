@@ -415,9 +415,7 @@ export class TableProvider {
 
   checkSoft(tableOpening) {
     this.storeProvider.getStoreById(tableOpening.storeId).then((store: Store) => {
-      if (store.softIntegrated && store.softName && store.softId) {
-        this.srIntegrationProvider.openTable(store, tableOpening);
-      }
+      this.srIntegrationProvider.openTable(store, tableOpening);
     }, err => {
       throw err;
     });
@@ -464,7 +462,7 @@ export class TableProvider {
             if (to.id != tableOpening.id && to.payingForAll) {
               throw to.userName + ERROR_PAY_FOR_ALL_ALREADY_PAYING;
             }
-            to.paidByOther = to.id != tableOpening.id && !to.isPayingFlow && !to.confirmationCash && paid;
+            to.paidByOther = to.id != tableOpening.id && !to.isPayingFlow && !to.confirmationCash && !to.paymentId && paid;
             to.payingForAll = to.id == tableOpening.id && paid;
           });
           return t.update(documentReference.ref, {

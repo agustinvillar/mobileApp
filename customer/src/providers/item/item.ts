@@ -32,6 +32,10 @@ export class ItemProvider {
     private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events,
   ) {
+
+  }
+
+  init(){
     let allItemsSub = this.allSnapshot().subscribe(res => {
       this.allItems = res;
       this.subsToAllItemSubject.next(res);
@@ -40,11 +44,16 @@ export class ItemProvider {
       this.allRecommendedItems = res;
     });
     this.storeProvider.listenToRestoMenus().subscribe(res => {
+      let aux:any = res;
+      if(aux && aux.length>0) this.allMenus = aux;
       this.getPreLoadedMenus();
       this.getRestoMenus();
     });
     this.storeProvider.listenToPreLoadedMenus().subscribe(res => {
+      let aux:any = res;
+      if(aux && aux.length>0) this.allPreloadedMenus = aux;
       this.getPreLoadedMenus();
+      this.getRestoMenus();
     });
     this.getPreLoadedMenus();
     this.getRestoMenus();
@@ -80,19 +89,27 @@ export class ItemProvider {
   getPreLoadedMenus() {
     this.storeProvider.getAllPreLoadedMenusOnce().then(res => {
       let aux: any = res;
-      this.allPreloadedMenus = aux;
+      if(aux && aux.length>0) this.allPreloadedMenus = aux;
     })
   }
 
   getRestoMenus() {
     this.storeProvider.getAllRestoMenus().then(res => {
       let aux: any = res;
-      this.allMenus = aux;
+      if(aux && aux.length>0) this.allMenus = aux;
     })
   }
 
   getAllMemory() {
     return this.items;
+  }
+
+  getAllMenus(){
+    return this.allMenus;
+  }
+
+  getAllPreloadedMenus(){
+    return this.allPreloadedMenus;
   }
 
   getAllMemoryNoStore() {
@@ -219,7 +236,7 @@ export class ItemProvider {
         return items;
       }
     } catch (err) {
-      return this.allRecommendedItems[store.id];
+      return store?this.allRecommendedItems[store.id]:[];
     }
   }
 
@@ -232,7 +249,6 @@ export class ItemProvider {
       if (a.class > b.class) { return 1; }
       return 0;
     });
-
     let recommendedItems = [];
     for (let index = 0; index < sortedStoreList.length; index++) {
       let items = await this.getStoreRecommended(sortedStoreList[index], null, quantity, view);
@@ -314,7 +330,8 @@ export class ItemProvider {
     if(!this.allPreloadedMenus){
       await this.getPreLoadedMenus();
     }
-    let restoMenu = this.allMenus.find(menu => {
+    let restoMenu;
+    if(this.allMenus) restoMenu = this.allMenus.find(menu => {
       return menu.storeId == storeId;
     });
     if (restoMenu) {

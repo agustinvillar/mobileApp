@@ -1,6 +1,7 @@
 import { CartItem } from "./cart-item";
 import * as Enums from '../providers/enums';
 import { Extra } from "./extra";
+import { Discount } from "./payment";
 
 export class Order {
   id?: string;
@@ -8,7 +9,7 @@ export class Order {
   total?: number;
   canCancel?: boolean;
   canDelete?: boolean;
-  address: string;
+  address?: string;
   deleted?: boolean;
   status?: Enums.orderStatus;
   madeAt?: string;
@@ -22,7 +23,8 @@ export class Order {
   tableOpeningFamilyId?: string;
   tableOpeningId?:string;
   takeAwayHour?: string;
-  orderType: string;
+  orderType: Enums.orderType;
+  orderDiscounts?: Discount[];
   guestComment?: string;
   bookingId?: any;
   orderDate?:string;
@@ -40,4 +42,5 @@ export class Order {
   loadDiscounts?:Array<any>;
   isMarket?:boolean;
   surcharge?:number;
+  totalWithCardDiscounts?: number;
 }
