@@ -313,7 +313,7 @@ export class CloseTableCheckoutPage {
   }
 
   async paymentFlowStart() {
-    this.disableBackButton = true;
+    this.tableOpening.isPayingFlow = true;
     this.stopListeningToSubscription();
     await this.tableProvider.transactionIsOnPayPage(this.tableOpening, true);
 
