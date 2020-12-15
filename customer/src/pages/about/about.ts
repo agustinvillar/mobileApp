@@ -263,7 +263,6 @@ export class AboutPage {
       this.itemProvider.subToStoreItems(this.store.id).subscribe(async res => {
         if (res.length === 0) { return; }
         let aux: any = res;
-        this.menu = [];
         if (this.restoMenu) {
           try {
             let menu;
@@ -312,6 +311,7 @@ export class AboutPage {
   }
 
   loadTraditionalMenu(aux) {
+    this.menu = [];
     let catego;
     let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
     categoryStoreArray = this.store.categoryStore.sort(function(a, b) {
