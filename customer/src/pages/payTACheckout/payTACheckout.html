@@ -191,7 +191,7 @@
     <div margin-bottom>
       <ion-row text-end>
         <ion-col *ngIf="takeAwayOpening.paySurcharge">
-          <h2>total: $ {{takeAwayOpening.totalToPay + this.surcharge - this.totalDiscounts()}}</h2>
+          <h2>total: $ {{(takeAwayOpening.totalToPay + this.surcharge - this.totalDiscounts()).toFixed(2)}}</h2>
         </ion-col>
         <ion-col *ngIf="!takeAwayOpening.paySurcharge">
           <h2>total: $ 0</h2>
