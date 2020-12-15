@@ -38,6 +38,7 @@ import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTI
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
+import { WAITING_STORE_PAYMENT_CONFIRMATION } from '../../providers/messages';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -147,7 +148,7 @@ export class CloseTableCheckoutPage {
         }
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
-          this.loading.present('Esperando confirmación del restaurante ...', false);
+          this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
         }
         if (this.tableOpening.cashPaymentConfirmed) {
           this.hideLoader();

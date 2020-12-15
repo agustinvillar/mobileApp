@@ -14,7 +14,7 @@
     </div>
 
     <ion-row class="main-actions-container">
-      <button ion-button block (click)="editOrder()" class="squared-button">
+      <button ion-button block (click)="editOrder()" class="squared-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/food_white_icon.svg"></ion-col>
           <ion-col>pedir comida</ion-col>
@@ -24,7 +24,7 @@
         </ion-row>
       </button>
 
-      <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button">
+      <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/ticket_icon.svg"></ion-col>
           <ion-col>
@@ -43,6 +43,7 @@
         (click)="shareTableQR()" 
         color="secondary-alternative"
         class="squared-button action-middle-margin"
+        [disabled]="disableContent"
       >
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/share_icon.svg"></ion-col>
@@ -54,14 +55,14 @@
       </button>
 
       <button *ngIf="host && tableOpeningFamily.tableOpenings.length>1" ion-button block (click)="seeGuests()"
-        color="secondary-alternative" class="squared-button">
+        color="secondary-alternative" class="squared-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/people_swal_icon.svg"></ion-col>
           <ion-col>ver invitados</ion-col>
         </ion-row>
       </button>
 
-      <button ion-button block (click)="mozo()" color="secondary-alternative" class="squared-button">
+      <button ion-button block (click)="mozo()" color="secondary-alternative" class="squared-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/bell_icon.svg"></ion-col>
           <ion-col>llamar al mozo</ion-col>
@@ -71,7 +72,7 @@
         </ion-row>
       </button>
 
-      <button ion-button block (click)="closeTable()" color="secondary-alternative" class="squared-button">
+      <button ion-button block (click)="closeTable()" color="secondary-alternative" class="squared-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/logout_icon.svg"></ion-col>
           <ion-col>pagar mesa</ion-col>
@@ -82,7 +83,7 @@
       </button>
     </ion-row>
     
-    <ion-row text-center class="footer-fixed">
+    <ion-row text-center class="footer-fixed" >
       <ion-col>
         <img src="../assets/icon/info_primary_icon.svg"/>
         <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>      

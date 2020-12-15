@@ -55,6 +55,7 @@ export class TableOpeningLandingPage {
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
+  disableContent = true;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public platform: Platform, public menuCtrl: MenuController,
@@ -106,7 +107,8 @@ export class TableOpeningLandingPage {
               this.events.publish('dismissJoinTable');
               if (!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash) {
                 this.hideLoader();
-              };
+                this.disableContent = false;
+              }
               this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
               if (this.host && this.tableOpeningFamily.newUser) {
                 this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
