@@ -113,7 +113,6 @@ export class CategoriesPage {
       this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
         if (res.length === 0) { return; }
         let aux: any = res;
-        this.menu = [];
         if (this.restoMenu) {
           try {
             let menu;
@@ -219,9 +218,24 @@ export class CategoriesPage {
     if (this.restoMenu.restoMenuType) {
       type = this.restoMenu.restoMenuType;
       if (type.differentMenuByCase) {
-        return this.itemProvider.findMenu(type.menuTableOpeningRef);
+        return this.findMenu(type.menuTableOpeningRef);
       } else {
-        return this.itemProvider.findMenu(type.menuGlobalRef);
+        return this.findMenu(type.menuGlobalRef);
+      }
+    } else {
+      throw 'err';
+    }
+  }
+
+  findMenu(typeToEvaluate) {
+    if (typeToEvaluate) {
+      let findMenu = this.allMenus.find(m => {
+        return m.id == typeToEvaluate.id;
+      });
+      if (findMenu) {
+        return findMenu;
+      } else {
+        throw 'err';
       }
     } else {
       throw 'err';
