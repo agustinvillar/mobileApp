@@ -260,7 +260,8 @@ export class PayTACheckoutPage {
         guestComment: this.guestComment, 
         incremental: incremental, 
         time: time, 
-        orderNum: orderNum
+        orderNum: orderNum,
+        isMarket: this.marketPlace
       });
 
       await this.orderProvider.addOrderFamily({ 

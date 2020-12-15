@@ -315,7 +315,8 @@ export class OrderProvider {
     guestComment: string, 
     incremental: number, 
     time: string, 
-    orderNum: string
+    orderNum: string,
+    isMarket?
   }) {
     let order = data.takeAwayOpening.orders[0];
     order.id = data.orderId;
@@ -351,7 +352,8 @@ export class OrderProvider {
         name: order.store.name,
         logoImage: order.store.logoImage || ''
       },
-      extras: data.takeAwayOpening.extras
+      extras: data.takeAwayOpening.extras,
+      isMarket: data.isMarket?true:false,
     });    
     return Promise.resolve(data.takeAwayOpening);
   }
