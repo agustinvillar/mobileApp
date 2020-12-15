@@ -99,7 +99,7 @@ export class OrdersPage {
         let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
         if (tableFam && !tableFam.closed) {
           this.isTable = true;
-          this.filteredOrders = this.orderProvider.loadOrdersTable(this.tableProvider.getCurrentTableOpening().id).sort(function (a, b) {
+          this.filteredOrders = this.orderProvider.loadOrdersTable(this.tableProvider.getCurrentTableOpening().id).sort(function(a, b) {
             if (a.orderDate > b.orderDate) { return -1 }
             if (a.orderDate < b.orderDate) { return 1 }
             return 0;
@@ -107,15 +107,16 @@ export class OrdersPage {
           this.filteredOrders.forEach(order => {
             this.shownDescriptions.push(order.orderNumber);
           });
+          this.canCancel();
         } else {
-          this.orders.forEach(order => this.getTableFamilyData(order));           
+          // this.orders.forEach(order => this.getTableFamilyData(order));           
           this.filterOrders();
         }
       }
     });
 
     //DO CLEAR ON VIEW LEAVE
-    this.canCancelInterval = this.commonCodeProvider.setInterval(() => {
+    this.canCancelInterval = setInterval(() => {
       this.canCancel();
     }, 10000);
   }
@@ -161,9 +162,9 @@ export class OrdersPage {
     });
   }
 
-  getPromotionsForItemCategory(categoryId, storeId){
-    let store = this.storeProvider.getStoresFromMemory().find(st=> st.id == storeId);
-    let cat = store.categoryStore.find(c => c.id == categoryId);
+  getPromotionsForItemCategory(categoryId, storeId) {
+    let store = this.storeProvider.getStoresFromMemory().find(st => st.id == storeId);
+    let cat = store ? store.categoryStore.find(c => c.id == categoryId) : null;
     return cat;
   }
 
@@ -178,18 +179,17 @@ export class OrdersPage {
   }
   hasDiscount(item) {
     return item.priceWithDiscount && item.priceWithDiscount > 0;
-  }  
+  }
   hasTADiscount(item) {
     return item.priceWithDiscountTA && item.priceWithDiscountTA > 0;
   }
+
+
 
   ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
-  }
-  ionViewDidLeave() {
-    this.canCancelInterval.clear();
   }
 
   goBack() {
@@ -210,10 +210,25 @@ export class OrdersPage {
   }
 
   filterOrders() {
-    this.filteredOrders = this.orderFilter == this.filters.takeAway ? 
-      this.filteredTakeAwayOrders : 
-      this.filteredTableOrders;
+    let takeAwayLength = this.filteredTakeAwayOrders.length;
+    let tableOrdersLength = this.filteredTableOrders.length;
+    this.filteredOrders = this.orderFilter == this.filters.takeAway ?
+      this.commonCodeProvider.cloneArray(this.filteredTakeAwayOrders).slice(0, takeAwayLength > 10 ? 10 : takeAwayLength) :
+      this.commonCodeProvider.cloneArray(this.filteredTableOrders).slice(0, tableOrdersLength > 10 ? 10 : tableOrdersLength);
   }
+
+  doInfinite(infiniteScroll) {
+    setTimeout(() => {
+      let takeAwayLength = this.filteredTakeAwayOrders.length;
+      let tableOrdersLength = this.filteredTableOrders.length;
+      let filterOrderLength = this.filteredOrders.length;
+      this.filteredOrders = this.orderFilter == this.filters.takeAway ?
+        this.commonCodeProvider.cloneArray(this.filteredTakeAwayOrders).slice(0, takeAwayLength > (filterOrderLength + 10) ? (filterOrderLength + 10) : takeAwayLength) :
+        this.commonCodeProvider.cloneArray(this.filteredTableOrders).slice(0, tableOrdersLength > (filterOrderLength + 10) ? (filterOrderLength + 10) : tableOrdersLength);
+      infiniteScroll.complete();
+    }, 500);
+  }
+
 
   filterAllOrders() {
     let stores = this.storeProvider.getStoresFromMemory();
@@ -221,7 +236,7 @@ export class OrdersPage {
     this.canDeleteOrder();
     if (this.orders) {
       this.timeNow = this.generalProvider.getCalculatedTime();
-      this.orders = this.orders.sort(function (a, b) {
+      this.orders = this.orders.sort(function(a, b) {
         if (a.orderDate > b.orderDate) { return -1 }
         if (a.orderDate < b.orderDate) { return 1 }
         return 0;
@@ -240,22 +255,35 @@ export class OrdersPage {
   getAmountsFromPayments() {
     return new Promise<void>(resolve => {
       this.orders.forEach(order => {
-        const payments = this.payments.filter(p => {
-          return p.taOpening ? p.taOpening.id == order.tableOpeningId
-            : p.tableOpening.id == order.tableOpeningId;
-        });
-        if (payments.length == 1)
-          order.total = payments[0].totalToPay;
+        this.getOrderPayment(order);
       });
       return resolve();
     });
   }
 
-  aMonthPassed(order){
+  getOrderPayment(order) {
+    const payments = this.payments.filter(p => {
+      return p.taOpening ? p.taOpening.id == order.tableOpeningId
+        : p.tableOpening.id == order.tableOpeningId;
+    });
+    if (payments.length == 1) {
+      if (order.orderType != Enums.orderType.Mesa) {
+        order.total = payments[0].totalToPay;
+        if (payments[0].discounts) order.loadDiscounts = payments[0].discounts;
+        if (payments[0].surcharge) order.surcharge = payments[0].surcharge;
+      }
+      return payments[0];
+    }
+    return null;
+  }
+
+
+
+  aMonthPassed(order) {
     let orderDate = moment(order.orderDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
     let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
     let duration = moment.duration(moment(now, 'YYYY-MM-DD HH:mm').diff(moment(orderDate, 'YYYY-MM-DD HH:mm'))).asMonths();
-    if (duration <= 1){
+    if (duration <= 1) {
       return true;
     }
     return false;
@@ -274,21 +302,37 @@ export class OrdersPage {
 
   canCancel() {
     this.timeNow = this.generalProvider.getCalculatedTime();
-    this.orders.forEach(order => {
-      let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
-      let madeAt = moment(order.madeAt, 'YYYY-MM-DD HH:mm');
-      let diffmade = this.timeNow.diff(madeAt, 'minutes');
-      if (diffmade <= 10) {
-        order.canCancel = true;
-      } else if (order.orderType == Enums.orderType.TakeAway && (diffmade <= TAKEAWAY_CANCEL_GRACE || orderTime.diff(this.timeNow, 'minutes') >= TAKEAWAY_CANCEL_LIMIT)) {
-        order.canCancel = true;
-      } else if (order.orderType == Enums.orderType.Reserva && orderTime.diff(this.timeNow, 'minutes') >= BOOKING_ORDER_CANCEL_LIMIT) {
-        order.canCancel = true;
-      } else {
-        order.canCancel = false;
-      }
-    });
+    if (this.filteredOrders) {
+      this.filteredOrders.forEach(order => {
+        this.checkTime(order);
+      });
+      this.orders.forEach(order => {
+        this.checkTime(order);
+      });
+      this.filteredTakeAwayOrders = this.orders.filter(order => {
+        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
+      });
+      this.filteredTableOrders = this.orders.filter(order => {
+        return order.orderType != this.orderTypes.TakeAway && !order.deleted && !order.items[0].isExtra;
+      });
+    }
   }
+
+  checkTime(order) {
+    let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
+    let madeAt = moment(order.madeAt, 'YYYY-MM-DD HH:mm');
+    let diffmade = this.timeNow.diff(madeAt, 'minutes');
+    if (order.orderType == Enums.orderType.Mesa && diffmade <= 10) {
+      order.canCancel = true;
+    } else if (order.orderType == Enums.orderType.TakeAway && (diffmade <= TAKEAWAY_CANCEL_GRACE || orderTime.diff(this.timeNow, 'minutes') >= TAKEAWAY_CANCEL_LIMIT)) {
+      order.canCancel = true;
+    } else if (order.orderType == Enums.orderType.Reserva && orderTime.diff(this.timeNow, 'minutes') >= BOOKING_ORDER_CANCEL_LIMIT) {
+      order.canCancel = true;
+    } else {
+      order.canCancel = false;
+    }
+  }
+
   filterBookingOrders() {
     this.filteredOrders = this.orders.filter(order => {
       return order.bookingId == this.booking.id
@@ -309,10 +353,10 @@ export class OrdersPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      this.commonCodeProvider.setTimeOut(function () { Swal.clickCancel(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function () { Swal.clickCancel(); }, 300));
+    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
   }
 
   cancelOrder(order: Order) {
@@ -361,8 +405,8 @@ export class OrdersPage {
         this.swalProvider.showInfo('El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ', 'error', null);
         this.hideLoader();
       }
-    },err=>{
-      this.swalProvider.showInfo(err,'error');
+    }, err => {
+      this.swalProvider.showInfo(err, 'error');
     });
   }
 
@@ -386,11 +430,10 @@ export class OrdersPage {
   cancel(order) {
     return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(async () => {
       this.store = await this.storeProvider.getStoreById(order.store.id);
-      
       if (order.orderType !== Enums.orderType.Reserva) {
         this.srIntegrationProvider.checkCancelSR(this.store, order);
         this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
-        this.notificationProvider.addSoundNotification(order.store.id, Enums.SoundNotificationType.CANCELED_ORDER,null, Number(order.address));
+        this.notificationProvider.addSoundNotification(order.store.id, Enums.SoundNotificationType.CANCELED_ORDER, null, Number(order.address));
       } else {
         const time = await this.generalProvider.getServerTime();        
         let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -424,49 +467,50 @@ export class OrdersPage {
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
     if (this.bookingSubscription) { this.bookingSubscription.unsubscribe() }
+    clearInterval(this.canCancelInterval);
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
   }
 
   seeReceipt(order: Order) {
-    let payment = this.paymentProvider.getPaymentByTableOpeningId(order.tableOpeningId);
+    let payment = this.getOrderPayment(order);
     if (payment) {
       this.navCtrl.push(ModalReceiptDetailsPage, { payment: payment });
     }
   }
 
-  hasReceipt(order: Order) {    
-    return (order.orderType == this.orderTypes.Reserva || order.status !== this.orderStatus.Preparando) 
+  hasReceipt(order: Order) {
+    return (order.orderType == this.orderTypes.Reserva || order.status !== this.orderStatus.Preparando)
       && !order.paidBy
       && !this.isTable;
   }
 
   async getTableFamilyData(order: Order) {
     if (this.isTable || !order.tableOpeningFamilyId) return;
-    
+
     let paidAll;
-    const table: TableOpeningFamily = await this.tableProvider.getTableFamilyFromIdQuery(order.tableOpeningFamilyId);          
+    const table: TableOpeningFamily = await this.tableProvider.getTableFamilyFromIdQuery(order.tableOpeningFamilyId);
     for (let i = 0; i < table.tableOpenings.length; i++) {
       let tableOpening = table.tableOpenings[i];
 
       if (tableOpening.id === order.tableOpeningId) {
         if (tableOpening.payingForAll) {
-          this.getTableDiscount(table, order); 
-          paidAll = true; 
-          break;        
+          this.getTableDiscount(table, order);
+          paidAll = true;
+          break;
         }
         this.getTableDiscount(tableOpening, order);
-      } else if (tableOpening.payingForAll) { 
-        order.paidBy = tableOpening.userName; 
+      } else if (tableOpening.payingForAll) {
+        order.paidBy = tableOpening.userName;
         return;
-      } 
+      }
     }
 
     if (paidAll) {
       const tableOrders: any = await this.orderProvider.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
       order.items = [];
-      tableOrders.forEach(tableOrder => { 
-        if (tableOrder.status === 'servido') { order.items = [ ...order.items, ...tableOrder.items ]; }
+      tableOrders.forEach(tableOrder => {
+        if (tableOrder.status === 'servido') { order.items = [...order.items, ...tableOrder.items]; }
       });
     }
   }
