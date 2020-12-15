@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController, Events} from 'ionic-angular';
+import { Navbar, ModalController, MenuController, Events } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
@@ -76,6 +76,7 @@ export class AboutPage {
   isTakeAwayOpen: boolean = true;
   promotions: Promotions[];
   showSign: boolean = true;
+  menuPushed: boolean = false;
   openText: string;
   navigation: number = 0;
   subscription: Subscription;
@@ -264,45 +265,55 @@ export class AboutPage {
         if (res.length === 0) { return; }
         let aux: any = res;
         this.menu = [];
+        if(this.navParams.get('menu')){
+          this.menu = this.navParams.get('menu');
+        }
         if (this.restoMenu) {
-          try {
-            let menu;
-            let items;
-            let category;
-            let allCats = this.categoryProvider.getCategories();
-            let findGeneralCat;
-            let loadedItems;
-            menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
-            let categories = await this.categoryProvider.returnAllCats(this.store.id);
-            this.menu = [];
-            for (let cat of menu.categories) {
-              items = [];
-              category = categories.find(c => {
-                return c.id == cat.catId;
-              });
-              items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
-              if (category) {
-                if(!category.customCategory){
-                  findGeneralCat = allCats.find(c=>{
-                    return c.id == category.id;
-                  });
-                  if(findGeneralCat) category = findGeneralCat;
-                }
-                if (items && items.length > 0) {
-                  loadedItems = true;
-                  this.menu.push({
-                    name: category.name,
-                    fileName: category.customCategory? category.thumbnail:category && category.fileName ? this.categoryRoute + category.fileName : '',
-                    promotion: category.promotions,
-                    items: items
-                  });
-                }
-              } 
+          if(!(this.menu.length > 0)){
+            try {
+              this.menuPushed = true;
+              let menu;
+              let items;
+              let category;
+              let allCats = this.categoryProvider.getCategories();
+              let findGeneralCat;
+              let loadedItems;
+              menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
+              let categories = await this.categoryProvider.returnAllCats(this.store.id);
+              this.menu = [];
+              for (let cat of menu.categories) {
+                items = [];
+                category = categories.find(c => {
+                  return c.id == cat.catId;
+                });
+                items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
+                if (category) {
+                  if(!category.customCategory){
+                    findGeneralCat = allCats.find(c=>{
+                      return c.id == category.id;
+                    });
+                    if(findGeneralCat) category = findGeneralCat;
+                  }
+                  if (items && items.length > 0) {
+                    loadedItems = true;
+                    this.menu.push({
+                      name: category.name,
+                      fileName: category.customCategory? category.thumbnail:category && category.fileName ? this.categoryRoute + category.fileName : '',
+                      promotion: category.promotions,
+                      items: items
+                    });
+                  }
+                } 
+              }
+              if(!loadedItems) this.loadTraditionalMenu(aux);
+              this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
+            } catch (err) {
+              this.menuPushed = false;
+              this.loadTraditionalMenu(aux);
             }
-            if(!loadedItems) this.loadTraditionalMenu(aux);
-            this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
-          } catch (err) {
-            this.loadTraditionalMenu(aux);
+          }
+          else{
+            this.hideLoader();
           }
         } else {
           this.loadTraditionalMenu(aux);
@@ -312,6 +323,7 @@ export class AboutPage {
   }
 
   loadTraditionalMenu(aux) {
+    this.menu = [];
     let catego;
     let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
     categoryStoreArray = this.store.categoryStore.sort(function(a, b) {
@@ -595,8 +607,9 @@ export class AboutPage {
       this.nav.push(ItemPage, {
         item: item,
         store: this.store,
-        isTakeAway: this.navigation == 2
-      })
+        isTakeAway: this.navigation == 2,
+        menu: this.menu
+      });
     } else {
       return;
     }

@@ -46,6 +46,7 @@ export class ItemPage {
   hasImage: boolean;
   priceTotal: number;
   dishesQuantity: Array<{ show: boolean }> = [{ show: true }];
+  menu: any;
 
 
 
@@ -66,6 +67,7 @@ export class ItemPage {
     this.recommendedOptions["isTA"] = this.isTakeAway;
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
+    this.menu = navParams.get('menu');
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
       let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
       if (cat.promotions && cat.promotions.activated) {
@@ -149,6 +151,7 @@ export class ItemPage {
 
   goBack(event) {
     event.stopPropagation();
+    this.nav.getPrevious().data.menu = this.menu;
     this.nav.pop();
   }
 
@@ -161,6 +164,7 @@ export class ItemPage {
       this.updatePriceTotal();
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking));
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
+      this.nav.getPrevious().data.menu = this.menu;
       this.nav.pop();
     } catch (error) {
       let errorText = "";
