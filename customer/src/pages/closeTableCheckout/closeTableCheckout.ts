@@ -571,9 +571,11 @@ export class CloseTableCheckoutPage {
       await this.calculateTotalToPay();
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);    
-    } catch (error) {
+    } catch (e) {
       this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error, 'error');
+      e.error && e.error.Message ?
+        this.swalProvider.showInfo(e.error.Message, 'error') :
+        this.swalProvider.showInfo(e, 'error');
     }
   }
 
