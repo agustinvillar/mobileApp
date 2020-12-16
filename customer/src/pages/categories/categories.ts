@@ -113,7 +113,6 @@ export class CategoriesPage {
       this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
         if (res.length === 0) { return; }
         let aux: any = res;
-        this.menu = [];
         if (this.restoMenu) {
           try {
             let menu;

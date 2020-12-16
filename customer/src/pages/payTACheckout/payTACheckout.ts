@@ -260,7 +260,8 @@ export class PayTACheckoutPage {
         guestComment: this.guestComment, 
         incremental: incremental, 
         time: time, 
-        orderNum: orderNum
+        orderNum: orderNum,
+        isMarket: this.marketPlace
       });
 
       await this.orderProvider.addOrderFamily({ 
@@ -522,13 +523,16 @@ export class PayTACheckoutPage {
     });
   }
   selectCreditCard(){
+    this.loadingProvider.present();
     this.discounts = [];
     this.loadingDiscounts = true;
     this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
       this.loadingDiscounts = false;
+      this.loadingProvider.dismiss();
     }).catch(()=>{
       this.loadingDiscounts = false;
+      this.loadingProvider.dismiss();
     });
   }
   totalDiscounts(): number {
