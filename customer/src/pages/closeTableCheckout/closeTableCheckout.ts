@@ -608,7 +608,7 @@ export class CloseTableCheckoutPage {
     }
 
     this.totalToPay = this.tableOpening.totalPaidByClient;
-    await this.loadingProvider.dismiss();
+    await this.hideLoader();
   }
 
   async unsetPromoCode() {
@@ -691,9 +691,9 @@ export class CloseTableCheckoutPage {
     this.hideLoader();
   }
 
-  hideLoader() {
+  async hideLoader() {
     if (!this.tableOpening.paidByOther && (!this.tableOpening.confirmationCash || !(this.tableOpening.confirmationCash && !this.tableOpening.cashPaymentConfirmed))) {
-      this.loadingProvider.dismiss()
+      await this.loadingProvider.dismiss()
     };
   }
 
