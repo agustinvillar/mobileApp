@@ -623,26 +623,26 @@ export class HomePage {
       case ViewTypes.EAT_IN_RESTAURANT: {
         this.pageTitle = "comer en restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
-        this.storesInList = this.storesInList.filter((store) => {
-          if(!store.city.name){
+        this.storesInList = this.storesInList.filter((store: any) => {
+          if(store.locality)
+            return store.isResto && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
+          else if(!store.city.name)
             return store.isResto && (store.city == this.user.currentCity);
-          }
-          else{
+          else
             return store.isResto && (store.city.name == this.user.currentCity);
-          }
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
-        this.storesInList = this.storesInList.filter((store) => {
-          if(!store.city.name){
-            return store.isTakeAway && (store.city == this.user.currentCity)
-          }
-          else{
-            return store.isTakeAway && (store.city.name == this.user.currentCity)
-          }
+        this.storesInList = this.storesInList.filter((store: any) => {
+          if(store.locality)
+            return store.isTakeAway && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
+          else if(!store.city.name)
+            return store.isTakeAway && (store.city == this.user.currentCity);
+          else
+            return store.isTakeAway && (store.city.name == this.user.currentCity);
         });
         break;
       }

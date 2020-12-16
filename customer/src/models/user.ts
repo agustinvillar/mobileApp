@@ -11,6 +11,7 @@ export class User {
   phone?: string;
   photoUrl?: string;
   currentCity?: string;
+  currentDepartment?: string;
   firstLogin?: boolean;
   didTakeAway?: boolean;
   favorites?: Array<string>;

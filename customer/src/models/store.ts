@@ -7,6 +7,7 @@ import { DaySchedule } from "./daySchedule";
 import { Promotions } from "./promotions";
 import { Market } from "./market";
 import { Cities } from "./cities";
+import { Locality } from "./locality";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -52,6 +53,7 @@ export class Store {
   isTakeAway?:boolean;
   itemCount?: number;
   lat?: number;
+  locality?: Locality;
   logoImage?:string;
   long?: number;
   moodInPlace?: string;
