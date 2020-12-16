@@ -77,7 +77,8 @@ export class ApiStoreProvider {
     tableNumber: string | Number, 
     orders: Array<ItemSoftRestaurant>, 
     observations?: string,
-    discountPercent? : number
+    discountPercent? : number,
+    paymentId? : number
   }) {
     try {
       const token = await this.generalProvider.getJsonWebToken();
@@ -87,7 +88,8 @@ export class ApiStoreProvider {
         tableNumber: data.tableNumber, 
         notes: data.observations || '',
         orders: data.orders,
-        porcentajeDescuento : data.discountPercent
+        porcentajeDescuento : data.discountPercent,
+        paymentId : data.paymentId
       };
       const options = {
         headers: new HttpHeaders()

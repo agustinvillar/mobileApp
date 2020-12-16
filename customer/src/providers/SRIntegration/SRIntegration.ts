@@ -71,19 +71,9 @@ export class SRIntegrationProvider {
       tableNumber: createdTableNumber, 
       takeAwayOpening: takeAwayOpening,
       takeAwayExtras: takeAwayOpening.extras,
-      discountPercent : discountPercent
+      discountPercent : discountPercent,
+      paymentId : paymentId
     });
-    
-    await this.sendCCPaymentToSoftRestaurant({
-      store: store, 
-      totalToPay: takeAwayOpening.totalToPay, 
-      paymentId: paymentId, 
-      takeAwayOpeningId: takeAwayOpening.id, 
-      tableNumber: createdTableNumber,
-      TAOrderId: takeAwayOpening.orders[0].id
-    });
-
-    this.closeTakeAwayTable(store, createdTableNumber, takeAwayOpening.id);
   }
 
   async openTable(store: Store, tableOpening: TableOpening) {
@@ -208,7 +198,6 @@ export class SRIntegrationProvider {
   async openTakeAwayTable(store: Store, takeAwayOpeningId: string): Promise<string> {
     try {
       const tableNumber = this.TA_TABLE_PREFIX + takeAwayOpeningId.slice(takeAwayOpeningId.length - this.TA_TABLE_LENGTH);
-      await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, this.TA_TABLE_CAPACITY);
 
       const createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       await this.externalOrderCollection.doc(takeAwayOpeningId).set({
@@ -264,7 +253,8 @@ export class SRIntegrationProvider {
     tableOpening?: TableOpening, 
     takeAwayOpening?: TakeAwayOpening,
     takeAwayExtras?: Extra[],
-    discountPercent? : number
+    discountPercent? : number,
+    paymentId? : number
   }) {
     try {
       let softOrders = this.convertOrdersToSoftRestaurant(data.orders, data.takeAwayExtras);
@@ -283,7 +273,8 @@ export class SRIntegrationProvider {
         tableNumber: data.tableNumber, 
         orders: softOrders, 
         observations: observations,
-        discountPercent : data.discountPercent
+        discountPercent : data.discountPercent,
+        paymentId : data.paymentId
       });
 
       data.tableOpening ? 
