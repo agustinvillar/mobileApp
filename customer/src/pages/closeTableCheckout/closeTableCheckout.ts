@@ -531,7 +531,7 @@ export class CloseTableCheckoutPage {
         } else {
           this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
         }
-        this.evaluateIfDiscountsApply().then(res => {
+        return this.evaluateIfDiscountsApply().then(res => {
           let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
           this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number((this.tableOpening.totalToPayWithPropina) - this.totalDiscounts() + surcharge));
           this.tableOpening.surcharge = surcharge;
@@ -733,13 +733,16 @@ export class CloseTableCheckoutPage {
   }
 
   onChangePaymentMethod() {
+    this.loadingProvider.present();
     if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
       this.fixedTip(0);
     } else {
       this.propina = this.propina || this.DEFAULT_TIP;
     }
-    this.calculateTotalToPay();
+    this.calculateTotalToPay().then(res=>{
+      this.loadingProvider.dismiss();
+    })
   }
 
   selectCashOrPos() {
