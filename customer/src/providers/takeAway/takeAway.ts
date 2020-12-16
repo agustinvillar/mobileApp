@@ -28,13 +28,13 @@ export class TakeAwayOpeningProvider {
     return this.userId;
   }
 
-  //create new booking
-  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {        
+  registerTakeAwayOpening(takeAwayOpening: TakeAwayOpening, time) {        
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
         let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+        takeAwayOpening.id = docRef.id;
         takeAwayOpening.createdAt = createdAt;
         data = JSON.parse(JSON.stringify(takeAwayOpening));
         this.afs.collection('takeAwayOpenings').doc(docRef.id).update(data);

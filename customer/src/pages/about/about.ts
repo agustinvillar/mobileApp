@@ -263,7 +263,6 @@ export class AboutPage {
       this.itemProvider.subToStoreItems(this.store.id).subscribe(async res => {
         if (res.length === 0) { return; }
         let aux: any = res;
-        this.menu = [];
         if (this.restoMenu) {
           try {
             let menu;
@@ -273,9 +272,11 @@ export class AboutPage {
             let findGeneralCat;
             let loadedItems;
             menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
+            let categories = await this.categoryProvider.returnAllCats(this.store.id);
+            this.menu = [];
             for (let cat of menu.categories) {
               items = [];
-              category = this.store.categoryStore.find(c => {
+              category = categories.find(c => {
                 return c.id == cat.catId;
               });
               items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
@@ -310,6 +311,7 @@ export class AboutPage {
   }
 
   loadTraditionalMenu(aux) {
+    this.menu = [];
     let catego;
     let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
     categoryStoreArray = this.store.categoryStore.sort(function(a, b) {
