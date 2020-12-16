@@ -587,6 +587,7 @@ export class CloseTableCheckoutPage {
   }
 
   async calculateTotalToPay() {
+    this.loadingProvider.present();
     if (!this.tableOpening || this.tableOpening.closed) return;
 
     this.resetTableOpeningTip();
@@ -605,6 +606,7 @@ export class CloseTableCheckoutPage {
     }
 
     this.totalToPay = this.tableOpening.totalPaidByClient;
+    await this.loadingProvider.dismiss();
   }
 
   async unsetPromoCode() {
@@ -822,14 +824,15 @@ export class CloseTableCheckoutPage {
   }
 
   async getDiscounts() {
-    try {
-      this.discounts = [];
+    try {      
       if (this.payMethod == PaymentType.TARJETA && this.selectedCard && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
         this.discounts = await this.paymentProvider.getDiscounts(
           this.tableOpening.totalToPay, 
           this.selectedCard.FirstSixDigits, 
           this.store.id
         );
+      } else {
+        this.discounts = [];
       }
     } catch (e) {}
 
