@@ -220,6 +220,8 @@ export class SwalProvider {
         showConfirmButton: true,
         confirmButtonText: 'ver lugar',
         showCloseButton: true,
+        showCancelButton: true,
+        cancelButtonText: 'Abrir en maps',
         allowOutsideClick: true
       }
     );
