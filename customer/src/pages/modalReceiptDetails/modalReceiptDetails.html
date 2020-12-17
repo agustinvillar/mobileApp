@@ -31,7 +31,7 @@
           <ion-col>{{ getTime() }}</ion-col>
         </ion-row>
         <ion-row *ngIf="isTableOpening">
-          <ion-col>Mesa #{{ opening.tableNumber}}</ion-col>
+          <ion-col>Mesa #{{ opening.tableNumberToShow || opening.tableNumber }}</ion-col>
         </ion-row>
       </div>
     </div>
