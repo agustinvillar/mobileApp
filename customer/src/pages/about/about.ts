@@ -726,4 +726,8 @@ export class AboutPage {
       this.itemsFound = false;
     }
   }
+  
+  collpase(category){
+    category.collapsed = !category.collapsed;
+  }
 }
