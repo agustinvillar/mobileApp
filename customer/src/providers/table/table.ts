@@ -124,7 +124,7 @@ export class TableProvider {
 
         //Si aplica tocar el recargo.
         const discountAmountSurcharge = Math.min(tableOpening.discountAmmount, totalToPay + tableOpening.surcharge);
-        if (tableOpening.surcharge && totalToPay <= discountAmountSurcharge) {
+        if (tableOpening.surcharge && totalToPay <= discountAmountSurcharge && !tableOpening.payingForAll) {
           tableOpening.surcharge = 0;
           tableOpening.tipAmount = 0;
           tableOpening.tipPercentage = 0;
