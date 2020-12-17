@@ -12,7 +12,6 @@ import { Cart } from "../../models/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { Order } from "../../models/order";
 import { ToastController } from 'ionic-angular';
-import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
 import { CloseTablePage } from '../closeTable/closeTable';
@@ -32,6 +31,7 @@ import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -398,7 +398,18 @@ export class TableOpeningLandingPage {
         await this.addCouponToTable(validCoupon);           
       } catch (error) {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(error, 'error');
+        this.swalProvider.showInfo(error, 'error').catch(e => {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            extraData: e,
+            page: "TableOpeningLandingPage",
+            function: "showAddCouponSwal ADD46",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+        });
       }
     }
   }
