@@ -4,7 +4,7 @@ import { Store, PAYMENT_PROVIDER } from './../../models/store';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
+import { NavController, NavParams, ModalController, Platform, Select, Modal } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
@@ -98,6 +98,7 @@ export class CloseTableCheckoutPage {
   listenToSubscription: boolean = true;
   famOrders:any;
   paymentCoupons: OfferCupon[];
+  offerPageModal: Modal;
 
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
@@ -136,6 +137,11 @@ export class CloseTableCheckoutPage {
         if (this.tableFamily) this.prevFamily = this.commonCodeProvider.cloneObject(this.tableFamily);
         this.tableFamily = res;
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
+        
+        if (this.offerPageModal && this.tableOpening.paidByOther && !this.tableFamily.closed) {
+          this.offerPageModal.dismiss();
+        }
+        
         if (!this.tableFamily.closed && !this.tableOpening.closed && !this.tableOpening.isPayingFlow) {
           await this.getOrders();
           this.checkIfSomeoneJoinedPayForAll();
@@ -552,11 +558,11 @@ export class CloseTableCheckoutPage {
   }
 
   getPromoCodes() {
-    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true, storeId: this.store.id  });
-    filterModal.onDidDismiss(data => {
+    this.offerPageModal = this.modalCtrl.create(OfferPage, { fromCheckout: true, storeId: this.store.id  });
+    this.offerPageModal.onDidDismiss(data => {
       this.setPromoCode(data);
     });
-    filterModal.present();
+    this.offerPageModal.present();
   }
 
   async setPromoCode(coupon: OfferCupon) {
