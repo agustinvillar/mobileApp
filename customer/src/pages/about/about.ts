@@ -80,7 +80,7 @@ export class AboutPage {
   navigation: number = 0;
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions }> = [];
+  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions, collapsed:boolean }> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
@@ -293,7 +293,8 @@ export class AboutPage {
                     name: category.name,
                     fileName: category.customCategory? category.thumbnail:category && category.fileName ? this.categoryRoute + category.fileName : '',
                     promotion: category.promotions,
-                    items: items
+                    items: items,
+                    collapsed: this.store.collapseCategories,
                   });
                 }
               } 
@@ -341,7 +342,8 @@ export class AboutPage {
             name: category.name,
             fileName: category.thumbnail,
             promotion: category.promotions,
-            items: items
+            items: items,
+            collapsed: this.store.collapseCategories,
           });
         }
       } else {
@@ -359,7 +361,8 @@ export class AboutPage {
             name: category.name,
             fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
             items: items,
-            promotion: category.promotions
+            promotion: category.promotions,
+            collapsed: this.store.collapseCategories,
           });
         }
       }

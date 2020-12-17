@@ -375,7 +375,7 @@
                 </div>
               </ion-row>
             </div>
-            <div *ngIf="navigation==2 || navigation==3 ">
+            <div *ngIf="navigation==2 || navigation==3 && !category.collapsed">
               <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
                 <ion-item>
                   <ion-thumbnail no-margin item-start
