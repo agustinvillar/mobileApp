@@ -222,13 +222,9 @@ export class TableOpeningLandingPage {
       if (!swalRes.value) return;            
     } 
 
-    this.hasConsumption() ? 
+    this.tableProvider.hasConsumption(this.tableOpened) ? 
         this.presentCloseTableQuestionSwal() :
         this.presentNoConsumptionSwal();
-  }
-
-  hasConsumption() {
-    return this.tableOpened.orders && this.tableOpened.orders.length > 0;
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {

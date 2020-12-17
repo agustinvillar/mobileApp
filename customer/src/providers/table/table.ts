@@ -882,4 +882,14 @@ export class TableProvider {
     }
     return false;
   }
+
+  hasConsumption(table: TableOpening) {
+    const orders = table.orders;
+    if (orders) {
+      for (let i = 0; i < orders.length; i++) {
+        if (orders[i].status !== Enums.orderStatus.Cancelado) return true;        
+      }
+    }
+    return false;
+  }
 }
