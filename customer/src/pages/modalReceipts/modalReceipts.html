@@ -5,8 +5,8 @@
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>
-    <ion-row *ngIf="!myPayments || myPayments.length == 0" class="no-info-container">
+  <ion-grid *ngIf="!myPayments || myPayments.length == 0" >
+    <ion-row class="no-info-container">
       <ion-col align-self-center>
         <ion-row justify-content-center>
           <img src="assets/img/unavailabe_image.svg" />
