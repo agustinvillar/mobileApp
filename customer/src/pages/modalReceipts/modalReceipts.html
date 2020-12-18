@@ -18,9 +18,10 @@
         </ion-row>
       </ion-col>
     </ion-row>
-
+  </ion-grid>
     <ion-list *ngIf="myPayments?.length !== 0" no-lines class="cards-container">
-      <ion-card class="bg-image-receipt" *ngFor="let payment of myPayments">
+      <div *ngFor="let payment of paymentsToShow" class="payment-cards">
+      <ion-card class="bg-image-receipt" >
         <ion-item>
           <ion-thumbnail item-start>
             <img
@@ -63,6 +64,10 @@
           </ion-row>
         </div>
       </ion-card>
+    </div>
     </ion-list>
-  </ion-grid>
+    <ion-infinite-scroll (ionInfinite)="doInfinite($event)">
+      <ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Cargando recibos...">
+      </ion-infinite-scroll-content>
+    </ion-infinite-scroll>
 </ion-content>
