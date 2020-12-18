@@ -39,20 +39,5 @@
 <!-- The bundle js is generated during the build process -->
 <script src="build/main.js"></script>
 
-<script>
-  window.onload = function () {
-    var target = document.getElementById('iso-animation');
-    // Animo el logo cuando esté cargado
-    target.classList.add('animate');
-    // Este timeout es temporal.
-    // Deberían ponerle la clase .scale-out una vez que esté cargada la app.
-    setTimeout(function () {
-      target.classList.add('scale-out');
-    }, 3000)
-  };
-</script>
-
-<!-- <script src="https://unpkg.com/card@2.3.0/dist/card.js"></script> -->
-
 </body>
 </html>
