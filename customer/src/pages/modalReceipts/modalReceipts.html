@@ -27,12 +27,15 @@
             <img
               src="{{ (payment.tableOpening ? payment.tableOpening : payment.taOpening).storeLogoImage ? (payment.tableOpening ? payment.tableOpening : payment.taOpening).storeLogoImage : 'assets/img/ionic.png' }}">
           </ion-thumbnail>
-          <ion-row *ngIf="!(payment.tableOpening ? payment.tableOpening : payment.taOpening).store && (payment.tableOpening ? payment.tableOpening : payment.taOpening).orders[0]" class="store-title-container">
+          <ion-row
+            *ngIf="!(payment.tableOpening ? payment.tableOpening : payment.taOpening).store && (payment.tableOpening ? payment.tableOpening : payment.taOpening).orders[0]"
+            class="store-title-container">
             <ion-col>
               {{(payment.tableOpening ? payment.tableOpening : payment.taOpening).orders[0].store.name }}
             </ion-col>
           </ion-row>
-          <ion-row *ngIf="(payment.tableOpening ? payment.tableOpening : payment.taOpening).store" class="store-title-container">
+          <ion-row *ngIf="(payment.tableOpening ? payment.tableOpening : payment.taOpening).store"
+            class="store-title-container">
             <ion-col>
               {{ (payment.tableOpening ? payment.tableOpening : payment.taOpening).storeName }}
             </ion-col>
@@ -59,8 +62,9 @@
             <ion-col class="link-lg">
               <span (tap)="seeReceipt(payment)">ver recibo</span>
             </ion-col>
-            <ion-col *ngIf="!(payment.tableOpening ? payment.tableOpening : payment.taOpening).totalPaidByClient" class="item-total">Total: ${{(payment.tableOpening ? payment.tableOpening : payment.taOpening).totalToPay}}</ion-col>
-            <ion-col *ngIf="(payment.tableOpening ? payment.tableOpening : payment.taOpening).totalPaidByClient" class="item-total">Total: ${{(payment.tableOpening ? payment.tableOpening : payment.taOpening).totalPaidByClient}}</ion-col>
+            <ion-col *ngIf="!payment.tableOpening" class="item-total">Total: ${{payment.totalToPay}}</ion-col>
+            <ion-col *ngIf="payment.tableOpening" class="item-total">Total:
+              ${{payment.tableOpening.totalPaidByClient?payment.tableOpening.totalPaidByClient:payment.tableOpening.totalToPay}}</ion-col>
           </ion-row>
         </div>
       </ion-card>
