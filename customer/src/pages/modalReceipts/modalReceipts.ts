@@ -7,7 +7,6 @@ import * as moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
 @Component({
@@ -16,13 +15,11 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 })
 export class ModalReceiptsPage {
   myPayments: Array<Payment>;
-  paymentsToShow: Array<Payment>;
   subscription: Subscription;
 
   constructor(
     public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
-    public platform: Platform, public loadingProvider: LoadingProvider, public commonProvider:CommonCodeProvider
-
+    public platform: Platform, public loadingProvider: LoadingProvider
   ) {
     platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
@@ -46,7 +43,7 @@ export class ModalReceiptsPage {
       else
         return 0;
     });
-    this.paymentsToShow = this.commonProvider.cloneArray(this.myPayments).slice(0, this.myPayments.length > 10 ? 10 : this.myPayments.length);
+
   }
   ionViewDidEnter() {
     this.loadingProvider.dismiss();
@@ -67,15 +64,6 @@ export class ModalReceiptsPage {
   }
   dismiss() {
     this.viewCtrl.dismiss();
-  }
-
-  doInfinite(infiniteScroll) {
-    setTimeout(() => {
-      let paymentsToShowLength = this.paymentsToShow.length;
-      let myPaymentsLength = this.myPayments.length;
-      this.paymentsToShow = this.commonProvider.cloneArray(this.myPayments).slice(0, myPaymentsLength > (paymentsToShowLength + 10) ? (paymentsToShowLength + 10) : myPaymentsLength) 
-      infiniteScroll.complete();
-    }, 500);
   }
 
 }
