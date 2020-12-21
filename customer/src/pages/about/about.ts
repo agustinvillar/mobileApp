@@ -79,7 +79,7 @@ export class AboutPage {
   navigation: number = 0;
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions, collapsed: boolean }> = [];
+  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions, collapsed: boolean, id:string}> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
@@ -90,6 +90,7 @@ export class AboutPage {
   searchTerm: string;
   searchPlaceholder: string = "Busca por plato o por categoría";
   itemsFound: boolean = true;
+  prevMenu: any;
 
   readonly filters = {
     info: 'info',
@@ -270,6 +271,7 @@ export class AboutPage {
             let allCats = this.categoryProvider.getCategories();
             let findGeneralCat;
             let loadedItems;
+            let existsInPreMenu;
             menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
             let categories = await this.categoryProvider.returnAllCats(this.store.id);
             this.menu = [];
@@ -287,19 +289,26 @@ export class AboutPage {
                   if (findGeneralCat) category = findGeneralCat;
                 }
                 if (items && items.length > 0) {
+                  if (this.prevMenu) {
+                    existsInPreMenu = this.prevMenu.find(menuCat => {
+                      return menuCat.id == category.id;
+                    })
+                  }
                   loadedItems = true;
                   this.menu.push({
+                    id:category.id,
                     name: category.name,
                     fileName: category.fileName ? this.categoryRoute + category.fileName : '',
                     promotion: category.promotions,
                     items: items,
-                    collapsed: this.store.collapseCategories,
+                    collapsed: existsInPreMenu ? existsInPreMenu.collapsed : this.store.collapseCategories,
                   });
                 }
               }
             }
             if (!loadedItems) this.loadTraditionalMenu(aux);
             this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
+            this.prevMenu = this.menu;
           } catch (err) {
             this.loadTraditionalMenu(aux);
           }
@@ -328,6 +337,7 @@ export class AboutPage {
       return cat.isActive != false;
     });
     let hasItems = false;
+    let existsInPreMenu;
     for (let category of categoryStoreArray) {
       if (category.customCategory) {
         let items = aux.sort((a, b) => {
@@ -336,13 +346,19 @@ export class AboutPage {
           return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
         })
         if (items.length > 0) {
+          if (this.prevMenu) {
+            existsInPreMenu = this.prevMenu.find(menuCat => {
+              return menuCat.id == category.id;
+            })
+          }
           hasItems = true;
           this.menu.push({
+            id:category.id,
             name: category.name,
             fileName: category.fileName,
             promotion: category.promotions,
             items: items,
-            collapsed: this.store.collapseCategories,
+            collapsed: existsInPreMenu ? existsInPreMenu.collapsed : this.store.collapseCategories,
           });
         }
       } else {
@@ -355,13 +371,19 @@ export class AboutPage {
           return cat.id == category.categoryId || cat.id == category.id;
         });
         if (items.length > 0) {
+          if (this.prevMenu) {
+            existsInPreMenu = this.prevMenu.find(menuCat => {
+              return menuCat.id == category.id;
+            })
+          }
           hasItems = true;
           this.menu.push({
+            id:category.id,
             name: category.name,
             fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
             items: items,
             promotion: category.promotions,
-            collapsed: this.store.collapseCategories,
+            collapsed: existsInPreMenu ? existsInPreMenu.collapsed : this.store.collapseCategories,
           });
         }
       }
@@ -371,6 +393,7 @@ export class AboutPage {
       this.isTakeAwayOpen = false;
       this.nav.pop();
     }
+    this.prevMenu = this.menu;
     this.cartProvider.refreshCart();
     this.hideLoader();
   }
