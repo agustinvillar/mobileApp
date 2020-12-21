@@ -212,7 +212,8 @@ export class SettingPage {
 
   async deleteCard(card: Card) {
     try {
-      this.cards = await this.paymentProvider.deleteCardConfirm(card);        
+      const cards = await this.paymentProvider.deleteCardConfirm(card);
+      if (cards !== false) this.cards = cards;
     } catch(e) {
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {
@@ -255,16 +256,18 @@ export class SettingPage {
   }
 
   async logout() {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Está seguro que quiere salir?',
-      'question',
-      {
-        'showCancelButton': true,
-        'confirmButtonText': 'cerrar sesión',
-        'cancelButtonText': 'volver'
+    const swal = await this.swalProvider.showGeneric({
+      title: '¿Está seguro que quiere salir?',
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'cerrar sesión',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
       }
-    );
-    if (!swalRes.value) return;
+    });
+    if (!swal.value) return;
     
     this.loadingProvider.present();
     this.events.publish("user:logout");

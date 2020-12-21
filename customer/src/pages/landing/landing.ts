@@ -90,18 +90,18 @@ export class LandingPage {
       this.swalInprogress = true;
       this.blockBook = true;
 
-      const swalRes = await this.swalProvider.showGeneric(
-        `<b>reserva próxima</b>
-        <p class="text-medium">¿deseas abrir una mesa?</p>`,
-        'info',
-        {
+      const swal = await this.swalProvider.showGeneric({
+        title: `reserva próxima`,
+        lines: [`¿deseas abrir una mesa?`],
+        type: 'info',
+        options: {
           'showCancelButton': true,
           'confirmButtonText': 'abrir mesa',
           'cancelButtonText': 'volver'
         }
-      );  
+      });
       
-      if (swalRes.value) {
+      if (swal.value) {
         let component = this.app.getActiveNav().getActive().component;
         if(component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
         if(!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {

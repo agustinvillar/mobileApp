@@ -376,16 +376,16 @@ export class MyApp {
                 })
               });
 
-              const swalRes = await this.swalProvider.showGeneric(
-                `<b>Usuario sin verificar</b>
-                <p class="text-medium">¿Desea volver a verificar?</p>`,
-                'warning',
-                {
+              const swalRes = await this.swalProvider.showGeneric({
+                title: 'Usuario sin verificar',
+                lines: ['¿Desea volver a verificar?'],
+                type: 'warning',
+                options: {
                   'showCancelButton': true,
                   'confirmButtonText': 'reenviar email',
                   'cancelButtonText': 'volver'
                 }
-              );
+              });
               if (swalRes.value) {
                 authData.sendEmailVerification();
                 this.swalProvider.showInfo(

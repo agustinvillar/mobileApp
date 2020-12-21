@@ -34,15 +34,15 @@ export class ResetpasswordPage {
       return this.swalProvider.showInfo(error, 'error');
     }
 
-    const swal = await this.swalProvider.showGeneric(
-      '¿solicitar cambio de contraseña?',
-      'question',
-      {
+    const swal = await this.swalProvider.showGeneric({
+      title: '¿solicitar cambio de contraseña?',
+      type: 'question',
+      options: {
         'showCancelButton': true,
         'confirmButtonText': 'solicitar',
         'cancelButtonText': 'volver'
       }
-    );
+    });
     if (!swal.value) return;
 
     this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword);

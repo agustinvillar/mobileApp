@@ -310,18 +310,17 @@ export class PageDebtCheckoutPage {
   }
 
   async debtSwal() {
-    const swalRes = await this.swalProvider.showGeneric(
-      `<b>Pago pendiente</b>
-      <p class="text-medium">${DEBT_SWAL_TITLE}</p>
-      <p class="text-medium">${DEBT_SWAL_TEXT}</p>`,
-      'warning',
-      {
+    const swal = await this.swalProvider.showGeneric({
+      title: `Pago pendiente`,
+      lines: [DEBT_SWAL_TITLE, DEBT_SWAL_TEXT],
+      type: 'warning',
+      options: {
         'showCancelButton': true,
         'confirmButtonText': 'atención al usuario',
         'cancelButtonText': 'volver'
       }
-    );
-    if (swalRes.value) this.goToLiveService();
+    });
+    if (swal.value) this.goToLiveService();
   }
 
   goToLiveService() {
@@ -345,7 +344,8 @@ export class PageDebtCheckoutPage {
 
   async deleteCard() {
     try {
-      this.cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);        
+      const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
+      if (cards !== false) this.cards = cards;             
     } catch(e) {
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {

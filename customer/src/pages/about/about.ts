@@ -452,16 +452,16 @@ export class AboutPage {
 
   //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
   async giveOptions(store) {
-    const swal = await this.swalProvider.showGeneric(
-      `<b>próximo a ${store.name}</b>
-      <p class="text-medium">¿deseas abrir una mesa ahora?</p>`,
-      'info',
-      {
+    const swal = await this.swalProvider.showGeneric({
+      title: `próximo a ${store.name}`,
+      lines: [`¿deseas abrir una mesa ahora?`],
+      type: 'info',
+      options: {
         'showCancelButton': true,
         'confirmButtonText': 'abrir ahora',
         'cancelButtonText': 'reservar'
       }
-    );
+    });
     swal.value ?
       this.openTable(store) :
       this.createBooking(store);

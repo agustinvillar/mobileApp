@@ -101,11 +101,11 @@ export class ModalPayForAllPage {
   };
   
   async acceptAll() {
-    const swalRes = await this.swalProvider.showGeneric(
-      `<b>¿Deseas pagar por todos?</b>
-      <p class="text-medium">${PAY_FOR_ALL_CONFIRM}</p>`,
-      'question', 
-      {
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Deseas pagar por todos?`,
+      lines: [PAY_FOR_ALL_CONFIRM],
+      type: 'question',
+      options: {
         'showConfirmButton': true,
         'showCancelButton': true,
         'confirmButtonText': 'aceptar',
@@ -113,8 +113,8 @@ export class ModalPayForAllPage {
         'allowOutsideClick': false,
         'allowEscapeKey': false
       }
-    );
-    if (swalRes.value) {
+    });
+    if (swal.value) {
       try {
         this.loadingProvider.present();
         await this.tableProvider.transactionPayAll(this.tableOpening, true);

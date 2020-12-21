@@ -625,7 +625,8 @@ export class CloseTableCheckoutPage {
 
   async deleteCard() {
     try {
-      this.cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);        
+      const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
+      if (cards !== false) this.cards = cards;       
     } catch(e) {
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {
@@ -657,17 +658,17 @@ export class CloseTableCheckoutPage {
 
   async swalBackNavigationCancelPayForAll() {
     if (!this.tableFamily.closed && !this.tableOpening.closed) {
-      const swalRes = await this.swalProvider.showGeneric(
-        `<b>${ERROR_PAY_FOR_ALL_NAVIGATION_TITLE}</b>
-        <p class="text-medium">${ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION}</p>`,
-        'question',
-        {
+      const swal = await this.swalProvider.showGeneric({
+        title: ERROR_PAY_FOR_ALL_NAVIGATION_TITLE,
+        lines: [ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION],
+        type: 'question',
+        options: {
           'showCancelButton': true,
           'confirmButtonText': 'aceptar',
           'cancelButtonText': 'volver'
         }
-      );
-      if (!swalRes.value) return;
+      });
+      if (!swal.value) return;
 
       this.loadingProvider.present();
       await this.tableProvider.transactionPayAll(this.tableOpening, false);

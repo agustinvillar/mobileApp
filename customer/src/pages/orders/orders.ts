@@ -339,10 +339,10 @@ export class OrdersPage {
   }
   
   async confirmCancelOrder(order: Order) {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Está seguro que quiere cancelar el pedido?',
-      'warning', 
-      {
+    const swal = await this.swalProvider.showGeneric({
+      title: '¿Está seguro que quiere cancelar el pedido?',
+      type: 'warning',
+      options: {
         'showConfirmButton': true,
         'showCancelButton': true,
         'confirmButtonText': 'cancelar pedido',
@@ -350,8 +350,8 @@ export class OrdersPage {
         'allowOutsideClick': false,
         'allowEscapeKey': false
       }
-    );
-    if (swalRes.value) {
+    });
+    if (swal.value) {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
     }

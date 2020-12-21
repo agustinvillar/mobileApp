@@ -34,16 +34,16 @@ export class forgotPasswordPage {
       this.validateForm();
       if (!this.email) return this.swalProvider.showInfo('Ingrese su correo por favor.', 'error');
 
-      const swalRes = await this.swalProvider.showGeneric(
-        '¿Solicitar cambio de contraseña?',
-        'question',
-        {
+      const swal = await this.swalProvider.showGeneric({
+        title: `¿Solicitar cambio de contraseña?`,
+        type: 'question',
+        options: {
           'showCancelButton': true,
           'confirmButtonText': 'confirmar',
           'cancelButtonText': 'volver'
         }
-      );
-      if (!swalRes.value) return;
+      });
+      if (!swal.value) return;
       
       try {
         await this.generalProvider.resetPassword(this.email, this.newPassword);
@@ -51,17 +51,17 @@ export class forgotPasswordPage {
         this.nav.setRoot(LoginPage);
 
       } catch(e) {
-        const swalRes = await this.swalProvider.showGeneric(
-          `<b>¿Desea registrarse?</b>
-          <p class="text-medium">${e.error.Message}</p>`,
-          'error',
-          {
+        const swal = await this.swalProvider.showGeneric({
+          title: `¿Desea registrarse?`,
+          lines: [e.error.Message],
+          type: 'error',
+          options: {
             'showCancelButton': true,
             'confirmButtonText': 'registrarse',
             'cancelButtonText': 'volver'
           }
-        );
-        if (!swalRes.value) return;
+        });
+        if (!swal.value) return;
         this.nav.setRoot(RegisterPage);
       }
       

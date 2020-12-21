@@ -390,16 +390,18 @@ export class PaymentProvider {
   }
 
   async deleteCardConfirm(card: Card, store: Store = null) {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Seguro de eliminar la tarjeta ' + this.getCardNumber(card) + '?',
-      'warning',
-      {
-        'showCancelButton': true,
-        'confirmButtonText': 'eliminar tarjeta',
-        'cancelButtonText': 'volver'
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Seguro de eliminar la tarjeta ${this.getCardNumber(card)}?`,
+      type: 'warning',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'eliminar tarjeta',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
       }
-    );
-    if (!swalRes.value) return;
+    });
+    if (!swal.value) return false;
 
     this.loadingProvider.present();
     const cards = await this.deleteCard(card, store);   

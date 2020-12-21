@@ -223,15 +223,15 @@ export class SelectBookingPage {
           debt = potentialDebt;
         }
 
-        const swal = await this.swalProvider.showGeneric(
-          '¿seguro que deseas cancelar la reserva?',
-          'warning',
-          {
+        const swal = await this.swalProvider.showGeneric({
+          title: '¿seguro que deseas cancelar la reserva?',
+          type: 'warning',
+          options: {
             'showCancelButton': true,
             'confirmButtonText': 'cancelar reserva',
             'cancelButtonText': 'volver'
           }
-        );  
+        });
 
         if (swal.value) {
           this.loadingProvider.present();
@@ -265,17 +265,17 @@ export class SelectBookingPage {
     if (booking.shareCode) {
       this.showBookingCode(booking.shareCode);
     } else {
-      const swalRes = await this.swalProvider.showGeneric(
-        `<b>¿Ceder su reserva?</b>
-        <p class="text-medium">${SWAL_GIVE_BOOKING_AWAY}</p>`,
-        'question',
-        {
-          showCancelButton: true,
-          confirmButtonText: 'ceder',
-          cancelButtonText: 'volver'
+      const swal = await this.swalProvider.showGeneric({
+        title: `¿Ceder su reserva?`,
+        lines: [SWAL_GIVE_BOOKING_AWAY],
+        type: 'question',
+        options: {
+          'showCancelButton': true,
+          'confirmButtonText': 'ceder',
+          'cancelButtonText': 'volver'
         }
-      );
-      if (!swalRes.value) return;
+      });
+      if (!swal.value) return;
 
       this.loadingProvider.present();
       try {

@@ -480,7 +480,8 @@ export class PayTACheckoutPage {
 
   async deleteCard() {
     try {
-      this.cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);        
+      const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
+      if (cards !== false) this.cards = cards;             
     } catch(e) {
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {

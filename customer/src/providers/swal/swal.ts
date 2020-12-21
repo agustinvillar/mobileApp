@@ -9,12 +9,28 @@ export class SwalProvider {
 
   constructor() { }  
 
-  showGeneric(message: string, type: string, options: any) {
+  showGeneric(data: {
+    title: string,     
+    lines?: string[],
+    type: string, 
+    options: any
+  }) {
+    console.log('this.swalInProgress', this.swalInProgress)
     if (this.swalInProgress) return;
 
+    let text = data.title; 
+    if (data.lines) {
+      if (data.title) text = `<b>${data.title}</b>`;
+      if (data.lines) {
+        data.lines.forEach(line => {          
+          text += `<p class="text-medium">${line}</p>`;
+        });
+      }
+    }    
+
     return Swal.fire({ 
-      html: this.getInfoHtml(message, type), 
-      ...options      
+      html: this.getInfoHtml(text, data.type), 
+      ...data.options      
     });
   }
 
@@ -164,43 +180,45 @@ export class SwalProvider {
   }
 
   showClearCart() {    
-    return this.showGeneric(
-      `<b>se eliminarán sus pedidos</b>
-      <p class="text-medium">si sales de esta pantalla tus pedidos serán eliminados</p>`,
-      'warning',
-      {
-        'showCancelButton': true,
-        'confirmButtonText': 'eliminar pedidos',
-        'cancelButtonText': 'volver'
+    return this.showGeneric({
+      title: `se eliminarán sus pedidos`,
+      lines: [`si sales de esta pantalla tus pedidos serán eliminados`],
+      type: 'warning',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'eliminar pedidos',
+        cancelButtonText: 'volver'
       }
-    );
+    });
   }
 
   showClearCartEnter() {
-    return this.showGeneric(
-      `<b>tienes pedidos en tu carrito</b>
-      <p class="text-medium">de proseguir tus pedidos serán eliminados</p>`,
-      'warning',
-      {
-        'showCancelButton': true,
-        'confirmButtonText': 'eliminar pedidos',
-        'cancelButtonText': 'volver'
+    return this.showGeneric({
+      title: `tienes pedidos en tu carrito`,
+      lines: [`de proseguir tus pedidos serán eliminados`],
+      type: 'warning',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'eliminar pedidos',
+        cancelButtonText: 'volver'
       }
-    );
+    });
   }
 
   showActivateLocation(showCancelButton = true) {
-    return this.showGeneric(
-      `<b>activar localización</b>
-      <p class="text-medium">Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación.</p>
-      <p class="text-medium">Ésto es necesario para utilizar Menoo correctamente.</p>`,
-      'warning',
-      {
-        'showCancelButton': showCancelButton,
-        'confirmButtonText': 'activar ubicación',
-        'cancelButtonText': 'volver'
+    return this.showGeneric({
+      title: `activar localización`,
+      lines: [
+        `Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación.`,
+        `Ésto es necesario para utilizar Menoo correctamente.`
+      ],
+      type: 'warning',
+      options: {
+        showCancelButton: showCancelButton,
+        confirmButtonText: 'activar ubicación',
+        cancelButtonText: 'volver'
       }
-    );
+    });
   }
 
   showStoreInfo(store: Store, openText: string) {
@@ -210,8 +228,7 @@ export class SwalProvider {
         customClass: "swal-bottom",
         showConfirmButton: true,
         confirmButtonText: 'ver lugar',
-        showCloseButton: true,
-        allowOutsideClick: true
+        showCloseButton: true
       }
     );
   }
@@ -220,10 +237,10 @@ export class SwalProvider {
     return this.show(
       this.getBookingConfirmHtml(displayedDate, selectedHour, customerNumber),
       {
-        'showConfirmButton': true,
-        'showCancelButton': true,
-        'confirmButtonText': 'crear reserva',
-        'cancelButtonText': 'cancelar'
+        showConfirmButton: true,
+        showCancelButton: true,
+        confirmButtonText: 'crear reserva',
+        cancelButtonText: 'cancelar'
       }
     );
   }

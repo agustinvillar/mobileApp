@@ -342,17 +342,17 @@ export class HomePage {
   }
 
   async marketBackButtonSwal() {
-    const swalRes = await this.swalProvider.showGeneric(
-      `<b>¿Está seguro que desea salir del mercado?</b>
-      <p class="text-medium">Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente.</p>`,
-      'question',
-      {
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Está seguro que desea salir del mercado?`,
+      lines: [`Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente.`],
+      type: 'question',
+      options: {
         'showCancelButton': true,
         'confirmButtonText': 'aceptar',
         'cancelButtonText': 'volver'
       }
-    );
-    if (!swalRes.value) return;
+    });
+    if (!swal.value) return;
     this.navCtrl.pop();
   }
 
