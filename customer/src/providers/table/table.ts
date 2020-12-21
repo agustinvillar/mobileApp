@@ -18,7 +18,7 @@ import * as Enums from '../../providers/enums';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
-import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE, ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS } from '../errors';
+import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS } from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 import { NotificationProvider } from '../notification/notification';
 

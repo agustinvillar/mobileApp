@@ -4,7 +4,6 @@ import { NavController, Events, MenuController, Platform, ModalController, Modal
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
-import Swal from 'sweetalert2'
 import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
@@ -80,48 +79,49 @@ export class LandingPage {
     this.events.unsubscribe('bookingIsClose');
   }
 
-  checkBook() {
+  async checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
-    if (!this.tableProvider.getCurrentTableOpening() && book && !this.swalInprogress && this.navCtrl.getActive().component !== ModalJoinTablePage && this.navCtrl.getActive().component !== QrScannerPage) {
+    if (
+      book && 
+      !this.tableProvider.getCurrentTableOpening() && 
+      !this.swalInprogress && this.navCtrl.getActive().component !== ModalJoinTablePage && 
+      this.navCtrl.getActive().component !== QrScannerPage
+    ) {
       this.swalInprogress = true;
       this.blockBook = true;
-      this.swalProvider.showUpcomingBooking();
-      setTimeout(() => {
-        let btn = document.getElementById("btnShowBookingsConfirm");
-        btn.addEventListener("click", (e) => {
-          let component =  this.app.getActiveNav().getActive().component
-          if(component == ModalCmp) component =  this.app.getActiveNav().getActive().data.component;
-          if(!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage){
-            this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
-            Swal.clickCancel();
-          }
-          this.swalInprogress = false;
-        });
-        let btn2 = document.getElementById("btnShowBookingsDismiss");
-        btn2.addEventListener("click", (e) => {
-          Swal.clickCancel();
-          this.swalInprogress = false;
-        });
-      }, 100);
+
+      const swalRes = await this.swalProvider.showGeneric(
+        `<b>reserva próxima</b>
+        <p class="text-medium">¿deseas abrir una mesa?</p>`,
+        'info',
+        {
+          'showCancelButton': true,
+          'confirmButtonText': 'abrir mesa',
+          'cancelButtonText': 'volver'
+        }
+      );  
+      
+      if (swalRes.value) {
+        let component = this.app.getActiveNav().getActive().component;
+        if(component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+        if(!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {
+          this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
+        }
+      }
+      this.swalInprogress = false;
     }
   }
 
-  booking() {
+  async booking() {
     //Reservar mesa
     this.analyticsProvider.logButtonClicked('mn_bookingSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
-      this.swalProvider.showClearCartEnter();
-      let btn = document.getElementById("btnTakeAwayEnterConfirm");
-      btn.addEventListener("click", () => {
-        Swal.clickCancel();
+      const swal = await this.swalProvider.showClearCartEnter();
+      if (swal.value) {
         this.cartProvider.emptyCart();
         this.proceedBooking();
-      });
-      let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-      btn2.addEventListener("click", () => {
-        Swal.clickCancel();
-      });
+      }
     } else {
       this.proceedBooking()
     }
@@ -141,22 +141,16 @@ export class LandingPage {
     this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
   }
 
-  eatInRestaurant() {
+  async eatInRestaurant() {
     //Comer en restaurante
     this.analyticsProvider.logButtonClicked('mn_eatInRestaurantSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
-      this.swalProvider.showClearCartEnter();
-      let btn = document.getElementById("btnTakeAwayEnterConfirm");
-      btn.addEventListener("click", () => {
-        Swal.clickCancel();
+      const swal = await this.swalProvider.showClearCartEnter();
+      if (swal.value) {
         this.cartProvider.emptyCart();
         this.proceedEatInRestaurant();
-      });
-      let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-      btn2.addEventListener("click", () => {
-        Swal.clickCancel();
-      });
+      }
     } else {
       this.proceedEatInRestaurant();
     }

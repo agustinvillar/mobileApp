@@ -14,7 +14,6 @@ import { CloseTablePage } from '../closeTable/closeTable';
 import { TableOpening } from "../../models/tableOpening";
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
-import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
@@ -34,10 +33,14 @@ import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
-import { ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED, INVALID_TIP } from '../../providers/errors';
+import { 
+  ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED, 
+  INVALID_TIP, ERROR_CARD_REMOVAL 
+} from '../../providers/errors';
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
+import { NotificationUserAlert } from '../../shared/notificationUserAlert/notificationUserAlert';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -97,7 +100,7 @@ export class CloseTableCheckoutPage {
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
-    public modalCtrl: ModalController, public orderProvider: OrderProvider,
+    public modalCtrl: ModalController, public orderProvider: OrderProvider, public notificationUserAlert: NotificationUserAlert,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
@@ -187,18 +190,10 @@ export class CloseTableCheckoutPage {
       }
     });
 
-    this.notificationSubscription = this.notificationUserProvider.getUserNotifications().subscribe(res => {
+    this.notificationSubscription = this.notificationUserProvider.getUserNotifications().subscribe(async res => {
       let notis: any = res;
       for (let noti of notis) {
-        if (noti.from == "cash") {
-          let type = noti.type !== undefined ? noti.type : 'info';
-          this.swalProvider.showNotificationSimple(noti.msg, type);
-          let btn2 = document.getElementById("btnGiveOptionsCancel");
-          btn2.addEventListener("click", e => {
-            this.notificationUserProvider.deleteNotification(noti);
-            this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
-          })
-        }
+        if (noti.from === "cash") { this.notificationUserAlert.alertSimple(noti); }
       }
     });
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -628,48 +623,23 @@ export class CloseTableCheckoutPage {
     };
   }
 
-  deleteCard() {
-    const cardNumber = this.selectedCard.FirstSixDigits + '********' + this.selectedCard.LastFourDigits;
-
-    this.swalProvider.showConfirm(
-      'eliminar tarjeta',
-      'btnDeleteCardOk',
-      'volver',
-      'btnDeleteCardCancel',
-      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
-      '',
-      'warning'
-    );
-
-    let btn = document.getElementById("btnDeleteCardOk");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.loadingProvider.present('Borrando...');
-      this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
-        this.cards = cards;
-        this.dismiss();
-      }).catch(e => {
-        this.swalProvider.showInfo(
-          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
-          'error'
-        );
-        this.dismiss();
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CardsPage",
-          function: "deleteCard L94",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-    });
-    let btn2 = document.getElementById("btnDeleteCardCancel");
-    btn2.addEventListener("click", () => {
-      Swal.clickCancel();
-    });
+  async deleteCard() {
+    try {
+      this.cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);        
+    } catch(e) {
+      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "CloseTableCheckoutPage",
+        function: "deleteCard L97",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
+    this.loadingProvider.dismiss();
   }
 
   swalPaymentDeclined() {
@@ -685,32 +655,25 @@ export class CloseTableCheckoutPage {
     this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
   }
 
-  swalBackNavigationCancelPayForAll() {
+  async swalBackNavigationCancelPayForAll() {
     if (!this.tableFamily.closed && !this.tableOpening.closed) {
-      this.swalProvider.showConfirm(
-        'Ok',
-        'btnNewAccOk',
-        'volver',
-        'btnNewAccCancel',
-        ERROR_PAY_FOR_ALL_NAVIGATION_TITLE,
-        ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION,
-        'info'
+      const swalRes = await this.swalProvider.showGeneric(
+        `<b>${ERROR_PAY_FOR_ALL_NAVIGATION_TITLE}</b>
+        <p class="text-medium">${ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION}</p>`,
+        'question',
+        {
+          'showCancelButton': true,
+          'confirmButtonText': 'aceptar',
+          'cancelButtonText': 'volver'
+        }
       );
-      let btn = document.getElementById("btnNewAccOk");
-      btn.addEventListener("click", () => {
-        this.loadingProvider.present();
-        Swal.clickCancel();
-        this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
-          this.tableOpening.payingForAll = false;
-          this.loadingProvider.dismiss();
-          this.nav.pop();
-        });
-      });
-      let btn2 = document.getElementById("btnNewAccCancel");
-      btn2.addEventListener("click", () => {
-        Swal.clickCancel();
-        this.select.close();
-      });
+      if (!swalRes.value) return;
+
+      this.loadingProvider.present();
+      await this.tableProvider.transactionPayAll(this.tableOpening, false);
+      this.tableOpening.payingForAll = false;
+      this.loadingProvider.dismiss();
+      this.nav.pop();
     }
   }
 
@@ -775,7 +738,7 @@ export class CloseTableCheckoutPage {
       if (this.payMethod == PaymentType.TARJETA && this.selectedCard && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
         resolve(this.getDiscounts());
       } else {
-        resolve();
+        resolve(null);
       }
     });
   }

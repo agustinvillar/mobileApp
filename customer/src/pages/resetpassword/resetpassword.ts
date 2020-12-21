@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, AlertController } from 'ionic-angular';
+import { NavController, NavParams } from 'ionic-angular';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl } from '@angular/forms';
-import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoginPage } from '../login/login';
-
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({
   selector: 'page-resetpassword',
@@ -16,53 +15,42 @@ export class ResetpasswordPage {
   currentPassword: string;
   newPassword: string;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-    public alertCtrl: AlertController, public generalProvider: GeneralProvider) {
-  let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
+  constructor(
+    public navCtrl: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
+    public generalProvider: GeneralProvider, public swalProvider: SwalProvider
+  ) {
+    let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 
     this.resetPasswordForm = formBuilder.group({
       'currentPassword' : new FormControl('', Validators.compose([Validators.required])),
       'newPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]))
     });
-
   }
 
-
-  forgotPassword(){
-    try{
+  async forgotPassword() {
+    try {
       this.validateForm();
+    } catch(error) {
+      return this.swalProvider.showInfo(error, 'error');
     }
-    catch(error){
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-        Swal({
-          title: '¿Solicitar cambio de contraseña?',
-          type: 'question',
-          html:'<br><br><div class="swalButtonContainer"><button id="btnforgotPasswordCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btnforgotPasswordOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn = document.getElementById("btnforgotPasswordOk");
-        btn.addEventListener("click", (e:Event) => {
-          Swal.clickCancel();
-          this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword)
-          Swal({
-            type: 'success',
-            title: 'Por favor revise su mail.',
-            showConfirmButton: false,
-            timer: 1200
-          });
-        this.navCtrl.setRoot(LoginPage);
-        });
-        let btn2 = document.getElementById("btnforgotPasswordCancel");
-        btn2.addEventListener("click", (e:Event) =>  Swal.clickCancel());
+
+    const swal = await this.swalProvider.showGeneric(
+      '¿solicitar cambio de contraseña?',
+      'question',
+      {
+        'showCancelButton': true,
+        'confirmButtonText': 'solicitar',
+        'cancelButtonText': 'volver'
+      }
+    );
+    if (!swal.value) return;
+
+    this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword);
+    this.swalProvider.showInfo('Por favor revise su mail.', 'success', 2000, false);
+    this.navCtrl.setRoot(LoginPage);
   }
-  validateForm(){
+
+  validateForm() {
     let controls = this.resetPasswordForm.controls;
     if(this.resetPasswordForm.valid){
       this.newPassword = controls.newPassword.value;
@@ -79,10 +67,12 @@ export class ResetpasswordPage {
       throw "Ingrese una contraseña";
     }
   }
+
   isControlOk(name : string, typeError : string){
     let frmControl: AbstractControl = this.resetPasswordForm.get(name);
     return !frmControl.hasError(typeError);
   }
+
   wasTouched(name : string){
     let frmControl: AbstractControl = this.resetPasswordForm.get(name);
     return frmControl.touched;

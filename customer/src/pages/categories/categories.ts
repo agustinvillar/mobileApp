@@ -3,7 +3,6 @@ import { NavController, NavParams, MenuController, Platform, Events } from 'ioni
 import { TableProvider } from "../../providers/table/table";
 import { Item } from "../../models/item";
 import { CartPage } from "../cart/cart";
-import Swal from 'sweetalert2'
 import { DocumentReference } from '@firebase/firestore-types';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Cart } from '../../models/cart';
@@ -311,19 +310,12 @@ export class CategoriesPage {
     });
   }
 
-  confirmLeaving() {
-    this.swalProvider.showClearCart();
-
-    let btn = document.getElementById("btnTakeAwayConfirm");
-    btn.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
+  async confirmLeaving() {
+    const swal = await this.swalProvider.showClearCart();
+    if (swal.value) {
       this.cartProvider.emptyCart();
       this.nav.pop();
-    });
-    let btn2 = document.getElementById("btnTakeAwayDismiss");
-    btn2.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
-    });
+    }
   }
 
   goToCart() {

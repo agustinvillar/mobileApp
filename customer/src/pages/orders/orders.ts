@@ -5,7 +5,6 @@ import { Order } from "../../models/order";
 import { MenuController, NavParams, Events, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import * as Enums from '../../providers/enums';
-import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -338,25 +337,24 @@ export class OrdersPage {
       return order.bookingId == this.booking.id
     });
   }
-
-  confirmCancelOrder(order: Order) {
-    this.swalProvider.showConfirm(
-      'cancelar pedido',
-      'confirmBtn',
-      'volver',
-      'backBtn',
+  
+  async confirmCancelOrder(order: Order) {
+    const swalRes = await this.swalProvider.showGeneric(
       '¿Está seguro que quiere cancelar el pedido?',
-      '',
-      'warning'
+      'warning', 
+      {
+        'showConfirmButton': true,
+        'showCancelButton': true,
+        'confirmButtonText': 'cancelar pedido',
+        'cancelButtonText': 'volver',
+        'allowOutsideClick': false,
+        'allowEscapeKey': false
+      }
     );
-    let confirmBtn = document.getElementById("confirmBtn");
-    confirmBtn.addEventListener("click", () => {
+    if (swalRes.value) {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
-    });
-    let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
+    }
   }
 
   cancelOrder(order: Order) {

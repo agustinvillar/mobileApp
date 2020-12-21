@@ -16,7 +16,6 @@ import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
-import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { FiltersPage } from '../filters/filters';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
@@ -342,17 +341,19 @@ export class HomePage {
     this.events.subscribe('recommendedItemClick', item => this.goToRecommendedStore(item));
   }
 
-  marketBackButtonSwal(){
-    this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
-    let btnAccept = document.getElementById('btnGiveOptionsAccept');
-    btnAccept.addEventListener('click', ()=>{
-      Swal.clickCancel();
-      this.navCtrl.pop();
-    });
-    let btnCancel = document.getElementById('btnGiveOptionsCancel');
-    btnCancel.addEventListener('click', ()=>{
-      Swal.clickCancel();
-    });
+  async marketBackButtonSwal() {
+    const swalRes = await this.swalProvider.showGeneric(
+      `<b>¿Está seguro que desea salir del mercado?</b>
+      <p class="text-medium">Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente.</p>`,
+      'question',
+      {
+        'showCancelButton': true,
+        'confirmButtonText': 'aceptar',
+        'cancelButtonText': 'volver'
+      }
+    );
+    if (!swalRes.value) return;
+    this.navCtrl.pop();
   }
 
   isNewStore(store: Store){
@@ -370,21 +371,15 @@ export class HomePage {
     this.loaderDelay = true;
   }
 
-  seeDetails(store) {
+  async seeDetails(store) {
     this.analyticsProvider.logButtonClicked('mn_openRestoOnList', 'HOME');
     this.showLoader();
     if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
-      this.swalProvider.showClearCartEnter();
-      let btn = document.getElementById("btnTakeAwayEnterConfirm");
-      btn.addEventListener("click", () => {
-        Swal.clickCancel();
+      const swal = await this.swalProvider.showClearCartEnter();
+      if (swal.value) {
         this.cartProvider.emptyCart();
-        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
-      });
-      let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-      btn2.addEventListener("click", () => {
-        Swal.clickCancel();
-      });
+        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: this.marketPlace });
+      }
     } else {
       this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
     }

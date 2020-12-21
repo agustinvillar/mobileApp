@@ -267,7 +267,7 @@ export class StoreProvider {
     }) : null;
   }
 
-  async getStoreAsync(id: string) {
+  getStoreAsync(id: string) {
     let store;
     const db = firebase.firestore();
     const doc = db.collection('stores').doc(id);

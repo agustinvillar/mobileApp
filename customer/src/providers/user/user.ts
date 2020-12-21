@@ -32,7 +32,6 @@ import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
-import Swal from 'sweetalert2'
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { ItemProvider } from '../item/item';
@@ -536,40 +535,33 @@ export class UserProvider {
     let providers = await firebase.auth().fetchSignInMethodsForEmail(email);
 
     if (providers[0] === this.OAUTH_PASSWORD) { 
-      this.swalProvider.showInput(
+      const input = await this.swalProvider.showInput(
         'Ya existe una cuenta asociada a ' + email + '<br>Ingresa tu contraseña o intenta con otro método.',
         'password',
         'contraseña',
         'warning'
-      ).then(async input => {
-        if (input.value) {
-          const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, input.value);
-          await existingAccount.user.linkWithCredential(this.currentFbCredential);
-          this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
-        } else {
-          this.showLoginError(ERROR_LOGIN);
-        }
-      });
+      );            
+      if (!input.value) return this.showLoginError(ERROR_LOGIN);
+
+      const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, input.value);
+      await existingAccount.user.linkWithCredential(this.currentFbCredential);
+      this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);            
 
     } else {
       const providerName = providers[0] === this.OAUTH_GOOGLE ? 'Google' : 'Apple';
-      this.swalProvider.showInfo(
+      await this.swalProvider.showInfo(
         'Ya existe una cuenta asociada a ' + email + '.<br>Ingresa con '+ providerName +' para continuar.', 
         'warning'
       );
 
-      let btnCloseSwal = document.getElementById("btnCloseSwal");
-      btnCloseSwal.addEventListener("click", async() => {
-        Swal.clickCancel();
-        let existingAccount;
-        if (providers[0] === this.OAUTH_GOOGLE) {
-          existingAccount = await this.loginWithGoogle(true);
-        } else if (providers[0] === this.OAUTH_APPLE) {
-          existingAccount = await this.loginWithApple(true);
-        }
-        await existingAccount.user.linkWithCredential(this.currentFbCredential);
-        this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
-      });    
+      let existingAccount;
+      if (providers[0] === this.OAUTH_GOOGLE) {
+        existingAccount = await this.loginWithGoogle(true);
+      } else if (providers[0] === this.OAUTH_APPLE) {
+        existingAccount = await this.loginWithApple(true);
+      }
+      await existingAccount.user.linkWithCredential(this.currentFbCredential);
+      this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
     }
   }
 
