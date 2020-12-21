@@ -281,7 +281,7 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
-        // this.getCurrentCity();
+        this.getCurrentCity();
         if (this.userProvider.isMailVerified()) {
           this.fcm.getToken(authData.uid);
           // set current user
