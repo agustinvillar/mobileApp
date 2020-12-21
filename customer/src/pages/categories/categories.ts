@@ -51,7 +51,7 @@ export class CategoriesPage {
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
   categoryRoute = CATEGORY_ROUTE;
-  menu: Array<{ name: string, isActive: boolean, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions> }> = [];
+  menu: Array<{ name: string, isActive: boolean, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>, collapsed: boolean }> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
@@ -146,6 +146,7 @@ export class CategoriesPage {
                       fileName: category.customCategory ? category.thumbnail : category && category.fileName ? this.categoryRoute + category.fileName : '',
                       items: items,
                       promotion: category.promotions ? category.promotions : null,
+                      collapsed: this.store.collapseCategories,
                     });
                   }
                 }
@@ -188,7 +189,8 @@ export class CategoriesPage {
             isActive: category.isActive,
             fileName: category.thumbnail,
             items: items,
-            promotion: category.promotions
+            promotion: category.promotions,
+            collapsed: this.store.collapseCategories,
           });
         }
       } else {
@@ -204,7 +206,8 @@ export class CategoriesPage {
             isActive: category.isActive,
             fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
             items: items,
-            promotion: category.promotions
+            promotion: category.promotions,
+            collapsed: this.store.collapseCategories,
           });
         }
       }
@@ -380,4 +383,19 @@ export class CategoriesPage {
   onImageLoad(e) {
     e.target.className = "background-secondary";
   }
+  
+  collpase(category) {
+    category.collapsed = !category.collapsed;
+    if(!category.collapsed){
+      let lastItem = category.items[category.items.length-1];
+      if(lastItem){
+        setTimeout(() => {
+          let y = document.getElementById(lastItem.id);
+          y.scrollIntoView()
+        }, 100);
+      }
+    }
+  
+  }
+
 }
