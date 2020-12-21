@@ -218,6 +218,8 @@ export class SwalProvider {
       {
         customClass: "swal-bottom",
         showConfirmButton: true,
+        showCancelButton: true,
+        cancelButtonText: 'Abrir en maps',
         confirmButtonText: 'ver lugar',
         showCloseButton: true,
         allowOutsideClick: true

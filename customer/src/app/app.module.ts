@@ -58,6 +58,7 @@ import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 import { SwalProvider } from '../providers/swal/swal';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
+import { LaunchNavigator } from '@ionic-native/launch-navigator/ngx';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -412,7 +413,8 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     NewsProvider,
     AnalyticsProvider,
     ApprateProvider,
-    QRScanner
+    QRScanner,
+    LaunchNavigator
     /* import services */
   ]
 })

@@ -6,6 +6,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { AboutPage } from '../about/about';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator/ngx';
 
 @Component({
   selector: 'page-map',
@@ -26,7 +27,7 @@ export class MapPage {
   constructor(
     public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
     private platform: Platform, private swalProvider: SwalProvider, public commonCodeProvider: CommonCodeProvider,
-    private generalProvider: GeneralProvider, public menuCtrl: MenuController, public events: Events
+    private generalProvider: GeneralProvider, public menuCtrl: MenuController, public events: Events, public launchNavigator: LaunchNavigator
   ) {
       this.platform.registerBackButtonAction(() =>{
         nav.pop();
@@ -113,6 +114,17 @@ export class MapPage {
             this.swalProvider.showStoreInfo(this.selectedStore, openText).then((result) => {
               if (result.value) {
                 this.nav.push(AboutPage, { store: this.selectedStore });
+              } else if (result.dismiss){
+                let options: LaunchNavigatorOptions = {
+                  app: this.launchNavigator.APP.GOOGLE_MAPS,
+                  start:[this.selectedStore.lat,this.selectedStore.long]
+                };
+                this.launchNavigator.navigate('London, ON',options)
+                .then(success =>{
+                  console.log(success);
+                },error=>{
+                  console.log(error);
+                });
               }
             });
           });
