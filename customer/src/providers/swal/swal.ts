@@ -15,7 +15,6 @@ export class SwalProvider {
     type: string, 
     options: any
   }) {
-    console.log('this.swalInProgress', this.swalInProgress)
     if (this.swalInProgress) return;
 
     let text = data.title; 

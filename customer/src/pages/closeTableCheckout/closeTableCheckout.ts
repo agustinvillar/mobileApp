@@ -40,7 +40,6 @@ import {
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
-import { NotificationUserAlert } from '../../shared/notificationUserAlert/notificationUserAlert';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -100,7 +99,7 @@ export class CloseTableCheckoutPage {
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
-    public modalCtrl: ModalController, public orderProvider: OrderProvider, public notificationUserAlert: NotificationUserAlert,
+    public modalCtrl: ModalController, public orderProvider: OrderProvider, 
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
@@ -193,7 +192,14 @@ export class CloseTableCheckoutPage {
     this.notificationSubscription = this.notificationUserProvider.getUserNotifications().subscribe(async res => {
       let notis: any = res;
       for (let noti of notis) {
-        if (noti.from === "cash") { this.notificationUserAlert.alertSimple(noti); }
+        if (noti.from === "cash") { 
+          await this.swalProvider.showNotification(
+            noti.msg, 
+            noti.type || 'info', 
+            { confirmButtonText: 'volver' }
+          );
+          this.notificationUserProvider.deleteNotification(noti);
+        }
       }
     });
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
