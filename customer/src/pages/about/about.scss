@@ -148,8 +148,17 @@ page-about {
 
     .category-container {
 
-      .item-title {
-        border: 3px color($colors, secondary) solid;
+      .itemTitle{
+        border: 1px #E0E0E0 solid;
+        color:#575757;
+      }
+      .categoryCollapsed{
+        border: 1px #FF580A solid !important;
+        background-color:#FFEEE7;
+        color:#FF580A;
+      }
+
+      .genericTitle {
         border-radius: 12px 12px 12px 12px;
         margin-bottom: 4px;
         min-height: 7rem !important;
@@ -173,10 +182,10 @@ page-about {
         }
 
         .background-category {
-          background-size: 80%;
+          background-size: 75%;
           background-repeat: no-repeat;
-          background-position-x: 99%;
-          background-position-y: 20%;
+          background-position-x: 170%;
+          background-position-y: 110%;
           max-height: 100%;
           min-width: 40%;
         }
@@ -239,6 +248,10 @@ page-about {
     }
 
   }
+  .scroll {
+    max-height: 200px; // for example
+    overflow-y: scroll; // show vertical scroll
+}
 
   .info-icon {
     color: color($colors, about-icons)

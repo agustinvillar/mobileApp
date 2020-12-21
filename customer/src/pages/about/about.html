@@ -339,14 +339,14 @@
           </ion-col>
         </ion-row>
         <ng-container *ngIf="itemsFound">
-          <div *ngFor="let category of menu" class="category-container">
-            <div *ngIf="category.items.length > 0" class="item-title" (click)="collpase(category)">
-              <ion-row>
+          <div *ngFor="let category of menu" class="category-container" >
+            <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)" [ngClass]="{categoryCollapsed: !category.collapsed, itemTitle:category.collapsed}" >
+              <ion-row >
                 <ion-col class="category-name">
                   {{ category.name }}
                 </ion-col>
-                <ion-col class="background-category"
-                  [ngStyle]="{ 'background-image':'url(../'+(!category.fileName || category.fileName == DEFAULT_ITEM_THUMB ? DEFAULT_IMG_PLACEHOLDER : category.fileName)+')' }"
+                <ion-col class="background-category"  *ngIf="category.fileName "
+                  [ngStyle]="{ 'background-image':'url(../'+ category.fileName +')' }"
                   item-left>
                 </ion-col>
               </ion-row>
@@ -385,11 +385,9 @@
             </div>
             <div *ngIf="navigation==2 || navigation==3">
               <div *ngIf="!category.collapsed">
-
-
-                <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
-                  <ion-item>
-                    <ion-thumbnail no-margin item-start
+                <ion-card *ngFor="let item of category.items; let i = index" (tap)="viewItem(item)">
+                  <ion-item id="{{item.id}}">
+                    <ion-thumbnail no-margin item-start *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB"
                       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
                       <img *ngIf="item.thumbnail == '' || item.thumbnail == DEFAULT_ITEM_THUMB"
                         src="{{ !category.fileName || category.fileName == DEFAULT_ITEM_THUMB ? DEFAULT_IMG_PLACEHOLDER : category.fileName }}"

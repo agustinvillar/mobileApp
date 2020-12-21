@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component} from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController, Events} from 'ionic-angular';
+import { Navbar, ModalController, MenuController, Events } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
@@ -29,13 +29,12 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
-import { Market, Keyboard} from 'ionic-native';
+import { Market, Keyboard } from 'ionic-native';
 import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, ERROR_MENU_NOT_AVAILABLE } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
-import { RestoMenuByType } from '../../models/restoMenuByType';
 declare var google: any;
 
 @Component({
@@ -80,7 +79,7 @@ export class AboutPage {
   navigation: number = 0;
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions, collapsed:boolean }> = [];
+  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions, collapsed: boolean }> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
@@ -219,7 +218,7 @@ export class AboutPage {
         let aux: any = await this.storeProvider.getRestoMenusOnce(this.store.id);
         this.restoMenu = aux;
         aux = await this.storeProvider.getPreLoadedMenusOnce(this.store.id);
-        this.allMenus = aux?aux.menu:null;
+        this.allMenus = aux ? aux.menu : null;
         this.storeChecks();
         this.checkIfItsEditing(this.store);
         this.initItemsSubs();
@@ -281,25 +280,25 @@ export class AboutPage {
               });
               items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
               if (category) {
-                if(!category.customCategory){
-                  findGeneralCat = allCats.find(c=>{
+                if (!category.customCategory) {
+                  findGeneralCat = allCats.find(c => {
                     return c.id == category.id;
                   });
-                  if(findGeneralCat) category = findGeneralCat;
+                  if (findGeneralCat) category = findGeneralCat;
                 }
                 if (items && items.length > 0) {
                   loadedItems = true;
                   this.menu.push({
                     name: category.name,
-                    fileName: category.customCategory? category.thumbnail:category && category.fileName ? this.categoryRoute + category.fileName : '',
+                    fileName: category.fileName ? this.categoryRoute + category.fileName : '',
                     promotion: category.promotions,
                     items: items,
                     collapsed: this.store.collapseCategories,
                   });
                 }
-              } 
+              }
             }
-            if(!loadedItems) this.loadTraditionalMenu(aux);
+            if (!loadedItems) this.loadTraditionalMenu(aux);
             this.menu.length == 0 ? this.loadTraditionalMenu(aux) : this.hideLoader();
           } catch (err) {
             this.loadTraditionalMenu(aux);
@@ -340,7 +339,7 @@ export class AboutPage {
           hasItems = true;
           this.menu.push({
             name: category.name,
-            fileName: category.thumbnail,
+            fileName: category.fileName,
             promotion: category.promotions,
             items: items,
             collapsed: this.store.collapseCategories,
@@ -631,29 +630,29 @@ export class AboutPage {
   triggerInput(ev: any) {
     let val = ev.target.value;
     this.searchTerm = val;
-    if(this.searchTerm == ""){
-      if(this.subscription){
+    if (this.searchTerm == "") {
+      if (this.subscription) {
         this.subscription.unsubscribe();
       }
       this.initItemsSubs();
       this.itemsFound = true;
     }
-    else{
+    else {
       this.applyNameFilter();
     }
   }
 
-  logFocus(){
+  logFocus() {
     this.analyticsProvider.logButtonClicked('mn_searchItemAbout', 'ABOUT');
   }
 
-  closeKeyboard(){
+  closeKeyboard() {
     Keyboard.close();
   }
 
   onCancelSearch(ev: any) {
     this.searchTerm = "";
-    if(this.subscription)
+    if (this.subscription)
       this.subscription.unsubscribe();
     this.initItemsSubs();
     this.itemsFound = true;
@@ -666,7 +665,7 @@ export class AboutPage {
   }
 
   async filterBySearchTerm(searchTerm: String) {
-    if(this.subscription)
+    if (this.subscription)
       this.subscription.unsubscribe();
     this.initItemsSubs();
     for (let i = 0; i < this.menu.length; i++) {
@@ -706,28 +705,39 @@ export class AboutPage {
     return false;
   }
 
-  applyNameFilter(){
-    if(this.searchTerm){
+  applyNameFilter() {
+    if (this.searchTerm) {
       this.searchByWord();
     }
   }
 
-  searchReturnedAnyItems(menu){
+  searchReturnedAnyItems(menu) {
     let entered: boolean = false;
-    menu.forEach(cat=>{
-      if(cat.items.length > 0){
+    menu.forEach(cat => {
+      if (cat.items.length > 0) {
         entered = true;
       }
     });
-    if(entered){
+    if (entered) {
       this.itemsFound = true;
     }
-    else{
+    else {
       this.itemsFound = false;
     }
   }
-  
-  collpase(category){
+
+  collpase(category) {
     category.collapsed = !category.collapsed;
+    if(!category.collapsed){
+      let lastItem = category.items[category.items.length-1];
+      if(lastItem){
+        setTimeout(() => {
+          let y = document.getElementById(lastItem.id);
+          y.scrollIntoView()
+        }, 100);
+      }
+    }
+  
   }
+
 }
