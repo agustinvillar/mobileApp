@@ -74,14 +74,13 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 export class MyApp {
   rootPage: any;
   user: any;
-  showSplash = true;
+  showingSplash = true;
   nav: NavController;
   navCtrl: any;
   notiSubcriber: any;
   authLoc: any;
   databaseStatus: any;
   enteredSwal: boolean = false;
-  isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
   private subscribedToNetworkStatus: boolean = false;
   firstLoad: boolean;
@@ -189,10 +188,8 @@ export class MyApp {
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
-      let splash = modalCtrl.create(SplashPage);
-      splash.present();
+      modalCtrl.create(SplashPage).present();
       // check for auth status
-      this.isShowing = false;
       this.firstLoad = true;
       this.firstLoadCheck = true;
 
@@ -256,21 +253,31 @@ export class MyApp {
     });
   }
 
-  tryToAuthenticate(authData) {
+  hideSplashAnimation() {
+    if (this.showingSplash) {
+      this.showingSplash = false;
+      this.events.publish("appLoadFinished");
+    }
+  }
+
+  async tryToAuthenticate(authData) {
     if (!this.isOAuthLogin) { 
       if (authData) {
-        this.generalProvider.getJsonWebToken().then(res => {
+        try {
+          await this.generalProvider.getJsonWebToken();
           this.mainFlow(authData);
-        }, err => {
-          this.logout();
-        });
+        } catch(e) {
+          await this.logout();
+          this.hideSplashAnimation();
+        }
       } else {
         // no auth
         this.user = null;
-        this.events.publish("gotTestingQuestion");   
+        this.events.publish("gotTestingQuestion");
         this.initGuestProviders();
         this.loadingProvider.dismiss();  
         this.nav.setRoot(LoginPage);
+        this.hideSplashAnimation();
       }
       this.settingsProvider.serverStatus();
     }
@@ -415,6 +422,7 @@ export class MyApp {
         this.logout();
         this.nav.setRoot(LoginPage);
       }
+      this.hideSplashAnimation();
     });
   }
 
@@ -858,22 +866,17 @@ export class MyApp {
       if (redirectToLanding) { this.nav.setRoot(LandingPage); }
     } else {
       this.nav.setRoot(HomeSelectorPage);
-    }
-  }
-
-  login() {
-    this.nav.push(LoginPage);
+    }    
   }
 
   // logout
-  logout() {
-    return this.userProvider.logout().then(() => {
-      this.loadingProvider.dismiss();
-      this.userProvider.setCurrentUser(null);
-      this.user = null;
-      this.firstLoad = true;
-      this.firstLoadCheck = true;
-      if (this.userSubscription) this.userSubscription.unsubscribe();
-    });
+  async logout() {
+    await this.userProvider.logout();
+    this.loadingProvider.dismiss();
+    this.userProvider.setCurrentUser(null);
+    this.user = null;
+    this.firstLoad = true;
+    this.firstLoadCheck = true;
+    if (this.userSubscription) this.userSubscription.unsubscribe();
   }
 }

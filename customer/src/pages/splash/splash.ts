@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController } from 'ionic-angular';
+import { Events, ViewController } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
 
 @Component({
@@ -7,25 +7,43 @@ import { SplashScreen } from '@ionic-native/splash-screen';
   templateUrl: 'splash.html',
 })
 export class SplashPage {
-  constructor(public splashScreen: SplashScreen, public viewCtrl: ViewController) {
+  readonly ANIMATION_MIN_TIME = 1500;
+  readonly ANIMATION_MAX_TIME = 8000;
+
+  animationPlayed: boolean = false;
+  appLoaded: boolean = false;
+  $target: HTMLElement;
+
+  constructor(
+    public splashScreen: SplashScreen, public viewCtrl: ViewController, public events: Events
+  ) { 
+    this.events.subscribe("appLoadFinished", () => {
+      this.appLoaded = true;
+      this.hideAnimation();
+    }); 
   }
 
   ionViewDidEnter() {
-    var $target = document.getElementById('iso-animation');
-    // Animo el logo cuando esté cargado
-    $target.classList.add('animate');
-
-    // Este timeout es temporal.
-    // Deberían ponerle la clase .scale-out una vez que esté cargada la app.
-    setTimeout(() => {
-      $target.classList.add('scale-out');
-    }, 3000);
-
     this.splashScreen.hide();
+    this.$target = document.getElementById('iso-animation');
+    this.$target.classList.add('animate');
 
     setTimeout(() => {
-      this.viewCtrl.dismiss();
-    }, 4000);
+      this.animationPlayed = true;
+      this.hideAnimation();
+    }, this.ANIMATION_MIN_TIME);
+
+    //previene que no se oculte la animacion si falla evento appLoadFinished
+    setTimeout(() => {
+      this.appLoaded = true;
+      this.hideAnimation();
+    }, this.ANIMATION_MAX_TIME);
   }
 
+  hideAnimation() {    
+    if (this.appLoaded && this.animationPlayed) {
+      if (this.$target) this.$target.classList.add('scale-out');      
+      this.viewCtrl.dismiss();      
+    }
+  }
 }
