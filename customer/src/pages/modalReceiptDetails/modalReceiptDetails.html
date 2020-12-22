@@ -130,15 +130,17 @@
       <div padding-left>
         <ion-row>
           <ion-col>{{myPayment.paymentType}}</ion-col>
-          <ion-col class="capitalize">{{myPayment.payMethod}}</ion-col>
+          <ion-col *ngIf="myPayment.payMethod != 'Sin tarjeta'" class="capitalize">{{myPayment.payMethod}}</ion-col>
         </ion-row>
-        <ion-row *ngIf="myPayment.lastFourDigits">
-          <ion-col>************{{myPayment.lastFourDigits}}</ion-col>
-        </ion-row>
-        <ion-row *ngIf="myPayment.expirationMonth">
-          <ion-col>Vencimiento</ion-col>
-          <ion-col>{{myPayment.expirationMonth}}/{{myPayment.expirationYear}}</ion-col>
-        </ion-row>
+        <div>
+          <ion-row *ngIf="myPayment.lastFourDigits">
+            <ion-col>************{{myPayment.lastFourDigits}}</ion-col>
+          </ion-row>
+          <ion-row *ngIf="myPayment.expirationMonth">
+            <ion-col>Vencimiento</ion-col>
+            <ion-col>{{myPayment.expirationMonth}}/{{myPayment.expirationYear}}</ion-col>
+          </ion-row>
+        </div>
       </div>
     </div>
 
