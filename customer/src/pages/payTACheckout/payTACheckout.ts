@@ -315,7 +315,7 @@ export class PayTACheckoutPage {
       }      
       this.user.didTakeAway = true;
       const coupons = this.userProvider.getCurrentUser().offerCupons;
-      if (coupons) { this.user.offerCupons = this.userProvider.getCurrentUser().offerCupons; }
+      if (coupons) { this.user.offerCupons = coupons; }
       this.userProvider.update(this.user);
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
