@@ -8,6 +8,10 @@ body {
   display: none;
 }
 
+.color-primary{
+  color: color($colors, primary);
+} 
+
 .justify-center {
   justify-content: center;
 }
@@ -883,6 +887,7 @@ ion-segment {
         flex-direction: column;
 
         .promo-text {
+          text-transform: none;
           font-weight: normal;
           color: color($colors, black);
           white-space: normal;
@@ -1159,6 +1164,8 @@ ion-segment {
     background: color($colors, secondary);
     padding: 1rem !important;
     height: 4.5rem !important;
+    width: 80% !important;
+    text-align: center;
   }
 
   .swal2-actions {
@@ -1176,20 +1183,20 @@ ion-segment {
       padding: 1rem 0.2rem !important;
       margin: 0.5rem 0 !important;
     }
-
     .swal2-confirm {
       color: color($colors, white) !important;
       background: color($colors, primary) !important;
     }
-
     .swal2-confirm.activated {
       background: color($colors, primary-dark) !important;
     }
-
     .swal2-cancel {
       color: color($colors, primary) !important;
-      background: color($colors, light) !important;
+      background: color($colors, white) !important;
       border: solid 1px color($colors, primary) !important;
+    }
+    .swal2-styled:focus {
+      box-shadow: none;
     }
   }
 }
@@ -1293,6 +1300,10 @@ ion-segment {
 
 .text-small {
   font-size: 1.2rem !important;
+}
+.text-medium {
+  font-size: 1.4rem !important;
+  font-weight: normal;
 }
 
 .unset-grow {

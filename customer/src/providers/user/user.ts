@@ -10,7 +10,6 @@ import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
 import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
-import { OfferCuponProvider } from "../offerCupon/offerCupon";
 import { PaymentProvider } from "../payment/payment";
 import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
@@ -35,6 +34,8 @@ import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../provider
 import Swal from 'sweetalert2'
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
+import { OfferCuponUser } from '../../models/offerCuponUser';
+import { OfferCuponProvider } from '../offerCupon/offerCupon';
 import { ItemProvider } from '../item/item';
 
 export enum ViewTypes {
@@ -74,8 +75,8 @@ export class UserProvider {
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
-    public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
+    public newCategoryProvider: NewCategoryProvider, public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, 
+    public events: Events, public generalProvider: GeneralProvider, public offerCuponProvider: OfferCuponProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
@@ -307,10 +308,12 @@ export class UserProvider {
     });
   }
 
-  updateOfferCupons(user: User) {
-    this.currentUser = user;
+  addOfferCupon(couponUser: OfferCuponUser) {
+    if (!this.currentUser.offerCupons) { 
+      this.currentUser.offerCupons = new Array<OfferCuponUser>(); 
+    }     
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      offerCupons: user.offerCupons,
+      offerCupons: [ ...this.currentUser.offerCupons, couponUser ]
     });
   }
 
@@ -340,7 +343,6 @@ export class UserProvider {
     this.authUser = authData;
     this.itemProvider.init();
     this.newCategoryProvider.init();
-    this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
     this.tableProvider.init(authData);
@@ -351,6 +353,7 @@ export class UserProvider {
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
     this.srIntegrationProvider.init();
+    this.offerCuponProvider.init();
   }
 
   bookingChecks(publishEvent) {
