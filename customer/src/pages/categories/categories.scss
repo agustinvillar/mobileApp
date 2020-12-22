@@ -12,13 +12,13 @@ page-categories {
       }
 
       .categoryCollapsed {
-        border: 1px #FF580A solid !important;
+        border: 1px #FFE7DC solid !important;
         background-color: #FFEEE7;
         color: #FF580A;
       }
 
       .genericTitle {
-        border-radius: 12px 12px 12px 12px;
+        border-radius: 4px 4px 4px 4px;
         margin-bottom: 4px;
         min-height: 7rem !important;
         vertical-align: middle;
@@ -36,10 +36,12 @@ page-categories {
           padding-bottom: 5%;
           font-family: Isidora;
           font-size: 2rem;
-          font-weight: 600;
+          font-weight: 500;
           padding-left: 4%;
         }
-
+        .categoryNameFullWidth{
+          max-width: 100%!important;
+        }
         .background-category {
           background-size: 75%;
           background-repeat: no-repeat;

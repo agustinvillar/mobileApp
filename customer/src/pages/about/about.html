@@ -342,7 +342,7 @@
           <div *ngFor="let category of menu" class="category-container" >
             <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)" [ngClass]="{categoryCollapsed: !category.collapsed, itemTitle:category.collapsed}" >
               <ion-row >
-                <ion-col class="category-name">
+                <ion-col class="category-name" [ngClass]="{categoryNameFullWidth: !category.fileName}">
                   {{ category.name }}
                 </ion-col>
                 <ion-col class="background-category"  *ngIf="category.fileName "
