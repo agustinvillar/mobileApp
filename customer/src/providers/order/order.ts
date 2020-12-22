@@ -461,7 +461,7 @@ export class OrderProvider {
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         if(snapshot.empty){
-          reject(null);
+          resolve(null);
         }else{
           snapshot.forEach(doc => {
             order = doc.data();

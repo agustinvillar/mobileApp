@@ -387,11 +387,11 @@ export class TableProvider {
       });
     } else {
       if(bookId) {
-        this.orderProvider.getBookingOrders(bookId).then(res => {
-          this.registerNewFamily(tableOpening, bookId,openingObservations,this.checkIfActiveBookingOrders(res));
+        return this.orderProvider.getBookingOrders(bookId).then(res => {
+         return this.registerNewFamily(tableOpening, bookId,openingObservations,res?this.checkIfActiveBookingOrders(res):false);
         });
       }else{
-        this.registerNewFamily(tableOpening, bookId,openingObservations,false);
+        return this.registerNewFamily(tableOpening, bookId,openingObservations,false);
       }
     }
   }
