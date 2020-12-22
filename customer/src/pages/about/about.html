@@ -340,7 +340,7 @@
         </ion-row>
         <ng-container *ngIf="itemsFound">
           <div *ngFor="let category of menu" class="category-container" >
-            <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)" [ngClass]="{categoryCollapsed: !category.collapsed, itemTitle:category.collapsed}" >
+            <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)" [ngClass]="{categoryCollapsed: !category.collapsed && (navigation==2 || navigation==3), itemTitle:(category.collapsed && (navigation==2 || navigation==3)), itemTitleSimplemenu: navigation!=2 && navigation!=3 }" >
               <ion-row >
                 <ion-col class="category-name" [ngClass]="{categoryNameFullWidth: !category.fileName}">
                   {{ category.name }}

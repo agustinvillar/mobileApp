@@ -741,17 +741,18 @@ export class AboutPage {
   }
 
   collpase(category) {
-    category.collapsed = !category.collapsed;
-    if (!category.collapsed) {
-      let lastItem = category.items[category.items.length - 1];
-      if (lastItem) {
-        setTimeout(() => {
-          let y = document.getElementById(lastItem.id);
-          y.scrollIntoView()
-        }, 100);
+    if(this.navigation==2 || this.navigation==3){
+      category.collapsed = !category.collapsed;
+      if (!category.collapsed) {
+        let lastItem = category.items[category.items.length - 1];
+        if (lastItem) {
+          setTimeout(() => {
+            let y = document.getElementById(lastItem.id);
+            y.scrollIntoView()
+          }, 100);
+        }
       }
     }
-
   }
 
 }
