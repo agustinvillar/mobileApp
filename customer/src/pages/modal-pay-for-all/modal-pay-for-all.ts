@@ -104,35 +104,31 @@ export class ModalPayForAllPage {
     }
   };
 
-  acceptAll() {
-    let text = "<p>" + PAY_FOR_ALL_CONFIRM + "</p>";
-
-    this.swalProvider.showConfirm(
-      'Aceptar',
-      'btnAceptPayForAll',
-      'Volver',
-      'btnGiveOptionsBack',
-      '¿Desea pagar por todos?',
-      text,
-      'warning'
+  async acceptAll() {
+    const swalRes = await this.swalProvider.showGeneric(
+      `<b>¿Deseas pagar por todos?</b>
+      <p class="text-medium">${PAY_FOR_ALL_CONFIRM}</p>`,
+      'question', 
+      {
+        'showConfirmButton': true,
+        'showCancelButton': true,
+        'confirmButtonText': 'aceptar',
+        'cancelButtonText': 'volver',
+        'allowOutsideClick': false,
+        'allowEscapeKey': false
+      }
     );
-
-    let btn = document.getElementById("btnGiveOptionsBack");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-    });
-    let btn2 = document.getElementById("btnAceptPayForAll");
-    btn2.addEventListener("click", () => {
-      this.loadingProvider.present();
-      Swal.clickCancel();
-      this.tableProvider.transactionPayAll(this.tableOpening, true).then(res => {
+    if (swalRes.value) {
+      try {
+        this.loadingProvider.present();
+        await this.tableProvider.transactionPayAll(this.tableOpening, true);
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
-      }, err => {
-        this.swalProvider.showInfo(err, 'error');
+      } catch (error) {
+        this.swalProvider.showInfo(error, 'error');
         this.viewCtrl.dismiss();
         this.loadingProvider.dismiss();
-      });
-    });
+      }
+    }
   }
 
 }

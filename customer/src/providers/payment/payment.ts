@@ -24,6 +24,7 @@ import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
 import { PaymentForEmail, Discount } from '../API/model/PaymentForEmail';
 import { ModalController, Modal } from 'ionic-angular';
 import * as Enums from '../../providers/enums';
+import { OfferCupon } from '../../models/offerCupon';
 import { OrderProvider } from '../order/order';
 
 @Injectable()
@@ -62,33 +63,40 @@ export class PaymentProvider {
     return this.currentUser;
   }
 
-  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
-    let tot = tableOpening.totalToPay;
-    if (debt) {
-      tot = debt;
+  add(
+    data: {
+      user: User, 
+      tableOpening: TableOpening, 
+      tableOpeningFamily: TableOpeningFamily, 
+      paymentId: number,
+      rut?: string
     }
-    this.getPaymentItemsFirebase(paymentId).then(res => {
+  ) {    
+    const tableOpeningFamily = data.tableOpening.payingForAll ? data.tableOpeningFamily : null;
+
+    this.getPaymentItemsFirebase(data.paymentId).then(res => {
     }, err => {
       this.generalProvider.getServerTime().then(time => {
         let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
-        let topening = JSON.parse(JSON.stringify(tableOpening));
+        let topening = JSON.parse(JSON.stringify(data.tableOpening));
         topening.orders = topening.orders.filter(o => {
           return o.status != Enums.orderStatus.Cancelado;
         });
-        this.getPaymentInfo(paymentId).then(pay => {
+        this.getPaymentInfo(data.paymentId).then(pay => {
           let payment: Payment = {
             userId: this.userId,
-            user: user,
+            user: data.user,
             tableOpening: topening,
+            tableOpeningFamily: tableOpeningFamily,
             mailSended: false,
             status: "Confirmed",
             totalToPay: pay.Amount,
             paymentDate: createdAt,
-            rut: rut,
+            rut: data.rut || null,
             type: "tableOpening",
             payMethod: pay.CardBrand,
             paymentType: pay.PaymentMethod,
-            paymentId: paymentId,
+            paymentId: data.paymentId,
             provider: pay.Provider,
             menooPercent: pay.MenooPercent,
             restoPercent: pay.RestoPercent,
@@ -308,6 +316,22 @@ export class PaymentProvider {
     });
   }
 
+  async payWithCoupon(data: {
+    storeId: string,
+    type: PaymentOrderType,
+    entity: string,
+    offerCupons: OfferCupon[],
+    discountAmount: number
+  }): Promise<number> {
+    const token = await this.generalProvider.getJsonWebToken();
+    const url = API_URL + '/api/Payments/ZeroPayment';
+    const options = { 
+      headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
+    };
+    const body = data;
+    return this.http.post<any>(url, body, options).toPromise();
+  }
+
   private getPaymentPage(store?: Store): any {
     if (store && store.paymentProvider)
 
@@ -319,20 +343,13 @@ export class PaymentProvider {
   }
 
   public getPaymentModal(data: {
-    amount: number, type: PaymentOrderType, entityId: string,
-    store: Store, card?: Card, service?: number, fingerPrint?: string
+    amount: number, type: PaymentOrderType, entityId: string, store: Store, 
+    card?: Card, service?: number, fingerPrint?: string, offerCupons?: OfferCupon[],
+    discountAmount?: number
   },
     successCallback: (paymentId: number) => void, failCallback: () => void): Modal {
     const page = this.getPaymentPage(data.store);
-    const modal = this.modalCtrl.create(page, {
-      amount: data.amount,
-      type: data.type,
-      store: data.store,
-      service: data.service,
-      card: data.card,
-      entityId: data.entityId,
-      fingerPrint: data.fingerPrint
-    });
+    const modal = this.modalCtrl.create(page, data);
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true)
         successCallback(data.PaymentId);
