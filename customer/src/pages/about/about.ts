@@ -311,7 +311,7 @@ export class AboutPage {
             this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
             if (!loadedItems) this.loadTraditionalMenu(aux);
             this.menu.length == 0 ? await this.loadTraditionalMenu(aux) : this.hideLoader();
-            this.prevMenu = this.menu;
+            this.prevMenu = this.filteredMenu;
           } catch (err) {
             await this.loadTraditionalMenu(aux);
           }
@@ -384,7 +384,7 @@ export class AboutPage {
       this.isTakeAwayOpen = false;
       this.nav.pop();
     }
-    this.prevMenu = this.menu;
+    this.prevMenu = this.filteredMenu;
     this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
     this.cartProvider.refreshCart();
     this.hideLoader();
