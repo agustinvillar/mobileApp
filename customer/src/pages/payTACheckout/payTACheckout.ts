@@ -424,15 +424,7 @@ export class PayTACheckoutPage {
   }
   
   async unsetPromoCode() {
-    const swal = await this.swalProvider.showGeneric({
-      title: '¿Desea quitar el cupón?',
-      type: 'question',
-      options: {
-        showCancelButton: true,
-        confirmButtonText: 'quitar cupón',
-        cancelButtonText: 'cancelar'
-      }
-    });
+    const swal = await this.swalProvider.showRemoveCouponConfirm();
     if (!swal.value) return;
 
     try {

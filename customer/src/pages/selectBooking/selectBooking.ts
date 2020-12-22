@@ -319,19 +319,26 @@ export class SelectBookingPage {
   }
 
   async joinBooking() {
-    const input = await this.swalProvider.showInput(
-      SWAL_BOOKING_JOIN,
-      'text',
-      'código',
-      'info'
-    );
-    if (!input.value) return;
+    const swal = await this.swalProvider.showGeneric({
+      title: SWAL_BOOKING_JOIN,
+      type: 'info',
+      options: {
+        input: 'text',
+        inputPlaceholder: 'CÓDIGO',
+        showCancelButton: true,
+        confirmButtonText: 'confirmar',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
+      }
+    });
+    if (!swal.value) return;
 
     this.loadingProvider.present();    
     try {
       const usr = this.userProvider.getCurrentUser();
       await this.bookingsProvider.replaceUserShareCode(
-        input.value, 
+        swal.value, 
         this.userProvider.getUid(), 
         usr.name, 
         usr.email

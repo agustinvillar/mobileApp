@@ -538,15 +538,22 @@ export class UserProvider {
     let providers = await firebase.auth().fetchSignInMethodsForEmail(email);
 
     if (providers[0] === this.OAUTH_PASSWORD) { 
-      const input = await this.swalProvider.showInput(
-        'Ya existe una cuenta asociada a ' + email + '<br>Ingresa tu contraseña o intenta con otro método.',
-        'password',
-        'contraseña',
-        'warning'
-      );            
-      if (!input.value) return this.showLoginError(ERROR_LOGIN);
+      const swal = await this.swalProvider.showGeneric({
+        title: `Ya existe una cuenta asociada a ${email}<br>Ingresa tu contraseña o intenta con otro método.`,
+        type: 'warning',
+        options: {
+          input: 'password',
+          inputPlaceholder: 'contraseña',
+          showCancelButton: true,
+          confirmButtonText: 'confirmar',
+          cancelButtonText: 'volver',
+          allowOutsideClick: false,
+          allowEscapeKey: false
+        }
+      });       
+      if (!swal.value) return this.showLoginError(ERROR_LOGIN);
 
-      const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, input.value);
+      const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, swal.value);
       await existingAccount.user.linkWithCredential(this.currentFbCredential);
       this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);            
 

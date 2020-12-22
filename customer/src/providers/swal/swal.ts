@@ -66,25 +66,6 @@ export class SwalProvider {
     });
   }
 
-  showInput(
-    content: string,
-    inputType: any,
-    inputPlaceholder: string,
-    type: string
-  ) {
-    if (this.swalInProgress) return;
-
-    return Swal.fire({
-      html: this.getInfoHtml(content, type),
-      input: inputType,
-      inputPlaceholder: inputPlaceholder,
-      showCloseButton: true,
-      confirmButtonText: 'continuar',
-      showCancelButton: true,
-      cancelButtonText: 'cancelar'
-    });
-  }
-
   show(
     content: string,
     options?: {
@@ -166,20 +147,6 @@ export class SwalProvider {
     });
   }
 
-  showConfirm(
-    confirmLabel: string,
-    confirmId: string,
-    cancelLabel: string,
-    cancelId: string,
-    title: string,
-    msg: string,
-    type: string
-  ) {
-    return this.show(
-      this.getConfirmHtml(confirmLabel, confirmId, cancelLabel, cancelId, title, msg, type)
-    );
-  }
-
   showClearCart() {    
     return this.showGeneric({
       title: `se eliminarán sus pedidos`,
@@ -244,6 +211,18 @@ export class SwalProvider {
         cancelButtonText: 'cancelar'
       }
     );
+  }
+  
+  showRemoveCouponConfirm() {
+    return this.showGeneric({
+      title: '¿Desea quitar el cupón?',
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'quitar cupón',
+        cancelButtonText: 'cancelar'
+      }
+    });
   }
 
   showCouponDescription(cupon: OfferCupon) {
@@ -362,38 +341,6 @@ export class SwalProvider {
                 </ion-row>
               </div>
             </div>`;
-  }
-
-  private getConfirmHtml(
-    confirmLabel: string,
-    confirmId: string,
-    cancelLabel: string,
-    cancelId: string,
-    title: string,
-    msg: string,
-    type: string
-  ) {
-    return "<div class='swal-container'>" +
-      "<ion-row class='swal-img'>" +
-      "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>" +
-      "</ion-row>" +
-      "<ion-row class='swal-header'>" +
-      "<ion-col>" + title + "</ion-col>" +
-      "</ion-row>" +
-      "<div class='main-content main-content-wide'>" +
-      "<p>" + msg + "</p>" +
-      "</div>" +
-      "<div class='footer'>" +
-      "<ion-row>" +
-      '<button id="' + confirmId + '" type="button" role="button" class="button secondary-button">' +
-      confirmLabel +
-      '</button>' +
-      '<button id="' + cancelId + '" type="button" role="button" class="button primary-button">' +
-      cancelLabel +
-      '</button>' +
-      "</ion-row>" +
-      "</div>" +
-      "</div>";
   }
 
   private getBookingConfirmHtml(displayedDate: string, selectedHour: string, customerNumber: number) {

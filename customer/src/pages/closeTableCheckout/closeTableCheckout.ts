@@ -616,17 +616,8 @@ export class CloseTableCheckoutPage {
   }
 
   async unsetPromoCode() {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Desear quitar el cupón?',
-      'question',
-      {
-        'showConfirmButton': true,
-        'showCancelButton': true,
-        'confirmButtonText': 'quitar cupón',
-        'cancelButtonText': 'cancelar'
-      }
-    );
-    if (!swalRes.value) return;
+    const swal = await this.swalProvider.showRemoveCouponConfirm();
+    if (!swal.value) return;
 
     try {
       this.loadingProvider.present();
