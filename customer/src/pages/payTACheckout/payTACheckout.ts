@@ -314,7 +314,8 @@ export class PayTACheckoutPage {
         this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
       }      
       this.user.didTakeAway = true;
-      this.user.offerCupons = this.userProvider.getCurrentUser().offerCupons;
+      const coupons = this.userProvider.getCurrentUser().offerCupons;
+      if (coupons) { this.user.offerCupons = coupons; }
       this.userProvider.update(this.user);
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
