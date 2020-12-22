@@ -49,16 +49,15 @@ export class CategoriesPage {
   cart: Cart;
   public alertPresented: any;
   subscription: Subscription;
-  itemsSubs: Array<Subscription> = [];
   categoryRoute = CATEGORY_ROUTE;
   menu: Array<{ name: string, isActive: boolean, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions> }> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
-  enteredOnceAlready: boolean = true;
   storeId: string;
   immediateTA?: boolean;
   restoMenu: RestoMenu;
   allMenus: Array<PreLoadedMenu>;
+  itemSubscription: Subscription;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -76,7 +75,6 @@ export class CategoriesPage {
       this.cartProvider.clearCart();
       this.cart = this.cartProvider.get();
     }
-    this.enteredOnceAlready = true;
 
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.immediateTA = this.navParams.get('immediateTA');
@@ -109,8 +107,8 @@ export class CategoriesPage {
   }
 
   initItemsSubs() {
-    this.categoryItemsSubscription.push(
-      this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+    if (!this.itemSubscription) {
+      this.itemSubscription = this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
         if (res.length === 0) { return; }
         let aux: any = res;
         if (this.restoMenu) {
@@ -122,8 +120,8 @@ export class CategoriesPage {
             let findGeneralCat;
             let loadedItems;
             menu = this.evaluateRestoMenu();
-            this.categoryProvider.returnAllCats(this.store.id).then(res=>{
-              let categories:any = res;
+            this.categoryProvider.returnAllCats(this.store.id).then(res => {
+              let categories: any = res;
               this.menu = [];
               for (let cat of menu.categories) {
                 items = [];
@@ -160,7 +158,8 @@ export class CategoriesPage {
           this.loadTraditionalMenu(aux);
         }
       })
-    );
+      this.categoryItemsSubscription.push(this.itemSubscription);
+    }
   }
 
   loadTraditionalMenu(aux) {
@@ -259,7 +258,7 @@ export class CategoriesPage {
     })
   }
 
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
     this.loadingProvider.present();
     this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
       let restoExist = res.find(sto => {
@@ -272,13 +271,13 @@ export class CategoriesPage {
         aux = await this.storeProvider.getPreLoadedMenusOnce(this.store.id);
         this.allMenus = aux ? aux.menu : null;
         this.checkIfItsEditing(restoExist);
+        if(this.itemSubscription) this.itemSubscription.unsubscribe(); this.itemSubscription = null;
         this.initItemsSubs();
       } else {
         this.loadingProvider.dismiss();
         this.nav.push(HomePage);
       }
     });
-    if (!this.enteredOnceAlready) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "CategoriesPage") {
@@ -309,6 +308,13 @@ export class CategoriesPage {
         this.nav.pop();
       }
     });
+    if(this.itemSubscription) this.itemSubscription.unsubscribe; this.itemSubscription = null;
+    if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
+      for (let sub of this.categoryItemsSubscription) {
+        sub.unsubscribe();
+      }
+      this.categoryItemsSubscription = [];
+    }
   }
 
   confirmLeaving() {
@@ -360,20 +366,10 @@ export class CategoriesPage {
   }
 
   ionViewWillLeave() {
-    this.enteredOnceAlready = false;
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
-    if (this.itemsSubs) {
-      this.itemsSubs.forEach(sub => sub.unsubscribe());
-    }
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
-    if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
-      for (let sub of this.categoryItemsSubscription) {
-        sub.unsubscribe();
-      }
-      this.categoryItemsSubscription = [];
-    }
     this.events.unsubscribe('recommendedItemClick');
   }
 
