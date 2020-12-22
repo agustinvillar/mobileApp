@@ -3,6 +3,8 @@ import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
+import moment from 'moment';
+
 @Injectable()
 export class SwalProvider {
   private swalInProgress: boolean = false;
@@ -249,8 +251,7 @@ export class SwalProvider {
       this.getCouponDescriptionHtml(cupon),
       {
         showConfirmButton: true,
-        confirmButtonText: 'volver',
-        allowOutsideClick: true
+        confirmButtonText: 'volver'
       }
     );
   }
@@ -298,8 +299,10 @@ export class SwalProvider {
             </div>`;
   }
 
-  private getCouponDescriptionHtml(cupon: OfferCupon) {
-    const discount = cupon.discountNumber > 0 ? '$' + cupon.discountNumber : cupon.discountPercent + '%';
+  getCouponDescriptionHtml(coupon: OfferCupon) {
+    const discount = coupon.discountNumber > 0 ? 
+      '$' + coupon.discountNumber : 
+      coupon.discountPercent + '%';
 
     return `<div class='swal-container'>
               <ion-row class='swal-img'>
@@ -307,23 +310,21 @@ export class SwalProvider {
               </ion-row>
               <div class='main-content main-content-start'>
                 <ion-row>
-                  <ion-col class='title-end'>Código: </ion-col>
-                  <ion-col>${cupon.code}</ion-col>
+                  <ion-col class='align-center'>${coupon.description}</ion-col>
                 </ion-row>
-                <ion-row>
-                  <ion-col class='title-end'>Descripción: </ion-col>
-                  <ion-col>${cupon.description}</ion-col>
-                </ion-row>
-                <ion-row>
-                  <ion-col class='title-end'>Descuento: </ion-col>
-                  <ion-col>${discount}</ion-col>
-                </ion-row>
-                <ion-row>
-                  <ion-col class='title-end'>Vence: </ion-col>
-                  <ion-col>${cupon.validUntil}</ion-col>
-                </ion-row>
+                ${this.getCouponInfoDiv(coupon.code, 'Código: ')}
+                ${this.getCouponInfoDiv(discount, 'Descuento: ')}
+                ${this.getCouponInfoDiv(moment(coupon.validUntil).format('DD/MM/YYYY'), 'Válido hasta: ')}
               </div>
             </div>`;
+  }
+
+  getCouponInfoDiv(value, title) {
+    return !value ? '' : 
+      `<ion-row>
+        <ion-col class='title-end nowrap'>${title}</ion-col>
+        <ion-col>${value}</ion-col>
+      </ion-row>`;
   }
 
   private getStoreInfoHtml(store: Store, openText: string) {

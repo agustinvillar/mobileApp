@@ -12,7 +12,6 @@ import { Cart } from "../../models/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { Order } from "../../models/order";
 import { ToastController } from 'ionic-angular';
-import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
 import { CloseTablePage } from '../closeTable/closeTable';
@@ -27,9 +26,12 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
+import { ERROR_REDIRECTION_FAILED, ERROR_TRY_AGAIN } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { OfferCupon } from '../../models/offerCupon';
+import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -52,20 +54,20 @@ export class TableOpeningLandingPage {
   countTotalOrders: number;
   currentFamilyPeopleCount: number;
   countItems: number = 0;
-  storeSubscription: Subscription;
-  tableSubscription: Subscription;
-  orderSubscription: Subscription;
+  showCouponSwal: boolean = true;
+  storeActiveCoupon: OfferCupon;
+  storeCouponUsed: boolean = false;
+  private subscriptions: Array<Subscription> = [];
 
   constructor(
     public nav: NavController, public navParams: NavParams, public platform: Platform, public menuCtrl: MenuController,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
-    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider: CommonCodeProvider, public srIntegrationProvider: SRIntegrationProvider
-  ) {
-
-  }
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, 
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider, 
+    public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider
+  ) {}
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
@@ -77,7 +79,8 @@ export class TableOpeningLandingPage {
       this.menuCtrl.enable(false);
       this.user = this.userProvider.getCurrentUser();
       this.host = false;
-      this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+
+      let storeSub = this.storeProvider.storesSubject.subscribe(res => {
         try {
           let storeId = this.navParams.get("storeId");
           this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
@@ -89,13 +92,16 @@ export class TableOpeningLandingPage {
           });
           if (restoExist) {
             this.store = restoExist;
+            this.checkStoreCoupons();
             if(this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
           }
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
-      this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      this.subscriptions.push(storeSub);
+
+      let tableSub = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         try {
           this.tableOpeningFamily = res;
           if(this.store) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
@@ -119,8 +125,10 @@ export class TableOpeningLandingPage {
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
+        this.subscriptions.push(tableSub);
       });
-      this.orderSubscription = this.orderProvider.ordersSubject.subscribe(async res => {
+
+      let orderSub = this.orderProvider.ordersSubject.subscribe(async () => {
         try {
           if (this.tableOpeningFamily && this.tableOpeningFamily.id) {
             let orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);
@@ -136,15 +144,14 @@ export class TableOpeningLandingPage {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
+      this.subscriptions.push(orderSub);
     } catch (err) {
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
     }
   }
 
-  ionViewWilleave() {
-    if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
-    if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
-    if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
+  ionViewWillLeave() {
+    this.subscriptions.forEach(sub => { if(sub) sub.unsubscribe() });
   }
 
   hideLoader() {
@@ -199,38 +206,25 @@ export class TableOpeningLandingPage {
     this.checkIfPendingOrders(this.tableOpened);
     this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
     this.hideLoader();
-    if (this.countPreparing > 0) {
-      this.swalProvider.showConfirm(
-        'pagar mesa',
-        'btncheckCartOk',
-        'volver',
-        'btncheckCartCancel',
-        '¡Algunos de sus pedidos están siendo preparados aún!',
-        'Si continuas los pedidos se \ncancelarán y serán facturados.',
-        'warning'
-      );
-      let btn = document.getElementById("btncheckCartOk");
-      btn.addEventListener("click", () => {
-Swal.clickCancel();
-        if (this.hasConsumption()) {
-          this.presentCloseTableQuestionSwal();
-        } else {
-          this.presentNoConsumptionSwal();
-        }
-      });
-      let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
-    } else {
-      if (this.hasConsumption()) {
-        this.presentCloseTableQuestionSwal();
-      } else {
-        this.presentNoConsumptionSwal();
-      }
-    }
-  }
 
-  hasConsumption() {
-    return this.tableProvider.calculateTotalToPay(this.tableOpened) > 0;
+    if (this.countPreparing > 0) {
+      const swalRes = await this.swalProvider.showGeneric(
+        `<b>¡Algunos de sus pedidos están siendo preparados aún!</b>
+        <p class="text-medium">Si continuas los pedidos se
+        <br>cancelarán y serán facturados.</p>`,
+        'warning',
+        {
+          'showCancelButton': true,
+          'confirmButtonText': 'pagar mesa',
+          'cancelButtonText': 'volver'
+        }
+      );
+      if (!swalRes.value) return;            
+    } 
+
+    this.tableProvider.hasConsumption(this.tableOpened) ? 
+        this.presentCloseTableQuestionSwal() :
+        this.presentNoConsumptionSwal();
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
@@ -246,44 +240,37 @@ Swal.clickCancel();
     }
   }
 
-  presentCloseTableQuestionSwal() {
-    this.swalProvider.showConfirm(
-      'pagar mesa',
-      'closeTableBtn',
-      'volver',
-      'closeTableCancelBtn',
+  async presentCloseTableQuestionSwal() {
+    const swalRes = await this.swalProvider.showGeneric(
       '¿Quieres pagar tu mesa?',
-      '',
-      'question'
+      'question',
+      {
+        'showCancelButton': true,
+        'confirmButtonText': 'pagar mesa',
+        'cancelButtonText': 'volver'
+      }
     );
-    let btn = document.getElementById("closeTableBtn");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily});
-    });
-    let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
+    if (!swalRes.value) return; 
+  
+    this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily}); 
   }
 
-  presentNoConsumptionSwal() {
-    this.swalProvider.showConfirm(
-      'pagar mesa',
-      'btnNoConsumptionOk',
-      'volver',
-      'btnNoConsumptionCancel',
-      '¿Quieres pagar tu mesa?',
-      'No se ha consumido nada, la mesa se cerrará automáticamente.',
-      'question'
+  async presentNoConsumptionSwal() {
+    const swalRes = await this.swalProvider.showGeneric(
+      `<b>¿Quieres pagar tu mesa?</b>
+      <p class="text-medium">No se ha consumido nada, la mesa se cerrará automáticamente.</p>`,
+      'question',
+      {
+        'showCancelButton': true,
+        'confirmButtonText': 'pagar mesa',
+        'cancelButtonText': 'volver'
+      }
     );
-
-    let btn = document.getElementById("btnNoConsumptionOk");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.closeTableWithOutOrders();
-    });
-    let btn2 = document.getElementById("btnNoConsumptionCancel");
-    btn2.addEventListener("click", () => Swal.clickCancel());
+    if (!swalRes.value) return; 
+  
+    this.closeTableWithOutOrders();
   }
+  
   presentCloseTableConfirmation() {
     let toast = this.toastCtrl.create({
       message: "¡La mesa ha sido cerrada!",
@@ -293,9 +280,16 @@ Swal.clickCancel();
     toast.present();
   }
 
-  closeTableWithOutOrders() {
+  async closeTableWithOutOrders() {
     this.loadingProvider.present();
     this.cartProvider.clearCart();
+    if (this.tableOpened.offerCupon) {
+      await this.offerCuponProvider.transactionCouponUpdate({ 
+        'coupon': this.tableOpened.offerCupon, 
+        'action': Enums.UpdateType.REMOVE,
+        'tableOpening': this.tableOpened
+      });
+    }
     this.executeCloseTableTransaction();
   }
 
@@ -327,6 +321,103 @@ Swal.clickCancel();
         }
       });
     }
+  }
+
+  checkStoreCoupons() {
+    if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
+    this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
+    if (this.storeActiveCoupon) {
+      this.showCouponSwal = false;
+      this.getCouponSwal();
+    }
+  }
+
+  getCouponSwal() {
+    this.user = this.userProvider.getCurrentUser();
+    const userCoupon = this.user.offerCupons && this.user.offerCupons.find(
+      userCoupon => userCoupon.couponId === this.storeActiveCoupon.id
+    ); 
+    if (userCoupon && userCoupon.applied) return this.storeCouponUsed = true;
+
+    userCoupon ? this.showUseCouponSwal() : this.showAddCouponSwal();
+  }
+
+  async showUseCouponSwal() {
+    const swalRes = await this.swalProvider.showGeneric(
+      '¿Deseas usar el cupón ' + this.storeActiveCoupon.code +'?', 
+      'question', 
+      {
+        'showConfirmButton': true,
+        'showCancelButton': true,
+        'confirmButtonText': 'usar cupón',
+        'cancelButtonText': 'volver',
+        'allowOutsideClick': false,
+        'allowEscapeKey': false
+      }
+    );
+    if (swalRes.value) {
+      try {
+        this.loadingProvider.present();
+        await this.addCouponToTable(this.storeActiveCoupon);
+      } catch (error) {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo(error, 'error');
+      }
+    }
+  }
+
+  async showAddCouponSwal() {
+    const swalRes = await this.swalProvider.showGeneric(
+      '¿Deseas usar un cupón?', 
+      'question', 
+      {
+        'showConfirmButton': true,
+        'showCancelButton': true,
+        'input': 'text',
+        'inputPlaceholder': 'CÓDIGO',
+        'confirmButtonText': 'usar cupón',
+        'cancelButtonText': 'volver',
+        'allowOutsideClick': false,
+        'allowEscapeKey': false
+      }
+    );
+    if (swalRes.value) {
+      try {
+        this.loadingProvider.present();
+        let validCoupon = this.offerCuponProvider.checkCoupon(swalRes.value, this.user.offerCupons, this.store.id);
+        if (!validCoupon) { throw ERROR_TRY_AGAIN; }
+        
+        await this.userProvider.addOfferCupon({ 
+          couponId: validCoupon.id, 
+          applied: false
+        });   
+        await this.addCouponToTable(validCoupon);           
+      } catch (error) {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo(error, 'error').catch(e => {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            extraData: e,
+            page: "TableOpeningLandingPage",
+            function: "showAddCouponSwal ADD46",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+        });
+      }
+    }
+  }
+
+  async addCouponToTable(coupon: OfferCupon) {
+    await this.offerCuponProvider.transactionCouponUpdate({ 
+      'coupon': coupon, 
+      'action': Enums.UpdateType.ADD,
+      'tableOpening': this.tableOpened
+    });
+    this.loadingProvider.dismiss();
+    this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);    
   }
 
   goToLiveService() {

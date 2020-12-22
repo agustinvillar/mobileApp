@@ -6,6 +6,7 @@ import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
 import { Promotions } from "./promotions";
 import { Market } from "./market";
+import { OfferCupon } from "./offerCupon";
 import { Cities } from "./cities";
 
 export enum PAYMENT_PROVIDER {
@@ -93,6 +94,8 @@ export class Store {
   IMMAuthorization?: string;
   createdAt?: string;
   class?: string;
+  offerCupons?: Array<OfferCupon>;
+  activeCoupon?: boolean;
   artisticCutleryFlag?:boolean;
   artisticCutlery?:number;
   closedDaysCalendar?:Array<any>;

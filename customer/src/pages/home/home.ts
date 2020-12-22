@@ -179,19 +179,16 @@ export class HomePage {
     {
       id: 'sn7X0Q96ylTtErwQvf08',
       img: 'assets/img/pizza_img.svg',
-      // img: 'assets/img/categories/Originals/pizza.jpeg',
       title: 'pizza'
     },
     {
       id: 'Two0skoQf9YVAKyKRlKI',
       img: 'assets/img/sushi_img.svg',
-      // img: 'assets/img/categories/Originals/sushi.jpg',
       title: 'sushi'
     },
     {
       id: 'xgf3ohWGBw3bDlGAe78Z',
       img: 'assets/img/drink_img.svg',
-      // img: 'assets/img/categories/Originals/drink.jpg',
       title: 'bebida'
     }
   ];
@@ -571,6 +568,7 @@ export class HomePage {
         this.storesInList[key].isFav = this.user.favorites.includes(value.id);
       }
       this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
+      this.storesInList[key].activeCoupon = this.storeProvider.getActiveCoupon(this.storesInList[key]);
       this.storesInList[key].isNew = this.isNewStore(this.storesInList[key]);
     });
   }
