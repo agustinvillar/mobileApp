@@ -8,7 +8,6 @@ import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
-import Swal from 'sweetalert2'
 import * as moment from 'moment';
 import { Store } from '../../models/store';
 import { Item } from '../../models/item';
@@ -35,7 +34,6 @@ import { LoginPage } from '../login/login';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
-import { RestoMenuByType } from '../../models/restoMenuByType';
 declare var google: any;
 
 @Component({
@@ -166,19 +164,12 @@ export class AboutPage {
     this.hideLoader();
   }
 
-  confirmLeaving() {
-    this.swalProvider.showClearCart();
-
-    let btn = document.getElementById("btnTakeAwayConfirm");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
+  async confirmLeaving() {
+    const swal = await this.swalProvider.showClearCart();
+    if (swal.value) {
       this.cartProvider.emptyCart();
       this.nav.pop();
-    });
-    let btn2 = document.getElementById("btnTakeAwayDismiss");
-    btn2.addEventListener("click", () => {
-      Swal.clickCancel();
-    });
+    }
   }
 
   applyNavigation() {
@@ -461,26 +452,20 @@ export class AboutPage {
   }
 
   //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
-  giveOptions(store) {
-    Swal({
+  async giveOptions(store) {
+    const swal = await this.swalProvider.showGeneric({
+      title: `próximo a ${store.name}`,
+      lines: [`¿deseas abrir una mesa ahora?`],
       type: 'info',
-      title: 'Próximo a ' + store.name,
-      html: 'Deseas abrir una mesa ahora? ' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Reservar' + '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Abrir ahora' + '</button><br></div>',
-      showCancelButton: false,
-      showConfirmButton: false,
+      options: {
+        'showCancelButton': true,
+        'confirmButtonText': 'abrir ahora',
+        'cancelButtonText': 'reservar'
+      }
     });
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", (e: Event) => {
-      Swal.clickCancel();
-      this.openTable(store);
-    });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
-      Swal.clickCancel();
+    swal.value ?
+      this.openTable(store) :
       this.createBooking(store);
-    });
   }
 
   openTable(store) {

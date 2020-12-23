@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import { OrderProvider } from '../../providers/order/order';
@@ -14,12 +14,6 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES } from '../../providers/errors';
 import { PAY_FOR_ALL_CONFIRM } from '../../providers/messages';
 
-/**
- * Generated class for the ModalPayForAllPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 @Component({
   selector: 'page-modal-pay-for-all',
   templateUrl: 'modal-pay-for-all.html',
@@ -35,11 +29,13 @@ export class ModalPayForAllPage {
   familySubscription: Subscription;
   familyOrders: any;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams,
+  constructor(
+    public navCtrl: NavController, public navParams: NavParams,
     public userProvider: UserProvider, public viewCtrl: ViewController,
     public orderProvider: OrderProvider, public tableProvider: TableProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider,
-    public commonCodeProvider: CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider
+  ) {
     this.loaded = false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.tableOpening = this.navParams.get('tableOpening');
@@ -103,13 +99,13 @@ export class ModalPayForAllPage {
       this.shownDescriptions.push(orderNumber);
     }
   };
-
+  
   async acceptAll() {
-    const swalRes = await this.swalProvider.showGeneric(
-      `<b>¿Deseas pagar por todos?</b>
-      <p class="text-medium">${PAY_FOR_ALL_CONFIRM}</p>`,
-      'question', 
-      {
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Deseas pagar por todos?`,
+      lines: [PAY_FOR_ALL_CONFIRM],
+      type: 'question',
+      options: {
         'showConfirmButton': true,
         'showCancelButton': true,
         'confirmButtonText': 'aceptar',
@@ -117,8 +113,8 @@ export class ModalPayForAllPage {
         'allowOutsideClick': false,
         'allowEscapeKey': false
       }
-    );
-    if (swalRes.value) {
+    });
+    if (swal.value) {
       try {
         this.loadingProvider.present();
         await this.tableProvider.transactionPayAll(this.tableOpening, true);

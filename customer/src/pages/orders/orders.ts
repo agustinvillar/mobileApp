@@ -5,7 +5,6 @@ import { Order } from "../../models/order";
 import { MenuController, NavParams, Events, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import * as Enums from '../../providers/enums';
-import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -338,12 +337,12 @@ export class OrdersPage {
       return order.bookingId == this.booking.id
     });
   }
-
+  
   async confirmCancelOrder(order: Order) {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Está seguro que quiere cancelar el pedido?',
-      'warning', 
-      {
+    const swal = await this.swalProvider.showGeneric({
+      title: '¿Está seguro que quiere cancelar el pedido?',
+      type: 'warning',
+      options: {
         'showConfirmButton': true,
         'showCancelButton': true,
         'confirmButtonText': 'cancelar pedido',
@@ -351,8 +350,8 @@ export class OrdersPage {
         'allowOutsideClick': false,
         'allowEscapeKey': false
       }
-    );
-    if (swalRes.value) {
+    });
+    if (swal.value) {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
     }
