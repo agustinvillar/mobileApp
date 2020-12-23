@@ -229,7 +229,6 @@ export class OrdersPage {
       } else {
         newArray = this.commonCodeProvider.cloneArray(this.filteredTableOrders).slice(filterOrderLength, tableOrdersLength > (filterOrderLength + 10) ? (filterOrderLength + 10) : tableOrdersLength);
       }
-      debugger;
       this.loadTableFamilyData(newArray).then(res => {
         this.filteredOrders = this.commonCodeProvider.concatArray(this.filteredOrders, newArray);
         infiniteScroll.complete();
@@ -284,8 +283,6 @@ export class OrdersPage {
     }
     return null;
   }
-
-
 
   aMonthPassed(order) {
     let orderDate = moment(order.orderDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
@@ -506,47 +503,10 @@ export class OrdersPage {
           } else if (tableOpening.payingForAll) {
             familyUserPayingForAll = tableOpening.userName;
           }
-          if (orderTableOpening.paidByOther) order.paidBy = familyUserPayingForAll;
+          if (orderTableOpening && orderTableOpening.paidByOther) order.paidBy = familyUserPayingForAll;
         }
       }
     }
   }
 
-  async getTableFamilyData(order: Order) {
-    if (this.isTable || !order.tableOpeningFamilyId) return;
-
-    let paidAll;
-    const table: TableOpeningFamily = await this.tableProvider.getTableFamilyFromIdQuery(order.tableOpeningFamilyId);
-    for (let i = 0; i < table.tableOpenings.length; i++) {
-      let tableOpening = table.tableOpenings[i];
-      if (tableOpening.id === order.tableOpeningId) {
-        if (tableOpening.payingForAll) {
-          this.getTableDiscount(table, order);
-          paidAll = true;
-          break;
-        }
-        this.getTableDiscount(tableOpening, order);
-      } else if (tableOpening.payingForAll) {
-        order.paidBy = tableOpening.userName;
-        return;
-      }
-    }
-
-    if (paidAll) {
-      const tableOrders: any = await this.orderProvider.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
-      order.items = [];
-      tableOrders.forEach(tableOrder => {
-        if (tableOrder.status === 'servido') { order.items = [...order.items, ...tableOrder.items]; }
-      });
-    }
-  }
-
-  getTableDiscount(table: TableOpening | TableOpeningFamily, order: Order) {
-    if (table.offerCupon && table.discountAmmount) {
-      order.couponDiscount = {
-        code: table.offerCupon.code,
-        amount: table.discountAmmount
-      }
-    }
-  }
 }
