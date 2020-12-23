@@ -127,6 +127,7 @@ export class SwalProvider {
   }
 
   showNotification(msg: string, type: string, options: any) {
+    options.showConfirmButton = true;
     return this.show(
       this.getNotificationHtml(msg, type),
       ...options
