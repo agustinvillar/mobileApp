@@ -490,20 +490,31 @@ export class OrdersPage {
   }
 
   async loadTableFamilyData(ordersToCheck) {
+    let idsToFetch = [];
     let familyUserPayingForAll;
     let orderTableOpening;
-    for (let order of ordersToCheck) {
+    ordersToCheck.forEach(order => {
       if (order.tableOpeningFamilyId) {
-        const table: TableOpeningFamily = await this.tableProvider.getTableFamilyFromIdQuery(order.tableOpeningFamilyId);
-        for (let i = 0; i < table.tableOpenings.length; i++) {
-          let tableOpening = table.tableOpenings[i];
-          if (tableOpening.id === order.tableOpeningId) {
-            orderTableOpening = tableOpening;
-            if (!orderTableOpening.paidByOther) break;
-          } else if (tableOpening.payingForAll) {
-            familyUserPayingForAll = tableOpening.userName;
+        idsToFetch.push(order.tableOpeningFamilyId)
+      }
+    });
+    if (idsToFetch && idsToFetch.length > 0) {
+      const tableFamilies: any = await this.tableProvider.getMultipleTableFamilyFromIdQuery(idsToFetch);
+      for (let order of ordersToCheck) {
+        for (let tf of tableFamilies) {
+          if (tf.id == order.tableOpeningFamilyId) {
+            for (let i = 0; i < tf.tableOpenings.length; i++) {
+              let tableOpening = tf.tableOpenings[i];
+              if (tableOpening.id === order.tableOpeningId) {
+                orderTableOpening = tableOpening;
+                if (!orderTableOpening.paidByOther) break;
+              } else if (tableOpening.payingForAll) {
+                familyUserPayingForAll = tableOpening.userName;
+              }
+              if (orderTableOpening && orderTableOpening.paidByOther) order.paidBy = familyUserPayingForAll;
+            }
+            break;
           }
-          if (orderTableOpening && orderTableOpening.paidByOther) order.paidBy = familyUserPayingForAll;
         }
       }
     }
