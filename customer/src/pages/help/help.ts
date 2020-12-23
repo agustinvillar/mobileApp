@@ -32,7 +32,7 @@ export class HelpPage {
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController, private userProvider: UserProvider,
     public navParams: NavParams, public platform: Platform, private modalController : ModalController, private settingProvider: SettingsProvider
   ) {
-    this.prodVersion = DEPLOY_VERSION;
+    this.prodVersion = PROD_VERSION;
   }
 
   ionViewWillEnter() {
