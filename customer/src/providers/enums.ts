@@ -71,10 +71,11 @@ export enum SoundNotificationType {
     NEW_BOOKING = 'newBooking',
     CANCELED_BOOKING = 'canceledBooking',
 }
-  
+
 export enum UpdateType {
     ADD = 'ADD',
-    CANCEL = 'CANCEL'
+    CANCEL = 'CANCEL',
+    REMOVE = 'REMOVE'
 }
 
 export enum StoreIntegration {
