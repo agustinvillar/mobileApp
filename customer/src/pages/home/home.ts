@@ -638,7 +638,7 @@ export class HomePage {
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store: any) => {
           if(store.locality)
-            return store.isTakeAway && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
+            return store.isTakeAway && this.user.currentDepartment && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
           else if(!store.city.name)
             return store.isTakeAway && (store.city == this.user.currentCity);
           else
