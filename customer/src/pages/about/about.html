@@ -347,7 +347,7 @@
         <ng-container *ngIf="itemsFound">
           <div *ngFor="let category of filteredMenu" class="category-container">
             <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)"
-              [ngClass]="{categoryCollapsed: !category.collapsed && (navigation==2 || navigation==3), itemTitle:(category.collapsed && (navigation==2 || navigation==3)), itemTitleSimplemenu: navigation!=2 && navigation!=3 }">
+              [ngClass]="{categoryCollapsed: !category.collapsed }">
               <ion-row>
                 <ion-col class="category-name"
                   [ngClass]="{categoryNameFullWidth: !category.fileName || category.name.length>=12}">
@@ -365,7 +365,7 @@
                 </ion-col>
               </div>
             </div>
-            <div margin-left *ngIf="navigation!=2 && navigation!=3 ">
+            <div margin-left *ngIf="navigation!=2 && navigation!=3 && !category.collapsed">
               <ion-row *ngFor="let item of category.items">
                 <ion-col>
                   <span class="text-bold">{{ item.name }}</span>
