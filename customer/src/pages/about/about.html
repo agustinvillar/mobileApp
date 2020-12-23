@@ -31,10 +31,8 @@
         <ion-row class="slide-footer">
           <ion-col>
             <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-            <ion-badge 
-              *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
-              class="info-badge" color="danger"
-            >
+            <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+              class="info-badge" color="danger">
               sin disponibilidad
             </ion-badge>
             <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
@@ -63,15 +61,13 @@
       <ion-row class="slide-footer">
         <ion-col>
           <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-          <ion-badge 
-              *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
-              class="info-badge" color="danger"
-            >
-              sin disponibilidad
-            </ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
-              descuento
-            </ion-badge>
+          <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+            class="info-badge" color="danger">
+            sin disponibilidad
+          </ion-badge>
+          <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
+            descuento
+          </ion-badge>
         </ion-col>
       </ion-row>
     </div>
@@ -349,15 +345,16 @@
           </ion-col>
         </ion-row>
         <ng-container *ngIf="itemsFound">
-          <div *ngFor="let category of filteredMenu" class="category-container" >
-            <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)" [ngClass]="{categoryCollapsed: !category.collapsed && (navigation==2 || navigation==3), itemTitle:(category.collapsed && (navigation==2 || navigation==3)), itemTitleSimplemenu: navigation!=2 && navigation!=3 }" >
-              <ion-row >
-                <ion-col class="category-name" [ngClass]="{categoryNameFullWidth: !category.fileName}">
+          <div *ngFor="let category of filteredMenu" class="category-container">
+            <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)"
+              [ngClass]="{categoryCollapsed: !category.collapsed && (navigation==2 || navigation==3), itemTitle:(category.collapsed && (navigation==2 || navigation==3)), itemTitleSimplemenu: navigation!=2 && navigation!=3 }">
+              <ion-row>
+                <ion-col class="category-name"
+                  [ngClass]="{categoryNameFullWidth: !category.fileName || category.name.length>=12}">
                   {{ category.name }}
                 </ion-col>
-                <ion-col class="background-category"  *ngIf="category.fileName "
-                  [ngStyle]="{ 'background-image':'url(../'+ category.fileName +')' }"
-                  item-left>
+                <ion-col class="background-category" *ngIf="category.fileName && category.name && category.name.length<12"
+                  [ngStyle]="{ 'background-image':'url(../'+ category.fileName +')' }" item-left>
                 </ion-col>
               </ion-row>
               <div>
@@ -397,7 +394,8 @@
               <div *ngIf="!category.collapsed">
                 <ion-card *ngFor="let item of category.items; let i = index" (tap)="viewItem(item)">
                   <ion-item id="{{item.id}}">
-                    <ion-thumbnail no-margin item-start *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB"
+                    <ion-thumbnail no-margin item-start
+                      *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB"
                       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
                       <img *ngIf="item.thumbnail == '' || item.thumbnail == DEFAULT_ITEM_THUMB"
                         src="{{ !category.fileName || category.fileName == DEFAULT_ITEM_THUMB ? DEFAULT_IMG_PLACEHOLDER : category.fileName }}"
