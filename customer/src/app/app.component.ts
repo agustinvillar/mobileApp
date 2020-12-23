@@ -5,12 +5,12 @@ import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
-import { NativeGeocoder, NativeGeocoderReverseResult, NativeGeocoderForwardResult, NativeGeocoderOptions } from '@ionic-native/native-geocoder';
+import { NativeGeocoder, NativeGeocoderReverseResult } from '@ionic-native/native-geocoder';
 import Swal from 'sweetalert2';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
-import { BehaviorSubject, Subscription } from "rxjs";
+import { Subscription } from "rxjs";
 import { MessagingProvider } from "../providers/messagingProvider";
 
 // import pages
@@ -77,23 +77,16 @@ export class MyApp {
   showingSplash = true;
   nav: NavController;
   navCtrl: any;
-  notiSubcriber: any;
-  authLoc: any;
   databaseStatus: any;
   enteredSwal: boolean = false;
-  public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
   private subscribedToNetworkStatus: boolean = false;
   firstLoad: boolean;
   firstLoadCheck: boolean;
-  prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
   netUnavailable: any;
-  lastExecutedNotification: number;
   userSubscription: Subscription;
-  currentTableSubscription: Subscription;
   checkMorose: boolean = false;
-  pageBeforeConnectionLost: any;
   subscription: Subscription;
   bookingSubscription: Subscription;
   storeSubscription: Subscription;
@@ -156,22 +149,20 @@ export class MyApp {
 
   constructor(
     public platform: Platform, statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
-    public push: Push, public firebase: Firebase, public toastCtrl: ToastController,
+    public push: Push, public firebase: Firebase, public toastCtrl: ToastController, public nativeGeocoder: NativeGeocoder,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public newsProvider: NewsProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
-    public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
+    public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider, public firebaseAnalytics: FirebaseAnalytics,
+    public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility, private analyticsProvider: AnalyticsProvider,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
-    public firebaseAnalytics: FirebaseAnalytics, private analyticsProvider: AnalyticsProvider,
-    public nativeGeocoder: NativeGeocoder
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider     
   ) {
     platform.ready().then(() => {
       this.firebaseAnalytics.logEvent('mn_app_loaded', {loaded: true});
-      if (mobileAccessibility) {
-        mobileAccessibility.usePreferredTextZoom(false);
+      if (this.mobileAccessibility) {
+        this.mobileAccessibility.usePreferredTextZoom(false);
       }
       this.platform.registerBackButtonAction(() => {
         if (this.nav.canGoBack()) {
