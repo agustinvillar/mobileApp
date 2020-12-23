@@ -116,11 +116,6 @@ export class CloseTableCheckoutPage {
     this.surcharge = this.settingsProvider.getSurcharge();
   }
 
-  ionViewWillEnter() {
-    this.propina = this.propina || this.DEFAULT_TIP;
-    this.onChangePaymentMethod();
-  }
-
   ionViewDidEnter() {
     this.loadingProvider.present();
     let storeId;
@@ -158,6 +153,7 @@ export class CloseTableCheckoutPage {
         }
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
+          await this.loading.dismiss();
           this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
         }
         if (this.tableOpening.cashPaymentConfirmed) {
@@ -495,7 +491,7 @@ export class CloseTableCheckoutPage {
 
       switch (this.payMethod) {
         case Enums.PaymentType.EFECTIVO:
-          this.loading.present('Esperando confirmación del restaurante ...', false);
+          this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
           this.payWithCash(false);
           break;
         case Enums.PaymentType.TARJETA:
@@ -504,7 +500,7 @@ export class CloseTableCheckoutPage {
           this.payWithCreditCard();
           break;
         case Enums.PaymentType.POS:
-          this.loading.present('Esperando confirmación del restaurante ...', false);
+          this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
           this.payWithCash(true);
           break;
         default:

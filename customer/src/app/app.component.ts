@@ -61,7 +61,7 @@ import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
-import { USER_IS_PAYING_FOR_YOU } from '../providers/messages';
+import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION } from '../providers/messages';
 
 // end import pages
 
@@ -666,14 +666,12 @@ export class MyApp {
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTablePage) {
                 let consumption = openedTable.cashPaymentConfirmed ? true : false;
-                this.loadingProvider.dismiss();
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {
               if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
-                this.loadingProvider.dismiss();
               } else {
                 if(openedTable.isPayingFlow){
                   this.tableProvider.transactionIsOnPayPage(openedTable, false);
