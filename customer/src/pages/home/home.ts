@@ -625,7 +625,7 @@ export class HomePage {
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store: any) => {
           if(store.locality)
-            return store.isResto && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
+            return store.isResto && this.user.currentDepartment && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
           else if(!store.city.name)
             return store.isResto && (store.city == this.user.currentCity);
           else
