@@ -347,13 +347,16 @@
         <ng-container *ngIf="itemsFound">
           <div *ngFor="let category of filteredMenu" class="category-container">
             <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)"
-              [ngClass]="{categoryCollapsed: !category.collapsed }">
+              [ngClass]="{categoryCollapsed: !category.collapsed, categoryExtended:category.collapsed }">
               <ion-row>
                 <ion-col class="category-name"
-                  [ngClass]="{categoryNameFullWidth: !category.fileName || category.name.length>=12}">
+                  [ngClass]="{categoryNameFullWidth: !category.fileName, 
+                    categoryFirstResize:category.fileName && category.name.length>=13 && category.name.length < 18,
+                    categorySecondResize:category.fileName && category.name.length>=18 && category.name.length < 20,
+                    categoryThirdResize:category.fileName && category.name.length>=20}">
                   {{ category.name }}
                 </ion-col>
-                <ion-col class="background-category" *ngIf="category.fileName && category.name && category.name.length<12"
+                <ion-col class="background-category" *ngIf="category.fileName"
                   [ngStyle]="{ 'background-image':'url(../'+ category.fileName +')' }" item-left>
                 </ion-col>
               </ion-row>

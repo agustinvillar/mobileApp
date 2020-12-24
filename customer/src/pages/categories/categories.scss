@@ -6,15 +6,22 @@ page-categories {
 
     .category-container {
 
-      .itemTitle {
+      .categoryExtended{
         border: 1px #E0E0E0 solid;
-        color: #575757;
+        background-color:none;
+        color:#575757!important;
       }
 
-      .categoryCollapsed {
-        border: 1px #FFE7DC solid !important;
-        background-color: #FFEEE7;
-        color: #FF580A;
+      .categoryCollapsed{
+        border: 1px #FFE7DC solid;
+        background-color:#FFEEE7;
+        color:#FF580A;
+      }
+
+      .itemTitleSimplemenu{
+        border: 1px #E0E0E0 solid;
+        background-color:none;
+        color:#FF580A;
       }
 
       .genericTitle {
@@ -29,26 +36,41 @@ page-categories {
         }
 
         .category-name {
-          max-width: 56%;
+          max-width: 75%;
           overflow-wrap: break-word;
           max-height: 88%;
-          padding-top: 7%;
-          padding-bottom: 5%;
+          padding-top:7%;
+          padding-bottom:5%;
           font-family: Isidora;
           font-size: 2.3rem;
           font-weight: 500;
-          padding-left: 6%;
+          padding-left: 5%;
         }
+
+        .categoryFirstResize{
+          font-size: 1.6rem;
+        }
+
+        .categorySecondResize{
+          font-size: 1.4rem;
+        }
+
+        .categoryThirdResize{
+          font-size: 1.2rem;
+        }
+
         .categoryNameFullWidth{
           max-width: 100%!important;
         }
+
         .background-category {
-          background-size: 75%;
+          background-size: 145%!important;
           background-repeat: no-repeat;
-          background-position-x: 170%;
-          background-position-y: 110%;
+          background-position-x: 10%;
+          background-position-y: 90%;
           max-height: 100%;
-          min-width: 40%;
+          min-width: 27%;
+          max-width: 25%;
         }
 
       }
