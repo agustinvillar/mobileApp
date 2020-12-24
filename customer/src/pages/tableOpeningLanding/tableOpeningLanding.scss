@@ -38,11 +38,13 @@ page-tableopeninglanding {
       }
   
       .footer-fixed {
+        padding: 0 0 2vh;
         ion-col {
           margin-bottom: 1.2rem;
+          padding: 0.5rem 0;
           img {
             height: 75%;
-            margin-right: 0.6rem;
+            margin-right: 0.2rem;
             vertical-align: middle;
           }
           .link {
@@ -50,6 +52,11 @@ page-tableopeninglanding {
             font-size: 1.6rem;
             font-weight: 500;
           }
+        }
+        .footer-divider {
+          flex-grow: unset;
+          margin: 0 1.2rem;
+          color: color($colors, primary);
         }
       }
     }
