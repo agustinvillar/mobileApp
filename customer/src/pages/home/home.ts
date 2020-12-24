@@ -16,7 +16,6 @@ import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
-import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { FiltersPage } from '../filters/filters';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
@@ -180,19 +179,16 @@ export class HomePage {
     {
       id: 'sn7X0Q96ylTtErwQvf08',
       img: 'assets/img/pizza_img.svg',
-      // img: 'assets/img/categories/Originals/pizza.jpeg',
       title: 'pizza'
     },
     {
       id: 'Two0skoQf9YVAKyKRlKI',
       img: 'assets/img/sushi_img.svg',
-      // img: 'assets/img/categories/Originals/sushi.jpg',
       title: 'sushi'
     },
     {
       id: 'xgf3ohWGBw3bDlGAe78Z',
       img: 'assets/img/drink_img.svg',
-      // img: 'assets/img/categories/Originals/drink.jpg',
       title: 'bebida'
     }
   ];
@@ -342,17 +338,19 @@ export class HomePage {
     this.events.subscribe('recommendedItemClick', item => this.goToRecommendedStore(item));
   }
 
-  marketBackButtonSwal(){
-    this.swalProvider.showConfirm('Aceptar', 'btnGiveOptionsAccept', 'Cancelar', 'btnGiveOptionsCancel', '¿Está seguro que desea salir del mercado?', 'Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente', 'info')
-    let btnAccept = document.getElementById('btnGiveOptionsAccept');
-    btnAccept.addEventListener('click', ()=>{
-      Swal.clickCancel();
-      this.navCtrl.pop();
+  async marketBackButtonSwal() {
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Está seguro que desea salir del mercado?`,
+      lines: [`Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente.`],
+      type: 'question',
+      options: {
+        'showCancelButton': true,
+        'confirmButtonText': 'aceptar',
+        'cancelButtonText': 'volver'
+      }
     });
-    let btnCancel = document.getElementById('btnGiveOptionsCancel');
-    btnCancel.addEventListener('click', ()=>{
-      Swal.clickCancel();
-    });
+    if (!swal.value) return;
+    this.navCtrl.pop();
   }
 
   isNewStore(store: Store){
@@ -370,21 +368,15 @@ export class HomePage {
     this.loaderDelay = true;
   }
 
-  seeDetails(store) {
+  async seeDetails(store) {
     this.analyticsProvider.logButtonClicked('mn_openRestoOnList', 'HOME');
     this.showLoader();
     if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
-      this.swalProvider.showClearCartEnter();
-      let btn = document.getElementById("btnTakeAwayEnterConfirm");
-      btn.addEventListener("click", () => {
-        Swal.clickCancel();
+      const swal = await this.swalProvider.showClearCartEnter();
+      if (swal.value) {
         this.cartProvider.emptyCart();
-        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
-      });
-      let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-      btn2.addEventListener("click", () => {
-        Swal.clickCancel();
-      });
+        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: this.marketPlace });
+      }
     } else {
       this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
     }
@@ -576,6 +568,7 @@ export class HomePage {
         this.storesInList[key].isFav = this.user.favorites.includes(value.id);
       }
       this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
+      this.storesInList[key].activeCoupon = this.storeProvider.getActiveCoupon(this.storesInList[key]);
       this.storesInList[key].isNew = this.isNewStore(this.storesInList[key]);
     });
   }
@@ -623,26 +616,26 @@ export class HomePage {
       case ViewTypes.EAT_IN_RESTAURANT: {
         this.pageTitle = "comer en restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
-        this.storesInList = this.storesInList.filter((store) => {
-          if(!store.city.name){
+        this.storesInList = this.storesInList.filter((store: any) => {
+          if(store.locality)
+            return store.isResto && this.user.currentDepartment && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
+          else if(!store.city.name)
             return store.isResto && (store.city == this.user.currentCity);
-          }
-          else{
+          else
             return store.isResto && (store.city.name == this.user.currentCity);
-          }
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
-        this.storesInList = this.storesInList.filter((store) => {
-          if(!store.city.name){
-            return store.isTakeAway && (store.city == this.user.currentCity)
-          }
-          else{
-            return store.isTakeAway && (store.city.name == this.user.currentCity)
-          }
+        this.storesInList = this.storesInList.filter((store: any) => {
+          if(store.locality)
+            return store.isTakeAway && this.user.currentDepartment && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
+          else if(!store.city.name)
+            return store.isTakeAway && (store.city == this.user.currentCity);
+          else
+            return store.isTakeAway && (store.city.name == this.user.currentCity);
         });
         break;
       }

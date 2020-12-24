@@ -27,20 +27,30 @@ export class ShareTablePage {
       this.prevShortCode = this.tableOpeningFamily.shortCode;
       let id = this.tableProvider.getCurrentTableOpeningFamily().id;
       this.settingsProvider.getShareNums().take(1).subscribe(nums => {
-        let array: any = nums;
         this.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_JOIN_TABLE + "-" + btoa(id + "_" + this.tableOpeningFamily.tableNumberId);
         this.shortCode = (Math.floor(Math.random() * 900) + 100).toString();
-        while (this.checkIfContained(nums, this.shortCode)) {
-          this.shortCode = (Math.floor(Math.random() * 900) + 100).toString();
+        let stillExists = this.getCode(nums, 900, 100);
+        if(stillExists){
+          this.getCode(nums, 9000, 1000);
         }
         this.settingsProvider.addShareNums(Number(this.shortCode));
         tableProvider.addCodeToFamily(this.shortCode, this.qrCode).then(res => {
           if (this.prevShortCode) {
             this.settingsProvider.removeShareNum(this.prevShortCode);
           }
+        }).catch(err=>{
         });
       });
     }
+  }
+
+  getCode(nums, floor, setDigits){
+    let iterationFailSafe = 0;
+    while (this.checkIfContained(nums, this.shortCode) && iterationFailSafe<50) {
+      this.shortCode = (Math.floor(Math.random() * floor) + setDigits).toString();
+      iterationFailSafe++
+    }
+    return iterationFailSafe == 50;
   }
 
   checkIfContained(array, num) {

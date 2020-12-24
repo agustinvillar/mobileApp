@@ -8,6 +8,7 @@ import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
 import { Store } from '../../models/store';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
+import { ERROR_TRY_AGAIN, ERROR_CARD_ADD } from '../../providers/errors';
 
 @Component({
   selector: 'page-geo-pay-add-card',
@@ -40,16 +41,13 @@ export class GeoPayAddCardPage extends AddCardPage {
         const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
         const browser = this.iab.create(url, '_blank', options);
         const subExit = browser.on('exit').subscribe(() => { this.finish(); });
-        const subLoadStop = browser.on('loadstop').subscribe(() => { setTimeout(() => { this.loadingProvider.dismiss(); }, 200); });
+        browser.on('loadstop').subscribe(() => { setTimeout(() => { this.loadingProvider.dismiss(); }, 200); });
 
         this.geopay.listenAddCardReference(code).subscribe(doc => {
           if (doc.status != undefined) {
-            if (doc.status === true) {
-              this.swalProvider.showInfo('La tarjeta ha sido agregada correctamente', 'success');
-            }
-            else {
-              this.swalProvider.showInfo('La tarjeta no se ha podido agregar', 'error');
-            }
+            doc.status === true ?
+              this.swalProvider.showInfo('La tarjeta ha sido agregada correctamente', 'success') :
+              this.swalProvider.showInfo(ERROR_CARD_ADD, 'error');
             this.loading.dismiss();
             subExit.unsubscribe();
             browser.close();
@@ -59,8 +57,8 @@ export class GeoPayAddCardPage extends AddCardPage {
       });
 
 
-    }).catch(e => {
-      this.swalProvider.showNotification('Ocurrió un error, por favor intentelo nuevamente.', 'OK', 'error');
+    }).catch(() => {
+      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
       this.dispose();
     });
   }
