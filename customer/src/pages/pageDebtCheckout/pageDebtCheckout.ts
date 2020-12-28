@@ -12,7 +12,6 @@ import { CartProvider } from "../../providers/cart/cart";
 import { CloseTablePage } from '../closeTable/closeTable';
 import { TableOpening } from "../../models/tableOpening";
 import { ToastController } from 'ionic-angular';
-import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
@@ -32,6 +31,7 @@ import { LandingPage } from '../landing/landing';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
+import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 
 
 @Component({
@@ -112,7 +112,7 @@ export class PageDebtCheckoutPage {
       this.tableOpening = this.moroseDebt.tableOp;
       this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100));
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
+        this.tableFamily.culteryPricePerHead = Number(this.store.culteryPrice);
       }
       this.calculateTotalToPay();
       this.dismiss();
@@ -125,7 +125,7 @@ export class PageDebtCheckoutPage {
       if (restoExist && !restoExist.isEditing) {
         this.store = restoExist;
         if (restoExist.cutlery) {
-          this.tableOpening.culteryPrice = restoExist.culteryPrice;
+          this.tableFamily.culteryPricePerHead = restoExist.culteryPrice;
         }
         this.calculateTotalToPay();
         this.loadingProvider.dismiss();
@@ -153,7 +153,7 @@ export class PageDebtCheckoutPage {
 
   payAmount() {
     return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ?
-    this.totalToPay + this.surcharge
+      this.totalToPay + this.surcharge
       : this.totalToPay;
   }
 
@@ -172,32 +172,40 @@ export class PageDebtCheckoutPage {
   }
 
   executeCloseTableTransaction(paymentId) {
-    this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
-    this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.tableOpening.culteryPrice, this.orderProvider.getFamOrdersMemory())
-      .then(() => {
-        this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
-        this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
-      })
-      .then(() => {
-        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-        this.tableProvider.closedTablePush(this.tableOpening);
-        this.hideLoader();
-        this.dismiss();
-      })
-      .catch((e) => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CloseTableCheckoutPage",
-          function: "closeTableAndGoHome L186",
-          module: "mobileApp"
-        }
-        this.dismiss();
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-        this.hideLoader();
-      });
+    this.orderProvider.getAllFamilyOrdersQuery(this.tableFamily.id).then(res => {
+      let orders: any = res;
+      this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
+      this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, orders)
+        .then(() => {
+          this.paymentProvider.add({
+            user: this.user, 
+            tableOpening: this.tableOpening, 
+            tableOpeningFamily: this.tableFamily, 
+            paymentId: paymentId
+          });
+          this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
+        })
+        .then(() => {
+          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+          this.tableProvider.closedTablePush(this.tableOpening);
+          this.hideLoader();
+          this.dismiss();
+        })
+        .catch((e) => {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: this.user.email,
+            page: "CloseTableCheckoutPage",
+            function: "closeTableAndGoHome L186",
+            module: "mobileApp"
+          }
+          this.dismiss();
+          this.logProvider.addError(error)
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+          this.hideLoader();
+        });
+    })
   }
 
   toggleDetail() {
@@ -237,10 +245,11 @@ export class PageDebtCheckoutPage {
         return ord.status != Enums.orderStatus.Cancelado;
       }).length
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
+        this.tableFamily.culteryPricePerHead = Number(this.store.culteryPrice);
       }
       if (nonCanceledOrders > 0) {
-        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.tableOpening.culteryPrice, this.tableFamily.artisticCutlery);
+        this.tableProvider.evaluateCulteryInFamily(this.tableFamily,this.tableOpening);
+        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
       } else {
         this.totalToPay = 0;
       }
@@ -305,27 +314,18 @@ export class PageDebtCheckoutPage {
     return true;
   }
 
-  debtSwal() {
-    let text = "<p>"+DEBT_SWAL_TITLE+"</p><p>"+DEBT_SWAL_TEXT+"</p>";
-    this.swalProvider.showConfirm(
-      'atención al usuario',
-      'btnGiveAssistance',
-      'volver',
-      'btnGiveOptionsBack',
-      'Pago pendiente',
-      text,
-      'warning'
-    );
-
-    let btn = document.getElementById("btnGiveOptionsBack");
-    btn.addEventListener("click", () => { Swal.close(); });
-
-    let btn2 = document.getElementById("btnGiveAssistance");
-    btn2.addEventListener("click", () => {
-      this.goToLiveService()
-      Swal.close();
+  async debtSwal() {
+    const swal = await this.swalProvider.showGeneric({
+      title: `Pago pendiente`,
+      lines: [DEBT_SWAL_TITLE, DEBT_SWAL_TEXT],
+      type: 'warning',
+      options: {
+        'showCancelButton': true,
+        'confirmButtonText': 'atención al usuario',
+        'cancelButtonText': 'volver'
+      }
     });
-
+    if (swal.value) this.goToLiveService();
   }
 
   goToLiveService() {
@@ -337,7 +337,6 @@ export class PageDebtCheckoutPage {
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
     if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
     if (this.subscribeAllOrders) this.subscribeAllOrders.unsubscribe();
-    this.orderProvider.unsubscribeFamilyOrders();
     if (this.notificationSubscription) this.notificationSubscription.unsubscribe(); this.notificationSubscription = null;
     this.hideLoader();
   }
@@ -348,48 +347,24 @@ export class PageDebtCheckoutPage {
     };
   }
 
-  deleteCard() {
-    const cardNumber = this.selectedCard.FirstSixDigits + '********' + this.selectedCard.LastFourDigits;
-
-    this.swalProvider.showConfirm(
-      'eliminar tarjeta',
-      'btnDeleteCardOk',
-      'volver',
-      'btnDeleteCardCancel',
-      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
-      '',
-      'warning'
-    );
-
-    let btn = document.getElementById("btnDeleteCardOk");
-    btn.addEventListener("click", () => {
-      Swal.close();
-      this.loadingProvider.present('Borrando...');
-      this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
-        this.cards = cards;
-        this.dismiss();
-      }).catch(e => {
-        this.swalProvider.showInfo(
-          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
-          'error'
-        );
-        this.dismiss();
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CardsPage",
-          function: "deleteCard L94",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-    });
-    let btn2 = document.getElementById("btnDeleteCardCancel");
-    btn2.addEventListener("click", () => {
-      Swal.close();
-    });
+  async deleteCard() {
+    try {
+      const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
+      if (cards !== false) this.cards = cards;             
+    } catch(e) {
+      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "PageDebtCheckoutPage",
+        function: "deleteCard L95",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
+    this.dismiss();
   }
 
   swalPaymentDeclined() {

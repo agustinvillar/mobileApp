@@ -8,7 +8,6 @@ import { DocumentReference } from '@firebase/firestore-types';
 import { LandingPage } from '../landing/landing';
 import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
-import Swal from 'sweetalert2'
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ApprateProvider } from '../../providers/apprate/apprate';
@@ -53,22 +52,14 @@ export class BookingCreationLandingPage {
     })
   }
 
-  homePage() {
+  async homePage() {
     if (this.cart.total > 0) {
-      this.swalProvider.showClearCart();
-
-      let btn = document.getElementById("btnTakeAwayConfirm");
-      btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      const swal = await this.swalProvider.showClearCart();
+      if (swal.value) {
         this.cartProvider.emptyCart();
         this.nav.setRoot(LandingPage);
-      });
-      let btn2 = document.getElementById("btnTakeAwayDismiss");
-      btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      });
-    }
-    else {
+      }
+    } else {
       this.nav.setRoot(LandingPage);
     }
   }

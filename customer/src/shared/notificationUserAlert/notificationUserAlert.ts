@@ -4,7 +4,6 @@ import { Subscription } from 'rxjs';
 import { NotificationUserProvider } from "../../providers/notificationUser/notificationUser";
 import { NotificationUser } from "../../models/notificationUser";
 import { NotificationConfirmButton } from '../../models/notificationConfirmButton';
-import Swal from 'sweetalert2';
 import { OrdersPage } from '../../pages/orders/orders';
 import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
@@ -34,10 +33,10 @@ export class NotificationUserAlert {
   }
 
   displayNotification(notification: NotificationUser) {
-    if(notification.redirectTo!=""){
+    if (notification.redirectTo != "") {
       let confirmButton = this.getConfirmButton(notification);
       this.alert(notification, confirmButton);     
-    }else{
+    } else {
       this.alertSimple(notification);
     }
   }
@@ -63,35 +62,27 @@ export class NotificationUserAlert {
     return btn;
   }
 
-  alert(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
-    let type = notification.type !== undefined ? notification.type : 'info';
-
-    this.swalProvider.showNotification(notification.msg, confirmButton.btnLabel, type);
-    
-    let btn1 = document.getElementById("btnGiveOptionsAccept");
-    btn1.addEventListener("click", e =>{
-      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
-      this.removeNotification(notification).then(() =>{
-        confirmButton.btnAction();
-      })
-    });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", e =>{
-      this.removeNotification(notification);
-      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
-    })
+  async alert(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
+    const swal = await this.swalProvider.showNotification(
+      notification.msg, 
+      notification.type || 'info', 
+      { 
+        confirmButtonText: confirmButton.btnLabel,
+        showCancelButton: true,
+        cancelButtonText: 'volver',
+      }
+    );
+    await this.removeNotification(notification);
+    if (swal.value) confirmButton.btnAction();
   }
 
-  alertSimple(notification: NotificationUser) {
-    let type = notification.type !== undefined ? notification.type : 'info';
-
-    this.swalProvider.showNotificationSimple(notification.msg, type);
-    
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", e =>{
-      this.removeNotification(notification);
-      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
-    })
+  async alertSimple(notification: NotificationUser) {
+    await this.swalProvider.showNotification(
+      notification.msg, 
+      notification.type || 'info', 
+      { confirmButtonText: 'volver' }
+    );
+    this.removeNotification(notification);
   }
   
   removeNotification(notification: NotificationUser) {

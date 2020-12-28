@@ -9,6 +9,7 @@ export class TableOpeningFamily {
   hostUserId?:string;
   bookingId?: string;
   bookingObservations?:string
+  hasActiveBookOrders?:boolean;
   updatedAt?:number;
   openedAt?: string;
   openedAtNumber?:number;
@@ -35,11 +36,11 @@ export class TableOpeningFamily {
   totalPaidByClient?:number;
   propina?:number;
   cutlery?: number;
-  artisticCutlery?:number;
-  artisticCutleryNumber?:number;
-  totalToPayWithSurcharge?:number;
   offerCupon?: OfferCupon;
   discountAmmount?: number;
   storeDiscountType?:string;
   storeDiscountAmount?:number;
+  artisticCutlery?:number;
+  artisticCutleryNumber?:number;
+  totalToPayWithSurcharge?:number;;
 }

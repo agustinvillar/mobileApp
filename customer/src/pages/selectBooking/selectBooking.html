@@ -83,9 +83,13 @@
               <ion-col class="img-col">
                 <img src="assets/icon/map_description_icon.svg">
               </ion-col>
-              <ion-col>
+              <ion-col *ngIf="!booking.store.city.name">
                 <span class="underline">{{ booking.store.address }}</span>
                 {{ booking.store.neighborhood ? booking.store.neighborhood.name : booking.store.city }}
+              </ion-col>
+              <ion-col *ngIf="booking.store.city.name">
+                <span class="underline">{{ booking.store.address }}</span>
+                {{ booking.store.neighborhood ? booking.store.neighborhood.name : booking.store.city.name }}
               </ion-col>
             </ion-row>
             <ion-row (tap)="goToMap(booking.store)" tappable>

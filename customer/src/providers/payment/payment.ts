@@ -24,6 +24,10 @@ import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
 import { PaymentForEmail, Discount } from '../API/model/PaymentForEmail';
 import { ModalController, Modal } from 'ionic-angular';
 import * as Enums from '../../providers/enums';
+import { OfferCupon } from '../../models/offerCupon';
+import { OrderProvider } from '../order/order';
+import { SwalProvider } from '../swal/swal';
+import { LoadingProvider } from '../loading/loading';
 
 @Injectable()
 export class PaymentProvider {
@@ -37,9 +41,12 @@ export class PaymentProvider {
   private user: User;
   private payments: Array<Payment>;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
+  constructor(
+    public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
-    private modalCtrl: ModalController) {
+    private modalCtrl: ModalController, private orderProvider: OrderProvider, public swalProvider: SwalProvider,
+    public loadingProvider: LoadingProvider
+    ) {
   }
 
   init(userId) {
@@ -61,33 +68,40 @@ export class PaymentProvider {
     return this.currentUser;
   }
 
-  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
-    let tot = tableOpening.totalToPay;
-    if (debt) {
-      tot = debt;
+  add(
+    data: {
+      user: User, 
+      tableOpening: TableOpening, 
+      tableOpeningFamily: TableOpeningFamily, 
+      paymentId: number,
+      rut?: string
     }
-    this.getPaymentItemsFirebase(paymentId).then(res => {
+  ) {    
+    const tableOpeningFamily = data.tableOpening.payingForAll ? data.tableOpeningFamily : null;
+
+    this.getPaymentItemsFirebase(data.paymentId).then(res => {
     }, err => {
       this.generalProvider.getServerTime().then(time => {
         let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
-        let topening = JSON.parse(JSON.stringify(tableOpening));
+        let topening = JSON.parse(JSON.stringify(data.tableOpening));
         topening.orders = topening.orders.filter(o => {
           return o.status != Enums.orderStatus.Cancelado;
         });
-        this.getPaymentInfo(paymentId).then(pay => {
+        this.getPaymentInfo(data.paymentId).then(pay => {
           let payment: Payment = {
             userId: this.userId,
-            user: user,
+            user: data.user,
             tableOpening: topening,
+            tableOpeningFamily: tableOpeningFamily,
             mailSended: false,
             status: "Confirmed",
             totalToPay: pay.Amount,
             paymentDate: createdAt,
-            rut: rut,
+            rut: data.rut || null,
             type: "tableOpening",
             payMethod: pay.CardBrand,
             paymentType: pay.PaymentMethod,
-            paymentId: paymentId,
+            paymentId: data.paymentId,
             provider: pay.Provider,
             menooPercent: pay.MenooPercent,
             restoPercent: pay.RestoPercent,
@@ -155,6 +169,8 @@ export class PaymentProvider {
             discounts: payment.Discounts.map(d => {
               return { amount: d.Amount, name: d.Name, type: d.Type }
             })
+          }).then(()=>{
+            this.orderProvider.updateDiscounts(taOpening.id, payment.Discounts, payment.Amount);
           }).catch(error => { throw error; })
         }).catch((e) => {
           const error: ErrorLog = {
@@ -216,6 +232,24 @@ export class PaymentProvider {
         return payment;
       }
     }
+  }
+
+  getAllPaymentsByUserId(userId){
+    let pay;
+    let payments = [];
+    const db = firebase.firestore();
+    const collection = db.collection('payments');
+    let query = collection.where('userId', '==', userId).orderBy('paymentDate', 'desc')
+    return new Promise<Payment[]>((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          pay = doc.data();
+          pay.id = doc.id;
+          payments.push(pay);
+        });
+        resolve(payments);
+      });
+    });
   }
 
   updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
@@ -287,6 +321,22 @@ export class PaymentProvider {
     });
   }
 
+  async payWithCoupon(data: {
+    storeId: string,
+    type: PaymentOrderType,
+    entity: string,
+    offerCupons: OfferCupon[],
+    discountAmount: number
+  }): Promise<number> {
+    const token = await this.generalProvider.getJsonWebToken();
+    const url = API_URL + '/api/Payments/ZeroPayment';
+    const options = { 
+      headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
+    };
+    const body = data;
+    return this.http.post<any>(url, body, options).toPromise();
+  }
+
   private getPaymentPage(store?: Store): any {
     if (store && store.paymentProvider)
 
@@ -298,20 +348,13 @@ export class PaymentProvider {
   }
 
   public getPaymentModal(data: {
-    amount: number, type: PaymentOrderType, entityId: string,
-    store: Store, card?: Card, service?: number, fingerPrint?: string
+    amount: number, type: PaymentOrderType, entityId: string, store: Store, 
+    card?: Card, service?: number, fingerPrint?: string, offerCupons?: OfferCupon[],
+    discountAmount?: number
   },
     successCallback: (paymentId: number) => void, failCallback: () => void): Modal {
     const page = this.getPaymentPage(data.store);
-    const modal = this.modalCtrl.create(page, {
-      amount: data.amount,
-      type: data.type,
-      store: data.store,
-      service: data.service,
-      card: data.card,
-      entityId: data.entityId,
-      fingerPrint: data.fingerPrint
-    });
+    const modal = this.modalCtrl.create(page, data);
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true)
         successCallback(data.PaymentId);
@@ -357,5 +400,28 @@ export class PaymentProvider {
       };
       return this.http.get<Discount[]>(url, options).toPromise();
     });
+  }
+
+  getCardNumber(card: Card) {
+    return card.FirstSixDigits + '********' + card.LastFourDigits;
+  }
+
+  async deleteCardConfirm(card: Card, store: Store = null) {
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Seguro de eliminar la tarjeta ${this.getCardNumber(card)}?`,
+      type: 'warning',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'eliminar tarjeta',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
+      }
+    });
+    if (!swal.value) return false;
+
+    this.loadingProvider.present();
+    const cards = await this.deleteCard(card, store);   
+    return cards;
   }
 }
