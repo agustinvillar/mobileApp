@@ -102,6 +102,31 @@ export class TableProvider {
     return this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
   }
 
+  calculateCupon(tableOpening, totalToPay){
+    if (tableOpening.offerCupon.discountNumber) {
+      tableOpening.discountAmmount = Math.min(totalToPay, tableOpening.offerCupon.discountNumber);
+    } else if (tableOpening.offerCupon.discountPercent && tableOpening.offerCupon.discountPercent > 0 && tableOpening.offerCupon.discountPercent < 100) {
+      tableOpening.discountAmmount = totalToPay * tableOpening.offerCupon.discountPercent / 100;
+    }
+  }
+
+  calculateTip(tableOpening, totalToPay) {
+    if (totalToPay > 0) {
+      tableOpening.propina = 0;
+      tableOpening.totalToPayWithPropina = totalToPay;
+      if (tableOpening.tipAmount) {
+        tableOpening.propina = Number(tableOpening.tipAmount);
+        tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
+      } else if (tableOpening.tipPercentage) {
+        tableOpening.propina = Number((totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
+        tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
+      }
+      tableOpening.totalToPayWithPropina = this.commonCodeProvider.roundNumberTwoDecimals(tableOpening.totalToPayWithPropina)
+      tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
+    } else {
+      tableOpening.totalToPayWithPropina = 0;
+    }
+  }
 
   calculateTotalToPay(tableOpening: TableOpening) {
     let totalToPay = 0;
@@ -127,12 +152,10 @@ export class TableProvider {
       if (!tableOpening.offerCupon) {
         tableOpening.discountAmmount = 0;
       } else {
-        if (tableOpening.offerCupon.discountNumber) {
-          tableOpening.discountAmmount = Math.min(totalToPay, tableOpening.offerCupon.discountNumber);
-        } else if (tableOpening.offerCupon.discountPercent && tableOpening.offerCupon.discountPercent > 0 && tableOpening.offerCupon.discountPercent < 100) {
-          tableOpening.discountAmmount = totalToPay * tableOpening.offerCupon.discountPercent / 100;
+        if(!tableOpening.payingForAll && tableOpening.offerCupon){
+          this.calculateCupon(tableOpening, totalToPay);
+          if(tableOpening.discountAmmount) totalToPay = (totalToPay - tableOpening.discountAmmount);
         }
-        totalToPay = totalToPay - tableOpening.discountAmmount;
       }
     }
     this.calculateTip(tableOpening, totalToPay);
@@ -158,24 +181,6 @@ export class TableProvider {
     tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.setToPositiveIfNegaviteAndRound(tableOpening.totalToPayWithSurcharge);
     tableOpening.totalPaidByClient = this.commonCodeProvider.setToPositiveIfNegaviteAndRound(tableOpening.totalPaidByClient);
     return totalToPay;
-  }
-
-  calculateTip(tableOpening, totalToPay) {
-    if (totalToPay > 0) {
-      tableOpening.propina = 0;
-      tableOpening.totalToPayWithPropina = totalToPay;
-      if (tableOpening.tipAmount) {
-        tableOpening.propina = Number(tableOpening.tipAmount);
-        tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
-      } else if (tableOpening.tipPercentage) {
-        tableOpening.propina = Number((totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
-        tableOpening.totalToPayWithPropina = totalToPay + tableOpening.propina;
-      }
-      tableOpening.totalToPayWithPropina = this.commonCodeProvider.roundNumberTwoDecimals(tableOpening.totalToPayWithPropina)
-      tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
-    } else {
-      tableOpening.totalToPayWithPropina = 0;
-    }
   }
 
   async calculateTotalToPayFamily(family: TableOpeningFamily, tableOpeningPaying: TableOpening) {
@@ -213,9 +218,10 @@ export class TableProvider {
         tableOpeningPaying.artisticCutleryNumber = artisticCutleryNumber;
       }
       tableOpeningPaying.storeDiscountAmountCalculated = storeDiscountAmountCalculated;
+      if(tableOpeningPaying.offerCupon) this.calculateCupon(tableOpeningPaying, totalToPay);
+      if(tableOpeningPaying.discountAmmount) totalToPay = (totalToPay - tableOpeningPaying.discountAmmount);
       tableOpeningPaying.totalToPay = totalToPay;
       tableOpeningPaying.totalToPayWithSurcharge = totalToPay;
-
       this.calculateTip(tableOpeningPaying, totalToPay);
       tableOpeningPaying.totalPaidByClient = tableOpeningPaying.totalToPayWithPropina;
       propina += tableOpeningPaying.propina;
