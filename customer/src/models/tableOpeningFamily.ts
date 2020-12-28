@@ -40,5 +40,6 @@ export class TableOpeningFamily {
   discountAmmount?: number;
   artisticCutlery?:number;
   artisticCutleryNumber?:number;
-  totalToPayWithSurcharge?:number;;
+  totalToPayWithSurcharge?:number;
+  storeDiscountAmount?:number;
 }
