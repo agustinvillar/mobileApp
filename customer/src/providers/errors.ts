@@ -1,5 +1,6 @@
 export const ERROR_CHECK_NETWORK = 'Por favor, verifique su conexión a Internet antes de continuar utilizando Menoo.';
 export const ERROR_APP_UNAVAILABLE = 'Menoo no está disponible en éste momento, intente más tarde.';
+export const ERROR_NEW_VERSION_AVAILABLE = 'Su versión actual no coincide con la última versión disponible, por favor actualice la aplicación para continuar.';
 
 export const ERROR_LOGIN = "No se ha podido iniciar sesión. Intenta nuevamente o con otro método.";
 export const EXPIRED_SESSION = "La sesión ha expirado";
@@ -38,11 +39,11 @@ export const ERROR_TRY_AGAIN = 'Por favor, vuelva intentarlo más tarde. Nuestro
 
 export const ERROR_PAYMENT_FAILED = 'Ups! No se ha podido realizar el pago.';
 export const ERROR_REDIRECTION_FAILED = 'Hubo un problema, por favor reinicie la aplicación.';
-export const ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION = 'si abandona esta pantalla se olvidará su elección de pagar por todos, permitiendo a los demás integrantes seguir pidiendo.';
+export const ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION = 'Si abandona esta pantalla se olvidará su elección de pagar por todos, permitiendo a los demás integrantes seguir pidiendo.';
 export const ERROR_PAY_FOR_ALL_NAVIGATION_TITLE = '¿Desea dejar de pagar por todos?';
-export const ERROR_PAY_FOR_ALL_ALREADY_PAYING = ' ya está pagando por todos';
+export const ERROR_PAY_FOR_ALL_ALREADY_PAYING = ' Ya está pagando por todos';
 export const ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES = 'Sus invitados ya han pagado o están pagando.';
-export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED = 'ahora también estás pagando por ';
+export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED = 'Ahora también estás pagando por ';
 
 export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontró el código.';
 
@@ -60,7 +61,13 @@ export const SWAL_BOOKING_CANCEL_ERROR = 'La reserva no se ha cancelado.'
 
 export const INVALID_IMG_FORMAT = 'La imagen sólo puede ser del tipo JPEG, JPG o PNG';
 export const ERROR_IMG_UPLOAD = 'Error al subir la imagen, vuelve intentarlo.';
+
+export const ERROR_CHOOSE_DAY = 'Elija un día por favor';
+export const ERROR_CHOOSE_HOUR = 'Elija un horario por favor';
+export const ERROR_NO_MORE_BOOKINGS = 'Éste restaurante no acepta más reservas de momento.';
+
 export const ERROR_CARD_REMOVAL = 'Error al borrar la tarjeta, vuelve intentarlo.';
+export const ERROR_CARD_ADD = 'La tarjeta no se ha podido agregar';
 export const ERROR_NO_CARDS = 'No tienes tarjetas para pagar.';
 export const ERROR_SELECT_PAYMENT_METHOD = 'Seleccione método de pago por favor.';
 export const ERROR_SELECT_CARD = 'Seleccione una tarjeta por favor.';

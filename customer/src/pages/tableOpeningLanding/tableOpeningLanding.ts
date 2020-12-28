@@ -213,18 +213,20 @@ export class TableOpeningLandingPage {
     this.hideLoader();
 
     if (this.countPreparing > 0) {
-      const swalRes = await this.swalProvider.showGeneric(
-        `<b>¡Algunos de sus pedidos están siendo preparados aún!</b>
-        <p class="text-medium">Si continuas los pedidos se
-        <br>cancelarán y serán facturados.</p>`,
-        'warning',
-        {
-          'showCancelButton': true,
-          'confirmButtonText': 'pagar mesa',
-          'cancelButtonText': 'volver'
+      const swal = await this.swalProvider.showGeneric({
+        title: `¡Algunos de sus pedidos están siendo preparados aún!`,
+        lines: [
+          `Si continuas los pedidos se`,
+          `cancelarán y serán facturados.`
+        ],
+        type: 'warning',
+        options: {
+          showCancelButton: true,
+          confirmButtonText: 'pagar mesa',
+          cancelButtonText: 'volver'
         }
-      );
-      if (!swalRes.value) return;            
+      });
+      if (!swal.value) return;
     } 
 
     this.tableProvider.hasConsumption(this.tableOpened) ? 
@@ -246,32 +248,32 @@ export class TableOpeningLandingPage {
   }
 
   async presentCloseTableQuestionSwal() {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Quieres pagar tu mesa?',
-      'question',
-      {
-        'showCancelButton': true,
-        'confirmButtonText': 'pagar mesa',
-        'cancelButtonText': 'volver'
+    const swal = await this.swalProvider.showGeneric({
+      title: '¿Quieres pagar tu mesa?',
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'pagar mesa',
+        cancelButtonText: 'volver'
       }
-    );
-    if (!swalRes.value) return; 
+    });
+    if (!swal.value) return;
   
     this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily}); 
   }
 
   async presentNoConsumptionSwal() {
-    const swalRes = await this.swalProvider.showGeneric(
-      `<b>¿Quieres pagar tu mesa?</b>
-      <p class="text-medium">No se ha consumido nada, la mesa se cerrará automáticamente.</p>`,
-      'question',
-      {
-        'showCancelButton': true,
-        'confirmButtonText': 'pagar mesa',
-        'cancelButtonText': 'volver'
+    const swal = await this.swalProvider.showGeneric({
+      title: '¿Quieres pagar tu mesa?',
+      lines: ['No se ha consumido nada, la mesa se cerrará automáticamente.'],
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'pagar mesa',
+        cancelButtonText: 'volver'
       }
-    );
-    if (!swalRes.value) return; 
+    });
+    if (!swal.value) return;
   
     this.closeTableWithOutOrders();
   }
@@ -348,19 +350,19 @@ export class TableOpeningLandingPage {
   }
 
   async showUseCouponSwal() {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Deseas usar el cupón ' + this.storeActiveCoupon.code +'?', 
-      'question', 
-      {
-        'showConfirmButton': true,
-        'showCancelButton': true,
-        'confirmButtonText': 'usar cupón',
-        'cancelButtonText': 'volver',
-        'allowOutsideClick': false,
-        'allowEscapeKey': false
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Deseas usar el cupón ${this.storeActiveCoupon.code}?`,
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'usar cupón',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
       }
-    );
-    if (swalRes.value) {
+    });
+
+    if (swal.value) {
       try {
         this.loadingProvider.present();
         await this.addCouponToTable(this.storeActiveCoupon);
@@ -372,24 +374,24 @@ export class TableOpeningLandingPage {
   }
 
   async showAddCouponSwal() {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Deseas usar un cupón?', 
-      'question', 
-      {
-        'showConfirmButton': true,
-        'showCancelButton': true,
-        'input': 'text',
-        'inputPlaceholder': 'CÓDIGO',
-        'confirmButtonText': 'usar cupón',
-        'cancelButtonText': 'volver',
-        'allowOutsideClick': false,
-        'allowEscapeKey': false
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Deseas usar un cupón?`,
+      type: 'question',
+      options: {
+        input: 'text',
+        inputPlaceholder: 'CÓDIGO',
+        showCancelButton: true,
+        confirmButtonText: 'usar cupón',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
       }
-    );
-    if (swalRes.value) {
+    });
+
+    if (swal.value) {
       try {
         this.loadingProvider.present();
-        let validCoupon = this.offerCuponProvider.checkCoupon(swalRes.value, this.user.offerCupons, this.store.id);
+        let validCoupon = this.offerCuponProvider.checkCoupon(swal.value, this.user.offerCupons, this.store.id);
         if (!validCoupon) { throw ERROR_TRY_AGAIN; }
         
         await this.userProvider.addOfferCupon({ 
