@@ -648,7 +648,7 @@ export class MyApp {
       if (res) {
         let tableFamily = res;
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
-        this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
+        this.storeProvider.getStoreById(tableFamily.storeId).then(async st => {
           let store = st;
           if (tableFamily && openedTable) {
             if (tableFamily.pending && !openedTable.paymentId) {
@@ -660,7 +660,7 @@ export class MyApp {
               this.loadingProvider.present();
               this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
             } else if (openedTable.paidByOther && !openedTable.closed) {
-              this.loadingProvider.dismiss();
+              await this.loadingProvider.dismiss();
               this.loadingProvider.present(USER_IS_PAYING_FOR_YOU, false);
               this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
