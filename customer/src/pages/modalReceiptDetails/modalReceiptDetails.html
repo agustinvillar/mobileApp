@@ -92,6 +92,16 @@
             ${{ opening.artisticCutleryTotal }}
           </ion-col>
         </ion-row>
+        <ion-row *ngIf="opening.storeDiscountAmount && opening.storeDiscountAmount > 0">
+          <ion-col>Descuento de la casa<span *ngIf="opening.storeDiscountType == 'percent'">%
+              {{opening.storeDiscountAmount}}</span></ion-col>
+          <ion-col class="unset-grow nowrap">
+            <span class="pull-right"
+              *ngIf="opening.storeDiscountType == 'amount'">-${{ opening.storeDiscountAmount }}</span>
+            <span class="pull-right"
+              *ngIf="opening.storeDiscountType == 'percent'">-${{ opening.storeDiscountAmountCalculated }}</span>
+          </ion-col>
+        </ion-row>
         <ion-row *ngIf="opening.propina > 0">
           <ion-col>Propina:</ion-col>
           <ion-col class="unset-grow">${{ opening.propina }}</ion-col>

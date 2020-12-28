@@ -583,6 +583,42 @@ export class CloseTableCheckoutPage {
     }
   }
 
+  calculateTotalToPay() {
+    if (!this.tableOpening.closed) {
+      this.resetTableOpeningTip();
+      this.tableOpening.culteryPriceAmount = 0;
+      this.tableOpening.cutleryPriceTotal = 0;
+      if (this.tableFamily) {
+        this.tableProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
+        let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
+          return ord.status != Enums.orderStatus.Cancelado;
+        }).length
+        if (this.tableOpening.payingForAll) {
+          this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening, Number(this.culteryPrice));
+        } else {
+          if (nonCanceledOrders > 0) {
+            if(this.tableFamily.storeDiscountAmount){
+              this.tableOpening.storeDiscountAmount = this.tableFamily.storeDiscountAmount;
+              this.tableOpening.storeDiscountType = this.tableFamily.storeDiscountType;
+            }
+            this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, Number(this.culteryPrice), this.tableFamily.artisticCutlery);
+          } else {
+            this.tableOpening.totalToPay = 0;
+            this.tableOpening.totalToPayWithPropina = 0;
+          }
+        }
+        this.evaluateIfDiscountsApply().then(res => {
+          let surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
+          this.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(Number((this.tableOpening.totalToPayWithPropina) - this.totalDiscounts() + surcharge));
+          this.tableOpening.surcharge = surcharge;
+          this.tableOpening.discounts = this.discounts;
+          
+        })
+      }
+    }
+    return 0;
+  }
+  
   getofferCouponDiscount() {
     if (this.tableOpening.offerCupon || (this.tableOpening.payingForAll && this.tableFamily.offerCupon)) {
       return this.tableFamily.discountAmmount ? 
