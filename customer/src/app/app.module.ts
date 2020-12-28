@@ -12,6 +12,7 @@ import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -25,12 +26,9 @@ import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
-import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 import { QRScanner } from '@ionic-native/qr-scanner';
-
-
 
 // import providers
 import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
@@ -264,7 +262,6 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
       navExitApp: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
-    SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
     MultiPickerModule,
@@ -359,6 +356,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     StatusBar,
     NativeGeocoder,
     Diagnostic,
+    PhotoViewer,
     SplashScreen,
     FirebaseAnalytics,
     Network,

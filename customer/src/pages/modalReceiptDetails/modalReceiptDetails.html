@@ -6,8 +6,15 @@
   <ion-grid>
     <div margin-top margin-bottom>
       <div class="main-title">
-        <ion-row>
-          <ion-col><h1>{{opening.orders[0].store.name}}</h1></ion-col>
+        <ion-row *ngIf="opening && opening.store">
+          <ion-col>
+            <h1>{{opening.storeName}}</h1>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="opening && !opening.store && opening.orders && opening.orders[0] && opening.orders[0].store">
+          <ion-col>
+            <h1>{{opening.orders[0].store.name}}</h1>
+          </ion-col>
         </ion-row>
       </div>
       <div>
@@ -24,7 +31,7 @@
           <ion-col>{{ getTime() }}</ion-col>
         </ion-row>
         <ion-row *ngIf="isTableOpening">
-          <ion-col>Mesa #{{ opening.tableNumber}}</ion-col>
+          <ion-col>Mesa #{{ opening.tableNumberToShow || opening.tableNumber }}</ion-col>
         </ion-row>
       </div>
     </div>
@@ -47,48 +54,32 @@
                   </span>
                 </ion-col>
                 <ion-col class="unset-grow">${{ item.total }}</ion-col>
-              </ion-row> 
+              </ion-row>
               <ion-row *ngIf="item.quantity > 1">
                 <ion-col>{{ item.quantity }} unidades x ${{ item.subTotal }}</ion-col>
-              </ion-row> 
+              </ion-row>
             </div>
           </div>
         </div>
-  
-        <div *ngIf="opening.extras && !isTableOpening">      
+
+        <div *ngIf="opening.extras && !isTableOpening">
           <div *ngFor="let extra of opening.extras">
             <ion-row *ngIf="extra.price > 0">
               <ion-col>{{ extra.name }}</ion-col>
               <ion-col class="unset-grow">${{ extra.price }}</ion-col>
-            </ion-row> 
+            </ion-row>
           </div>
         </div>
       </div>
-  
+
       <div class="dashed-divider"></div>
-  
+
       <div padding-left>
         <ion-row *ngIf="opening.subTotal">
           <ion-col>Subtotal:</ion-col>
           <ion-col class="unset-grow">${{ opening.subTotal }}</ion-col>
         </ion-row>
-
-        <ion-row *ngIf="opening.offerCupon && opening.offerCupon.discountNumber > 0">
-          <ion-col>Descuento '{{ opening.offerCupon.code }}':</ion-col>
-          <ion-col class="unset-grow nowrap">
-            -${{ opening.offerCupon.discountNumber }}
-          </ion-col>
-        </ion-row>
-        <ion-row *ngIf="opening.offerCupon && opening.offerCupon.discountPercent > 0">
-          <ion-col>Descuento '{{ opening.offerCupon.code }}' {{ opening.offerCupon.discountPercent }}%:</ion-col>
-          <ion-col *ngIf="opening.offerCupon.discountPercent > 0" class="unset-grow nowrap">
-            -${{ opening.subTotal * opening.offerCupon.discountPercent / 100 }}
-          </ion-col>
-        </ion-row>
-        <ion-row *ngFor="let discount of myPayment.discounts">
-          <ion-col>{{ discount.name }}:</ion-col>
-          <ion-col class="unset-grow">-${{ discount.amount }}</ion-col>
-        </ion-row>
+        
         <ion-row *ngIf="opening.cutleryPriceTotal && opening.cutleryPriceTotal > 0">
           <ion-col>Costo de cubierto x{{opening.culteryPriceAmount}}:</ion-col>
           <ion-col class="unset-grow nowrap">
@@ -108,15 +99,29 @@
         <ion-row *ngIf="myPayment.surcharge > 0">
           <ion-col>Adicional por servicio:</ion-col>
           <ion-col class="unset-grow">${{ myPayment.surcharge }}</ion-col>
+        </ion-row> 
+        <ion-row *ngIf="offerCoupon || opening.discountAmmount">
+          <ion-col>
+            <span *ngIf="offerCoupon">Descuento '{{ offerCoupon.code }}'</span>
+            <span *ngIf="!offerCoupon">Cupón devuelto</span>
+            <span *ngIf="offerCoupon && offerCoupon.discountPercent"> {{ offerCoupon.discountPercent }}%</span>:
+          </ion-col>
+          <ion-col class="unset-grow nowrap">
+            -${{ opening.discountAmmount }}
+          </ion-col>
         </ion-row>
-        <ion-row  class="total-row">
+        <ion-row *ngFor="let discount of myPayment.discounts">
+          <ion-col>{{ discount.name }}:</ion-col>
+          <ion-col class="unset-grow">-${{ discount.amount }}</ion-col>
+        </ion-row>       
+        <ion-row class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ myPayment.totalToPay.toFixed(2) }}</ion-col>
+          <ion-col class="unset-grow">${{ total }}</ion-col>
         </ion-row>
       </div>
     </div>
 
-    <div margin-bottom>
+    <div *ngIf="total" margin-bottom>
       <div class="section-title">
         <ion-row>
           <ion-col>comprobante de venta</ion-col>
@@ -125,24 +130,27 @@
       <div padding-left>
         <ion-row>
           <ion-col>{{myPayment.paymentType}}</ion-col>
-          <ion-col class="capitalize">{{myPayment.payMethod}}</ion-col>
+          <ion-col *ngIf="myPayment.payMethod != 'Sin tarjeta'" class="capitalize">{{myPayment.payMethod}}</ion-col>
         </ion-row>
-        <ion-row *ngIf="myPayment.lastFourDigits">
-          <ion-col>************{{myPayment.lastFourDigits}}</ion-col>
-        </ion-row>
-        <ion-row *ngIf="myPayment.expirationMonth">
-          <ion-col>Vencimiento</ion-col>
-          <ion-col>{{myPayment.expirationMonth}}/{{myPayment.expirationYear}}</ion-col>
-        </ion-row>
+        <div>
+          <ion-row *ngIf="myPayment.lastFourDigits">
+            <ion-col>************{{myPayment.lastFourDigits}}</ion-col>
+          </ion-row>
+          <ion-row *ngIf="myPayment.expirationMonth">
+            <ion-col>Vencimiento</ion-col>
+            <ion-col>{{myPayment.expirationMonth}}/{{myPayment.expirationYear}}</ion-col>
+          </ion-row>
+        </div>
       </div>
     </div>
+
     <ion-item *ngIf="myPayment.status == paymentStatus.REFUNDED">
       <h1 class="refunded">REEMBOLSADO</h1>
     </ion-item>
-  </ion-grid>  
+  </ion-grid>
 
   <ion-row class="footer-fixed" (tap)="shareReceipt()" tappable>
     <ion-col class="link-lg">compartir recibo</ion-col>
-    <ion-col><img src="assets/icon/social_share_icon.svg"/></ion-col>
-  </ion-row>  
+    <ion-col><img src="assets/icon/social_share_icon.svg" /></ion-col>
+  </ion-row>
 </ion-content>

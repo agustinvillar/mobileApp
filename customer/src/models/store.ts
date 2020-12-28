@@ -6,7 +6,9 @@ import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
 import { Promotions } from "./promotions";
 import { Market } from "./market";
+import { OfferCupon } from "./offerCupon";
 import { Cities } from "./cities";
+import { Locality } from "./locality";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -19,6 +21,7 @@ export class Store {
   bookingGuestQty?:number;
   maxUsQty?: number;
   canIopen?:boolean;
+  cardDiscounts?:any;
   categoryStore?: Array<CategoryStore>;
   city?: Cities;
   closedDay?: string;
@@ -51,6 +54,7 @@ export class Store {
   isTakeAway?:boolean;
   itemCount?: number;
   lat?: number;
+  locality?: Locality;
   logoImage?:string;
   long?: number;
   moodInPlace?: string;
@@ -92,6 +96,8 @@ export class Store {
   IMMAuthorization?: string;
   createdAt?: string;
   class?: string;
+  offerCupons?: Array<OfferCupon>;
+  activeCoupon?: boolean;
   artisticCutleryFlag?:boolean;
   artisticCutlery?:number;
   closedDaysCalendar?:Array<any>;

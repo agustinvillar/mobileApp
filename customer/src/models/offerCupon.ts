@@ -1,13 +1,18 @@
 export class OfferCupon {
-  id?: string;
-  description: string;
-  code: string;
-  validUntil: string;
-  quantity?: number;
-  discountPercent?:number;
-  discountNumber?:number;
-  active?: boolean;
+  readonly id: string;
+  readonly description: string;
+  readonly code: string;
+  readonly startDate: string;
+  readonly validUntil: string;
+  readonly quantity: number;
+  readonly active: boolean = true;
+  readonly stores: Array<{ storeId: string, storeName: string }>;
+  readonly discountPercent?:number;
+  readonly discountNumber?:number;
+  used: number;
+  usedInStore?: number;
 
   constructor() {
   }
 }
+

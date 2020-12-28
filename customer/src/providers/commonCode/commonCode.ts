@@ -8,9 +8,11 @@ import * as Enums from '../enums';
 import firebase from 'firebase';
 import { firebaseConfig } from '../../app/app.module';
 import { AngularFirestore } from 'angularfire2/firestore';
-
 import { LoadingProvider } from '../loading/loading';
+import { RestoMenuByType } from '../../models/restoMenuByType';
+import { ViewTypes } from '../user/user';
 declare var kommunicate: any;
+
 @Injectable()
 export class CommonCodeProvider {
   readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/' + firebaseConfig.storageBucket + '/o/';
@@ -108,7 +110,7 @@ export class CommonCodeProvider {
       return { text: 'Cerrado hoy', status: false };
     }
     let checkDate = this.checkCalendar(store, date);
-    if(!checkDate.status) return checkDate;
+    if (!checkDate.status) return checkDate;
 
     if (!store.daysSchedule || !store.daysSchedule[i]) {
       return { text: 'Sin horarios', status: false };
@@ -119,7 +121,7 @@ export class CommonCodeProvider {
     return { text: text, status: status };
   }
 
-  checkCalendar(store, date){
+  checkCalendar(store, date) {
     if (store.closedDaysCalendar) {
       let isDayInClosedDays = store.closedDaysCalendar.find(time => {
         return moment(time).format('YYYY-MM-DD') == date.format('YYYY-MM-DD');
@@ -372,25 +374,6 @@ export class CommonCodeProvider {
     return result;
   }
 
-
-  getFamilyOrders(family: TableOpeningFamily, familyOrders) {
-    for (let to of family.tableOpenings) {
-      to.orders = familyOrders.filter(o => {
-        return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
-      });
-    }
-  }
-
-  filterPayForAllOrders(orders, family, tableOpening) {
-    let newArray = [];
-    for (let to of family.tableOpenings) {
-      this.concatArray(newArray, orders.filter(o => {
-        return o.tableOpeningId == to.id && !to.closed && (tableOpening.id == to.id || (!to.isPayingFlow && !to.confirmationCash)) && o.status != Enums.orderStatus.Cancelado;
-      }))
-    }
-    return newArray;
-  }
-
   roundNumberTwoDecimals(num: any): number {
     return Number(num.toFixed(2));
   }
@@ -489,6 +472,10 @@ export class CommonCodeProvider {
     else if (table.numberToShow) return table.numberToShow;
     else if (table.tableNumber) return table.tableNumber;
     else return table.tableNumberId;
+  }
+
+  numExists(val){
+    return val!=undefined && val!=null;
   }
 
 }

@@ -10,7 +10,6 @@ import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from '../categories/categories';
 import moment from 'moment';
-import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -197,64 +196,63 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-    let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
+    const subs = this.storeProvider.get(booking.store.id).subscribe(async res => {
       subs.unsubscribe();
       if (res.isEditing) {
-        this.swalProvider.showInfo(
-          'El restaurante está en mantenimiento, intente nuevamente en unos minutos',
-          'error'
-        );
         this.loadingProvider.dismiss();
+        return this.swalProvider.showIsEditingError();
+      } 
+
+      if (
+        booking.bookingState == Enums.bookingStatus.Cancelada || 
+        booking.bookingState == Enums.bookingStatus.Caducada || 
+        booking.bookingState == Enums.bookingStatus.asistida
+      ) {
+        this.loadingProvider.present();
+        await this.bookingsProvider.deleteBooking(booking.id);
+        this.loadingProvider.dismiss();
+
       } else {
-        if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada || booking.bookingState == Enums.bookingStatus.asistida) {
-          this.loadingProvider.present('Eliminando...');
-          this.bookingsProvider.deleteBooking(booking.id);
+        const time = await this.generalProvider.getServerTime();
+        let date = moment(booking.bookingDate);
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        let dateDifference = date.diff(now, 'minutes', true);
+        let potentialDebt = BOOKING_DEBT_AMOUNT;
+        let debt;
+        if (dateDifference < this.hourLengthInMinutes) {
+          debt = potentialDebt;
+        }
+
+        const swal = await this.swalProvider.showGeneric({
+          title: '¿seguro que deseas cancelar la reserva?',
+          type: 'warning',
+          options: {
+            'showCancelButton': true,
+            'confirmButtonText': 'cancelar reserva',
+            'cancelButtonText': 'volver'
+          }
+        });
+
+        if (swal.value) {
+          this.loadingProvider.present();
+          try {            
+            const store: Store = await this.storeProvider.getStoreAsync(booking.store.id);
+            
+            await this.paymentProvider.refundBooking(booking.id);
+            await this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store);
+            this.orderProvider.cancelBookingOrders(booking);
+            booking.bookingState = Enums.bookingStatus.Cancelada;
+            booking.cancellationDate = moment(time).format('DD-MM-YYYY HH:mm').toString();
+            await this.bookingsProvider.update(booking);
+
+            this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
+            this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.CANCELED_BOOKING, null, null);
+            
+            this.modalCtrl.create(ModalCancelledPage, { type: 'booking' }).present();
+          } catch(e) {
+            this.swalProvider.showInfo(SWAL_BOOKING_CANCEL_ERROR, 'error');
+          }
           this.loadingProvider.dismiss();
-        } else {
-          this.generalProvider.getServerTime().then(time => {
-            let date = moment(booking.bookingDate);
-            let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let dateDifference = date.diff(now, 'minutes', true);
-            let potentialDebt = BOOKING_DEBT_AMOUNT;
-            let debt;
-            if (dateDifference < this.hourLengthInMinutes) {
-              debt = potentialDebt;
-            }
-            let swal = this.swalProvider.showCancelBooking(debt);
-            let btn = document.getElementById("btnBookingDismiss");
-            btn.addEventListener("click", () => {
-              setTimeout(function() { Swal.close(); }, 300);
-              this.loadingProvider.dismiss();
-            });
-            let btn2 = document.getElementById("btnBookingConfirm");
-            btn2.addEventListener("click", () => {
-              Swal.close();
-              this.loadingProvider.dismiss();
-              this.loadingProvider.present();
-              this.storeProvider.getStoreAsync(booking.store.id).then(st => {
-                let store: any = st;
-                this.paymentProvider.refundBooking(booking.id).then(() => {
-                  this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
-                    this.orderProvider.cancelBookingOrders(booking);
-                    booking.bookingState = Enums.bookingStatus.Cancelada;
-                    booking.cancellationDate = moment(time).format('DD-MM-YYYY HH:mm').toString();
-                    this.hideLoader();
-                    this.bookingsProvider.update(booking).then(() => {
-                      this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
-                      this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.CANCELED_BOOKING, null, null);
-                      const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
-                      modalPhoto.present();
-                    });
-                  }, () => {
-                    this.hideLoader();
-                  });
-                }).catch(e => {
-                  this.hideLoader();
-                  this.swalProvider.showInfo(SWAL_BOOKING_CANCEL_ERROR, 'error');
-                });
-              });
-            });
-          });
         }
       }
     });
@@ -263,34 +261,35 @@ export class SelectBookingPage {
     this.nav.push(MapPage, { bookingStore: store });
   }
 
-  shareBooking(booking) {
+  async shareBooking(booking) {
     if (booking.shareCode) {
       this.showBookingCode(booking.shareCode);
     } else {
-      this.swalProvider.showConfirm('Ceder', 'confirmBookShare', 'Volver', 'cancelBookingShare', '¿Ceder su reserva?', SWAL_GIVE_BOOKING_AWAY, 'warning');
-      let btn = document.getElementById("confirmBookShare");
-      btn.addEventListener("click", () => {
-        this.loadingProvider.present();
-        Swal.close();
-        this.paymentProvider.refundBooking(booking.id).then(() => {
-          this.orderProvider.cancelBookingOrders(booking);
-          if (!booking.shareCode) {
-            this.commonCodeProvider.returnCode(4, 0).then(res => {
-              this.bookingsProvider.addBookinShareCode(booking.id, res).then(finished => {
-                this.showBookingCode(res);
-                this.loadingProvider.dismiss();
-              });
-            });
-          }
-        }, err => {
-          this.showCantCanelSwal();
-          this.loadingProvider.dismiss();
-        });
+      const swal = await this.swalProvider.showGeneric({
+        title: `¿Ceder su reserva?`,
+        lines: [SWAL_GIVE_BOOKING_AWAY],
+        type: 'question',
+        options: {
+          'showCancelButton': true,
+          'confirmButtonText': 'ceder',
+          'cancelButtonText': 'volver'
+        }
       });
-      let btn2 = document.getElementById("cancelBookingShare");
-      btn2.addEventListener("click", () => {
-        Swal.close();
-      });
+      if (!swal.value) return;
+
+      this.loadingProvider.present();
+      try {
+        await this.paymentProvider.refundBooking(booking.id);
+        this.orderProvider.cancelBookingOrders(booking);
+        if (!booking.shareCode) {
+          const code = await this.commonCodeProvider.returnCode(4, 0);
+          await this.bookingsProvider.addBookinShareCode(booking.id, code);
+          this.showBookingCode(code);
+        }
+      } catch(e) {
+        this.showCantCanelSwal();
+      }
+      this.loadingProvider.dismiss();
     }
   }
 
@@ -319,25 +318,36 @@ export class SelectBookingPage {
     return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
   }
 
-  joinBooking() {
-    this.swalProvider.showInput(
-      SWAL_BOOKING_JOIN,
-      'text',
-      'código',
-      'warning'
-    ).then(async input => {
-      if (input.value) {
-        this.loadingProvider.present();
-        let usr = this.userProvider.getCurrentUser();
-        this.bookingsProvider.replaceUserShareCode(input.value, this.userProvider.getUid(), usr.name, usr.email).then(() => {
-          this.loadingProvider.dismiss();
-          this.swalProvider.showInfo(BOOKING_JOIN_SUCCESS, 'success');
-        }, err => {
-          this.swalProvider.showInfo(err, 'error');
-          this.loadingProvider.dismiss();
-        });
+  async joinBooking() {
+    const swal = await this.swalProvider.showGeneric({
+      title: SWAL_BOOKING_JOIN,
+      type: 'info',
+      options: {
+        input: 'text',
+        inputPlaceholder: 'CÓDIGO',
+        showCancelButton: true,
+        confirmButtonText: 'confirmar',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
       }
     });
+    if (!swal.value) return;
+
+    this.loadingProvider.present();    
+    try {
+      const usr = this.userProvider.getCurrentUser();
+      await this.bookingsProvider.replaceUserShareCode(
+        swal.value, 
+        this.userProvider.getUid(), 
+        usr.name, 
+        usr.email
+      );
+      this.swalProvider.showInfo(BOOKING_JOIN_SUCCESS, 'success');
+    } catch (err) {
+      this.swalProvider.showInfo(err, 'error');
+    }    
+    this.loadingProvider.dismiss();
   }
 }
 

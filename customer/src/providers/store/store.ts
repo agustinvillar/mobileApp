@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
-import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { GeneralProvider } from '../API/general/general';
@@ -14,6 +13,10 @@ import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { ERROR_STORE_NOT_EXISTS } from '../errors';
+import { OfferCuponProvider } from '../offerCupon/offerCupon';
+import { OfferCupon } from '../../models/offerCupon';
+import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { RestoMenu } from '../../models/restoMenu';
 
 
 @Injectable()
@@ -26,8 +29,11 @@ export class StoreProvider {
   allStores: Array<Store>;
   private storesSubscription: Subscription;
 
-  constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider: CommonCodeProvider,
-    public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
+  constructor(
+    public afs: AngularFirestore, public commonCodeProvider: CommonCodeProvider, 
+    public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, 
+    public offerCuponProvider: OfferCuponProvider
+  ) {
 
 
     this.storesSubject = new BehaviorSubject<Array<Store>>([]);
@@ -51,11 +57,11 @@ export class StoreProvider {
     const collection = db.doc('stores/' + id);
     return new Promise((resolve, reject) => {
       collection.get().then(doc => {
-        if(doc && doc.exists){
+        if (doc && doc.exists) {
           store = doc.data();
           store.id = doc.id;
           resolve(store);
-        }else{
+        } else {
           reject(ERROR_STORE_NOT_EXISTS);
         }
       });
@@ -121,6 +127,108 @@ export class StoreProvider {
     })
   }
 
+  getAllRestoMenus() {
+    let menu;
+    let menus = [];
+    const db = firebase.firestore();
+    const collection = db.collection('restoMenu');
+    return new Promise((resolve, reject) => {
+      collection.get().then(snapshot => {
+        if (snapshot.empty) {
+          reject();
+        } else {
+          snapshot.forEach(doc => {
+            let data = doc.data();
+            if (data.restoMenu) {
+              menu = data.restoMenu;
+              menu.storeId = doc.id;
+              menus.push(menu);
+            }
+          });
+          resolve(menus);
+        }
+      });
+    });
+  }
+
+  listenToPreLoadedMenus(){
+    return this.afs.collection<RestoMenu>('restoMenu')
+    .snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as any;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  listenToRestoMenus(){
+    return this.afs.collection<PreLoadedMenu>('preLoadedMenus')
+    .snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as any;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  getAllPreLoadedMenusOnce() {
+    let menu;
+    let menus = [];
+    const db = firebase.firestore();
+    const collection = db.collection('preLoadedMenus');
+    return new Promise((resolve, reject) => {
+      collection.get().then(snapshot => {
+        if (snapshot.empty) {
+          reject();
+        } else {
+          snapshot.forEach(doc => {
+            let data = doc.data();
+            if (data.menu) {
+              menu = doc.data().menu;
+              menu.storeId = doc.id;
+              this.commonCodeProvider.concatArray(menus, menu);
+            }
+          });
+          resolve(menus);
+        }
+      });
+    });
+  }
+
+  getRestoMenusOnce(storeId) {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('restoMenu').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if (doc.data()) {
+          menus = doc.data().restoMenu;
+          resolve(menus);
+        } else {
+          resolve(null);
+        }
+      });
+    });
+  }
+
+  getPreLoadedMenusOnce(storeId) {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('preLoadedMenus').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if (doc.data()) {
+          menus = doc.data();
+          resolve(menus);
+        } else {
+          resolve(null);
+        }
+      });
+    });
+  }
+
   setStoreAvailability(storeId: string, available: boolean) {
     return this.afs.doc('stores/' + storeId).update({ 'hasAvailability': available });
   }
@@ -163,7 +271,7 @@ export class StoreProvider {
     }) : null;
   }
 
-  async getStoreAsync(id: string) {
+  getStoreAsync(id: string) {
     let store;
     const db = firebase.firestore();
     const doc = db.collection('stores').doc(id);
@@ -529,6 +637,15 @@ export class StoreProvider {
       if (num == 7) num = 0;
       closedDaysArray.push(num);
     }
+  }
+
+  getActiveCoupon(store: Store): OfferCupon {
+    if (store.offerCupons) {
+      for (const coupon of store.offerCupons) {
+        if (this.offerCuponProvider.isActive(coupon)) return coupon;
+      }
+    }
+    return null;
   }
 
   ionViewDidLeave() {
