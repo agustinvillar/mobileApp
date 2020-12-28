@@ -12,7 +12,6 @@ import { Cart } from "../../models/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { Order } from "../../models/order";
 import { ToastController } from 'ionic-angular';
-import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
 import { CloseTablePage } from '../closeTable/closeTable';
@@ -32,6 +31,7 @@ import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -206,38 +206,27 @@ export class TableOpeningLandingPage {
     this.checkIfPendingOrders(this.tableOpened);
     this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
     this.hideLoader();
+
     if (this.countPreparing > 0) {
-      this.swalProvider.showConfirm(
-        'pagar mesa',
-        'btncheckCartOk',
-        'volver',
-        'btncheckCartCancel',
-        '¡Algunos de sus pedidos están siendo preparados aún!',
-        'Si continuas los pedidos se \ncancelarán y serán facturados.',
-        'warning'
-      );
-      let btn = document.getElementById("btncheckCartOk");
-      btn.addEventListener("click", () => {
-        Swal.clickCancel();
-        if (this.hasConsumption()) {
-          this.presentCloseTableQuestionSwal();
-        } else {
-          this.presentNoConsumptionSwal();
+      const swal = await this.swalProvider.showGeneric({
+        title: `¡Algunos de sus pedidos están siendo preparados aún!`,
+        lines: [
+          `Si continuas los pedidos se`,
+          `cancelarán y serán facturados.`
+        ],
+        type: 'warning',
+        options: {
+          showCancelButton: true,
+          confirmButtonText: 'pagar mesa',
+          cancelButtonText: 'volver'
         }
       });
-      let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
-    } else {
-      if (this.hasConsumption()) {
-        this.presentCloseTableQuestionSwal();
-      } else {
-        this.presentNoConsumptionSwal();
-      }
-    }
-  }
+      if (!swal.value) return;
+    } 
 
-  hasConsumption() {
-    return this.tableProvider.calculateTotalToPay(this.tableOpened) > 0 || this.tableOpened.offerCupon;
+    this.tableProvider.hasConsumption(this.tableOpened) ? 
+        this.presentCloseTableQuestionSwal() :
+        this.presentNoConsumptionSwal();
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
@@ -253,44 +242,37 @@ export class TableOpeningLandingPage {
     }
   }
 
-  presentCloseTableQuestionSwal() {
-    this.swalProvider.showConfirm(
-      'pagar mesa',
-      'closeTableBtn',
-      'volver',
-      'closeTableCancelBtn',
-      '¿Quieres pagar tu mesa?',
-      '',
-      'question'
-    );
-    let btn = document.getElementById("closeTableBtn");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily});
+  async presentCloseTableQuestionSwal() {
+    const swal = await this.swalProvider.showGeneric({
+      title: '¿Quieres pagar tu mesa?',
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'pagar mesa',
+        cancelButtonText: 'volver'
+      }
     });
-    let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300));
+    if (!swal.value) return;
+  
+    this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily}); 
   }
 
-  presentNoConsumptionSwal() {
-    this.swalProvider.showConfirm(
-      'pagar mesa',
-      'btnNoConsumptionOk',
-      'volver',
-      'btnNoConsumptionCancel',
-      '¿Quieres pagar tu mesa?',
-      'No se ha consumido nada, la mesa se cerrará automáticamente.',
-      'question'
-    );
-
-    let btn = document.getElementById("btnNoConsumptionOk");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.closeTableWithOutOrders();
+  async presentNoConsumptionSwal() {
+    const swal = await this.swalProvider.showGeneric({
+      title: '¿Quieres pagar tu mesa?',
+      lines: ['No se ha consumido nada, la mesa se cerrará automáticamente.'],
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'pagar mesa',
+        cancelButtonText: 'volver'
+      }
     });
-    let btn2 = document.getElementById("btnNoConsumptionCancel");
-    btn2.addEventListener("click", () => Swal.clickCancel());
+    if (!swal.value) return;
+  
+    this.closeTableWithOutOrders();
   }
+  
   presentCloseTableConfirmation() {
     let toast = this.toastCtrl.create({
       message: "¡La mesa ha sido cerrada!",
@@ -363,19 +345,19 @@ export class TableOpeningLandingPage {
   }
 
   async showUseCouponSwal() {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Deseas usar el cupón ' + this.storeActiveCoupon.code +'?', 
-      'question', 
-      {
-        'showConfirmButton': true,
-        'showCancelButton': true,
-        'confirmButtonText': 'usar cupón',
-        'cancelButtonText': 'volver',
-        'allowOutsideClick': false,
-        'allowEscapeKey': false
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Deseas usar el cupón ${this.storeActiveCoupon.code}?`,
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'usar cupón',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
       }
-    );
-    if (swalRes.value) {
+    });
+
+    if (swal.value) {
       try {
         this.loadingProvider.present();
         await this.addCouponToTable(this.storeActiveCoupon);
@@ -387,24 +369,24 @@ export class TableOpeningLandingPage {
   }
 
   async showAddCouponSwal() {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Deseas usar un cupón?', 
-      'question', 
-      {
-        'showConfirmButton': true,
-        'showCancelButton': true,
-        'input': 'text',
-        'inputPlaceholder': 'CÓDIGO',
-        'confirmButtonText': 'usar cupón',
-        'cancelButtonText': 'volver',
-        'allowOutsideClick': false,
-        'allowEscapeKey': false
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Deseas usar un cupón?`,
+      type: 'question',
+      options: {
+        input: 'text',
+        inputPlaceholder: 'CÓDIGO',
+        showCancelButton: true,
+        confirmButtonText: 'usar cupón',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
       }
-    );
-    if (swalRes.value) {
+    });
+
+    if (swal.value) {
       try {
         this.loadingProvider.present();
-        let validCoupon = this.offerCuponProvider.checkCoupon(swalRes.value, this.user.offerCupons);
+        let validCoupon = this.offerCuponProvider.checkCoupon(swal.value, this.user.offerCupons, this.store.id);
         if (!validCoupon) { throw ERROR_TRY_AGAIN; }
         
         await this.userProvider.addOfferCupon({ 
@@ -414,7 +396,18 @@ export class TableOpeningLandingPage {
         await this.addCouponToTable(validCoupon);           
       } catch (error) {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(error, 'error');
+        this.swalProvider.showInfo(error, 'error').catch(e => {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            extraData: e,
+            page: "TableOpeningLandingPage",
+            function: "showAddCouponSwal ADD46",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+        });
       }
     }
   }

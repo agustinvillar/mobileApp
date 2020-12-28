@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import { OrderProvider } from '../../providers/order/order';
@@ -14,12 +14,6 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES } from '../../providers/errors';
 import { PAY_FOR_ALL_CONFIRM } from '../../providers/messages';
 
-/**
- * Generated class for the ModalPayForAllPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 @Component({
   selector: 'page-modal-pay-for-all',
   templateUrl: 'modal-pay-for-all.html',
@@ -35,11 +29,13 @@ export class ModalPayForAllPage {
   familySubscription: Subscription;
   familyOrders: any;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams,
+  constructor(
+    public navCtrl: NavController, public navParams: NavParams,
     public userProvider: UserProvider, public viewCtrl: ViewController,
     public orderProvider: OrderProvider, public tableProvider: TableProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider,
-    public commonCodeProvider: CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider
+  ) {
     this.loaded = false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.tableOpening = this.navParams.get('tableOpening');
@@ -103,36 +99,32 @@ export class ModalPayForAllPage {
       this.shownDescriptions.push(orderNumber);
     }
   };
-
-  acceptAll() {
-    let text = "<p>" + PAY_FOR_ALL_CONFIRM + "</p>";
-
-    this.swalProvider.showConfirm(
-      'Aceptar',
-      'btnAceptPayForAll',
-      'Volver',
-      'btnGiveOptionsBack',
-      '¿Desea pagar por todos?',
-      text,
-      'warning'
-    );
-
-    let btn = document.getElementById("btnGiveOptionsBack");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
+  
+  async acceptAll() {
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Deseas pagar por todos?`,
+      lines: [PAY_FOR_ALL_CONFIRM],
+      type: 'question',
+      options: {
+        'showConfirmButton': true,
+        'showCancelButton': true,
+        'confirmButtonText': 'aceptar',
+        'cancelButtonText': 'volver',
+        'allowOutsideClick': false,
+        'allowEscapeKey': false
+      }
     });
-    let btn2 = document.getElementById("btnAceptPayForAll");
-    btn2.addEventListener("click", () => {
-      this.loadingProvider.present();
-      Swal.clickCancel();
-      this.tableProvider.transactionPayAll(this.tableOpening, true).then(res => {
+    if (swal.value) {
+      try {
+        this.loadingProvider.present();
+        await this.tableProvider.transactionPayAll(this.tableOpening, true);
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
-      }, err => {
-        this.swalProvider.showInfo(err, 'error');
+      } catch (error) {
+        this.swalProvider.showInfo(error, 'error');
         this.viewCtrl.dismiss();
         this.loadingProvider.dismiss();
-      });
-    });
+      }
+    }
   }
 
 }

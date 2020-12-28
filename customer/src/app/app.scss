@@ -1169,11 +1169,10 @@ ion-segment {
   }
 
   .swal2-actions {
-    width: 75%;
     margin: 0;
 
     button {
-      width: 100%;
+      width: 75%;
       font-family: Isidora;
       text-transform: lowercase;
       font-size: 2rem !important;
@@ -1201,13 +1200,14 @@ ion-segment {
   }
 }
 
-.swal2-container {
-  .swal-auto-width {
+.swal-auto-width {
+  .swal2-modal {
     width: auto;
     padding: 2rem;
   }
-
-  .swal-bottom {
+}  
+.swal-bottom {
+  .swal2-modal {
     position: absolute;
     bottom: 0;
     width: 100%;
@@ -1216,35 +1216,35 @@ ion-segment {
     overflow-y: scroll;
     border-radius: 12px 12px 0 0 !important;
     padding: 0 0 1vh 0;
-
+  
     .swal2-close {
       position: fixed;
       top: auto;
       z-index: 99;
       color: color($colors, primary);
     }
-
+  
     .main-content-wide {
       width: 100%;
       padding: 0 5%;
       text-align: start;
-
+  
       ion-row {
         margin: 0;
         display: flex;
         width: 100%;
-
+  
         .main-title {
           flex: 1;
           padding: 0;
           font-size: 2.6rem;
         }
       }
-
+  
       .margin-top {
         margin-top: 2rem;
       }
-
+  
       .margin-bottom {
         margin-bottom: 1rem;
       }
@@ -1300,6 +1300,10 @@ ion-segment {
 
 .text-small {
   font-size: 1.2rem !important;
+}
+.text-medium {
+  font-size: 1.4rem !important;
+  font-weight: normal;
 }
 
 .unset-grow {

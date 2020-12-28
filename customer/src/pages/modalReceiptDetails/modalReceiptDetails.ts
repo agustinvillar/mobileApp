@@ -34,13 +34,14 @@ export class ModalReceiptDetailsPage {
         this.offerCoupon = tableFamily.offerCupon;
         this.opening.discountAmmount = tableFamily.discountAmmount;
       });
+      this.total = this.opening.totalPaidByClient || this.opening.totalToPay;
     } else {
       this.opening = this.myPayment.taOpening;
       this.offerCoupon = this.opening.offerCupon;
+      this.total = this.myPayment.totalToPay;
       this.isTableOpening = false;
     }
     this.datePayment = moment(this.myPayment.paymentDate);
-    this.total = this.opening.totalPaidByClient || this.opening.totalToPay;
   }
 
   ionViewWillEnter() {

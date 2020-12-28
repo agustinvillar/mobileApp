@@ -99,7 +99,8 @@ export class TableProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if(totalToPay > 0 || this.currentTableFamily.hasActiveBookOrders){
+    
+    if (totalToPay > 0 || this.currentTableFamily.hasActiveBookOrders) {
       if (tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
         tableOpening.cutleryPriceTotal = Number((this.currentTableFamily.culteryPricePerHead * tableOpening.culteryPriceAmount).toFixed(2));
         totalToPay += tableOpening.cutleryPriceTotal;
@@ -115,26 +116,22 @@ export class TableProvider {
       if (!tableOpening.offerCupon) {
         tableOpening.discountAmmount = 0;
       } else {
-        let discountAmmount = 0;
         if (tableOpening.offerCupon.discountNumber) {
           tableOpening.discountAmmount = Math.min(totalToPay, tableOpening.offerCupon.discountNumber);
         }else if (tableOpening.offerCupon.discountPercent && tableOpening.offerCupon.discountPercent > 0 && tableOpening.offerCupon.discountPercent < 100) {
           tableOpening.discountAmmount = totalToPay * tableOpening.offerCupon.discountPercent / 100;
         }
-        totalToPay = totalToPay - discountAmmount;
-        if (totalToPay < 0) {
-          totalToPay = 0;
+
+        //Si aplica tocar el recargo.
+        const discountAmountSurcharge = Math.min(tableOpening.discountAmmount, totalToPay + tableOpening.surcharge);
+        if (tableOpening.surcharge && totalToPay <= discountAmountSurcharge && !tableOpening.payingForAll) {
+          tableOpening.surcharge = 0;
+          tableOpening.tipAmount = 0;
+          tableOpening.tipPercentage = 0;
         }
+        
         totalToPay = totalToPay - tableOpening.discountAmmount;
       }
-    }
-
-    //Si aplica tocar el recargo.
-    const discountAmountSurcharge = Math.min(tableOpening.discountAmmount, totalToPay + tableOpening.surcharge);
-    if (tableOpening.surcharge && totalToPay <= discountAmountSurcharge) {
-      tableOpening.surcharge = 0;
-      tableOpening.tipAmount = 0;
-      tableOpening.tipPercentage = 0;
     }
 
     this.calculateTip(tableOpening, totalToPay);
@@ -316,7 +313,7 @@ export class TableProvider {
       this.storeProvider.getStoreById(storeId).then(store => {
         this.storeProvider.setCurrentStore(store);
         this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
-        resolve();
+        resolve(null);
       }, err => {
         reject(err);
       });
@@ -326,7 +323,7 @@ export class TableProvider {
   getTableByQRCode(code: string, storeId) {
     return new Promise<any>((resolve, reject) => {
       this.findTableByCode(Number(code), storeId).then(res => {
-        resolve();
+        resolve(null);
       }, err => {
         reject(err);
       })
@@ -339,7 +336,7 @@ export class TableProvider {
         let fam: any = res;
         this.currentTableFamily = fam;
         this.findTableByCode(Number(tableCode), fam.storeId).then(res => {
-          resolve();
+          resolve(null);
         }, err => {
           reject(err);
         });
@@ -404,11 +401,11 @@ export class TableProvider {
       });
     } else {
       if(bookId) {
-        this.orderProvider.getBookingOrders(bookId).then(res => {
-          this.registerNewFamily(tableOpening, bookId,openingObservations,this.checkIfActiveBookingOrders(res));
+        return this.orderProvider.getBookingOrders(bookId).then(res => {
+         return this.registerNewFamily(tableOpening, bookId,openingObservations,res?this.checkIfActiveBookingOrders(res):false);
         });
       }else{
-        this.registerNewFamily(tableOpening, bookId,openingObservations,false);
+        return this.registerNewFamily(tableOpening, bookId,openingObservations,false);
       }
     }
   }
@@ -503,7 +500,7 @@ export class TableProvider {
           let family = doc.data();
           let someonePayingForAll = false;
           let tToChange;
-          const store: Store = await this.storeProvider.getStoreById(family.storeId);
+
           family.tableOpenings.forEach(t => {
             if (t.id != tableOpening.id && t.payingForAll && !t.closed) someonePayingForAll = true;
             if (t.id == tableOpening.id) {
@@ -882,6 +879,16 @@ export class TableProvider {
   isSomeonePaying() {
     for (const tableOpening of this.currentTableFamily.tableOpenings) {
       if (tableOpening.paidByOther || tableOpening.payingForAll) return true;
+    }
+    return false;
+  }
+
+  hasConsumption(table: TableOpening) {
+    const orders = table.orders;
+    if (orders) {
+      for (let i = 0; i < orders.length; i++) {
+        if (orders[i].status !== Enums.orderStatus.Cancelado) return true;        
+      }
     }
     return false;
   }

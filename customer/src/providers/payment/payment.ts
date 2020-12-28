@@ -26,6 +26,8 @@ import { ModalController, Modal } from 'ionic-angular';
 import * as Enums from '../../providers/enums';
 import { OfferCupon } from '../../models/offerCupon';
 import { OrderProvider } from '../order/order';
+import { SwalProvider } from '../swal/swal';
+import { LoadingProvider } from '../loading/loading';
 
 @Injectable()
 export class PaymentProvider {
@@ -39,9 +41,12 @@ export class PaymentProvider {
   private user: User;
   private payments: Array<Payment>;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
+  constructor(
+    public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
-    private modalCtrl: ModalController, private orderProvider: OrderProvider) {
+    private modalCtrl: ModalController, private orderProvider: OrderProvider, public swalProvider: SwalProvider,
+    public loadingProvider: LoadingProvider
+    ) {
   }
 
   init(userId) {
@@ -316,6 +321,22 @@ export class PaymentProvider {
     });
   }
 
+  async payWithCoupon(data: {
+    storeId: string,
+    type: PaymentOrderType,
+    entity: string,
+    offerCupons: OfferCupon[],
+    discountAmount: number
+  }): Promise<number> {
+    const token = await this.generalProvider.getJsonWebToken();
+    const url = API_URL + '/api/Payments/ZeroPayment';
+    const options = { 
+      headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
+    };
+    const body = data;
+    return this.http.post<any>(url, body, options).toPromise();
+  }
+
   private getPaymentPage(store?: Store): any {
     if (store && store.paymentProvider)
 
@@ -379,5 +400,28 @@ export class PaymentProvider {
       };
       return this.http.get<Discount[]>(url, options).toPromise();
     });
+  }
+
+  getCardNumber(card: Card) {
+    return card.FirstSixDigits + '********' + card.LastFourDigits;
+  }
+
+  async deleteCardConfirm(card: Card, store: Store = null) {
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Seguro de eliminar la tarjeta ${this.getCardNumber(card)}?`,
+      type: 'warning',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'eliminar tarjeta',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
+      }
+    });
+    if (!swal.value) return false;
+
+    this.loadingProvider.present();
+    const cards = await this.deleteCard(card, store);   
+    return cards;
   }
 }
