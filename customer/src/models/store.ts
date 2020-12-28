@@ -6,6 +6,9 @@ import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
 import { Promotions } from "./promotions";
 import { Market } from "./market";
+import { OfferCupon } from "./offerCupon";
+import { Cities } from "./cities";
+import { Locality } from "./locality";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -18,8 +21,9 @@ export class Store {
   bookingGuestQty?:number;
   maxUsQty?: number;
   canIopen?:boolean;
+  cardDiscounts?:any;
   categoryStore?: Array<CategoryStore>;
-  city?: string;
+  city?: Cities;
   closedDay?: string;
   closedDays?:Array<CustomDate>;
   commentNumber?: number;
@@ -37,6 +41,7 @@ export class Store {
   hasAvailability?: boolean;
   id?: string;
   inProduction?:boolean;
+  inProductionAt?:string;
   instagram?:string;
   isActive?:boolean;
   isBlocked?: boolean;
@@ -49,6 +54,7 @@ export class Store {
   isTakeAway?:boolean;
   itemCount?: number;
   lat?: number;
+  locality?: Locality;
   logoImage?:string;
   long?: number;
   moodInPlace?: string;
@@ -59,11 +65,16 @@ export class Store {
   phone?: string;
   photo?: string;
   photos?: Array<string>;
+  resizedPhotos?: Array<any>;
   price?: number;
   promotions?: Array<Promotions>;
   publicInPlace?: string;
   rating?: any;
-  softIntegration?:boolean;
+  softIntegrated?:boolean;
+  softName?: string;
+  softId?: string;
+  softCutleryId?: string;
+  softFeeId?: string;
   speciality?: string;
   stay?:number;
   storeFeedbacks?: Array<StoreFeedback>;
@@ -85,6 +96,11 @@ export class Store {
   IMMAuthorization?: string;
   createdAt?: string;
   class?: string;
+  offerCupons?: Array<OfferCupon>;
+  activeCoupon?: boolean;
+  artisticCutleryFlag?:boolean;
+  artisticCutlery?:number;
+  closedDaysCalendar?:Array<any>;
 
   constructor() {
   }

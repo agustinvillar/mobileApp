@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform, MenuController } from 'ionic-angular';
+import { NavController, NavParams, Platform, MenuController, Events } from 'ionic-angular';
 import { Geolocation } from '@ionic-native/geolocation';
 declare var google: any;
 import { SwalProvider } from '../../providers/swal/swal';
@@ -23,10 +23,12 @@ export class MapPage {
   fromBooking = false;
   reload:boolean; 
 
-  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
+  constructor(
+    public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
     private platform: Platform, private swalProvider: SwalProvider, public commonCodeProvider: CommonCodeProvider,
-    private generalProvider: GeneralProvider, public menuCtrl: MenuController) {
-      platform.registerBackButtonAction(() =>{
+    private generalProvider: GeneralProvider, public menuCtrl: MenuController, public events: Events
+  ) {
+      this.platform.registerBackButtonAction(() =>{
         nav.pop();
       })
       this.stores = this.navParams.get('stores');
@@ -48,7 +50,7 @@ export class MapPage {
       this.userLat = resp.coords.latitude;
       this.userLong = resp.coords.longitude;
       this.initializeMap();
-    });
+    }).catch(() => this.events.publish('checkLocationEvent'));
   }
 
   initializeMap() {
@@ -80,43 +82,36 @@ export class MapPage {
       mapTypeId: google.maps.MapTypeId.ROADMAP
     });
 
-        var centerControlDiv = document.createElement('div');
-        this.createCustomFindMyLocation(centerControlDiv, this.map, myLatLng);
-        this.map.controls[google.maps.ControlPosition.RIGHT_BOTTOM].push(centerControlDiv);
+    let centerControlDiv = document.createElement('div');
+    this.createCustomFindMyLocation(centerControlDiv, this.map, myLatLng);
+    this.map.controls[google.maps.ControlPosition.RIGHT_BOTTOM].push(centerControlDiv);
 
     for(let i=0; i< this.stores.length; i++){
-      let restoPosition = {lat: this.stores[i].lat, lng: this.stores[i].long};
-
-      let icon = {
-        url: "assets/icon/menoo_map_marker.svg",
-        anchor: new google.maps.Point(25,50),
-        scaledSize: new google.maps.Size(50,50)
-      }
-
       let marker = new google.maps.Marker({
-        position: restoPosition,
+        position: { lat: this.stores[i].lat, lng: this.stores[i].long },
         map: this.map,
-        icon: icon,
+        icon: {
+          url: "assets/icon/menoo_map_marker.svg",
+          anchor: new google.maps.Point(25,50),
+          scaledSize: new google.maps.Size(50,50)
+        },
         animation:google.maps.Animation.DROP,
       });
 
       marker.setMap(this.map);
 
       if (!this.fromBooking) {
-        google.maps.event.addListener(marker, 'click', () => {
+        google.maps.event.addListener(marker, 'click', async() => {
           this.selectedStore = this.stores[i];
 
-          this.generalProvider.getServerTime().then(time => {
-            let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
-            this.swalProvider.showStoreInfo(this.selectedStore, openText).then((result) => {
-              if (result.value) {
-                this.nav.push(AboutPage, { store: this.selectedStore });
-              }
-            });
-          });
+          const time = this.generalProvider.getServerTime();
+          let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
+          const swal = await this.swalProvider.showStoreInfo(this.selectedStore, openText);
+          if (swal.value) this.nav.push(AboutPage, { store: this.selectedStore });            
         });
       }
     }
+    
     let marker = new google.maps.Marker({
       position:  myLatLng,
       map: this.map,

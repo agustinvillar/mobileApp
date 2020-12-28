@@ -20,4 +20,5 @@ export class OrderFamily {
   storeName?:string;
   printed?:boolean;
   extras?:Array<Extra>;
+  incremental?:number;
 }

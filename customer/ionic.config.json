@@ -4,5 +4,11 @@
     "cordova": {}
   },
   "type": "ionic-angular",
-  "id": "84dd66c3"
+  "id": "84dd66c3",
+  "proxies": [
+    {
+      "path": "/api",
+      "proxyUrl": "https://delivery.emestudio.com.uy:8443/SROrdenesWeb"
+    }
+  ]
 }

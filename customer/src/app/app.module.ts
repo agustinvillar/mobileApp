@@ -12,6 +12,7 @@ import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -25,12 +26,9 @@ import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
-import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
-import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
-
-
+import { QRScanner } from '@ionic-native/qr-scanner';
 
 // import providers
 import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
@@ -56,6 +54,7 @@ import { AdminNotificationBadgesProvider } from '../providers/adminNotificationB
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 import { SwalProvider } from '../providers/swal/swal';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -105,7 +104,7 @@ import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
-import { ModalqrPage } from '../pages/modalqr/modalqr';
+import { QrScannerPage } from '../pages/qrScanner/qrScanner';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { HoursModalPage } from '../pages/hoursModal/hoursModal';
@@ -135,11 +134,21 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
+import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
+import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
+import { AnalyticsProvider } from '../providers/analytics/analytics';
+import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
+import { AppRate } from '@ionic-native/app-rate';
+import { ApprateProvider } from '../providers/apprate/apprate';
+import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
+import { NativeGeocoder } from '@ionic-native/native-geocoder';
+import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -169,7 +178,7 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     MyApp,
     AboutPage,
     forgotPasswordPage,
-    ModalqrPage,
+    QrScannerPage,
     CartPage,
     ModalOrderPage,
     SelectBookingPage,
@@ -191,6 +200,7 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     HomePage,
     HelpPage,
     PromotionmodalPage,
+    PrivacyPolicyPage,
     LocationerrorPage,
     IoslocationerrorPage,
     HelpTakeAwayPage,
@@ -230,7 +240,11 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     PayGeoPayPage,
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
-    TermsAndConditions
+    ModalPayForAllPage,
+    PageDebtCheckoutPage,
+    TermsAndConditions,
+    ResizableImageComponent,
+    RecommendedItemsComponent
   ],
   imports: [
     HttpModule,
@@ -248,7 +262,6 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
       navExitApp: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
-    SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
     MultiPickerModule,
@@ -272,7 +285,7 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     AboutPage,
     ModalOrderPage,
     ModalbookorderPage,
-    ModalqrPage,
+    QrScannerPage,
     NetworkunavailablePage,
     CartPage,
     forgotPasswordPage,
@@ -305,6 +318,7 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     SettingPage,
     PhotosmodalPage,    
     ModalShareReceiptPage,
+    PrivacyPolicyPage,
     ShareAppPage,
     ShareTablePage,
     SplashPage,
@@ -331,13 +345,20 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     PayGeoPayPage,
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
-    TermsAndConditions
+    ModalPayForAllPage,
+    PageDebtCheckoutPage,
+    TermsAndConditions,
+    ResizableImageComponent,
+    RecommendedItemsComponent
   ],
   providers: [
     LocationAccuracy,
     StatusBar,
+    NativeGeocoder,
     Diagnostic,
+    PhotoViewer,
     SplashScreen,
+    FirebaseAnalytics,
     Network,
     Geolocation,
     SocialSharing,
@@ -346,6 +367,7 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     CategoryProvider,
     Keyboard,
     Market,
+    AppRate,
     Screenshot,
     CategoryStoreProvider,
     ItemProvider,
@@ -366,7 +388,6 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     CommonCodeProvider,
     WheelSelector,
     Push,
-    BarcodeScanner,
     Firebase,
     SettingsProvider,
     ApiStoreProvider,
@@ -376,6 +397,7 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     AdminNotificationBadgesProvider,
     FcmProvider,
     SwalProvider,
+    SRIntegrationProvider,
     GeoPayProvider,
     MercadoPagoProvider,
     PaymentProvider,
@@ -383,7 +405,10 @@ import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditio
     NetworkProvider,
     Facebook,
     GooglePlus,
-    NewsProvider
+    NewsProvider,
+    AnalyticsProvider,
+    ApprateProvider,
+    QRScanner
     /* import services */
   ]
 })

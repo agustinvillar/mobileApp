@@ -14,7 +14,11 @@ $font-path: "../assets";
 //fonts
 @font-face {
   font-family: 'Isidora';
-  src: url($font-path + '/Isidora-Medium.otf');//mine
+  src: url($font-path + '/Isidora-Medium.otf');
+}
+@font-face {
+  font-family: 'Isidora-Bold';
+  src: url($font-path + '/Isidora-Bold.otf');
 }
 @font-face {
   font-family: 'Poppins';

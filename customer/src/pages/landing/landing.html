@@ -9,8 +9,8 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>    
     <div class="title-container">
-      <p *ngIf="user && user.name" left class="title capitalize" color="primary">¡Hola {{user.name}}!</p>
-      <p *ngIf="!(user && user.name)" left class="title capitalize" color="primary">¡Hola!</p>
+      <p *ngIf="user && userName" left class="title capitalize" color="primary">¡Hola {{userName}}!</p>
+      <p *ngIf="!(user && userName)" left class="title capitalize" color="primary">¡Hola!</p>
       <p left class="subtitle">¿En qué podemos ayudarte?</p>
     </div>
 
@@ -21,8 +21,11 @@
         </ion-thumbnail>
         <ion-label>   
           <ion-row>
-            <p class="card-title">Reservas de Mesa</p>
-            <p class="card-description">¿Quieres salir a comer? Reserva aquí tu mesa</p>
+            <p class="card-title">Reservá y pedí</p>
+            <div class="card-description">
+              <p>Elegí tu restaurante, reservá</p>
+              <p>tu mesa y hacé tu pedido</p>
+            </div>
           </ion-row>  
         </ion-label>
       </ion-item>
@@ -33,8 +36,11 @@
         </ion-thumbnail>
         <ion-label>   
           <ion-row class="text-white">
-            <p class="card-title">Comer en Restaurante</p>
-            <p class="card-description">¿Estás en el restaurante? Busca tu restaurante y abre una mesa</p>
+            <p class="card-title">Elegí tu restaurante</p>
+            <div class="card-description">
+              <p>Abrí tu mesa, pedí y pagá</p>
+              <p>con Menoo</p>
+            </div>
           </ion-row>  
         </ion-label>
       </ion-item>
@@ -46,7 +52,10 @@
         <ion-label>   
           <ion-row>
             <p class="card-title">Take Away</p>
-            <p class="card-description">¿Quieres programar un pedido para ir a buscarlo?</p>
+            <div class="card-description">
+              <p>Programá tu pedido</p>
+              <p>para buscarlo</p>
+            </div>
           </ion-row>  
         </ion-label>
       </ion-item>
@@ -55,7 +64,7 @@
   <div class="footer-fixed">
     <button ion-button block color="primary" (click)="joinTable()">
       <img src="assets/icon/qr_icon.svg" class="button-icon">
-      <span>¡escanea tu código!</span>
+      <span>Pedí con Menoo</span>
     </button>
   </div>
 </ion-content>

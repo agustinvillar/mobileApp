@@ -41,7 +41,7 @@ export class SendCodePhonePage {
     }).catch(response => {
       this.phoneNumber = "";
       this.loader.dismiss();
-      let errorMsg = response.error ? response.error : ERROR_TRY_AGAIN;
+      let errorMsg = response.error ? response.error.Message : ERROR_TRY_AGAIN;
       this.swalProvider.showInfo(errorMsg, 'error');
     });
   }
@@ -55,7 +55,7 @@ export class SendCodePhonePage {
     }).catch(response => {
       this.Authorized = false;
       this.loader.dismiss();
-      let errorMsg = response.error ? response.error : ERROR_TRY_AGAIN;
+      let errorMsg = response.error ? response.error.Message : ERROR_TRY_AGAIN;
       this.swalProvider.showInfo(errorMsg, 'error');
     });
   }

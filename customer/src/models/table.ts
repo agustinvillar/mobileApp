@@ -1,12 +1,13 @@
 export class Table {
   storeId: string;
   numberId: number;
-  capacity: number;
+  capacity?: number;
   isBusy?: boolean;
   qrCode?: string;
   hasWaiter?:boolean;
   hasMovement?:boolean;
   notification?:boolean;
+  numberToShow?:number;
   
   constructor() {
   }

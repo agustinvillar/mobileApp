@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
 import { OrderNotification } from "../../models/order-notification";
+import { SoundNotification } from '../../models/soundNotification';
 
 /*
  Generated class for the NotificationProvider provider.
@@ -44,5 +45,13 @@ export class NotificationProvider {
     notifications.forEach(notification => {
       this.remove(notification.id);
     });
+  }
+
+  addSoundNotification(storeId, type, date, tableNumber){
+    this.afs.collection<SoundNotification>('soundNotifications/' + storeId + '/storeNotifications/').add({
+      type: type,
+      tableNumber:tableNumber,
+      date:date,
+    })
   }
 }

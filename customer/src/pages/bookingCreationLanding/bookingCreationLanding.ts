@@ -8,15 +8,13 @@ import { DocumentReference } from '@firebase/firestore-types';
 import { LandingPage } from '../landing/landing';
 import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
-import Swal from 'sweetalert2'
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ApprateProvider } from '../../providers/apprate/apprate';
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-bookingCreationLanding',
   templateUrl: 'bookingCreationLanding.html'
@@ -28,15 +26,20 @@ export class BookingCreationLandingPage {
   store: any;
   tableNumber: any;
   bookingRef: DocumentReference;
+  user: User;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider,
-    public commonCodeProvider: CommonCodeProvider) {
-
+    public commonCodeProvider: CommonCodeProvider, private analyitcsProvider: AnalyticsProvider,
+    private appRateProvider: ApprateProvider, private userProvider: UserProvider) {
+    this.user = this.userProvider.getCurrentUser();
     this.cart = this.cartProvider.get();
     this.isEditing = true;
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
+    if(!this.user.didPromptRate){
+      this.appRateProvider.promptRate();
+    }
   }
 
   ionViewWillEnter() {
@@ -49,22 +52,14 @@ export class BookingCreationLandingPage {
     })
   }
 
-  homePage() {
+  async homePage() {
     if (this.cart.total > 0) {
-      this.swalProvider.showClearCart();
-
-      let btn = document.getElementById("btnTakeAwayConfirm");
-      btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      const swal = await this.swalProvider.showClearCart();
+      if (swal.value) {
         this.cartProvider.emptyCart();
         this.nav.setRoot(LandingPage);
-      });
-      let btn2 = document.getElementById("btnTakeAwayDismiss");
-      btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      });
-    }
-    else {
+      }
+    } else {
       this.nav.setRoot(LandingPage);
     }
   }
@@ -74,6 +69,7 @@ export class BookingCreationLandingPage {
   }
 
   editOrder() {
+    this.analyitcsProvider.logButtonClicked('bookingStepPreOrder', 'BOOKING_CREATION_LANDING');
     this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
   }
 

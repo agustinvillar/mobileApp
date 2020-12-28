@@ -10,7 +10,6 @@ import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
 import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
-import { OfferCuponProvider } from "../offerCupon/offerCupon";
 import { PaymentProvider } from "../payment/payment";
 import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
@@ -24,6 +23,7 @@ import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
 import { SwalProvider } from '../swal/swal';
+import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { firebaseConfig } from '../../app/app.module';
 import { Geolocation } from '@ionic-native/geolocation';
 import { CommonCodeProvider } from '../commonCode/commonCode';
@@ -31,9 +31,11 @@ import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
-import Swal from 'sweetalert2'
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
+import { OfferCuponUser } from '../../models/offerCuponUser';
+import { OfferCuponProvider } from '../offerCupon/offerCupon';
+import { ItemProvider } from '../item/item';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
@@ -72,12 +74,13 @@ export class UserProvider {
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
-    public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
+    public newCategoryProvider: NewCategoryProvider, public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, 
+    public events: Events, public generalProvider: GeneralProvider, public offerCuponProvider: OfferCuponProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
-    public platform: Platform, public googlePlus: GooglePlus
+    public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
+    public itemProvider:ItemProvider
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -236,6 +239,7 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + user.id).update(user);
   }
 
+
   updateUserDotNet(user: User) {
     this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Login/SetUser';
@@ -303,10 +307,12 @@ export class UserProvider {
     });
   }
 
-  updateOfferCupons(user: User) {
-    this.currentUser = user;
+  addOfferCupon(couponUser: OfferCuponUser) {
+    if (!this.currentUser.offerCupons) { 
+      this.currentUser.offerCupons = new Array<OfferCuponUser>(); 
+    }     
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      offerCupons: user.offerCupons,
+      offerCupons: [ ...this.currentUser.offerCupons, couponUser ]
     });
   }
 
@@ -321,13 +327,22 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
 
+  updateCurrentCity(lat, long, currentCity, currentDepartment){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      currentCity: currentCity,
+      currentDepartment: currentDepartment,
+      lat: lat,
+      long: long
+    })
+  }
+
   // init other service providers with userId
   initProviders(authData: firebase.User) {
     // set current user
 
     this.authUser = authData;
+    this.itemProvider.init();
     this.newCategoryProvider.init();
-    this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
     this.tableProvider.init(authData);
@@ -337,9 +352,11 @@ export class UserProvider {
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
+    this.srIntegrationProvider.init();
+    this.offerCuponProvider.init();
   }
 
-  bookingChecks(pageName) {
+  bookingChecks(publishEvent) {
     let bookings = this.bookingProvider.getBookings();
     this.bookingProvider.bookingCloseToNow = null;
     let store;
@@ -367,7 +384,7 @@ export class UserProvider {
           else {
             booking.bookingDisabled = false;
             this.bookingProvider.bookingCloseToNow = booking;
-            if (pageName != 'SelectBookingPage') this.events.publish("bookingIsClose", booking);
+            if(publishEvent) this.events.publish("bookingIsClose", booking);
           }
         } else {
           booking.bookingDisabled = true;
@@ -522,38 +539,40 @@ export class UserProvider {
     let providers = await firebase.auth().fetchSignInMethodsForEmail(email);
 
     if (providers[0] === this.OAUTH_PASSWORD) { 
-      this.swalProvider.showInput(
-        'Ya existe una cuenta asociada a ' + email + '<br>Ingresa tu contraseña o intenta con otro método.',
-        'password',
-        'contraseña',
-        'warning'
-      ).then(async input => {
-        if (input.value) {
-          const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, input.value);
-          await existingAccount.user.linkWithCredential(this.currentFbCredential);
-          this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
+      const swal = await this.swalProvider.showGeneric({
+        title: `Ya existe una cuenta asociada a ${email}<br>Ingresa tu contraseña o intenta con otro método.`,
+        type: 'warning',
+        options: {
+          input: 'password',
+          inputPlaceholder: 'contraseña',
+          showCancelButton: true,
+          confirmButtonText: 'confirmar',
+          cancelButtonText: 'volver',
+          allowOutsideClick: false,
+          allowEscapeKey: false
         }
-      });
+      });       
+      if (!swal.value) return this.showLoginError(ERROR_LOGIN);
+
+      const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, swal.value);
+      await existingAccount.user.linkWithCredential(this.currentFbCredential);
+      this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);            
 
     } else {
       const providerName = providers[0] === this.OAUTH_GOOGLE ? 'Google' : 'Apple';
-      this.swalProvider.showInfo(
+      await this.swalProvider.showInfo(
         'Ya existe una cuenta asociada a ' + email + '.<br>Ingresa con '+ providerName +' para continuar.', 
         'warning'
       );
 
-      let btnCloseSwal = document.getElementById("btnCloseSwal");
-      btnCloseSwal.addEventListener("click", async() => {
-        Swal.close();
-        let existingAccount;
-        if (providers[0] === this.OAUTH_GOOGLE) {
-          existingAccount = await this.loginWithGoogle(true);
-        } else if (providers[0] === this.OAUTH_APPLE) {
-          existingAccount = await this.loginWithApple(true);
-        }
-        await existingAccount.user.linkWithCredential(this.currentFbCredential);
-        this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
-      });    
+      let existingAccount;
+      if (providers[0] === this.OAUTH_GOOGLE) {
+        existingAccount = await this.loginWithGoogle(true);
+      } else if (providers[0] === this.OAUTH_APPLE) {
+        existingAccount = await this.loginWithApple(true);
+      }
+      await existingAccount.user.linkWithCredential(this.currentFbCredential);
+      this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
     }
   }
 
@@ -609,6 +628,12 @@ export class UserProvider {
     });
   }
 
+  updateRatingPrompt(){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      didPromptRate: true
+    });
+  }
+
   verifyEmailDotNet() {
     this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Login/VerifyEmail';
@@ -633,15 +658,12 @@ export class UserProvider {
   }
 
   oAuthAuthenticateInDotNet(user: any, source: number) {
-    let firstName = this.getDataFromAccounts(user, 'displayName');
-    if (firstName) { firstName = firstName.substr(0, firstName.indexOf(' ')); };
-
     return new Promise<string>((resolve, reject) => {
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
       const url = API_URL + 'api/Login/CreateUser';
       const body = { 
         UId: user.uid,
-        UserName: firstName,
+        UserName: this.getDataFromAccounts(user, 'displayName'),
         Email: this.getDataFromAccounts(user, 'email'),
         PhotoUrl: this.getDataFromAccounts(user, 'photoURL'),
         UserType: this.USER_TYPE_CUSTOMER,

@@ -1,6 +1,6 @@
-import { OfferCupon } from "./offerCupon";
 import { MoroseDebt } from "./moroseDebt";
 import { BookingDebt } from "./bookingDebt";
+import { OfferCuponUser } from "./offerCuponUser";
 
 
 export class User {
@@ -10,10 +10,12 @@ export class User {
   name?: string;
   phone?: string;
   photoUrl?: string;
+  currentCity?: string;
+  currentDepartment?: string;
   firstLogin?: boolean;
   didTakeAway?: boolean;
   favorites?: Array<string>;
-  offerCupons?: Array<OfferCupon>;
+  offerCupons?: Array<OfferCuponUser>;
   lat?: number;
   long?: number;
   mailSubscriptionEnabled?: boolean;
@@ -31,6 +33,8 @@ export class User {
   phoneVerified?: boolean;
   photoIsLoaded?: boolean;
   lastVerificationMailSended?:string;
+  didPromptRate?: boolean;
+
   constructor() {
   }
 }

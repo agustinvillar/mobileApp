@@ -1,10 +1,9 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, Events, MenuController, Platform, ModalController } from 'ionic-angular';
+import { NavController, Events, MenuController, Platform, ModalController, ModalCmp } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
-import Swal from 'sweetalert2'
 import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
@@ -12,6 +11,10 @@ import { CartProvider } from '../../providers/cart/cart';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LoginPage } from '../login/login';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { TableProvider } from '../../providers/table/table';
+import { QrScannerPage } from '../qrScanner/qrScanner';
+import { App } from 'ionic-angular';
 
 @Component({
   selector: 'page-landing',
@@ -21,25 +24,25 @@ export class LandingPage {
   user: User;
   blockBook: boolean;
   swalInprogress: boolean = false;
-
+  userName: string;
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
-    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
+    private analyticsProvider: AnalyticsProvider, public tableProvider:TableProvider,
+    private app:App
   ) {
-    this.events.subscribe("bookingIsClose", book => {
-      this.checkBook();
-    })
+
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
+        this.userName = this.commonCodeProvider.getFirstWord(this.user.name);
         this.blockBook = false;
       });
     }
   }
-
 
   ionViewWillEnter() {
     this.loadingProvider.dismiss();
@@ -63,53 +66,62 @@ export class LandingPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
+    this.events.subscribe("bookingIsClose", book => {
+      let component =  this.app.getActiveNav().getActive().component
+      if(component == ModalCmp) component =  this.app.getActiveNav().getActive().data.component;
+      if (component != SelectBookingPage && component!=ModalJoinTablePage && component!=QrScannerPage) this.checkBook();
+    })
   }
+
   ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
+    this.events.unsubscribe('bookingIsClose');
   }
 
-  checkBook() {
+  async checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
-    if (book && !this.swalInprogress) {
-      if (book.stayConfirmed != true) {
-        this.swalInprogress = true;
-        this.blockBook = true;
-        this.swalProvider.showUpcomingBooking();
-        let btn = document.getElementById("btnShowBookingsConfirm");
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          btn.addEventListener("click", () => {
-            this.navCtrl.push(SelectBookingPage);
-            Swal.close();
-            this.swalInprogress = false;
-          });
-          return false; //handled click
-        };
-        let btn2 = document.getElementById("btnShowBookingsDismiss");
-        btn2.addEventListener("click", () => {
-          Swal.close();
-          this.swalInprogress = false;
-        });
+    if (
+      book && 
+      !this.tableProvider.getCurrentTableOpening() && 
+      !this.swalInprogress && this.navCtrl.getActive().component !== ModalJoinTablePage && 
+      this.navCtrl.getActive().component !== QrScannerPage
+    ) {
+      this.swalInprogress = true;
+      this.blockBook = true;
+
+      const swal = await this.swalProvider.showGeneric({
+        title: `reserva próxima`,
+        lines: [`¿deseas abrir una mesa?`],
+        type: 'info',
+        options: {
+          'showCancelButton': true,
+          'confirmButtonText': 'abrir mesa',
+          'cancelButtonText': 'volver'
+        }
+      });
+      
+      if (swal.value) {
+        let component = this.app.getActiveNav().getActive().component;
+        if(component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+        if(!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {
+          this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
+        }
       }
+      this.swalInprogress = false;
     }
   }
 
-  booking() {
+  async booking() {
     //Reservar mesa
+    this.analyticsProvider.logButtonClicked('mn_bookingSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
-      this.swalProvider.showClearCartEnter();
-      let btn = document.getElementById("btnTakeAwayEnterConfirm");
-      btn.addEventListener("click", () => {
-        Swal.close();
+      const swal = await this.swalProvider.showClearCartEnter();
+      if (swal.value) {
         this.cartProvider.emptyCart();
         this.proceedBooking();
-      });
-      let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-      btn2.addEventListener("click", () => {
-        Swal.close();
-      });
+      }
     } else {
       this.proceedBooking()
     }
@@ -129,21 +141,16 @@ export class LandingPage {
     this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
   }
 
-  eatInRestaurant() {
+  async eatInRestaurant() {
     //Comer en restaurante
+    this.analyticsProvider.logButtonClicked('mn_eatInRestaurantSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
-      this.swalProvider.showClearCartEnter();
-      let btn = document.getElementById("btnTakeAwayEnterConfirm");
-      btn.addEventListener("click", () => {
-        Swal.close();
+      const swal = await this.swalProvider.showClearCartEnter();
+      if (swal.value) {
         this.cartProvider.emptyCart();
         this.proceedEatInRestaurant();
-      });
-      let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-      btn2.addEventListener("click", () => {
-        Swal.close();
-      });
+      }
     } else {
       this.proceedEatInRestaurant();
     }
@@ -158,12 +165,15 @@ export class LandingPage {
   }
   takeAway() {
     //Takeaway
+    this.analyticsProvider.logButtonClicked('mn_takeAwaySelected', 'LANDING');
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   joinTable() {
+    this.analyticsProvider.logButtonClicked('mn_joinTable', 'LANDING');
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
+
 }

@@ -1,17 +1,16 @@
 import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController, Events, ModalController, Nav, NavController } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
-import { MobileAccessibility } from '@ionic-native/mobile-accessibility'
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
-import Swal from 'sweetalert2'
-declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID } from '../providers/constants';
+import { NativeGeocoder, NativeGeocoderReverseResult } from '@ionic-native/native-geocoder';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
-import { BehaviorSubject, Subscription } from "rxjs";
+import { Subscription } from "rxjs";
 import { MessagingProvider } from "../providers/messagingProvider";
 
 // import pages
@@ -33,31 +32,35 @@ import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCh
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { Market } from '@ionic-native/market';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
 import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED, NOT_DETERMINED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
 import moment from 'moment';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { BookingProvider } from '../providers/booking/booking';
 import { NetworkProvider } from '../providers/network/network';
-import { ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE } from '../providers/errors';
+import { ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE, ERROR_NEW_VERSION_AVAILABLE } from '../providers/errors';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { NewsProvider } from '../providers/news/news';
+import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
+import { AnalyticsProvider } from '../providers/analytics/analytics';
 
 // end import pages
 
@@ -71,31 +74,24 @@ import { take } from 'rxjs/operators';
 export class MyApp {
   rootPage: any;
   user: any;
-  showSplash = true;
+  showingSplash = true;
   nav: NavController;
   navCtrl: any;
-  notiSubcriber: any;
-  authLoc: any;
   databaseStatus: any;
   enteredSwal: boolean = false;
-  isShowing: boolean;
-  public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
   private subscribedToNetworkStatus: boolean = false;
   firstLoad: boolean;
   firstLoadCheck: boolean;
-  prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
-  netUnavailable: any;
-  lastExecutedNotification: number;
+  netUnavailable: SweetAlertResult;
   userSubscription: Subscription;
-  currentTableSubscription: Subscription;
   checkMorose: boolean = false;
-  pageBeforeConnectionLost: any;
   subscription: Subscription;
   bookingSubscription: Subscription;
   storeSubscription: Subscription;
   isOAuthLogin: boolean = false;
+  isSubscribed: boolean = false;
 
   public pages = [
     {
@@ -148,22 +144,25 @@ export class MyApp {
     }
   ];
 
+  readonly locationDeniedStatus = [ DENIED, DENIED_ONCE, DENIED_ALWAYS ];
+
 
   constructor(
     public platform: Platform, statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
-    public push: Push, public firebase: Firebase, public toastCtrl: ToastController,
+    public push: Push, public firebase: Firebase, public toastCtrl: ToastController, public nativeGeocoder: NativeGeocoder,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public newsProvider: NewsProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
-    public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
+    public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider, public firebaseAnalytics: FirebaseAnalytics,
+    public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility, private analyticsProvider: AnalyticsProvider,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market, public newsProvider: NewsProvider
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider     
   ) {
     platform.ready().then(() => {
-      if (mobileAccessibility) {
-        mobileAccessibility.usePreferredTextZoom(false);
+      this.firebaseAnalytics.logEvent('mn_app_loaded', {loaded: true});
+      if (this.mobileAccessibility) {
+        this.mobileAccessibility.usePreferredTextZoom(false);
       }
       this.platform.registerBackButtonAction(() => {
         if (this.nav.canGoBack()) {
@@ -172,24 +171,26 @@ export class MyApp {
       })
       this.checkVersionCompatibility();
       networkProvider.initializeNetwork();
+      this.checkLocationEventSub();
       this.checkLocationPermission();
-      this.startLocationInterval();      
+      this.startLocationInterval();
       settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
-      let splash = modalCtrl.create(SplashPage);
-      splash.present();
+      modalCtrl.create(SplashPage).present();
       // check for auth status
-      this.isShowing = false;
       this.firstLoad = true;
       this.firstLoadCheck = true;
 
       this.intervalProvider.init();
-      this.events.subscribe('network:offline', () => {
+      this.events.subscribe('network:offline', async() => {
         this.hideLoader();
-        this.netUnavailable = swalProvider.show(ERROR_CHECK_NETWORK, { title: 'Problema de conexión', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false })
+        this.netUnavailable = await swalProvider.showBlockingSwal({
+          content: ERROR_CHECK_NETWORK, 
+          type: 'warning'
+        });
       });
       this.events.subscribe('network:online', () => {
         if (this.netUnavailable) {
@@ -200,7 +201,7 @@ export class MyApp {
               }
             })
           }
-          Swal.close();
+          Swal.clickCancel();
         }
       });
       this.events.subscribe('status', (stat) => {
@@ -217,15 +218,15 @@ export class MyApp {
                 }
               })
             }
-            Swal.close();
+            Swal.clickCancel();
           }
         }
       })
-      
       afAuth.authState.subscribe(authData => {
         this.tryToAuthenticate(authData);
       });
     });
+
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
@@ -243,21 +244,31 @@ export class MyApp {
     });
   }
 
-  tryToAuthenticate(authData) {
+  hideSplashAnimation() {
+    if (this.showingSplash) {
+      this.showingSplash = false;
+      this.events.publish("appLoadFinished");
+    }
+  }
+
+  async tryToAuthenticate(authData) {
     if (!this.isOAuthLogin) { 
       if (authData) {
-        this.generalProvider.getJsonWebToken().then(res => {
+        try {
+          await this.generalProvider.getJsonWebToken();
           this.mainFlow(authData);
-        }, err => {
-          this.logout();
-        });
+        } catch(e) {
+          await this.logout();
+          this.hideSplashAnimation();
+        }
       } else {
         // no auth
         this.user = null;
-        this.events.publish("gotTestingQuestion");   
+        this.events.publish("gotTestingQuestion");
         this.initGuestProviders();
         this.loadingProvider.dismiss();  
         this.nav.setRoot(LoginPage);
+        this.hideSplashAnimation();
       }
       this.settingsProvider.serverStatus();
     }
@@ -268,6 +279,7 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
+        this.getCurrentCity();
         if (this.userProvider.isMailVerified()) {
           this.fcm.getToken(authData.uid);
           // set current user
@@ -286,7 +298,7 @@ export class MyApp {
             if (this.firstLoadCheck) {
               this.subscription = this.storeProvider.storesSubject.subscribe(res => {
                 if (res && res.length > 0) {
-                  this.subscription.unsubscribe();
+                  if (this.subscription) this.subscription.unsubscribe();
                   this.userProvider.updateUserPositionWithUser(user).then(usu => {
                     let user = this.userProvider.getCurrentUser();
                     this.storeProvider.calculateDistance(user.lat, user.long);
@@ -299,7 +311,6 @@ export class MyApp {
               this.msgService.initializeFirebase(user.id);
             } catch (e) {
             }
-
             if (this.firstLoad) {
               this.loadingProvider.present();
               this.categoryProvider.init();              
@@ -308,11 +319,11 @@ export class MyApp {
               this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
                 this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
                   if (res && res.length > 0 && sto && sto.length > 0) {
-                    this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().name : null);
+                    this.userProvider.bookingChecks(true);
                     this.storeSubscription.unsubscribe();
                     this.bookingSubscription.unsubscribe();
                     this.events.subscribe('IntervalOneMinute', () => {
-                      this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().name : null);
+                      this.userProvider.bookingChecks(true);
                     });
                   }
                 })
@@ -322,9 +333,9 @@ export class MyApp {
                 if (!this.checkMorose) {
                   this.checkMorose = true;
                   if (user.morose) {
-                    this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
+                    this.nav.setRoot(PageDebtCheckoutPage, { morose: user.debt });
                   } else {
-                    this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+                    this.nav.setRoot(PageDebtCheckoutPage, { bookDebt: user.bookingDebt });
                   }
                   this.user = user;
                   user.emailVerified = true;
@@ -335,7 +346,9 @@ export class MyApp {
                 this.loadingProvider.dismiss();
               } else {
                 this.user = user;
-                this.checkNewNews(authData.uid);
+                if(!this.isSubscribed){
+                  this.checkNewNews(authData.uid);
+                }
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
@@ -350,36 +363,9 @@ export class MyApp {
           }
 
         } else {
-          this.generalProvider.getServerTime().then(time => {
+          this.generalProvider.getServerTime().then(async time => {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
-            if (now.diff(user.lastVerificationMailSended, 'minutes') > RETRY_ACCOUNT_VERIFICATION) {
-
-              this.swalProvider.showConfirm(
-                'Reenviar mail',
-                'btnResendMail',
-                'Volver',
-                'btnCancel',
-                'Usuario sin verificar',
-                '¿Desea volver a verificar?',
-                'warning'
-              );
-              let btnResend = document.getElementById("btnResendMail");
-              btnResend.addEventListener("click", (e: Event) => {
-                Swal.close();
-                authData.sendEmailVerification();
-                Swal({
-                  title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
-                  type: 'success',
-                  timer: 2000,
-                  showCloseButton: false,
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                });
-              });
-              let btnCancel = document.getElementById("btnCancel");
-              btnCancel.addEventListener("click", (e: Event) => {
-                Swal.close();
-              });
+            if (now.diff(user.lastVerificationMailSended, 'minutes') > RETRY_ACCOUNT_VERIFICATION) {              
               this.userProvider.getUserById(authData.uid).subscribe(user => {
                 this.generalProvider.getServerTime().then(time => {
                   user.id = authData.uid;
@@ -387,6 +373,26 @@ export class MyApp {
                   this.userProvider.updateFromId(user);
                 })
               });
+
+              const swalRes = await this.swalProvider.showGeneric({
+                title: 'Usuario sin verificar',
+                lines: ['¿Desea volver a verificar?'],
+                type: 'warning',
+                options: {
+                  'showCancelButton': true,
+                  'confirmButtonText': 'reenviar email',
+                  'cancelButtonText': 'volver'
+                }
+              });
+              if (swalRes.value) {
+                authData.sendEmailVerification();
+                this.swalProvider.showInfo(
+                  'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!', 
+                  'success', 
+                  2000, 
+                  false
+                );
+              }
             } else {
               this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
             }
@@ -400,34 +406,42 @@ export class MyApp {
         this.logout();
         this.nav.setRoot(LoginPage);
       }
+      this.hideSplashAnimation();
     });
   }
 
-  checkVersionCompatibility() {
-    this.settingsProvider.getConstantsOnce().then(res => {
-      let result = this.settingsProvider.getCurrentMinVersion();
-      if (!result) {
-        if (this.platform.is('android')) {
-          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponible, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
-          let btn = document.getElementById('btnGiveOptionsAccept');
-          btn.addEventListener('click', (e: Event) => {
-            this.market.open('com.menoouy.menoouy');
-          })
-        }
-        else if (this.platform.is('ios')) {
-          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponible, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
-          let btn = document.getElementById('btnGiveOptionsAccept');
-          btn.addEventListener('click', (e: Event) => {
-            this.market.open('1483860480');
-          })
-        }
-      }
-    })
+  async getCurrentCity() {
+    try {
+      await this.userProvider.updateUserPosition();
+      const { lat, long } = this.userProvider.getCurrentUser();
+      const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+      this.userProvider.updateCurrentCity(lat, long, result[0].locality, result[0].administrativeArea);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async checkVersionCompatibility() {    
+    await this.settingsProvider.getConstantsOnce();
+    if (this.settingsProvider.getCurrentMinVersion()) return;
+
+    if (this.platform.is('android') || this.platform.is('ios')) {
+      await this.swalProvider.showBlockingSwal({
+        content: ERROR_NEW_VERSION_AVAILABLE,
+        confirmButtonText: 'actualizar',
+        type: 'warning'
+      });      
+
+      this.platform.is('android') ?
+        this.market.open('com.menoouy.menoouy') :
+        this.market.open('1483860480');
+    }
   }
 
 
   checkNewNews(userId){
     this.newsProvider.getNewsByUser(userId).subscribe(n=>{
+      this.isSubscribed = true;
       if(n && n.length > 0){
         this.showNewsModal(n);
       }
@@ -490,64 +504,56 @@ export class MyApp {
   }
 
 
-  activateLocationSwalAndroid() {
+  async activateLocationSwalAndroid() {
     this.enteredSwal = true;
-    this.swalProvider.showActivateLocation();
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", () => {
-      Diagnostic.getLocationAuthorizationStatus().then(success => {
-        if (success == DENIED_ALWAYS) {
+    const swal = await this.swalProvider.showActivateLocation();
+    if (!swal.value) return this.nav.setRoot(LocationerrorPage);
+    
+    Diagnostic.getLocationAuthorizationStatus().then(success => {
+      if (success == DENIED_ALWAYS) {
+        this.nav.setRoot(LocationerrorPage);
+      }
+      else {
+        Diagnostic.requestLocationAuthorization().then(() => {
+          this.enteredSwal = false;
+          this.startSecondInterval();
+        }, () => {
           this.nav.setRoot(LocationerrorPage);
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-        }
-        else {
-          Diagnostic.requestLocationAuthorization().then(() => {
-            this.enteredSwal = false;
-            this.startSecondInterval();
-          }, err => {
-            this.nav.setRoot(LocationerrorPage);
-          });
-          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-        }
-      })
-    });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => {
-      this.nav.setRoot(LocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        });
+      }
+    })
+  }
+
+  async activateLocationSwalIos(navPop = false) {
+    this.enteredSwal = true;
+    const swal = await this.swalProvider.showActivateLocation();
+    if (swal.value) {
+      return this.nav.setRoot(IoslocationerrorPage);
+    } else if (navPop) { 
+      this.nav.pop() 
+    };
+  }
+
+  async activateGPS() {
+    this.enteredSwal = true;
+    await this.swalProvider.showActivateLocation(false);
+
+    LocationAccuracy.canRequest().then((canRequest: boolean) => {
+      if (canRequest) {
+        LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(() => {
+          this.enteredSwal = false;
+          this.activateLocationCheck();
+        }, () => {
+          this.nav.setRoot(LocationerrorPage);
+        })
+      } else {
+        this.nav.setRoot(LocationerrorPage);
+      }
     });
   }
-  activateLocationSwalIos() {
-    this.enteredSwal = true;
-    this.swalProvider.showActivateLocation();
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", () => {
-      this.nav.setRoot(IoslocationerrorPage);
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-    });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
-  }
-  activateGPS() {
-    this.enteredSwal = true;
-    this.swalProvider.showActivateGPS();
-    let btn = document.getElementById('btnGiveOptionsOk');
-    btn.addEventListener('click', () => {
-      LocationAccuracy.canRequest().then((canRequest: boolean) => {
-        if (canRequest) {
-          LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(() => {
-            this.enteredSwal = false;
-            this.activateLocationCheck();
-          }, err => {
-            this.nav.setRoot(LocationerrorPage);
-          })
-        }
-        else {
-          this.nav.setRoot(LocationerrorPage);
-        }
-      });
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-    });
+
+  checkLocationEventSub() {
+    this.events.subscribe('checkLocationEvent', () => this.checkLocationPermission());
   }
 
   hideLoader() {
@@ -555,55 +561,46 @@ export class MyApp {
   }
 
   goToLiveService() {
-    this.loadingProvider.present('Cargando Servicio de Soporte');
-    let conversationObject = {
-      appId: KOMMUNICATE_APP_ID,
-      isUnique: true,
-      withPreChat: true,
-    };
-    kommunicate.conversationBuilder(conversationObject, () => {
-    }, () => {
-    });
-    this.loadingProvider.dismiss();
+    this.commonCodeProvider.goToLiveService();
   }
 
   checkLocationPermission() {
-    if (this.platform.is('cordova')) {
-      if (this.platform.is('android') || this.platform.is('ios')) {
-        this.activateLocationCheck();
-        this.platform.resume.subscribe(() => {
-          Diagnostic.getLocationAuthorizationStatus().then(status => {
-            this.requestAuthorization(status)
-          })
-        });
-      }
+    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+      this.activateLocationCheck();
+      this.platform.resume.subscribe(() => {
+        Diagnostic.getLocationAuthorizationStatus().then(status => {
+          this.requestAuthorization(status)
+        })
+      });
     }
   }
 
-  activateLocationCheck() {
-    Diagnostic.isLocationEnabled().then(success => {
-      if (success) {
-        Diagnostic.isLocationAuthorized().then((auth) => {
-          if (!auth) {
-            Diagnostic.requestLocationAuthorization().then((status) => {
-              if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
-                this.requestAuthorization(status);
-              }
-            });
+  async activateLocationCheck() {
+    try {
+      const success = await Diagnostic.isLocationEnabled();
+      if (!success) { this.activateGPS(); }
+      
+      const auth = await Diagnostic.isLocationAuthorized();
+      if (!auth) {
+        if (this.platform.is('ios')) {
+          const locationAuthStatus = await Diagnostic.getLocationAuthorizationStatus();
+          if (locationAuthStatus.toUpperCase() !== NOT_DETERMINED) {
+            return this.activateLocationSwalIos();
           }
-        });
+        } 
+        const status = await Diagnostic.requestLocationAuthorization();
+        if (this.locationDeniedStatus.includes(status)) {
+          this.requestAuthorization(status);
+        }
       }
-      else {
-        this.activateGPS();
-      }
-    }).catch((e) => {
-      this.nav.setRoot(LocationerrorPage);
-    });
+    } catch(e) {
+      this.nav.setRoot(LocationerrorPage);      
+    }
   }
 
   requestAuthorization(status) {
     if (this.user) {
-      if (status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE) {
+      if (this.locationDeniedStatus.includes(status)) {
         if (this.platform.is('android')) {
           this.activateLocationSwalAndroid();
         } else if (this.platform.is('ios')) {
@@ -628,22 +625,34 @@ export class MyApp {
               this.nav.setRoot(HomeSelectorPage);
               this.loadingProvider.dismiss();
               return;
+            } else if (openedTable.payingForAll && !openedTable.closed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
+              this.loadingProvider.present();
+              this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
+            } else if (openedTable.paidByOther && !openedTable.closed) {
+              this.loadingProvider.present();
+              this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
-              if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+              if (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTablePage) {
+                let consumption = openedTable.cashPaymentConfirmed ? true : false;
                 this.loadingProvider.dismiss();
-                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {
-              if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
+              if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
                 this.loadingProvider.dismiss();
               } else {
+                if(openedTable.isPayingFlow){
+                  this.tableProvider.transactionIsOnPayPage(openedTable, false);
+                }
                 this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
               }
             }
             this.tableProvider.setFirsTimeHeard(false);
           }
+        }, err=>{
+          this.swalProvider.showInfo(err,'error');
         });
       }
     });
@@ -759,28 +768,24 @@ export class MyApp {
   }
 
 
-  openPage(page) {
+  async openPage(page) {
     // Reset the content nav to have just this page
-    // we wouldn't want the back button to show in this scenario  
+    // we wouldn't want the back button to show in this scenario
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
-      this.swalProvider.showClearCart();
-      let btn = document.getElementById("btnTakeAwayConfirm");
-      btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      const swal = await this.swalProvider.showClearCart();
+      if (swal.value) {
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
-      });
-      let btn2 = document.getElementById("btnTakeAwayDismiss");
-      btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      });
+      }
     } else {
       this.proceedOpenPage(page);
     }
   }
 
   proceedOpenPage(page) {
+    let pageTitle = page.title.replace(/\s/g, "");
+    this.analyticsProvider.logButtonClicked('mn_menuOption_' + pageTitle, 'MENU');
     if (page.title === 'Contáctanos') {
       this.goToLiveService();
     } else {
@@ -797,8 +802,8 @@ export class MyApp {
   }
 
   initGuestProviders() {
-    this.categoryProvider.init();    
-    this.newCategoryProvider.init(); 
+    this.categoryProvider.init();
+    this.newCategoryProvider.init();
   }
 
   redirectAfterLogin() {
@@ -808,7 +813,7 @@ export class MyApp {
       let redirectToLanding = true;
       const loginViews = [LoginPage, LoginWithMailPage, RegisterPage];
       this.nav.getViews().forEach(view => {
-        if (loginViews.indexOf(view.component) !== -1) { 
+        if (loginViews.indexOf(view.component) !== -1) {
           this.nav.removeView(view);
         } else if (view.component != LandingPage) {
           redirectToLanding = false;
@@ -817,22 +822,17 @@ export class MyApp {
       if (redirectToLanding) { this.nav.setRoot(LandingPage); }
     } else {
       this.nav.setRoot(HomeSelectorPage);
-    }
-  }
-
-  login() {
-    this.nav.push(LoginPage);
+    }    
   }
 
   // logout
-  logout() {
-    return this.userProvider.logout().then(() => {
-      this.loadingProvider.dismiss();
-      this.userProvider.setCurrentUser(null);
-      this.user = null;
-      this.firstLoad = true;
-      this.firstLoadCheck = true;
-      if (this.userSubscription) this.userSubscription.unsubscribe();
-    });
+  async logout() {
+    await this.userProvider.logout();
+    this.loadingProvider.dismiss();
+    this.userProvider.setCurrentUser(null);
+    this.user = null;
+    this.firstLoad = true;
+    this.firstLoadCheck = true;
+    if (this.userSubscription) this.userSubscription.unsubscribe();
   }
 }

@@ -1,0 +1,53 @@
+recommendedItems {
+  .recommended-container {
+    margin-bottom: 1rem;
+    h3 {
+      padding-left: 1rem;
+    }
+  
+    .recommended-row {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 0 -6.15vw;
+      
+      ion-col {
+        flex-grow: 0.5;
+        min-width: 45%;
+                  
+        p {
+          margin: 0;
+        }
+        .recommended-img-div {            
+          background-position: center;
+          background-size: cover;
+          margin-bottom: 0.4rem;
+          border-radius: 8px;
+          height: 12vh;
+          img {              
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+          }            
+        }
+        .recommended-store-name {
+          font-weight: 600;
+          font-size: 1.2rem;
+        }
+        .recommended-name {
+          font-size: 1.2rem;
+        }
+        .recommended-price {
+          p {
+            font-family: Isidora;
+            font-size: 1.8rem;
+            font-weight: 600;
+          }
+        }
+        .bordered-div {
+          border: solid 1px color($colors, 'light-dark');
+        }
+      }
+    }
+  }
+}

@@ -17,7 +17,7 @@ export class NewsProvider {
   }
 
   getNewsByUser(userId){
-    return this.afs.collection<NewsMessage>('NewsMessages', ref=> ref.where('userId', '==', userId).where('sended', '==', false))
+    return this.afs.collection<NewsMessage>('NewsMessages', ref=> ref.where('userId', '==', userId).where('sended', '==', false).limit(1))
     .snapshotChanges().map(actions =>{
       return actions.map(a =>{
         const data = a.payload.doc.data() as NewsMessage;

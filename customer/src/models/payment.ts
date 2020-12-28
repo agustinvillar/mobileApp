@@ -1,12 +1,14 @@
 import { User } from "./user";
 import { TableOpening } from "./tableOpening";
 import { TakeAwayOpening } from "./takeAwayOpening";
+import { TableOpeningFamily } from "./tableOpeningFamily";
 
 export class Payment {
   id?: string;
   userId?: string;
   user?: User;
   tableOpening?: TableOpening;
+  tableOpeningFamily?: TableOpeningFamily;
   taOpening?: TakeAwayOpening;
   totalToPay?: number;
   payMethod?: string;

@@ -1,11 +1,22 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, ALPHA_NUMERIC_ALPHABET, KOMMUNICATE_APP_ID } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import * as Enums from '../enums';
+import firebase from 'firebase';
+import { firebaseConfig } from '../../app/app.module';
+import { AngularFirestore } from 'angularfire2/firestore';
+import { LoadingProvider } from '../loading/loading';
+import { RestoMenuByType } from '../../models/restoMenuByType';
+import { ViewTypes } from '../user/user';
+declare var kommunicate: any;
 
 @Injectable()
 export class CommonCodeProvider {
+  readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/' + firebaseConfig.storageBucket + '/o/';
+
   hoursInAday = 24;
   sundayArrayPosition = 0
   saturdayArrayPosition = 6;
@@ -15,7 +26,7 @@ export class CommonCodeProvider {
   buttonClicked: boolean = false;
   showTutorial: boolean = true;
 
-  constructor() { }
+  constructor(public loadingProvider: LoadingProvider, public afs: AngularFirestore) { }
 
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
@@ -61,10 +72,10 @@ export class CommonCodeProvider {
         let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
         message += " o entre las " + secondShiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
       }
-    } else if(shift.secondOpen > moment()){
+    } else if (shift.secondOpen > moment()) {
       let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
       message += " o entre las " + secondShiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
-    }else{
+    } else {
       message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
     }
     return { result: result, message: message };
@@ -98,6 +109,9 @@ export class CommonCodeProvider {
     if (!store.availability || (store.daysSchedule && store.daysSchedule[i] && !store.daysSchedule[i].open)) {
       return { text: 'Cerrado hoy', status: false };
     }
+    let checkDate = this.checkCalendar(store, date);
+    if (!checkDate.status) return checkDate;
+
     if (!store.daysSchedule || !store.daysSchedule[i]) {
       return { text: 'Sin horarios', status: false };
     }
@@ -107,12 +121,30 @@ export class CommonCodeProvider {
     return { text: text, status: status };
   }
 
+  checkCalendar(store, date) {
+    if (store.closedDaysCalendar) {
+      let isDayInClosedDays = store.closedDaysCalendar.find(time => {
+        return moment(time).format('YYYY-MM-DD') == date.format('YYYY-MM-DD');
+      });
+      if (isDayInClosedDays) return { text: 'Cerrado por el día', status: false };
+    }
+    return { text: '', status: true };
+  }
+
+
   concatIntervalArray(array1, array2, amountOfIntervals, today) {
     let i = 0;
     while (i < array2.length && i <= amountOfIntervals &&
       (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm'), 'minutes')) == INTERVAL_MINUTES)) {
       array1.push(array2[i]);
       i++;
+    }
+    return array1;
+  }
+
+  concatArray(array1, array2) {
+    for (let item of array2) {
+      array1.push(JSON.parse(JSON.stringify(item)));
     }
     return array1;
   }
@@ -236,31 +268,6 @@ export class CommonCodeProvider {
     return date2;
   }
 
-  getInvertedDaysArrayPos(day) {
-    switch (day) {
-      case 0: {
-        return "Domingo";
-      }
-      case 1: {
-        return "Lunes";
-      }
-      case 2: {
-        return "Martes";
-      }
-      case 3: {
-        return "Miercoles";
-      }
-      case 4: {
-        return "Jueves";
-      }
-      case 5: {
-        return "Viernes";
-      }
-      case 6: {
-        return "Sabado";
-      }
-    }
-  }
 
   buildTimeText(open, closes, secondOpen, secondCloses) {
     let text = '24 Horas';
@@ -365,6 +372,110 @@ export class CommonCodeProvider {
       taken[x] = --len in taken ? taken[len] : len;
     }
     return result;
+  }
+
+  roundNumberTwoDecimals(num: any): number {
+    return Number(num.toFixed(2));
+  }
+
+  getFirstWord(text) {
+    return text && text.indexOf(' ') !== -1 ? text.substr(0, text.indexOf(' ')) : text;
+  }
+
+  async getResizedImg(imgUrl, size) {
+    try {
+      if (imgUrl.startsWith("data:") || !firebase.auth().currentUser) { return imgUrl; }
+
+      let imageRef = imgUrl.split('?')[0]; //remove parameters
+      imageRef = decodeURIComponent(imageRef).replace(this.STORAGE_URL, '');
+
+      const fileSize = size + 'x' + size;
+      const directory = imageRef.substring(0, imageRef.lastIndexOf('/'));
+      const ext = '.' + imageRef.split('.').pop();
+      let filename = imageRef.split("/").pop().replace(ext, '');
+
+      const resizedImageUrl = directory + '/' + RESIZED_IMG_FOLDER + '/' + filename + '_' + fileSize + ext;
+
+      let storageRef = firebase.storage().ref(resizedImageUrl);
+      return await storageRef.getDownloadURL();
+    } catch (e) {
+      return Promise.resolve(imgUrl);
+    }
+  }
+
+  returnCode(length, stack) {
+    let code: any = this.randomString(length, ALPHA_NUMERIC_ALPHABET);
+    return new Promise((resolve, reject) => {
+      return this.saveNewAlphaNumericCode(code).then(res => {
+        resolve(code);
+      }, err => {
+        if (stack > 10) {
+          length++;
+        }
+        if (stack > 20) {
+          reject();
+        } else {
+          resolve(this.returnCode(length, stack + 1));
+        }
+      });
+    });
+  }
+
+  saveNewAlphaNumericCode(code) {
+    const documentReference = this.afs.doc('settings/' + 'alphaNumericCodes');
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const data: any = doc.data();
+          if (this.checkIfCodeExists(code, data.codes)) {
+            data.codes.push(code);
+            return t.update(documentReference.ref, {
+              codes: data.codes
+            });
+          } else {
+            throw 'exists';
+          }
+        });
+    });
+  }
+
+  randomString(length, chars) {
+    var result = '';
+    for (var i = length; i > 0; --i) result += chars[Math.floor(Math.random() * chars.length)];
+    return result;
+  }
+
+  checkIfCodeExists(code, codes) {
+    for (let co of codes) {
+      if (co.trim(" ") == code.trim(" ")) return false;
+    }
+    return true;
+
+  }
+  goToLiveService() {
+    this.loadingProvider.present();
+    let conversationObject = {
+      appId: KOMMUNICATE_APP_ID,
+      isUnique: true,
+      withPreChat: true,
+    };
+    kommunicate.conversationBuilder(conversationObject, () => {
+    }, () => {
+    });
+    this.loadingProvider.dismiss();
+  }
+
+  getTableNumberToShow(table) {
+    if (table.tableNumberToShow) return table.tableNumberToShow;
+    else if (table.numberToShow) return table.numberToShow;
+    else if (table.tableNumber) return table.tableNumber;
+    else return table.tableNumberId;
+  }
+
+  numExists(val){
+    return val!=undefined && val!=null;
   }
 
 }

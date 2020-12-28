@@ -10,13 +10,14 @@ import * as firebase from 'firebase';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
-import Swal from 'sweetalert2';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
+import { DEFAULT_AVATAR } from "../../providers/constants";
+import { INVALID_IMG_FORMAT, ERROR_IMG_UPLOAD, ERROR_CARD_REMOVAL } from "../../providers/errors";
 
 @Component({
   selector: 'page-setting',
@@ -103,6 +104,7 @@ export class SettingPage {
     if(this.subscription) this.subscription.unsubscribe();
   }
 
+
   resetPassword() {
     this.nav.push(ResetpasswordPage);
   }
@@ -150,31 +152,26 @@ export class SettingPage {
       throw "La nueva contraseña no puede ser igual a la antigua"; 
   }
 
-  save() {
+  async save() {
+    this.loadingProvider.present();
     try {
       this.validateForm();
-      this.userProvider.update(this.user).then(() => {
-        if (this.updatePassword) {
-          this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword).then(
-            success => {
-              this.swalProvider.showInfo(
-                '¡Cambios guardados!', 
-                'success'
-              )
-            },
-            error => {this.swalProvider.showInfo(
-              'Contraseña actual incorrecta', 
-              'error'
-            )});
-        } else {
-          this.checkIfUploadedPhoto();
-          this.swalProvider.showInfo('¡Cambios guardados!', 'success');
+      await this.userProvider.update(this.user);
+      if (this.updatePassword) {
+        try {
+          await this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword);
+        } catch (e) {
+          this.swalProvider.showInfo('Contraseña actual incorrecta', 'error');
         }
-      })
+      } else {
+        this.checkIfUploadedPhoto();
+      }
+      await this.swalProvider.showInfo('¡Cambios guardados!', 'success');
     } catch (error) {
       this.updatePassword = false;
       return this.swalProvider.showInfo(error, 'error');
     }
+    this.loadingProvider.dismiss();
   }
 
   chooseFileUserPhoto() {
@@ -182,73 +179,55 @@ export class SettingPage {
   }
 
   seeMyReceipts() {
+    this.loadingProvider.present();
     this.nav.push(ModalReceiptsPage);
   }
 
-  uploadUserPhoto() {
-    let storageRef = firebase.storage().ref();
-    let file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
-    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+  async uploadUserPhoto() {
+    this.loadingProvider.present();    
+    const file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
+    const supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+
     if (!supported.some(t => t == file.type.trim().toLocaleLowerCase())) {
-      this.swalProvider.showInfo(
-        'La imagen sólo puede ser del tipo JPEG,  JPG o PNG',
-        'error'
-      );
+      this.loadingProvider.dismiss();
+      return this.swalProvider.showInfo(INVALID_IMG_FORMAT, 'error');
     }
-    else {
+
+    try {
       for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
-        let path = `/images/${selectedFile.name}`;
-        let iRef = storageRef.child(path);
-        iRef.put(selectedFile).then((snapshot) => {
-          this.user.photoUrl = snapshot.downloadURL;
-          this.user.photoIsLoaded = true;
-        })
+        let path = '/images/' + new Date().getTime() +'_'+ selectedFile.name;
+        let iRef = firebase.storage().ref().child(path);    
+        
+        const snapshot = await iRef.put(selectedFile);
+        this.user.photoUrl = await snapshot.ref.getDownloadURL();
+        this.user.photoIsLoaded = true;
+        this.loadingProvider.dismiss();
       }
+    } catch (e) {
+      console.log('ERROR: ', e)
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(ERROR_IMG_UPLOAD, 'error');
     }
   }
 
-  deleteCard(card: Card) {
-    const cardNumber = card.FirstSixDigits + '********' + card.LastFourDigits;
-
-    this.swalProvider.showConfirm(
-      'eliminar tarjeta',
-      'btnDeleteCardOk',
-      'volver',
-      'btnDeleteCardCancel',
-      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
-      '',
-      'warning'
-    );
-
-    let btn = document.getElementById("btnDeleteCardOk");
-    btn.addEventListener("click", () => {
-      this.loadingProvider.present('Borrando...');
-      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
-      this.paymentProvider.deleteCard(card).then(cards => {
-        this.cards = cards;
-        this.loadingProvider.dismiss();
-      }).catch(e => {
-        this.swalProvider.showInfo(
-          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
-          'error'
-        );
-        this.loadingProvider.dismiss();
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CardsPage",
-          function: "deleteCard L94",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-    });
-    let btn2 = document.getElementById("btnDeleteCardCancel");
-    btn2.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
-    });
+  async deleteCard(card: Card) {
+    try {
+      const cards = await this.paymentProvider.deleteCardConfirm(card);
+      if (cards !== false) this.cards = cards;
+    } catch(e) {
+      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "CardsPage",
+        function: "deleteCard L94",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
+    this.loadingProvider.dismiss();
   }
 
   addCard() {
@@ -257,24 +236,13 @@ export class SettingPage {
     return modal.present();
   }
   
-  removePhoto(user){
-    user.photoUrl = 'assets/img/profile_image.svg'
+  removePhoto(user) {
+    user.photoUrl = DEFAULT_AVATAR;
     user.photoIsLoaded = false;
   }
 
-  imageDidLoad(){
-    if(this.user.photoUrl != 'assets/img/profile_image.svg'){
-      this.user.photoIsLoaded = true;
-    }
-  }
-
-  checkIfUploadedPhoto(){
-    if(this.user.photoUrl == 'assets/img/profile_image.svg'){
-      this.user.photoIsLoaded = false;
-    }
-    else{
-      this.user.photoIsLoaded = true;
-    }
+  checkIfUploadedPhoto() {
+    this.user.photoIsLoaded = this.user.photoUrl !== DEFAULT_AVATAR;
   }
 
   changePhone() {
@@ -287,23 +255,21 @@ export class SettingPage {
     });
   }
 
-  logout() {
-    this.swalProvider.showConfirm(
-      'cerrar sesión',
-      'confirmBtn',
-      'volver',
-      'backBtn',
-      '¿Está seguro que quiere salir?',
-      '',
-      'warning'
-    );
-    let confirmBtn = document.getElementById("confirmBtn");
-    confirmBtn.addEventListener("click", () => {
-      this.loadingProvider.present();
-      this.events.publish("user:logout");
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+  async logout() {
+    const swal = await this.swalProvider.showGeneric({
+      title: '¿Está seguro que quiere salir?',
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'cerrar sesión',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
+      }
     });
-    let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+    if (!swal.value) return;
+    
+    this.loadingProvider.present();
+    this.events.publish("user:logout");
   }
 }

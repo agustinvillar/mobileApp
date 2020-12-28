@@ -3,19 +3,23 @@
     <div *ngIf="!hasImage">
       <ion-row margin-top>
         <ion-col class="item-close-button">
-          <img src="assets/icon/close_icon.svg" (click)="goBack()" />
+          <img src="assets/icon/close_icon.svg" (click)="goBack($event)" />
         </ion-col>
       </ion-row>
     </div>
 
     <div *ngIf="hasImage" class="main-img-container"
+      (click)="viewItemPhoto(item.resizedThumbnail)"
       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-      <ion-row class="img-row" [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}">
+      <ion-row class="img-row" 
+        [ngStyle]="{'background-image': 
+        'url(' + item.resizedThumbnail + ')'}"
+      >
         <ion-col class="img-content">
           <ion-row>
             <ion-col class="item-photo-title">{{ item.name }}</ion-col>
             <ion-col class="item-close-button">
-              <img src="assets/icon/close_icon_white.svg" (click)="goBack()" />
+              <img src="assets/icon/close_icon_white.svg" (click)="goBack($event)" />
             </ion-col>
           </ion-row>
         </ion-col>
@@ -28,21 +32,33 @@
           <h1>{{ item.name }}</h1>
         </ion-col>
         <ion-col class="item-price unset-grow">
-          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && !((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
             ${{ item.price }}
           </span>
-          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscount }}
+          </span>
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && !((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
             ${{ item.priceTA }}
+          </span>
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscountTA }}
           </span>
         </ion-col>
       </ion-row>
       <ion-row *ngIf="hasImage">
         <ion-col class="item-price">
-          <span *ngIf="!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && !((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
             ${{ item.price }}
           </span>
-          <span *ngIf="isTakeAway && !isBooking && item.priceTA && item.priceTA>0">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscount }}
+          </span>
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && !((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
             ${{ item.priceTA }}
+          </span>
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated))">
+            ${{ item.priceWithDiscountTA }}
           </span>
         </ion-col>
       </ion-row>
@@ -79,13 +95,13 @@
               </ion-row>
               <div *ngFor="let opt of option.options, let j = index">
                 <div *ngIf="(opt.active || opt.active == undefined)">
-                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.seletedUnique" radio-group
+                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.selectedUnique" radio-group
                     class="option-row">
                     <ion-label>
                       <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
                       <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                     </ion-label>
-                    <ion-radio [value]="{ name:opt.name, price:opt.price }" (ionSelect)="updatePriceTotal()">
+                    <ion-radio [value]="{ name:opt.name, price:opt.price, softId:opt.softId }" (ionSelect)="updatePriceTotal()">
                     </ion-radio>
                   </ion-item>
                   <div *ngIf="option.selectMultiple && option.allowsRepetition" class="option-container">
@@ -136,22 +152,13 @@
       </ion-row>
     </div>
 
-    <div *ngIf="!hasImage && recommendedItems && recommendedItems.length > 0" class="recommended-container">
-      <ion-row>
-        <ion-col>
-          <h3>Sugerencias del restaurante:</h3>
-        </ion-col>
-      </ion-row>
-      <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
-        <ion-col *ngFor="let recommended of recommendedItems" (click)="viewRecommended(recommended)">
-          <div class="recommended-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-            <img [src]="recommended.thumbnail" (load)="onImageLoad($event)" />
-          </div>
-          <p class="recommended-name">{{ recommended.name }}</p>
-          <p class="recommended-price">${{ recommended.price }}</p>
-        </ion-col>
-      </ion-row>
-    </div>
+    <recommendedItems
+      *ngIf="!hasImage"
+      [stores]="[store]"
+      [item]="item"
+      [options]="recommendedOptions"
+    >          
+    </recommendedItems>
   </ion-grid>
 
   <ion-row class="footer-fixed add-button-container">

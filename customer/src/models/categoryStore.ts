@@ -1,4 +1,5 @@
-import { NewCategory } from "./newCategory";
+import { NewCategory } from "./NewCategory";
+import { CategoryPromotions } from "./categoryPromotions";
 
 export class CategoryStore {
   id?:string;
@@ -8,6 +9,7 @@ export class CategoryStore {
   thumbnail?: string;
   photoThumb?: string;
   itemCount?: number;
+  promotions?: CategoryPromotions;
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
   fileName?: string;

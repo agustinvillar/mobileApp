@@ -11,7 +11,6 @@ import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import { Platform } from 'ionic-angular';
 
-
 @Component({
   selector: 'page-closeTable',
   templateUrl: 'closeTable.html'
@@ -26,33 +25,22 @@ export class CloseTablePage {
   totalToPay = 0;
   payMethod: any;
   consumption: boolean;
-  paymentIsCredit: boolean = true;
 
   constructor(
-    public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController,
-    private swalProvider: SwalProvider, public userProvider: UserProvider, public tableProvider: TableProvider,
+    public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController, 
+    private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider,
     private paymentProvider: PaymentProvider, public platform: Platform
-  ) {
-
+  ) {   
     this.store = this.navParams.get('store');
     this.consumption = this.navParams.get('consumption');
-    if (this.consumption && this.tableOpening.payMethod === 'efectivo') {
-      this.paymentIsCredit = false;
-    }
-  }
-  ionViewWillEnter() {
-    this.menuCtrl.enable(false);
-    this.store = this.navParams.get('store');
     this.tableOpening = this.navParams.get('tableOpening');
     if (!this.store) {
       if(this.nav.getPrevious().data){
         this.store = this.nav.getPrevious().data.store;
       }
     }
-    if (!this.tableOpening) {
-      if(this.nav.getPrevious().data){
-        this.tableOpening = this.nav.getPrevious().data.tableOpening;
-      }
+    if (!this.tableOpening && this.nav.getPrevious().data) {
+      this.tableOpening = this.nav.getPrevious().data.tableOpening;
     }
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {

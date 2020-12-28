@@ -20,7 +20,7 @@
           <ion-item>
             <ion-label>
               <ion-row class="store-title-container">
-                <ion-col>
+                <ion-col class="item-name-col">
                   {{ item.name }}
                 </ion-col>
                 <ion-col (click)="remove(item)" class="corner-icon-container" tappable>
@@ -41,14 +41,41 @@
                     </span>
                   </ion-col>
                 </ion-row>
-                <!-- <ion-row text-center>
-                    <ion-col class="link-lg">editar plato</ion-col>
-                  </ion-row>   -->
               </div>
             </ion-label>
           </ion-item>
         </ion-card>
 
+        <div class="card" *ngIf="extrasSeleccionados.length > 0">
+          <ion-card>
+            <ion-item>
+              <ion-label>   
+                <ion-row class="store-title-container">
+                  <ion-col class="extras-title">
+                    Extras
+                  </ion-col>
+                  <ion-col (click)="removeExtras()" class="corner-icon-container" tappable>
+                    <img src="assets/icon/trash_white_icon.svg"/>
+                  </ion-col>
+                </ion-row>
+                <div class="store-description">
+                  <ion-row *ngFor="let extra of extrasSeleccionados;">
+                    <ion-col class="text-bold">
+                      {{ extra.name }}
+                    </ion-col>
+                    <ion-col *ngIf="extra.price && extra.price > 0" class="item-price">
+                      ${{ extra.price }}
+                    </ion-col>
+                  </ion-row>
+                </div>
+              </ion-label>
+            </ion-item>
+          </ion-card>
+        </div>  
+
+        <ion-row *ngIf="extrasAvailable.length > 0">
+          <ion-col class="link extras-link" (tap)="selectExtras()" tappable>añadir extras</ion-col>
+        </ion-row>
         <ion-row margin-bottom>
           <button ion-button block outline (click)="goBack()">agregar otro plato</button>
         </ion-row>
@@ -57,24 +84,13 @@
       <ion-row text-end>
         <ion-col class="total">total: ${{ showCurrentTotal }}</ion-col>
       </ion-row>
-
-      <ion-row>
-        <ion-col>
-          <h3>Comentarios:</h3>
-        </ion-col>
-      </ion-row>
-      <ion-row text-center margin-bottom>
-        <ion-col>
-          <ion-textarea [(ngModel)]="guestComment"></ion-textarea>
-        </ion-col>
-      </ion-row>
     </div>
 
   </ion-grid>
   <ion-row class="footer-fixed">
     <button ion-button block color="primary" [disabled]="store == undefined || cart.total == 0" (click)="buy()">
       <span *ngIf="this.isTakeAway">pagar pedido</span>
-      <span *ngIf="!this.isTakeAway">confirmar pedido</span>
+      <span *ngIf="!this.isTakeAway">Pedir</span>
     </button>
   </ion-row>
 </ion-content>

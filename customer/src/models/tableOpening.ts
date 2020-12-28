@@ -1,7 +1,9 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
+import { Extra } from "./extra";
 
 export class TableOpening {
+  observations?: string;
   id?: string;
   userId?: string;
   storeId?: string;
@@ -10,6 +12,7 @@ export class TableOpening {
   openedAt?: string;
   closedAt?: string;
   closed?: boolean;
+  tableFamilyId?:string;
   totalToPay?: number;
   totalToPayWithPropina?:number;
   offerCupon?: OfferCupon;
@@ -17,14 +20,29 @@ export class TableOpening {
   discountAmmount?: number;
   payMethod?: string;
   storeLogoImage?: string;
+  storeName?:string;
   confirmationCash?: boolean;
   cashPaymentConfirmed?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
+  tableNumberToShow?:number;
   payWithPOS?: boolean;
   paymentId?:string;
-  culteryPrice?:number;
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
+  capacity?:number;
+  paidByOther?:boolean;
+  payingForAll?:boolean;
+  culteryPriceAmount?:number;
+  cutleryPriceTotal?:number;
+  isPayingFlow?:boolean;
+  surcharge?:number;
+  discounts?:any;
+  totalPaidByClient?:number;
+  extras?: Array<Extra>;
+  artisticCutlery?:number;
+  artisticCutleryTotal?:number;
+  artisticCutleryNumber?:number;
+  totalToPayWithSurcharge?:number;
 }
