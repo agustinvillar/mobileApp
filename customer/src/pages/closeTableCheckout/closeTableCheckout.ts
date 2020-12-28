@@ -141,7 +141,7 @@ export class CloseTableCheckoutPage {
           await this.getOrders();
           this.checkIfSomeoneJoinedPayForAll();
           this.calculateTotalToPay();
-          if (this.tableOpening.payingForAll && !this.tableOpening.paidByOther) this.loadingProvider.dismiss();
+          if (this.tableOpening.payingForAll && !this.tableOpening.paidByOther) await this.loadingProvider.dismiss();
           this.dismiss();
           this.checkIfIcanStillPay();
           this.rut = "";
@@ -152,7 +152,6 @@ export class CloseTableCheckoutPage {
         }
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
-          await this.loading.dismiss();
           this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
         }
         if (this.tableOpening.cashPaymentConfirmed) {
