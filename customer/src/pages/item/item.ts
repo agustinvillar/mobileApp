@@ -56,6 +56,11 @@ export class ItemPage {
     public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider,
     private commonCodeProvider: CommonCodeProvider, public photoViewer: PhotoViewer
   ) {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
+    })
     this.loadingProvider.dismiss();
     this.item = navParams.get('item');
     this.hasImage = this.itemProvider.hasImage(this.item);
