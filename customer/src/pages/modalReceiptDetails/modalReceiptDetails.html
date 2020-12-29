@@ -79,7 +79,7 @@
           <ion-col>Subtotal:</ion-col>
           <ion-col class="unset-grow">${{ opening.subTotal }}</ion-col>
         </ion-row>
-        
+
         <ion-row *ngIf="opening.cutleryPriceTotal && opening.cutleryPriceTotal > 0">
           <ion-col>Costo de cubierto x{{opening.culteryPriceAmount}}:</ion-col>
           <ion-col class="unset-grow nowrap">
@@ -99,7 +99,7 @@
         <ion-row *ngIf="myPayment.surcharge > 0">
           <ion-col>Adicional por servicio:</ion-col>
           <ion-col class="unset-grow">${{ myPayment.surcharge }}</ion-col>
-        </ion-row> 
+        </ion-row>
         <ion-row *ngIf="offerCoupon || opening.discountAmmount">
           <ion-col>
             <span *ngIf="offerCoupon">Descuento '{{ offerCoupon.code }}'</span>
@@ -113,7 +113,13 @@
         <ion-row *ngFor="let discount of myPayment.discounts">
           <ion-col>{{ discount.name }}:</ion-col>
           <ion-col class="unset-grow">-${{ discount.amount }}</ion-col>
-        </ion-row>       
+        </ion-row>
+        <ion-row *ngIf="opening.storeDiscountAmount && opening.storeDiscountAmount > 0">
+          <ion-col>Descuento de la casa {{opening.storeDiscountAmount}}%</ion-col>
+          <ion-col class="unset-grow nowrap">
+            <span class="pull-right">-${{ opening.storeDiscountAmountCalculated }}</span>
+          </ion-col>
+        </ion-row>
         <ion-row class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
           <ion-col class="unset-grow">${{ total }}</ion-col>

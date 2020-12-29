@@ -378,6 +378,10 @@ export class CommonCodeProvider {
     return Number(num.toFixed(2));
   }
 
+  setToPositiveIfNegaviteAndRound(num: any): number {
+    return num >= 0 ? Number(num.toFixed(2)) : 0;
+  }
+
   getFirstWord(text) {
     return text && text.indexOf(' ') !== -1 ? text.substr(0, text.indexOf(' ')) : text;
   }
@@ -474,8 +478,8 @@ export class CommonCodeProvider {
     else return table.tableNumberId;
   }
 
-  numExists(val){
-    return val!=undefined && val!=null;
+  numExists(val) {
+    return val != undefined && val != null;
   }
 
 }
