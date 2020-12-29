@@ -12,7 +12,6 @@ import { CartProvider } from "../../providers/cart/cart";
 import { CloseTablePage } from '../closeTable/closeTable';
 import { TableOpening } from "../../models/tableOpening";
 import { ToastController } from 'ionic-angular';
-import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
@@ -32,6 +31,7 @@ import { LandingPage } from '../landing/landing';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
+import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 
 
 @Component({
@@ -177,7 +177,12 @@ export class PageDebtCheckoutPage {
       this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
       this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, orders)
         .then(() => {
-          this.paymentProvider.add(this.user, this.tableOpening, null, null, paymentId);
+          this.paymentProvider.add({
+            user: this.user, 
+            tableOpening: this.tableOpening, 
+            tableOpeningFamily: this.tableFamily, 
+            paymentId: paymentId
+          });
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
         })
         .then(() => {
@@ -309,27 +314,18 @@ export class PageDebtCheckoutPage {
     return true;
   }
 
-  debtSwal() {
-    let text = "<p>" + DEBT_SWAL_TITLE + "</p><p>" + DEBT_SWAL_TEXT + "</p>";
-    this.swalProvider.showConfirm(
-      'atención al usuario',
-      'btnGiveAssistance',
-      'volver',
-      'btnGiveOptionsBack',
-      'Pago pendiente',
-      text,
-      'warning'
-    );
-
-    let btn = document.getElementById("btnGiveOptionsBack");
-    btn.addEventListener("click", () => { Swal.clickCancel(); });
-
-    let btn2 = document.getElementById("btnGiveAssistance");
-    btn2.addEventListener("click", () => {
-      this.goToLiveService()
-      Swal.clickCancel();
+  async debtSwal() {
+    const swal = await this.swalProvider.showGeneric({
+      title: `Pago pendiente`,
+      lines: [DEBT_SWAL_TITLE, DEBT_SWAL_TEXT],
+      type: 'warning',
+      options: {
+        'showCancelButton': true,
+        'confirmButtonText': 'atención al usuario',
+        'cancelButtonText': 'volver'
+      }
     });
-
+    if (swal.value) this.goToLiveService();
   }
 
   goToLiveService() {
@@ -351,48 +347,24 @@ export class PageDebtCheckoutPage {
     };
   }
 
-  deleteCard() {
-    const cardNumber = this.selectedCard.FirstSixDigits + '********' + this.selectedCard.LastFourDigits;
-
-    this.swalProvider.showConfirm(
-      'eliminar tarjeta',
-      'btnDeleteCardOk',
-      'volver',
-      'btnDeleteCardCancel',
-      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
-      '',
-      'warning'
-    );
-
-    let btn = document.getElementById("btnDeleteCardOk");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.loadingProvider.present('Borrando...');
-      this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
-        this.cards = cards;
-        this.dismiss();
-      }).catch(e => {
-        this.swalProvider.showInfo(
-          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
-          'error'
-        );
-        this.dismiss();
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CardsPage",
-          function: "deleteCard L94",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-    });
-    let btn2 = document.getElementById("btnDeleteCardCancel");
-    btn2.addEventListener("click", () => {
-      Swal.clickCancel();
-    });
+  async deleteCard() {
+    try {
+      const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
+      if (cards !== false) this.cards = cards;             
+    } catch(e) {
+      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "PageDebtCheckoutPage",
+        function: "deleteCard L95",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
+    this.dismiss();
   }
 
   swalPaymentDeclined() {

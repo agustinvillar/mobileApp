@@ -27,16 +27,20 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { Store, PAYMENT_PROVIDER } from '../../models/store';
-import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Market } from '../../models/market';
-import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME, ERROR_INVALID_NUMBER } from '../../providers/errors';
+import { SWAL_INPUT_TABLE_NUMBER } from '../../providers/messages';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ApprateProvider } from '../../providers/apprate/apprate';
-import { SWAL_INPUT_TABLE_NUMBER } from '../../providers/messages';
+import { OfferCupon } from '../../models/offerCupon';
+import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
+import { 
+  ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME, ERROR_CARD_REMOVAL, 
+  ERROR_PAYMENT_FAILED, ERROR_NO_CARDS, ERROR_SELECT_PAYMENT_METHOD, ERROR_SELECT_CARD, ERROR_INVALID_NUMBER
+} from '../../providers/errors';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -58,8 +62,6 @@ export class PayTACheckoutPage {
   payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
-  promotionalCode: any;
-  discountAmmount: number = 0;
   isBooking: boolean;
   bookingDate: string;
   hourTakeAway: string;
@@ -94,19 +96,20 @@ export class PayTACheckoutPage {
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
     public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider,
-    private analyticsProvider: AnalyticsProvider, private appRateProvider: ApprateProvider
+    private analyticsProvider: AnalyticsProvider, private appRateProvider: ApprateProvider,
+    public offerCuponProvider: OfferCuponProvider
   ) {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
-    this.takeAwayOpening = this.navParams.get('takeAwayOpening');
+    this.takeAwayOpening = this.navParams.get('takeAwayOpening');  
     this.immediateTA = this.navParams.get('immediateTA');
     this.guestComment = this.navParams.get('guestComment');
     this.tableOpening = navParams.get('tableOpening');
     this.marketPlace = this.navParams.get('market');
     this.user = userProvider.getCurrentUser();
-    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
+    this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');
     if (!this.takeAwayOpening.extras) {
@@ -124,7 +127,7 @@ export class PayTACheckoutPage {
         this.orderHour = booking.bookingHour;
         this.bookingDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
         this.generateHourValues(this.orderHour);
-        this.calculateTotToPay();
+        this.calculateTotalToPay();
         this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
           let books: any = res;
           let found = books.find(b => {
@@ -186,12 +189,33 @@ export class PayTACheckoutPage {
     this.hideDetail = !this.hideDetail;
   }
 
-  payWithCard() {
-    this.loadingProvider.dismiss();
+  async payWithCoupon() {
+    await this.checkCouponUse();
+    try {
+      const paymentId: number = await this.paymentProvider.payWithCoupon({
+        storeId: this.store.id,
+        type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
+        entity: this.entityId,
+        offerCupons: [ this.takeAwayOpening.offerCupon ],
+        discountAmount: this.takeAwayOpening.discountAmmount
+      });
+      this.completeTakeAway(paymentId);
+    } catch(e) {
+      this.revertPayment();
+    }
+  }
 
-    const total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
+  async payWithCard() {
+    if (this.payMethod !== Enums.PaymentType.TARJETA) 
+      return this.swalProvider.showInfo(ERROR_SELECT_CARD, 'error');
+
+    await this.checkCouponUse();    
+    this.loadingProvider.dismiss();
+    let total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
       this.takeAwayOpening.totalToPay
       : this.takeAwayOpening.totalToPay + this.surcharge;
+
+    total = this.takeAwayOpening.paySurcharge ? total : 0;
 
     const modal = this.paymentProvider.getPaymentModal({
       amount: total,
@@ -199,17 +223,24 @@ export class PayTACheckoutPage {
       entityId: this.entityId,
       store: this.store,
       card: this.selectedCard,
-      fingerPrint: this.fingerPrintSessionId
+      fingerPrint: this.fingerPrintSessionId,
+      offerCupons: [ this.takeAwayOpening.offerCupon || null ],
+      discountAmount: this.takeAwayOpening.discountAmmount
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
-      this.loadingProvider.present();
-      this.calculateTotToPay();
-      this.commonCodeProvider.buttonClickedFalse();
-      this.loadingProvider.dismiss();
-      this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
+      this.revertPayment();
     });
     modal.present();
+  }
+
+  async revertPayment() {
+    this.loadingProvider.present();
+    await this.revertUsedCoupon();
+    this.calculateTotalToPay();
+    this.commonCodeProvider.buttonClickedFalse();
+    this.loadingProvider.dismiss();
+    this.swalProvider.showInfo(ERROR_PAYMENT_FAILED, 'error');
   }
 
   ionViewDidLoad() {
@@ -237,9 +268,9 @@ export class PayTACheckoutPage {
     }
   }
 
-  async completeTakeAway(paymentId) {
+  async completeTakeAway(paymentId: number) {
     try {
-      this.loadingProvider.present('Espere...');
+      this.loadingProvider.present();
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
@@ -278,32 +309,21 @@ export class PayTACheckoutPage {
 
       this.cartProvider.emptyCart(); 
       
-      this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
+      await this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
       if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
         this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
-      }
-
-      this.markCodeAsUsed();
+      }      
       this.user.didTakeAway = true;
-      this.userProvider.update(this.user)
+      const coupons = this.userProvider.getCurrentUser().offerCupons;
+      if (coupons) { this.user.offerCupons = coupons; }
+      this.userProvider.update(this.user);
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
       this.backToStart();
       this.swalProvider.showInfo('Tu pedido ha sido generado, a espera de confirmación del local', 'success', 2000, false);
     } catch(e) {
-      this.commonCodeProvider.buttonClickedFalse();
-      this.calculateTotToPay();
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.user.email,
-        page: "PayTACheckout",
-        function: "completeTakeAway L224",
-        module: "mobileApp"
-      }
-      this.logProvider.addError(error)
-      this.logProvider.logErrors(error)
-      this.logProvider.sendErrorViaEmail(error);
-      this.loadingProvider.dismiss();
+      await this.revertUsedCoupon();
+      this.logError('completeTakeAway', e);
     }
   }
 
@@ -347,60 +367,48 @@ export class PayTACheckoutPage {
   }
 
   buy() {
-    this.commonCodeProvider.clickButtonCall(() => {
-      this.loadingProvider.present();
-      if (this.cards && this.cards.length == 0) {
-        this.loadingProvider.dismiss();
-        this.commonCodeProvider.buttonClickedFalse();
-        return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');
-      }
-      if (this.payMethod == undefined || this.payMethod.length == 0) {
-        this.loadingProvider.dismiss();
-        this.commonCodeProvider.buttonClickedFalse();
-        return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
-      }
-      if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
-        this.loadingProvider.dismiss();
-        this.commonCodeProvider.buttonClickedFalse();
-        return this.swalProvider.showInfo('Seleccione una tarjeta por favor', 'error');
-      }
-      this.checkTime().then(res => {
-        let checkTime = res;
-        if (this.isBooking) {
-          this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT');
-        }
-        else {
-          this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
-        }
-        if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
-          this.takeAwayOpening.takeAwayHour = this.orderHour;
-          this.takeAwayOpening.userName = this.user.name;
+    this.commonCodeProvider.clickButtonCall(async() => {
+      this.loadingProvider.present();      
 
-          if (this.promotionalCode != undefined) {
-            this.takeAwayOpening.discountAmmount = this.discountAmmount;
-
-            this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
-            this.takeAwayOpening.totalToPay = this.totalToPay;
-            this.takeAwayOpening.offerCupon = this.promotionalCode;
-
-          } else {
-            this.takeAwayOpening.discountAmmount = 0;
-            this.takeAwayOpening.subTotal = this.totalToPay;
-            this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
-          }
-          this.takeAwayOpening.payMethod = this.payMethod;
-          this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-          this.calculateTotToPay();
-          if (this.payMethod == Enums.PaymentType.TARJETA) {
-            this.payWithCard();
-          }
-        } else {
-          if (!this.orderHour || this.orderHour == "")
-            this.errorText = ERROR_MUST_INDICATE_TIME;
+      if (this.takeAwayOpening.paySurcharge) {
+        if (this.cards && this.cards.length == 0) {
+          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
-          this.swalProvider.showInfo(this.errorText, 'error');
+          return this.swalProvider.showInfo(ERROR_NO_CARDS, 'error');
         }
-      });
+        if (this.payMethod == undefined || this.payMethod.length == 0) {
+          this.loadingProvider.dismiss();
+          this.commonCodeProvider.buttonClickedFalse();
+          return this.swalProvider.showInfo(ERROR_SELECT_PAYMENT_METHOD, 'error');
+        }
+        if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
+          this.loadingProvider.dismiss();
+          this.commonCodeProvider.buttonClickedFalse();
+          return this.swalProvider.showInfo(ERROR_SELECT_CARD, 'error');
+        }
+      }
+
+      const checkTime = await this.checkTime();
+      this.isBooking ?
+        this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
+        this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
+      
+      if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
+        this.takeAwayOpening.takeAwayHour = this.orderHour;
+        this.takeAwayOpening.userName = this.user.name;
+        this.takeAwayOpening.payMethod = this.payMethod;
+        this.takeAwayOpening.storeLogoImage = this.store.logoImage;
+        this.calculateTotalToPay();
+        
+        this.takeAwayOpening.paySurcharge ?
+          this.payWithCard() :
+          this.payWithCoupon();
+      } else {
+        if(!this.orderHour || this.orderHour == "") 
+          this.errorText = ERROR_MUST_INDICATE_TIME;
+        this.commonCodeProvider.buttonClickedFalse();
+        this.swalProvider.showInfo(this.errorText, 'error');
+      }
     })
   }
 
@@ -418,31 +426,43 @@ export class PayTACheckoutPage {
   }
 
   getPromoCodes() {
-    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
+    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true, storeId: this.store.id });
     filterModal.onDidDismiss(data => {
       this.setPromoCode(data);
     });
     filterModal.present();
   }
 
-  setPromoCode(coupon) {
-    if (coupon) {
-      this.promotionalCode = coupon;
-      this.calculateTotToPay();
+  async setPromoCode(coupon: OfferCupon) {
+    if (!coupon) return;
+    try {
+      this.loadingProvider.present();
+      this.takeAwayOpening.offerCupon = coupon;
+      this.calculateTotalToPay();
+      if (this.selectedCard)
+        this.selectCreditCard();
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);
+    } catch (error) {
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(error, 'error');
     }
   }
+  
+  async unsetPromoCode() {
+    const swal = await this.swalProvider.showRemoveCouponConfirm();
+    if (!swal.value) return;
 
-  unsetPromoCode() {
-    this.promotionalCode = null;
-    this.discountAmmount = 0;
-    this.calculateTotToPay();
-  }
-
-  markCodeAsUsed() {
-    if (this.promotionalCode != undefined) {
-      this.promotionalCode.active = false;
-      this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
-      this.userProvider.updateOfferCupons(this.user);
+    try {
+      this.loadingProvider.present();
+      this.takeAwayOpening.offerCupon = null;
+      this.calculateTotalToPay();
+      if (this.selectedCard)
+        this.selectCreditCard();
+      this.loadingProvider.dismiss();
+    } catch (error) {
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(error, 'error');
     }
   }
 
@@ -458,8 +478,8 @@ export class PayTACheckoutPage {
     modal.present();
   }
 
-  calculateTotToPay() {
-    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
+  calculateTotalToPay() {
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.surcharge);
   }
 
   checkTime() {
@@ -504,49 +524,26 @@ export class PayTACheckoutPage {
     }).join(", ");
   }
 
-  deleteCard() {
-    const cardNumber = this.selectedCard.FirstSixDigits + '********' + this.selectedCard.LastFourDigits;
-
-    this.swalProvider.showConfirm(
-      'eliminar tarjeta',
-      'btnDeleteCardOk',
-      'volver',
-      'btnDeleteCardCancel',
-      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
-      '',
-      'warning'
-    );
-
-    let btn = document.getElementById("btnDeleteCardOk");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.loadingProvider.present('Borrando...');
-      this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
-        this.cards = cards;
-        this.loadingProvider.dismiss();
-      }).catch(e => {
-        this.swalProvider.showInfo(
-          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
-          'error'
-        );
-        this.loadingProvider.dismiss();
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CardsPage",
-          function: "deleteCard L94",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-    });
-    let btn2 = document.getElementById("btnDeleteCardCancel");
-    btn2.addEventListener("click", () => {
-      Swal.clickCancel();
-    });
+  async deleteCard() {
+    try {
+      const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
+      if (cards !== false) this.cards = cards;             
+    } catch(e) {
+      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "PayTACheckoutPage",
+        function: "deleteCard L96",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
+    this.loadingProvider.dismiss();
   }
+
   selectCreditCard(){
     this.loadingProvider.present();
     this.discounts = [];
@@ -568,5 +565,51 @@ export class PayTACheckoutPage {
       }
     }
     return totalDiscounts;
+  }
+
+  async checkCouponUse() {
+    try {
+      if (!this.takeAwayOpening.offerCupon) return;
+
+      await this.offerCuponProvider.transactionCouponUpdate({ 
+        coupon: this.takeAwayOpening.offerCupon, 
+        action: Enums.UpdateType.ADD,
+        takeAwayOpening: this.takeAwayOpening
+      });      
+    } catch (e) {
+      this.logError('checkCouponUse', e);
+      this.takeAwayOpening.offerCupon = null;
+      return this.calculateTotalToPay();
+    }
+  }
+
+  async revertUsedCoupon() {
+    try {
+      if (!this.takeAwayOpening.offerCupon) return;
+      await this.offerCuponProvider.transactionCouponUpdate({ 
+        coupon: this.takeAwayOpening.offerCupon, 
+        action: Enums.UpdateType.REMOVE,
+        takeAwayOpening: this.takeAwayOpening
+      });
+    } catch (e) {
+      this.logError('revertUsedCoupon', e);
+    }
+  }
+
+  logError(method: string, e: string) {
+    this.swalProvider.showInfo(e, 'error');
+    this.commonCodeProvider.buttonClickedFalse();    
+    const error: ErrorLog = {
+      error: JSON.stringify(e),
+      extraData: e.toString(),
+      userId: this.user.email,
+      page: "PayTACheckout",
+      function: method,
+      module: "mobileApp"
+    }
+    this.logProvider.addError(error)
+    this.logProvider.logErrors(error)
+    this.logProvider.sendErrorViaEmail(error);
+    this.loadingProvider.dismiss();
   }
 }
