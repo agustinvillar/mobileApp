@@ -31,10 +31,8 @@
         <ion-row class="slide-footer">
           <ion-col>
             <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-            <ion-badge 
-              *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
-              class="info-badge" color="danger"
-            >
+            <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+              class="info-badge" color="danger">
               sin disponibilidad
             </ion-badge>
             <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
@@ -63,15 +61,13 @@
       <ion-row class="slide-footer">
         <ion-col>
           <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-          <ion-badge 
-              *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
-              class="info-badge" color="danger"
-            >
-              sin disponibilidad
-            </ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
-              descuento
-            </ion-badge>
+          <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+            class="info-badge" color="danger">
+            sin disponibilidad
+          </ion-badge>
+          <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
+            descuento
+          </ion-badge>
         </ion-col>
       </ion-row>
     </div>
@@ -349,9 +345,21 @@
           </ion-col>
         </ion-row>
         <ng-container *ngIf="itemsFound">
-          <div *ngFor="let category of menu" class="category-container">
-            <ion-row *ngIf="category.items.length > 0" class="item-title">
-              <ion-col>{{ category.name }}</ion-col>
+          <div *ngFor="let category of filteredMenu" class="category-container">
+            <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)"
+              [ngClass]="{categoryCollapsed: !category.collapsed, categoryExtended:category.collapsed }">
+              <ion-row>
+                <ion-col class="category-name"
+                  [ngClass]="{categoryNameFullWidth: !category.fileName, 
+                    categoryFirstResize:category.fileName && category.name.length>=13 && category.name.length < 18,
+                    categorySecondResize:category.fileName && category.name.length>=18 && category.name.length < 20,
+                    categoryThirdResize:category.fileName && category.name.length>=20}">
+                  {{ category.name }}
+                </ion-col>
+                <ion-col class="background-category" *ngIf="category.fileName"
+                  [ngStyle]="{ 'background-image':'url(../'+ category.fileName +')' }" item-left>
+                </ion-col>
+              </ion-row>
               <div>
                 <ion-col *ngIf="category.promotion && category.promotion.activated">
                   <ion-chip color="primary" outline="true">
@@ -359,8 +367,8 @@
                   </ion-chip>
                 </ion-col>
               </div>
-            </ion-row>
-            <div margin-left *ngIf="navigation!=2 && navigation!=3 ">
+            </div>
+            <div margin-left *ngIf="navigation!=2 && navigation!=3 && !category.collapsed">
               <ion-row *ngFor="let item of category.items">
                 <ion-col>
                   <span class="text-bold">{{ item.name }}</span>
@@ -385,47 +393,50 @@
                 </div>
               </ion-row>
             </div>
-            <div *ngIf="navigation==2 || navigation==3 ">
-              <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
-                <ion-item>
-                  <ion-thumbnail no-margin item-start
-                    [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-                    <img *ngIf="item.thumbnail == '' || item.thumbnail == DEFAULT_ITEM_THUMB"
-                      src="{{ !category.fileName || category.fileName == DEFAULT_ITEM_THUMB ? DEFAULT_IMG_PLACEHOLDER : category.fileName }}"
-                      class="background-secondary">
-                    <resizableImage *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB"
-                      [src]="item.thumbnail" [size]="200" (load)="onImageLoad($event)">
-                    </resizableImage>
-                  </ion-thumbnail>
-                  <ion-label>
-                    <ion-row class="store-title-container">
-                      <ion-col>
-                        {{ item.name }}
-                      </ion-col>
-                      <ion-col class="add-icon-container">
-                        <img src="assets/icon/more_icon.svg">
-                      </ion-col>
-                    </ion-row>
-                    <div class="store-description">
-                      <ion-row>
-                        <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
-                        <ion-col class="unset-grow"
-                          *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (!item.priceTA || item.priceTA<=0)">
-                          ${{ item.priceWithDiscount }}</ion-col>
-                        <ion-col class="unset-grow"
-                          *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (item.priceTA && item.priceTA > 0)">
-                          ${{ item.priceWithDiscountTA }}</ion-col>
-                        <ion-col
-                          [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'"
-                          *ngIf="!item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col>
-                        <ion-col
-                          [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'"
-                          *ngIf="item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col>
+            <div *ngIf="navigation==2 || navigation==3">
+              <div *ngIf="!category.collapsed">
+                <ion-card *ngFor="let item of category.items; let i = index" (tap)="viewItem(item)">
+                  <ion-item id="{{item.id}}">
+                    <ion-thumbnail no-margin item-start
+                      *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB"
+                      [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+                      <img *ngIf="item.thumbnail == '' || item.thumbnail == DEFAULT_ITEM_THUMB"
+                        src="{{ !category.fileName || category.fileName == DEFAULT_ITEM_THUMB ? DEFAULT_IMG_PLACEHOLDER : category.fileName }}"
+                        class="background-secondary">
+                      <resizableImage *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB"
+                        [src]="item.thumbnail" [size]="200" (load)="onImageLoad($event)">
+                      </resizableImage>
+                    </ion-thumbnail>
+                    <ion-label>
+                      <ion-row class="store-title-container">
+                        <ion-col>
+                          {{ item.name }}
+                        </ion-col>
+                        <ion-col class="add-icon-container">
+                          <img src="assets/icon/more_icon.svg">
+                        </ion-col>
                       </ion-row>
-                    </div>
-                  </ion-label>
-                </ion-item>
-              </ion-card>
+                      <div class="store-description">
+                        <ion-row>
+                          <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
+                          <ion-col class="unset-grow"
+                            *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (!item.priceTA || item.priceTA<=0)">
+                            ${{ item.priceWithDiscount }}</ion-col>
+                          <ion-col class="unset-grow"
+                            *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (item.priceTA && item.priceTA > 0)">
+                            ${{ item.priceWithDiscountTA }}</ion-col>
+                          <ion-col
+                            [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'"
+                            *ngIf="!item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col>
+                          <ion-col
+                            [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'"
+                            *ngIf="item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col>
+                        </ion-row>
+                      </div>
+                    </ion-label>
+                  </ion-item>
+                </ion-card>
+              </div>
             </div>
           </div>
         </ng-container>
