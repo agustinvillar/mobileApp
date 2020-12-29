@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import Swal from 'sweetalert2'
+import Swal, { SweetAlertType } from 'sweetalert2'
 import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
@@ -79,7 +79,8 @@ export class SwalProvider {
       allowEscapeKey?: boolean,
       allowEnterKey?: boolean,
       showCloseButton?: boolean,
-      customClass?: string
+      customClass?: string,
+      type?: SweetAlertType
     }
   ) {
     if (this.swalInProgress) return;
