@@ -296,6 +296,24 @@ export class TableProvider {
     });
   }
 
+  getMultipleTableFamilyFromIdQuery(ids) {
+    let tfs = [];
+    let tf;
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpeningFamily');
+    let query = collection.where('id', 'in', ids);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          tf = doc.data()
+          tf.id = doc.id;
+          tfs.push(tf)
+        });
+        resolve(tfs);
+      })
+    })
+  }
+
   getCurrentTableOpeningFamily() {
     return this.currentTableFamily;
   }
