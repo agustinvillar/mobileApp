@@ -311,8 +311,11 @@ export class PayTACheckoutPage {
 
       await this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
       if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
-        const discount = this.discounts.filter(d => d.Type.valueOf() == DiscountType.DISCOUNT.valueOf())[0];
-        const discountPercent = (discount && discount.Percent) ? discount.Percent : 0;
+        let discountPercent = 0;
+        if (this.discounts) {          
+          const discount = this.discounts.filter(d => d.Type.valueOf() == DiscountType.DISCOUNT.valueOf())[0];
+          discountPercent = (discount && discount.Percent) ? discount.Percent : 0;
+        }
         this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent);
       }
       this.user.didTakeAway = true;
