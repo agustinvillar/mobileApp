@@ -5,11 +5,12 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
 import { Component } from '@angular/core';
 import { NavController, ViewController, ModalController, AlertController, Platform } from 'ionic-angular';
-import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
+import { SwalProvider } from '../../providers/swal/swal';
+import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 
 @Component({
   selector: 'page-cards',
@@ -24,10 +25,12 @@ export class CardsPage {
   html: any;
   subscription: Subscription;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public mercadoPagoProvider: MercadoPagoProvider,
+  constructor(
+    public nav: NavController, public viewCtrl: ViewController, public mercadoPagoProvider: MercadoPagoProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
-    private alertCtrl: AlertController, public generalProvider: GeneralProvider,
-    public logProvider: LogProvider, public platform: Platform) {
+    private alertCtrl: AlertController, public generalProvider: GeneralProvider, public logProvider: LogProvider, 
+    public platform: Platform, public swalProvider: SwalProvider
+    ) {
     this.init();
   }
 
@@ -85,7 +88,7 @@ export class CardsPage {
             this.cards = cards;
             this.loadingProvider.dismiss();
           }).catch(e => {
-            swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
+            this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
             this.loadingProvider.dismiss();
             const error: ErrorLog = {
               error: JSON.stringify(e),

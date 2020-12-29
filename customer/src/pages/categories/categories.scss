@@ -1,61 +1,131 @@
 page-categories {
   .menu-container {
     flex: 1;
-    margin-bottom: 2rem;
-    font-size: 1.2rem;
+    margin: 1rem 0;
+    font-size: 1.6rem;
 
     .category-container {
-      margin-bottom: 2rem;
-    }
 
-    .item-title {
-      font-family: Isidora;
-      font-size: 2rem;
-      font-weight: 600;
-    }    
-  }
-
-  ion-card {
-    ion-item {
-      background-color: color($colors, secondary) !important;
-      padding: 0 !important;
-
-      .item-inner {
-        padding: 0 !important;
+      .categoryExtended{
+        border: 1px #E0E0E0 solid;
+        background-color:none;
+        color:#575757!important;
       }
-      
-      ion-thumbnail {
-        margin: 0 !important;
-        background-position: center;
-        background-size: cover;
-        img {          
-          object-fit: cover;
-          width: 8rem;
-          height: 8rem;
+
+      .categoryCollapsed{
+        border: 1px #FFE7DC solid;
+        background-color:#FFEEE7;
+        color:#FF580A;
+      }
+
+      .itemTitleSimplemenu{
+        border: 1px #E0E0E0 solid;
+        background-color:none;
+        color:#FF580A;
+      }
+
+      .genericTitle {
+        border-radius: 4px 4px 4px 4px;
+        margin-bottom: 4px;
+        min-height: 7rem !important;
+        vertical-align: middle;
+
+        ion-row {
+          min-height: inherit !important;
+          vertical-align: middle;
         }
+
+        .category-name {
+          max-width: 75%;
+          overflow-wrap: break-word;
+          max-height: 88%;
+          padding-top:7%;
+          padding-bottom:5%;
+          font-family: Isidora;
+          font-size: 2.3rem;
+          font-weight: 500;
+          padding-left: 5%;
+        }
+
+        .categoryFirstResize{
+          font-size: 1.6rem;
+        }
+
+        .categorySecondResize{
+          font-size: 1.4rem;
+        }
+
+        .categoryThirdResize{
+          font-size: 1.2rem;
+        }
+
+        .categoryNameFullWidth{
+          max-width: 100%!important;
+        }
+
+        .background-category {
+          background-size: 145%!important;
+          background-repeat: no-repeat;
+          background-position-x: 10%;
+          background-position-y: 90%;
+          max-height: 100%;
+          min-width: 27%;
+          max-width: 25%;
+        }
+
       }
-      ion-label {
-        margin: 0.4rem 0.8rem !important;
-        white-space: normal;
-      }
-      .store-title-container {
-        font-size: 1.6rem;
-        font-weight: 600;
-        .add-icon-container {
-          flex-grow: unset;
-          img {
-            width: unset;
-            max-width: unset;
-            height: 1.6rem;
+
+
+      ion-card {
+        ion-item {
+          background-color: color($colors, secondary) !important;
+          padding: 0 !important;
+
+          ion-thumbnail {
+            margin: 0 !important;
+            background-position: center;
+            background-size: cover;
+
+            img {
+              object-fit: cover;
+              width: 8rem !important;
+              height: 8rem !important;
+            }
           }
-        }
-      }
-      .store-description {
-        font-size: 1.2rem;
-        .item-price {
-          flex-grow: unset;
-          align-self: flex-end;
-          font-size: 1.6rem;          
+
+          ion-label {
+            margin: 0.4rem 0 0.4rem 0.8rem !important;
+            white-space: normal;
+
+            ion-col {
+              align-self: center;
+            }
+          }
+
+          .store-title-container {
+            font-size: 1.6rem;
+            font-weight: 600;
+
+            .add-icon-container {
+              flex-grow: unset;
+
+              img {
+                width: unset;
+                max-width: unset;
+                height: 1.6rem;
+              }
+            }
+          }
+
+          .store-description {
+            font-size: 1.2rem;
+
+            .item-price {
+              flex-grow: unset;
+              align-self: flex-end;
+              font-size: 1.6rem;
+            }
+          }
         }
       }
     }

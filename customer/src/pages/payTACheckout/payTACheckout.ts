@@ -27,7 +27,6 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { Store, PAYMENT_PROVIDER } from '../../models/store';
-import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
@@ -426,17 +425,8 @@ export class PayTACheckoutPage {
   }
   
   async unsetPromoCode() {
-    const swalRes = await this.swalProvider.showGeneric(
-      '¿Desear quitar el cupón?',
-      'question',
-      {
-        'showConfirmButton': true,
-        'showCancelButton': true,
-        'confirmButtonText': 'quitar cupón',
-        'cancelButtonText': 'cancelar'
-      }
-    );
-    if (!swalRes.value) return;
+    const swal = await this.swalProvider.showRemoveCouponConfirm();
+    if (!swal.value) return;
 
     try {
       this.loadingProvider.present();
@@ -509,46 +499,26 @@ export class PayTACheckoutPage {
     }).join(", ");
   }
 
-  deleteCard() {
-    const cardNumber = this.selectedCard.FirstSixDigits + '********' + this.selectedCard.LastFourDigits;
-
-    this.swalProvider.showConfirm(
-      'eliminar tarjeta',
-      'btnDeleteCardOk',
-      'volver',
-      'btnDeleteCardCancel',
-      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
-      '',
-      'warning'
-    );
-
-    let btn = document.getElementById("btnDeleteCardOk");
-    btn.addEventListener("click", () => {
-      Swal.clickCancel();
-      this.loadingProvider.present('Borrando...');
-      this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
-        this.cards = cards;
-        this.loadingProvider.dismiss();
-      }).catch(e => {
-        this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
-        this.loadingProvider.dismiss();
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CardsPage",
-          function: "deleteCard L94",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-    });
-    let btn2 = document.getElementById("btnDeleteCardCancel");
-    btn2.addEventListener("click", () => {
-      Swal.clickCancel();
-    });
+  async deleteCard() {
+    try {
+      const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
+      if (cards !== false) this.cards = cards;             
+    } catch(e) {
+      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "PayTACheckoutPage",
+        function: "deleteCard L96",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
+    this.loadingProvider.dismiss();
   }
+
   selectCreditCard(){
     this.loadingProvider.present();
     this.discounts = [];

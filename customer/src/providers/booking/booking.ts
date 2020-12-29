@@ -67,12 +67,11 @@ export class BookingProvider {
   }
 
   //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
-  deleteBooking(bookingId) {
-    this.generalProvider.getServerTime().then(time => {
-      return this.afs.doc('bookings/' + bookingId).update({
-        deleted: true,
-        cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()
-      });
+  async deleteBooking(bookingId) {
+    const time = await this.generalProvider.getServerTime();
+    return this.afs.doc('bookings/' + bookingId).update({
+      deleted: true,
+      cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()
     });
   }
 

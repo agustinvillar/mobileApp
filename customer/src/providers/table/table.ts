@@ -331,7 +331,7 @@ export class TableProvider {
       this.storeProvider.getStoreById(storeId).then(store => {
         this.storeProvider.setCurrentStore(store);
         this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
-        resolve();
+        resolve(null);
       }, err => {
         reject(err);
       });
@@ -341,7 +341,7 @@ export class TableProvider {
   getTableByQRCode(code: string, storeId) {
     return new Promise<any>((resolve, reject) => {
       this.findTableByCode(Number(code), storeId).then(res => {
-        resolve();
+        resolve(null);
       }, err => {
         reject(err);
       })
@@ -354,7 +354,7 @@ export class TableProvider {
         let fam: any = res;
         this.currentTableFamily = fam;
         this.findTableByCode(Number(tableCode), fam.storeId).then(res => {
-          resolve();
+          resolve(null);
         }, err => {
           reject(err);
         });
