@@ -351,7 +351,8 @@
               <ion-row>
                 <ion-col class="category-name"
                   [ngClass]="{categoryNameFullWidth: !category.fileName, 
-                    categoryFirstResize:category.fileName && category.name.length>=13}">
+                    categoryFirstResize:category.fileName && category.name.length>=13}"
+                    id="{{category.id}}">
                   {{ category.name }}
                 </ion-col>
                 <ion-col class="background-category" *ngIf="category.fileName"
@@ -394,7 +395,7 @@
             <div *ngIf="navigation==2 || navigation==3">
               <div *ngIf="!category.collapsed">
                 <ion-card *ngFor="let item of category.items; let i = index" (tap)="viewItem(item)">
-                  <ion-item id="{{item.id}}">
+                  <ion-item>
                     <ion-thumbnail no-margin item-start
                       *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB"
                       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
