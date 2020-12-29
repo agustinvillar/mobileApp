@@ -98,6 +98,7 @@ export class CloseTableCheckoutPage {
   famOrders:any;
   paymentCoupons: OfferCupon[];
   offerPageModal: Modal;
+  tableOpeningToShow:TableOpening;
 
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
@@ -573,7 +574,6 @@ export class CloseTableCheckoutPage {
         'tableOpening': this.tableOpening
       });
       await this.calculateTotalToPay();
-      this.loadingProvider.dismiss();
       this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);    
     } catch (e) {
       this.loadingProvider.dismiss();
@@ -593,7 +593,7 @@ export class CloseTableCheckoutPage {
   }
 
   async calculateTotalToPay() {
-    this.loadingProvider.present();
+    await this.loadingProvider.present();
     if (!this.tableOpening || this.tableOpening.closed) return;
 
     this.resetTableOpeningTip();
@@ -606,13 +606,15 @@ export class CloseTableCheckoutPage {
     await this.getDiscounts();
 
     if (this.tableOpening.payingForAll) {
-      this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
+      await this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
+      await this.getDiscounts();
+      await this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
     } else {
-      this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
+      this.tableOpening.totalToPay = await this.tableProvider.calculateTotalToPay(this.tableOpening);
     }
-
     this.totalToPay = this.tableOpening.totalPaidByClient;
-    await this.hideLoader();
+    this.tableOpeningToShow = this.commonCodeProvider.cloneObject(this.tableOpening);
+    await this.loadingProvider.dismiss();
   }
 
   async unsetPromoCode() {
@@ -620,14 +622,13 @@ export class CloseTableCheckoutPage {
     if (!swal.value) return;
 
     try {
-      this.loadingProvider.present();
+      await this.loadingProvider.present();
       await this.offerCuponProvider.transactionCouponUpdate({ 
         'coupon': this.tableOpening.offerCupon, 
         'action': Enums.UpdateType.REMOVE,
         'tableOpening': this.tableOpening
       });
       await this.calculateTotalToPay();
-      this.loadingProvider.dismiss();
     } catch (error) {
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error, 'error');
