@@ -91,11 +91,11 @@ export class TableProvider {
     return false;
   }
 
-  calculateCupon(tableOpening, totalToPay) {
-    if (tableOpening.offerCupon.discountNumber) {
-      tableOpening.discountAmmount = Math.min(totalToPay, tableOpening.offerCupon.discountNumber);
-    } else if (tableOpening.offerCupon.discountPercent && tableOpening.offerCupon.discountPercent > 0 && tableOpening.offerCupon.discountPercent < 100) {
-      tableOpening.discountAmmount = totalToPay * tableOpening.offerCupon.discountPercent / 100;
+  calculateCupon(tableOpening, offerCupon, totalToPay) {
+    if (offerCupon.discountNumber) {
+      tableOpening.discountAmmount = Math.min(totalToPay, offerCupon.discountNumber);
+    } else if (offerCupon.discountPercent && offerCupon.discountPercent > 0 && offerCupon.discountPercent < 100) {
+      tableOpening.discountAmmount = totalToPay * offerCupon.discountPercent / 100;
     }
   }
 
@@ -137,8 +137,8 @@ export class TableProvider {
       if (!tableOpening.offerCupon) {
         tableOpening.discountAmmount = 0;
       } else {
-        if (!tableOpening.payingForAll && tableOpening.offerCupon) {
-          this.calculateCupon(tableOpening, totalToPay);
+        if (!tableOpening.payingForAll && !tableOpening.paidByOther && tableOpening.offerCupon) {
+          this.calculateCupon(tableOpening, tableOpening.offerCupon, totalToPay);
           if (tableOpening.discountAmmount) totalToPay = (totalToPay - tableOpening.discountAmmount);
         }
       }
@@ -175,6 +175,7 @@ export class TableProvider {
     let cutleryAmount = 0;
     let artisticCutleryNumber = 0;
     let totalToPayWithSurcharge = 0;
+    let findCuponInFam;
     let propina = 0;
 
     if (!tableOpeningPaying) {
@@ -189,6 +190,7 @@ export class TableProvider {
       for (let tableOpening of family.tableOpenings) {
         if (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash && !tableOpening.paymentId)) {
           totalToPay += this.calculateTotalToPay(tableOpening);
+          if(tableOpening.offerCupon) findCuponInFam = tableOpening.offerCupon;
           if (this.currentTableFamily.culteryPricePerHead > 0) {
             cutleryAmount += tableOpening.culteryPriceAmount;
           }
@@ -203,8 +205,11 @@ export class TableProvider {
         tableOpeningPaying.artisticCutleryTotal = culteryPriceArtistic * artisticCutleryNumber;
         tableOpeningPaying.artisticCutleryNumber = artisticCutleryNumber;
       }
-      if (tableOpeningPaying.offerCupon) this.calculateCupon(tableOpeningPaying, totalToPay);
-      if (tableOpeningPaying.discountAmmount) totalToPay = (totalToPay - tableOpeningPaying.discountAmmount);
+      if (findCuponInFam) this.calculateCupon(tableOpeningPaying, findCuponInFam, totalToPay);
+      if (tableOpeningPaying.discountAmmount){
+        totalToPay = (totalToPay - tableOpeningPaying.discountAmmount);
+        family.discountAmmount = tableOpeningPaying.discountAmmount;
+      }
       tableOpeningPaying.totalToPay = totalToPay;
       tableOpeningPaying.totalToPayWithSurcharge = totalToPay;
       this.calculateTip(tableOpeningPaying, totalToPay);
@@ -233,9 +238,10 @@ export class TableProvider {
         totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
         totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
         propina += tableOpening.propina;
+        if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
       }
-      if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
     }
+
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
     family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalPaidByClient);
