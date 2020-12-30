@@ -61,6 +61,7 @@ import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
+import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION } from '../providers/messages';
 
 // end import pages
 
@@ -617,7 +618,7 @@ export class MyApp {
       if (res) {
         let tableFamily = res;
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
-        this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
+        this.storeProvider.getStoreById(tableFamily.storeId).then(async st => {
           let store = st;
           if (tableFamily && openedTable) {
             if (tableFamily.pending && !openedTable.paymentId) {
@@ -629,19 +630,18 @@ export class MyApp {
               this.loadingProvider.present();
               this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
             } else if (openedTable.paidByOther && !openedTable.closed) {
-              this.loadingProvider.present();
+              await this.loadingProvider.dismiss();
+              this.loadingProvider.present(USER_IS_PAYING_FOR_YOU, false);
               this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTablePage) {
                 let consumption = openedTable.cashPaymentConfirmed ? true : false;
-                this.loadingProvider.dismiss();
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {
               if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
-                this.nav.setRoot(CloseTableCheckoutPage, { store: store })
-                this.loadingProvider.dismiss();
+                this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
               } else {
                 if(openedTable.isPayingFlow){
                   this.tableProvider.transactionIsOnPayPage(openedTable, false);
