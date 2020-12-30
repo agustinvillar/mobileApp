@@ -47,7 +47,7 @@ export class SettingsProvider {
         // this.minAllowedVersion = res.HUAWEI_VERSION;
         //toggle ANDROID
         this.minAllowedVersion = res.ANDROID_VERSION;
-        resolve();
+        resolve(null);
       });
     })
   }
