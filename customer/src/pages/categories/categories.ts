@@ -72,7 +72,6 @@ export class CategoriesPage {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
     this.store = this.navParams.get('store');
-    console.log(this.store);
     this.storeId = this.store.id;
     if (this.cart.store && this.cart.store.id != this.storeId) {
       this.cartProvider.clearCart();
