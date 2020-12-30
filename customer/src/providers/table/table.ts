@@ -140,6 +140,8 @@ export class TableProvider {
         if (!tableOpening.payingForAll && !tableOpening.paidByOther && tableOpening.offerCupon) {
           this.calculateCupon(tableOpening, tableOpening.offerCupon, totalToPay);
           if (tableOpening.discountAmmount) totalToPay = (totalToPay - tableOpening.discountAmmount);
+        }else{
+          tableOpening.discountAmmount = 0;
         }
       }
     }
@@ -162,6 +164,7 @@ export class TableProvider {
         if (discount.Type == 1) tableOpening.totalToPayWithSurcharge -= discount.Amount;
       }
     }
+    if(tableOpening.discountAmmount) tableOpening.totalToPayWithSurcharge += tableOpening.discountAmmount;
     tableOpening.totalToPay = this.commonCodeProvider.setToPositiveIfNegaviteAndRound(tableOpening.totalToPay);
     tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.setToPositiveIfNegaviteAndRound(tableOpening.totalToPayWithSurcharge);
     tableOpening.totalPaidByClient = this.commonCodeProvider.setToPositiveIfNegaviteAndRound(tableOpening.totalPaidByClient);
@@ -227,6 +230,7 @@ export class TableProvider {
           }
         }
       }
+      if(tableOpeningPaying.discountAmmount) tableOpeningPaying.totalToPayWithSurcharge += tableOpeningPaying.discountAmmount;
       tableOpeningPaying.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalPaidByClient);
       totalPaidByClient += tableOpeningPaying.totalPaidByClient;
     }
@@ -241,7 +245,6 @@ export class TableProvider {
         if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
       }
     }
-
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
     family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalPaidByClient);
