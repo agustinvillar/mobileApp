@@ -18,9 +18,9 @@ import * as Enums from '../../providers/enums';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
-import { 
-    ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, 
-    ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS 
+import {
+  ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY,
+  ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS
 } from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 import { NotificationProvider } from '../notification/notification';
@@ -54,11 +54,11 @@ export class TableProvider {
     this.subscriptionCurrentTableFamily = this.getTableFamilyFromId(id).subscribe(res => {
       this.currentTableFamily = res;
       this.currentTableOpening = this.getTableOpeningFromFamily();
-      this.storeProvider.getStoreById(this.currentTableFamily.storeId).then(res=>{
-        let aux:any = res;
-        if(aux.cutlery && aux.culteryPrice){
+      this.storeProvider.getStoreById(this.currentTableFamily.storeId).then(res => {
+        let aux: any = res;
+        if (aux.cutlery && aux.culteryPrice) {
           this.currentTableFamily.culteryPricePerHead = Number(aux.culteryPrice);
-        }else{
+        } else {
           this.currentTableFamily.culteryPricePerHead = 0;
         }
       })
@@ -91,64 +91,12 @@ export class TableProvider {
     return false;
   }
 
-
-  calculateTotalToPay(tableOpening: TableOpening) {
-    let totalToPay = 0;
-    for (let i = 0; i < tableOpening.orders.length; i++) {
-      if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
-        totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
-      }
+  calculateCupon(tableOpening, offerCupon, totalToPay) {
+    if (offerCupon.discountNumber) {
+      tableOpening.discountAmmount = Math.min(totalToPay, offerCupon.discountNumber);
+    } else if (offerCupon.discountPercent && offerCupon.discountPercent > 0 && offerCupon.discountPercent < 100) {
+      tableOpening.discountAmmount = totalToPay * offerCupon.discountPercent / 100;
     }
-    
-    if (totalToPay > 0 || this.currentTableFamily.hasActiveBookOrders) {
-      if (tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
-        tableOpening.cutleryPriceTotal = Number((this.currentTableFamily.culteryPricePerHead * tableOpening.culteryPriceAmount).toFixed(2));
-        totalToPay += tableOpening.cutleryPriceTotal;
-      } else {
-        tableOpening.cutleryPriceTotal = 0;
-      }
-      if(tableOpening.artisticCutleryNumber && tableOpening.artisticCutleryNumber > 0){
-        tableOpening.artisticCutleryTotal = this.currentTableFamily.artisticCutlery && tableOpening.artisticCutleryNumber ? Number((this.currentTableFamily.artisticCutlery * tableOpening.artisticCutleryNumber).toFixed(2)) : 0;
-        totalToPay += tableOpening.artisticCutleryTotal;
-      }else{
-        tableOpening.artisticCutleryTotal =  0;
-      }
-      if (!tableOpening.offerCupon) {
-        tableOpening.discountAmmount = 0;
-      } else {
-        if (tableOpening.offerCupon.discountNumber) {
-          tableOpening.discountAmmount = Math.min(totalToPay, tableOpening.offerCupon.discountNumber);
-        }else if (tableOpening.offerCupon.discountPercent && tableOpening.offerCupon.discountPercent > 0 && tableOpening.offerCupon.discountPercent < 100) {
-          tableOpening.discountAmmount = totalToPay * tableOpening.offerCupon.discountPercent / 100;
-        }
-
-        //Si aplica tocar el recargo.
-        const discountAmountSurcharge = Math.min(tableOpening.discountAmmount, totalToPay + tableOpening.surcharge);
-        if (tableOpening.surcharge && totalToPay <= discountAmountSurcharge && !tableOpening.payingForAll) {
-          tableOpening.surcharge = 0;
-          tableOpening.tipAmount = 0;
-          tableOpening.tipPercentage = 0;
-        }
-        
-        totalToPay = totalToPay - tableOpening.discountAmmount;
-      }
-    }
-
-    this.calculateTip(tableOpening, totalToPay);
-    tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
-    tableOpening.totalToPayWithSurcharge = totalToPay
-    if (tableOpening.surcharge){
-      tableOpening.totalPaidByClient += tableOpening.surcharge;
-      tableOpening.totalToPayWithSurcharge += tableOpening.surcharge;
-    }
-    if (tableOpening.discounts) {
-      for (let discount of tableOpening.discounts) {
-        tableOpening.totalPaidByClient -= discount.Amount;
-        if(discount.Type == 1) tableOpening.totalToPayWithSurcharge -= discount.Amount;
-      }
-    }
-    tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpening.totalPaidByClient);
-    return totalToPay;
   }
 
   calculateTip(tableOpening, totalToPay) {
@@ -165,6 +113,64 @@ export class TableProvider {
     tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
   }
 
+
+  calculateTotalToPay(tableOpening: TableOpening) {
+    let totalToPay = 0;
+    for (let i = 0; i < tableOpening.orders.length; i++) {
+      if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
+        totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
+      }
+    }
+    if (totalToPay > 0 || this.currentTableFamily.hasActiveBookOrders) {
+      if (tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
+        tableOpening.cutleryPriceTotal = Number((this.currentTableFamily.culteryPricePerHead * tableOpening.culteryPriceAmount).toFixed(2));
+        totalToPay += tableOpening.cutleryPriceTotal;
+      } else {
+        tableOpening.cutleryPriceTotal = 0;
+      }
+      if (tableOpening.artisticCutleryNumber && tableOpening.artisticCutleryNumber > 0) {
+        tableOpening.artisticCutleryTotal = this.currentTableFamily.artisticCutlery && tableOpening.artisticCutleryNumber ? Number((this.currentTableFamily.artisticCutlery * tableOpening.artisticCutleryNumber).toFixed(2)) : 0;
+        totalToPay += tableOpening.artisticCutleryTotal;
+      } else {
+        tableOpening.artisticCutleryTotal = 0;
+      }
+      if (!tableOpening.offerCupon) {
+        tableOpening.discountAmmount = 0;
+      } else {
+        if (!tableOpening.payingForAll && !tableOpening.paidByOther && tableOpening.offerCupon) {
+          this.calculateCupon(tableOpening, tableOpening.offerCupon, totalToPay);
+          if (tableOpening.discountAmmount) totalToPay = (totalToPay - tableOpening.discountAmmount);
+        }else{
+          tableOpening.discountAmmount = 0;
+        }
+      }
+    }
+    this.calculateTip(tableOpening, totalToPay);
+    if (totalToPay <= 0) {
+      tableOpening.surcharge = 0;
+      tableOpening.tipAmount = 0;
+      tableOpening.tipPercentage = 0;
+      totalToPay = 0;
+    }
+    tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
+    tableOpening.totalToPayWithSurcharge = totalToPay
+    if (tableOpening.surcharge && totalToPay > 0) {
+      tableOpening.totalPaidByClient += tableOpening.surcharge;
+      tableOpening.totalToPayWithSurcharge += tableOpening.surcharge;
+    }
+    if (tableOpening.discounts) {
+      for (let discount of tableOpening.discounts) {
+        tableOpening.totalPaidByClient -= discount.Amount;
+        if (discount.Type == 1) tableOpening.totalToPayWithSurcharge -= discount.Amount;
+      }
+    }
+    if(tableOpening.discountAmmount) tableOpening.totalToPayWithSurcharge += tableOpening.discountAmmount;
+    tableOpening.totalToPay = this.commonCodeProvider.setToPositiveIfNegaviteAndRound(tableOpening.totalToPay);
+    tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.setToPositiveIfNegaviteAndRound(tableOpening.totalToPayWithSurcharge);
+    tableOpening.totalPaidByClient = this.commonCodeProvider.setToPositiveIfNegaviteAndRound(tableOpening.totalPaidByClient);
+    return totalToPay;
+  }
+
   async calculateTotalToPayFamily(family: TableOpeningFamily, tableOpeningPaying: TableOpening) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
@@ -172,7 +178,8 @@ export class TableProvider {
     let cutleryAmount = 0;
     let artisticCutleryNumber = 0;
     let totalToPayWithSurcharge = 0;
-    let propina =0;
+    let findCuponInFam;
+    let propina = 0;
 
     if (!tableOpeningPaying) {
       tableOpeningPaying = family.tableOpenings.find(to => {
@@ -186,6 +193,7 @@ export class TableProvider {
       for (let tableOpening of family.tableOpenings) {
         if (tableOpening.id == tableOpeningPaying.id || (!tableOpening.isPayingFlow && !tableOpening.confirmationCash && !tableOpening.paymentId)) {
           totalToPay += this.calculateTotalToPay(tableOpening);
+          if(tableOpening.offerCupon) findCuponInFam = tableOpening.offerCupon;
           if (this.currentTableFamily.culteryPricePerHead > 0) {
             cutleryAmount += tableOpening.culteryPriceAmount;
           }
@@ -196,22 +204,35 @@ export class TableProvider {
       tableOpeningPaying.totalToPayWithSurcharge = totalToPayWithSurcharge;
       tableOpeningPaying.culteryPriceAmount = cutleryAmount;
       tableOpeningPaying.cutleryPriceTotal = this.currentTableFamily.culteryPricePerHead * cutleryAmount;
-      if (culteryPriceArtistic){
+      if (culteryPriceArtistic) {
         tableOpeningPaying.artisticCutleryTotal = culteryPriceArtistic * artisticCutleryNumber;
         tableOpeningPaying.artisticCutleryNumber = artisticCutleryNumber;
       }
+      if (findCuponInFam) this.calculateCupon(tableOpeningPaying, findCuponInFam, totalToPay);
+      if (tableOpeningPaying.discountAmmount){
+        totalToPay = (totalToPay - tableOpeningPaying.discountAmmount);
+        family.discountAmmount = tableOpeningPaying.discountAmmount;
+      }
       tableOpeningPaying.totalToPay = totalToPay;
+      tableOpeningPaying.totalToPayWithSurcharge = totalToPay;
       this.calculateTip(tableOpeningPaying, totalToPay);
       tableOpeningPaying.totalPaidByClient = tableOpeningPaying.totalToPayWithPropina;
       propina += tableOpeningPaying.propina;
-      if (tableOpeningPaying.surcharge) tableOpeningPaying.totalPaidByClient += tableOpeningPaying.surcharge;
+      if (tableOpeningPaying.surcharge && totalToPay > 0) {
+        tableOpeningPaying.totalPaidByClient += tableOpeningPaying.surcharge;
+        tableOpeningPaying.totalToPayWithSurcharge += tableOpeningPaying.surcharge;
+      }
       if (tableOpeningPaying.discounts) {
         for (let discount of tableOpeningPaying.discounts) {
           tableOpeningPaying.totalPaidByClient -= discount.Amount;
+          if (discount.Type == 1) {
+            tableOpeningPaying.totalToPayWithSurcharge -= discount.Amount;
+          }
         }
       }
+      if(tableOpeningPaying.discountAmmount) tableOpeningPaying.totalToPayWithSurcharge += tableOpeningPaying.discountAmmount;
       tableOpeningPaying.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalPaidByClient);
-      totalPaidByClient+=tableOpeningPaying.totalPaidByClient;
+      totalPaidByClient += tableOpeningPaying.totalPaidByClient;
     }
     family.discountAmmount = 0;
     for (let tableOpening of family.tableOpenings) {
@@ -221,14 +242,14 @@ export class TableProvider {
         totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
         totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
         propina += tableOpening.propina;
+        if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
       }
-      if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
     family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalPaidByClient);
     family.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPayWithSurcharge);
-    family.propina = this.commonCodeProvider.roundNumberTwoDecimals(propina); 
+    family.propina = this.commonCodeProvider.roundNumberTwoDecimals(propina);
   }
 
   evaluateCulteryInFamily(family: TableOpeningFamily, tableOpening?) {
@@ -237,16 +258,16 @@ export class TableProvider {
     let remainingToPay = family.tableOpenings.length;
     family.tableOpenings.forEach(to => {
       if (to.id != this.currentTableOpening.id && (to.closed || to.isPayingFlow || to.confirmationCash || to.paymentId)) {
-        tablesPaid += this.commonCodeProvider.numExists(to.culteryPriceAmount)? to.culteryPriceAmount : 1;
+        tablesPaid += this.commonCodeProvider.numExists(to.culteryPriceAmount) ? to.culteryPriceAmount : 1;
         remainingToPay--;
-        if (this.commonCodeProvider.numExists(family.artisticCutleryNumber) && family.artisticCutleryNumber > 0) tablesPaidArtisticCount+=to.artisticCutleryNumber;
+        if (this.commonCodeProvider.numExists(family.artisticCutleryNumber) && family.artisticCutleryNumber > 0) tablesPaidArtisticCount += to.artisticCutleryNumber;
       } else if (to.id != this.currentTableOpening.id && (!to.orders || to.orders.length <= 0)) {
         remainingToPay--;
       }
     });
     for (let to of family.tableOpenings) {
       if ((to.id == this.currentTableOpening.id || (!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId) && to.orders && to.orders.length > 0)) {
-        if ((family.cutlery- tablesPaid) > 0) {
+        if ((family.cutlery - tablesPaid) > 0) {
           to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? this.commonCodeProvider.roundNumberTwoDecimals((family.cutlery - tablesPaid) / remainingToPay) : 0;
           if (tableOpening && to.id == tableOpening.id) {
             tableOpening.culteryPriceAmount = to.culteryPriceAmount;
@@ -254,15 +275,15 @@ export class TableProvider {
         } else {
           to.culteryPriceAmount = 0;
         }
-        if ((family.artisticCutleryNumber - tablesPaidArtisticCount )> 0) {
-          to.artisticCutleryNumber = (family.artisticCutleryNumber && family.artisticCutleryNumber > 0) ? this.commonCodeProvider.roundNumberTwoDecimals((family.artisticCutleryNumber - tablesPaidArtisticCount) / remainingToPay): 0;
+        if ((family.artisticCutleryNumber - tablesPaidArtisticCount) > 0) {
+          to.artisticCutleryNumber = (family.artisticCutleryNumber && family.artisticCutleryNumber > 0) ? this.commonCodeProvider.roundNumberTwoDecimals((family.artisticCutleryNumber - tablesPaidArtisticCount) / remainingToPay) : 0;
           if (tableOpening && to.id == tableOpening.id) {
             tableOpening.artisticCutleryNumber = to.artisticCutleryNumber;
           }
         } else {
           to.artisticCutleryNumber = 0;
         }
-      }else if(!to.closed && to.orders && to.orders.length == 0){
+      } else if (!to.closed && to.orders && to.orders.length == 0) {
         to.artisticCutleryNumber = 0;
         to.culteryPriceAmount = 0;
       }
@@ -373,7 +394,7 @@ export class TableProvider {
       } else {
         this.events.publish('foundTableToOpenQR', null);
       }
-    }).catch(err=>{
+    }).catch(err => {
       throw err;
     })
   }
@@ -418,17 +439,17 @@ export class TableProvider {
         });
       });
     } else {
-      if(bookId) {
+      if (bookId) {
         return this.orderProvider.getBookingOrders(bookId).then(res => {
-         return this.registerNewFamily(tableOpening, bookId,openingObservations,res?this.checkIfActiveBookingOrders(res):false);
+          return this.registerNewFamily(tableOpening, bookId, openingObservations, res ? this.checkIfActiveBookingOrders(res) : false);
         });
-      }else{
-        return this.registerNewFamily(tableOpening, bookId,openingObservations,false);
+      } else {
+        return this.registerNewFamily(tableOpening, bookId, openingObservations, false);
       }
     }
   }
 
-  registerNewFamily(tableOpening, bookId,openingObservations,hasActiveBookOrders){
+  registerNewFamily(tableOpening, bookId, openingObservations, hasActiveBookOrders) {
     return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null, hasActiveBookOrders).then(res => {
       this.initializeAndAddNotification();
       this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumber);
@@ -505,7 +526,7 @@ export class TableProvider {
   }
 
   transactionIsOnPayPage(tableOpening, paying, fam?) {
-    return firebase.firestore().runTransaction(t => {      
+    return firebase.firestore().runTransaction(t => {
       let id;
       if (this.currentTableFamily) {
         id = this.currentTableFamily.id;
@@ -579,7 +600,7 @@ export class TableProvider {
             pending: true,
             storeId: this.currentTableFamily.storeId,
             tableNumber: this.currentTableFamily.tableNumberId,
-            tableNumberToShow: this.currentTableFamily.tableNumberToShow?this.currentTableFamily.tableNumberToShow:this.currentTableFamily.tableNumberId,
+            tableNumberToShow: this.currentTableFamily.tableNumberToShow ? this.currentTableFamily.tableNumberToShow : this.currentTableFamily.tableNumberId,
             isPOS: posPay
           })
         })
@@ -662,7 +683,7 @@ export class TableProvider {
   evaluateIfClose(family, userId, paidForAll) {
     let closed = true;
     for (let to of family.tableOpenings) {
-      closed = closed && (to.userId == userId || to.closed || (paidForAll && to.paidByOther) || !to.orders || to.orders.length==0);
+      closed = closed && (to.userId == userId || to.closed || (paidForAll && to.paidByOther) || !to.orders || to.orders.length == 0);
     }
     return closed;
   }
@@ -706,7 +727,7 @@ export class TableProvider {
     this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
       tableId: tableOpening.id,
       tableNumber: tableOpening.tableNumber,
-      tableNumberToShow: tableOpening.tableNumberToShow?tableOpening.tableNumberToShow:tableOpening.tableNumber,
+      tableNumberToShow: tableOpening.tableNumberToShow ? tableOpening.tableNumberToShow : tableOpening.tableNumber,
       closedAt: tableOpening.closedAt,
       userName: tableOpening.userName,
       dismissed: false,
@@ -905,7 +926,7 @@ export class TableProvider {
     const orders = table.orders;
     if (orders) {
       for (let i = 0; i < orders.length; i++) {
-        if (orders[i].status !== Enums.orderStatus.Cancelado) return true;        
+        if (orders[i].status !== Enums.orderStatus.Cancelado) return true;
       }
     }
     return false;
