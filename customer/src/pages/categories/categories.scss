@@ -1,4 +1,87 @@
 page-categories {
+  ion-slides {
+    height: 35vh;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: auto;
+
+    .swiper-container {
+      border-radius: 12px 12px 0 0;
+      overflow-x: hidden;
+    }
+
+    ion-slide {
+      background-repeat: no-repeat;
+      background-size: cover;
+
+      .slide-zoom {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        align-self: flex-start;
+        text-align: start;
+        padding: 0.3rem 0 0 0.5rem;
+        color: color($colors, white);
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.6797093837535014) 100%);
+
+        .slide-header {
+          flex-grow: unset;
+          padding-top: 0.8rem;
+
+          h1 {
+            font-size: 3.6rem;
+          }
+
+          img {
+            padding-right: 0.8rem;
+            max-width: unset;
+          }
+        }
+
+        .slide-main {
+          flex: 1;
+
+          ion-icon {
+            font-size: 2.2rem;
+          }
+        }
+
+        .slide-footer {
+          flex-grow: unset;
+
+          .info-badge {
+            border-radius: 1.2rem;
+            padding: 0.4rem 1rem;
+            font-family: Poppins;
+            font-size: 1.2rem;
+            font-weight: 500;
+          }
+
+          .share-icon-container {
+            align-self: flex-end;
+            text-align: end;
+
+            img {
+              padding: 0 0.8rem 0.8rem;
+            }
+          }
+        }
+
+        ion-col {
+          padding-top: 0;
+          padding-bottom: 0;
+        }
+      }
+    }
+  }
+
+  .no-image-cover {
+    height: 35vh;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: auto;
+    padding: 0 1.4rem;
+  }
   .menu-container {
     flex: 1;
     margin: 1rem 0;
