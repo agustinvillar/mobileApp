@@ -19,9 +19,12 @@ export const ERROR_WRONG_STORE_COUPON = "El cupón no puede ser utilizado en és
 export const ERROR_TABLE_WITH_COUPON = "Solo puedes usar un cupón por mesa.";
 export const ERROR_INVALID_CODE = "Código inválido. Vuelve a intentarlo o espera unos segundos.";
 export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por cerrar.";
+export const ERROR_STORE_CLOSED = "El restaurante está cerrado.";
+export const ERROR_MARKET_CLOSED = "El mercado está cerrado.";
 export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";
 export const ERROR_STORE_NOT_EXISTS = "El restaurante no existe.";
 export const ERROR_STORE_IS_EDITING = "El restaurante no está disponible momentáneamente.";
+export const ERROR_STORE_UNAVAILABLE = "El restaurante no está disponible en éste momento. Por favor intente más tarde.";
 export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';
 export const ERROR_WRONG_STORE = 'La mesa que está escaneando no corresponde al restaurante que seleccionó';
 
