@@ -36,11 +36,13 @@ export class ItemProvider {
     let recommendedSub = this.getAllRecommended().subscribe(res => {
       this.allRecommendedItems = res;
     });
-    this.storeProvider.listenToRestoMenus().subscribe((res: RestoMenu[]) => {
-      if (res && res.length>0) this.allMenus = res;
+    this.storeProvider.listenToRestoMenus().subscribe(() => {
+      this.getPreLoadedMenus();
+      this.getRestoMenus();
     });
-    this.storeProvider.listenToPreLoadedMenus().subscribe((res: PreLoadedMenu[]) => {
-      if (res && res.length>0) this.allPreloadedMenus = res;
+    this.storeProvider.listenToPreLoadedMenus().subscribe(() => {
+      this.getPreLoadedMenus();
+      this.getRestoMenus();
     });
 
     this.subscriptionsArray.push(recommendedSub);
@@ -79,16 +81,14 @@ export class ItemProvider {
   }
 
   getPreLoadedMenus() {
-    this.storeProvider.getAllPreLoadedMenusOnce().then(res => {
-      let aux: any = res;
-      if(aux && aux.length>0) this.allPreloadedMenus = aux;
+    this.storeProvider.getAllPreLoadedMenusOnce().then((res: PreLoadedMenu[]) => {
+      if(res && res.length>0) this.allPreloadedMenus = res;
     })
   }
 
   getRestoMenus() {
-    this.storeProvider.getAllRestoMenus().then(res => {
-      let aux: any = res;
-      if(aux && aux.length>0) this.allMenus = aux;
+    this.storeProvider.getAllRestoMenus().then((res: RestoMenu[]) => {
+      if(res && res.length>0) this.allMenus = res;
     })
   }
 
