@@ -413,13 +413,10 @@ export class CategoriesPage {
   collpase(category) {
     category.collapsed = !category.collapsed;
     if (!category.collapsed) {
-      let lastItem = category.items[category.items.length - 1];
-      if (lastItem) {
-        setTimeout(() => {
-          let y = document.getElementById(lastItem.id);
-          y.scrollIntoView()
-        }, 100);
-      }
+      setTimeout(() => {
+        let y = document.getElementById(category.id);
+        y.scrollIntoView()
+      }, 100);
     }
   }
 

@@ -1,6 +1,8 @@
 export const ERROR_CHECK_NETWORK = 'Por favor, verifique su conexión a Internet antes de continuar utilizando Menoo.';
 export const ERROR_APP_UNAVAILABLE = 'Menoo no está disponible en éste momento, intente más tarde.';
 export const ERROR_NEW_VERSION_AVAILABLE = 'Su versión actual no coincide con la última versión disponible, por favor actualice la aplicación para continuar.';
+export const ERROR_ANOTHER_DEVICE_LOGIN = 'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.';
+export const ERROR_USER_NOT_VERIFIED = 'Su usuario no ha sido verificado, por favor revise su mail.';
 
 export const ERROR_LOGIN = "No se ha podido iniciar sesión. Intenta nuevamente o con otro método.";
 export const EXPIRED_SESSION = "La sesión ha expirado";
