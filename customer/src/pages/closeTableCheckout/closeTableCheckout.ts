@@ -152,6 +152,7 @@ export class CloseTableCheckoutPage {
         }
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
+          await this.loading.dismiss();
           this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
         }
         if (this.tableOpening.cashPaymentConfirmed) {
