@@ -72,7 +72,6 @@ import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
 import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
 import { ChatsPage } from '../pages/chats/chats';
-import { FavoritePage } from '../pages/favorite/favorite';
 import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
@@ -199,7 +198,6 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     MaphmsPage,
     ResetpasswordPage,
     FiltersPage,
-    FavoritePage,
     MapPage,
     HomePage,
     HelpPage,
@@ -311,7 +309,6 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     MapPage,
     HelpPage,
     HelpTakeAwayPage,
-    FavoritePage,
     HomePage,
     HomeSelectorPage,
     ItemPage,

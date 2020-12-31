@@ -96,8 +96,6 @@
     "cordova-sqlite-storage": "^4.0.0",
     "cordova-support-android-plugin": "^1.0.2",
     "cordova-support-google-services": "^1.4.1",
-    "cordova-universal-links-plugin": "^1.2.1",
-    "cordova-universal-links-plugin-fix": "1.2.1",
     "cordova-wheel-selector-plugin": "^1.1.3",
     "cordova.plugins.diagnostic": "^5.0.1",
     "es6-promise-plugin": "^4.2.2",
@@ -173,7 +171,6 @@
         "ANDROID_HOST": " ",
         "ANDROID_PATHPREFIX": "/"
       },
-      "cordova-universal-links-plugin": {},
       "kommunicate-cordova-plugin": {},
       "cordova-plugin-network-information": {},
       "cordova-open-native-settings": {},

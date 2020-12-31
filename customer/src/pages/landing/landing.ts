@@ -31,10 +31,8 @@ export class LandingPage {
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
-    private analyticsProvider: AnalyticsProvider, public tableProvider:TableProvider,
-    private app:App
+    private analyticsProvider: AnalyticsProvider, public tableProvider:TableProvider, private app:App
   ) {
-
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
@@ -70,7 +68,7 @@ export class LandingPage {
       let component =  this.app.getActiveNav().getActive().component
       if(component == ModalCmp) component =  this.app.getActiveNav().getActive().data.component;
       if (component != SelectBookingPage && component!=ModalJoinTablePage && component!=QrScannerPage) this.checkBook();
-    })
+    });
   }
 
   ionViewWillLeave() {
