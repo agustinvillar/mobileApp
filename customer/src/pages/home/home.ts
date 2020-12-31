@@ -103,7 +103,7 @@ export class HomePage {
   clickedInputCode = false;
   tables: Array<Table>;
   listWithFilter: any;
-  itemList: any;
+  itemList: any = [];
   isFifteenDaysOld: boolean;
 
 
@@ -279,9 +279,6 @@ export class HomePage {
         this.hideLoader();
       });
     });
-    this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
-      this.itemList = res;      
-    })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
       this.initStores().then(()=>{
@@ -521,35 +518,32 @@ export class HomePage {
       isOpenFilter: this.filterOpen,
       favoritesFilter: this.filterFavorites,
     });
-    filterModal.onDidDismiss(data => {
-      this.setDelay();
-      if (data != null) {
-        if (data != "dismiss") {
-
-          this.filterAvailable = data.availability;
-          this.filterOpen = data.open;
-          this.filterPromotions = data.promotions;
-          this.filterDiscounts = data.discounts;
-          this.priceRange = data.priceRange;
-          if (this.priceRange.upper != 2500 || this.priceRange.lower != 100)
-            this.filterPriceRange = true;
-          this.filterHyper = data.hyper;
-          this.filterDiabetic = data.diabetic;
-          this.filterCeliac = data.celiac;
-          this.servicesFilters = data.services;
-          this.moodFilters = data.moods;
-          if (data.sort && data.sort != '') {
-            this.setCurrentFilter(data.sort);
-          }
+    filterModal.onDidDismiss(async data => {      
+      if (data != null && data != "dismiss") {
+        this.filterAvailable = data.availability;
+        this.filterOpen = data.open;
+        this.filterPromotions = data.promotions;
+        this.filterDiscounts = data.discounts;
+        this.priceRange = data.priceRange;
+        if (this.priceRange.upper != 2500 || this.priceRange.lower != 100) 
+          this.filterPriceRange = true;
+        this.filterHyper = data.hyper;
+        this.filterDiabetic = data.diabetic;
+        this.filterCeliac = data.celiac;
+        this.servicesFilters = data.services;
+        this.moodFilters = data.moods;
+        if (data.sort && data.sort != '') {
+          this.setCurrentFilter(data.sort);
         }
+        if (this.filterPromotions) await this.getAllItems();
       }
+      this.setDelay();     
       this.applyFilters();
     });
     filterModal.present();
   }
 
   async initStores() {    
-    this.itemList = this.itemProvider.getAllMemoryNoStore();
     this.applyViewToRestosList();
     this.setStoreExtraData();
     await this.checkUserPositionAndApplyView();
@@ -694,10 +688,14 @@ export class HomePage {
     });
   }
 
-  triggerInput(ev: any) {
+  async triggerInput(ev: any) {
     // Reset items back to all of the items
     //this.initStores(this.staticStoreProvider,this.staticCategoryProvider);
     // set val to the value of the searchbar
+    
+    // uncomment to search by items
+    // await this.getAllItems(); 
+    
     let val = ev.target.value;
     this.searchTerm = val;
     this.resetFilters(true);
@@ -716,7 +714,7 @@ export class HomePage {
     }
   }
 
-  async filterBySearchTerm(searchTerm: String) {
+  filterBySearchTerm(searchTerm: String) {
     let aux = this.itemList.filter((item: Item) => {
       // fix para items viejos con category como Object en vez de String
       let category;
@@ -826,11 +824,19 @@ export class HomePage {
     });
   }
 
+  async getAllItems() {
+    if (!this.itemList) {
+      this.loadingProvider.present();
+      this.itemList = await this.itemProvider.getAllItems(); 
+      this.loadingProvider.dismiss();
+    }
+  }
+
   async filterByPromotions() {
     this.filteredStoreList = await this.getIfStoreHasCatOrItemsWithPromotions();
   }
 
-  async getIfStoreHasCatOrItemsWithPromotions() {
+  getIfStoreHasCatOrItemsWithPromotions() {
     let filterAux = [];
     let allMenus = this.itemProvider.getAllMenus();
     let allPreloadedMenus = this.itemProvider.getAllPreloadedMenus();
