@@ -1,7 +1,6 @@
 page-about {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
-
   ion-slides {
     height: 35vh;
     background-position: center;
@@ -12,11 +11,10 @@ page-about {
       border-radius: 12px 12px 0 0;
       overflow-x: hidden;
     }
-
     ion-slide {
       background-repeat: no-repeat;
       background-size: cover;
-
+      
       .slide-zoom {
         display: flex;
         flex-direction: column;
@@ -25,33 +23,27 @@ page-about {
         text-align: start;
         padding: 0.3rem 0 0 0.5rem;
         color: color($colors, white);
-        background: linear-gradient(0deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.6797093837535014) 100%);
-
+        background: linear-gradient(0deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6797093837535014) 100%);
+  
         .slide-header {
           flex-grow: unset;
           padding-top: 0.8rem;
-
           h1 {
             font-size: 3.6rem;
           }
-
           img {
             padding-right: 0.8rem;
             max-width: unset;
           }
         }
-
         .slide-main {
           flex: 1;
-
           ion-icon {
             font-size: 2.2rem;
           }
         }
-
         .slide-footer {
           flex-grow: unset;
-
           .info-badge {
             border-radius: 1.2rem;
             padding: 0.4rem 1rem;
@@ -59,17 +51,14 @@ page-about {
             font-size: 1.2rem;
             font-weight: 500;
           }
-
           .share-icon-container {
             align-self: flex-end;
             text-align: end;
-
             img {
               padding: 0 0.8rem 0.8rem;
             }
           }
         }
-
         ion-col {
           padding-top: 0;
           padding-bottom: 0;
@@ -87,7 +76,7 @@ page-about {
   }
 
   ion-segment {
-    .segment-button {
+    .segment-button { 
       ion-label {
         font-size: 16px !important;
         text-transform: capitalize;
@@ -97,16 +86,13 @@ page-about {
 
   .info-container {
     flex: 1;
-
     .promotions-row {
       margin-top: 1rem;
-
       ion-chip {
         background-color: transparent !important;
         border: solid 1px color($colors, primary);
       }
     }
-
     .store-info {
       font-size: 1.6rem;
       margin-bottom: 1.6rem;
@@ -117,139 +103,65 @@ page-about {
         p {
           font-size: 1.4rem;
         }
-
         .img-col {
           flex-grow: unset;
-
           img {
             max-width: unset;
           }
         }
-
-        .icon-col {
+        .icon-col { 
           flex-grow: unset;
           white-space: nowrap;
           font-weight: 600;
           font-size: 1.6rem;
         }
       }
-
       .mapCanvas {
         height: 34vh;
       }
-
+  
     }
   }
 
   .menu-container {
+    flex: 1;
     margin: 1rem 0;
     font-size: 1.6rem;
 
     .category-container {
-
-      .categoryExtended{
-        border: 1px #E0E0E0 solid;
-        background-color:none;
-        color:#575757!important;
+      .item-title {
+        font-family: Isidora;
+        font-size: 2rem;
+        font-weight: 600;
       }
-
-      .categoryCollapsed{
-        border: 1px #FFE7DC solid;
-        background-color:#FFEEE7;
-        color:#FF580A;
-      }
-
-      .itemTitleSimplemenu{
-        border: 1px #E0E0E0 solid;
-        background-color:none;
-        color:#FF580A;
-      }
-
-      .genericTitle {
-        border-radius: 4px 4px 4px 4px;
-        margin-bottom: 4px;
-        min-height: 7rem !important;
-        vertical-align: middle;
-       
-        ion-row{
-          min-height: inherit !important;
-          vertical-align: middle;
-        }
-
-        .category-name {
-          max-width: 73%;
-          overflow-wrap: break-word;
-          max-height: 88%;
-          padding-top:7%;
-          padding-bottom:5%;
-          font-family: Isidora;
-          font-size: 2.3rem;
-          font-weight: 500;
-          padding-left: 5%;
-        }
-
-        .categoryFirstResize{
-          font-size: 1.6rem;
-        }
-
-        .categorySecondResize{
-          font-size: 1.4rem;
-        }
-
-        .categoryThirdResize{
-          font-size: 1.2rem;
-        }
-
-        .categoryNameFullWidth{
-          max-width: 100%!important;
-        }
-
-        .background-category {
-          background-size: 145%!important;
-          background-repeat: no-repeat;
-          background-position-x: 10%;
-          background-position-y: 90%;
-          max-height: 100%;
-          min-width: 27%;
-          max-width: 25%;
-        }
-
-      }
-
-
+  
       ion-card {
         ion-item {
           background-color: color($colors, secondary) !important;
           padding: 0 !important;
-
+          
           ion-thumbnail {
             margin: 0 !important;
             background-position: center;
             background-size: cover;
-
-            img {
+            img {              
               object-fit: cover;
               width: 8rem !important;
               height: 8rem !important;
             }
           }
-
           ion-label {
             margin: 0.4rem 0 0.4rem 0.8rem !important;
             white-space: normal;
-
             ion-col {
               align-self: center;
             }
           }
-
           .store-title-container {
             font-size: 1.6rem;
             font-weight: 600;
-
             .add-icon-container {
               flex-grow: unset;
-
               img {
                 width: unset;
                 max-width: unset;
@@ -257,14 +169,12 @@ page-about {
               }
             }
           }
-
           .store-description {
             font-size: 1.2rem;
-
             .item-price {
               flex-grow: unset;
               align-self: flex-end;
-              font-size: 1.6rem;
+              font-size: 1.6rem;          
             }
           }
         }
@@ -272,41 +182,37 @@ page-about {
     }
 
   }
-  .scroll {
-    max-height: 200px; // for example
-    overflow-y: scroll; // show vertical scroll
-}
 
-  .info-icon {
+  .info-icon{
     color: color($colors, about-icons)
   }
 
-  ion-searchbar {
+  ion-searchbar {    
     background-color: color($colors, secondary) !important;
     border: none !important;
     border-radius: 35px;
     height: 6.75vh;
     min-height: 6.75vh !important;
     margin: 1.6rem 0;
-
+    
     input {
       background-color: color($colors, secondary) !important;
       padding-left: 10vw !important;
     }
-
     .searchbar-search-icon {
       background-image: url('../assets/icon/search_icon.svg') !important;
       background-size: 2.95vh !important;
       height: 2.95vh !important;
-      width: 2.95vh !important;
-      top: 20% !important;
+      width: 2.95vh !important;     
+      top: 20% !important; 
       left: 2% !important;
     }
-
     .searchbar-clear-icon {
       background-image: url('../assets/icon/close_icon.svg') !important;
       background-size: 1.5vh !important;
     }
-
   }
 }
+
+
+

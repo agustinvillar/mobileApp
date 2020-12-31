@@ -14,45 +14,51 @@ import { RestoMenuByType } from '../../models/restoMenuByType';
 import { ViewTypes } from '../user/user';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { CategoryStore } from '../../models/categoryStore';
 
 
 @Injectable()
 export class ItemProvider {
+  private allItems: Array<Item>;
   private allRecommendedItems: Item[][];
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
   public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   items: Array<Item>;
   private subscriptionsArray: Subscription[] = [];
-  private allItems: Item[];
   private allMenus: Array<RestoMenu>;
   private allPreloadedMenus: Array<PreLoadedMenu>;
 
   constructor(
-    private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, 
-    public storeProvider: StoreProvider, public events: Events
-  ) {}
+    private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public storeProvider: StoreProvider,
+    public events: Events,
+  ) {
 
-  init(){    
+  }
+
+  init(){
+    let allItemsSub = this.allSnapshot().subscribe(res => {
+      this.allItems = res;
+      this.subsToAllItemSubject.next(res);
+    });
     let recommendedSub = this.getAllRecommended().subscribe(res => {
       this.allRecommendedItems = res;
     });
-    this.storeProvider.listenToRestoMenus().subscribe(() => {
+    this.storeProvider.listenToRestoMenus().subscribe(res => {
+      let aux:any = res;
+      if(aux && aux.length>0) this.allMenus = aux;
       this.getPreLoadedMenus();
       this.getRestoMenus();
     });
-    this.storeProvider.listenToPreLoadedMenus().subscribe(() => {
+    this.storeProvider.listenToPreLoadedMenus().subscribe(res => {
+      let aux:any = res;
+      if(aux && aux.length>0) this.allPreloadedMenus = aux;
       this.getPreLoadedMenus();
       this.getRestoMenus();
     });
+    this.getPreLoadedMenus();
+    this.getRestoMenus();
 
-    this.subscriptionsArray.push(recommendedSub);
-  }
-
-  async getAllItems() {
-    if (!this.allItems) {
-      this.allItems = await this.all();      
-    }
-    return this.allItems;
+    this.subscriptionsArray.push(allItemsSub, recommendedSub);
   }
 
   subToStoreItems(storeId) {
@@ -81,14 +87,16 @@ export class ItemProvider {
   }
 
   getPreLoadedMenus() {
-    this.storeProvider.getAllPreLoadedMenusOnce().then((res: PreLoadedMenu[]) => {
-      if(res && res.length>0) this.allPreloadedMenus = res;
+    this.storeProvider.getAllPreLoadedMenusOnce().then(res => {
+      let aux: any = res;
+      if(aux && aux.length>0) this.allPreloadedMenus = aux;
     })
   }
 
   getRestoMenus() {
-    this.storeProvider.getAllRestoMenus().then((res: RestoMenu[]) => {
-      if(res && res.length>0) this.allMenus = res;
+    this.storeProvider.getAllRestoMenus().then(res => {
+      let aux: any = res;
+      if(aux && aux.length>0) this.allMenus = aux;
     })
   }
 
@@ -104,18 +112,24 @@ export class ItemProvider {
     return this.allPreloadedMenus;
   }
 
+  getAllMemoryNoStore() {
+    return this.allItems;
+  }
+
   // get all items
-  all(): Promise<Item[]> {
-    let item: Item;
-    let items: Item[] = [];
+  all(items) {
+    let item;
+    items = [];
     const db = firebase.firestore();
-    const collection = db.collection('items').where('isActive', '==', true);
+    const collection = db.collection('items');
     return new Promise((resolve, reject) => {
       collection.get().then(snapshot => {
         snapshot.forEach(doc => {
-          item = doc.data() as Item;
+          item = doc.data();
           item.id = doc.id;
-          items.push(item);
+          if (item.isActive === true) {
+            items.push(item)
+          };
         });
         resolve(items);
       });

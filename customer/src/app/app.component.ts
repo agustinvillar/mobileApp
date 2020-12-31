@@ -6,6 +6,9 @@ import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import { NativeGeocoder, NativeGeocoderReverseResult } from '@ionic-native/native-geocoder';
+declare let HMSFusedLocation: any;
+declare let HMSLocationKit: any;
+declare let HMSPush: any;
 import Swal, { SweetAlertResult } from 'sweetalert2';
 
 // import provider
@@ -33,6 +36,7 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { Device } from '@ionic-native/device'
 import { Market } from '@ionic-native/market';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
@@ -42,17 +46,16 @@ import { SwalProvider } from '../providers/swal/swal';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
+import { PushnotificationProvider } from '../providers/pushnotification/pushnotification';
 import { DENIED_ONCE, DENIED_ALWAYS, DENIED, NOT_DETERMINED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
+import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
 import moment from 'moment';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { BookingProvider } from '../providers/booking/booking';
 import { NetworkProvider } from '../providers/network/network';
-import { 
-  ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE, ERROR_NEW_VERSION_AVAILABLE, 
-  ERROR_TRY_AGAIN, ERROR_ANOTHER_DEVICE_LOGIN, ERROR_USER_NOT_VERIFIED 
-} from '../providers/errors';
+import { ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE, ERROR_NEW_VERSION_AVAILABLE } from '../providers/errors';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
@@ -64,8 +67,6 @@ import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
-import { User } from '../models/user';
-import { USER_IS_PAYING_FOR_YOU } from '../providers/messages';
 
 // end import pages
 
@@ -95,8 +96,8 @@ export class MyApp {
   subscription: Subscription;
   bookingSubscription: Subscription;
   storeSubscription: Subscription;
-  newsSubscription: Subscription;
   isOAuthLogin: boolean = false;
+  isSubscribed: boolean = false;
 
   public pages = [
     {
@@ -153,7 +154,7 @@ export class MyApp {
 
 
   constructor(
-    public platform: Platform, private statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
+    public platform: Platform, statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
     public push: Push, public firebase: Firebase, public toastCtrl: ToastController, public nativeGeocoder: NativeGeocoder,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
@@ -162,77 +163,80 @@ export class MyApp {
     public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider, public firebaseAnalytics: FirebaseAnalytics,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility, private analyticsProvider: AnalyticsProvider,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider     
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
+    private device: Device    
   ) {
-    this.initApp();
-  }
-
-  async initApp() {
-    await this.platform.ready();
-
-    this.firebaseAnalytics.logEvent('mn_app_loaded', {loaded: true});
-
-    if (this.mobileAccessibility) { this.mobileAccessibility.usePreferredTextZoom(false); }
-    this.platform.registerBackButtonAction(() => {
-      if (this.nav.canGoBack()) {
-        this.nav.pop();
+    platform.ready().then(() => {
+      HMSLocationKit.init();
+      HMSFusedLocation.init();
+      this.firebaseAnalytics.logEvent('mn_app_loaded', {loaded: true});
+      if (this.mobileAccessibility) {
+        this.mobileAccessibility.usePreferredTextZoom(false);
       }
-    })
-    this.checkVersionCompatibility();
-    this.networkProvider.initializeNetwork();
-    this.checkLocationEventSub();
-    this.checkLocationPermission();
-    this.startLocationInterval();
-    this.settingsProvider.serverStatus();
-    Keyboard.disableScroll(false);
-    this.nav.swipeBackEnabled = false;
-    this.setSubscriptions();
-    this.statusBar.styleDefault();    
-    // check for auth status
-    this.firstLoad = true;
-    this.firstLoadCheck = true;
-    this.intervalProvider.init();
-
-    this.events.subscribe('network:offline', async() => {
-      this.hideLoader();await this.swalProvider.showBlockingSwal({
-        content: ERROR_CHECK_NETWORK, 
-        type: 'warning'
-      });
-    });
-    this.events.subscribe('network:online', () => {
-      if (this.netUnavailable) {
+      this.platform.registerBackButtonAction(() => {
         if (this.nav.canGoBack()) {
-          this.platform.registerBackButtonAction(() => {
-            if (this.nav.canGoBack()) {
-              this.nav.pop();
-            }
-          })
+          this.nav.pop();
         }
-        Swal.clickCancel();
-      }
-    });
-    this.events.subscribe('status', (stat) => {
-      if (!stat) {
+      })
+      this.checkVersionCompatibility();
+      networkProvider.initializeNetwork();
+      this.checkLocationEventSub();
+      this.checkLocationPermission();
+      this.startLocationInterval();
+      settingsProvider.serverStatus();
+      Keyboard.disableScroll(false);
+      this.nav.swipeBackEnabled = false;
+      this.setSubscriptions();
+      statusBar.styleDefault();
+      modalCtrl.create(SplashPage).present();
+      // check for auth status
+      this.firstLoad = true;
+      this.firstLoadCheck = true;
+
+      this.intervalProvider.init();
+      this.events.subscribe('network:offline', async() => {
         this.hideLoader();
-        this.databaseStatus = this.swalProvider.show(ERROR_APP_UNAVAILABLE, { title: 'Menoo no disponible' })
-      } else {
-        if (this.databaseStatus) {
+        this.netUnavailable = await swalProvider.showBlockingSwal({
+          content: ERROR_CHECK_NETWORK, 
+          type: 'warning'
+        });
+      });
+      this.events.subscribe('network:online', () => {
+        if (this.netUnavailable) {
           if (this.nav.canGoBack()) {
-            this.platform.registerBackButtonAction(() => {
+            platform.registerBackButtonAction(() => {
               if (this.nav.canGoBack()) {
                 this.nav.pop();
               }
-            });
+            })
           }
           Swal.clickCancel();
         }
-      }
-    });
-    this.afAuth.authState.subscribe(authData => {
-      this.tryToAuthenticate(authData);
+      });
+      this.events.subscribe('status', (stat) => {
+        if (!stat) {
+          this.hideLoader();
+          this.databaseStatus = swalProvider.show(ERROR_APP_UNAVAILABLE, { title: 'Menoo no disponible' })
+        }
+        else {
+          if (this.databaseStatus) {
+            if (this.nav.canGoBack()) {
+              platform.registerBackButtonAction(() => {
+                if (this.nav.canGoBack()) {
+                  this.nav.pop();
+                }
+              })
+            }
+            Swal.clickCancel();
+          }
+        }
+      })
+      afAuth.authState.subscribe(authData => {
+        this.tryToAuthenticate(authData);
+      });
     });
 
-    this.events.subscribe('photo:Updated', (userphoto) => {
+    events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
     this.events.subscribe('user:logout', () => {
@@ -242,13 +246,11 @@ export class MyApp {
     this.events.subscribe('user:oAuthLogin', inLoginProcess => {
       if (inLoginProcess) { return this.isOAuthLogin = true; }
       
-      this.afAuth.authState.pipe(take(1)).subscribe(authData => {
+      afAuth.authState.pipe(take(1)).subscribe(authData => {
         this.isOAuthLogin = false;
         this.tryToAuthenticate(authData);
       });
-    });  
-    
-    this.modalCtrl.create(SplashPage).present();
+    });
   }
 
   hideSplashAnimation() {
@@ -284,140 +286,150 @@ export class MyApp {
   mainFlow(authData) {
     // set provider init data
     this.userProvider.initProviders(authData);
-    this.userSubscription = this.userProvider.getCurrent().subscribe(async user => {
-      if (!user) {
-        if (this.subscription) this.subscription.unsubscribe();
-        this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
-        this.logout();
-        return this.nav.setRoot(LoginPage);
-      }
-
-      if (!this.userProvider.isMailVerified()) {
-        this.verifyUser(authData, user);
-        
-      } else {        
-        // set current user
-        this.events.publish("gotTestingQuestion");
-        // this.checkDatabase();
-        const currentUser = this.userProvider.getCurrentUser();
-
-        if (currentUser && currentUser.currentSession != user.currentSession) {
-          await this.logout();
-          this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
-        } else {            
-          this.fcm.getToken(authData.uid);
-          this.userProvider.setCurrentUser(user);
-          this.getCurrentCity();
-          if (this.firstLoadCheck) {
-            this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
-              if (res && res.length > 0) {
-                if (this.subscription) this.subscription.unsubscribe();
-                await this.userProvider.updateUserPositionWithUser(user);
-                const currentUser = this.userProvider.getCurrentUser();
-                this.storeProvider.calculateDistance(currentUser.lat, currentUser.long);
-              }
-            });
-          }
-          this.menuCtrl.swipeEnable(!user.morose);
-          try {
-            this.msgService.initializeFirebase(user.id);
-          } catch (e) {
-          }
-          if (this.firstLoad) {
-            this.categoryProvider.init();              
-            this.userProvider.registerCurrentSession();
-            this.firstLoad = false;
-            this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
-              this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
-                if (res && res.length > 0 && sto && sto.length > 0) {
-                  this.userProvider.bookingChecks(true);
-                  this.storeSubscription.unsubscribe();
-                  this.bookingSubscription.unsubscribe();
-                  this.events.subscribe('IntervalOneMinute', () => {
-                    this.userProvider.bookingChecks(true);
+    this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
+      if (user) {
+        this.getCurrentCity();
+        if (this.userProvider.isMailVerified()) {
+          // set current user
+          this.events.publish("gotTestingQuestion");
+          // this.checkDatabase();
+          let currentUser = this.userProvider.getCurrentUser();
+          if (currentUser && currentUser.currentSession != user.currentSession) {
+            this.logout().then(res => {
+              this.swalProvider.showInfo(
+                'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
+                'warning'
+              );
+            })
+          } else {            
+            this.userProvider.setCurrentUser(user);
+            if (this.firstLoadCheck) {
+              this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+                if (res && res.length > 0) {
+                  if (this.subscription) this.subscription.unsubscribe();
+                  this.userProvider.updateUserPositionWithUser(user).then(usu => {
+                    let user = this.userProvider.getCurrentUser();
+                    this.storeProvider.calculateDistance(user.lat, user.long);
                   });
                 }
-              })
-            });
-          } else {
-            if (!this.isMorose(user)) {
-              this.user = user;
-              this.checkNews(authData.uid);              
-              user.emailVerified = true;
-              // this.userProvider.update(user);
-              this.userProvider.verifyEmailDotNet();
-              this.userProvider.setLoggedIn();
-              if (this.firstLoadCheck || this.checkMorose) {
-                this.checkTableOpeningFamily();
-              }
-              this.checkMorose = false;
+              });
             }
-            this.firstLoadCheck = false;
+            this.menuCtrl.swipeEnable(!user.morose);
+            try {
+              this.msgService.initializeFirebase(user.id);
+            } catch (e) {
+            }
+            if (this.firstLoad) {
+              this.loadingProvider.present();
+              this.categoryProvider.init();              
+              this.userProvider.registerCurrentSession();
+              this.firstLoad = false;
+              this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+                this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
+                  if (res && res.length > 0 && sto && sto.length > 0) {
+                    this.userProvider.bookingChecks(true);
+                    this.storeSubscription.unsubscribe();
+                    this.bookingSubscription.unsubscribe();
+                    this.events.subscribe('IntervalOneMinute', () => {
+                      this.userProvider.bookingChecks(true);
+                    });
+                  }
+                })
+              });
+            } else {
+              if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
+                if (!this.checkMorose) {
+                  this.checkMorose = true;
+                  if (user.morose) {
+                    this.nav.setRoot(PageDebtCheckoutPage, { morose: user.debt });
+                  } else {
+                    this.nav.setRoot(PageDebtCheckoutPage, { bookDebt: user.bookingDebt });
+                  }
+                  this.user = user;
+                  user.emailVerified = true;
+                  // this.userProvider.update(user);
+                  this.userProvider.verifyEmailDotNet();
+                  this.userProvider.setLoggedIn();
+                }
+                this.loadingProvider.dismiss();
+              } else {
+                this.user = user;
+                HMSPush.enableAutoInit(
+                  (message)=>console.log('Success', message), // Success callback
+                  (message)=>console.log('Error', message), // Error callback
+                );
+                HMSPush.isAutoInitEnabled(
+                  (message)=>console.log('Success', message), // Success callback, message will be  string of 'true' or 'false'
+                  (message)=>console.log('Error', message), // Error callback
+              );
+                this.checkNewNews(authData.uid);
+                if(!this.isSubscribed){
+                  this.checkNewNews(authData.uid);
+                }
+                user.emailVerified = true;
+                // this.userProvider.update(user);
+                this.userProvider.verifyEmailDotNet();
+                this.userProvider.setLoggedIn();
+                if (this.firstLoadCheck || this.checkMorose) {
+                  this.checkTableOpeningFamily();
+                }
+                this.checkMorose = false;
+              }
+              this.firstLoadCheck = false;
+              console.log('authid', authData.uid);
+              this.fcm.getToken().then(token=>{
+                console.log('tokenPromise', token);
+                this.fcm.saveTokenToFirestore(token, authData.uid);
+              });
+            }
           }
-        }
-      }
 
+        } else {
+          this.generalProvider.getServerTime().then(async time => {
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            if (now.diff(user.lastVerificationMailSended, 'minutes') > RETRY_ACCOUNT_VERIFICATION) {              
+              this.userProvider.getUserById(authData.uid).subscribe(user => {
+                this.generalProvider.getServerTime().then(time => {
+                  user.id = authData.uid;
+                  user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
+                  this.userProvider.updateFromId(user);
+                })
+              });
+
+              const swalRes = await this.swalProvider.showGeneric({
+                title: 'Usuario sin verificar',
+                lines: ['¿Desea volver a verificar?'],
+                type: 'warning',
+                options: {
+                  'showCancelButton': true,
+                  'confirmButtonText': 'reenviar email',
+                  'cancelButtonText': 'volver'
+                }
+              });
+              if (swalRes.value) {
+                authData.sendEmailVerification();
+                this.swalProvider.showInfo(
+                  'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!', 
+                  'success', 
+                  2000, 
+                  false
+                );
+              }
+            } else {
+              this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+            }
+          });
+          this.logout();
+        }
+
+      } else {
+        if (this.subscription) this.subscription.unsubscribe();
+        this.swalProvider.showInfo('Ha ocurrido un error al cargar el usuario, intente nuevamente', 'error');
+        this.logout();
+        this.nav.setRoot(LoginPage);
+      }
       this.hideSplashAnimation();
     });
-  }
-
-  async verifyUser(authData, user: User) {
-    const time = await this.generalProvider.getServerTime();
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
-
-    if (now.diff(user.lastVerificationMailSended, 'minutes') <= RETRY_ACCOUNT_VERIFICATION) {
-      this.swalProvider.showInfo(ERROR_USER_NOT_VERIFIED, 'error');
-
-    } else {
-      this.userProvider.getUserById(authData.uid).subscribe(async user => {
-        const time = await this.generalProvider.getServerTime();
-        user.id = authData.uid;
-        user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
-        this.userProvider.updateFromId(user);
-      });
-
-      const swalRes = await this.swalProvider.showGeneric({
-        title: 'Usuario sin verificar',
-        lines: ['¿Desea volver a verificar?'],
-        type: 'warning',
-        options: {
-          'showCancelButton': true,
-          'confirmButtonText': 'reenviar email',
-          'cancelButtonText': 'volver'
-        }
-      });
-      if (swalRes.value) {
-        authData.sendEmailVerification();
-        this.swalProvider.showInfo(
-          'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!', 
-          'success', 
-          2000, 
-          false
-        );
-      }
-    }
-
-    this.logout();
-  }
-
-  isMorose(user: User) {
-    if (!user.morose && (!user.bookingDebt || user.bookingDebt.length == 0)) return false;
-    
-    if (!this.checkMorose) {
-      this.checkMorose = true;
-      if (user.morose) {
-        this.nav.setRoot(PageDebtCheckoutPage, { morose: user.debt });
-      } else {
-        this.nav.setRoot(PageDebtCheckoutPage, { bookDebt: user.bookingDebt });
-      }
-      this.user = user;
-      user.emailVerified = true;
-      // this.userProvider.update(user);
-      this.userProvider.verifyEmailDotNet();
-      this.userProvider.setLoggedIn();
-    }
-    this.loadingProvider.dismiss();
-    return true;
   }
 
   async getCurrentCity() {
@@ -431,41 +443,49 @@ export class MyApp {
     }
   }
 
-  async checkVersionCompatibility() {    
-    await this.settingsProvider.getConstantsOnce();
-    if (this.settingsProvider.getCurrentMinVersion()) return;
+async checkVersionCompatibility() {    
+  await this.settingsProvider.getConstantsOnce();
+  if (this.settingsProvider.getCurrentMinVersion()) return;
 
-    if (this.platform.is('android') || this.platform.is('ios')) {
-      await this.swalProvider.showBlockingSwal({
-        content: ERROR_NEW_VERSION_AVAILABLE,
-        confirmButtonText: 'actualizar',
-        type: 'warning'
-      });      
-
-      this.platform.is('android') ?
-        this.market.open('com.menoouy.menoouy') :
-        this.market.open('1483860480');
-    }
-  }
-
-
-  checkNews(userId) {
-    if (this.newsSubscription) return;
-    this.newsSubscription = this.newsProvider.getNewsByUser(userId).subscribe(news => {
-      if (news && news.length > 0) this.showNewsModal(news);
+  if (this.platform.is('android') || this.platform.is('ios')) {
+    await this.swalProvider.showBlockingSwal({
+      content: ERROR_NEW_VERSION_AVAILABLE,
+      confirmButtonText: 'actualizar',
+      type: 'warning'
     });
+    
+    if(this.platform.is('android')){
+      if(this.device.manufacturer == 'HUAWEI')
+        this.market.open('com.ionicframework.morfiCustomer0ce86dae');
+      else
+        this.market.open('com.menoouy.menoouy');
+    }
+    else
+      this.market.open('1483860480');
+  }
+}
+
+
+  checkNewNews(userId){
+    this.newsProvider.getNewsByUser(userId).subscribe(n=>{
+      this.isSubscribed = true;
+      if(n && n.length > 0){
+        this.showNewsModal(n);
+      }
+    })
   }
   
-  showNewsModal(news) {
+  showNewsModal(news){
     let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
-    news.forEach(n => {
-      if(moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'),null,'[]')){
-        let newsModal = this.modalCtrl.create(NewsmodalPage, {news: n}, {cssClass: 'newsModal'});
-          this.newsProvider.updateSended(n);
-        newsModal.present();
-      }
-    });
+    news.forEach(n=>{
+    if(moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'),null,'[]')){
+      let newsModal = this.modalCtrl.create(NewsmodalPage, {news: n}, {cssClass: 'newsModal'});
+        this.newsProvider.updateSended(n);
+      newsModal.present();
+    }
+  })
   }
+
 
   menuClosed() {
     this.events.publish('menu:closed', '');
@@ -509,6 +529,7 @@ export class MyApp {
       }
     }, 5000)
   }
+
 
   async activateLocationSwalAndroid() {
     this.enteredSwal = true;
@@ -623,7 +644,7 @@ export class MyApp {
       if (res) {
         let tableFamily = res;
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
-        this.storeProvider.getStoreById(tableFamily.storeId).then(async st => {
+        this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
           let store = st;
           if (tableFamily && openedTable) {
             if (tableFamily.pending && !openedTable.paymentId) {
@@ -635,18 +656,19 @@ export class MyApp {
               this.loadingProvider.present();
               this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
             } else if (openedTable.paidByOther && !openedTable.closed) {
-              await this.loadingProvider.dismiss();
-              this.loadingProvider.present(USER_IS_PAYING_FOR_YOU, false);
+              this.loadingProvider.present();
               this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTablePage) {
                 let consumption = openedTable.cashPaymentConfirmed ? true : false;
+                this.loadingProvider.dismiss();
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {
               if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
-                this.nav.insertPages(0, [{page:TableOpeningLandingPage, params: { storeId: tableFamily.storeId }}, { page: CloseTableCheckoutPage, params: { store: store } } ]);
+                this.nav.setRoot(CloseTableCheckoutPage, { store: store })
+                this.loadingProvider.dismiss();
               } else {
                 if(openedTable.isPayingFlow){
                   this.tableProvider.transactionIsOnPayPage(openedTable, false);
@@ -681,7 +703,6 @@ export class MyApp {
       }
     });
   }
-
   public setSubscriptions() {
     if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
       this.subscribedToNetworkStatus = true;
@@ -801,6 +822,10 @@ export class MyApp {
         this.checkTableOpeningFamily();
       }
     }
+  }
+
+  viewAccount() {
+    this.nav.push(SettingPage);
   }
 
   initGuestProviders() {

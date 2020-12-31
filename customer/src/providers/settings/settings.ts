@@ -44,10 +44,10 @@ export class SettingsProvider {
         // //toggle IOS
         // this.minAllowedVersion = res.IOS_VERSION;
         // //toggle HUAWEI
-        // this.minAllowedVersion = res.HUAWEI_VERSION;
+        this.minAllowedVersion = res.HUAWEI_VERSION;
         //toggle ANDROID
-        this.minAllowedVersion = res.ANDROID_VERSION;
-        resolve(null);
+        // this.minAllowedVersion = res.ANDROID_VERSION;
+        resolve();
       });
     })
   }

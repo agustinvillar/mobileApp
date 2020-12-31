@@ -108,7 +108,7 @@ export class OrdersPage {
           });
           this.canCancel();
         } else {
-          // this.orders.forEach(order => this.getTableFamilyData(order)); 
+          // this.orders.forEach(order => this.getTableFamilyData(order));           
           this.filterOrders();
         }
       }
@@ -208,30 +208,23 @@ export class OrdersPage {
     return this.shownDescriptions.indexOf(orderNumber) !== -1;
   }
 
-  async filterOrders() {
+  filterOrders() {
     let takeAwayLength = this.filteredTakeAwayOrders.length;
     let tableOrdersLength = this.filteredTableOrders.length;
     this.filteredOrders = this.orderFilter == this.filters.takeAway ?
       this.commonCodeProvider.cloneArray(this.filteredTakeAwayOrders).slice(0, takeAwayLength > 10 ? 10 : takeAwayLength) :
       this.commonCodeProvider.cloneArray(this.filteredTableOrders).slice(0, tableOrdersLength > 10 ? 10 : tableOrdersLength);
-    await this.loadTableFamilyData(this.filteredOrders);
   }
 
   doInfinite(infiniteScroll) {
-    setTimeout(async () => {
+    setTimeout(() => {
       let takeAwayLength = this.filteredTakeAwayOrders.length;
       let tableOrdersLength = this.filteredTableOrders.length;
       let filterOrderLength = this.filteredOrders.length;
-      let newArray;
-      if (this.orderFilter == this.filters.takeAway) {
-        newArray = this.commonCodeProvider.cloneArray(this.filteredTakeAwayOrders).slice(filterOrderLength, takeAwayLength > (filterOrderLength + 10) ? (filterOrderLength + 10) : takeAwayLength);
-      } else {
-        newArray = this.commonCodeProvider.cloneArray(this.filteredTableOrders).slice(filterOrderLength, tableOrdersLength > (filterOrderLength + 10) ? (filterOrderLength + 10) : tableOrdersLength);
-      }
-      this.loadTableFamilyData(newArray).then(res => {
-        this.filteredOrders = this.commonCodeProvider.concatArray(this.filteredOrders, newArray);
-        infiniteScroll.complete();
-      });
+      this.filteredOrders = this.orderFilter == this.filters.takeAway ?
+        this.commonCodeProvider.cloneArray(this.filteredTakeAwayOrders).slice(0, takeAwayLength > (filterOrderLength + 10) ? (filterOrderLength + 10) : takeAwayLength) :
+        this.commonCodeProvider.cloneArray(this.filteredTableOrders).slice(0, tableOrdersLength > (filterOrderLength + 10) ? (filterOrderLength + 10) : tableOrdersLength);
+      infiniteScroll.complete();
     }, 500);
   }
 
@@ -282,6 +275,8 @@ export class OrdersPage {
     }
     return null;
   }
+
+
 
   aMonthPassed(order) {
     let orderDate = moment(order.orderDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
@@ -422,9 +417,9 @@ export class OrdersPage {
   async refundAndCancel(order) {
     try {
       await this.paymentProvider.refundByOrder(order.id);
-      await this.cancel(order);
+      await this.cancel(order);      
       this.hideLoader();
-    } catch (e) {
+    } catch(e) {
       this.hideLoader();
       this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'error');
     }
@@ -438,7 +433,7 @@ export class OrdersPage {
         this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
         this.notificationProvider.addSoundNotification(order.store.id, Enums.SoundNotificationType.CANCELED_ORDER, null, Number(order.address));
       } else {
-        const time = await this.generalProvider.getServerTime();
+        const time = await this.generalProvider.getServerTime();        
         let now = moment(time, 'YYYY-MM-DD HH:mm');
         let day = this.store.daysSchedule[now.day()];
         let shift = this.storeProvider.getCurrentShift(day);
@@ -488,35 +483,42 @@ export class OrdersPage {
       && !this.isTable;
   }
 
-  async loadTableFamilyData(ordersToCheck) {
-    let idsToFetch = [];
-    let familyUserPayingForAll;
-    let orderTableOpening;
-    ordersToCheck.forEach(order => {
-      if (order.tableOpeningFamilyId) {
-        idsToFetch.push(order.tableOpeningFamilyId)
-      }
-    });
-    if (idsToFetch && idsToFetch.length > 0) {
-      const tableFamilies: any = await this.tableProvider.getMultipleTableFamilyFromIdQuery(idsToFetch);
-      for (let order of ordersToCheck) {
-        for (let tf of tableFamilies) {
-          if (tf.id == order.tableOpeningFamilyId) {
-            for (let i = 0; i < tf.tableOpenings.length; i++) {
-              let tableOpening = tf.tableOpenings[i];
-              if (tableOpening.id === order.tableOpeningId) {
-                orderTableOpening = tableOpening;
-                if (!orderTableOpening.paidByOther) break;
-              } else if (tableOpening.payingForAll) {
-                familyUserPayingForAll = tableOpening.userName;
-              }
-              if (orderTableOpening && orderTableOpening.paidByOther) order.paidBy = familyUserPayingForAll;
-            }
-            break;
-          }
+  async getTableFamilyData(order: Order) {
+    if (this.isTable || !order.tableOpeningFamilyId) return;
+
+    let paidAll;
+    const table: TableOpeningFamily = await this.tableProvider.getTableFamilyFromIdQuery(order.tableOpeningFamilyId);
+    for (let i = 0; i < table.tableOpenings.length; i++) {
+      let tableOpening = table.tableOpenings[i];
+
+      if (tableOpening.id === order.tableOpeningId) {
+        if (tableOpening.payingForAll) {
+          this.getTableDiscount(table, order);
+          paidAll = true;
+          break;
         }
+        this.getTableDiscount(tableOpening, order);
+      } else if (tableOpening.payingForAll) {
+        order.paidBy = tableOpening.userName;
+        return;
       }
+    }
+
+    if (paidAll) {
+      const tableOrders: any = await this.orderProvider.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
+      order.items = [];
+      tableOrders.forEach(tableOrder => {
+        if (tableOrder.status === 'servido') { order.items = [...order.items, ...tableOrder.items]; }
+      });
     }
   }
 
+  getTableDiscount(table: TableOpening | TableOpeningFamily, order: Order) {
+    if (table.offerCupon && table.discountAmmount) {
+      order.couponDiscount = {
+        code: table.offerCupon.code,
+        amount: table.discountAmmount
+      }
+    }
+  }
 }

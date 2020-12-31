@@ -22,7 +22,7 @@ export class LoadingProvider {
         }      
       }
       this.loading = this.loadingCtrl.create(opts);
-      return this.loading.present();    
+      this.loading.present();    
     }
   }
 
