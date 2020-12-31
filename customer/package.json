@@ -24,6 +24,7 @@
     "@angular/platform-browser": "5.0.0",
     "@angular/platform-browser-dynamic": "5.0.0",
     "@angular/tsc-wrapped": "^4.4.6",
+    "@hmscore/cordova-plugin-hms-map": "^4.0.4",
     "@ionic-native/app-rate": "^4.20.0",
     "@ionic-native/browser-tab": "^4.20.0",
     "@ionic-native/core": "4.3.3",
@@ -58,7 +59,6 @@
     "card": "^2.4.0",
     "com-sarriaroman-photoviewer": "^1.2.5",
     "com.darktalker.cordova.screenshot": "^0.1.6",
-    "com.huawei.hmsmapplugin": "file:../../../../Downloads/cordova-hms-map-plugin-master",
     "cordova-android": "^8.1.0",
     "cordova-browser": "6.0.0",
     "cordova-ios": "^5.1.1",
@@ -79,9 +79,9 @@
     "cordova-plugin-firebase-analytics": "^4.4.1",
     "cordova-plugin-firebasex": "^7.0.2",
     "cordova-plugin-geolocation": "^2.4.3",
+    "cordova-plugin-googleplus": "^8.5.0",
     "cordova-plugin-hms-location": "file:../../../../Downloads/cordova-plugin-hms-location",
     "cordova-plugin-hms-push": "file:../../../../Downloads/cordova-plugin-hms-push 3",
-    "cordova-plugin-googleplus": "^8.5.0",
     "cordova-plugin-inappbrowser": "^3.2.0",
     "cordova-plugin-ionic-webview": "^4.2.1",
     "cordova-plugin-localization-strings": "3.2.1",
@@ -134,7 +134,8 @@
   "devDependencies": {
     "@ionic/app-scripts": "^3.2.3",
     "ionic": "^3.20.0",
-    "typescript": "2.8"
+    "typescript": "2.8",
+    "cordova-universal-links-plugin": "^1.2.1"
   },
   "description": "ionic2_restaurant: An Ionic project",
   "cordovaPlugins": [
@@ -224,7 +225,8 @@
       "cordova-plugin-apprate": {},
       "cordova-plugin-qrscanner": {},
       "cordova-clipboard": {},
-      "cordova-plugin-nativegeocoder": {}
+      "cordova-plugin-nativegeocoder": {},
+      "cordova-universal-links-plugin": {}
     },
     "platforms": [
       "browser",

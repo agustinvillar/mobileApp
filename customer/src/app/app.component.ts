@@ -305,7 +305,7 @@ export class MyApp {
           await this.logout();
           this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
         } else {            
-          this.fcm.getToken(authData.uid);
+          this.fcm.getToken();
           this.userProvider.setCurrentUser(user);
           this.getCurrentCity();
           if (this.firstLoadCheck) {
