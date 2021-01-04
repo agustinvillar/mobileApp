@@ -316,7 +316,7 @@ export class OrderProvider {
     incremental: number, 
     time: string, 
     orderNum: string,
-    tableNumber?:number,
+    tableNumber?:string,
     isMarket?
   }) {
     let order = data.takeAwayOpening.orders[0];

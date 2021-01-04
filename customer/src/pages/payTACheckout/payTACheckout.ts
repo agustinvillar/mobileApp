@@ -39,7 +39,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import {
   ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME, ERROR_CARD_REMOVAL,
-  ERROR_PAYMENT_FAILED, ERROR_NO_CARDS, ERROR_SELECT_PAYMENT_METHOD, ERROR_SELECT_CARD, ERROR_INVALID_NUMBER
+  ERROR_PAYMENT_FAILED, ERROR_NO_CARDS, ERROR_SELECT_PAYMENT_METHOD, ERROR_SELECT_CARD, ERROR_INVALID_NUMBER, ERROR_MISSING_TABLE_NUMBER
 } from '../../providers/errors';
 
 @Component({
@@ -86,7 +86,7 @@ export class PayTACheckoutPage {
   surchargeEnabled: boolean;
   discounts: Discount[];
   loadingDiscounts: boolean;
-  tableNumber?: number;
+  tableNumber?: string;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -335,7 +335,7 @@ export class PayTACheckoutPage {
           title: SWAL_INPUT_TABLE_NUMBER,
           type: 'question',
           options: {
-            input: 'number',
+            input: 'text',
             inputPlaceholder: 'Mesa',
             showCancelButton: true,
             confirmButtonText: 'confirmar',
@@ -345,18 +345,10 @@ export class PayTACheckoutPage {
           }
         });
         if (swal.value) {
-          try {
-            if (this.commonCodeProvider.validateNum(swal.value)) {
-              this.tableNumber = swal.value;
-              this.buy();
-            } else {
-              this.swalProvider.showInfo(ERROR_INVALID_NUMBER, 'error');
-            }
-          } catch (err) {
-            this.swalProvider.showInfo(ERROR_INVALID_NUMBER, 'error');
-          }
+          this.tableNumber = swal.value;
+          this.buy();
         } else {
-          this.swalProvider.showInfo(ERROR_INVALID_NUMBER, 'error');
+          this.swalProvider.showInfo(ERROR_MISSING_TABLE_NUMBER, 'error');
         }
       } else {
         this.buy();

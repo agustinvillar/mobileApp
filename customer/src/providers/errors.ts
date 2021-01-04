@@ -71,6 +71,7 @@ export const ERROR_NO_MORE_BOOKINGS = 'Éste restaurante no acepta más reservas
 
 export const ERROR_CARD_REMOVAL = 'Error al borrar la tarjeta, vuelve intentarlo.';
 export const ERROR_INVALID_NUMBER = 'Ingrese un número válido';
+export const ERROR_MISSING_TABLE_NUMBER = 'Ingrese un número de mesa';
 export const ERROR_CARD_ADD = 'La tarjeta no se ha podido agregar';
 export const ERROR_NO_CARDS = 'No tienes tarjetas para pagar.';
 export const ERROR_SELECT_PAYMENT_METHOD = 'Seleccione método de pago por favor.';
