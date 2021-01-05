@@ -603,7 +603,9 @@ export class CloseTableCheckoutPage {
     await this.getDiscounts();
 
     if (this.tableOpening.payingForAll) {
-      this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
+      await this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
+      await this.getDiscounts();
+      await this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
     } else {
       this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
     }
