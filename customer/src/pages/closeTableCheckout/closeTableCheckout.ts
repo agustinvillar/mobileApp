@@ -122,6 +122,8 @@ export class CloseTableCheckoutPage {
     if (this.store) {
       storeId = this.store.id;
     }
+    this.propina = this.propina || this.DEFAULT_TIP;
+    this.onChangePaymentMethod();
     this.user = this.userProvider.getCurrentUser();
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(async res => {
       this.tableFamily = res;
