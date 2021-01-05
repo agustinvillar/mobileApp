@@ -2,6 +2,12 @@ import { Component } from '@angular/core';
 import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import { NewsMessage } from '../../models/news';
 import { NewsProvider } from '../../providers/news/news';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { CartProvider } from '../../providers/cart/cart';
+import { SwalProvider } from '../../providers/swal/swal';
+import { AboutPage } from '../about/about';
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
 
 
 @Component({
@@ -11,14 +17,39 @@ import { NewsProvider } from '../../providers/news/news';
 export class NewsmodalPage {
 
   menews: NewsMessage;
+  user: User;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public newsProvider: NewsProvider,
-    private viewCtrl: ViewController) {
+  constructor(public navParams: NavParams, public newsProvider: NewsProvider,
+    private viewCtrl: ViewController, private loadingProvider: LoadingProvider, private cartProvider: CartProvider,
+    private swalProvider: SwalProvider, private nav: NavController, private userProvider: UserProvider) {
     this.menews = navParams.get('news');
   }
 
   deleteNew(){
     this.viewCtrl.dismiss();
     this.newsProvider.deleteNewForUser(this.menews);
+  }
+
+  async goToStore(store){
+    this.viewCtrl.dismiss();
+    this.showLoader();
+    this.user = await this.userProvider.getCurrentUser();
+    if (this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
+      const swal = await this.swalProvider.showClearCartEnter();
+      if (swal.value) {
+        this.cartProvider.emptyCart();
+        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null});
+      }
+    } else {
+      this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null});
+    }
+    this.hideLoader();
+  }
+
+  showLoader() {
+    this.loadingProvider.present('Cargando restaurantes...');
+  }
+  hideLoader() {
+    this.loadingProvider.dismiss();
   }
 }
