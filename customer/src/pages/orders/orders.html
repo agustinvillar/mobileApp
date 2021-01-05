@@ -213,7 +213,7 @@
               <ion-col *ngIf="order.paidBy">
                   <b>Pagado por: {{ order.paidBy }}</b>
                 </ion-col>
-            <ion-col *ngIf="hasReceipt(order)" (tap)="seeReceipt(order)" class="link-lg receipt-center">
+            <ion-col *ngIf="!order.paidBy && hasReceipt(order)" (tap)="seeReceipt(order)" class="link-lg receipt-center">
               ver recibo
             </ion-col>
             <button ion-button outline *ngIf="order.orderType==orderTypes.TakeAway && order.status==orderStatus.Pronto && 

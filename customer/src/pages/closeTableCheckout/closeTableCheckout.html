@@ -36,7 +36,7 @@
 
       <div
         *ngIf="(this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY) && this.cards && this.cards.length > 0">
-  
+
         <ion-row radio-group class="list-no-border" [(ngModel)]="this.selectedCard">
           <ion-col>
             <div *ngFor="let card of this.cards">
@@ -44,7 +44,7 @@
                 <ion-avatar item-start>
                   <img [src]="card.PaymentMethod.SecureThumbnail">
                 </ion-avatar>
-  
+
                 <ion-label>
                   <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
                   <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
@@ -61,7 +61,7 @@
           </ion-col>
         </ion-row>
       </div>
-  
+
       <div>
         <div class="content-margin" *ngIf="this.cards && this.cards.length == 0">
           <ion-row padding-left>
@@ -72,7 +72,7 @@
           <ion-col><span (tap)="addCard()" class="link" tappable>agregar tarjeta</span></ion-col>
         </ion-row>
       </div>
-  
+
       <div *ngIf="!this.cards && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)"
         class="content-margin">
         <ion-row padding-left>
@@ -142,7 +142,8 @@
                   <span>cupón {{ tableOpening.offerCupon.code }} - ${{ tableOpening.offerCupon.discountNumber }}</span>
                 </ion-col>
                 <ion-col *ngIf="tableOpening.offerCupon.discountPercent" class="promo-text">
-                  <span>cupón {{ tableOpening.offerCupon.code }} - {{ tableOpening.offerCupon.discountPercent }} %</span>
+                  <span>cupón {{ tableOpening.offerCupon.code }} - {{ tableOpening.offerCupon.discountPercent }}
+                    %</span>
                 </ion-col>
               </ion-row>
             </button>
@@ -264,8 +265,7 @@
           </div>
         </div>
         <div>
-          <ion-row
-            *ngIf="tableOpening && tableOpening.cutleryPriceTotal >0 ">
+          <ion-row *ngIf="tableOpening && tableOpening.cutleryPriceTotal >0 ">
             <ion-col>Costo por cubiertos x{{tableOpening.culteryPriceAmount}}
             </ion-col>
             <ion-col class="unset-grow">
@@ -282,29 +282,13 @@
               <span> ${{ tableOpening.artisticCutleryTotal }}</span>
             </ion-col>
           </ion-row>
-
-          <ion-row *ngIf="tableOpening.offerCupon || (tableOpening.payingForAll && tableFamily.offerCupon)">
-            <ion-col>Cupón {{ tableFamily.offerCupon.code }}</ion-col>
-            <ion-col class="align-end nowrap" *ngIf="tableFamily.discountAmmount">
-              -${{ tableFamily.discountAmmount }}
-            </ion-col>
-            <ion-col class="align-end nowrap" *ngIf="!tableFamily.discountAmmount">
-              -${{ tableOpening.discountAmmount }}
-            </ion-col>
-          </ion-row>
-          <ion-row *ngIf="tableOpening.propina && tableOpening.propina>0">
-            <ion-col>Propina</ion-col>
-            <ion-col class="unset-grow">${{ tableOpening.propina }}</ion-col>
-          </ion-row>
         </div>
-
         <div *ngIf="this.payMethod == 'TARJETA' && this.tableOpening.surcharge">
           <ion-row>
             <ion-col>Adicional por servicio</ion-col>
             <ion-col class="unset-grow">${{ this.tableOpening.surcharge }}</ion-col>
           </ion-row>
         </div>
-
         <div *ngIf="this.loadingDiscounts" class="content-margin">
           <ion-row padding-left>
             <ion-col class="text-light"> cargando descuentos...<ion-spinner name="crescent" color="primary">
@@ -312,6 +296,19 @@
             </ion-col>
           </ion-row>
         </div>
+        <ion-row *ngIf="tableOpening.offerCupon || (tableOpening.payingForAll && tableFamily.offerCupon)">
+          <ion-col>Cupón {{ tableFamily.offerCupon.code }}</ion-col>
+          <ion-col class="align-end nowrap" *ngIf="tableFamily.discountAmmount">
+            -${{ tableFamily.discountAmmount }}
+          </ion-col>
+          <ion-col class="align-end nowrap" *ngIf="!tableFamily.discountAmmount">
+            -${{ tableOpening.discountAmmount }}
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="tableOpening.propina && tableOpening.propina>0">
+          <ion-col>Propina</ion-col>
+          <ion-col class="unset-grow">${{ tableOpening.propina }}</ion-col>
+        </ion-row>
         <div *ngIf="this.discounts">
           <ion-row *ngFor="let discount of this.discounts">
             <ion-col>{{discount.Name}}</ion-col>
