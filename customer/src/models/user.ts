@@ -34,6 +34,8 @@ export class User {
   photoIsLoaded?: boolean;
   lastVerificationMailSended?:string;
   didPromptRate?: boolean;
+  currentManufacturer?: string;
+  currentModel?: string;
 
   constructor() {
   }
