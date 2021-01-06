@@ -8,6 +8,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { AboutPage } from '../about/about';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
+import { restoPushType } from '../../providers/enums';
 
 
 @Component({
@@ -38,10 +39,16 @@ export class NewsmodalPage {
       const swal = await this.swalProvider.showClearCartEnter();
       if (swal.value) {
         this.cartProvider.emptyCart();
-        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null});
+        if(this.menews.pushStoreType == restoPushType.RESERVA)
+          this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 0});
+        else
+          this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 2});
       }
     } else {
-      this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null});
+      if(this.menews.pushStoreType == restoPushType.RESERVA)
+        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 0});
+      else
+        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 2});
     }
     this.hideLoader();
   }
