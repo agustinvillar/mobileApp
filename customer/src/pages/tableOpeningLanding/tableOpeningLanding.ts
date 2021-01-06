@@ -54,6 +54,10 @@ export class TableOpeningLandingPage {
   countTotalOrders: number;
   currentFamilyPeopleCount: number;
   countItems: number = 0;
+  storeSubscription: Subscription;
+  tableSubscription: Subscription;
+  orderSubscription: Subscription;
+  disableContent = true;
   showCouponSwal: boolean = true;
   storeActiveCoupon: OfferCupon;
   storeCouponUsed: boolean = false;
@@ -112,7 +116,8 @@ export class TableOpeningLandingPage {
               this.events.publish('dismissJoinTable');
               if (!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash) {
                 this.hideLoader();
-              };
+                this.disableContent = false;
+              }
               this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
               if (this.host && this.tableOpeningFamily.newUser) {
                 this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
