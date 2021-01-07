@@ -9,6 +9,11 @@ export enum extraType {
     Mesa = "Mesa"
 }
 
+export enum restoPushType{
+    RESERVA = 'R',
+    TAKEAWAY = 'T'
+  }
+
 export enum bookingStatus {
     Aceptada = 'aceptada', 
     Cancelada = 'cancelada', 
