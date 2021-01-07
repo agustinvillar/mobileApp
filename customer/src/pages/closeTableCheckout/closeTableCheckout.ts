@@ -41,6 +41,7 @@ import {
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
+import { WAITING_STORE_PAYMENT_CONFIRMATION } from '../../providers/messages';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
 
@@ -114,11 +115,6 @@ export class CloseTableCheckoutPage {
     this.surcharge = this.settingsProvider.getSurcharge();
   }
 
-  ionViewWillEnter() {
-    this.propina = this.propina || this.DEFAULT_TIP;
-    this.onChangePaymentMethod();
-  }
-
   ionViewDidEnter() {
     this.loadingProvider.present();
     let storeId;
@@ -126,6 +122,8 @@ export class CloseTableCheckoutPage {
     if (this.store) {
       storeId = this.store.id;
     }
+    this.propina = this.propina || this.DEFAULT_TIP;
+    this.onChangePaymentMethod();
     this.user = this.userProvider.getCurrentUser();
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(async res => {
       this.tableFamily = res;
@@ -145,7 +143,7 @@ export class CloseTableCheckoutPage {
           await this.getOrders();
           this.checkIfSomeoneJoinedPayForAll();
           this.calculateTotalToPay();
-          if (this.tableOpening.payingForAll && !this.tableOpening.paidByOther) this.loadingProvider.dismiss();
+          if (this.tableOpening.payingForAll && !this.tableOpening.paidByOther) await this.loadingProvider.dismiss();
           this.dismiss();
           this.checkIfIcanStillPay();
           this.rut = "";
@@ -156,7 +154,8 @@ export class CloseTableCheckoutPage {
         }
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
-          this.loading.present('Esperando confirmación del restaurante ...', false);
+          await this.loading.dismiss();
+          this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
         }
         if (this.tableOpening.cashPaymentConfirmed) {
           this.hideLoader();
@@ -492,7 +491,7 @@ export class CloseTableCheckoutPage {
 
       switch (this.payMethod) {
         case Enums.PaymentType.EFECTIVO:
-          this.loading.present('Esperando confirmación del restaurante ...', false);
+          this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
           this.payWithCash(false);
           break;
         case Enums.PaymentType.TARJETA:
@@ -501,7 +500,7 @@ export class CloseTableCheckoutPage {
           this.payWithCreditCard();
           break;
         case Enums.PaymentType.POS:
-          this.loading.present('Esperando confirmación del restaurante ...', false);
+          this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
           this.payWithCash(true);
           break;
         default:
@@ -606,7 +605,9 @@ export class CloseTableCheckoutPage {
     await this.getDiscounts();
 
     if (this.tableOpening.payingForAll) {
-      this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
+      await this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
+      await this.getDiscounts();
+      await this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
     } else {
       this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
     }

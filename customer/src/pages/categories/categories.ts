@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform, Events } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform, Events, ModalController } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { Item } from "../../models/item";
 import { CartPage } from "../cart/cart";
@@ -15,7 +15,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { DEFAULT_IMG_PLACEHOLDER, CATEGORY_ROUTE, DEFAULT_ITEM_THUMB, ITEM_DESCRIPTION_LENGTH } from '../../providers/constants';
+import { DEFAULT_IMG_PLACEHOLDER, CATEGORY_ROUTE, DEFAULT_ITEM_THUMB, ITEM_DESCRIPTION_LENGTH, DEFAULT_GALLERY_IMG } from '../../providers/constants';
 import { CategoryProvider } from '../../providers/category/category';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
@@ -24,6 +24,7 @@ import { CategoryPromotions } from '../../models/categoryPromotions';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { RestoMenuByType } from '../../models/restoMenuByType';
+import { PhotosmodalPage } from '../photosmodal/photosmodal';
 
 
 @Component({
@@ -34,6 +35,7 @@ export class CategoriesPage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
+  readonly STORE_PHOTOS_SIZE: number = 1400;
   readonly recommendedOptions = {
     mainTitle: 'Sugerencias del restaurante:',
     showPrice: true
@@ -65,7 +67,7 @@ export class CategoriesPage {
     public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider, private swalProvider: SwalProvider,
     public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider,
-    public bookingProvider: BookingProvider, public events: Events
+    public bookingProvider: BookingProvider, public events: Events, private modalCtrl: ModalController
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
@@ -342,6 +344,11 @@ export class CategoriesPage {
     }
   }
 
+  openPhotosModal() {
+    const modalPhoto = this.modalCtrl.create(PhotosmodalPage, { store: this.store });
+    modalPhoto.present();
+  }
+
   goToCart() {
     let data = { isTakeAway: this.isTakeAway, store: this.store, immediateTA: this.immediateTA };
     if (this.isTakeAway) {
@@ -383,6 +390,21 @@ export class CategoriesPage {
     this.events.unsubscribe('recommendedItemClick');
   }
 
+  async ionViewWillEnter(){
+    await this.getResizedPhotos();
+  }
+
+  async getResizedPhotos() {
+    this.store.resizedPhotos = [];
+    if (this.store && this.store.photos) {
+      for (let i = 0; i < this.store.photos.length; i++) {
+        const photo = this.store.photos[i];
+        const resizedPhoto = await this.commonCodeProvider.getResizedImg(photo, this.STORE_PHOTOS_SIZE);
+        this.store.resizedPhotos.push({ resized: resizedPhoto, original: photo });
+      }
+    }
+  }
+
 
   onImageLoad(e) {
     e.target.className = "background-secondary";
@@ -391,13 +413,10 @@ export class CategoriesPage {
   collpase(category) {
     category.collapsed = !category.collapsed;
     if (!category.collapsed) {
-      let lastItem = category.items[category.items.length - 1];
-      if (lastItem) {
-        setTimeout(() => {
-          let y = document.getElementById(lastItem.id);
-          y.scrollIntoView()
-        }, 100);
-      }
+      setTimeout(() => {
+        let y = document.getElementById(category.id);
+        y.scrollIntoView()
+      }, 100);
     }
   }
 

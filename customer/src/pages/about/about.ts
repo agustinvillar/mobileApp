@@ -335,17 +335,15 @@ export class AboutPage {
     }).filter(cat => {
       return cat.isActive != false;
     });
-    if (this.store.collapseCategories) {
-      categoryStoreArray.forEach(cat => {
-        foundCat = categories.find(systemCat => {
-          return systemCat.id == cat.id;
-        });
-        if (foundCat) {
-          canCollapse = canCollapse && foundCat.fileName && foundCat.fileName != '';
-          cat.fileName = foundCat.fileName;
-        }
+    categoryStoreArray.forEach(cat => {
+      foundCat = categories.find(systemCat => {
+        return systemCat.id == cat.id;
       });
-    }
+      if (foundCat) {
+        canCollapse = this.store.collapseCategories && canCollapse && foundCat.fileName && foundCat.fileName != '';
+        cat.fileName = foundCat.fileName;
+      }
+    });
     let hasItems = false;
     let existsInPreMenu;
     for (let category of categoryStoreArray) {
@@ -729,13 +727,10 @@ export class AboutPage {
   collpase(category) {
     category.collapsed = !category.collapsed;
     if (!category.collapsed) {
-      let lastItem = category.items[category.items.length - 1];
-      if (lastItem) {
-        setTimeout(() => {
-          let y = document.getElementById(lastItem.id);
-          y.scrollIntoView()
-        }, 100);
-      }
+      setTimeout(() => {
+        let y = document.getElementById(category.id);
+        y.scrollIntoView()
+      }, 100);
     }
   }
 

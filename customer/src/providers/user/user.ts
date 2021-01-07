@@ -336,6 +336,13 @@ export class UserProvider {
     })
   }
 
+  updateCurrentDevice(manufacturer, model){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      currentManufacturer: manufacturer,
+      currentModel: model,
+    })
+  }
+
   // init other service providers with userId
   initProviders(authData: firebase.User) {
     // set current user
