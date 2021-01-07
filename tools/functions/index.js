@@ -538,12 +538,12 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     if (tOpening.offerCupon && tOpening.discountAmmount) {
       return {
         code: tOpening.offerCupon.code,
-        amount: tOpening.discountAmmount
+        amount: tOpening.discountAmmount || tOpening.offerCupon.discountNumber
       }
     } else if (tOpening.payingForAll && payment.tableOpeningFamily &&  payment.tableOpeningFamily.offerCupon) {
       return {
         code: payment.tableOpeningFamily.offerCupon.code,
-        amount: payment.tableOpeningFamily.discountAmmount
+        amount: payment.tableOpeningFamily.discountAmmount || payment.tableOpeningFamily.offerCupon.discountNumber
       }
     }
     return null;
@@ -579,12 +579,12 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
   const previousValue = change.before.data();
 
   // send notification if order's status has changed to refunded
-  if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND) {
+  const totalToPay = Number(newValue.totalToPay);    
+  if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND && totalToPay > 0) {
     const email = newValue.user.email;
     const name = (newValue && newValue.user) ? newValue.user.name : "";
     const paymentDate = new Date(newValue.paymentDate);    
     const date = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
-    const totalToPay = newValue.totalToPay;    
 
     let store = "";
     if (newValue.taOpening && newValue.taOpening.orders) {

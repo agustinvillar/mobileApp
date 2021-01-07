@@ -370,7 +370,7 @@ export class ItemProvider {
         let exists = itemsToAdd.find(it => {
           return it.id == item.id;
         })
-        if ((!preventRpeatedItems || !exists) && item.isActive && itemCat && (itemCat.isActive == undefined || itemCat.isActive == true)) itemsToAdd.push(item);
+        if ((!preventRpeatedItems || !exists) && item.isActive && (!itemCat || (itemCat.isActive == undefined || itemCat.isActive == true))) itemsToAdd.push(item);
       }
     }
     return itemsToAdd;
