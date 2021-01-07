@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ViewController, Nav } from 'ionic-angular';
 import { NewsMessage } from '../../models/news';
 import { NewsProvider } from '../../providers/news/news';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -19,11 +19,13 @@ export class NewsmodalPage {
 
   menews: NewsMessage;
   user: User;
+  nav: Nav;
 
   constructor(public navParams: NavParams, public newsProvider: NewsProvider,
     private viewCtrl: ViewController, private loadingProvider: LoadingProvider, private cartProvider: CartProvider,
-    private swalProvider: SwalProvider, private nav: NavController, private userProvider: UserProvider) {
+    private swalProvider: SwalProvider, private userProvider: UserProvider) {
     this.menews = navParams.get('news');
+    this.nav = navParams.get('nav');
   }
 
   deleteNew(){
