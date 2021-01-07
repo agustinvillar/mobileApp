@@ -122,6 +122,8 @@ export class CloseTableCheckoutPage {
     if (this.store) {
       storeId = this.store.id;
     }
+    this.propina = this.propina || this.DEFAULT_TIP;
+    this.onChangePaymentMethod();
     this.user = this.userProvider.getCurrentUser();
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(async res => {
       this.tableFamily = res;
@@ -603,7 +605,9 @@ export class CloseTableCheckoutPage {
     await this.getDiscounts();
 
     if (this.tableOpening.payingForAll) {
-      this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
+      await this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
+      await this.getDiscounts();
+      await this.tableProvider.calculateTotalToPayFamily(this.tableFamily, this.tableOpening);
     } else {
       this.tableOpening.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
     }

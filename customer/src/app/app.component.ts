@@ -66,6 +66,7 @@ import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
 import { USER_IS_PAYING_FOR_YOU } from '../providers/messages';
+import { Device } from '@ionic-native/device';
 
 // end import pages
 
@@ -162,7 +163,8 @@ export class MyApp {
     public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider, public firebaseAnalytics: FirebaseAnalytics,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility, private analyticsProvider: AnalyticsProvider,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider     
+    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
+    public device: Device 
   ) {
     this.initApp();
   }
@@ -308,6 +310,7 @@ export class MyApp {
           this.fcm.getToken();
           this.userProvider.setCurrentUser(user);
           this.getCurrentCity();
+          this.userProvider.updateCurrentDevice(this.device.manufacturer, this.device.model);
           if (this.firstLoadCheck) {
             this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
               if (res && res.length > 0) {

@@ -316,6 +316,7 @@ export class OrderProvider {
     incremental: number, 
     time: string, 
     orderNum: string,
+    tableNumber?:string,
     isMarket?
   }) {
     let order = data.takeAwayOpening.orders[0];
@@ -337,7 +338,7 @@ export class OrderProvider {
       orderType: data.orderType,
       takeAwayHour: data.takeAwayOpening.takeAwayHour,
       items: order.items,
-      guestComment: data.guestComment || '',
+      guestComment: data.tableNumber?'Servir en mesa '+data.tableNumber:null,
       bookingId: data.bookingId || 0,
       madeAt: nowFormatted,
       userName: data.takeAwayOpening.userName,
