@@ -431,7 +431,7 @@ export class TableProvider {
   registerNewFamily(tableOpening, bookId,openingObservations,hasActiveBookOrders){
     return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null, hasActiveBookOrders).then(res => {
       this.initializeAndAddNotification();
-      this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumber);
+      this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumberToShow?tableOpening.tableNumberToShow:tableOpening.tableNumberId);
       try {
         this.checkSoft(tableOpening)
       } catch (err) {
@@ -879,7 +879,7 @@ export class TableProvider {
         });
     }).then(() => {
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-      if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED, null, this.currentTableFamily.tableNumberId);
+      if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED, null, this.currentTableFamily.tableNumberToShow? this.currentTableFamily.tableNumberToShow: this.currentTableFamily.tableNumberId);
     });
   }
 
