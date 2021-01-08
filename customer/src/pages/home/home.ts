@@ -336,7 +336,7 @@ export class HomePage {
     });
   }
 
-  async ionViewDidEnter() {
+  ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
