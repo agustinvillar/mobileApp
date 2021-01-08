@@ -463,7 +463,7 @@ export class MyApp {
     let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
     news.forEach(n => {
       if(moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'),null,'[]')){
-        let newsModal = this.modalCtrl.create(NewsmodalPage, {news: n}, {cssClass: 'newsModal'});
+        let newsModal = this.modalCtrl.create(NewsmodalPage, {news: n, nav: this.navCtrl}, {cssClass: 'newsModal'});
           this.newsProvider.updateSended(n);
         newsModal.present();
       }
@@ -828,6 +828,10 @@ export class MyApp {
     } else {
       this.nav.setRoot(HomeSelectorPage);
     }    
+  }
+
+  login() {
+    this.nav.push(LoginPage);
   }
 
   // logout
