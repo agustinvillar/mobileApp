@@ -63,10 +63,10 @@ export class GeneralProvider {
     return new Promise<string>((resolve, reject) => {
       this.storage.ready().then(() => {
         this.storage.get("token").then(token => {
-          if (!token) reject(this.events.publish("LogoutDotNet"));
+          if (!token) return reject(this.events.publish("LogoutDotNet"));
 
           const jwt = JSON.parse(token) as JsonWebToken;
-          if (!jwt) reject(this.events.publish("LogoutDotNet"));
+          if (!jwt) return reject(this.events.publish("LogoutDotNet"));
 
           let isExpired = true;
           if (jwt && jwt.Expires)
@@ -87,7 +87,7 @@ export class GeneralProvider {
                 return resolve(response.AccessToken);
               },
               error => {
-                reject(this.events.publish("LogoutDotNet"));
+                return reject(this.events.publish("LogoutDotNet"));
               }
             );
           } else {
