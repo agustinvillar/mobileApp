@@ -144,6 +144,12 @@ export class AboutPage {
   }
 
   ionViewDidLoad() {
+    if(this.navParams.get('menuSelected')){
+      this.infoFilter = this.filters.menu;
+    }
+    if(this.navParams.get('direction')){
+      this.navigation = this.navParams.get('direction');
+    }
     if (this.infoFilter == this.filters.info) { this.initializeMap(); }
     Keyboard.disableScroll(false);
   }

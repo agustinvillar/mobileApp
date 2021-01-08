@@ -1,3 +1,5 @@
+import { Store } from "./store";
+
 export class NewsMessage{
     title: string;
     img: string;
@@ -5,4 +7,6 @@ export class NewsMessage{
     dateTo: string;
     userId: string;
     sended: boolean;
+    store?: Store;
+    pushStoreType?: string;
 }
