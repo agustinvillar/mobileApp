@@ -830,6 +830,10 @@ export class MyApp {
     }    
   }
 
+  login() {
+    this.nav.push(LoginPage);
+  }
+
   // logout
   async logout() {
     await this.userProvider.logout();
