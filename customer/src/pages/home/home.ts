@@ -611,12 +611,17 @@ export class HomePage {
         this.pageTitle = "comer en restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store: any) => {
-          if(store.locality)
-            return store.isResto && this.user.currentDepartment && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
-          else if(!store.city.name)
-            return store.isResto && (store.city == this.user.currentCity);
-          else
-            return store.isResto && (store.city.name == this.user.currentCity);
+          if (this.user) {
+            if (store.locality)
+              return store.isResto && this.user.currentDepartment && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
+            else if (!store.city.name)
+              return store.isResto && (store.city == this.user.currentCity);
+            else
+              return store.isResto && (store.city.name == this.user.currentCity);
+          }
+          else {
+            return store.isResto
+          }
         });
         break;
       }
@@ -624,12 +629,17 @@ export class HomePage {
         this.pageTitle = "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store: any) => {
-          if(store.locality)
-            return store.isTakeAway && this.user.currentDepartment && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
-          else if(!store.city.name)
-            return store.isTakeAway && (store.city == this.user.currentCity);
-          else
-            return store.isTakeAway && (store.city.name == this.user.currentCity);
+          if (this.user) {
+            if (store.locality)
+              return store.isTakeAway && this.user.currentDepartment && this.user.currentDepartment.toLowerCase().includes(store.locality.name.toLowerCase());
+            else if (!store.city.name)
+              return store.isTakeAway && (store.city == this.user.currentCity);
+            else
+              return store.isTakeAway && (store.city.name == this.user.currentCity);
+          }
+          else {
+            return store.isTakeAway
+          }
         });
         break;
       }
