@@ -42,6 +42,7 @@ import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
 
 @Component({
   selector: 'page-home',
@@ -174,6 +175,7 @@ export class HomePage {
   itemsByStore: any;
   pageFirstLoad: boolean = true;
   marketPlace: Market;
+  reserverseGeocoderGuestResult: NativeGeocoderReverseResult[];
 
   filters = [
     {
@@ -196,6 +198,7 @@ export class HomePage {
 
   itemsSubscription: Subscription;
   loaderDelay: boolean = false;
+  guestCurrentPosition: any;
 
 
   constructor(
@@ -206,7 +209,8 @@ export class HomePage {
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
     public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams,
-    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard
+    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard,
+    public nativeGeocoder: NativeGeocoder
   ) { }
 
   showLoader() {
@@ -272,6 +276,10 @@ export class HomePage {
     if (this.user) {
       this.getCurrentOrder();
     }
+    else{
+      this.guestCurrentPosition = await this.geolocation.getCurrentPosition();
+      this.reserverseGeocoderGuestResult = await this.nativeGeocoder.reverseGeocode(this.guestCurrentPosition.coords.latitude, this.guestCurrentPosition.coords.longitude);
+    }
     this.storeProvider.storesSubject.take(1).subscribe((stores: Store[]) => {
       this.storesInList = stores;
       this.initStores().then(()=>{
@@ -328,7 +336,7 @@ export class HomePage {
     });
   }
 
-  ionViewDidEnter() {
+  async ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
@@ -620,7 +628,12 @@ export class HomePage {
               return store.isResto && (store.city.name == this.user.currentCity);
           }
           else {
-            return store.isResto
+            if(store.locality)
+              return store.isResto && this.reserverseGeocoderGuestResult[0].administrativeArea && this.reserverseGeocoderGuestResult[0].administrativeArea.toLowerCase().includes(store.locality.name.toLowerCase());
+            else if (!store.city.name)
+              return store.isResto && (store.city == this.reserverseGeocoderGuestResult[0].locality);
+            else
+              return store.isResto && (store.city.name == this.reserverseGeocoderGuestResult[0].locality);
           }
         });
         break;
@@ -638,7 +651,12 @@ export class HomePage {
               return store.isTakeAway && (store.city.name == this.user.currentCity);
           }
           else {
-            return store.isTakeAway
+            if(store.locality)
+              return store.isTakeAway && this.reserverseGeocoderGuestResult[0].administrativeArea && this.reserverseGeocoderGuestResult[0].administrativeArea.toLowerCase().includes(store.locality.name.toLowerCase());
+            else if (!store.city.name)
+              return store.isTakeAway && (store.city == this.reserverseGeocoderGuestResult[0].locality);
+            else
+              return store.isTakeAway && (store.city.name == this.reserverseGeocoderGuestResult[0].locality);
           }
         });
         break;
