@@ -349,17 +349,20 @@ export class BookingCreationPage {
       this.analyticsProvider.logButtonClicked('mn_cancelConfirmBooking', 'BOOKING_CREATION');
     } else {
       this.analyticsProvider.logButtonClicked('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION');
-      if (this.currentUser.phoneVerified) {
-        this.createBooking(this.customerNumber, this.store);
-      } else {
-        const modal = this.modalCtrl.create(SendCodePhonePage);
-        modal.present();
-        modal.onDidDismiss(response => {
-          if (response && response.verified === true) {
-            this.createBooking(this.customerNumber, this.store);
-          }
-        });
-      }
+      // fix temporal para no controlar teléfono en Reservas
+      this.createBooking(this.customerNumber, this.store);
+      
+      // if (this.currentUser.phoneVerified) {      
+      //   this.createBooking(this.customerNumber, this.store);
+      // } else {
+      //   const modal = this.modalCtrl.create(SendCodePhonePage);
+      //   modal.present();
+      //   modal.onDidDismiss(response => {
+      //     if (response && response.verified === true) {
+      //       this.createBooking(this.customerNumber, this.store);
+      //     }
+      //   });
+      // }
     }
   }
 

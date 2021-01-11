@@ -334,8 +334,21 @@ export class PayTACheckoutPage {
     }
   }
 
-  async finishTA() {
-    if (this.user.phoneVerified) {
+  async finishTA() {    
+    // fix temporal para no controlar teléfono en TA
+    
+    // if (this.user.phoneVerified) {
+    // else {
+    //   let modal = this.modalCtrl.create(SendCodePhonePage);
+    //   modal.present();
+    //   modal.onDidDismiss(response => {
+    //     if (response && response.verified === true) {
+    //       this.user.phoneVerified = true;
+    //       this.buy();
+    //     }
+    //   });
+    // }
+    
       if (this.store.marketAskTableNumber && !this.tableNumber) {
         const swal = await this.swalProvider.showGeneric({
           title: SWAL_INPUT_TABLE_NUMBER,
@@ -359,16 +372,6 @@ export class PayTACheckoutPage {
       } else {
         this.buy();
       }
-    } else {
-      let modal = this.modalCtrl.create(SendCodePhonePage);
-      modal.present();
-      modal.onDidDismiss(response => {
-        if (response && response.verified === true) {
-          this.user.phoneVerified = true;
-          this.buy();
-        }
-      });
-    }
   }
 
   buy() {
