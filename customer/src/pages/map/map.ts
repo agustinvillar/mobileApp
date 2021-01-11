@@ -6,7 +6,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { AboutPage } from '../about/about';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator/ngx';
+import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator';
 
 @Component({
   selector: 'page-map',
