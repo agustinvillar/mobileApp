@@ -82,6 +82,8 @@ export class AboutPage {
   filteredMenu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions, collapsed: boolean, id: string }> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
+  enteredOnceAlready:boolean = true;
+  speciality: string = "";
   immediateTA: boolean;
   marketPlace: Market;
   restoMenu: RestoMenu;
@@ -122,6 +124,38 @@ export class AboutPage {
 
     this.applyNavigation();
     this.cart = this.cartProvider.get();
+    platform.registerBackButtonAction(() => {
+      let view = this.nav.getActive();
+      if (view.component.name == "AboutPage") {
+        if (this.navCtrl.canGoBack()) {
+          if (this.cart.total > 0) {
+            this.confirmLeaving();
+          }
+          else {
+            this.nav.pop();
+          }
+        }
+      }
+    });
+    this.initializeSpecials();
+  }
+
+  private initializeSpecials() {
+    if (this.store && this.store.speciality && this.store.speciality.length > 0) {
+      let aux: any = this.store.speciality;
+      let i: number = 0;
+      try{
+        aux.forEach(special => {
+          if (i == aux.length - 1)
+            this.speciality += special;
+          else
+            this.speciality += special + ", ";
+          i++;
+        });
+      } catch (e) {
+        this.speciality = this.store.speciality;
+      }
+    }  
   }
 
   setFavoriteProperty() {
