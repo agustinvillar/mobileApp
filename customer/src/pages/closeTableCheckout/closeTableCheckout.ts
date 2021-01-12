@@ -99,6 +99,7 @@ export class CloseTableCheckoutPage {
   famOrders:any;
   paymentCoupons: OfferCupon[];
   offerPageModal: Modal;
+  canLeave:boolean = false;
 
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
@@ -116,6 +117,7 @@ export class CloseTableCheckoutPage {
   }
 
   ionViewDidEnter() {
+    this.canLeave = false;
     this.loadingProvider.present();
     let storeId;
     this.store = this.navParasm.get('store');
@@ -253,14 +255,6 @@ export class CloseTableCheckoutPage {
       this.orderProvider.loadOrdersFamily(this.tableFamily, this.famOrders);
       this.payAllOrders = this.orderProvider.filterPayForAllOrders(this.famOrders, this.tableFamily, this.tableOpening);
       this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(this.tableFamily, this.tableOpening);
-    }
-  }
-
-  ionViewCanLeave() {
-    if (!this.tableOpening.closed && this.tableOpening.payingForAll) {
-      this.swalBackNavigationCancelPayForAll();
-    } else {
-      return true;
     }
   }
 
@@ -645,19 +639,12 @@ export class CloseTableCheckoutPage {
     return totalDiscounts;
   }
 
-  ionViewDidLoad() {
-    let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
-    if (selectTable) {
-      selectTable.addEventListener('click', (ev) => {
-        this.platform.registerBackButtonAction(() => {
-          if (this.tableOpening.payingForAll) {
-            this.swalBackNavigationCancelPayForAll();
-          } else {
-            this.select.close();
-          }
-        });
-      });
+  ionViewCanLeave(){
+    if (!this.canLeave && this.tableOpening.payingForAll) {
+      this.swalBackNavigationCancelPayForAll();
+      return false;
     }
+    return true; 
   }
 
   payForAll() {
@@ -745,6 +732,7 @@ export class CloseTableCheckoutPage {
       await this.tableProvider.transactionPayAll(this.tableOpening, false);
       this.tableOpening.payingForAll = false;
       this.loadingProvider.dismiss();
+      this.canLeave = true;
       this.nav.pop();
     }
   }

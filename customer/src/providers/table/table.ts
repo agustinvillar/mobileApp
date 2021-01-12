@@ -431,7 +431,6 @@ export class TableProvider {
   registerNewFamily(tableOpening, bookId,openingObservations,hasActiveBookOrders){
     return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null, hasActiveBookOrders).then(res => {
       this.initializeAndAddNotification();
-      debugger;
       this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumberToShow?tableOpening.tableNumberToShow:tableOpening.tableNumber);
       try {
         this.checkSoft(tableOpening)
