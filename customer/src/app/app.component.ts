@@ -304,18 +304,18 @@ export class MyApp {
   mainFlow(authData) {
     // set provider init data
     this.userProvider.initProviders(authData);
-    const error: ErrorLog = {
-      error: JSON.stringify(authData),
-      userId: this.user.email,
-      page: "appComponents",
-      function: "mainFlow",
-      module: "mobileApp",
-      type: 'loginWithGoogle AuthData'
-    }
-    this.logProvider.addError(error);
     this.userSubscription = this.userProvider.getCurrent().subscribe(async user => {
       if (!user) {
         if (this.subscription) this.subscription.unsubscribe();
+        const error: ErrorLog = {
+          error: JSON.stringify(authData),
+          userId: this.user.email,
+          page: "appComponents",
+          function: "mainFlow",
+          module: "mobileApp",
+          type: 'MainFlow authdata error'
+        }
+        this.logProvider.addError(error);
         this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
         this.logout();
         return this.nav.setRoot(LoginPage);
