@@ -114,8 +114,6 @@ export class CategoriesPage {
   }
 
   async initItemsSubs() {
-
-
     if (this.allItems.length === 0) { return; }
     if (!this.menu || this.menu.length == 0) {
       if (this.restoMenu) {
@@ -260,6 +258,7 @@ export class CategoriesPage {
       });
       if (findMenu) {
         return findMenu;
+
       } else {
         throw 'err';
       }
@@ -420,7 +419,7 @@ export class CategoriesPage {
     if (!category.collapsed) {
       setTimeout(() => {
         let y = document.getElementById(category.id);
-        y.scrollIntoView()
+        if(y) y.scrollIntoView()
       }, 100);
     }
   }

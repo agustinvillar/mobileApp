@@ -735,7 +735,7 @@ export class AboutPage {
     if (!category.collapsed) {
       setTimeout(() => {
         let y = document.getElementById(category.id);
-        y.scrollIntoView()
+        if(y) y.scrollIntoView()
       }, 100);
     }
   }
