@@ -7,7 +7,7 @@ export class StoreFeedback {
   storeHygiene: number;
   storeScore: number;
   customberObservations?: string;
-  date?: Date;
+  date?: string;
   constructor() {
   }
 }

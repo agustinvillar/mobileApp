@@ -124,7 +124,7 @@ export class ReviewStorePage {
       storeHygiene: this.storeHygiene,
       storeScore: this.storeScore,
       customberObservations: this.customberObservations,
-      date: moment(this.generalProvider.getCalculatedTime(), 'DD-MM-YYYY HH:mm').toDate()
+      date: moment(new Date()).format("DD/MM/YYYY HH:mm")
     };
     this.store.storeFeedbacks.push(newFeedback);
     this.store.feedbackCount++;
