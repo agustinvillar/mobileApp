@@ -32,16 +32,13 @@ import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Market } from '../../models/market';
-import { SWAL_INPUT_TABLE_NUMBER } from '../../providers/messages';
+import * as msg from '../../providers/messages';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
-import {
-  ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME, ERROR_CARD_REMOVAL,
-  ERROR_PAYMENT_FAILED, ERROR_NO_CARDS, ERROR_SELECT_PAYMENT_METHOD, ERROR_SELECT_CARD, ERROR_INVALID_NUMBER, ERROR_MISSING_TABLE_NUMBER
-} from '../../providers/errors';
+import * as error from '../../providers/errors';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -135,7 +132,7 @@ export class PayTACheckoutPage {
             return this.bookingRef == b.id;
           })
           if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
-            this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
+            this.swalProvider.showInfo(error.ERROR_BOOKING_WAS_CANCELED, 'error');
             this.nav.popToRoot();
           }
         });
@@ -208,7 +205,7 @@ export class PayTACheckoutPage {
 
   async payWithCard() {
     if (this.payMethod !== Enums.PaymentType.TARJETA)
-      return this.swalProvider.showInfo(ERROR_SELECT_CARD, 'error');
+      return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
 
     await this.checkCouponUse();
     this.loadingProvider.dismiss();
@@ -241,7 +238,7 @@ export class PayTACheckoutPage {
     this.calculateTotalToPay();
     this.commonCodeProvider.buttonClickedFalse();
     this.loadingProvider.dismiss();
-    this.swalProvider.showInfo(ERROR_PAYMENT_FAILED, 'error');
+    this.swalProvider.showInfo(error.ERROR_PAYMENT_FAILED, 'error');
   }
 
   ionViewDidLoad() {
@@ -327,7 +324,7 @@ export class PayTACheckoutPage {
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
       this.backToStart();
-      this.swalProvider.showInfo('Tu pedido ha sido generado, a espera de confirmación del local', 'success', 2000, false);
+      this.swalProvider.showInfo(this.isBooking?msg.ORDER_CONFIRMED_BOOKING:msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
     } catch (e) {
       await this.revertUsedCoupon();
       this.logError('completeTakeAway', e);
@@ -351,7 +348,7 @@ export class PayTACheckoutPage {
     
       if (this.store.marketAskTableNumber && !this.tableNumber) {
         const swal = await this.swalProvider.showGeneric({
-          title: SWAL_INPUT_TABLE_NUMBER,
+          title: msg.SWAL_INPUT_TABLE_NUMBER,
           type: 'question',
           options: {
             input: 'text',
@@ -367,7 +364,7 @@ export class PayTACheckoutPage {
           this.tableNumber = swal.value;
           this.buy();
         } else {
-          this.swalProvider.showInfo(ERROR_MISSING_TABLE_NUMBER, 'error');
+          this.swalProvider.showInfo(error.ERROR_MISSING_TABLE_NUMBER, 'error');
         }
       } else {
         this.buy();
@@ -382,17 +379,17 @@ export class PayTACheckoutPage {
         if (this.cards && this.cards.length == 0) {
           this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
-          return this.swalProvider.showInfo(ERROR_NO_CARDS, 'error');
+          return this.swalProvider.showInfo(error.ERROR_NO_CARDS, 'error');
         }
         if (this.payMethod == undefined || this.payMethod.length == 0) {
           this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
-          return this.swalProvider.showInfo(ERROR_SELECT_PAYMENT_METHOD, 'error');
+          return this.swalProvider.showInfo(error.ERROR_SELECT_PAYMENT_METHOD, 'error');
         }
         if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
           this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
-          return this.swalProvider.showInfo(ERROR_SELECT_CARD, 'error');
+          return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
         }
       }
 
@@ -413,7 +410,7 @@ export class PayTACheckoutPage {
           this.payWithCoupon();
       } else {
         if (!this.orderHour || this.orderHour == "")
-          this.errorText = ERROR_MUST_INDICATE_TIME;
+          this.errorText = error.ERROR_MUST_INDICATE_TIME;
         this.commonCodeProvider.buttonClickedFalse();
         this.swalProvider.showInfo(this.errorText, 'error');
       }
@@ -537,17 +534,17 @@ export class PayTACheckoutPage {
       const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
       if (cards !== false) this.cards = cards;
     } catch (e) {
-      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
-      const error: ErrorLog = {
+      this.swalProvider.showInfo(error.ERROR_CARD_REMOVAL, 'error');
+      const errorLog: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
         page: "PayTACheckoutPage",
         function: "deleteCard L96",
         module: "mobileApp"
       }
-      this.logProvider.addError(error)
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      this.logProvider.addError(errorLog)
+      this.logProvider.logErrors(errorLog);
+      this.logProvider.sendErrorViaEmail(errorLog);
     }
     this.loadingProvider.dismiss();
   }
