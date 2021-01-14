@@ -36,6 +36,7 @@ import { GooglePlus } from '@ionic-native/google-plus';
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { OfferCuponProvider } from '../offerCupon/offerCupon';
 import { ItemProvider } from '../item/item';
+import { ErrorLog } from '../../models/ErrorLog';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
@@ -511,6 +512,15 @@ export class UserProvider {
       const result = await firebase.auth().signInWithCredential(googleCredential);
       return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
     } catch (error) {
+      const err: ErrorLog = {
+        error: JSON.stringify(error),
+        userId: this.user.email,
+        page: "userProvider",
+        function: "loginWithGoogle",
+        module: "mobileApp",
+        type:'loginWithGoogle'
+      }
+      this.logProvider.addError(error);
       this.showLoginError(error);
     }
   }
