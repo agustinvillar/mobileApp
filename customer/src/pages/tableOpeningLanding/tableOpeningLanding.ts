@@ -174,10 +174,8 @@ export class TableOpeningLandingPage {
     this.nav.push(CartPage, { store: this.store, isTakeAway: false });
   }
 
-  mozo() {
-    this.tableProvider.askForWaiter();
-    this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
-    this.swalProvider.showInfo('¡Enviarémos un mozo a tu mesa!', 'info');
+  addExtra() {
+    
   }
 
   editOrder() {
