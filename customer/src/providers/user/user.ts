@@ -514,7 +514,7 @@ export class UserProvider {
     } catch (error) {
       const err: ErrorLog = {
         error: JSON.stringify(error),
-        userId: this.user.email,
+        userId: null,
         page: "userProvider",
         function: "loginWithGoogle",
         module: "mobileApp",
