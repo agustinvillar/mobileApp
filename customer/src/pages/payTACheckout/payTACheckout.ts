@@ -315,7 +315,7 @@ export class PayTACheckoutPage {
           const discount = this.discounts.filter(d => d.Type.valueOf() == DiscountType.DISCOUNT.valueOf())[0];
           discountPercent = (discount && discount.Percent) ? discount.Percent : 0;
         }
-        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent);
+        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent, paymentId);
       }
       this.user.didTakeAway = true;
       const coupons = this.userProvider.getCurrentUser().offerCupons;
