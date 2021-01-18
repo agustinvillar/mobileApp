@@ -17,7 +17,7 @@ import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { DEFAULT_AVATAR } from "../../providers/constants";
-import { INVALID_IMG_FORMAT, ERROR_IMG_UPLOAD, ERROR_CARD_REMOVAL } from "../../providers/errors";
+import { INVALID_IMG_FORMAT, ERROR_IMG_UPLOAD, ERROR_CARD_REMOVAL, ERROR_TRY_AGAIN } from "../../providers/errors";
 
 @Component({
   selector: 'page-setting',
@@ -246,13 +246,16 @@ export class SettingPage {
   }
 
   changePhone() {
-    let modal = this.modalCtrl.create(SendCodePhonePage);
-    modal.present();
-    modal.onDidDismiss(response => {
-      if (response && response.verified === true) {
-        this.swalProvider.showInfo("¡Teléfono actualizado!", 'success');
-      }
-    });
+    // fix temporal para no cargar teléfono
+    return this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+
+    // let modal = this.modalCtrl.create(SendCodePhonePage);
+    // modal.present();
+    // modal.onDidDismiss(response => {
+    //   if (response && response.verified === true) {
+    //     this.swalProvider.showInfo("¡Teléfono actualizado!", 'success');
+    //   }
+    // });
   }
 
   async logout() {

@@ -342,7 +342,7 @@ export class OrderProvider {
       bookingId: data.bookingId || 0,
       madeAt: nowFormatted,
       userName: data.takeAwayOpening.userName,
-      userPhone: data.takeAwayOpening.userPhone,
+      userPhone: data.takeAwayOpening.userPhone || null,
       updatedAt: data.incremental,
       orderDate: orderDate,
       orderNumber: data.orderNum,

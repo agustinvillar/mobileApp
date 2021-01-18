@@ -13,7 +13,7 @@
       </ion-row>
     </div>
 
-    <ion-row class="main-actions-container">
+    <div class="main-actions-container">
       <button ion-button block (click)="editOrder()" class="squared-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/food_white_icon.svg"></ion-col>
@@ -81,7 +81,7 @@
           </ion-col>
         </ion-row>
       </button>
-    </ion-row>
+    </div>
     
     <ion-row *ngIf="this.storeActiveCoupon && !this.tableOpeningFamily.offerCupon && !storeCouponUsed" class="footer-fixed">
       <ion-col text-right>
