@@ -122,11 +122,7 @@ export class MapPage {
                 })
               }
             });
-          });
-          const time = this.generalProvider.getServerTime();
-          let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
-          const swal = await this.swalProvider.showStoreInfo(this.selectedStore, openText);
-          if (swal.value) this.nav.push(AboutPage, { store: this.selectedStore });            
+          });         
         });
       }
     }
