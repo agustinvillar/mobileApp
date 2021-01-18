@@ -56,7 +56,7 @@ import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 import { SwalProvider } from '../providers/swal/swal';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
-import { LaunchNavigator } from '@ionic-native/launch-navigator/ngx';
+import { LaunchNavigator } from '@ionic-native/launch-navigator';
 
 // import pages
 import { AboutPage } from '../pages/about/about';

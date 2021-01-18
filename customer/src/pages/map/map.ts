@@ -6,7 +6,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { AboutPage } from '../about/about';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator/ngx';
+import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator';
 
 @Component({
   selector: 'page-map',
@@ -112,9 +112,9 @@ export class MapPage {
               }else if (result.dismiss){
                 let options: LaunchNavigatorOptions = {
                   app: this.launchNavigator.APP.GOOGLE_MAPS,
-                           start:[this.selectedStore.lat,this.selectedStore.long]
+                           start:[this.userLat,this.userLong]
                     };
-                this.launchNavigator.navigate('London, ON',options)
+                this.launchNavigator.navigate([this.selectedStore.lat, this.selectedStore.long], options)
                 .then(success =>{
                   console.log(success);
                 },error=>{
