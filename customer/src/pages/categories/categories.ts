@@ -313,6 +313,7 @@ export class CategoriesPage {
         this.checkIfItsEditing(restoExist);
         if (this.itemSubscription) this.itemSubscription.unsubscribe(); this.itemSubscription = null;
         this.initItemsSubs();
+        await this.getResizedPhotos();
       } else {
         this.loadingProvider.dismiss();
         this.nav.push(HomePage);
@@ -395,7 +396,7 @@ export class CategoriesPage {
   }
 
   async ionViewWillEnter() {
-    await this.getResizedPhotos();
+    if(this.store) this.store.resizedPhotos = [];
   }
 
   async getResizedPhotos() {
