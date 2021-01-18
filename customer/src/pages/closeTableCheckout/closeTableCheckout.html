@@ -298,10 +298,10 @@
         </div>
         <ion-row *ngIf="tableOpening.offerCupon || (tableOpening.payingForAll && tableFamily.offerCupon)">
           <ion-col>Cupón {{ tableFamily.offerCupon.code }}</ion-col>
-          <ion-col class="align-end nowrap" *ngIf="tableFamily.discountAmmount">
+          <ion-col class="align-end nowrap" *ngIf="tableOpening.payingForAll && !tableOpening.offerCupon">
             -${{ tableFamily.discountAmmount }}
           </ion-col>
-          <ion-col class="align-end nowrap" *ngIf="!tableFamily.discountAmmount">
+          <ion-col class="align-end nowrap" *ngIf="tableOpening.offerCupon">
             -${{ tableOpening.discountAmmount }}
           </ion-col>
         </ion-row>
