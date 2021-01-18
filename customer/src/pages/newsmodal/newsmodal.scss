@@ -2,16 +2,19 @@ page-newsmodal {
     .closeButton{
         position: fixed !important;
         right: 0;
+        margin-right: 1.5em;
         top: 0;
     }
     .pushButton{
       position: fixed !important;
-      margin-top: 9em;
+      margin-top: 8.3em;
       width: 18em;
-      height: 2.7em;
+      height: 2em;
     }
       #photo-fullscreen {
         border-radius: 1em !important;
+        max-width: 26em !important;
+        max-height: 25em !important;
       }
     .card{
         background-color: transparent !important;
