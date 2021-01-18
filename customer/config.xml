@@ -3,7 +3,7 @@
     <name>Menoo</name>
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
-    <content src="index.html" />
+    <content original-src="index.html" src="http://localhost:8101" />
     <access origin="*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
@@ -18,7 +18,7 @@
     <preference name="BackupWebStorage" value="none" />
     <preference name="SplashMaintainAspectRatio" value="true" />
     <preference name="ShowSplashScreenSpinner" value="true" />
-    <preference name="SplashScreenSpinnerColor" value="#ff5809" />
+    <preference name="SplashScreenSpinnerColor" value="#EFEFEF" />
     <preference name="SplashScreen" value="screen" />
     <preference name="AutoHideSplashScreen" value="false" />
     <preference name="FadeSplashScreen" value="false" />
@@ -179,4 +179,5 @@
     <plugin name="kommunicate-cordova-plugin" spec="0.5.0" />
     <plugin name="cordova-plugin-splashscreen" spec="^5.0.3" />
     <plugin name="cordova-plugin-device" spec="^1.1.7" />
+    <allow-navigation href="http://localhost:8101" sessionid="d9e1da2b" />
 </widget>

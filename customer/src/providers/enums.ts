@@ -9,6 +9,11 @@ export enum extraType {
     Mesa = "Mesa"
 }
 
+export enum restoPushType{
+    RESERVA = 'R',
+    TAKEAWAY = 'T'
+  }
+
 export enum bookingStatus {
     Aceptada = 'aceptada', 
     Cancelada = 'cancelada', 
@@ -71,10 +76,11 @@ export enum SoundNotificationType {
     NEW_BOOKING = 'newBooking',
     CANCELED_BOOKING = 'canceledBooking',
 }
-  
+
 export enum UpdateType {
     ADD = 'ADD',
-    CANCEL = 'CANCEL'
+    CANCEL = 'CANCEL',
+    REMOVE = 'REMOVE'
 }
 
 export enum StoreIntegration {

@@ -22,5 +22,13 @@ export class PaymentForEmailCard {
 export class Discount {
     Name: string;
     Amount: number;
-    Type: number;   // SURCHARGE = 0,    // DISCOUNT = 1,    // NORMAL = 2,    // IVA = 3
+    Type: DiscountType;
+    Percent: number;
+}
+export enum DiscountType {
+    SURCHARGE = 0,
+    DISCOUNT = 1,
+    NORMAL = 2,
+    IVA = 3,
+    CUPON = 4
 }

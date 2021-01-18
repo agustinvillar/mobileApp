@@ -6,7 +6,6 @@ import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { ModalController } from 'ionic-angular';
-import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
@@ -24,6 +23,7 @@ import { User } from '../../models/user';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { LandingPage } from '../landing/landing';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS } from '../../providers/errors';
 
 
 @Component({
@@ -82,7 +82,6 @@ export class BookingCreationPage {
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-    let _daysConfig: DayConfig[] = [];
     this.generalProvider.getServerTime().then(time => {
       let today = moment(time, 'YYYY-MM-DD HH:mm');
       let currentYear = today.year();
@@ -332,43 +331,39 @@ export class BookingCreationPage {
     }
   }
 
-  checkBeforeSaveBooking() {
-    this.analyticsProvider.logButtonClicked('mn_bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION')
+  async checkBeforeSaveBooking() {
+    this.analyticsProvider.logButtonClicked('mn_bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION');
+
     this.customerNumber = Number(this.customerNumber);
     if (Number(this.customerNumber) > Number(this.store.maxUsQty)) {
-      return this.swalProvider.showInfo('Éste restaurante no acepta más reservas de momento.', 'error');
+      return this.swalProvider.showInfo(ERROR_NO_MORE_BOOKINGS, 'error');
+    } else if (this.selectedDate == null) {
+      return this.swalProvider.showInfo(ERROR_CHOOSE_DAY, 'error');
+    } else if (this.selectedHour == null || this.selectedHour == '') {
+      return this.swalProvider.showInfo(ERROR_CHOOSE_HOUR, 'error');
     }
-    if (this.selectedDate == null) {
-      return this.swalProvider.showInfo('Elija un día por favor', 'error');
-    }
-    if (this.selectedHour == null || this.selectedHour == '') {
-      return this.swalProvider.showInfo('Elija un horario por favor', 'error');
-    }
-    this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
-    let btn = document.getElementById("btnCreateBookingOk");
-    btn.addEventListener("click", () => {
-      this.analyticsProvider.logButtonClicked('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION')
-      if (!this.currentUser.phoneVerified) {
-        Swal.clickCancel();
-        let modal = this.modalCtrl.create(SendCodePhonePage);
-        modal.present();
-        modal.onDidDismiss(response => {
-          if (response && response.verified === true) {
-            this.createBooking(this.customerNumber, this.store);
-          }
-        });
-      } else {
-        this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
-        this.createBooking(this.customerNumber, this.store);
-      }
 
-    });
+    const swal = await this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
 
-    let btn2 = document.getElementById("btnCreateBookingCancel");
-    btn2.addEventListener("click", () => {
+    if (!swal.value) {
       this.analyticsProvider.logButtonClicked('mn_cancelConfirmBooking', 'BOOKING_CREATION');
-      this.commonCodeProvider.setTimeOut(function() { Swal.clickCancel(); }, 300);
-    });
+    } else {
+      this.analyticsProvider.logButtonClicked('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION');
+      // fix temporal para no controlar teléfono en Reservas
+      this.createBooking(this.customerNumber, this.store);
+      
+      // if (this.currentUser.phoneVerified) {      
+      //   this.createBooking(this.customerNumber, this.store);
+      // } else {
+      //   const modal = this.modalCtrl.create(SendCodePhonePage);
+      //   modal.present();
+      //   modal.onDidDismiss(response => {
+      //     if (response && response.verified === true) {
+      //       this.createBooking(this.customerNumber, this.store);
+      //     }
+      //   });
+      // }
+    }
   }
 
   createBooking(guestQuantity, store) {

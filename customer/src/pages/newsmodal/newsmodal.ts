@@ -1,7 +1,15 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ViewController, Nav } from 'ionic-angular';
 import { NewsMessage } from '../../models/news';
 import { NewsProvider } from '../../providers/news/news';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { CartProvider } from '../../providers/cart/cart';
+import { SwalProvider } from '../../providers/swal/swal';
+import { AboutPage } from '../about/about';
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
+import { restoPushType } from '../../providers/enums';
+import { StoreProvider } from '../../providers/store/store';
 
 
 @Component({
@@ -11,14 +19,51 @@ import { NewsProvider } from '../../providers/news/news';
 export class NewsmodalPage {
 
   menews: NewsMessage;
+  user: User;
+  nav: Nav;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public newsProvider: NewsProvider,
-    private viewCtrl: ViewController) {
+  constructor(public navParams: NavParams, public newsProvider: NewsProvider,
+    private viewCtrl: ViewController, private loadingProvider: LoadingProvider, private cartProvider: CartProvider,
+    private swalProvider: SwalProvider, private userProvider: UserProvider,
+    private storeProvider: StoreProvider) {
     this.menews = navParams.get('news');
+    this.nav = navParams.get('nav');
   }
 
-  deleteNew(){
+  deleteNew() {
     this.viewCtrl.dismiss();
     this.newsProvider.deleteNewForUser(this.menews);
+  }
+
+  async goToStore(storeId) {
+    this.viewCtrl.dismiss();
+    this.showLoader();
+    this.user = await this.userProvider.getCurrentUser();
+    let store = this.storeProvider.findStoreById(storeId);
+    if (store) {
+      if (this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
+        const swal = await this.swalProvider.showClearCartEnter();
+        if (swal.value) {
+          this.cartProvider.emptyCart();
+          if (this.menews.pushStoreType == restoPushType.RESERVA)
+            this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 0 });
+          else
+            this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 2 });
+        }
+      } else {
+        if (this.menews.pushStoreType == restoPushType.RESERVA)
+          this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 0 });
+        else
+          this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 2 });
+      }
+    }
+    this.hideLoader();
+  }
+
+  showLoader() {
+    this.loadingProvider.present('Cargando restaurantes...');
+  }
+  hideLoader() {
+    this.loadingProvider.dismiss();
   }
 }

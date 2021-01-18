@@ -11,7 +11,8 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
+import { Device } from '@ionic-native/device';
 import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
@@ -26,12 +27,9 @@ import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
-import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 import { QRScanner } from '@ionic-native/qr-scanner';
-
-
 
 // import providers
 import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
@@ -76,7 +74,6 @@ import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
 import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
 import { ChatsPage } from '../pages/chats/chats';
-import { FavoritePage } from '../pages/favorite/favorite';
 import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
@@ -199,7 +196,6 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     ChatsPage,
     ResetpasswordPage,
     FiltersPage,
-    FavoritePage,
     MapPage,
     HomePage,
     HelpPage,
@@ -266,7 +262,6 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
       navExitApp: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
-    SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
     MultiPickerModule,
@@ -311,7 +306,6 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     MapPage,
     HelpPage,
     HelpTakeAwayPage,
-    FavoritePage,
     HomePage,
     HomeSelectorPage,
     ItemPage,
@@ -364,6 +358,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     PhotoViewer,
     SplashScreen,
     FirebaseAnalytics,
+    Device,
     Network,
     Geolocation,
     SocialSharing,

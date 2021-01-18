@@ -11,7 +11,7 @@ export class TakeAwayOpeningProvider {
   private userId: string;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
-  constructor(public afs: AngularFirestore) {  }
+  constructor(public afs: AngularFirestore) { }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -81,36 +81,35 @@ export class TakeAwayOpeningProvider {
   }
 
 
-  calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, cutlery?) {
+  calculateTotalToPay(takeAway: TakeAwayOpening, surcharge: number) {
     let totalToPay = 0;
-    for (let i = 0; i < TakeAway.orders[0].items.length; i++) {
-      totalToPay = totalToPay + TakeAway.orders[0].items[i].total;
+    for (let i = 0; i < takeAway.orders[0].items.length; i++) {
+      totalToPay = totalToPay + takeAway.orders[0].items[i].total;
     }
-    if (TakeAway.extras) {
-      for (let extra of TakeAway.extras) {
+    if (takeAway.extras) {
+      for (let extra of takeAway.extras) {
         totalToPay += Number(extra.price);
       }
     }
-    if (cutlery) {
-      totalToPay += Number(cutlery);
-      TakeAway.culteryPrice = Number(cutlery);
+    takeAway.subTotal = totalToPay;
+
+    if (takeAway.offerCupon) {
+      if (takeAway.offerCupon.discountNumber) {
+
+        //Si aplica tocar el recargo.
+        const discountAmountSurcharge = Math.min(takeAway.offerCupon.discountNumber, totalToPay + surcharge);
+        takeAway.paySurcharge = (totalToPay - discountAmountSurcharge) > 0;
+
+        takeAway.discountAmmount = Math.min(takeAway.offerCupon.discountNumber, totalToPay);
+      } else if (takeAway.offerCupon.discountPercent && takeAway.offerCupon.discountPercent > 0 && takeAway.offerCupon.discountPercent < 100) {
+        takeAway.discountAmmount = totalToPay * takeAway.offerCupon.discountPercent / 100;
+      }
+      totalToPay = totalToPay - takeAway.discountAmmount;
+    } else {
+      takeAway.paySurcharge = true;
+      takeAway.discountAmmount = 0;
     }
-    if (promotionalCode) {
-      let discountAmmount;
-      if (promotionalCode.discountNumber != 0) {
-        discountAmmount = promotionalCode.discountNumber;
-        totalToPay = totalToPay - promotionalCode.discountNumber;
-      }
-      if (promotionalCode.discountPercent != 0) {
-        discountAmmount = ((totalToPay * promotionalCode.discountPercent) / 100);
-        totalToPay = totalToPay - discountAmmount;
-      }
-      if (totalToPay < 0) {
-        totalToPay = 0;
-      }
-    }
-    TakeAway.totalToPay = totalToPay;
-    return totalToPay;
+    takeAway.totalToPay = totalToPay;
   }
 
 }

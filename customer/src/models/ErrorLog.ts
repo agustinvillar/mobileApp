@@ -7,6 +7,7 @@ export class ErrorLog {
    module?: string;
    extraData?: any;
    datetime?: string;
+   type?:string;
    
     constructor() {
     }

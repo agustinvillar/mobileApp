@@ -22,7 +22,7 @@ export class LoadingProvider {
         }      
       }
       this.loading = this.loadingCtrl.create(opts);
-      this.loading.present();    
+      return this.loading.present();    
     }
   }
 
@@ -41,7 +41,10 @@ export class LoadingProvider {
     '</div>';
   }
 
-  dismiss() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+  async dismiss() {
+    if (this.loading) { 
+      await this.loading.dismiss(); 
+      this.loading = null; 
+    }
   }
 }
