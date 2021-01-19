@@ -104,10 +104,10 @@ export class MapPage {
         google.maps.event.addListener(marker, 'click', async() => {
           this.selectedStore = this.stores[i];
 
-          const time = this.generalProvider.getServerTime();
+          const time = await this.generalProvider.getServerTime();
           let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
           const swal = await this.swalProvider.showStoreInfo(this.selectedStore, openText);
-          if (swal.value) this.nav.push(AboutPage, { store: this.selectedStore });            
+          if (swal.value) this.nav.push(AboutPage, { store: this.selectedStore });
         });
       }
     }
