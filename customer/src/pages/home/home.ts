@@ -44,6 +44,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
+import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 
 @Component({
   selector: 'page-home',
@@ -124,7 +125,6 @@ export class HomePage {
   filterCeliac: boolean = false;
   filterDiabetic: boolean = false;
   filterHyper: boolean = false;
-  filterPromotion: boolean = false;
   filterCategories: boolean = false;
   filterSingleCategory: boolean = false;
   filterCount: number = 0;
@@ -210,7 +210,7 @@ export class HomePage {
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
     public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams,
-    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard,
+    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard, private offerCuponProvider: OfferCuponProvider,
     public nativeGeocoder: NativeGeocoder
   ) { }
 
@@ -543,7 +543,7 @@ export class HomePage {
         if (data.sort && data.sort != '') {
           this.setCurrentFilter(data.sort);
         }
-        if (this.filterPromotions) await this.getAllItems();
+        // if (this.filterPromotions) await this.getAllItems();
       }
       this.setDelay();     
       this.applyFilters();
@@ -872,7 +872,14 @@ export class HomePage {
     let storePreloadedMenu: PreLoadedMenu;
     for (let i = 0; i < this.filteredStoreList.length; i++) {
       let storePushed = false;
-      const store = this.filteredStoreList[i];
+      const store: Store = this.filteredStoreList[i];
+      
+      // search for active coupons
+      if (this.offerCuponProvider.hasActiveCoupons(store)) {
+        filterAux.push(store);
+        continue;
+      }
+
       storeMenu = allMenus.find(am => { return am.storeId == store.id });
       if (storeMenu && storeMenu.restoMenuType) {
         if (storeMenu.restoMenuType.menuGlobalRef) {
@@ -913,21 +920,20 @@ export class HomePage {
             }
           }
         }
-      }
-      else {
-        if(!storePushed){
-          for (let i = 0; i < store.categoryStore.length; i++) {
-            const category = store.categoryStore[i];
-            if (category.promotions && category.promotions.activated && category.isActive) {
-              filterAux.push(store);
-              storePushed = true;
-              break;
-            }
+
+      } else if (!storePushed) {        
+        for (let i = 0; i < store.categoryStore.length; i++) {
+          const category = store.categoryStore[i];
+          if (category.promotions && category.promotions.activated && category.isActive) {
+            filterAux.push(store);
+            storePushed = true;
+            break;
           }
         }
+
         let items: any;
         items = this.itemList.filter(i => { return i.storeId == store.id });
-        if(!storePushed){
+        if(!storePushed) {
           for (let i = 0; i < items.length; i++) {
             const item = items[i];
             if (item.promotions && item.promotions.activated && item.isActive) {
@@ -1039,7 +1045,6 @@ export class HomePage {
     this.filterHyper = false;
     this.filterFavorites = false;
     this.filterName = false;
-    this.filterPromotion = false;
     this.filterPrice = false;
     this.priceRange = {
       upper: 2500,
@@ -1191,11 +1196,6 @@ export class HomePage {
     }
     if (this.filterStar) {
       this.orderByRating();
-      this.filterCount++;
-      filterApplied = true;
-    }
-    if (this.filterPromotion) {
-      this.OrderByPromotion();
       this.filterCount++;
       filterApplied = true;
     }
