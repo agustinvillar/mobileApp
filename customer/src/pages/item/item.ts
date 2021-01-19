@@ -73,11 +73,11 @@ export class ItemPage {
     this.bookingRef = navParams.get('bookingRef');
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
       let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-      if (cat.promotions && cat.promotions.activated) {
+      if (cat.promotions && cat.promotions.activated && cat.promotions.takeAway) {
         this.priceTotal = this.item.priceWithDiscountTA;
       }
       else {
-        if (this.item.promotions && this.item.promotions.activated) {
+        if (this.item.promotions && this.item.promotions.activated && this.item.promotions.takeAway) {
           this.priceTotal = this.item.priceWithDiscountTA
         }
         else {

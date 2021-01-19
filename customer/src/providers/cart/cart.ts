@@ -84,7 +84,7 @@ export class CartProvider {
       let subtotal;
       if(itemIsTA && item.priceTA && item.priceTA>0){
         subtotal = item.priceTA;
-        if(item.promotions && item.promotions.activated){
+        if(item.promotions && item.promotions.activated && item.promotions.takeAway){
           subtotal = item.priceWithDiscountTA
         }
         else{
