@@ -305,8 +305,8 @@ export class CloseTableCheckoutPage {
       } else {
         this.propinaCustom = Math.abs(this.propinaCustom);
       }
+      this.customTip();
     }
-    this.customTip();
     return true;
   }
 
