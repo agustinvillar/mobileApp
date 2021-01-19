@@ -28,13 +28,19 @@ body {
   float: right;
 }
 
-.newsModal > *{
-  display: flex!important;
-  align-content: center!important;
-  align-items: center!important;
+.newsModal{
+  ion-backdrop {
+    visibility: visible !important;  
+    opacity: 0.35 !important;
+    z-index: 0 !important;
+  }
+}
+
+.newsModal>*:not(ion-backdrop) {
+  display: flex !important;
+  align-content: center !important;
+  align-items: center !important;
   margin-top: 22rem !important;
-  max-width: 26em !important;
-  max-height: 25em !important;
 }
 
 .background-secondary {
