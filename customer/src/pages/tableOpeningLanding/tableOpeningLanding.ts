@@ -32,6 +32,8 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { ErrorLog } from '../../models/ErrorLog';
+import { Extra } from '../../models/extra';
+import { ExtrasPage } from '../extras/extras';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -62,6 +64,7 @@ export class TableOpeningLandingPage {
   storeActiveCoupon: OfferCupon;
   storeCouponUsed: boolean = false;
   private subscriptions: Array<Subscription> = [];
+  extrasAvailable: Array<Extra> = [];
 
   constructor(
     public nav: NavController, public navParams: NavParams, public platform: Platform, public menuCtrl: MenuController,
@@ -98,6 +101,8 @@ export class TableOpeningLandingPage {
             this.store = restoExist;
             this.checkStoreCoupons();
             if(this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
+            
+            this.extrasAvailable = this.store.extras.filter(extra => extra.type === Enums.extraType.Mesa);
           }
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
@@ -175,7 +180,7 @@ export class TableOpeningLandingPage {
   }
 
   addExtra() {
-    
+    this.nav.push(ExtrasPage, { extras: this.extrasAvailable });
   }
 
   editOrder() {

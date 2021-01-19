@@ -118,7 +118,7 @@ html {
 }
 
 ion-navbar {
-  font-family: Isidora;
+  font-family: Poppins;
 
   .bar-button-menutoggle,
   .bar-buttons-ios,
@@ -261,7 +261,7 @@ p {
 }
 
 .button {
-  font-family: Isidora;
+  font-family: Poppins;
   text-transform: lowercase;
   font-size: 1.6rem;
   font-weight: 600;
@@ -1350,6 +1350,14 @@ ion-segment {
 
 .menu-content-reveal {
   box-shadow: none !important;
+}
+
+ion-footer {
+  padding: 1rem 3rem 1.4rem;
+  .button {
+    height: 5rem;
+    font-size: 2rem;
+  }
 }
 
 

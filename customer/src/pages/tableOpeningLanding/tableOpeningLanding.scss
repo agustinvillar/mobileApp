@@ -31,6 +31,10 @@ page-tableopeninglanding {
         .button {
           margin: 1vh 0;
           font-weight: 500;
+
+          .icon-col {
+            flex-grow: 0.2;
+          }
         }
         ion-badge {
           margin-left: 0.4rem;

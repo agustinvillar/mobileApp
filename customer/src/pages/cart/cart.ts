@@ -29,7 +29,7 @@ import * as Enums from '../../providers/enums';
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Extra } from '../../models/extra';
-import { ExtrasModalPage } from '../extrasModal/extrasModal';
+import { ExtrasPage } from '../extras/extras';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { Order } from '../../models/order';
 
@@ -106,7 +106,7 @@ export class CartPage {
         this.store = restoExist;
         this.checkIfItsEditing(restoExist);
         this.checkActiveItems();
-        this.initExtras();
+        if (this.isTakeAway) this.initExtras();
       }
     });
 
@@ -346,26 +346,14 @@ export class CartPage {
   initExtras() {
     this.extrasSeleccionados = [];
     if (this.store.extras) {
-      this.extrasAvailable = this.store.extras.filter(extra => {
-        return this.isTakeAway && !this.isBooking ? 
-          extra.type === Enums.extraType.TakeAway : 
-          extra.type === Enums.extraType.Mesa
-      });
+      this.extrasAvailable = this.store.extras.filter(extra => extra.type === Enums.extraType.TakeAway);
       this.extrasAvailable.forEach(extra => {
         extra.checked = false;
       });
     }
-
-    // if (!this.isTakeAway && !this.currentTableOpening.extras) {
-    //   this.currentTableOpening.extras = new Array<Extra>();
-    // }
   }
   selectExtras() {
-    const extrasModal = this.modalCtrl.create(
-      ExtrasModalPage, 
-      { extras: this.extrasAvailable },
-      { cssClass: "modal-auto-height" }
-    );
+    const extrasModal = this.modalCtrl.create(ExtrasPage, { extras: this.extrasAvailable, isModal: true });
     extrasModal.present();
 
     extrasModal.onDidDismiss((selectedExtras: Array<any>) => {
