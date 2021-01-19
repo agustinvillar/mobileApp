@@ -9,6 +9,7 @@ import { AboutPage } from '../about/about';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { restoPushType } from '../../providers/enums';
+import { StoreProvider } from '../../providers/store/store';
 
 
 @Component({
@@ -23,34 +24,38 @@ export class NewsmodalPage {
 
   constructor(public navParams: NavParams, public newsProvider: NewsProvider,
     private viewCtrl: ViewController, private loadingProvider: LoadingProvider, private cartProvider: CartProvider,
-    private swalProvider: SwalProvider, private userProvider: UserProvider) {
+    private swalProvider: SwalProvider, private userProvider: UserProvider,
+    private storeProvider: StoreProvider) {
     this.menews = navParams.get('news');
     this.nav = navParams.get('nav');
   }
 
-  deleteNew(){
+  deleteNew() {
     this.viewCtrl.dismiss();
     this.newsProvider.deleteNewForUser(this.menews);
   }
 
-  async goToStore(store){
+  async goToStore(storeId) {
     this.viewCtrl.dismiss();
     this.showLoader();
     this.user = await this.userProvider.getCurrentUser();
-    if (this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
-      const swal = await this.swalProvider.showClearCartEnter();
-      if (swal.value) {
-        this.cartProvider.emptyCart();
-        if(this.menews.pushStoreType == restoPushType.RESERVA)
-          this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 0});
+    let store = this.storeProvider.findStoreById(storeId);
+    if (store) {
+      if (this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
+        const swal = await this.swalProvider.showClearCartEnter();
+        if (swal.value) {
+          this.cartProvider.emptyCart();
+          if (this.menews.pushStoreType == restoPushType.RESERVA)
+            this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 0 });
+          else
+            this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 2 });
+        }
+      } else {
+        if (this.menews.pushStoreType == restoPushType.RESERVA)
+          this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 0 });
         else
-          this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 2});
+          this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 2 });
       }
-    } else {
-      if(this.menews.pushStoreType == restoPushType.RESERVA)
-        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 0});
-      else
-        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: null, menuSelected: true, direction: 2});
     }
     this.hideLoader();
   }

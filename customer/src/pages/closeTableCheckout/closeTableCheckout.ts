@@ -300,6 +300,7 @@ export class CloseTableCheckoutPage {
         this.propinaCustom = Math.abs(this.propinaCustom);
       }
     }
+    this.customTip();
     return true;
   }
 
@@ -452,7 +453,9 @@ export class CloseTableCheckoutPage {
   }
 
   customTip() {
-    this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
+    setTimeout(() => {
+      this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
+    }, 500);
   }
 
   setTip(tip: number, tipType: Enums.tipType) {

@@ -7,6 +7,6 @@ export class NewsMessage{
     dateTo: string;
     userId: string;
     sended: boolean;
-    store?: Store;
+    storeId?: string;
     pushStoreType?: string;
 }
