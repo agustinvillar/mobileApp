@@ -180,7 +180,11 @@ export class TableOpeningLandingPage {
   }
 
   addExtra() {
-    this.nav.push(ExtrasPage, { extras: this.extrasAvailable });
+    this.nav.push(ExtrasPage, { 
+      extras: this.extrasAvailable,
+      tableOpening: this.tableOpened,
+      tableFamily: this.tableOpeningFamily
+    });
   }
 
   editOrder() {

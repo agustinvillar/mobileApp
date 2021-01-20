@@ -1,6 +1,15 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
+
+import { ErrorLog } from '../../models/ErrorLog';
 import { Extra } from '../../models/extra';
+import { TableOpening } from '../../models/tableOpening';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { ERROR_TRY_AGAIN } from '../../providers/errors';
+
+import { CartProvider } from '../../providers/cart/cart';
+import { LogProvider } from '../../providers/log/log';
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({
   selector: 'page-extras',
@@ -10,12 +19,18 @@ export class ExtrasPage {
   isModal: boolean = false;
   total: number = 0;
   extras: Array<Extra>;
+  tableOpening: TableOpening;
+  tableFamily: TableOpeningFamily;
   previousExtras: Array<Extra>;
 
   constructor(
-    private nav: NavController, private navParams: NavParams, private viewCtrl: ViewController
+    private nav: NavController, private navParams: NavParams, private viewCtrl: ViewController,
+    private swalProvider: SwalProvider, private cartProvider: CartProvider, private logProvider: LogProvider
   ) {
     this.extras = this.navParams.get('extras');
+    this.tableOpening = this.navParams.get('tableOpening');
+    this.tableFamily = this.navParams.get('tableFamily');
+
     this.navParams.get('isModal') ? 
       this.isModal = true : 
       this.extras.forEach(extra => extra.checked = false);
@@ -45,8 +60,28 @@ export class ExtrasPage {
     });
   }
 
-  add() {
-    if (this.isModal) return this.viewCtrl.dismiss(this.getSelection());
+  async add() {
+    try {
+      if (this.isModal) {
+        this.viewCtrl.dismiss(this.getSelection());
+      } else {
+        await this.cartProvider.confirmTableExtras(this.tableOpening, this.tableFamily, this.getSelection());
+        this.nav.pop();
+      }
+
+    } catch(e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.tableOpening ? this.tableOpening.userId : null,
+        page: "ExtrasPage",
+        function: "add ADD213",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+    }
   }
 
   dismiss() {
