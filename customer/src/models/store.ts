@@ -9,6 +9,7 @@ import { Market } from "./market";
 import { OfferCupon } from "./offerCupon";
 import { Cities } from "./cities";
 import { Locality } from "./locality";
+import { GiftedProduct } from "./giftedProduct";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -103,6 +104,7 @@ export class Store {
   closedDaysCalendar?:Array<any>;
   marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
+  giftedProducts?:Array<GiftedProduct>;
 
   constructor() {
   }

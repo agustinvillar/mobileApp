@@ -20,20 +20,17 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
-      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>
+      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()"
+      (ionClear)="onCancelSearch($event)" margin-bottom>
     </ion-searchbar>
 
-    <recommendedItems
-      *ngIf="navigation != 3 && !searchTerm && processedStoreList"
-      [stores]="processedStoreList"
-      [quantity]="RECOMMENDED_QUANTITY"
-      [options]="recommendedOptions"
-    >          
+    <recommendedItems *ngIf="navigation != 3 && !searchTerm && processedStoreList" [stores]="processedStoreList"
+      [quantity]="RECOMMENDED_QUANTITY" [options]="recommendedOptions">
     </recommendedItems>
 
     <div class="filters-container">
-      <ion-row>        
-        <ion-col class="link">        
+      <ion-row>
+        <ion-col class="link">
           <span (tap)="showCategoriesFilters()">
             buscar por categoría
           </span>
@@ -73,7 +70,7 @@
           <ion-item>
             <ion-thumbnail item-start>
               <ion-row *ngIf="store.logoImage">
-                <resizableImage [src]="store.logoImage" [size]="200">                  
+                <resizableImage [src]="store.logoImage" [size]="200">
                 </resizableImage>
               </ion-row>
               <ion-row *ngIf="!store.logoImage">
@@ -82,8 +79,8 @@
               <ion-row *ngIf="!store.canIopen" class="card-badge-container">
                 <ion-badge color="danger">cerrado</ion-badge>
               </ion-row>
-              <ion-row *ngIf="store.canIopen && store.activeCoupon" class="card-badge-container">
-                <ion-badge color="servido">descuento</ion-badge>
+              <ion-row *ngIf="store.canIopen && (store.activeCoupon || store.activeGift)" class="card-badge-container">
+                <ion-badge color="servido">promoción</ion-badge>
               </ion-row>
             </ion-thumbnail>
             <ion-label>
@@ -115,16 +112,20 @@
                     <img src="assets/icon/gps_description_icon.svg">
                   </ion-col>
                   <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
-                    a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name : store.city }} 
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name :
+                    store.city }}
                   </ion-col>
                   <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
-                    a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name : store.city.name }} 
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name :
+                    store.city.name }}
                   </ion-col>
                   <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
-                    a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city }}
+                    a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city
+                    }}
                   </ion-col>
                   <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
-                    a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
+                    a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name :
+                    store.city.name }}
                   </ion-col>
                 </ion-row>
                 <ion-row *ngIf="store.speciality">

@@ -571,6 +571,7 @@ export class HomePage {
       }
       this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
       this.storesInList[key].activeCoupon = this.storeProvider.getActiveCoupon(this.storesInList[key]);
+      this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
       this.storesInList[key].isNew = this.isNewStore(this.storesInList[key]);
     });
   }
@@ -875,6 +876,10 @@ export class HomePage {
       
       // search for active coupons
       if (this.offerCuponProvider.hasActiveCoupons(store)) {
+        filterAux.push(store);
+        continue;
+      }
+      if(this.storeProvider.hasActiveValidGifts(store)) {
         filterAux.push(store);
         continue;
       }
