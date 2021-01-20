@@ -93,6 +93,7 @@ export class OrdersPage {
             this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
             this.nav.popToRoot();
           }
+          this.canCancel();
         })
       } else {
         let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
@@ -108,7 +109,6 @@ export class OrdersPage {
           });
           this.canCancel();
         } else {
-          // this.orders.forEach(order => this.getTableFamilyData(order)); 
           this.filterOrders();
         }
       }
