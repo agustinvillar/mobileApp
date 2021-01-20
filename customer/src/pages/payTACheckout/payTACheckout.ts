@@ -346,7 +346,7 @@ export class PayTACheckoutPage {
     //   });
     // }
     
-      if (this.store.marketAskTableNumber && !this.tableNumber) {
+      if (this.marketPlace && this.store.marketAskTableNumber && !this.tableNumber) {
         const swal = await this.swalProvider.showGeneric({
           title: msg.SWAL_INPUT_TABLE_NUMBER,
           type: 'question',
