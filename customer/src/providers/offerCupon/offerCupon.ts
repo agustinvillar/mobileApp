@@ -6,11 +6,12 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { GeneralProvider } from '../API/general/general';
 import { LogProvider } from '../log/log';
 
+import { ErrorLog } from '../../models/ErrorLog';
 import { OfferCupon } from "../../models/offerCupon";
 import { OfferCuponUser } from '../../models/offerCuponUser';
+import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { ErrorLog } from '../../models/ErrorLog';
 
 import { UpdateType } from '../../providers/enums';
 import { ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_WRONG_STORE_COUPON } from '../errors';
@@ -68,6 +69,15 @@ export class OfferCuponProvider {
       coupon.quantity > coupon.used &&
       now >= coupon.startDate && 
       now <= coupon.validUntil;
+  }
+
+  hasActiveCoupons(store: Store) {
+    if (store.offerCupons) {
+      for (let i = 0; i < store.offerCupons.length; i++) {
+        if (this.isActive(store.offerCupons[i])) return true;
+      }
+    }
+    return false;
   }
 
   isUserActive(userCoupon: OfferCuponUser): OfferCupon {   

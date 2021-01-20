@@ -266,7 +266,7 @@ export class MyApp {
         try {
           const error: ErrorLog = {
             error: JSON.stringify(authData),
-            userId: null,
+            userId: authData.email || null,
             page: "appComponents",
             function: "tryToAuthenticate",
             module: "mobileApp",
@@ -276,13 +276,13 @@ export class MyApp {
           let token = await this.generalProvider.getJsonWebToken();
           const error2: ErrorLog = {
             error: JSON.stringify(token),
-            userId: null,
+            userId: authData.email || null,
             page: "appComponents",
             function: "tryToAuthenticate",
             module: "mobileApp",
             type: 'loginWithGoogle Token'
           }
-          this.logProvider.addError(error);
+          this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
           await this.logout();
@@ -309,7 +309,7 @@ export class MyApp {
         if (this.subscription) this.subscription.unsubscribe();
         const error: ErrorLog = {
           error: JSON.stringify(authData),
-          userId: null,
+          userId: authData && authData.email ? authData.email : null,
           page: "appComponents",
           function: "mainFlow",
           module: "mobileApp",

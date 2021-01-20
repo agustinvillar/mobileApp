@@ -106,30 +106,31 @@
                   <ion-col class="img-col">
                     <img src="assets/icon/map_description_icon.svg">
                   </ion-col>
-                  <ion-col *ngIf="!store.city.name">
+                  <ion-col>
                     {{ store.address }}
-                    {{ store.neighborhood ? store.neighborhood.name : store.city }}
-                  </ion-col>
-                  <ion-col *ngIf="store.city.name">
-                    {{ store.address }}
-                    {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                   </ion-col>
                 </ion-row>
                 <ion-row>
                   <ion-col class="img-col">
                     <img src="assets/icon/gps_description_icon.svg">
                   </ion-col>
-                  <ion-col>
-                    <span *ngIf="store.distanceFromUser && !(store.distanceFromUser < 1)">
-                      {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
-                    </span>
-                    <span *ngIf="store.distanceFromUser && store.distanceFromUser < 1">
-                      {{store.distanceFromUser * 1000}} m de distancia
-                    </span>
+                  <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name : store.city }} 
+                  </ion-col>
+                  <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name : store.city.name }} 
+                  </ion-col>
+                  <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
+                    a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city }}
+                  </ion-col>
+                  <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
+                    a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                   </ion-col>
                 </ion-row>
                 <ion-row *ngIf="store.speciality">
-                  <ion-col class="img-col"></ion-col>
+                  <ion-col class="img-col">
+                    <img src="assets/icon/cutlery_icon.svg">
+                  </ion-col>
                   <ion-col>
                     {{ store.speciality }}
                   </ion-col>

@@ -323,12 +323,12 @@ export class SwalProvider {
                     </ion-row>
                     <ion-row>
                       ${this.getIconHtml('map_description_icon')}
-                      <ion-col> ${store.address} ,  ${city} </ion-col>
+                      <ion-col> ${store.address}</ion-col>
                     </ion-row>
                     <ion-row>
                       ${this.getIconHtml('gps_description_icon')}
                       <ion-col>
-                      ${this.getStoreDistanceText(store)}
+                      ${this.getStoreDistanceText(store)} ,  ${city} 
                       </ion-col>
                     </ion-row>
                     <ion-row>
@@ -388,9 +388,9 @@ export class SwalProvider {
 
   private getStoreDistanceText(store: Store) {
     if (store.distanceFromUser < 1) {
-      return store.distanceFromUser * 1000 + ' m de distancia';
+      return "a " + store.distanceFromUser * 1000 + " m";
     }
-    return parseFloat(store.distanceFromUser).toFixed(1) + ' km de distancia';
+    return "a " + parseFloat(store.distanceFromUser).toFixed(1) + " km";
   }
   
   private getStoreRatingHtml(store: Store) {
