@@ -643,7 +643,7 @@ export class CloseTableCheckoutPage {
   }
 
   ionViewCanLeave(){
-    if (!this.canLeave && this.tableOpening.payingForAll) {
+    if (!this.tableOpening.closed && !this.canLeave && this.tableOpening.payingForAll) {
       this.swalBackNavigationCancelPayForAll();
       return false;
     }
