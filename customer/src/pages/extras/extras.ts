@@ -10,6 +10,7 @@ import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { CartProvider } from '../../providers/cart/cart';
 import { LogProvider } from '../../providers/log/log';
 import { SwalProvider } from '../../providers/swal/swal';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 @Component({
   selector: 'page-extras',
@@ -18,14 +19,16 @@ import { SwalProvider } from '../../providers/swal/swal';
 export class ExtrasPage {
   isModal: boolean = false;
   total: number = 0;
-  extras: Array<Extra>;
+  extras: Extra[];
   tableOpening: TableOpening;
   tableFamily: TableOpeningFamily;
-  previousExtras: Array<Extra>;
+  previousExtras: Extra[];
+  selectedExtras: Extra[] = [];
 
   constructor(
     private nav: NavController, private navParams: NavParams, private viewCtrl: ViewController,
-    private swalProvider: SwalProvider, private cartProvider: CartProvider, private logProvider: LogProvider
+    private swalProvider: SwalProvider, private cartProvider: CartProvider, 
+    private commonCodeProvider: CommonCodeProvider, private logProvider: LogProvider
   ) {
     this.extras = this.navParams.get('extras');
     this.tableOpening = this.navParams.get('tableOpening');
@@ -34,18 +37,19 @@ export class ExtrasPage {
     this.navParams.get('isModal') ? 
       this.isModal = true : 
       this.extras.forEach(extra => extra.checked = false);
-    this.previousExtras = this.getSelection();
-    this.calculateTotal();
+
+    this.getSelection();
+    this.previousExtras = this.commonCodeProvider.cloneObject(this.selectedExtras);
   }
 
   getSelection() {
-    let selectedExtras = [];
+    this.selectedExtras = [];
     this.extras.forEach(extra => {
       if (extra.checked) {
-        selectedExtras.push(extra);
+        this.selectedExtras.push(extra);
       }
     });
-    return selectedExtras;
+    this.calculateTotal();
   }
 
   resetSelection() {
@@ -63,9 +67,9 @@ export class ExtrasPage {
   async add() {
     try {
       if (this.isModal) {
-        this.viewCtrl.dismiss(this.getSelection());
+        this.viewCtrl.dismiss(this.selectedExtras);
       } else {
-        await this.cartProvider.confirmTableExtras(this.tableOpening, this.tableFamily, this.getSelection());
+        await this.cartProvider.confirmTableExtras(this.tableOpening, this.tableFamily, this.selectedExtras);
         this.nav.pop();
       }
 
@@ -95,8 +99,6 @@ export class ExtrasPage {
 
   calculateTotal() {
     this.total = 0;
-    this.extras.forEach((extra: Extra) => {
-      if (extra.checked) this.total += +extra.price;
-    });
+    this.selectedExtras.forEach((extra: Extra) => this.total += +extra.price);
   }
 }

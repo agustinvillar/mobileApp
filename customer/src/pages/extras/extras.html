@@ -39,7 +39,7 @@
             </ion-col>
           </ion-row>       
         </ion-label>
-        <ion-checkbox color="white" [(ngModel)]="extra.checked" (ionChange)="calculateTotal()" item-right></ion-checkbox>
+        <ion-checkbox color="white" [(ngModel)]="extra.checked" (ionChange)="getSelection()" item-right></ion-checkbox>
       </ion-item>
 
       <ion-item>
@@ -54,6 +54,6 @@
   </ion-grid>
 </ion-content>
 
-<ion-footer>
+<ion-footer [hidden]="selectedExtras.length === 0">
   <button (click)="add()" ion-button block color="primary">añadir</button>
 </ion-footer>
