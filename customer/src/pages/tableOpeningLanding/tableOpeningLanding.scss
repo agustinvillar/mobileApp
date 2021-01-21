@@ -1,4 +1,4 @@
-page-tableopeninglanding {    
+page-tableopeninglanding {
   ion-content {
     background-image: url('../assets/img/table_landing_background.svg');
     background-position: right top;
@@ -13,46 +13,73 @@ page-tableopeninglanding {
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
+        font-family: Isidora;
 
         .title-row {
           width: 60%;
         }
+
+        .store-name-row {
+          font-size: 3.5rem;
+          font-weight: 550;
+          height: 4rem;
+        }
+
+        .table-number-row {
+          font-size: 3.5rem;
+          font-weight: 700;
+        }
+
         p {
           margin-top: 0;
           font-size: 1.4rem;
         }
       }
-      
+
       .main-actions-container {
         flex-grow: 1;
         flex-direction: column;
         justify-content: flex-start;
-  
+        
+        .button-icon {
+          max-width: 10%;
+        }
+
+        .button-text {
+          text-align: left;
+          margin-left: 3%;
+        }
+
         .button {
           margin: 1vh 0;
           font-weight: 500;
         }
+
         ion-badge {
           margin-left: 0.4rem;
         }
       }
-  
+
       .footer-fixed {
         padding: 0 0 2vh;
+
         ion-col {
           margin-bottom: 1.2rem;
           padding: 0.5rem 0;
+
           img {
             height: 75%;
             margin-right: 0.2rem;
             vertical-align: middle;
           }
+
           .link {
             vertical-align: middle;
             font-size: 1.6rem;
             font-weight: 500;
           }
         }
+
         .footer-divider {
           flex-grow: unset;
           margin: 0 1.2rem;
@@ -66,15 +93,18 @@ page-tableopeninglanding {
         h1 {
           font-size: 2.6rem;
         }
+
         p {
           font-size: 1.2rem;
         }
+
         .main-actions-container {
-          .button.squared-button  {
+          .button.squared-button {
             font-size: 1.4rem;
             height: 5rem;
           }
         }
+
         .footer-fixed {
           ion-col {
             .link {
@@ -84,9 +114,24 @@ page-tableopeninglanding {
         }
       }
     }
+    @media (max-width: 350px) {
+      .button-text {
+        text-align: left!important;
+        margin-left: 3%!important;
+      }
+    }
+
+    @media (min-width: 351px) {
+      .button-text {
+        text-align: center!important;
+        margin-left: 0%!important;
+      }
+    }
+
     @media (min-height: 731px) {
       .main-actions-container {
         margin-top: 2rem;
+
         .button.action-middle-margin {
           margin-top: 3.5rem;
         }

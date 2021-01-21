@@ -278,6 +278,7 @@ export class CategoriesPage {
       item: item,
       store: this.store,
       isTakeAway: this.isTakeAway,
+      immediateTA:this.immediateTA,
       isBooking: this.isBooking,
       bookingRef: this.bookingRef,
       tableOpeningFamily: this.tableOpeningFamily
