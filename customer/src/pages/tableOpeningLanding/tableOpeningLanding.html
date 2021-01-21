@@ -21,7 +21,7 @@
     <div class="main-actions-container">
       <button ion-button block (click)="editOrder()" class="squared-button" [disabled]="disableContent">
         <ion-row>
-          <ion-col class="button-icon"><img src="assets/icon/food_white_icon.svg"></ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/food_white_icon.svg"></ion-col>
           <ion-col class="button-text">pedir comida</ion-col>
           <ion-col class="unset-grow">
             <ion-icon name="ios-arrow-forward"></ion-icon>
@@ -32,7 +32,7 @@
       <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button"
         [disabled]="disableContent">
         <ion-row>
-          <ion-col class="button-icon"><img src="assets/icon/ticket_icon.svg"></ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/ticket_icon.svg"></ion-col>
           <ion-col  class="button-text">
             ver mi pedido
             <ion-badge *ngIf="countItems > 0" color="primary-light">{{ countItems }}</ion-badge>
@@ -46,7 +46,7 @@
       <button ion-button block *ngIf="host" (click)="shareTableQR()" color="secondary-alternative"
         class="squared-button action-middle-margin" [disabled]="disableContent">
         <ion-row>
-          <ion-col class="button-icon"><img src="assets/icon/share_icon.svg"></ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/share_icon.svg"></ion-col>
           <ion-col  class="button-text">compartir mesa</ion-col>
           <ion-col class="unset-grow">
             <ion-icon name="ios-arrow-forward"></ion-icon>
@@ -57,29 +57,29 @@
       <button *ngIf="host && tableOpeningFamily.tableOpenings.length>1" ion-button block (click)="seeGuests()"
         color="secondary-alternative" class="squared-button" [disabled]="disableContent">
         <ion-row>
-          <ion-col class="button-icon"><img src="assets/icon/people_swal_icon.svg"></ion-col>
-          <ion-col  class="button-text">ver invitados</ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/people_swal_icon.svg"></ion-col>
+          <ion-col class="button-text">ver invitados</ion-col>
           <ion-col class="unset-grow">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
         </ion-row>
       </button>
 
-      <button ion-button block (click)="mozo()" color="secondary-alternative" class="squared-button"
+      <!-- <button ion-button block (click)="mozo()" color="secondary-alternative" class="squared-button"
         [disabled]="disableContent">
         <ion-row>
-          <ion-col class="button-icon"><img src="assets/icon/bell_icon.svg"></ion-col>
-          <ion-col  class="button-text">llamar al mozo</ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/extras_icon.svg" class="img-width"></ion-col>
+          <ion-col class="button-text">agregar un extra</ion-col>
           <ion-col class="unset-grow">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
         </ion-row>
-      </button>
+      </button> -->
 
       <button ion-button block (click)="closeTable()" color="secondary-alternative" class="squared-button"
         [disabled]="disableContent">
         <ion-row>
-          <ion-col class="button-icon"><img src="assets/icon/logout_icon.svg"></ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/logout_icon.svg"></ion-col>
           <ion-col  class="button-text">pagar mesa</ion-col>
           <ion-col class="unset-grow">
             <ion-icon name="ios-arrow-forward"></ion-icon>

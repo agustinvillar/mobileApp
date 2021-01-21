@@ -40,14 +40,19 @@ page-tableopeninglanding {
         flex-grow: 1;
         flex-direction: column;
         justify-content: flex-start;
-        
-        .button-icon {
-          max-width: 10%;
+
+        .icon-col {
+          min-width: 20%;
+          max-width: 20%
         }
 
         .button-text {
           text-align: left;
-          margin-left: 3%;
+          width: 75%;
+        }
+
+        .unset-grow {
+          width: 5%;
         }
 
         .button {
@@ -57,6 +62,14 @@ page-tableopeninglanding {
 
         ion-badge {
           margin-left: 0.4rem;
+        }
+
+        .img-width {
+          width: 4.2rem !important;
+        }
+
+        img {
+          max-width: 100%;
         }
       }
 
@@ -114,17 +127,18 @@ page-tableopeninglanding {
         }
       }
     }
+
     @media (max-width: 370px) {
       .button-text {
-        text-align: left!important;
-        margin-left: 5%!important;
+        text-align: left !important;
+        margin-left: 5% !important;
       }
     }
 
     @media (min-width: 371px) {
       .button-text {
-        text-align: center!important;
-        margin-left: 0%!important;
+        text-align: center !important;
+        margin-left: 0% !important;
       }
     }
 
