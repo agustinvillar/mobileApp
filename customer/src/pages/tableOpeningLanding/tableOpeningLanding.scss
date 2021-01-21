@@ -114,14 +114,14 @@ page-tableopeninglanding {
         }
       }
     }
-    @media (max-width: 350px) {
+    @media (max-width: 370px) {
       .button-text {
         text-align: left!important;
-        margin-left: 3%!important;
+        margin-left: 5%!important;
       }
     }
 
-    @media (min-width: 351px) {
+    @media (min-width: 371px) {
       .button-text {
         text-align: center!important;
         margin-left: 0%!important;
