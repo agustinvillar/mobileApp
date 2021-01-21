@@ -253,7 +253,7 @@ export class OrdersPage {
       });
       this.filteredTableOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType != this.orderTypes.TakeAway && !order.deleted && !order.items[0].isExtra;
+        return order.orderType != this.orderTypes.TakeAway && !order.deleted;
       });
     }
   }
@@ -317,7 +317,7 @@ export class OrdersPage {
         return order.orderType == this.orderTypes.TakeAway && !order.deleted;
       });
       this.filteredTableOrders = this.orders.filter(order => {
-        return order.orderType != this.orderTypes.TakeAway && !order.deleted && !order.items[0].isExtra;
+        return order.orderType != this.orderTypes.TakeAway && !order.deleted;
       });
     }
   }

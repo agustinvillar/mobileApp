@@ -181,6 +181,14 @@
               </ion-row>
             </div>
           </ion-item>
+
+          <ion-item *ngFor="let extra of order.extras">
+            <ion-row class="text-bold">
+              <ion-col>{{ extra.name }}</ion-col>
+              <ion-col class="unset-grow" *ngIf="extra.price > 0">${{ extra.price }}</ion-col>
+            </ion-row>
+          </ion-item>
+
           <ion-item *ngIf="!isTable && order.surcharge">
             <ion-row class="text-bold">
               <ion-col>Adicional por servicio</ion-col>
