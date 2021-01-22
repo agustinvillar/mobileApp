@@ -37,7 +37,10 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS } from "../../providers/constants";
+import { 
+  DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, PROMO_BANNER_IMG, 
+  PROMO_TEXT_IMG, PROMO_BUTTON_IMG
+} from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
@@ -57,6 +60,10 @@ export class HomePage {
     mainTitle: "nuestras recomendaciones:",
     showStore: true
   };
+
+  readonly PROMO_BANNER_IMG = PROMO_BANNER_IMG;
+  readonly PROMO_TEXT_IMG = PROMO_TEXT_IMG;
+  readonly PROMO_BUTTON_IMG = PROMO_BUTTON_IMG;
   
   // slides for slider
   public slides = [
@@ -528,8 +535,7 @@ export class HomePage {
     filterModal.onDidDismiss(async data => {      
       if (data != null && data != "dismiss") {
         this.filterAvailable = data.availability;
-        this.filterOpen = data.open;
-        this.filterPromotions = data.promotions;
+        this.filterOpen = data.open;        
         this.filterDiscounts = data.discounts;
         this.priceRange = data.priceRange;
         if (this.priceRange.upper != 2500 || this.priceRange.lower != 100) 
@@ -541,13 +547,18 @@ export class HomePage {
         this.moodFilters = data.moods;
         if (data.sort && data.sort != '') {
           this.setCurrentFilter(data.sort);
-        }
-        // if (this.filterPromotions) await this.getAllItems();
+        }                
       }
       this.setDelay();     
       this.applyFilters();
     });
     filterModal.present();
+  }
+
+  showPromos() {
+    // await this.getAllItems();
+    this.filterPromotions = true;
+    this.applyFilters();
   }
 
   async initStores() {    

@@ -46,6 +46,40 @@ page-home {
     }
   }
 
+  .promos-div {
+    padding: 0 1rem;
+
+    .promos-banner {
+      background-color: #FFD500;
+      height: 9.5vh;
+      border-radius: 12px;
+      margin-bottom: 1.2rem;
+
+      ion-col {
+        height: 100%;
+        align-self: center;
+        img {
+          height: 100%;
+        }
+      }
+
+      .main-img-col {
+        background-size: cover;
+      }
+      .text-col {
+        padding: 0 1.4rem;
+      }
+      .button-col {
+        flex-grow: 0.175;
+        height: auto;
+        img {
+          vertical-align: sub;
+          height: 1.6rem;
+        }
+      }
+    }
+  }
+
   .categories-container {
     margin: 0 -6.25vw;
     flex-wrap: nowrap;
