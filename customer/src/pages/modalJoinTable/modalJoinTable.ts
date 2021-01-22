@@ -283,7 +283,7 @@ export class ModalJoinTablePage {
             }
             case QR_ACTION_BOOKING: {
               //DO SOMETHING HERE
-              resolve();
+              resolve(null);
             }
           }
         }
