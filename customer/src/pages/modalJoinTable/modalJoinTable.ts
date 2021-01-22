@@ -160,7 +160,7 @@ export class ModalJoinTablePage {
         this.hideLoader();
         !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
-    }, err => {
+    }).catch(err =>{
       this.swalProvider.showInfo(err, 'error');
     });
   }
@@ -216,6 +216,9 @@ export class ModalJoinTablePage {
               this.hideLoader();
               this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
             }
+          }).catch(err =>{
+            this.hideLoader();
+            this.swalProvider.showInfo(err, 'error');
           });
         } else {
           switch (Number(codeAction[0])) {
@@ -230,6 +233,9 @@ export class ModalJoinTablePage {
                   this.hideLoader();
                   this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
                 }
+              }).catch(err =>{
+                this.hideLoader();
+                this.swalProvider.showInfo(err, 'error');
               });
             }
               break;
