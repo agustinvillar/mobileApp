@@ -242,7 +242,7 @@ export class ModalJoinTablePage {
             case QR_ACTION_JOIN_TABLE: {
               codeDecoded = atob(codeAction[1]);
               codeDecodedTables = codeDecoded.split("_");
-              this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]).then(res => { resolve(); }, err => { reject(err); });
+              this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]).then(res => { resolve(null); }, err => { reject(err); });
               break;
             }
             case QR_ACTION_TAKE_AWAY_ON_DEMAND: {
