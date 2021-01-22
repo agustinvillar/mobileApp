@@ -884,7 +884,7 @@ export class HomePage {
       }
 
       storeMenu = allMenus.find(am => { return am.storeId == store.id });
-      if (storeMenu && storeMenu.restoMenuType) {
+      if (storeMenu && this.hasActiveMenu(storeMenu)) {
         if (storeMenu.restoMenuType.menuGlobalRef) {
           storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuGlobalRef.id });
         }
@@ -949,6 +949,16 @@ export class HomePage {
       }
     }
     return filterAux;
+  }
+
+  hasActiveMenu(storeMenu: RestoMenu) {
+    if (!storeMenu.restoMenuType) return false;
+    const type = storeMenu.restoMenuType;
+
+    if (type.menuGlobalRef) return true;
+    else if (this.viewType === ViewTypes.TAKE_AWAY && type.menuTakeAwayRef) return true;
+    else if (this.viewType !== ViewTypes.TAKE_AWAY && type.menuTableOpeningRef) return true;
+    return false;
   }
 
   onlyAvailable() {
