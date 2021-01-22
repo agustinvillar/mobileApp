@@ -37,10 +37,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { 
-  DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, PROMO_BANNER_IMG, 
-  PROMO_TEXT_IMG, PROMO_BUTTON_IMG
-} from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
@@ -60,10 +57,6 @@ export class HomePage {
     mainTitle: "nuestras recomendaciones:",
     showStore: true
   };
-
-  readonly PROMO_BANNER_IMG = PROMO_BANNER_IMG;
-  readonly PROMO_TEXT_IMG = PROMO_TEXT_IMG;
-  readonly PROMO_BUTTON_IMG = PROMO_BUTTON_IMG;
   
   // slides for slider
   public slides = [
