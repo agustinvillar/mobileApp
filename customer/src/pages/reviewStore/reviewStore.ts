@@ -123,7 +123,8 @@ export class ReviewStorePage {
       price: this.price,
       storeHygiene: this.storeHygiene,
       storeScore: this.storeScore,
-      customberObservations: this.customberObservations
+      customberObservations: this.customberObservations,
+      date: moment(new Date()).format("DD/MM/YYYY HH:mm")
     };
     this.store.storeFeedbacks.push(newFeedback);
     this.store.feedbackCount++;
