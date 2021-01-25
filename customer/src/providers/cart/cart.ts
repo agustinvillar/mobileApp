@@ -338,7 +338,8 @@ export class CartProvider {
               store: store, 
               orders: orders, 
               tableNumber: currentTableOpening.tableNumber, 
-              tableOpening: currentTableOpening
+              tableOpening: currentTableOpening,
+              paymentId : 0
             });
           }
 
