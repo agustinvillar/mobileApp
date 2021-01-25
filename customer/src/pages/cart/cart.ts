@@ -155,14 +155,27 @@ export class CartPage {
     }
   }
 
-  buy() {
-    if (this.isTakeAway || this.isBooking) {
-      this.isBooking ?
-        this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
-        this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
-      this.confirmTA();
-    } else {
-      this.confirmTableOrder();
+  async buy() {
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Deseas finalizar el pedido?`,
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'confirmar',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
+      }
+    });
+    if (swal.value) {
+      if (this.isTakeAway || this.isBooking) {
+        this.isBooking ?
+          this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
+          this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
+        this.confirmTA();
+      } else {
+        this.confirmTableOrder();
+      }
     }
   }
 
@@ -207,7 +220,7 @@ export class CartPage {
             orderNum: orderNum
           });
           this.hideLoader();
-          this.swalProvider.showInfo(
+          await this.swalProvider.showInfo(
             "<p>¡Tu pedido ha sido creado!</p>" +
             "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
             "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
