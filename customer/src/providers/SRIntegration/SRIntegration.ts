@@ -63,7 +63,7 @@ export class SRIntegrationProvider {
     return this.externalOrderCollection.doc(takeAwayOpeningId).ref.get();
   }
 
-  async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, discount? : number) {
+  async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, discount? : number, paymentId? : Number) {
     let createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
 
     await this.sendOrdersToSoftRestaurant({
@@ -72,14 +72,17 @@ export class SRIntegrationProvider {
       tableNumber: createdTableNumber, 
       takeAwayOpening: takeAwayOpening,
       takeAwayExtras: takeAwayOpening.extras,
-      discountPercent : discount
+      discountPercent : discount,
+      paymentId : paymentId
     });
   }
 
   async openTable(store: Store, tableOpening: TableOpening) {
     try {
-      if (!this.isSRStore(store)) return;
-      
+      if (!this.isSRStore(store)) 
+      {
+        return;
+      }
       const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening);
       await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, tableOpening.capacity);
       let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
@@ -144,7 +147,10 @@ export class SRIntegrationProvider {
   }
 
   async sendCutlery(store: Store, tableOpeningFamily: TableOpeningFamily) { 
-    if (!(store.cutlery && store.culteryPrice && tableOpeningFamily.cutlery)) return;
+    if (!(store.cutlery && store.culteryPrice && tableOpeningFamily.cutlery))
+    {
+      return;
+    }
 
     this.defaultCutleryOrder.id = store.softCutleryId;
     this.defaultCutleryOrder.price = store.culteryPrice;
@@ -153,7 +159,8 @@ export class SRIntegrationProvider {
     await this.apiStoreProvider.sendOrderToStoreSR({
       store: store, 
       tableNumber: this.commonCodeProvider.getTableNumberToShow(tableOpeningFamily), 
-      orders: [ this.defaultCutleryOrder ]
+      orders: [ this.defaultCutleryOrder ],
+      paymentId : 0
     }); 
     this.updateExternalTableOrders({
       type: UpdateType.ADD,
@@ -179,7 +186,8 @@ export class SRIntegrationProvider {
     await this.apiStoreProvider.sendOrderToStoreSR({
       store: data.store,
       tableNumber: data.tableNumber,
-      orders: [ this.defaultFeeOrder ]
+      orders: [ this.defaultFeeOrder ],
+      paymentId : 0
     });
 
     data.tableOpeningId ?
@@ -253,7 +261,8 @@ export class SRIntegrationProvider {
     tableOpening?: TableOpening, 
     takeAwayOpening?: TakeAwayOpening,
     takeAwayExtras?: Extra[],
-    discountPercent? : number
+    discountPercent? : number,
+    paymentId : Number
   }) {
     try {
       let softOrders = this.convertOrdersToSoftRestaurant(data.orders, data.takeAwayExtras);
@@ -265,7 +274,10 @@ export class SRIntegrationProvider {
           observations = data.tableOpening.orders[0].guestComment;
         }
       }
-      if (data.tableOpening) { data.tableNumber = this.commonCodeProvider.getTableNumberToShow(data.tableOpening) };
+      if (data.tableOpening) 
+      { 
+        data.tableNumber = this.commonCodeProvider.getTableNumberToShow(data.tableOpening) 
+      };
 
       await this.apiStoreProvider.sendOrderToStoreSR({
         store: data.store, 
@@ -273,7 +285,8 @@ export class SRIntegrationProvider {
         orders: softOrders, 
         observations: observations,
         discountPercent : data.discountPercent,
-        type : data.takeAwayOpening ? 'takeaway' : 'mandarorden'
+        type : data.takeAwayOpening ? 'takeaway' : 'mandarorden',
+        paymentId : data.paymentId
       });
 
       data.tableOpening ? 

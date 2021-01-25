@@ -156,6 +156,19 @@ export class CartPage {
 
   async buy() {
     try {
+      const swal = await this.swalProvider.showGeneric({
+        title: `¿Deseas finalizar el pedido?`,
+        type: 'question',
+        options: {
+          showCancelButton: true,
+          confirmButtonText: 'confirmar',
+          cancelButtonText: 'volver',
+          allowOutsideClick: false,
+          allowEscapeKey: false
+        }
+      });
+      if (!swal.value) return;
+
       if (this.isTakeAway || this.isBooking) {
         this.isBooking ?
           this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
@@ -168,10 +181,10 @@ export class CartPage {
           this.nav.setRoot(
             TableOpeningLandingPage,
             { store: this.store, tableOpening: this.currentTableFamily }
-          );
+          );    
         }
       }
-
+      
     } catch(e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -185,7 +198,7 @@ export class CartPage {
       this.logProvider.sendErrorViaEmail(error);
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
-  }
+  }  
 
   confirmTA() {
     this.loadingProvider.present('Creando el pedido...');

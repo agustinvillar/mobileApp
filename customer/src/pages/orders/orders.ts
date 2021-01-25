@@ -106,11 +106,10 @@ export class OrdersPage {
           this.filteredOrders.forEach(order => {
             this.shownDescriptions.push(order.orderNumber);
           });
-          this.canCancel();
         } else {
-          // this.orders.forEach(order => this.getTableFamilyData(order)); 
           this.filterOrders();
         }
+        this.canCancel();
       }
     });
 

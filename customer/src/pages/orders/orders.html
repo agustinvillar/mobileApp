@@ -154,17 +154,17 @@
                   ${{ item.price }}
                 </span>
                 <span *ngIf="
-                   ((isTable || order.isMarket) && hasActivePromotion(item)) || (isBooking && !hasActivePromotion(item)) || 
+                   ((isTable || order.isMarket) && hasActivePromotion(item)) || (isBooking && hasActivePromotion(item)) || 
                     ((orderFilter != filters.takeAway || !hasTAPrice(item)) && 
                     hasActivePromotion(item))
                   ">
-                  ${{ item.priceWithDiscount }}
+                  ${{ item.priceWithDiscount }} 
                 </span>
                 <span *ngIf="
                     orderFilter == filters.takeAway && hasTAPrice(item) && 
                     !hasActivePromotion(item) && (!isTable && !isBooking && !order.isMarket)
                   ">
-                  ${{ item.priceTA }}
+                  ${{ item.priceTA }} 
                 </span>
                 <span *ngIf="
                     orderFilter == filters.takeAway && hasTAPrice(item) && 
