@@ -27,7 +27,7 @@ export class ItemPage {
   readonly ITEM_PHOTO_SIZE: number = 1400;
   recommendedOptions = {
     mainTitle: 'Sugerencias del restaurante:',
-    showPrice: true    
+    showPrice: true
   };
 
   item: Item;
@@ -35,7 +35,7 @@ export class ItemPage {
   categoryPicture: any;
   isTakeAway: any;
   isBooking: any;
-  immediateTA:boolean;
+  immediateTA: boolean;
   hasActiveOptions: boolean = false;
   itemOptions: Array<ItemVariable> = [];
   bookingRef: any;
@@ -179,20 +179,14 @@ export class ItemPage {
 
   goToCart() {
     let data = { isTakeAway: this.isTakeAway, store: this.store, immediateTA: this.immediateTA };
-    if (this.isTakeAway) {
-      if (this.isBooking) {
-        data["isBooking"] = true;
-        data["bookingRef"] = this.bookingRef;
-        this.pushToCartAndDeleteView(data);
-      } else {
-        this.pushToCartAndDeleteView(data);
-      }
-    } else {
-      this.pushToCartAndDeleteView(data);
+    if (this.isBooking) {
+      data["isBooking"] = true;
+      data["bookingRef"] = this.bookingRef;
     }
+    this.pushToCartAndDeleteView(data);
   }
 
-  pushToCartAndDeleteView(data){
+  pushToCartAndDeleteView(data) {
     this.nav.push(CartPage, data).then(() => {
       const startIndex = this.nav.getActive().index - 1;
       this.nav.remove(startIndex, 1);
@@ -310,9 +304,9 @@ export class ItemPage {
     }
   }
 
-  viewItemPhoto(itemThumb){
-    if(itemThumb)
-      this.photoViewer.show(itemThumb, undefined, {share: false});
+  viewItemPhoto(itemThumb) {
+    if (itemThumb)
+      this.photoViewer.show(itemThumb, undefined, { share: false });
   }
 
   checkOptionsRestrictions(option: ItemVariable) {
@@ -346,7 +340,7 @@ export class ItemPage {
   countSelected(options) {
     let num = 0;
     for (let opt of options) {
-      num += opt.qty?opt.qty:0;
+      num += opt.qty ? opt.qty : 0;
     }
     return num;
   }
