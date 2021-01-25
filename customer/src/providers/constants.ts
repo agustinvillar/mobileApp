@@ -16,6 +16,7 @@ export let DENIED_ONCE = 'DENIED_ONCE';
 export let DENIED_ALWAYS = 'DENIED_ALWAYS';
 export let DENIED = 'DENIED';
 export let NOT_DETERMINED = 'NOT_DETERMINED';
+export let TEST_MENOO_ID = 'sZjWkbPG5SrvGNtf6F8x'
 export const RUT_LENGTH = 12;
 export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
