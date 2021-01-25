@@ -251,7 +251,8 @@ export class CartPage {
               store: this.store, 
               orders: orders, 
               tableNumber: this.currentTableOpening.tableNumber, 
-              tableOpening: this.currentTableOpening
+              tableOpening: this.currentTableOpening,
+              paymentId : 0
             });
           }
         } catch (e) {
