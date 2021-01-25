@@ -306,12 +306,12 @@ export class PayTACheckoutPage {
         userName: this.takeAwayOpening.userName
       });
 
-      this.cartProvider.emptyCart(); 
+      this.cartProvider.emptyCart();
 
       await this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
       if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
         let discountPercent = 0;
-        if (this.discounts) {          
+        if (this.discounts) {
           const discount = this.discounts.filter(d => d.Type.valueOf() == DiscountType.DISCOUNT.valueOf())[0];
           discountPercent = (discount && discount.Percent) ? discount.Percent : 0;
         }
@@ -324,29 +324,20 @@ export class PayTACheckoutPage {
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
       this.backToStart();
-      this.swalProvider.showInfo(this.isBooking?msg.ORDER_CONFIRMED_BOOKING:msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
+      this.swalProvider.showInfo(this.isBooking ? msg.ORDER_CONFIRMED_BOOKING : msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
     } catch (e) {
       await this.revertUsedCoupon();
       this.logError('completeTakeAway', e);
     }
   }
 
-  async finishTA() {    
+  async finishTA() {
     // fix temporal para no controlar teléfono en TA
-    
-    // if (this.user.phoneVerified) {
-    // else {
-    //   let modal = this.modalCtrl.create(SendCodePhonePage);
-    //   modal.present();
-    //   modal.onDidDismiss(response => {
-    //     if (response && response.verified === true) {
-    //       this.user.phoneVerified = true;
-    //       this.buy();
-    //     }
-    //   });
-    // }
-    
-      if (this.store.marketAskTableNumber && !this.tableNumber) {
+
+    //REEMPLAZAR EN IF THIS.USER.PHONE POR THIS.USER.phoneVerified
+
+    if (this.user.phone || this.immediateTA || this.marketPlace) {
+      if (this.marketPlace && this.store.marketAskTableNumber && !this.tableNumber) {
         const swal = await this.swalProvider.showGeneric({
           title: msg.SWAL_INPUT_TABLE_NUMBER,
           type: 'question',
@@ -369,6 +360,22 @@ export class PayTACheckoutPage {
       } else {
         this.buy();
       }
+    } else {
+      let modal = this.modalCtrl.create(SendCodePhonePage);
+      modal.present();
+      modal.onDidDismiss(response => {
+
+        //REEMPLAZAR IF POR IF COMENTADO
+        if (response) {
+          this.user = this.userProvider.getCurrentUser();
+          this.buy();
+        }
+        // if (response && response.verified === true) {
+        //   this.user.phoneVerified = true;
+        //   this.buy();
+        // }
+      });
+    }
   }
 
   buy() {
