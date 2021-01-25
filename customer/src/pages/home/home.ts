@@ -37,7 +37,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, TEST_MENOO_ID } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, TEST_MENOO_ID, CHRIST_REST_ID } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
@@ -1215,9 +1215,11 @@ export class HomePage {
     this.processedStoreList = this.filteredStoreList;
     if(!this.user.menooUser){
       let index = this.processedStoreList.map((s)=> {return s.id;}).indexOf(TEST_MENOO_ID);
-      if(this.processedStoreList[index]){
+      let index2 = this.processedStoreList.map((s)=> {return s.id;}).indexOf(CHRIST_REST_ID);
+      if(this.processedStoreList[index])
         this.processedStoreList.splice(index, 1);
-      }
+      if(this.processedStoreList[index2])
+        this.processedStoreList.splice(index2, 1);
     }
     this.checkEmptyList();
   }
