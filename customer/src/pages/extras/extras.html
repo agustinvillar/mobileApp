@@ -15,9 +15,7 @@
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-row class="img-row">
-    <img src="assets/img/bread-img.png">
-  </ion-row>
+  <ion-row class="img-row" [ngStyle]="{ 'background-image': 'url(' + EXTRAS_BREAD_IMG + ')' }"></ion-row>
 
   <ion-grid>
     <ion-row>

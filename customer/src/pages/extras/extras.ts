@@ -6,6 +6,7 @@ import { Extra } from '../../models/extra';
 import { TableOpening } from '../../models/tableOpening';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
+import { EXTRAS_BREAD_IMG } from '../../providers/constants';
 
 import { CartProvider } from '../../providers/cart/cart';
 import { LogProvider } from '../../providers/log/log';
@@ -17,6 +18,8 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
   templateUrl: 'extras.html',
 })
 export class ExtrasPage {
+  readonly EXTRAS_BREAD_IMG = EXTRAS_BREAD_IMG;
+  
   isModal: boolean = false;
   total: number = 0;
   extras: Extra[];
