@@ -173,8 +173,7 @@ export class CartPage {
         this.isBooking ?
           this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
           this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
-        this.confirmTA();
-        
+        this.confirmTA();        
       } else {  
         await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
         if (!this.currentTableOpening.closed) {
@@ -184,7 +183,7 @@ export class CartPage {
           );    
         }
       }
-      
+
     } catch(e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),

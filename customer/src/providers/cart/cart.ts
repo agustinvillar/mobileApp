@@ -343,7 +343,7 @@ export class CartProvider {
           }
 
           this.loadingProvider.dismiss();
-          this.swalProvider.showInfo(
+          await this.swalProvider.showInfo(
             "<p>¡Tu pedido ha sido creado!</p>" +
             "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
             "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
