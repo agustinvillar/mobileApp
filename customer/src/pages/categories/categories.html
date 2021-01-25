@@ -14,7 +14,7 @@
   <div class="main-content">
     <ion-slides loop="true" [autoplay]="store.resizedPhotos && store.resizedPhotos.length > 1 ? 3000 : false"
       [pager]="store.resizedPhotos && store.resizedPhotos.length > 1"
-      *ngIf="store.resizedPhotos && store.resizedPhotos.length > 0"
+      *ngIf="store.resizedPhotos && store.resizedPhotos.length > 0 && !tableOpeningFamily"
       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }">
       <ion-slide *ngFor="let photo of store.resizedPhotos"
         [ngStyle]="{'background-image': 'url(' + photo.resized + ')'}">
