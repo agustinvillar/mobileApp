@@ -15,10 +15,6 @@ page-tableopeninglanding {
         justify-content: flex-end;
         font-family: Isidora;
 
-        .title-row {
-          width: 60%;
-        }
-
         .store-name-row {
           font-size: 3.5rem;
           font-weight: 550;
@@ -42,26 +38,21 @@ page-tableopeninglanding {
         justify-content: flex-start;
 
         .icon-col {
-          min-width: 15%;
-          max-width: 15%
+          flex: 0.15;
         }
 
         .button-text {
           text-align: left;
-          width: 75%;
         }
 
-        .unset-grow {
-          width: 5%;
+        .arrow-col {
+          flex: 0.1;
+          text-align: end;
         }
 
         .button {
           margin: 1vh 0;
           font-weight: 500;
-
-          .icon-col {
-            flex-grow: 0.2;
-          }
         }
 
         ion-badge {
@@ -69,8 +60,7 @@ page-tableopeninglanding {
         }
 
         img {
-          width: 2.5rem;
-          max-width: 100%;
+          width: 3.2rem;
         }
       }
 
