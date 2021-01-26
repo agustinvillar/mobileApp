@@ -21,6 +21,7 @@ export class OfferPage {
   storesCoupons: Array<OfferCupon> = [];
   userCoupons: Array<OfferCupon> = [];
   fromCheckout: boolean = false;
+  fromTA: boolean = false;
   storeId: string;
   private subscriptions: Array<Subscription> = [];
 
@@ -34,13 +35,14 @@ export class OfferPage {
 
   async ionViewWillEnter() {
     this.fromCheckout = this.navParams.get('fromCheckout');
+    this.fromTA = this.navParams.get('fromTA');
     this.storeId = this.navParams.get('storeId');
     
     let sub = this.offerCuponProvider.getCouponsSubject().subscribe(coupons => { 
       this.loadingProvider.present();
       this.storesCoupons = coupons;
       this.user = this.userProvider.getCurrentUser();
-      this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(this.user.offerCupons); 
+      this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(this.user.offerCupons);
       this.loadingProvider.dismiss();
     });
     this.subscriptions.push(sub);
@@ -48,7 +50,14 @@ export class OfferPage {
     this.platform.registerBackButtonAction(() => {
       this.dismiss();
     });
+    if(this.fromTA){
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type.includes("TA")}));
+    }
+    else{
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type.includes("TO")}));
+    }
   }
+  
 
   couponInfo(coupon: OfferCupon) {
     this.swalProvider.showCouponDescription(coupon);

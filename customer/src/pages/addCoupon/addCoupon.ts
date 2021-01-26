@@ -46,10 +46,10 @@ export class AddCouponPage {
       this.loadingProvider.present();
       let validCoupon = this.offerCuponProvider.checkCoupon(this.code, this.user.offerCupons);
       if (!validCoupon) { throw ERROR_TRY_AGAIN; }
-      
       await this.userProvider.addOfferCupon({ 
         couponId: validCoupon.id, 
-        applied: false
+        applied: false,
+        type: validCoupon.type
       });      
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);
