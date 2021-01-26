@@ -439,6 +439,7 @@ export class HomePage {
             if (
               (!categoryInStore.customCategory && categoryInStore.categoryId === category.id)
               || (categoryInStore.customCategory && this.searchInCategoryFiltersById(category.id, categoryInStore))
+              || (!categoryInStore.customCategory && (categoryInStore.id == category.id || categoryInStore.categoryId == category.id))
             ) {
               hasOne = true;
             }
