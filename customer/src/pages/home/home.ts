@@ -904,7 +904,7 @@ export class HomePage {
               for (let z = 0; z < cats.items.length; z++) {
                 const item = cats.items[z];
                 let itemFound = this.itemList.find(i => i.id == item.id);
-                if (itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
+                if (itemFound && itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
                   filterAux.push(store);
                   storePushed = true;
                   break;
