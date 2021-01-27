@@ -103,6 +103,7 @@ export class Store {
   closedDaysCalendar?:Array<any>;
   marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
+  isNew?: boolean;
 
   constructor() {
   }

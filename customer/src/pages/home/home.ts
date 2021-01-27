@@ -44,6 +44,7 @@ import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
+import { PromoStoresPage } from '../promoStores/promoStores';
 
 @Component({
   selector: 'page-home',
@@ -213,11 +214,11 @@ export class HomePage {
     public nativeGeocoder: NativeGeocoder
   ) { }
 
-  showLoader() {
-    this.loadingProvider.present('Cargando restaurantes...');
+  async showLoader() {
+    await this.loadingProvider.present('Cargando restaurantes...');
   }
-  hideLoader() {
-    this.loadingProvider.dismiss();
+  async hideLoader() {
+    await this.loadingProvider.dismiss();
   }
 
   applyNavigation() {
@@ -375,15 +376,14 @@ export class HomePage {
 
   async seeDetails(store) {
     this.analyticsProvider.logButtonClicked('mn_openRestoOnList', 'HOME');
-    this.showLoader();
-    if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
-      const swal = await this.swalProvider.showClearCartEnter();
-      if (swal.value) {
-        this.cartProvider.emptyCart();
-        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: false, market: this.marketPlace });
-      }
-    } else {
-      this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace});
+    await this.showLoader();
+    if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
+      this.nav.push(AboutPage, { 
+        store: store, 
+        user: this.user, 
+        immediateTA: this.navigation === 3, 
+        market: this.marketPlace
+      });
     }
     this.hideLoader();
   }
@@ -548,10 +548,19 @@ export class HomePage {
     filterModal.present();
   }
 
-  showPromos() {
+  async showPromos() {
     // await this.getAllItems();
-    this.filterPromotions = true;
-    this.applyFilters();
+    await this.showLoader();
+    await this.filterByPromotions();
+
+    this.nav.push(PromoStoresPage, {
+      pageTitle: this.pageTitle,
+      navigation: this.navigation,
+      user: this.user,
+      market: this.marketPlace,
+      stores: this.filteredStoreList
+    });
+    await this.hideLoader();
   }
 
   async initStores() {    
