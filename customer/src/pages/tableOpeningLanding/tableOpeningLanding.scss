@@ -161,6 +161,13 @@ page-tableopeninglanding {
       }
     }
 
+    @media (max-height: 568px) {    
+      background: white;
+      ion-grid {
+        padding-top: 0 !important;
+      }
+    }
+
     @media (max-width: 375px) {      
       .main-actions-container {
         .button-text {
