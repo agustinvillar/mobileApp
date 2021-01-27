@@ -13,7 +13,14 @@
       </ion-row>
       <ion-row>
         <ion-col>
-          <p>Desde aquí podrás realizar el pedido, compartir la mesa con otros usuarios Menoo, o cerrar la mesa.</p>
+          <p *ngIf="!host">
+            Desde aquí podrás realizar el pedido, compartir la mesa 
+            con otros usuarios Menoo, o cerrar la mesa.
+          </p>
+          <p *ngIf="host">
+            ¡Te has unido a una mesa! Desde aquí podrás realizar tu pedido, 
+            pagar por tu cuenta o invitar a todos.
+          </p>
         </ion-col>
       </ion-row>
     </div>
@@ -44,7 +51,7 @@
       </button>
 
       <button ion-button block *ngIf="host" (click)="shareTableQR()" color="secondary-alternative"
-        class="squared-button action-middle-margin" [disabled]="disableContent">
+        class="squared-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="icon-col"><img src="assets/icon/share_icon.svg"></ion-col>
           <ion-col class="button-text">compartir mesa</ion-col>

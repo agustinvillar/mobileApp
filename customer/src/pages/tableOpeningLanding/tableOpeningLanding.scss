@@ -16,11 +16,8 @@ page-tableopeninglanding {
       justify-content: flex-end;
       font-family: Isidora;      
 
-      .store-name-row {
-        font-weight: 550;
-      }
       .table-number-row {
-        font-weight: 700;        
+        font-family: Isidora-SemiBold;        
       }
       p {
         margin-top: 0;
@@ -40,10 +37,6 @@ page-tableopeninglanding {
       .arrow-col {
         flex: 0.1;
         text-align: end;
-      }
-
-      .button {
-        margin: 1.8vh 0;
       }
 
       ion-badge {
@@ -79,10 +72,7 @@ page-tableopeninglanding {
     }
 
 
-    @media (min-height: 813px) {
-      .main-actions-container {
-        margin-top: 0.5vh;
-      }
+    @media (min-height: 813px) {      
       .main-info-container {
         .store-name-row {
           height: 4.75rem;
@@ -98,6 +88,12 @@ page-tableopeninglanding {
           margin-bottom: 1rem;
           font-size: 1.8rem;  
           line-height: 2.6rem;
+        }
+      }
+      .main-actions-container {
+        margin-top: 0.5vh;
+        .button.squared-button {
+          margin: 1.8vh 0;
         }
       }
     }
@@ -122,6 +118,7 @@ page-tableopeninglanding {
       }
       .main-actions-container {
         .button.squared-button {
+          margin: 2vh 0;
           font-size: 1.6rem;
           height: 5.5rem;
         }
@@ -149,7 +146,7 @@ page-tableopeninglanding {
 
       .main-actions-container {
         .button.squared-button {
-          margin: 1.2vh 0;
+          margin: 1.8vh 0;
           font-size: 1.4rem;
           height: 5rem;
         }

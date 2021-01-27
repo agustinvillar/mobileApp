@@ -21,6 +21,10 @@ $font-path: "../assets";
   src: url($font-path + '/Isidora-Bold.otf');
 }
 @font-face {
+  font-family: 'Isidora-SemiBold';
+  src: url($font-path + '/Isidora-SemiBold.otf');
+}
+@font-face {
   font-family: 'Poppins';
   src: url($font-path + '/Poppins-Light.ttf');
 }
