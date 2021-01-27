@@ -27,12 +27,14 @@ export class HelpPage {
   showDescription: number = 0;
   faq: Array<any> = faqQuestions.data;
   prodVersion: string;
+  fromHome: boolean = false;
   
   constructor(
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController, private userProvider: UserProvider,
     public navParams: NavParams, public platform: Platform, private modalController : ModalController, private settingProvider: SettingsProvider
   ) {
     this.prodVersion = PROD_VERSION;
+    if (this.navParams.get('fromHome')) this.fromHome = true;
   }
 
   ionViewWillEnter() {

@@ -822,7 +822,9 @@ export class MyApp {
   proceedOpenPage(page) {
     let pageTitle = page.title.replace(/\s/g, "");
     this.analyticsProvider.logButtonClicked('mn_menuOption_' + pageTitle, 'MENU');
-    if (page.title === 'Contáctanos') {
+    if(page.title === 'Preguntas frecuentes') {
+      this.nav.push(page.component, { 'fromHome': true });
+    } else if (page.title === 'Contáctanos') {
       this.goToLiveService();
     } else {
       if (!(page.title == "Inicio" && this.tableProvider.getCurrentTableOpeningFamily())) {
