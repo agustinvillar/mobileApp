@@ -13,11 +13,11 @@
       </ion-row>
       <ion-row>
         <ion-col>
-          <p *ngIf="!host">
+          <p *ngIf="host">
             Desde aquí podrás realizar el pedido, compartir la mesa 
             con otros usuarios Menoo, o cerrar la mesa.
           </p>
-          <p *ngIf="host">
+          <p *ngIf="!host">
             ¡Te has unido a una mesa! Desde aquí podrás realizar tu pedido, 
             pagar por tu cuenta o invitar a todos.
           </p>
