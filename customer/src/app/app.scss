@@ -283,18 +283,17 @@ p {
 
 .squared-button {
   border-radius: 6px;
-  height: 5.6rem;
+  height: 6.5rem;
   font-family: Poppins;
   font-weight: normal;
+  font-size: 1.8rem;
 
   ion-row {
     width: 100%;
-
     ion-col {
       align-self: center;
-
       img {
-        max-width: unset;
+        width: 3.6rem;
       }
     }
   }
