@@ -437,9 +437,9 @@ export class HomePage {
           for (let i = 0; i < store.categoryStore.length; i++) {
             const categoryInStore: CategoryStore = store.categoryStore[i];
             if (
-              (!categoryInStore.customCategory && (categoryInStore.id == category.id || categoryInStore.categoryId == category.id))
+              ((!categoryInStore.customCategory && (categoryInStore.id == category.id || categoryInStore.categoryId == category.id))
               || (categoryInStore.customCategory && this.searchInCategoryFiltersById(category.id, categoryInStore))
-            ) {
+            ) && categoryInStore.isActive != false) {
               hasOne = true;
             }
           }
