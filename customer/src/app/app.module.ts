@@ -151,6 +151,7 @@ import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
 import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
+import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -247,6 +248,7 @@ import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
     ResizableImageComponent,
     RecommendedItemsComponent,
     PromosBannerComponent,
+    EmptyListImgComponent,
     PromoStoresPage
   ],
   imports: [
@@ -353,6 +355,7 @@ import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
     ResizableImageComponent,
     RecommendedItemsComponent,
     PromosBannerComponent,
+    EmptyListImgComponent,
     PromoStoresPage
   ],
   providers: [

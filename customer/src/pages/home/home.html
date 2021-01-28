@@ -52,18 +52,9 @@
     </div>
 
     <!-- NO STORES -->
-    <ion-row *ngIf="noStoresInList" class="no-info-container">
-      <ion-col align-self-center no-padding>
-        <ion-row justify-content-center>
-          <img src="assets/img/unavailabe_image.svg" no-margin />
-        </ion-row>
-        <ion-row text-center>
-          <ion-col>
-            todavía no tenemos restaurantes con esas características
-          </ion-col>
-        </ion-row>
-      </ion-col>
-    </ion-row>
+    <emptyListImg *ngIf="noStoresInList" 
+      [message]="'todavía no tenemos restaurantes con esas características'"
+    ></emptyListImg>
 
     <!-- STORES LIST -->
     <ion-list *ngIf="!noStoresInList" no-lines class="cards-container">
