@@ -1,11 +1,13 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, Platform } from 'ionic-angular';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+
+import { QR_ACTION_JOIN_TABLE, MENOO_DOWNLOAD_URL, SEMI_BORDER_BOX_IMG } from '../../providers/constants';
 import { TableProvider } from '../../providers/table/table';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { LandingPage } from '../landing/landing';
-import { QR_ACTION_JOIN_TABLE, MENOO_DOWNLOAD_URL, SEMI_BORDER_BOX_IMG } from '../../providers/constants';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
+import { LandingPage } from '../landing/landing';
+import { ModalGuestsPage } from '../modalGuests/modalGuests';
 
 @Component({
   selector: 'page-shareTable',
@@ -15,12 +17,14 @@ export class ShareTablePage {
   readonly SEMI_BORDER_BOX_IMG: string = SEMI_BORDER_BOX_IMG;
 
   public tableOpeningFamily: TableOpeningFamily;
-  private shortCode: string;
+  public shortCode: string;
   private prevShortCode: string;
-  private qrCode: string;
+  public qrCode: string;
 
-  constructor(public nav: NavController, public tableProvider: TableProvider,
-    public navParams: NavParams, public settingsProvider: SettingsProvider, public platform: Platform) {
+  constructor(
+    public nav: NavController, public tableProvider: TableProvider, public navParams: NavParams, 
+    public settingsProvider: SettingsProvider, public platform: Platform
+  ) {
 
     this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
     if (this.tableOpeningFamily) {
@@ -44,6 +48,16 @@ export class ShareTablePage {
     }
   }
 
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      } else {
+        this.nav.setRoot(LandingPage)
+      }
+    })
+  }
+
   getCode(nums, floor, setDigits){
     let iterationFailSafe = 0;
     while (this.checkIfContained(nums, this.shortCode) && iterationFailSafe<50) {
@@ -62,14 +76,8 @@ export class ShareTablePage {
     return false;
   }
 
-  ionViewWillEnter() {
-    this.platform.registerBackButtonAction(() => {
-      if (this.nav.canGoBack()) {
-        this.nav.pop();
-      } else {
-        this.nav.setRoot(LandingPage)
-      }
-    })
+  seeGuests() {
+    this.nav.push(ModalGuestsPage, { tableOpeningFamily: this.tableOpeningFamily });
   }
 }
 

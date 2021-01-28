@@ -75,25 +75,35 @@ page-tableopeninglanding {
     @media (min-height: 813px) {      
       .main-info-container {
         .store-name-row {
-          height: 4.75rem;
-          font-size: 4.75rem;
+          height: 4.5rem;
+          font-size: 5rem;
         }
         .table-number-row {
-          font-size: 4.5rem;
+          font-size: 5rem;
           ion-label {
             margin-bottom: 1rem;
           }   
         }
         p {
           margin-bottom: 1rem;
-          font-size: 1.8rem;  
+          font-size: 1.9rem;  
           line-height: 2.6rem;
         }
       }
       .main-actions-container {
         margin-top: 0.5vh;
         .button.squared-button {
-          margin: 1.8vh 0;
+          margin: 2.4vh 0;
+          font-size: 1.9rem;
+          height: 6.5rem;
+        }
+      }
+
+      .footer-fixed {
+        ion-col {
+          .link {
+            font-size: 1.6rem;
+          }
         }
       }
     }
@@ -101,26 +111,34 @@ page-tableopeninglanding {
     @media (max-height: 812px) {
       .main-info-container {
         .store-name-row {
-          height: 4rem;
-          font-size: 4rem;
+          height: 4.5rem;
+          font-size: 4.5rem;
         }        
         .table-number-row {
-          font-size: 4rem;       
+          font-size: 4.5rem;       
           ion-label {
             margin-bottom: 1rem;
           }   
         }
         p {
           margin-bottom: 1rem;    
-          font-size: 1.6rem;  
+          font-size: 1.7rem;  
           line-height: 2.4rem;    
         }
       }
       .main-actions-container {
         .button.squared-button {
-          margin: 2vh 0;
-          font-size: 1.6rem;
-          height: 5.5rem;
+          margin: 2.7vh 0;
+          font-size: 1.7rem;
+          height: 6rem;
+        }
+      }
+
+      .footer-fixed {
+        ion-col {
+          .link {
+            font-size: 1.5rem;
+          }
         }
       }
     }
@@ -128,27 +146,27 @@ page-tableopeninglanding {
     @media (max-height: 667px) {
       .main-info-container {
         .store-name-row {
-          height: 3.5rem;
-          font-size: 3.5rem;
+          height: 3.8rem;
+          font-size: 4rem;
         }
         .table-number-row {
-          font-size: 3.5rem;
+          font-size: 4rem;
           ion-label {
             margin-bottom: 0;
           }
         }
         p {
           margin-bottom: 1vh;
-          font-size: 1.4rem;
+          font-size: 1.5rem;
           line-height: 2rem;
         }
       }
 
       .main-actions-container {
         .button.squared-button {
-          margin: 1.8vh 0;
-          font-size: 1.4rem;
-          height: 5rem;
+          margin: 2.2vh 0;
+          font-size: 1.5rem;
+          height: 5.5rem;
         }
       }
 
@@ -165,6 +183,39 @@ page-tableopeninglanding {
       background: white;
       ion-grid {
         padding-top: 0 !important;
+      }
+
+      .main-info-container {
+        .store-name-row {
+          height: 3.5rem;
+          font-size: 3.5rem;
+        }
+        .table-number-row {
+          font-size: 3.5rem;
+          ion-label {
+            margin-bottom: 0;
+          }
+        }
+        p {
+          font-size: 1.4rem;
+          line-height: 2rem;
+        }
+      }
+
+      .main-actions-container {
+        .button.squared-button {
+          margin: 2.2vh 0;
+          font-size: 1.4rem;
+          height: 5rem;
+        }
+      }
+
+      .footer-fixed {
+        ion-col {
+          .link {
+            font-size: 1.3rem;
+          }
+        }
       }
     }
 

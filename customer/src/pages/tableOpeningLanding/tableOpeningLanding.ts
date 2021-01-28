@@ -16,7 +16,6 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
 import { CloseTablePage } from '../closeTable/closeTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { ModalGuestsPage } from '../modalGuests/modalGuests';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
@@ -199,10 +198,6 @@ export class TableOpeningLandingPage {
       this.store = this.storeProvider.getStoreInUse();
     }
     this.nav.push(OrdersPage, { store: this.store, tableOpening: this.tableOpened });
-  }
-
-  seeGuests() {
-    this.nav.push(ModalGuestsPage, { tableOpeningFamily: this.tableOpeningFamily });
   }
 
   async closeTable() {
