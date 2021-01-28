@@ -83,9 +83,10 @@ export class HomePage {
   staturord: any;
   tA: TakeAwayOpening;
   
-  storesInList: any;
-  filteredStoreList: any;
-  processedStoreList: any;
+  storesInList: Store[];
+  filteredStoreList: Store[];
+  processedStoreList: Store[];
+  promoStores: Store[];
 
   storesWithType: any;
   searchTerm: String = '';
@@ -129,7 +130,6 @@ export class HomePage {
   filterSingleCategory: boolean = false;
   filterCount: number = 0;
   filterPriceRange: boolean = false;
-  filterPromotions: boolean = false;
   filterDiscounts: boolean = false;
   filterByIMMAutho: boolean;
   priceRange: any = {
@@ -281,17 +281,15 @@ export class HomePage {
       this.guestCurrentPosition = await this.geolocation.getCurrentPosition();
       this.reserverseGeocoderGuestResult = await this.nativeGeocoder.reverseGeocode(this.guestCurrentPosition.coords.latitude, this.guestCurrentPosition.coords.longitude);
     }
-    this.storeProvider.storesSubject.take(1).subscribe((stores: Store[]) => {
+    this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
       this.storesInList = stores;
-      this.initStores().then(()=>{
-        this.hideLoader();
-      });
+      await this.initStores();
+      this.hideLoader();
     });
-    this.events.subscribe("userUpdated", () => {
+    this.events.subscribe("userUpdated", async() => {
       this.user = this.userProvider.getCurrentUser();
-      this.initStores().then(()=>{
-        this.hideLoader();
-      });
+      await this.initStores();
+      this.hideLoader();
     });
     if(!this.categoriesFiltered){
       this.categoriesFiltered = new Array<NewCategory>();
@@ -550,17 +548,12 @@ export class HomePage {
 
   async showPromos() {
     // await this.getAllItems();
-    await this.showLoader();
-    await this.filterByPromotions();
-
     this.nav.push(PromoStoresPage, {
-      pageTitle: this.pageTitle,
       navigation: this.navigation,
       user: this.user,
       market: this.marketPlace,
-      stores: this.filteredStoreList
+      stores: this.promoStores
     });
-    await this.hideLoader();
   }
 
   async initStores() {    
@@ -568,6 +561,7 @@ export class HomePage {
     this.setStoreExtraData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
+    await this.getStoresPromos();
     this.hideLoader();
   }
 
@@ -872,12 +866,8 @@ export class HomePage {
     }
   }
 
-  async filterByPromotions() {
-    this.filteredStoreList = await this.getIfStoreHasCatOrItemsWithPromotions();
-  }
-
-  getIfStoreHasCatOrItemsWithPromotions() {
-    let filterAux = [];
+  getStoresPromos() {
+    this.promoStores = [];
     let allMenus = this.itemProvider.getAllMenus();
     let allPreloadedMenus = this.itemProvider.getAllPreloadedMenus();
     let storeMenu: RestoMenu;
@@ -888,7 +878,7 @@ export class HomePage {
       
       // search for active coupons
       if (this.offerCuponProvider.hasActiveCoupons(store)) {
-        filterAux.push(store);
+        this.promoStores.push(store);
         continue;
       }
 
@@ -914,7 +904,8 @@ export class HomePage {
                 const item = cats.items[z];
                 let itemFound = this.itemList.find(i => i.id == item.id);
                 if (itemFound && itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
-                  filterAux.push(store);
+                  this.promoStores.push(store);
+                  store.activePromotion = itemFound.promotions;
                   storePushed = true;
                   break;
                 }
@@ -925,7 +916,8 @@ export class HomePage {
             for (let n = 0; n < categories[0].length; n++) {
               const cat = categories[0][n];
               if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed) {
-                filterAux.push(store);
+                this.promoStores.push(store);
+                store.activePromotion = cat.promotions;
                 storePushed = true;
                 break;
               }
@@ -937,7 +929,8 @@ export class HomePage {
         for (let i = 0; i < store.categoryStore.length; i++) {
           const category = store.categoryStore[i];
           if (category.promotions && category.promotions.activated && category.isActive) {
-            filterAux.push(store);
+            this.promoStores.push(store);
+            store.activePromotion = category.promotions;
             storePushed = true;
             break;
           }
@@ -949,7 +942,8 @@ export class HomePage {
           for (let i = 0; i < items.length; i++) {
             const item = items[i];
             if (item.promotions && item.promotions.activated && item.isActive) {
-              filterAux.push(store);
+              this.promoStores.push(store);
+              store.activePromotion = item.promotions;
               storePushed = true;
               break;
             }
@@ -957,7 +951,7 @@ export class HomePage {
         }
       }
     }
-    return filterAux;
+    return this.promoStores;
   }
 
   hasActiveMenu(storeMenu: RestoMenu) {
@@ -1008,7 +1002,7 @@ export class HomePage {
     this.filteredStoreList = this.filteredStoreList.filter((store) => {
       if (store.hasActivePromotions) {
         for (let i = 0; i < store.promotions.length; i++) {
-          if (moment(store.promotions[i].dateFrom.i).isSameOrAfter(moment(moment.now())) && moment(moment.now()).isSameOrBefore(moment(store.promotions[i].dateTo.i))) {
+          if (moment(store.promotions[i].dateFrom).isSameOrAfter(moment(moment.now())) && moment(moment.now()).isSameOrBefore(moment(store.promotions[i].dateTo))) {
             return store.promotions[i];
           }
         }
@@ -1057,7 +1051,6 @@ export class HomePage {
     this.filterSingleCategory = false;
     this.filterPriceRange = false;
     this.filterOpen = false;
-    this.filterPromotions = false;
     this.filterDiscounts = false;
     this.filterClose = false;
     this.filterStar = false;
@@ -1208,11 +1201,6 @@ export class HomePage {
     }
     if (this.filterDiscounts){
       this.filterByCardDiscounts();
-      this.filterCount++;
-      filterApplied = true;
-    }
-    if(this.filterPromotions){
-      await this.filterByPromotions();
       this.filterCount++;
       filterApplied = true;
     }

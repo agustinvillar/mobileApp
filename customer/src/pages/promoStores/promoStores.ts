@@ -19,7 +19,6 @@ import { MapPage } from '../map/map';
 
 export class PromoStoresPage {
   navigation: number;
-  pageTitle: string;
   user: User;
   marketPlace: Market;
   stores: Store[];
@@ -32,7 +31,6 @@ export class PromoStoresPage {
     this.marketPlace = this.navParams.get('market');
     this.navigation = this.navParams.get('navigation');
     this.stores = this.navParams.get('stores');
-    this.pageTitle = this.navParams.get('pageTitle');
   }
 
   async seeDetails(store: Store) {

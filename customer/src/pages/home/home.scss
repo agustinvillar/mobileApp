@@ -89,16 +89,4 @@ page-home {
       border-radius: 6px;
     }
   }
-
-  .cards-container {
-    margin-top: 0;
-    ion-card {
-      margin-top: 0.6rem;
-      .card-badge-container {
-        ion-badge {
-          margin: 0.4rem auto;
-        }
-      }
-    }
-  }
 }

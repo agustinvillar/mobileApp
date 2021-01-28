@@ -1,0 +1,18 @@
+storeslist {
+  display: flex;
+  flex: 1;
+  
+  .cards-container {
+    margin-top: 0;
+    width: 100%;
+    
+    ion-card {
+      margin-top: 0.6rem;
+      .card-badge-container {
+        ion-badge {
+          margin: 0.4rem auto;
+        }
+      }
+    }
+  }
+}

@@ -152,6 +152,7 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
 import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
 import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
+import { StoresListComponent } from '../components/storesList/storesList';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -249,6 +250,7 @@ import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
     RecommendedItemsComponent,
     PromosBannerComponent,
     EmptyListImgComponent,
+    StoresListComponent,
     PromoStoresPage
   ],
   imports: [
@@ -356,6 +358,7 @@ import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
     RecommendedItemsComponent,
     PromosBannerComponent,
     EmptyListImgComponent,
+    StoresListComponent,
     PromoStoresPage
   ],
   providers: [
