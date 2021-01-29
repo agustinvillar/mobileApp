@@ -76,7 +76,7 @@ export class OfferPage {
   }
 
   addCoupon() {
-    this.nav.push(AddCouponPage);
+    this.nav.push(AddCouponPage, {type: this.fromTA ? 'TA' : 'TO'});
   }
 
   goToFAQ() {

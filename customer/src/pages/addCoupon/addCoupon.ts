@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MenuController, Platform, NavController } from 'ionic-angular';
+import { MenuController, Platform, NavController, NavParams } from 'ionic-angular';
 import { User } from "../../models/user";
 import { OfferCupon } from "../../models/offerCupon";
 import { OfferCuponUser } from '../../models/offerCuponUser';
@@ -22,16 +22,19 @@ export class AddCouponPage {
   offerCupons: Array<OfferCupon>;
   userCupons: Array<OfferCuponUser>;
   code: string;
+  type: string;
   private subscriptions: Array<Subscription> = [];
 
   constructor(
     public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform,
     public offerCuponProvider: OfferCuponProvider, public menuCtrl: MenuController, public nav: NavController,
-    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
+    public navParams: NavParams
   ) {
     let sub = this.offerCuponProvider.getCouponsSubject().subscribe(coupons => this.offerCupons = coupons);
     this.subscriptions.push(sub);
     this.user = userProvider.getCurrentUser();
+    this.type = navParams.get('type');
     menuCtrl.enable(false);
   }
 
@@ -44,7 +47,7 @@ export class AddCouponPage {
   async addCupon() {
     try {
       this.loadingProvider.present();
-      let validCoupon = this.offerCuponProvider.checkCoupon(this.code, this.user.offerCupons);
+      let validCoupon = this.offerCuponProvider.checkCoupon(this.code, this.user.offerCupons, null, this.type);
       if (!validCoupon) { throw ERROR_TRY_AGAIN; }
       await this.userProvider.addOfferCupon({ 
         couponId: validCoupon.id, 
