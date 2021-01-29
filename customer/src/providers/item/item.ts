@@ -228,15 +228,17 @@ export class ItemProvider {
 
   filterInactiveCatItems(store) {
     let ret = this.allRecommendedItems[store.id];
-    let itemCat;
-    for (let item of ret) {
-      itemCat = store.categoryStore.find(cat => {
-        return cat.id == item.categoryId;
-      });
-      if (itemCat.isActive == false) {
-        ret = ret.filter(it => {
-          return it.categoryId != itemCat.id;
-        })
+    if (ret) {
+      let itemCat;
+      for (let item of ret) {
+        itemCat = store.categoryStore.find(cat => {
+          return cat.id == item.categoryId;
+        });
+        if (itemCat.isActive == false) {
+          ret = ret.filter(it => {
+            return it.categoryId != itemCat.id;
+          })
+        }
       }
     }
     return ret;
