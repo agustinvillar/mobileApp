@@ -3,12 +3,17 @@ export const DEPLOY_VERSION = '1.0.44';
 export const PROD_VERSION = '1.2.0';
 //RECORDAR CAMBIAR ESTA VARIABLE A PRODUCTION CUANDO SE SUBA UNA NUEVA VERSION DE LA APP (PARA ANALYTICS)
 export let BUILD_TYPE = 'TESTING';
+
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_STORE_LOGO = 'assets/img/ionic.png';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
 export let DEFAULT_GALLERY_IMG = 'assets/img/no_gallery_img.svg';
 export let DEFAULT_IMG_PLACEHOLDER = 'assets/img/categories/imagen_de_carga.png';
 export let SEMI_BORDER_BOX_IMG = '../assets/img/semi_border_box.svg';
+export let PROMO_BANNER_IMG = 'assets/img/promo-banner-2.png';
+export let PROMO_TEXT_IMG = 'assets/img/promo-txt.svg';
+export let PROMO_BUTTON_IMG = 'assets/img/promo-button.svg';
+
 export let RESIZED_IMG_FOLDER = 'resized';
 export let ITEM_DESCRIPTION_LENGTH = 45;
 export let BOOKING_DEBT_AMOUNT = 150;
@@ -16,6 +21,8 @@ export let DENIED_ONCE = 'DENIED_ONCE';
 export let DENIED_ALWAYS = 'DENIED_ALWAYS';
 export let DENIED = 'DENIED';
 export let NOT_DETERMINED = 'NOT_DETERMINED';
+export let TEST_MENOO_ID = 'sZjWkbPG5SrvGNtf6F8x'
+export let CHRIST_REST_ID = 'zX08O1yujkMLa4e3ghXb'
 export const RUT_LENGTH = 12;
 export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
