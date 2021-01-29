@@ -23,7 +23,6 @@ import { QR_ACTION_OPEN_TABLE, QR_ACTION_JOIN_TABLE, QR_ACTION_TAKE_AWAY_ON_DEMA
 import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { AboutPage } from '../about/about';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 
@@ -205,20 +204,33 @@ export class ModalJoinTablePage {
         let codeAction = removeLink[1].split("-");
         let codeDecoded;
         let codeDecodedTables;
+        
         if (codeAction.length <= 1) {
           codeDecoded = atob(removeLink[1]);
           codeDecodedTables = codeDecoded.split("_");
           this.storeProvider.getStoreById(codeDecodedTables[0]).then(s => {
             if (this.validateStore(s)) {
               this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-            }
-            else {
+            } else {
               this.hideLoader();
               this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
             }
-          }).catch(err =>{
+          }).catch(err => {
             this.hideLoader();
-            this.swalProvider.showInfo(err, 'error');
+            this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
+            const error: ErrorLog = {
+              error: JSON.stringify(err),
+              extraData: {
+                qrData: code,
+                error: err.toString()
+              },
+              userId: this.user.email,
+              page: "ModalJoinTablePage",
+              function: "evaluateQRCode ER624",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.logProvider.logErrors(error);
           });
         } else {
           switch (Number(codeAction[0])) {
@@ -283,7 +295,11 @@ export class ModalJoinTablePage {
             }
             case QR_ACTION_BOOKING: {
               //DO SOMETHING HERE
-              resolve(null);
+              resolve(null); break;
+            }
+            default: {
+              this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
+              this.hideLoader();
             }
           }
         }

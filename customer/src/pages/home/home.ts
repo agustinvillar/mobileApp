@@ -37,7 +37,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, TEST_MENOO_ID, CHRIST_REST_ID } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
@@ -528,8 +528,7 @@ export class HomePage {
     filterModal.onDidDismiss(async data => {      
       if (data != null && data != "dismiss") {
         this.filterAvailable = data.availability;
-        this.filterOpen = data.open;
-        this.filterPromotions = data.promotions;
+        this.filterOpen = data.open;        
         this.filterDiscounts = data.discounts;
         this.priceRange = data.priceRange;
         if (this.priceRange.upper != 2500 || this.priceRange.lower != 100) 
@@ -541,13 +540,18 @@ export class HomePage {
         this.moodFilters = data.moods;
         if (data.sort && data.sort != '') {
           this.setCurrentFilter(data.sort);
-        }
-        // if (this.filterPromotions) await this.getAllItems();
+        }                
       }
       this.setDelay();     
       this.applyFilters();
     });
     filterModal.present();
+  }
+
+  showPromos() {
+    // await this.getAllItems();
+    this.filterPromotions = true;
+    this.applyFilters();
   }
 
   async initStores() {    
@@ -880,7 +884,7 @@ export class HomePage {
       }
 
       storeMenu = allMenus.find(am => { return am.storeId == store.id });
-      if (storeMenu && storeMenu.restoMenuType) {
+      if (storeMenu && this.hasActiveMenu(storeMenu)) {
         if (storeMenu.restoMenuType.menuGlobalRef) {
           storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuGlobalRef.id });
         }
@@ -945,6 +949,16 @@ export class HomePage {
       }
     }
     return filterAux;
+  }
+
+  hasActiveMenu(storeMenu: RestoMenu) {
+    if (!storeMenu.restoMenuType) return false;
+    const type = storeMenu.restoMenuType;
+
+    if (type.menuGlobalRef) return true;
+    else if (this.viewType === ViewTypes.TAKE_AWAY && type.menuTakeAwayRef) return true;
+    else if (this.viewType !== ViewTypes.TAKE_AWAY && type.menuTableOpeningRef) return true;
+    return false;
   }
 
   onlyAvailable() {
@@ -1213,6 +1227,14 @@ export class HomePage {
       await this.sortStoresByDistance();
     }    
     this.processedStoreList = this.filteredStoreList;
+    if(!this.user.menooUser){
+      let index = this.processedStoreList.map((s)=> {return s.id;}).indexOf(TEST_MENOO_ID);
+      let index2 = this.processedStoreList.map((s)=> {return s.id;}).indexOf(CHRIST_REST_ID);
+      if(this.processedStoreList[index])
+        this.processedStoreList.splice(index, 1);
+      if(this.processedStoreList[index2])
+        this.processedStoreList.splice(index2, 1);
+    }
     this.checkEmptyList();
   }
 

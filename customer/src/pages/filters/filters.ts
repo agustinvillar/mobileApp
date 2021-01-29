@@ -42,7 +42,6 @@ export class FiltersPage {
   ];
 
   filterOpen: boolean;
-  filterPromotions: boolean;
   filterDiscounts: boolean;
   filterAvailable: boolean;
   filterPriceRange: boolean;
@@ -156,7 +155,7 @@ export class FiltersPage {
   // apply and hide modal
   applyFilter() {
     this.checkPriceFilter();
-    let data = { 'availability': this.filterAvailable, 'open': this.filterOpen, 'promotions': this.filterPromotions, 'discounts': this.filterDiscounts, 'calification': '4', 'sort': this.sort, 'priceRange': this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters };
+    let data = { 'availability': this.filterAvailable, 'open': this.filterOpen, 'discounts': this.filterDiscounts, 'calification': '4', 'sort': this.sort, 'priceRange': this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters };
     this.viewCtrl.dismiss(data);
   }
 
