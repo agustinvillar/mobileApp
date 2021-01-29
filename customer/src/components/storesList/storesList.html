@@ -59,7 +59,7 @@
         <div class="store-description">  
            <ion-row>
              <ion-col class="img-col">
-               <img src="assets/icon/map_description_icon.svg">
+               <img src="assets/icon/map_description_icon_dark.svg">
              </ion-col>
              <ion-col>
                {{ store.address }}
@@ -67,7 +67,7 @@
            </ion-row>
            <ion-row>
              <ion-col class="img-col">
-               <img src="assets/icon/gps_description_icon.svg">
+               <img src="assets/icon/gps_description_icon_dark.svg">
              </ion-col>
              <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
                a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name : store.city }} 
@@ -84,7 +84,7 @@
            </ion-row>
            <ion-row *ngIf="store.speciality">
              <ion-col class="img-col">
-               <img src="assets/icon/cutlery_icon.svg">
+               <img src="assets/icon/cutlery_icon_dark.svg">
              </ion-col>
              <ion-col>
                {{ store.speciality }}
