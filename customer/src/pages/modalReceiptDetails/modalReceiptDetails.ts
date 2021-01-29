@@ -18,6 +18,7 @@ export class ModalReceiptDetailsPage {
   myPayment: Payment;
   opening: any;
   isTableOpening: boolean;
+  offerCoupon: OfferCupon;
   datePayment: moment.Moment;
   total: number;
 
@@ -29,9 +30,19 @@ export class ModalReceiptDetailsPage {
     if (this.myPayment.tableOpening) {
       this.opening = this.myPayment.tableOpening;            
       this.isTableOpening = true;
+
+      if (!this.opening.payingForAll) {
+        this.offerCoupon = this.opening.offerCupon;
+      } else {
+        this.tableProvider.getTableFamilyFromId(this.opening.tableFamilyId).take(1).subscribe(tableFamily => {
+          this.offerCoupon = tableFamily.offerCupon;
+          this.opening.discountAmmount = tableFamily.discountAmmount;
+        });
+      }      
       this.total = this.opening.totalPaidByClient || this.opening.totalToPay;
     } else {
       this.opening = this.myPayment.taOpening;
+      this.offerCoupon = this.opening.offerCupon;
       this.total = this.myPayment.totalToPay;
       this.isTableOpening = false;
     }
