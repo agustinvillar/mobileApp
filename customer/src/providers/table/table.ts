@@ -20,7 +20,7 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
 import { 
     ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, 
-    ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS 
+    ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_TABLE_NOT_EXISTS 
 } from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 import { NotificationProvider } from '../notification/notification';
@@ -290,8 +290,12 @@ export class TableProvider {
     return new Promise((resolve, reject) => {
       document.get().then(doc => {
         tf = doc.data();
-        tf.id = doc.id;
-        resolve(tf);
+        if(tf) {
+          tf.id = doc.id;
+          resolve(tf);
+        }else{
+          reject(ERROR_TABLE_NOT_EXISTS);
+        }
       });
     });
   }
@@ -304,12 +308,16 @@ export class TableProvider {
     let query = collection.where('id', 'in', ids);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          tf = doc.data()
-          tf.id = doc.id;
-          tfs.push(tf)
-        });
-        resolve(tfs);
+        if(snapshot.empty){
+          reject();
+        }else{
+          snapshot.forEach(doc => {
+            tf = doc.data()
+            tf.id = doc.id;
+            tfs.push(tf)
+          });
+          resolve(tfs);
+        }
       })
     })
   }
@@ -360,7 +368,9 @@ export class TableProvider {
         });
       }, err => {
         reject(err);
-      });
+      }).catch(err=>{
+        reject(err);
+      })
     });
   }
 
