@@ -75,3 +75,4 @@ export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{6,18}$/;
 export let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 export let namePattern : RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
 export let phonePattern : RegExp = /^[0-9]+$/;
+export let MOBILE_PAGE_TITLES = { HOME_SELECTOR_TITLE: 'Inicio', SETTING_TITLE: 'Perfil y ajustes', SELECT_BOOKING_TITLE: 'Mis Reservas', ORDERS_TITLE: 'Historial de órdenes', OFFER_TITLE: 'Mis Cupones', HELP_TITLE: 'Preguntas frecuentes', CONTACT_TITLE: 'Contáctanos' };
