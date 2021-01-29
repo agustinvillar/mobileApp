@@ -1,0 +1,14 @@
+emptylistimg {
+  display: flex;
+  flex: 1;
+  
+  .no-info-container {
+    flex: 1;
+    padding: 0 10%;
+    font-size: 1.6rem;
+    
+    img {
+      margin: 1rem;
+    }
+  }
+}

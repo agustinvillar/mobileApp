@@ -335,18 +335,11 @@
           (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()"
           (ionClear)="onCancelSearch($event)" margin-bottom>
         </ion-searchbar>
-        <ion-row *ngIf="!itemsFound" class="no-info-container">
-          <ion-col align-self-center no-padding>
-            <ion-row justify-content-center>
-              <img src="assets/img/unavailabe_image.svg" no-margin />
-            </ion-row>
-            <ion-row text-center>
-              <ion-col>
-                el restaurante no contiene ningún plato con esas características
-              </ion-col>
-            </ion-row>
-          </ion-col>
-        </ion-row>
+        
+        <emptyListImg *ngIf="!itemsFound" 
+          [message]="'el restaurante no contiene ningún plato con esas características'"
+        ></emptyListImg>
+
         <ng-container *ngIf="itemsFound">
           <div *ngFor="let category of filteredMenu" class="category-container">
             <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)"
