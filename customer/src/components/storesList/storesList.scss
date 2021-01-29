@@ -13,6 +13,54 @@ storeslist {
           margin: 0.4rem auto;
         }
       }
+
+      ion-item {
+        ion-thumbnail {
+          .card-badge-container {
+            ion-badge {
+              text-transform: uppercase;
+              font-family: Isidora-SemiBold;
+              font-size: 1.2rem;
+              margin: 0.8rem 0;
+              width: 100%;
+              border-radius: 4px;
+              line-height: 1.5rem;
+            }
+          }
+        }
+
+        ion-label {
+          .store-title-container {
+            font-size: 1.8rem;
+            font-weight: 600;
+
+            .store-rating-container {
+              flex-grow: 0.1;
+              white-space: nowrap;
+              font-weight: 600;
+              font-size: 1.4rem;
+              color: color($colors, servido);              
+    
+              img {
+                display: inline;
+                width: 1.1rem;
+                max-width: unset;
+                vertical-align: middle;
+              }
+            }
+          }
+
+          .store-discount {
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: color($colors, blue);
+          }
+          .store-description {
+            font-size: 1.3rem;
+          }
+        }
+      }
     }
   }
 }
