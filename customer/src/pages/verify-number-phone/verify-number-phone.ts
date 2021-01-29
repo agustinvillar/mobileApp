@@ -18,10 +18,10 @@ export class SendCodePhonePage {
   Authorized: boolean = false;
 
   constructor(
-    public navCtrl: NavController, public navParams: NavParams, public httpClient: HttpClient, 
+    public navCtrl: NavController, public navParams: NavParams, public httpClient: HttpClient,
     public viewCtrl: ViewController, private userProvider: UserProvider, private generalProvider: GeneralProvider,
     private loader: LoadingProvider, private swalProvider: SwalProvider
-  ) {}
+  ) { }
 
   sendCodeNumber() {
     const regular = /^09[0-9]{7}$/;
@@ -46,12 +46,27 @@ export class SendCodePhonePage {
     });
   }
 
+  //BORRAR CUANDO SE ARREGLE VERIFICACION TELEFONICA
+  confirmCode() {
+    const regular = /^09[0-9]{7}$/;
+    const regular1 = /^.+598[0-9]{8}$/;
+    if (!regular.test(this.phoneNumber) && !regular1.test(this.phoneNumber)) {
+      return this.swalProvider.showInfo(ERROR_INVALID_PHONE, 'error');
+    }
+
+    if (regular.test(this.phoneNumber)) {
+      this.userProvider.updateUserPhoneNumber(this.phoneNumber).then(res => {
+        this.viewCtrl.dismiss({ 'verified': true });
+      })
+    }
+  }
+
   verifyCode() {
     this.loader.present();
     this.userProvider.verifyNumber(this.phoneNumber, this.code).then(response => {
       this.loader.dismiss();
       if (response["Message"] !== 'OK') return this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
-      this.viewCtrl.dismiss({'verified': true});
+      this.viewCtrl.dismiss({ 'verified': true });
     }).catch(response => {
       this.Authorized = false;
       this.loader.dismiss();
@@ -59,8 +74,8 @@ export class SendCodePhonePage {
       this.swalProvider.showInfo(errorMsg, 'error');
     });
   }
-  
-  modalClose(){
+
+  modalClose() {
     this.viewCtrl.dismiss();
   }
 }

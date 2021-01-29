@@ -1,0 +1,19 @@
+<ion-header no-border>
+  <ion-navbar color="white">
+
+    <ion-title>promociones</ion-title>
+
+    <ion-buttons end *ngIf="navigation != 3 && stores.length" class="header-buttons">
+      <button ion-button (tap)="storesMap()">
+        <img src="assets/icon/map_icon.svg">
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid>
+    <storesList [stores]="stores" (storeClicked)="seeDetails($event)"></storesList>
+  </ion-grid>
+
+</ion-content>

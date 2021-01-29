@@ -12,10 +12,8 @@ page-home {
   }
 
   .no-info-container {
-    font-size: 1.6rem;
-    font-weight: normal;
+    font-size: 1.4rem;
     img {
-      margin: 0;
       width: 60%;
     }
   }
@@ -89,18 +87,6 @@ page-home {
       height: 4.2rem;
       font-family: Poppins;
       border-radius: 6px;
-    }
-  }
-
-  .cards-container {
-    margin-top: 0;
-    ion-card {
-      margin-top: 0.6rem;
-      .card-badge-container {
-        ion-badge {
-          margin: 0.4rem auto;
-        }
-      }
     }
   }
 }

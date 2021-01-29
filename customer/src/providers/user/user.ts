@@ -75,13 +75,13 @@ export class UserProvider {
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
-    public newCategoryProvider: NewCategoryProvider, public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, 
+    public newCategoryProvider: NewCategoryProvider, public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider,
     public events: Events, public generalProvider: GeneralProvider, public offerCuponProvider: OfferCuponProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
     public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
-    public itemProvider:ItemProvider
+    public itemProvider: ItemProvider
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -97,8 +97,8 @@ export class UserProvider {
         Code: code,
         Email: this.currentUser.email
       }, {
-          headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
-        }).toPromise();
+        headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
+      }).toPromise();
     });
   }
 
@@ -108,7 +108,7 @@ export class UserProvider {
 
   logoutDotNet() {
     this.events.subscribe('LogoutDotNet', () => {
-      if(!this.isRegistering){
+      if (!this.isRegistering) {
         this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
       }
       this.hideLoader();
@@ -309,11 +309,11 @@ export class UserProvider {
   }
 
   addOfferCupon(couponUser: OfferCuponUser) {
-    if (!this.currentUser.offerCupons) { 
-      this.currentUser.offerCupons = new Array<OfferCuponUser>(); 
-    }     
+    if (!this.currentUser.offerCupons) {
+      this.currentUser.offerCupons = new Array<OfferCuponUser>();
+    }
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      offerCupons: [ ...this.currentUser.offerCupons, couponUser ]
+      offerCupons: [...this.currentUser.offerCupons, couponUser]
     });
   }
 
@@ -328,7 +328,7 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
 
-  updateCurrentCity(lat, long, currentCity, currentDepartment){
+  updateCurrentCity(lat, long, currentCity, currentDepartment) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       currentCity: currentCity,
       currentDepartment: currentDepartment,
@@ -337,7 +337,7 @@ export class UserProvider {
     })
   }
 
-  updateCurrentDevice(manufacturer, model){
+  updateCurrentDevice(manufacturer, model) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       currentManufacturer: manufacturer,
       currentModel: model,
@@ -392,7 +392,7 @@ export class UserProvider {
           else {
             booking.bookingDisabled = false;
             this.bookingProvider.bookingCloseToNow = booking;
-            if(publishEvent) this.events.publish("bookingIsClose", booking);
+            if (publishEvent) this.events.publish("bookingIsClose", booking);
           }
         } else {
           booking.bookingDisabled = true;
@@ -480,22 +480,22 @@ export class UserProvider {
     });
   }
 
-  loginWithFacebook(){
-    this.platform.is('ios') ? 
+  loginWithFacebook() {
+    this.platform.is('ios') ?
       this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID) :
-      this.loginWithFacebookNative(); 
+      this.loginWithFacebookNative();
   }
 
-  async loginWithFacebookNative(){
+  async loginWithFacebookNative() {
     this.loadingProvider.present();
     try {
       this.events.publish("user:oAuthLogin", true);
       const response = await this.facebook.login(['email']);
       this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
       const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
-      
+
       this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
-    } catch(error) {
+    } catch (error) {
       if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
         return this.linkFbToExistingAccount(error.email);
       }
@@ -518,7 +518,7 @@ export class UserProvider {
         page: "userProvider",
         function: "loginWithGoogle",
         module: "mobileApp",
-        type:'loginWithGoogle'
+        type: 'loginWithGoogle'
       }
       this.logProvider.addError(error);
       this.showLoginError(error);
@@ -527,13 +527,13 @@ export class UserProvider {
 
   async loginWithApple(linkAccounts: boolean = false) {
     return await this.loginWithFirebaseOAuth(
-      new firebase.auth.OAuthProvider(this.OAUTH_APPLE), 
-      this.APPLE_SOURCE_ID, 
+      new firebase.auth.OAuthProvider(this.OAUTH_APPLE),
+      this.APPLE_SOURCE_ID,
       linkAccounts
     );
   }
 
-  async loginWithFirebaseOAuth(provider, source: number, linkAccounts: boolean = false) { 
+  async loginWithFirebaseOAuth(provider, source: number, linkAccounts: boolean = false) {
     try {
       this.loadingProvider.present();
       this.events.publish("user:oAuthLogin", true);
@@ -555,7 +555,7 @@ export class UserProvider {
   async linkFbToExistingAccount(email: string) {
     let providers = await firebase.auth().fetchSignInMethodsForEmail(email);
 
-    if (providers[0] === this.OAUTH_PASSWORD) { 
+    if (providers[0] === this.OAUTH_PASSWORD) {
       const swal = await this.swalProvider.showGeneric({
         title: `Ya existe una cuenta asociada a ${email}<br>Ingresa tu contraseña o intenta con otro método.`,
         type: 'warning',
@@ -568,17 +568,17 @@ export class UserProvider {
           allowOutsideClick: false,
           allowEscapeKey: false
         }
-      });       
+      });
       if (!swal.value) return this.showLoginError(ERROR_LOGIN);
 
       const existingAccount = await firebase.auth().signInWithEmailAndPassword(email, swal.value);
       await existingAccount.user.linkWithCredential(this.currentFbCredential);
-      this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);            
+      this.loginDotNetOAuth(existingAccount.user, this.FACEBOOK_SOURCE_ID);
 
     } else {
       const providerName = providers[0] === this.OAUTH_GOOGLE ? 'Google' : 'Apple';
       await this.swalProvider.showInfo(
-        'Ya existe una cuenta asociada a ' + email + '.<br>Ingresa con '+ providerName +' para continuar.', 
+        'Ya existe una cuenta asociada a ' + email + '.<br>Ingresa con ' + providerName + ' para continuar.',
         'warning'
       );
 
@@ -597,13 +597,13 @@ export class UserProvider {
     try {
       await this.oAuthAuthenticateInDotNet(user, source);
       this.events.publish("user:oAuthLogin", false);
-      this.updateUserPosition();      
+      this.updateUserPosition();
     } catch (error) {
       this.events.publish("user:oAuthLogin", false);
       this.storage.remove('token');
       this.hideLoader();
-      error.statusText == 'Unknown Error' ? 
-        this.swalProvider.showInfo(ERROR_LOGIN, 'error') : 
+      error.statusText == 'Unknown Error' ?
+        this.swalProvider.showInfo(ERROR_LOGIN, 'error') :
         this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
     }
   }
@@ -645,7 +645,7 @@ export class UserProvider {
     });
   }
 
-  updateRatingPrompt(){
+  updateRatingPrompt() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       didPromptRate: true
     });
@@ -678,7 +678,7 @@ export class UserProvider {
     return new Promise<string>((resolve, reject) => {
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
       const url = API_URL + 'api/Login/CreateUser';
-      const body = { 
+      const body = {
         UId: user.uid,
         UserName: this.getDataFromAccounts(user, 'displayName'),
         Email: this.getDataFromAccounts(user, 'email'),
@@ -697,25 +697,31 @@ export class UserProvider {
 
   // look for data in all social accounts linked to the user
   getDataFromAccounts(user, key: string) {
-    if (user[key]) { 
-      return key == 'photoURL' ? this.checkFacebookPhoto(user[key]) : user[key]; 
+    if (user[key]) {
+      return key == 'photoURL' ? this.checkFacebookPhoto(user[key]) : user[key];
     }
-    
+
     let returnData = null;
     user.providerData.forEach(providerData => {
       if (providerData[key]) { returnData = providerData[key]; }
     });
-    return key == 'photoURL' ? this.checkFacebookPhoto(returnData) : returnData; 
+    return key == 'photoURL' ? this.checkFacebookPhoto(returnData) : returnData;
   }
 
   checkFacebookPhoto(photoUrl: string) {
     if (!photoUrl) { photoUrl = ''; }
-    return photoUrl.startsWith('https://graph.facebook.com') ? photoUrl+"?width=512&height=512" : photoUrl;
+    return photoUrl.startsWith('https://graph.facebook.com') ? photoUrl + "?width=512&height=512" : photoUrl;
   }
 
   removeCurrentFamilyFromUser() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       currentFamilyOpened: "",
+    });
+  }
+
+  updateUserPhoneNumber(phone) {
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      phone: phone,
     });
   }
 
@@ -727,6 +733,7 @@ export class UserProvider {
       }
     });
   }
+
   updateUserPositionWithUser(user) {
     return this.geolocation.getCurrentPosition().then((resp) => {
       this.currentUser.lat = resp.coords.latitude;

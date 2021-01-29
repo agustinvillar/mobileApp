@@ -243,4 +243,13 @@ export class CartProvider {
     this.cart.items = [];
     this.calculateCart();
   }
+
+  async proceedToStore(storeId: string, isTA: boolean): Promise<boolean> {
+    if (isTA && this.calculateItemsCount() > 0 && this.get().store.id != storeId) {
+      const swal = await this.swalProvider.showClearCartEnter();
+      if (!swal.value) return false;      
+      this.emptyCart();     
+    }
+    return true
+  }
 }
