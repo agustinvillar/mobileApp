@@ -100,11 +100,11 @@
           <ion-col>Adicional por servicio:</ion-col>
           <ion-col class="unset-grow">${{ myPayment.surcharge }}</ion-col>
         </ion-row> 
-        <ion-row *ngIf="offerCoupon || opening.discountAmmount">
+        <ion-row *ngIf="opening.offerCoupon || opening.discountAmmount">
           <ion-col>
-            <span *ngIf="offerCoupon">Descuento '{{ offerCoupon.code }}'</span>
-            <span *ngIf="!offerCoupon">Cupón devuelto</span>
-            <span *ngIf="offerCoupon && offerCoupon.discountPercent"> {{ offerCoupon.discountPercent }}%</span>:
+            <span *ngIf="opening.offerCoupon">Descuento '{{ opening.offerCoupon.code }}'</span>
+            <span *ngIf="!opening.offerCoupon">Cupón devuelto</span>
+            <span *ngIf="opening.offerCoupon && opening.offerCoupon.discountPercent"> {{ opening.offerCoupon.discountPercent }}%</span>:
           </ion-col>
           <ion-col class="unset-grow nowrap">
             -${{ opening.discountAmmount }}
