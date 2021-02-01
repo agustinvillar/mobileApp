@@ -25,6 +25,7 @@ export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por ce
 export const ERROR_STORE_CLOSED = "El restaurante está cerrado.";
 export const ERROR_MARKET_CLOSED = "El mercado está cerrado.";
 export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";
+export const ERROR_TABLE_NOT_EXISTS = "La mesa a la que quiere unirse no existe.";
 export const ERROR_STORE_NOT_EXISTS = "El restaurante no existe.";
 export const ERROR_STORE_IS_EDITING = "El restaurante no está disponible momentáneamente.";
 export const ERROR_STORE_UNAVAILABLE = "El restaurante no está disponible en éste momento. Por favor intente más tarde.";
@@ -53,7 +54,7 @@ export const MSG_PAY_FOR_ALL_NEW_TABLE_JOINED = 'Ahora también estás pagando p
 
 export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontró el código.';
 
-export const INVALID_TIP ='La propina no es válida'
+export const INVALID_TIP = 'La propina no es válida'
 
 export const BOOKING_ALREADY_IN_BOOKING = 'Ya está unido a la reserva';
 export const BOOKING_CODE_NOT_EXISTS = 'Código no existe!';

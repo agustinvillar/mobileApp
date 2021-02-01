@@ -2,6 +2,12 @@ page-orders {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
   font-family: Poppins;
+
+  .flex-container {
+    display: flex;
+    flex: 1;
+  }
+  
   .page-text {
     margin-bottom: 0;
     p {

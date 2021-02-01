@@ -13,6 +13,7 @@ export let SEMI_BORDER_BOX_IMG = '../assets/img/semi_border_box.svg';
 export let PROMO_BANNER_IMG = 'assets/img/promo-banner-2.png';
 export let PROMO_TEXT_IMG = 'assets/img/promo-txt.svg';
 export let PROMO_BUTTON_IMG = 'assets/img/promo-button.svg';
+export let EMPTY_LIST_IMG = 'assets/img/unavailabe_image.svg';
 
 export let RESIZED_IMG_FOLDER = 'resized';
 export let ITEM_DESCRIPTION_LENGTH = 45;
@@ -21,6 +22,8 @@ export let DENIED_ONCE = 'DENIED_ONCE';
 export let DENIED_ALWAYS = 'DENIED_ALWAYS';
 export let DENIED = 'DENIED';
 export let NOT_DETERMINED = 'NOT_DETERMINED';
+export let TEST_MENOO_ID = 'sZjWkbPG5SrvGNtf6F8x'
+export let CHRIST_REST_ID = 'zX08O1yujkMLa4e3ghXb'
 export const RUT_LENGTH = 12;
 export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
@@ -73,3 +76,4 @@ export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{6,18}$/;
 export let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 export let namePattern : RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
 export let phonePattern : RegExp = /^[0-9]+$/;
+export let MOBILE_PAGE_TITLES = { HOME_SELECTOR_TITLE: 'Inicio', SETTING_TITLE: 'Perfil y ajustes', SELECT_BOOKING_TITLE: 'Mis Reservas', ORDERS_TITLE: 'Historial de órdenes', OFFER_TITLE: 'Mis Cupones', HELP_TITLE: 'Preguntas frecuentes', CONTACT_TITLE: 'Contáctanos' };

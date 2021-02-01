@@ -36,6 +36,7 @@ export class User {
   didPromptRate?: boolean;
   currentManufacturer?: string;
   currentModel?: string;
+  menooUser?: boolean;
 
   constructor() {
   }
