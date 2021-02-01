@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform } from 'ionic-angular';
+import { ModalController, NavController, Platform } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 
 import { QR_ACTION_JOIN_TABLE, MENOO_DOWNLOAD_URL, SEMI_BORDER_BOX_IMG } from '../../providers/constants';
 import { TableProvider } from '../../providers/table/table';
@@ -20,16 +21,17 @@ export class ShareTablePage {
   public shortCode: string;
   private prevShortCode: string;
   public qrCode: string;
+  private tableSub: Subscription;
 
   constructor(
-    public nav: NavController, public tableProvider: TableProvider, public navParams: NavParams, 
+    public nav: NavController, public tableProvider: TableProvider, public modalCtrl: ModalController, 
     public settingsProvider: SettingsProvider, public platform: Platform
   ) {
 
     this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
     if (this.tableOpeningFamily) {
       this.prevShortCode = this.tableOpeningFamily.shortCode;
-      let id = this.tableProvider.getCurrentTableOpeningFamily().id;
+      const id = this.tableProvider.getCurrentTableOpeningFamily().id;
       this.settingsProvider.getShareNums().take(1).subscribe(nums => {
         this.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_JOIN_TABLE + "-" + btoa(id + "_" + this.tableOpeningFamily.tableNumberId);
         this.shortCode = (Math.floor(Math.random() * 900) + 100).toString();
@@ -44,6 +46,10 @@ export class ShareTablePage {
           }
         }).catch(err=>{
         });
+      });
+
+      this.tableSub = this.tableProvider.getTableFamilyFromId(id).subscribe(tf => {
+        this.tableOpeningFamily = tf;
       });
     }
   }
@@ -77,7 +83,15 @@ export class ShareTablePage {
   }
 
   seeGuests() {
-    this.nav.push(ModalGuestsPage, { tableOpeningFamily: this.tableOpeningFamily });
+    this.modalCtrl.create(
+      ModalGuestsPage, 
+      { tableOpeningFamily: this.tableOpeningFamily }, 
+      { cssClass: "modal-auto-height" }
+    ).present();
+  }
+
+  ionViewWillLeave(){
+    if (this.tableSub) this.tableSub.unsubscribe();
   }
 }
 

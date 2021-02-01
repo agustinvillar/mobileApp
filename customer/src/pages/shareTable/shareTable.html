@@ -1,7 +1,7 @@
 <ion-header no-border>
   <ion-navbar color="white">
     <ion-title>compartir mesa</ion-title>  
-    <ion-buttons end>
+    <ion-buttons end *ngIf="tableOpeningFamily.tableOpenings.length > 1">
       <button ion-button (click)="seeGuests()">
         <img src="assets/icon/people_swal_icon.svg">
         <ion-chip>{{ tableOpeningFamily.tableOpenings.length - 1 }}</ion-chip>
