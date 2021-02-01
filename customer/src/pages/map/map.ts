@@ -109,7 +109,7 @@ export class MapPage {
             this.swalProvider.showStoreInfo(this.selectedStore, openText).then((result) => {
               if (result.value) {
                 this.nav.push(AboutPage, { store: this.selectedStore });
-              }else if (result.dismiss){
+              }else if (result.dismiss.toString() == "cancel"){
                 let options: LaunchNavigatorOptions = {
                   app: this.launchNavigator.APP.GOOGLE_MAPS,
                            start:[this.userLat,this.userLong]
