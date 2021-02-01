@@ -113,6 +113,7 @@ import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
+import { PromoStoresPage } from '../pages/promoStores/promoStores';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -150,6 +151,8 @@ import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
 import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
+import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
+import { StoresListComponent } from '../components/storesList/storesList';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -245,7 +248,10 @@ import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
     TermsAndConditions,
     ResizableImageComponent,
     RecommendedItemsComponent,
-    PromosBannerComponent
+    PromosBannerComponent,
+    EmptyListImgComponent,
+    StoresListComponent,
+    PromoStoresPage
   ],
   imports: [
     HttpModule,
@@ -350,7 +356,10 @@ import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
     TermsAndConditions,
     ResizableImageComponent,
     RecommendedItemsComponent,
-    PromosBannerComponent
+    PromosBannerComponent,
+    EmptyListImgComponent,
+    StoresListComponent,
+    PromoStoresPage
   ],
   providers: [
     LocationAccuracy,

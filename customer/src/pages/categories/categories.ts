@@ -51,7 +51,7 @@ export class CategoriesPage {
   public alertPresented: any;
   subscription: Subscription;
   categoryRoute = CATEGORY_ROUTE;
-  menu: Array<{ name: string, isActive: boolean, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>, collapsed: boolean, id: string }> = [];
+  menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>, collapsed: boolean, id: string }> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   storeId: string;
@@ -156,7 +156,6 @@ export class CategoriesPage {
                 this.menu.push({
                   id: category.id,
                   name: category.name,
-                  isActive: category.isActive && category.isActive == false ? false : true,
                   fileName: category.fileName ? this.categoryRoute + category.fileName : '',
                   items: items,
                   promotion: category.promotions ? category.promotions : null,
@@ -187,7 +186,7 @@ export class CategoriesPage {
     let categories = await this.categoryProvider.returnAllCats(this.store.id);
     let foundCat;
     let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
-    categoryStoreArray.sort(function (a, b) {
+    categoryStoreArray = this.store.categoryStore.sort(function (a, b) {
       let nameA = a.name.toUpperCase(); // ignore upper and lowercase
       let nameB = b.name.toUpperCase(); // ignore upper and lowercase
       if (nameA < nameB) {
@@ -197,6 +196,8 @@ export class CategoriesPage {
         return 1;
       }
       return 0;
+    }).filter(cat => {
+      return cat.isActive != false;
     });
     if (this.store.collapseCategories) {
       categoryStoreArray.forEach(cat => {
@@ -224,7 +225,6 @@ export class CategoriesPage {
         this.menu.push({
           id: category.id,
           name: category.name,
-          isActive: category.isActive,
           fileName: category.fileName ? this.categoryRoute + category.fileName : '',
           items: items,
           promotion: category.promotions,

@@ -103,7 +103,7 @@
         <ion-row *ngIf="offerCoupon || opening.discountAmmount">
           <ion-col>
             <span *ngIf="offerCoupon">Descuento '{{ offerCoupon.code }}'</span>
-            <span *ngIf="!offerCoupon">Cupón devuelto</span>
+            <span *ngIf="!offerCoupon">Cupón</span>
             <span *ngIf="offerCoupon && offerCoupon.discountPercent"> {{ offerCoupon.discountPercent }}%</span>:
           </ion-col>
           <ion-col class="unset-grow nowrap">
