@@ -1223,6 +1223,9 @@ ion-segment {
       z-index: 99;
       color: color($colors, primary);
     }
+    .swal2-confirm{
+      width: 12em !important;
+    }
     .swal2-cancel{
       width: 12em !important;
     }
