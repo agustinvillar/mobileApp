@@ -932,7 +932,7 @@ export class HomePage {
       } else if (!storePushed) {        
         for (let i = 0; i < store.categoryStore.length; i++) {
           const category = store.categoryStore[i];
-          if (category.promotions && category.promotions.activated && category.isActive) {
+          if (category.promotions && category.promotions.activated) {
             this.promoStores.push(store);
             store.activePromotion = category.promotions;
             storePushed = true;
