@@ -104,10 +104,10 @@ export class OfferCuponProvider {
       let validCupon = this.activeCoupons.find(
         coupon => coupon.code.toUpperCase() === code.toUpperCase()
       );
+      if (!validCupon) { throw ERROR_INVALID_CODE_NOT_EXISTS; }
+      
       if(type && !validCupon.type.includes(type))
         throw ERROR_INVALID_CODE_TYPE;
-      if (!validCupon) { throw ERROR_INVALID_CODE_NOT_EXISTS; }
-
       if (userCoupons && 
         userCoupons.find(userCoupon => userCoupon.couponId === validCupon.id)
       ) {
