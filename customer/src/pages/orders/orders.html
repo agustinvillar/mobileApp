@@ -218,8 +218,8 @@
       </ion-card>
     </div>
   </ion-list>
-  <ion-row class="footer-fixed edit-order-bottom" *ngIf="isBooking">
-    <button (click)="editOrder()" ion-button block color="primary">
+  <ion-row  class="footer-fixed edit-order-bottom" *ngIf="isBooking">
+    <button [disabled]="canAddCheck" (click)="editOrder()" ion-button block color="primary">
       Agregar orden
     </button>
   </ion-row>

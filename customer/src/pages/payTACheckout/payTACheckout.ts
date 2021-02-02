@@ -155,6 +155,20 @@ export class PayTACheckoutPage {
       })
       if (restoExist) {
         this.store = restoExist;
+        if (!this.store.paymentProvider || this.store.paymentProvider == 0) {
+          this.swalProvider.showGeneric({
+            title: error.ERROR_NO_PAYMENT_PROVIDER,
+            type: 'error',
+            options: {
+              'showConfirmButton': true,
+              'showCancelButton': false,
+              'confirmButtonText': 'ok',
+              'allowOutsideClick': false,
+              'allowEscapeKey': false
+            }
+          });
+          this.nav.pop();
+        }
         this.checkIfItsEditing(restoExist);
       }
     });
