@@ -373,7 +373,14 @@ export class HomePage {
   }
 
   async seeDetails(store) {
-    this.analyticsProvider.logButtonClicked('mn_openRestoOnList', 'HOME');
+    if(this.navigation === 0)
+      this.analyticsProvider.logButtonClicked('mn_openRestoOnListBooking', 'HOME');
+    if(this.navigation === 1)
+      this.analyticsProvider.logButtonClicked('mn_openRestoOnListTable', 'HOME');
+    if(this.navigation === 2)
+      this.analyticsProvider.logButtonClicked('mn_openRestoOnListTakeAway', 'HOME');
+    if(this.navigation === 3)
+      this.analyticsProvider.logButtonClicked('mn_openRestoOnListMarket', 'HOME');
     await this.showLoader();
     if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
       this.nav.push(AboutPage, { 
