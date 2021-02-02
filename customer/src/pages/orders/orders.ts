@@ -85,7 +85,7 @@ export class OrdersPage {
       if (this.booking) {
         this.isBooking = true;
         this.store = await this.storeProvider.getStoreAsync(this.store.id);
-        if (this.store.paymentProvider) {
+        if (this.store.paymentProvider && this.store.paymentProvider != 0) {
           this.canAddCheck = false;
         } else {
           this.swalProvider.showGeneric({
