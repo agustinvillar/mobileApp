@@ -548,6 +548,10 @@ export class HomePage {
 
   async showPromos() {
     // await this.getAllItems();
+    this.searchTerm = "";
+    await this.deleteAllFilters();
+    await this.getStoresPromos();
+
     this.nav.push(PromoStoresPage, {
       navigation: this.navigation,
       user: this.user,
@@ -798,7 +802,7 @@ export class HomePage {
     return false;
   }
 
-  onCancelSearch(ev: any) {
+  onCancelSearch() {
     this.searchTerm = "";
     this.resetFilters(false);
   }
