@@ -114,6 +114,7 @@ import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
+import { AddAddressPage } from '../pages/addAddress/addAddress';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -251,7 +252,8 @@ import { StoresListComponent } from '../components/storesList/storesList';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
-    PromoStoresPage
+    PromoStoresPage,
+    AddAddressPage
   ],
   imports: [
     HttpModule,
@@ -359,7 +361,8 @@ import { StoresListComponent } from '../components/storesList/storesList';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
-    PromoStoresPage
+    PromoStoresPage,
+    AddAddressPage
   ],
   providers: [
     LocationAccuracy,

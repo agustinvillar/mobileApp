@@ -39,6 +39,7 @@ import { ApprateProvider } from '../../providers/apprate/apprate';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
+import { AddAddressPage } from '../addAddress/addAddress';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -59,7 +60,8 @@ export class PayTACheckoutPage {
   hideDetail: boolean = true;
   payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
   tableOpening: TableOpening;
-  orderType: string = Enums.orderType.TakeAway;
+  orderType: Enums.orderType = Enums.orderType.TakeAway;
+  orderTypes = Enums.orderType;
   isBooking: boolean;
   bookingDate: string;
   hourTakeAway: string;
@@ -623,5 +625,9 @@ export class PayTACheckoutPage {
     this.logProvider.logErrors(error)
     this.logProvider.sendErrorViaEmail(error);
     this.loadingProvider.dismiss();
+  }
+
+  addAddress() {
+    this.nav.push(AddAddressPage, { user: this.user });
   }
 }

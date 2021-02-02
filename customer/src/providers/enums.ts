@@ -1,7 +1,8 @@
 export enum orderType {
     TakeAway = "TakeAway",
     Reserva = "Reserva",
-    Mesa = "Mesas"
+    Mesa = "Mesas",
+    Delivery = "Delivery"
 }
 
 export enum extraType {

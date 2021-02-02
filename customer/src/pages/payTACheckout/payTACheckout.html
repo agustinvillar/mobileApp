@@ -7,21 +7,67 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <iframe style="display: none;" id="fingerprint"></iframe>
   <ion-grid>
+
     <div *ngIf="!this.isBooking && !immediateTA" margin-bottom>
       <ion-row>
         <ion-col>
-          <h3>1. programar horario para retirar</h3>
+          <h3>Elije tipo de entrega</h3>
         </ion-col>
       </ion-row>
+      <ion-row radio-group class="list-no-border order-type-row" [(ngModel)]="orderType">
+        <ion-item>
+          <ion-label>
+            <h3>Delivery</h3>
+          </ion-label>
+          <ion-radio [value]="orderTypes.Delivery" item-right></ion-radio>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Retiro por restaurante</h3>
+          </ion-label>
+          <ion-radio [value]="orderTypes.TakeAway" item-right></ion-radio>
+        </ion-item>
+      </ion-row>
+    </div>
+    
+    <div *ngIf="orderType === orderTypes.Delivery" margin-bottom>
       <ion-row>
+        <ion-col>
+          <h3>Introduce una dirección</h3>
+        </ion-col>
+      </ion-row>
+      <ion-row class="bordered-row">
+        <ion-col>Pendiente</ion-col>
+        <ion-col text-end>
+          <span class="link" (tap)="addAddress()">agregar dirección</span>
+        </ion-col>
+      </ion-row>
+    </div>
+
+    <div *ngIf="!this.isBooking && !immediateTA" margin-bottom>
+      <ion-row>
+        <ion-col>
+          <h3 *ngIf="orderType === orderTypes.TakeAway">Programa horario para retirar</h3>
+          <h3 *ngIf="orderType === orderTypes.Delivery">Programa horario para entrega</h3>
+        </ion-col>
+      </ion-row>
+
+      <ion-row *ngIf="orderType === orderTypes.TakeAway">
         <ion-col no-padding>
-          <!-- value="{{takeAwayOpening.takeAwayHour}}"  -->
           <ion-datetime displayFormat="HH:mm" doneText="aceptar" cancelText="cancelar" [(ngModel)]="orderHour"
             (ionChange)="checkTime()" [hourValues]="hourValues" placeholder="Ej: 13:00 hrs" required
             text-center>
           </ion-datetime>
         </ion-col>
       </ion-row>
+
+      <ion-row *ngIf="orderType === orderTypes.Delivery" class="bordered-row">
+        <ion-col>Antes posible</ion-col>
+        <ion-col text-end>
+          <span class="link">editar</span>
+        </ion-col>
+      </ion-row>
+
       <ion-row>
         <ion-col class="text-error">{{ errorText }}</ion-col>
       </ion-row>
@@ -30,8 +76,7 @@
     <div *ngIf="takeAwayOpening.paySurcharge" class="payment-method-container">
       <ion-row>
         <ion-col>
-          <h3 *ngIf="this.isBooking">tus medios de pago</h3>
-          <h3 *ngIf="!this.isBooking">2. tus medios de pago</h3>
+          <h3>Selecciona medio de pago</h3>
         </ion-col>
       </ion-row>
 
