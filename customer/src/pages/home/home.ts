@@ -280,6 +280,7 @@ export class HomePage {
     else{
       this.guestCurrentPosition = await this.geolocation.getCurrentPosition();
       this.reserverseGeocoderGuestResult = await this.nativeGeocoder.reverseGeocode(this.guestCurrentPosition.coords.latitude, this.guestCurrentPosition.coords.longitude);
+      this.itemProvider.init();
     }
     this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
       this.storesInList = stores;
