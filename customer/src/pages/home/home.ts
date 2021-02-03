@@ -280,6 +280,7 @@ export class HomePage {
     else{
       this.guestCurrentPosition = await this.geolocation.getCurrentPosition();
       this.reserverseGeocoderGuestResult = await this.nativeGeocoder.reverseGeocode(this.guestCurrentPosition.coords.latitude, this.guestCurrentPosition.coords.longitude);
+      this.itemProvider.init();
     }
     this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
       this.storesInList = stores;
@@ -1235,15 +1236,22 @@ export class HomePage {
       await this.sortStoresByDistance();
     }    
     this.processedStoreList = this.filteredStoreList;
-    if(!this.user.menooUser){
-      let index = this.processedStoreList.map((s)=> {return s.id;}).indexOf(TEST_MENOO_ID);
-      let index2 = this.processedStoreList.map((s)=> {return s.id;}).indexOf(CHRIST_REST_ID);
-      if(this.processedStoreList[index])
-        this.processedStoreList.splice(index, 1);
-      if(this.processedStoreList[index2])
-        this.processedStoreList.splice(index2, 1);
+    if(this.user && !this.user.menooUser){
+      this.removeTestingStores();
+    }
+    else if(!this.user){
+      this.removeTestingStores();
     }
     this.checkEmptyList();
+  }
+
+  removeTestingStores(){
+    let index = this.processedStoreList.map((s)=> {return s.id;}).indexOf(TEST_MENOO_ID);
+    let index2 = this.processedStoreList.map((s)=> {return s.id;}).indexOf(CHRIST_REST_ID);
+    if(this.processedStoreList[index])
+      this.processedStoreList.splice(index, 1);
+    if(this.processedStoreList[index2])
+      this.processedStoreList.splice(index2, 1);
   }
 
   async sortStoresByDistance() {
