@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-title *ngIf="isBooking">reservar orden</ion-title>
     <ion-title *ngIf="tableOpeningFamily">menú</ion-title>
     <ion-buttons end>
@@ -132,9 +132,10 @@
       </div>
     </ion-grid>
   </div>
-  <ion-row class="footer-fixed">
-    <button (click)="goToCart()" ion-button block color="primary" [disabled]="!(cart.total > 0)">
-      ver pedido
-    </button>
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button (click)="goToCart()" ion-button block [disabled]="!(cart.total > 0)">
+    ver pedido
+  </button>
+</ion-footer>

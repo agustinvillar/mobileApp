@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-title *ngIf="this.card.RequiresCVV">pagar</ion-title>
     <ion-title *ngIf="!this.card.RequiresCVV">procesando pago...</ion-title>
     <ion-buttons end *ngIf="this.card.RequiresCVV">
@@ -33,11 +33,13 @@
       </ion-list>
     </form>
   </ion-grid>
-  <ion-row class="footer-fixed">
-    <button ion-button block *ngIf="this.card.RequiresCVV" (click)="checkout()"
-      [disabled]="!this.form.valid || this.procesing">
-      pagar
-    </button>
-    <h3 *ngIf="!this.card.RequiresCVV">Por favor espere...</h3>
+  <ion-row class="footer-fixed" *ngIf="!this.card.RequiresCVV">    
+    <h3>Por favor espere...</h3>
   </ion-row>
 </ion-content>
+
+<ion-footer *ngIf="this.card.RequiresCVV">
+  <button ion-button block (click)="checkout()" [disabled]="!this.form.valid || this.procesing">
+    pagar
+  </button>
+</ion-footer>

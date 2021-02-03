@@ -1,6 +1,10 @@
 page-filters {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
+  .toolbar {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 
   .filter-title {
     margin: 1.4rem 0 0 0.4rem;
@@ -49,19 +53,7 @@ page-filters {
       }
     }
   }
-
-  .results-button-container {
-    ion-col {
-      padding: 0.5rem 0;
-      
-      .button {   
-        width: 90%;     
-        margin: 0.4rem 0;
-        border-radius: 0 4rem 4rem 0;
-        height: 4.3rem;
-      }
-    }
-  }
+  
   .icon-col-arrow { 
     float: right, center;
     align-self: center;

@@ -160,13 +160,11 @@
     >          
     </recommendedItems>
   </ion-grid>
-
-  <ion-row class="footer-fixed add-button-container">
-    <ion-col>
-      <button (click)="addCart()" ion-button block color="primary">
-        añadir plato
-        <span margin-left>(${{ priceTotal }})</span>
-      </button>
-    </ion-col>
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button (click)="addCart()" ion-button block>
+    añadir plato
+    <span margin-left>(${{ priceTotal }})</span>
+  </button>
+</ion-footer>

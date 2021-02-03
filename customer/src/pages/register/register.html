@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white" align-title="center">
+  <ion-navbar color="white" align-title="center" mode="ios">
     <ion-title>crear una cuenta</ion-title>
   </ion-navbar>
 </ion-header>
@@ -39,11 +39,11 @@
       </ion-item>
     </ion-list>
   </ion-grid>
-
-  <div class="footer-fixed">
-    <p ion-text text-center color="primary" class="registered" (tap)="login()" tappable>
-      ¿Ya estás registrado?
-    </p>
-    <button ion-button block color="primary" (click)="register()">crear cuenta</button>
-  </div>
 </ion-content>
+
+<ion-footer>
+  <button ion-button block (click)="register()">crear cuenta</button>
+  <p ion-text text-center color="primary" (tap)="login()" tappable>
+    ¿Ya estás registrado?
+  </p>
+</ion-footer>
