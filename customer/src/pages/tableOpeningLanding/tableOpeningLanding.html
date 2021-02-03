@@ -1,9 +1,14 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <div class="main-info-container">    
-      <ion-row class="title-row">
+    <div class="main-info-container">
+      <ion-row class="store-name-row">
+        <ion-col *ngIf="store">
+          <ion-label>{{ store.name }}</ion-label>
+        </ion-col>
+      </ion-row>
+      <ion-row class="table-number-row">
         <ion-col *ngIf="tableOpeningFamily">
-          <h1>Abriste la mesa #{{ tableOpeningFamily | tableNumberPipe }}</h1>
+          <ion-label> mesa #{{ tableOpeningFamily | tableNumberPipe }}</ion-label>
         </ion-col>
       </ion-row>
       <ion-row>
@@ -16,18 +21,19 @@
     <div class="main-actions-container">
       <button ion-button block (click)="editOrder()" class="squared-button" [disabled]="disableContent">
         <ion-row>
-          <ion-col class="unset-grow"><img src="assets/icon/food_white_icon.svg"></ion-col>
-          <ion-col>pedir comida</ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/food_white_icon.svg"></ion-col>
+          <ion-col class="button-text">pedir comida</ion-col>
           <ion-col class="unset-grow">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
         </ion-row>
       </button>
 
-      <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button" [disabled]="disableContent">
+      <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button"
+        [disabled]="disableContent">
         <ion-row>
-          <ion-col class="unset-grow"><img src="assets/icon/ticket_icon.svg"></ion-col>
-          <ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/ticket_icon.svg"></ion-col>
+          <ion-col  class="button-text">
             ver mi pedido
             <ion-badge *ngIf="countItems > 0" color="primary-light">{{ countItems }}</ion-badge>
           </ion-col>
@@ -37,17 +43,11 @@
         </ion-row>
       </button>
 
-      <button 
-        ion-button block 
-        *ngIf="host"  
-        (click)="shareTableQR()" 
-        color="secondary-alternative"
-        class="squared-button action-middle-margin"
-        [disabled]="disableContent"
-      >
+      <button ion-button block *ngIf="host" (click)="shareTableQR()" color="secondary-alternative"
+        class="squared-button action-middle-margin" [disabled]="disableContent">
         <ion-row>
-          <ion-col class="unset-grow"><img src="assets/icon/share_icon.svg"></ion-col>
-          <ion-col>compartir mesa</ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/share_icon.svg"></ion-col>
+          <ion-col  class="button-text">compartir mesa</ion-col>
           <ion-col class="unset-grow">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
@@ -57,33 +57,28 @@
       <button *ngIf="host && tableOpeningFamily.tableOpenings.length>1" ion-button block (click)="seeGuests()"
         color="secondary-alternative" class="squared-button" [disabled]="disableContent">
         <ion-row>
-          <ion-col class="unset-grow"><img src="assets/icon/people_swal_icon.svg"></ion-col>
-          <ion-col>ver invitados</ion-col>
-        </ion-row>
-      </button>
-
-      <button ion-button block (click)="mozo()" color="secondary-alternative" class="squared-button" [disabled]="disableContent">
-        <ion-row>
-          <ion-col class="unset-grow"><img src="assets/icon/bell_icon.svg"></ion-col>
-          <ion-col>llamar al mozo</ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/Invitados.svg"  ></ion-col>
+          <ion-col class="button-text">ver invitados</ion-col>
           <ion-col class="unset-grow">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
         </ion-row>
       </button>
 
-      <button ion-button block (click)="closeTable()" color="secondary-alternative" class="squared-button" [disabled]="disableContent">
+      <button ion-button block (click)="closeTable()" color="secondary-alternative" class="squared-button"
+        [disabled]="disableContent">
         <ion-row>
-          <ion-col class="unset-grow"><img src="assets/icon/logout_icon.svg"></ion-col>
-          <ion-col>pagar mesa</ion-col>
+          <ion-col class="icon-col"><img src="assets/icon/logout_icon.svg"></ion-col>
+          <ion-col  class="button-text">pagar mesa</ion-col>
           <ion-col class="unset-grow">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
         </ion-row>
       </button>
     </div>
-    
-    <ion-row *ngIf="this.storeActiveCoupon && !this.tableOpeningFamily.offerCupon && !storeCouponUsed" class="footer-fixed">
+
+    <ion-row *ngIf="this.storeActiveCoupon && !this.tableOpeningFamily.offerCupon && !storeCouponUsed"
+      class="footer-fixed">
       <ion-col text-right>
         <span class="link" (tap)="getCouponSwal()" tappable>agregar cupón</span>
       </ion-col>
@@ -91,16 +86,17 @@
         <span>|</span>
       </ion-col>
       <ion-col text-left>
-        <img src="../assets/icon/info_primary_icon.svg"/>
-        <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>      
+        <img src="../assets/icon/info_primary_icon.svg" />
+        <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>
       </ion-col>
-    </ion-row> 
-    
-    <ion-row *ngIf="!this.storeActiveCoupon || this.tableOpeningFamily.offerCupon || storeCouponUsed" text-center class="footer-fixed">
+    </ion-row>
+
+    <ion-row *ngIf="!this.storeActiveCoupon || this.tableOpeningFamily.offerCupon || storeCouponUsed" text-center
+      class="footer-fixed">
       <ion-col>
-        <img src="../assets/icon/info_primary_icon.svg"/>
-        <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>      
+        <img src="../assets/icon/info_primary_icon.svg" />
+        <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>
       </ion-col>
-    </ion-row> 
+    </ion-row>
   </ion-grid>
 </ion-content>

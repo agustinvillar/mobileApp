@@ -130,23 +130,32 @@
             <ion-col class="img-col">
               <img src="assets/icon/map_description_icon.svg">
             </ion-col>
-            <ion-col *ngIf="!store.city.name">
-              {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city }}
-            </ion-col>
-            <ion-col *ngIf="store.city.name">
-              {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
+            <ion-col>
+              {{ store.address }}
             </ion-col>
           </ion-row>
           <ion-row>
             <ion-col class="img-col">
               <img src="assets/icon/gps_description_icon.svg">
             </ion-col>
-            <ion-col *ngIf="!(store.distanceFromUser < 1)">
-              {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
+            <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
+              a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name : store.city }} 
             </ion-col>
-            <ion-col *ngIf="store.distanceFromUser < 1">
-              {{store.distanceFromUser * 1000}} m de distancia
+            <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
+              a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name : store.city.name }} 
             </ion-col>
+            <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
+              a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city }}
+            </ion-col>
+            <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
+              a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
+            </ion-col>
+          </ion-row>
+          <ion-row *ngIf="store.speciality">
+            <ion-col class="img-col">
+              <img src="assets/icon/cutlery_icon.svg">
+            </ion-col>
+            <ion-col>{{ store.speciality }}</ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'address'">
             <ion-row>
@@ -175,12 +184,6 @@
             </ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'food'">
-            <ion-row *ngIf="store.speciality">
-              <ion-col class="img-col">
-                <img src="assets/icon/cutlery_icon.svg">
-              </ion-col>
-              <ion-col>{{ store.speciality }}</ion-col>
-            </ion-row>
             <ion-row *ngIf="store.categoryStore && store.categoryStore.length > 0">
               <ion-col *ngFor="let cat of store.categoryStore" class="unset-grow">
                 <ion-chip>
@@ -332,18 +335,11 @@
           (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()"
           (ionClear)="onCancelSearch($event)" margin-bottom>
         </ion-searchbar>
-        <ion-row *ngIf="!itemsFound" class="no-info-container">
-          <ion-col align-self-center no-padding>
-            <ion-row justify-content-center>
-              <img src="assets/img/unavailabe_image.svg" no-margin />
-            </ion-row>
-            <ion-row text-center>
-              <ion-col>
-                el restaurante no contiene ningún plato con esas características
-              </ion-col>
-            </ion-row>
-          </ion-col>
-        </ion-row>
+        
+        <emptyListImg *ngIf="!itemsFound" 
+          [message]="'el restaurante no contiene ningún plato con esas características'"
+        ></emptyListImg>
+
         <ng-container *ngIf="itemsFound">
           <div *ngFor="let category of filteredMenu" class="category-container">
             <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)"
