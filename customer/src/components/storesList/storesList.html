@@ -36,7 +36,7 @@
            <ion-col>
              {{ store.name }}
            </ion-col>
-           <ion-col class="store-rating-container" *ngIf="!store.isNew && store.rating">
+           <ion-col class="store-rating-container" *ngIf="store.rating">
              <span>{{ store.rating | number:'1.1-1' }}</span>
              <img src="assets/icon/star_icon_green.svg" />
            </ion-col>
