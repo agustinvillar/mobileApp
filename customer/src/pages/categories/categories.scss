@@ -2,6 +2,9 @@ page-categories {
   .toolbar {
     padding-top: 0;
     padding-bottom: 0;
+    .back-button {
+      align-self: center;
+    }
   }
   
   ion-slides {

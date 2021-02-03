@@ -4,6 +4,9 @@ page-filters {
   .toolbar {
     padding-top: 0;
     padding-bottom: 0;
+    .bar-buttons {
+      align-self: center;
+    }
   }
 
   .filter-title {
