@@ -61,6 +61,7 @@
     "com.darktalker.cordova.screenshot": "^0.1.6",
     "cordova-android": "^8.1.0",
     "cordova-browser": "6.0.0",
+    "cordova-ios": "5.1.1",
     "cordova-open-native-settings": "^1.5.2",
     "cordova-plugin-actionsheet": "^2.3.3",
     "cordova-plugin-add-swift-support": "2.0.2",
@@ -131,9 +132,9 @@
   },
   "devDependencies": {
     "@ionic/app-scripts": "^3.2.3",
+    "cordova-universal-links-plugin": "^1.2.1",
     "ionic": "^3.20.0",
-    "typescript": "2.8",
-    "cordova-universal-links-plugin": "^1.2.1"
+    "typescript": "2.8"
   },
   "description": "ionic2_restaurant: An Ionic project",
   "cordovaPlugins": [

@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar #navbar color="white">
+  <ion-navbar #navbar color="white" mode="ios">
     <ion-title>perfil del restaurante</ion-title>
   </ion-navbar>
 </ion-header>
@@ -438,17 +438,17 @@
       </div>
     </ion-grid>
   </div>
-  <ion-row class="footer-fixed">
-    <button *ngIf="navigation==0 && !store.disableBookings" (click)="createBooking(store)" ion-button block
-      color="primary">
-      reservar mesa
-    </button>
-    <button *ngIf=" navigation==3 || (navigation==2 && isTakeAwayOpen)" (click)="goToCart()" ion-button block
-      color="primary" [disabled]="!(cart.total > 0)">
-      pagar pedido
-    </button>
-    <button *ngIf="navigation==1 && isOpen" (click)="openTable(store)" ion-button block color="primary">
-      abrir mesa
-    </button>
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button *ngIf="navigation==0 && !store.disableBookings" (click)="createBooking(store)" ion-button block>
+    reservar mesa
+  </button>
+  <button *ngIf=" navigation==3 || (navigation==2 && isTakeAwayOpen)" (click)="goToCart()" ion-button block
+    [disabled]="!(cart.total > 0)">
+    pagar pedido
+  </button>
+  <button *ngIf="navigation==1 && isOpen" (click)="openTable(store)" ion-button block>
+    abrir mesa
+  </button>
+</ion-footer>
