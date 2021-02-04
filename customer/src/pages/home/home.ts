@@ -935,8 +935,13 @@ export class HomePage {
               }
             }
           }
+          if(store.generalPromotion && store.generalPromotion.activated && !storePushed){
+            this.promoStores.push(store);
+            store.activePromotion = store.generalPromotion;
+            storePushed = true;
+            break;
+          }
         }
-
       } else if (!storePushed) {        
         for (let i = 0; i < store.categoryStore.length; i++) {
           const category = store.categoryStore[i];
@@ -959,6 +964,14 @@ export class HomePage {
               storePushed = true;
               break;
             }
+          }
+        }
+        if(!storePushed){
+          if(store.generalPromotion && store.generalPromotion.activated){
+            this.promoStores.push(store);
+            store.activePromotion = store.generalPromotion;
+            storePushed = true;
+            break;
           }
         }
       }

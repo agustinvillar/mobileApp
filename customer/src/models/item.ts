@@ -32,7 +32,8 @@ export class Item {
   softId?: string;
   recommended?: boolean;
   resizedThumbnail?: string;
-  categoryStore?: CategoryStore; 
+  categoryStore?: CategoryStore;
+  hasStoreActivePromotion?: boolean; 
   constructor() {
   }
 }

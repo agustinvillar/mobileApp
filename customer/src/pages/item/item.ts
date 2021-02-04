@@ -79,6 +79,8 @@ export class ItemPage {
       if (cat.promotions && cat.promotions.activated) {
         this.priceTotal = this.item.priceWithDiscountTA;
       }
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated)
+        this.priceTotal = this.item.priceWithDiscountTA;
       else {
         if (this.item.promotions && this.item.promotions.activated) {
           this.priceTotal = this.item.priceWithDiscountTA
@@ -93,6 +95,8 @@ export class ItemPage {
       if (cat.promotions && cat.promotions.activated) {
         this.priceTotal = this.item.priceWithDiscount;
       }
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated)
+        this.priceTotal = this.item.priceWithDiscount;
       else {
         if (this.item.promotions && this.item.promotions.activated) {
           this.priceTotal = this.item.priceWithDiscount
