@@ -1,4 +1,8 @@
 page-bookingCreation {
+  ion-grid {
+    padding: 2rem 2.5rem 0 !important;
+  }
+
   .store-name {
     align-self: center;
     font-family: Isidora;
@@ -6,7 +10,8 @@ page-bookingCreation {
     font-weight: 600;
   }
   .icon-col { 
-    flex-grow: unset;
+    flex-grow: 0.2;
+    text-align: end;
     white-space: nowrap;
     font-weight: 600;
     font-size: 1.6rem;

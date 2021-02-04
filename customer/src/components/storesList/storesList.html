@@ -36,14 +36,14 @@
            <ion-col>
              {{ store.name }}
            </ion-col>
-           <ion-col class="store-rating-container" *ngIf="!store.isNew && store.rating">
+           <ion-col class="store-rating-container" *ngIf="store.rating">
              <span>{{ store.rating | number:'1.1-1' }}</span>
              <img src="assets/icon/star_icon_green.svg" />
            </ion-col>
         </ion-row>
 
         <div class="store-discount">
-          <ion-row *ngIf="store.canIopen && store.activeCoupon" class="card-badge-container">            
+          <ion-row *ngIf="store.activeCoupon" class="card-badge-container">            
             <span *ngIf="store.activeCoupon.discountPercent">
               Cupón {{ store.activeCoupon.discountPercent }}% descuento
             </span>
@@ -51,7 +51,7 @@
               Cupón ${{ store.activeCoupon.discountNumber }} descuento
             </span>
           </ion-row>
-          <ion-row *ngIf="store.canIopen && store.activePromotion" class="card-badge-container">            
+          <ion-row *ngIf="store.activePromotion" class="card-badge-container">            
             <span>{{ store.activePromotion.discount }} descuento</span>
           </ion-row>
         </div>   
