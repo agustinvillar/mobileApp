@@ -316,7 +316,6 @@ export class AboutPage {
             }
           }
           this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
-          console.log(this.filteredMenu);
           if (!loadedItems) this.loadTraditionalMenu();
           this.menu.length == 0 ? await this.loadTraditionalMenu() :  this.loadingProvider.dismiss();
           this.prevMenu = this.filteredMenu;
