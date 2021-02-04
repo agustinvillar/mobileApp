@@ -458,11 +458,11 @@ export class CloseTableCheckoutPage {
     }, 500);
   }
 
-  setTip(tip: number, tipType: Enums.tipType) {
+  async setTip(tip: number, tipType: Enums.tipType) {
     if (!tip) { tip = 0; }
     this.propina = tip;
     this.tipoPropina = tipType;
-    this.calculateTotalToPay();
+    await this.calculateTotalToPay();
   }
 
   validateCards() {

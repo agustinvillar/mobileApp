@@ -283,6 +283,10 @@
             </ion-col>
           </ion-row>
         </div>
+        <ion-row *ngIf="tableOpening.propina && tableOpening.propina>0">
+          <ion-col>Propina</ion-col>
+          <ion-col class="unset-grow">${{ tableOpening.propina }}</ion-col>
+        </ion-row>
         <div *ngIf="this.payMethod == 'TARJETA' && this.tableOpening.surcharge">
           <ion-row>
             <ion-col>Adicional por servicio</ion-col>
@@ -304,11 +308,7 @@
           <ion-col class="align-end nowrap" *ngIf="tableOpening.offerCupon">
             -${{ tableOpening.discountAmmount }}
           </ion-col>
-        </ion-row>
-        <ion-row *ngIf="tableOpening.propina && tableOpening.propina>0">
-          <ion-col>Propina</ion-col>
-          <ion-col class="unset-grow">${{ tableOpening.propina }}</ion-col>
-        </ion-row>
+        </ion-row>        
         <div *ngIf="this.discounts">
           <ion-row *ngFor="let discount of this.discounts">
             <ion-col>{{discount.Name}}</ion-col>
