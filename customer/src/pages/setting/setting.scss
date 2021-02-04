@@ -1,6 +1,11 @@
 page-setting{
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
+  .toolbar {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
   .top-right-button {    
     padding: 1rem 2rem;
   }

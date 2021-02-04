@@ -1,5 +1,5 @@
 <ion-header no-border class="header-modal">
-  <ion-navbar color="white" hideBackButton>
+  <ion-navbar color="white" hideBackButton mode="ios">
     <ion-buttons left>
       <button ion-button (click)="dismiss()">
         <ion-icon name="ios-arrow-back"></ion-icon>
@@ -87,14 +87,14 @@
       </div>
     </ion-list>
   </ion-grid>
-
-  <ion-row text-center class="footer-fixed">
-    <button ion-button block class="button-with-icon" color="primary" (click)="acceptAll()">
-      <ion-row>
-        <ion-col>
-          Aceptar
-        </ion-col>
-      </ion-row>
-    </button>
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button ion-button block class="button-with-icon" (click)="acceptAll()">
+    <ion-row>
+      <ion-col>
+        Aceptar
+      </ion-col>
+    </ion-row>
+  </button>
+</ion-footer>

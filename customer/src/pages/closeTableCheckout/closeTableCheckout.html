@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-title>pagar pedido</ion-title>
   </ion-navbar>
 </ion-header>
@@ -326,10 +326,10 @@
       </ion-row>
     </div>
   </ion-grid>
-
-  <ion-row class="footer-fixed">
-    <button ion-button block (click)="closeTable()">
-      pagar pedido
-    </button>
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button ion-button block (click)="closeTable()">
+    pagar pedido
+  </button>
+</ion-footer>

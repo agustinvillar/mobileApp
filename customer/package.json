@@ -37,6 +37,7 @@
     "@ionic-native/google-plus": "^4.20.0",
     "@ionic-native/in-app-browser": "^4.20.0",
     "@ionic-native/keyboard": "^4.20.0",
+    "@ionic-native/launch-navigator": "^4.20.0",
     "@ionic-native/location-accuracy": "^5.26.0",
     "@ionic-native/market": "^4.20.0",
     "@ionic-native/mobile-accessibility": "^4.20.0",
@@ -61,7 +62,9 @@
     "com.darktalker.cordova.screenshot": "^0.1.6",
     "cordova-android": "^8.1.0",
     "cordova-browser": "6.0.0",
+    "cordova-ios": "5.1.1",
     "cordova-open-native-settings": "^1.5.2",
+    "cordova-plugin-actionsheet": "^2.3.3",
     "cordova-plugin-add-swift-support": "2.0.2",
     "cordova-plugin-androidx": "^1.0.2",
     "cordova-plugin-androidx-adapter": "^1.1.0",
@@ -132,9 +135,9 @@
   },
   "devDependencies": {
     "@ionic/app-scripts": "^3.2.3",
+    "cordova-universal-links-plugin": "^1.2.1",
     "ionic": "^3.20.0",
-    "typescript": "2.8",
-    "cordova-universal-links-plugin": "^1.2.1"
+    "typescript": "2.8"
   },
   "description": "ionic2_restaurant: An Ionic project",
   "cordovaPlugins": [
@@ -225,7 +228,11 @@
       "cordova-plugin-qrscanner": {},
       "cordova-clipboard": {},
       "cordova-plugin-nativegeocoder": {},
-      "cordova-universal-links-plugin": {}
+      "cordova-universal-links-plugin": {},
+      "uk.co.workingedge.phonegap.plugin.launchnavigator": {
+        "GOOGLE_API_KEY_FOR_ANDROID": "AIzaSyCHMp9Cq9fNCRUXXTVgAtG2Ry4Zylh0lQM",
+        "OKHTTP_VERSION": "3.12.0"
+      }
     },
     "platforms": [
       "browser",

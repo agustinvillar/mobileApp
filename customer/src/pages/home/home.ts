@@ -281,6 +281,7 @@ export class HomePage {
     else{
       this.guestCurrentPosition = await this.geolocation.getCurrentPosition();
       this.reserverseGeocoderGuestResult = await this.nativeGeocoder.reverseGeocode(this.guestCurrentPosition.coords.latitude, this.guestCurrentPosition.coords.longitude);
+      this.itemProvider.init();
     }
     this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
       this.storesInList = stores;
@@ -374,7 +375,14 @@ export class HomePage {
   }
 
   async seeDetails(store) {
-    this.analyticsProvider.logButtonClicked('mn_openRestoOnList', 'HOME');
+    if(this.navigation === 0)
+      this.analyticsProvider.logButtonClicked('mn_openRestoOnListBooking', 'HOME');
+    if(this.navigation === 1)
+      this.analyticsProvider.logButtonClicked('mn_openRestoOnListTable', 'HOME');
+    if(this.navigation === 2)
+      this.analyticsProvider.logButtonClicked('mn_openRestoOnListTakeAway', 'HOME');
+    if(this.navigation === 3)
+      this.analyticsProvider.logButtonClicked('mn_openRestoOnListMarket', 'HOME');
     await this.showLoader();
     if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
       this.nav.push(AboutPage, { 
@@ -436,7 +444,7 @@ export class HomePage {
           for (let i = 0; i < store.categoryStore.length; i++) {
             const categoryInStore: CategoryStore = store.categoryStore[i];
             if (
-              (!categoryInStore.customCategory && categoryInStore.categoryId === category.id)
+              (!categoryInStore.customCategory && ((categoryInStore.categoryId === category.id) || (categoryInStore.id === category.id)))
               || (categoryInStore.customCategory && this.searchInCategoryFiltersById(category.id, categoryInStore))
             ) {
               hasOne = true;
@@ -549,6 +557,10 @@ export class HomePage {
 
   async showPromos() {
     // await this.getAllItems();
+    this.searchTerm = "";
+    await this.deleteAllFilters();
+    await this.getStoresPromos();
+
     this.nav.push(PromoStoresPage, {
       navigation: this.navigation,
       user: this.user,
@@ -799,7 +811,7 @@ export class HomePage {
     return false;
   }
 
-  onCancelSearch(ev: any) {
+  onCancelSearch() {
     this.searchTerm = "";
     this.resetFilters(false);
   }
@@ -929,7 +941,7 @@ export class HomePage {
       } else if (!storePushed) {        
         for (let i = 0; i < store.categoryStore.length; i++) {
           const category = store.categoryStore[i];
-          if (category.promotions && category.promotions.activated && category.isActive) {
+          if (category.promotions && category.promotions.activated && category.isActive !== false) {
             this.promoStores.push(store);
             store.activePromotion = category.promotions;
             storePushed = true;
@@ -1225,15 +1237,22 @@ export class HomePage {
       await this.sortStoresByDistance();
     }    
     this.processedStoreList = this.filteredStoreList;
-    if(!this.user.menooUser){
-      let index = this.processedStoreList.map((s)=> {return s.id;}).indexOf(TEST_MENOO_ID);
-      let index2 = this.processedStoreList.map((s)=> {return s.id;}).indexOf(CHRIST_REST_ID);
-      if(this.processedStoreList[index])
-        this.processedStoreList.splice(index, 1);
-      if(this.processedStoreList[index2])
-        this.processedStoreList.splice(index2, 1);
+    if(this.user && !this.user.menooUser){
+      this.removeTestingStores();
+    }
+    else if(!this.user){
+      this.removeTestingStores();
     }
     this.checkEmptyList();
+  }
+
+  removeTestingStores(){
+    let index = this.processedStoreList.map((s)=> {return s.id;}).indexOf(TEST_MENOO_ID);
+    let index2 = this.processedStoreList.map((s)=> {return s.id;}).indexOf(CHRIST_REST_ID);
+    if(this.processedStoreList[index])
+      this.processedStoreList.splice(index, 1);
+    if(this.processedStoreList[index2])
+      this.processedStoreList.splice(index2, 1);
   }
 
   async sortStoresByDistance() {

@@ -197,8 +197,11 @@ export class SwalProvider {
       {
         customClass: "swal-bottom",
         showConfirmButton: true,
-        confirmButtonText: 'ver lugar',
-        showCloseButton: true
+        confirmButtonText: 'Ir al perfil',
+        showCloseButton: true,
+        showCancelButton: true,
+        cancelButtonText: 'Cómo llegar',
+        allowOutsideClick: true
       }
     );
   }
