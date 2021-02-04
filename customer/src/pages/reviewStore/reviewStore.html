@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-title>calificar restaurante</ion-title>   
   </ion-navbar>
 </ion-header>
@@ -97,10 +97,10 @@
       </ion-row>  
     </div>
   </ion-grid>
-  
-  <ion-row class="footer-fixed">
-    <button (click)="submit()" ion-button block color="primary">
-      calificar
-    </button> 
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button (click)="submit()" ion-button block color="primary">
+    calificar
+  </button> 
+</ion-footer>
