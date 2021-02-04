@@ -70,11 +70,7 @@ export class RecommendedItemsComponent {
   }
 
   calculatePriceIfDiscount(item, promotion) {
-      if (item.promotions && item.promotions.activated) {
-        item.priceWithDiscount = (item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
-        item.priceWithDiscountTA = (item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
-      }
-      else if(promotion){
+      if(promotion){
         item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
         item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
       }
