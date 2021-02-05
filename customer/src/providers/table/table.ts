@@ -596,15 +596,16 @@ export class TableProvider {
           let someonePayingForAll = false;
           let tToChange;
 
-          family.tableOpenings.forEach(t => {
+          for (let i = 0; i < family.tableOpenings.length; i++) {
+            const t = family.tableOpenings[i];            
             if (t.id != tableOpening.id && t.payingForAll && !t.closed) someonePayingForAll = true;
             if (t.id == tableOpening.id) {
               tToChange = t;
               t.isPayingFlow = paying;
               t.paidByOther = false;
-              this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
+              await this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
             }
-          });
+          }
           if (!paying && !tToChange.closed && someonePayingForAll) {
             tToChange.paidByOther = true;
           }
@@ -620,7 +621,7 @@ export class TableProvider {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
-        .then(doc => {
+        .then(async doc => {
           let family = doc.data();
           let posPay = false;
           if (isPOS) { posPay = true; }
@@ -629,15 +630,17 @@ export class TableProvider {
           });
           family.tableOpenings.push(tableOpening);
           this.orderProvider.loadOrdersFamily(family, orders);
-          family.tableOpenings.forEach(to => {
+          
+          for (let i = 0; i < family.tableOpenings.length; i++) {
+            const to = family.tableOpenings[i]; 
             if (to.id == tableOpening.id) {
               to.confirmationCash = true;
               to.cashPaymentConfirmed = false;
               to.payWithPOS = posPay;
               to.paidByOther = false;
-              this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
+              await this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
             }
-          });
+          }
           return t.update(documentReference.ref, {
             discountAmmount: family.discountAmmount,
             tableOpenings: family.tableOpenings,
@@ -670,7 +673,7 @@ export class TableProvider {
     const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
 
     return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref).then(doc => {
+      return t.get(documentReference.ref).then(async doc => {
         let mom = moment(time, 'YYYY-MM-DD HH:mm');
         let closedAt = mom.format("DD-MM-YYYY HH:mm");
         let name;
@@ -689,7 +692,7 @@ export class TableProvider {
           return to.id != tableOpening.id;
         })
         family.tableOpenings.push(tableOpening);
-        this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
+        await this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
         let closed = this.evaluateIfClose(family, tableOpening.userId, tableOpening.payingForAll);
         for (let to of family.tableOpenings) {
           if (to.userId == tableOpening.userId) {
@@ -751,7 +754,7 @@ export class TableProvider {
       return this.generalProvider.getServerTime().then(time => {
         return firebase.firestore().runTransaction(t => {
           return t.get(documentReference.ref)
-            .then(doc => {
+            .then(async doc => {
               let family = doc.data();
               let mom = moment(time, 'YYYY-MM-DD HH:mm');
               let name;
@@ -769,7 +772,7 @@ export class TableProvider {
               });
               family.tableOpenings.push(tableOpening);
               this.orderProvider.loadOrdersFamily(family, orders);
-              this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
+              await this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));
               return t.update(documentReference.ref, data);
