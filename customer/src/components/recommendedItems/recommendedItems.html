@@ -34,7 +34,7 @@
           (
             (!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && 
             (!recommended.categoryStore.promotions || (recommended.categoryStore.promotions && !recommended.categoryStore.promotions.activated)) &&
-            (recommended.hasStoreActivePromotion)
+            (!recommended.hasStoreActivePromotion)
           )"
         >
           ${{ recommended.price }}

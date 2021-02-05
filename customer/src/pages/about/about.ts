@@ -308,7 +308,7 @@ export class AboutPage {
                   id: category.id,
                   name: category.name,
                   fileName: category.fileName ? this.categoryRoute + category.fileName : '',
-                  promotion: promotions,
+                  promotion: promotions ? promotions : null,
                   items: items,
                   collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
                 });
@@ -385,7 +385,7 @@ export class AboutPage {
           name: category.name,
           fileName: category.fileName ? this.categoryRoute + category.fileName : '',
           items: items,
-          promotion: promotions,
+          promotion: promotions ? promotions : null,
           collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
         });
       }

@@ -33,30 +33,27 @@ export class RecommendedItemsComponent {
   constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider) { }
 
   ngOnInit() {
-    setTimeout(() => {
+    setTimeout(async () => {
       if (!this.stores) return;
       if (this.stores.length > 1) {
-        this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser(), this.userProvider.getNavigation()).then(res=>{
-          this.recommendedItems =  res;
-        })
+        this.recommendedItems = await this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser(), this.userProvider.getNavigation());
       } else {
-        this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation()).then(res=>{
-          this.recommendedItems =  res;
+        this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation());
           if (this.recommendedItems) {
-            this.recommendedItems.forEach(recommended => {
+            for (let i = 0; i < this.recommendedItems.length; i++) {
+              const recommended = this.recommendedItems[i];
               recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
-              let store = this.stores.find(s=> s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
+              let store = await this.stores.find(s=> s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
               if(recommended.promotions && recommended.promotions.activated)
                 this.calculatePriceIfDiscount(recommended, recommended.promotions);
-              else if(store){
+              else if(store && store.generalPromotion && store.generalPromotion.activated){
                 recommended.hasStoreActivePromotion = true;
                 this.calculatePriceIfDiscount(recommended, store.generalPromotion);
               }
               else if(recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated)
                 this.calculatePriceIfDiscount(recommended, recommended.categoryStore.promotions);
-            });
+            }
           }
-        })
       }
     }, 500);
   }
