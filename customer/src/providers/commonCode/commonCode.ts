@@ -489,4 +489,7 @@ export class CommonCodeProvider {
     return true;
   }
 
+  isValidPercentage(value: number) {
+    return value && value > 0 && value < 100;
+  }
 }

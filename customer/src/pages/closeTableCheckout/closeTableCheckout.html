@@ -6,10 +6,10 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <iframe style="display: none;" id="fingerprint"></iframe>
-  <ion-grid>
+  <ion-grid *ngIf="tableOpening">
 
     <!-- SELECT PAYMENT && TIP START -->
-    <div *ngIf="totalToPay > 0">
+    <div *ngIf="tableOpening.totalPaidByClient > 0">
       <div class="payment-method-container">
         <ion-row>
           <ion-col>
@@ -293,24 +293,14 @@
             <ion-col class="unset-grow">${{ this.tableOpening.surcharge }}</ion-col>
           </ion-row>
         </div>
-        <div *ngIf="this.loadingDiscounts" class="content-margin">
-          <ion-row padding-left>
-            <ion-col class="text-light"> cargando descuentos...<ion-spinner name="crescent" color="primary">
-              </ion-spinner>
-            </ion-col>
-          </ion-row>
-        </div>
-        <ion-row *ngIf="tableOpening.offerCupon || (tableOpening.payingForAll && tableFamily.offerCupon)">
+        <ion-row *ngIf="tableFamily.offerCupon">
           <ion-col>Cupón {{ tableFamily.offerCupon.code }}</ion-col>
-          <ion-col class="align-end nowrap" *ngIf="tableOpening.payingForAll && !tableOpening.offerCupon">
+          <ion-col class="align-end nowrap">
             -${{ tableFamily.discountAmmount }}
           </ion-col>
-          <ion-col class="align-end nowrap" *ngIf="tableOpening.offerCupon">
-            -${{ tableOpening.discountAmmount }}
-          </ion-col>
         </ion-row>        
-        <div *ngIf="this.discounts">
-          <ion-row *ngFor="let discount of this.discounts">
+        <div *ngIf="this.tableOpening.discounts">
+          <ion-row *ngFor="let discount of this.tableOpening.discounts">
             <ion-col>{{discount.Name}}</ion-col>
             <ion-col class="unset-grow nowrap">-${{ discount.Amount }}</ion-col>
           </ion-row>
@@ -321,7 +311,7 @@
     <div margin-bottom *ngIf="tableOpening">
       <ion-row text-end>
         <ion-col>
-          <h2>total: $ {{totalToPay.toFixed(2)}}</h2>
+          <h2>total: $ {{ totalToPay }}</h2>
         </ion-col>
       </ion-row>
     </div>
