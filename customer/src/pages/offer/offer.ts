@@ -10,6 +10,7 @@ import { AddCouponPage } from '../addCoupon/addCoupon';
 import { Subscription } from 'rxjs';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
+import { couponType } from '../../providers/enums';
 
 @Component({
   selector: 'page-offer',
@@ -51,10 +52,10 @@ export class OfferPage {
       this.dismiss();
     });
     if(this.fromTA){
-     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type.includes("TA")}));
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type.includes(couponType.TAKEAWAY)}));
     }
     else{
-     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type.includes("TO")}));
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type.includes(couponType.TABLE)}));
     }
   }
   
@@ -76,7 +77,7 @@ export class OfferPage {
   }
 
   addCoupon() {
-    this.nav.push(AddCouponPage, {type: this.fromTA ? 'TA' : 'TO'});
+    this.nav.push(AddCouponPage, {type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE});
   }
 
   goToFAQ() {
