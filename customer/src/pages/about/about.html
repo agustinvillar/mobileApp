@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar #navbar color="white">
+  <ion-navbar #navbar color="white" mode="ios">
     <ion-title>perfil del restaurante</ion-title>
   </ion-navbar>
 </ion-header>
@@ -130,23 +130,32 @@
             <ion-col class="img-col">
               <img src="assets/icon/map_description_icon.svg">
             </ion-col>
-            <ion-col *ngIf="!store.city.name">
-              {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city }}
-            </ion-col>
-            <ion-col *ngIf="store.city.name">
-              {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
+            <ion-col>
+              {{ store.address }}
             </ion-col>
           </ion-row>
           <ion-row>
             <ion-col class="img-col">
               <img src="assets/icon/gps_description_icon.svg">
             </ion-col>
-            <ion-col *ngIf="!(store.distanceFromUser < 1)">
-              {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
+            <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
+              a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name : store.city }} 
             </ion-col>
-            <ion-col *ngIf="store.distanceFromUser < 1">
-              {{store.distanceFromUser * 1000}} m de distancia
+            <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
+              a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name : store.city.name }} 
             </ion-col>
+            <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
+              a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city }}
+            </ion-col>
+            <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
+              a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
+            </ion-col>
+          </ion-row>
+          <ion-row *ngIf="store.speciality">
+            <ion-col class="img-col">
+              <img src="assets/icon/cutlery_icon.svg">
+            </ion-col>
+            <ion-col>{{ store.speciality }}</ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'address'">
             <ion-row>
@@ -175,12 +184,6 @@
             </ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'food'">
-            <ion-row *ngIf="store.speciality">
-              <ion-col class="img-col">
-                <img src="assets/icon/cutlery_icon.svg">
-              </ion-col>
-              <ion-col>{{ store.speciality }}</ion-col>
-            </ion-row>
             <ion-row *ngIf="store.categoryStore && store.categoryStore.length > 0">
               <ion-col *ngFor="let cat of store.categoryStore" class="unset-grow">
                 <ion-chip>
@@ -332,18 +335,11 @@
           (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()"
           (ionClear)="onCancelSearch($event)" margin-bottom>
         </ion-searchbar>
-        <ion-row *ngIf="!itemsFound" class="no-info-container">
-          <ion-col align-self-center no-padding>
-            <ion-row justify-content-center>
-              <img src="assets/img/unavailabe_image.svg" no-margin />
-            </ion-row>
-            <ion-row text-center>
-              <ion-col>
-                el restaurante no contiene ningún plato con esas características
-              </ion-col>
-            </ion-row>
-          </ion-col>
-        </ion-row>
+        
+        <emptyListImg *ngIf="!itemsFound" 
+          [message]="'el restaurante no contiene ningún plato con esas características'"
+        ></emptyListImg>
+
         <ng-container *ngIf="itemsFound">
           <div *ngFor="let category of filteredMenu" class="category-container">
             <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)"
@@ -380,19 +376,19 @@
                 </ion-col>
                 <div *ngIf="navigation != 0">
                   <ion-col class="unset-grow"
-                    *ngIf="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table))">
+                    *ngIf="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table)) && item.priceWithDiscount !== item.price">
                     ${{ item.priceWithDiscount }}</ion-col>
                   <ion-col
-                    [style.text-decoration]="(item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table) ? 'line-through' : 'none'"
+                    [style.text-decoration]="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table)) && item.priceWithDiscount !== item.price ? 'line-through' : 'none'"
                     class="unset-grow">${{ item.price }}
                   </ion-col>
                 </div>
                 <div *ngIf="navigation == 0">
                   <ion-col class="unset-grow"
-                    *ngIf="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table)) && !store.notShowPriceBooking">
+                    *ngIf="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table)) && !store.notShowPriceBooking && item.priceWithDiscount !== item.price">
                     ${{ item.priceWithDiscount }}</ion-col>
                   <ion-col
-                    [style.text-decoration]="(item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table) ? 'line-through' : 'none'"
+                    [style.text-decoration]="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table)) && item.priceWithDiscount !== item.price ? 'line-through' : 'none'"
                     *ngIf="!store.notShowPriceBooking" class="unset-grow">${{ item.price }}</ion-col>
                 </div>
               </ion-row>
@@ -424,16 +420,16 @@
                         <ion-row>
                           <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
                           <ion-col class="unset-grow"
-                            *ngIf="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && (!item.priceTA || item.priceTA<=0)">
+                            *ngIf="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && (!item.priceTA || item.priceTA<=0) && item.priceWithDiscount !== item.price">
                             ${{ item.priceWithDiscount }}</ion-col>
                           <ion-col class="unset-grow"
-                            *ngIf="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && (item.priceTA && item.priceTA > 0)">
+                            *ngIf="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && (item.priceTA && item.priceTA > 0) && item.priceWithDiscountTA !== item.priceTA">
                             ${{ item.priceWithDiscountTA }}</ion-col>
                           <ion-col
-                            [style.text-decoration]="(item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway) ? 'line-through' : 'none'"
+                            [style.text-decoration]="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && item.priceWithDiscount !== item.price ? 'line-through' : 'none'"
                             *ngIf="!item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col>
                           <ion-col
-                            [style.text-decoration]="(item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway) ? 'line-through' : 'none'"
+                            [style.text-decoration]="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && item.priceWithDiscountTA !== item.priceTA ? 'line-through' : 'none'"
                             *ngIf="item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col>
                         </ion-row>
                       </div>
@@ -447,17 +443,17 @@
       </div>
     </ion-grid>
   </div>
-  <ion-row class="footer-fixed">
-    <button *ngIf="navigation==0 && !store.disableBookings" (click)="createBooking(store)" ion-button block
-      color="primary">
-      reservar mesa
-    </button>
-    <button *ngIf=" navigation==3 || (navigation==2 && isTakeAwayOpen)" (click)="goToCart()" ion-button block
-      color="primary" [disabled]="!(cart.total > 0)">
-      pagar pedido
-    </button>
-    <button *ngIf="navigation==1 && isOpen" (click)="openTable(store)" ion-button block color="primary">
-      abrir mesa
-    </button>
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button *ngIf="navigation==0 && !store.disableBookings" (click)="createBooking(store)" ion-button block>
+    reservar mesa
+  </button>
+  <button *ngIf=" navigation==3 || (navigation==2 && isTakeAwayOpen)" (click)="goToCart()" ion-button block
+    [disabled]="!(cart.total > 0)">
+    pagar pedido
+  </button>
+  <button *ngIf="navigation==1 && isOpen" (click)="openTable(store)" ion-button block>
+    abrir mesa
+  </button>
+</ion-footer>

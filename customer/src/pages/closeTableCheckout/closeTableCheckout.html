@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-title>pagar pedido</ion-title>
   </ion-navbar>
 </ion-header>
@@ -298,10 +298,10 @@
         </div>
         <ion-row *ngIf="tableOpening.offerCupon || (tableOpening.payingForAll && tableFamily.offerCupon)">
           <ion-col>Cupón {{ tableFamily.offerCupon.code }}</ion-col>
-          <ion-col class="align-end nowrap" *ngIf="tableFamily.discountAmmount">
+          <ion-col class="align-end nowrap" *ngIf="tableOpening.payingForAll && !tableOpening.offerCupon">
             -${{ tableFamily.discountAmmount }}
           </ion-col>
-          <ion-col class="align-end nowrap" *ngIf="!tableFamily.discountAmmount">
+          <ion-col class="align-end nowrap" *ngIf="tableOpening.offerCupon">
             -${{ tableOpening.discountAmmount }}
           </ion-col>
         </ion-row>
@@ -326,10 +326,10 @@
       </ion-row>
     </div>
   </ion-grid>
-
-  <ion-row class="footer-fixed">
-    <button ion-button block (click)="closeTable()">
-      pagar pedido
-    </button>
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button ion-button block (click)="closeTable()">
+    pagar pedido
+  </button>
+</ion-footer>

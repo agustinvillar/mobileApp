@@ -87,6 +87,8 @@ export class CartProvider {
         if(item.promotions && item.promotions.activated && item.promotions.takeAway){
           subtotal = item.priceWithDiscountTA
         }
+        else if(store.generalPromotion && store.generalPromotion.activated)
+          subtotal = item.priceWithDiscountTA;
         else{
           if(store && store.categoryStore){
             let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
@@ -101,6 +103,8 @@ export class CartProvider {
         if(item.promotions && item.promotions.activated){
           subtotal = item.priceWithDiscount;
         }
+        else if(store.generalPromotion && store.generalPromotion.activated)
+          subtotal = item.priceWithDiscount;
         else{
           if(store && store.categoryStore){
             let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
@@ -242,5 +246,14 @@ export class CartProvider {
   emptyCart() {
     this.cart.items = [];
     this.calculateCart();
+  }
+
+  async proceedToStore(storeId: string, isTA: boolean): Promise<boolean> {
+    if (isTA && this.calculateItemsCount() > 0 && this.get().store.id != storeId) {
+      const swal = await this.swalProvider.showClearCartEnter();
+      if (!swal.value) return false;      
+      this.emptyCart();     
+    }
+    return true
   }
 }

@@ -1,0 +1,31 @@
+promosBanner {
+  .promos-banner {
+    background-color: #FFD500;
+    height: 9vh;
+    border-radius: 12px;
+
+    ion-col {
+      height: 100%;
+      align-self: center;
+      img {
+        height: 100%;
+      }
+    }
+
+    .main-img-col {
+      background-size: cover;
+      border-radius: 12px 0 0 12px;
+    }
+    .text-col {
+      padding: 0 1.4rem 0 0.4rem;
+    }
+    .button-col {
+      flex-grow: 0.175;
+      height: auto;
+      img {
+        vertical-align: sub;
+        height: 1.6rem;
+      }
+    }
+  }
+}

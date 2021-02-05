@@ -42,7 +42,7 @@ import { SwalProvider } from '../providers/swal/swal';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED, NOT_DETERMINED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED, NOT_DETERMINED, RETRY_ACCOUNT_VERIFICATION, MOBILE_PAGE_TITLES } from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
 import moment from 'moment';
@@ -101,7 +101,7 @@ export class MyApp {
 
   public pages = [
     {
-      title: 'Inicio',
+      title: MOBILE_PAGE_TITLES.HOME_SELECTOR_TITLE,
       icon: 'home_icon.svg',
       count: 0,
       component: HomeSelectorPage,
@@ -109,40 +109,40 @@ export class MyApp {
       noAuth: true
     },
     {
-      title: 'Perfil y ajustes',
+      title: MOBILE_PAGE_TITLES.SETTING_TITLE,
       icon: 'profile_icon.svg',
       count: 0,
       component: SettingPage,
       role: 'end-group'
     },
     {
-      title: 'Mis Reservas',
+      title: MOBILE_PAGE_TITLES.SELECT_BOOKING_TITLE,
       icon: 'bookings_icon.svg',
       count: 0,
       component: SelectBookingPage
     },
     {
-      title: 'Historial de órdenes',
+      title: MOBILE_PAGE_TITLES.ORDERS_TITLE,
       icon: 'history_icon.svg',
       count: 0,
       component: OrdersPage,
       role: 'end-group'
     },
     {
-      title: 'Mis Cupones',
+      title: MOBILE_PAGE_TITLES.OFFER_TITLE,
       icon: 'coupons_icon.svg',
       count: 0,
       component: OfferPage
     },
     {
-      title: 'Preguntas frecuentes',
+      title: MOBILE_PAGE_TITLES.HELP_TITLE,
       icon: 'info_icon.svg',
       count: 0,
       component: HelpPage,
       noAuth: true
     },
     {
-      title: 'Contáctanos',
+      title: MOBILE_PAGE_TITLES.CONTACT_TITLE,
       icon: 'contact_us_icon.svg',
       count: 0,
       role: 'end-group',
@@ -266,7 +266,7 @@ export class MyApp {
         try {
           const error: ErrorLog = {
             error: JSON.stringify(authData),
-            userId: null,
+            userId: authData.email || null,
             page: "appComponents",
             function: "tryToAuthenticate",
             module: "mobileApp",
@@ -276,13 +276,13 @@ export class MyApp {
           let token = await this.generalProvider.getJsonWebToken();
           const error2: ErrorLog = {
             error: JSON.stringify(token),
-            userId: null,
+            userId: authData.email || null,
             page: "appComponents",
             function: "tryToAuthenticate",
             module: "mobileApp",
             type: 'loginWithGoogle Token'
           }
-          this.logProvider.addError(error);
+          this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
           await this.logout();
@@ -309,7 +309,7 @@ export class MyApp {
         if (this.subscription) this.subscription.unsubscribe();
         const error: ErrorLog = {
           error: JSON.stringify(authData),
-          userId: null,
+          userId: authData && authData.email ? authData.email : null,
           page: "appComponents",
           function: "mainFlow",
           module: "mobileApp",
@@ -822,10 +822,12 @@ export class MyApp {
   proceedOpenPage(page) {
     let pageTitle = page.title.replace(/\s/g, "");
     this.analyticsProvider.logButtonClicked('mn_menuOption_' + pageTitle, 'MENU');
-    if (page.title === 'Contáctanos') {
+    if(page.title === MOBILE_PAGE_TITLES.HELP_TITLE) {
+      this.nav.push(page.component, { 'fromHome': true });
+    } else if (page.title === MOBILE_PAGE_TITLES.CONTACT_TITLE) {
       this.goToLiveService();
     } else {
-      if (!(page.title == "Inicio" && this.tableProvider.getCurrentTableOpeningFamily())) {
+      if (!(page.title == MOBILE_PAGE_TITLES.HOME_SELECTOR_TITLE && this.tableProvider.getCurrentTableOpeningFamily())) {
         this.nav.push(page.component);
       } else {
         this.checkTableOpeningFamily();

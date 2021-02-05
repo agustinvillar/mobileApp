@@ -28,10 +28,18 @@ body {
   float: right;
 }
 
-.newsModal > *{
-  display: flex!important;
-  align-content: center!important;
-  align-items: center!important;
+.newsModal{
+  ion-backdrop {
+    visibility: visible !important;  
+    opacity: 0.35 !important;
+    z-index: 0 !important;
+  }
+}
+
+.newsModal>*:not(ion-backdrop) {
+  display: flex !important;
+  align-content: center !important;
+  align-items: center !important;
   margin-top: 22rem !important;
 }
 
@@ -554,15 +562,6 @@ ion-menu {
   }
 }
 
-.no-info-container {
-  flex: 1;
-  padding: 0 10%;
-
-  img {
-    margin: 1rem;
-  }
-}
-
 .cards-container {
   margin: 1.35vh 0 0.67vh;
 
@@ -682,30 +681,7 @@ ion-menu {
         ion-col {
           padding-left: 0;
           white-space: normal;
-        }
-
-        .store-rating-container {
-          flex-grow: unset;
-          white-space: nowrap;
-          font-weight: 600;
-          font-size: 1.4rem;
-
-          img {
-            display: inline;
-            width: unset;
-            max-width: unset;
-          }
-
-          ion-chip {
-            background-color: color($colors, primary) !important;
-
-            ion-label {
-              margin: 0;
-              padding: 0 0.8rem;
-              color: color($colors, white) !important;
-            }
-          }
-        }
+        }        
       }
 
       .store-description {
@@ -1223,6 +1199,12 @@ ion-segment {
       z-index: 99;
       color: color($colors, primary);
     }
+    .swal2-confirm{
+      width: 12em !important;
+    }
+    .swal2-cancel{
+      width: 12em !important;
+    }
   
     .main-content-wide {
       width: 100%;
@@ -1350,6 +1332,47 @@ ion-segment {
 
 .menu-content-reveal {
   box-shadow: none !important;
+}
+
+ion-header {
+  box-shadow: 0px 2px 10px 0px rgba(0, 0, 0, 0.02);
+  border-bottom: 1px solid #EEEEEE;
+  .toolbar-title, .back-button, .bar-button {
+    color: color($colors, primary);
+  }
+}
+.no-border-header {
+  border-bottom: none;
+  box-shadow: none;
+}
+.results-button-container {
+  box-shadow: 0px -2px 10px 0px rgba(0, 0, 0, 0.02);
+  border-top: 1px solid #EEEEEE;
+  ion-col {
+    padding: 0.5rem 0;
+    
+    .button {   
+      width: 90%;     
+      margin: 0.4rem 0;
+      border-radius: 0 4rem 4rem 0;
+      height: 4.3rem;
+    }
+  }
+}
+ion-footer {
+  box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
+  border-top: 1px solid #EEEEEE;
+  padding: 1rem 3rem 1.4rem;
+  .button {
+    height: 5rem;
+    font-size: 2rem;
+  }
+  p {
+    margin-bottom: 2rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+    text-decoration: underline;
+  }
 }
 
 

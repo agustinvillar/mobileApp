@@ -1,5 +1,5 @@
 <ion-header no-border class="header-modal">
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-buttons left>
       <button ion-button (click)="dismiss()">
         <ion-icon name="ios-arrow-back"></ion-icon>
@@ -54,10 +54,6 @@
         <ion-checkbox color="white" checked="false" [(ngModel)]="filterAvailable"></ion-checkbox>
         <ion-label item-left>disponible</ion-label>
       </ion-item>
-      <!-- <ion-item>
-        <ion-checkbox color="white" checked="false" [(ngModel)]="filterPromotions"></ion-checkbox>
-        <ion-label item-left>promociones</ion-label>
-      </ion-item> -->
       <ion-item>
         <ion-checkbox color="white" checked="false" [(ngModel)]="filterDiscounts"></ion-checkbox>
         <ion-label item-left>descuentos</ion-label>

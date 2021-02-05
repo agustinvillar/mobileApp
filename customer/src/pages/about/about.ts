@@ -89,8 +89,9 @@ export class AboutPage {
   searchTerm: string;
   searchPlaceholder: string = "Busca por plato o por categoría";
   itemsFound: boolean = true;
+  allItems: Array<Item>;
   prevMenu: any;
-  itemSubscription:Subscription;
+  itemSubscription: Subscription;
 
   readonly filters = {
     info: 'info',
@@ -122,6 +123,10 @@ export class AboutPage {
 
     this.applyNavigation();
     this.cart = this.cartProvider.get();
+    this.itemSubscription = this.itemProvider.subToStoreItems(this.store.id).subscribe(async res => {
+      this.allItems = res;
+    });
+    this.categoryItemsSubscription.push(this.itemSubscription);
   }
 
   setFavoriteProperty() {
@@ -133,7 +138,7 @@ export class AboutPage {
 
   ionViewDidLeave() {
     this.cart = this.cartProvider.get();
-    if(this.itemSubscription) this.itemSubscription.unsubscribe; this.itemSubscription = null;
+    if (this.itemSubscription) this.itemSubscription.unsubscribe; this.itemSubscription = null;
     if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
       for (let sub of this.categoryItemsSubscription) {
         sub.unsubscribe();
@@ -144,10 +149,10 @@ export class AboutPage {
   }
 
   ionViewDidLoad() {
-    if(this.navParams.get('menuSelected')){
+    if (this.navParams.get('menuSelected')) {
       this.infoFilter = this.filters.menu;
     }
-    if(this.navParams.get('direction')){
+    if (this.navParams.get('direction')) {
       this.navigation = this.navParams.get('direction');
     }
     if (this.infoFilter == this.filters.info) { this.initializeMap(); }
@@ -168,7 +173,7 @@ export class AboutPage {
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
     this.events.unsubscribe('recommendedItemClick');
-    this.hideLoader();
+    this.loadingProvider.dismiss();
   }
 
   async confirmLeaving() {
@@ -219,7 +224,7 @@ export class AboutPage {
         this.allMenus = aux ? aux.menu : null;
         this.storeChecks();
         this.checkIfItsEditing(this.store);
-        if(this.itemSubscription) this.itemSubscription.unsubscribe(); this.itemSubscription = null;
+        if (this.itemSubscription) this.itemSubscription.unsubscribe(); this.itemSubscription = null;
         this.initItemsSubs();
       } else {
         this.loadingProvider.dismiss();
@@ -254,81 +259,86 @@ export class AboutPage {
     this.showDescription = (this.showDescription !== name) ? name : '';
   }
 
-  initItemsSubs() {
-    if(!this.itemSubscription){
-      this.itemSubscription = this.itemProvider.subToStoreItems(this.store.id).subscribe(async res => {
-        if (res.length === 0) { return; }
-        let aux: any = res;
-        if (this.restoMenu) {
-          try {
-            let menu;
-            let items;
-            let category;
-            let loadedItems;
-            let existsInPreMenu;
-            let canCollapse = this.store.collapseCategories;
-            let foundCat;
-            menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
-            let categories = await this.categoryProvider.returnAllCats(this.store.id);
-            if (this.store.collapseCategories) {
-              menu.categories.forEach(cat => {
-                foundCat = categories.find(systemCat => {
-                  return systemCat.id == cat.catId;
+  async initItemsSubs() {
+    if (this.allItems.length === 0) { return; }
+    if (!this.filteredMenu || this.filteredMenu.length == 0) {
+      if (this.restoMenu) {
+        try {
+          let menu;
+          let items;
+          let category;
+          let loadedItems;
+          let existsInPreMenu;
+          let canCollapse = this.store.collapseCategories;
+          let foundCat;
+          let promotions;
+          menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
+          let categories = await this.categoryProvider.returnAllCats(this.store.id);
+          if (this.store.collapseCategories) {
+            menu.categories.forEach(cat => {
+              foundCat = categories.find(systemCat => {
+                return systemCat.id == cat.catId;
+              });
+              if (foundCat) {
+                canCollapse = canCollapse && foundCat.fileName && foundCat.fileName != '';
+              }
+            });
+          }
+          this.menu = [];
+          for (let cat of menu.categories) {
+            items = [];
+            category = categories.find(c => {
+              return c.id == cat.catId;
+            });
+            if(cat.promotions && cat.promotions.activated)
+              promotions = cat.promotions;
+            else if(this.store.generalPromotion && this.store.generalPromotion.activated)
+              promotions = this.store.generalPromotion;
+            items = this.itemProvider.loadAllItems(items, cat.items, this.allItems, this.store);
+            this.calculatePriceIfDiscount(items, promotions);
+            if (category) {
+              if (items && items.length > 0) {
+                if (this.prevMenu) {
+                  existsInPreMenu = this.prevMenu.find(menuCat => {
+                    return menuCat.id == category.id;
+                  })
+                }
+                loadedItems = true;
+                this.menu.push({
+                  id: category.id,
+                  name: category.name,
+                  fileName: category.fileName ? this.categoryRoute + category.fileName : '',
+                  promotion: promotions ? promotions : null,
+                  items: items,
+                  collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
                 });
-                if (foundCat) {
-                  canCollapse = canCollapse && foundCat.fileName && foundCat.fileName != '';
-                }
-              });
-            }
-            this.menu = [];
-            for (let cat of menu.categories) {
-              items = [];
-              category = categories.find(c => {
-                return c.id == cat.catId;
-              });
-              items = this.itemProvider.loadAllItems(items, cat.items, aux, this.store);
-              if (category) {
-                if (items && items.length > 0) {
-                  if (this.prevMenu) {
-                    existsInPreMenu = this.prevMenu.find(menuCat => {
-                      return menuCat.id == category.id;
-                    })
-                  }
-                  loadedItems = true;
-                  this.menu.push({
-                    id: category.id,
-                    name: category.name,
-                    fileName: category.fileName ? this.categoryRoute + category.fileName : '',
-                    promotion: category.promotions,
-                    items: items,
-                    collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
-                  });
-                }
               }
             }
-            this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
-            if (!loadedItems) this.loadTraditionalMenu(aux);
-            this.menu.length == 0 ? await this.loadTraditionalMenu(aux) : this.hideLoader();
-            this.prevMenu = this.filteredMenu;
-          } catch (err) {
-            await this.loadTraditionalMenu(aux);
           }
-        } else {
-          await this.loadTraditionalMenu(aux);
+          this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
+          if (!loadedItems) this.loadTraditionalMenu();
+          this.menu.length == 0 ? await this.loadTraditionalMenu() :  this.loadingProvider.dismiss();
+          this.prevMenu = this.filteredMenu;
+        } catch (err) {
+          await this.loadTraditionalMenu();
         }
-      })
-      this.categoryItemsSubscription.push(this.itemSubscription);
+      } else {
+        await this.loadTraditionalMenu();
+      }
+    }else{
+      this.loadingProvider.dismiss();
     }
   }
 
-  async loadTraditionalMenu(aux) {
+  async loadTraditionalMenu() {
     this.menu = [];
     let catego;
     let canCollapse = this.store.collapseCategories;
     let categories = await this.categoryProvider.returnAllCats(this.store.id);
     let foundCat;
     let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
-    categoryStoreArray = this.store.categoryStore.sort(function(a, b) {
+    let promotions;
+    categoryStoreArray = this.store.categoryStore.sort(function (a, b) {
       let nameA = a.name.toUpperCase(); // ignore upper and lowercase
       let nameB = b.name.toUpperCase(); // ignore upper and lowercase
       if (nameA < nameB) {
@@ -353,12 +363,17 @@ export class AboutPage {
     let hasItems = false;
     let existsInPreMenu;
     for (let category of categoryStoreArray) {
-      let items = aux.sort((a, b) => {
+      if(category.promotions && category.promotions.activated)
+        promotions = category.promotions;
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated)
+        promotions = this.store.generalPromotion;
+      let items = this.allItems.sort((a, b) => {
         return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
       }).filter(item => {
         return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
       })
       if (items.length > 0) {
+        this.calculatePriceIfDiscount(items, promotions);
         if (this.prevMenu) {
           existsInPreMenu = this.prevMenu.find(menuCat => {
             return menuCat.id == category.id;
@@ -370,7 +385,7 @@ export class AboutPage {
           name: category.name,
           fileName: category.fileName ? this.categoryRoute + category.fileName : '',
           items: items,
-          promotion: category.promotions,
+          promotion: promotions ? promotions : null,
           collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
         });
       }
@@ -384,8 +399,9 @@ export class AboutPage {
     this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
     console.log(this.filteredMenu);
     this.cartProvider.refreshCart();
-    this.hideLoader();
+    this.loadingProvider.dismiss();
   }
+
 
   storeChecks() {
     let time = this.generalProvider.getCalculatedTime();
@@ -396,12 +412,6 @@ export class AboutPage {
     this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time);
     this.checkTakeAwayAvailability();
   }
-
-  getPromotionsForItemCategory(categoryId) {
-    let cat = this.store.categoryStore.find(c => c.id == categoryId);
-    return cat;
-  }
-
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
@@ -560,10 +570,6 @@ export class AboutPage {
     });
   }
 
-  hideLoader() {
-    this.loadingProvider.dismiss();
-  }
-
   redirectInstagram() {
     window.open(this.store.instagram, '_system', 'location=no');
   }
@@ -637,8 +643,8 @@ export class AboutPage {
     let val = ev.target.value;
     this.searchTerm = val;
     this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu)
-    if(this.searchTerm == ""){
-      if(this.subscription){
+    if (this.searchTerm == "") {
+      if (this.subscription) {
         this.subscription.unsubscribe();
       }
       this.itemsFound = true;
@@ -736,8 +742,21 @@ export class AboutPage {
     if (!category.collapsed) {
       setTimeout(() => {
         let y = document.getElementById(category.id);
-        y.scrollIntoView()
+        if(y) y.scrollIntoView()
       }, 100);
+    }
+  }
+
+  calculatePriceIfDiscount(items, promotion) {
+    for (let item of items) {
+      if (item.promotions && item.promotions.activated) {
+        item.priceWithDiscount = (item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+        item.priceWithDiscountTA = (item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
+      }
+      else if(promotion){
+        item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+        item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
+      }
     }
   }
 

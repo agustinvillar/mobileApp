@@ -9,6 +9,7 @@ import { Market } from "./market";
 import { OfferCupon } from "./offerCupon";
 import { Cities } from "./cities";
 import { Locality } from "./locality";
+import { CategoryPromotions } from "./categoryPromotions";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -39,6 +40,7 @@ export class Store {
   feedbackCount?: number;
   hasActivePromotions?: boolean;
   hasAvailability?: boolean;
+  generalPromotion?: any;
   id?: string;
   inProduction?:boolean;
   inProductionAt?:string;
@@ -57,7 +59,7 @@ export class Store {
   locality?: Locality;
   logoImage?:string;
   long?: number;
-  moodInPlace?: string;
+  moodInPlace?: string[];
   name?: string;
   neighborhood?: any;
   openTableMargin?: number;
@@ -68,6 +70,7 @@ export class Store {
   resizedPhotos?: Array<any>;
   price?: number;
   promotions?: Array<Promotions>;
+  activePromotion?: CategoryPromotions;
   publicInPlace?: string;
   rating?: any;
   softIntegrated?:boolean;
@@ -97,12 +100,14 @@ export class Store {
   createdAt?: string;
   class?: string;
   offerCupons?: Array<OfferCupon>;
-  activeCoupon?: boolean;
+  activeCoupon?: OfferCupon;
   artisticCutleryFlag?:boolean;
   artisticCutlery?:number;
   closedDaysCalendar?:Array<any>;
   marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
+  isNew?: boolean;
+  services?: string[];
 
   constructor() {
   }

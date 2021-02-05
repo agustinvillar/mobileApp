@@ -22,7 +22,8 @@
           (!options.isTA || !recommended.priceTA || recommended.priceTA<=0) && 
           (
             (recommended.promotions && recommended.promotions.activated) || 
-            (recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated)
+            (recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated) ||
+            (recommended.hasStoreActivePromotion)
           )"
         >
           ${{ recommended.priceWithDiscount }}
@@ -32,7 +33,8 @@
           (!options.isTA || !recommended.priceTA || recommended.priceTA<=0) && 
           (
             (!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && 
-            (!recommended.categoryStore.promotions || (recommended.categoryStore.promotions && !recommended.categoryStore.promotions.activated))
+            (!recommended.categoryStore.promotions || (recommended.categoryStore.promotions && !recommended.categoryStore.promotions.activated)) &&
+            (!recommended.hasStoreActivePromotion)
           )"
         >
           ${{ recommended.price }}
@@ -42,7 +44,8 @@
           (options.isTA && recommended.priceTA && recommended.priceTA>0) && 
           (
             (recommended.promotions && recommended.promotions.activated) || 
-            (recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated)
+            (recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated) ||
+            (recommended.hasStoreActivePromotion)
           )"
         >
           ${{ recommended.priceWithDiscountTA }}
@@ -52,7 +55,8 @@
           (options.isTA && recommended.priceTA && recommended.priceTA>0) && 
           (
             (!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && 
-            (!recommended.categoryStore.promotions || (recommended.categoryStore.promotions && !recommended.categoryStore.promotions.activated))
+            (!recommended.categoryStore.promotions || (recommended.categoryStore.promotions && !recommended.categoryStore.promotions.activated)) &&
+            (!recommended.hasStoreActivePromotion)
           )"
         >
           ${{ recommended.priceTA }}
