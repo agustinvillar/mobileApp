@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-title>agregar tarjeta</ion-title>
     <ion-buttons end>
       <button ion-button (click)="dispose()">
@@ -222,15 +222,6 @@
     </form>
   </ion-grid>
 
-  <ion-row class="footer-fixed">
-    <button ion-button block [disabled]="!this.creditCardForm.valid" (click)="handleSubmit()">
-      <ion-row text-center>
-        <ion-col class="unset-grow"><img src="assets/icon/more_white_icon.svg"></ion-col>
-        <ion-col>agregar una tarjeta</ion-col>
-      </ion-row>
-    </button>
-  </ion-row>
-
   <form id="pay">
     <input type="hidden" data-checkout="cardNumber" [value]="cardNumber" id="cardNumber">
     <input type="hidden" data-checkout="securityCode" [value]="cardCCV" id="securityCode">
@@ -252,3 +243,12 @@
 
   <iframe id="addcard" style="display: none;"></iframe>
 </ion-content>
+
+<ion-footer>
+  <button ion-button block [disabled]="!this.creditCardForm.valid" (click)="handleSubmit()">
+    <ion-row text-center>
+      <ion-col class="unset-grow"><img src="assets/icon/more_white_icon.svg"></ion-col>
+      <ion-col>agregar una tarjeta</ion-col>
+    </ion-row>
+  </button>
+</ion-footer>

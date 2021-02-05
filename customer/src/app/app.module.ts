@@ -56,6 +56,7 @@ import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 import { SwalProvider } from '../providers/swal/swal';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
+import { LaunchNavigator } from '@ionic-native/launch-navigator';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -113,6 +114,7 @@ import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
+import { PromoStoresPage } from '../pages/promoStores/promoStores';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -149,6 +151,9 @@ import { ApprateProvider } from '../providers/apprate/apprate';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
+import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
+import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
+import { StoresListComponent } from '../components/storesList/storesList';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -243,7 +248,11 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     PageDebtCheckoutPage,
     TermsAndConditions,
     ResizableImageComponent,
-    RecommendedItemsComponent
+    RecommendedItemsComponent,
+    PromosBannerComponent,
+    EmptyListImgComponent,
+    StoresListComponent,
+    PromoStoresPage
   ],
   imports: [
     HttpModule,
@@ -347,7 +356,11 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     PageDebtCheckoutPage,
     TermsAndConditions,
     ResizableImageComponent,
-    RecommendedItemsComponent
+    RecommendedItemsComponent,
+    PromosBannerComponent,
+    EmptyListImgComponent,
+    StoresListComponent,
+    PromoStoresPage
   ],
   providers: [
     LocationAccuracy,
@@ -407,7 +420,8 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
     NewsProvider,
     AnalyticsProvider,
     ApprateProvider,
-    QRScanner
+    QRScanner,
+    LaunchNavigator
     /* import services */
   ]
 })
