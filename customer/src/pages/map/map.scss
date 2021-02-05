@@ -1,6 +1,8 @@
 page-map {
-  .back-button {
-    color: color($colors, black);
+  ion-header {
+    .toolbar-title, .back-button, .bar-button {
+      color: color($colors, black);
+    }
   }
   .scroll-content {
     margin-top: 0 !important;
