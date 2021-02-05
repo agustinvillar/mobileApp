@@ -14,6 +14,11 @@ export enum restoPushType{
     TAKEAWAY = 'T'
   }
 
+export enum couponType{
+    TAKEAWAY = 'TA',
+    TABLE = 'TO'
+}
+
 export enum bookingStatus {
     Aceptada = 'aceptada', 
     Cancelada = 'cancelada', 

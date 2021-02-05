@@ -17,6 +17,7 @@ export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, p�
 export const ERROR_OUT_OF_STOCK_COUPON = 'Se ha agotado el stock para éste cupón.';
 export const ERROR_USED_COUPON = 'Ya agregaste o utilizaste éste cupón.';
 export const ERROR_INVALID_CODE_NOT_EXISTS = "Código inválido.";
+export const ERROR_INVALID_CODE_TYPE = "El cupón ingresado no es valido para usarse en este tipo de pedidos";
 export const ERROR_WRONG_STORE_COUPON = "El cupón no puede ser utilizado en éste restaurante.";
 export const ERROR_TABLE_WITH_COUPON = "Solo puedes usar un cupón por mesa.";
 export const ERROR_INVALID_CODE = "Código inválido. Vuelve a intentarlo o espera unos segundos.";
