@@ -29,6 +29,7 @@
          <ion-row *ngIf="store.canIopen && store.isNew" class="card-badge-container">
            <ion-badge color="primary">nuevo</ion-badge>
          </ion-row>
+         
        </ion-thumbnail>
 
       <ion-label>
@@ -53,6 +54,9 @@
           </ion-row>
           <ion-row *ngIf="store.activePromotion" class="card-badge-container">            
             <span>{{ store.activePromotion.discount }} descuento</span>
+          </ion-row>
+          <ion-row *ngIf="store.activeGift" class="card-badge-container">
+            <ion-badge color="servido">promoción</ion-badge>
           </ion-row>
         </div>   
 
