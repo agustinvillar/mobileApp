@@ -77,32 +77,32 @@ export class ItemPage {
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
       let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
       if (cat.promotions && cat.promotions.activated) {
-        this.priceTotal = this.item.priceWithDiscountTA;
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
       }
       else if(this.store.generalPromotion && this.store.generalPromotion.activated)
-        this.priceTotal = this.item.priceWithDiscountTA;
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
       else {
         if (this.item.promotions && this.item.promotions.activated) {
-          this.priceTotal = this.item.priceWithDiscountTA
+          this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
         }
         else {
-          this.priceTotal = this.item.priceTA;
+          this.priceTotal = Number(Number(this.item.priceTA).toFixed(2))
         }
       }
     }
     else {
       let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
       if (cat.promotions && cat.promotions.activated) {
-        this.priceTotal = this.item.priceWithDiscount;
+        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
       }
       else if(this.store.generalPromotion && this.store.generalPromotion.activated)
-        this.priceTotal = this.item.priceWithDiscount;
+        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
       else {
         if (this.item.promotions && this.item.promotions.activated) {
-          this.priceTotal = this.item.priceWithDiscount
+          this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
         }
         else {
-          this.priceTotal = this.item.price;
+          this.priceTotal = Number(Number(this.item.price).toFixed(2));
         }
       }
     }
@@ -200,23 +200,23 @@ export class ItemPage {
   updatePriceTotal() {
     let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
-      this.priceTotal = this.item.priceTA;
+      this.priceTotal = Number(Number(this.item.priceTA).toFixed(2))
       if (this.item.promotions && this.item.promotions.activated) {
-        this.priceTotal = this.item.priceWithDiscountTA;
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
       }
       else if(cat.promotions && cat.promotions.activated)
-        this.priceTotal = this.item.priceWithDiscountTA;
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
       else if(this.store.generalPromotion && this.store.generalPromotion.activated)
-        this.priceTotal = this.item.priceWithDiscountTA;
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
     }
     else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) {
-      this.priceTotal = this.item.price;
+      this.priceTotal = Number(Number(this.item.price).toFixed(2))
       if (this.item.promotions && this.item.promotions.activated)
-        this.priceTotal = this.item.priceWithDiscount;
+        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
       else if(cat.promotions && cat.promotions.activated) 
-        this.priceTotal = this.item.priceWithDiscount;
+        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
       else if(this.store.generalPromotion && this.store.generalPromotion.activated)
-        this.priceTotal = this.item.priceWithDiscount;
+        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
     }
     this.priceTotal = Number(this.priceTotal);
     this.itemOptions.forEach(options => {
@@ -224,17 +224,17 @@ export class ItemPage {
         options.options.forEach(option => {
           if (options.allowsRepetition) {
             if (option.qty > 0 && Number(option.price) > 0) {
-              this.priceTotal += Number(option.price) * option.qty;
+              this.priceTotal += Number((Number(option.price) * option.qty).toFixed(2));
             }
           } else {
             if (option.checked) {
-              this.priceTotal += Number(option.price);
+              this.priceTotal += Number(Number(option.price).toFixed(2));
             }
           }
         });
 
       } else if (options.selectedUnique) {
-        this.priceTotal += Number(options.selectedUnique.price);
+        this.priceTotal += Number(Number(options.selectedUnique.price).toFixed(2));
       }
     });
     (this.priceTotal *= Number(this.quantity)).toFixed(2);
