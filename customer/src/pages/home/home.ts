@@ -908,7 +908,7 @@ export class HomePage {
           let categories = [];
           for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
             const cats = storePreloadedMenu.categories[l];
-            if(cats.promotions.storeId == store.id){
+            if(cats.promotions && cats.promotions.storeId == store.id){
               categories.push(cats);
             }
             if(!storePushed){
