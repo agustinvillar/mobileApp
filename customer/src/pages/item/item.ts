@@ -79,7 +79,7 @@ export class ItemPage {
       if (cat.promotions && cat.promotions.activated && cat.promotions.takeAway) {
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
       }
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated)
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway)
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
       else {
         if (this.item.promotions && this.item.promotions.activated && this.item.promotions.takeAway) {
@@ -92,13 +92,13 @@ export class ItemPage {
     }
     else {
       let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-      if (cat.promotions && cat.promotions.activated) {
+      if (cat.promotions && cat.promotions.activated && cat.promotions.table) {
         this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
       }
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated)
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
         this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
       else {
-        if (this.item.promotions && this.item.promotions.activated) {
+        if (this.item.promotions && this.item.promotions.activated && this.item.promotions.table) {
           this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
         }
         else {
@@ -201,21 +201,21 @@ export class ItemPage {
     let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
       this.priceTotal = Number(Number(this.item.priceTA).toFixed(2))
-      if (this.item.promotions && this.item.promotions.activated) {
+      if (this.item.promotions && this.item.promotions.activated && this.item.promotions.takeAway) {
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
       }
-      else if(cat.promotions && cat.promotions.activated)
+      else if(cat.promotions && cat.promotions.activated && cat.promotions.takeAway)
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated)
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway)
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
     }
     else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) {
       this.priceTotal = Number(Number(this.item.price).toFixed(2))
-      if (this.item.promotions && this.item.promotions.activated)
+      if (this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
         this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-      else if(cat.promotions && cat.promotions.activated) 
+      else if(cat.promotions && cat.promotions.activated && cat.promotions.table) 
         this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated)
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
         this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
     }
     this.priceTotal = Number(this.priceTotal);

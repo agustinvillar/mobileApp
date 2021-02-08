@@ -87,12 +87,12 @@ export class CartProvider {
         if(item.promotions && item.promotions.activated && item.promotions.takeAway){
           subtotal = item.priceWithDiscountTA
         }
-        else if(store.generalPromotion && store.generalPromotion.activated)
+        else if(store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.takeAway)
           subtotal = item.priceWithDiscountTA;
         else{
           if(store && store.categoryStore){
             let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-            if(cat.promotions && cat.promotions.activated){
+            if(cat.promotions && cat.promotions.activated && cat.promotions.takeAway){
                 subtotal = item.priceWithDiscountTA
             }
           }
@@ -100,15 +100,15 @@ export class CartProvider {
       }
       else{
         subtotal = item.price;
-        if(item.promotions && item.promotions.activated){
+        if(item.promotions && item.promotions.activated && item.promotions.table){
           subtotal = item.priceWithDiscount;
         }
-        else if(store.generalPromotion && store.generalPromotion.activated)
+        else if(store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.table)
           subtotal = item.priceWithDiscount;
         else{
           if(store && store.categoryStore){
             let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-            if(cat.promotions && cat.promotions.activated){
+            if(cat.promotions && cat.promotions.activated && cat.promotions.table){
                 subtotal = item.priceWithDiscount
             }
           }

@@ -893,7 +893,6 @@ export class HomePage {
         this.promoStores.push(store);
         continue;
       }
-
       storeMenu = allMenus.find(am => { return am.storeId == store.id });
       if (storeMenu && this.hasActiveMenu(storeMenu)) {
         if (storeMenu.restoMenuType.menuGlobalRef) {
@@ -909,8 +908,9 @@ export class HomePage {
           let categories = [];
           for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
             const cats = storePreloadedMenu.categories[l];
-            let categoryFind = store.categoryStore.find(c => c.id == cats.catId)
-            categories.push(categoryFind);
+            if(cats.promotions.storeId == store.id){
+              categories.push(cats);
+            }
             if(!storePushed){
               for (let z = 0; z < cats.items.length; z++) {
                 const item = cats.items[z];
@@ -924,10 +924,10 @@ export class HomePage {
               }
             }
           }
-          if (categories[0] && !storePushed) {
-            for (let n = 0; n < categories[0].length; n++) {
-              const cat = categories[0][n];
-              if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed) {
+          if (categories && !storePushed) {
+            for (let n = 0; n < categories.length; n++) {
+              const cat = categories[n];
+              if (cat.promotions && cat.promotions.activated && !storePushed) {
                 this.promoStores.push(store);
                 store.activePromotion = cat.promotions;
                 storePushed = true;
