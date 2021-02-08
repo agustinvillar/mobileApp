@@ -32,32 +32,32 @@
           <h1>{{ item.name }}</h1>
         </ion-col>
         <ion-col class="item-price unset-grow">
-          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && !((item.promotions && item.promotions.activated && item.promotions.table) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.table)) && (!store.generalPromotion || !store.generalPromotion.activated)">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && !((item.promotions && item.promotions.activated && item.promotions.table) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.table) || (store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.activated.table))">
             ${{ item.price }}
           </span>
           <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated && item.promotions.table) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.table) || (store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.table))">
             ${{ item.priceWithDiscount }}
           </span>
-          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && !((item.promotions && item.promotions.activated && item.promotions.takeAway) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.takeAway)) && (!store.generalPromotion || !store.generalPromotion.activated)">
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && !((item.promotions && item.promotions.activated && item.promotions.takeAway) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.takeAway) || (store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.takeAway))">
             ${{ item.priceTA }}
           </span>
-          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated && item.promotions.takeAway) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.takeAway)) || (store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.takeAway)">
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated && item.promotions.takeAway) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.takeAway) || (store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.takeAway))">
             ${{ item.priceWithDiscountTA }}
           </span>
         </ion-col>
       </ion-row>
       <ion-row *ngIf="hasImage">
         <ion-col class="item-price">
-          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && !((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.table)) && (!store.generalPromotion || !store.generalPromotion.activated)">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && !((item.promotions && item.promotions.activated && item.promotions.table) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.table) || (store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.activated.table))">
             ${{ item.price }}
           </span>
-          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.table) || (store.generalPromotion && store.generalPromotion.activated))">
+          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && ((item.promotions && item.promotions.activated && item.promotions.table) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.table) || (store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.table))">
             ${{ item.priceWithDiscount }}
           </span>
-          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && !((item.promotions && item.promotions.activated && item.promotions.takeAway) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.takeAway)) && (!store.generalPromotion || !store.generalPromotion.activated)">
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && !((item.promotions && item.promotions.activated && item.promotions.takeAway) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.takeAway) || (store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.takeAway))">
             ${{ item.priceTA }}
           </span>
-          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated && item.promotions.takeAway) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.takeAway) || (store.generalPromotion && store.generalPromotion.activated && store))">
+          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && ((item.promotions && item.promotions.activated && item.promotions.takeAway) || (getPromotionsForItemCategory(item.categoryId).promotions && getPromotionsForItemCategory(item.categoryId).promotions.activated && getPromotionsForItemCategory(item.categoryId).promotions.takeAway) || (store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.takeAway))">
             ${{ item.priceWithDiscountTA }}
           </span>
         </ion-col>
