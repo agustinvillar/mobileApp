@@ -895,7 +895,7 @@ export class HomePage {
         continue;
       }
       if(this.storeProvider.hasActiveValidGifts(store)) {
-        filterAux.push(store);
+        this.promoStores.push(store);
         continue;
       }
 

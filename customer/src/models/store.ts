@@ -107,6 +107,7 @@ export class Store {
   marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
   giftedProducts?:Array<GiftedProduct>;
+  activeGift?:any;
   isNew?: boolean;
   services?: string[];
 
