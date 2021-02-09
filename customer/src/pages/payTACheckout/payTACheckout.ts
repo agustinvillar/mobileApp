@@ -271,7 +271,7 @@ export class PayTACheckoutPage {
   }
 
   toFixed(number){
-   return Number(number).toFixed();
+   return Number(number).toFixed(2);
   }
 
   blurEvent(ev) {
