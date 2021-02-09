@@ -16,6 +16,10 @@ import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { CartPage } from '../cart/cart';
+import { RestoMenu } from '../../models/restoMenu';
+import { CategoryProvider } from '../../providers/category/category';
+import { RestoMenuByType } from '../../models/restoMenuByType';
+import { PreLoadedMenu } from '../../models/preLoadedMenu';
 
 
 @Component({
@@ -49,8 +53,6 @@ export class ItemPage {
   priceTotal: number;
   dishesQuantity: Array<{ show: boolean }> = [{ show: true }];
 
-
-
   constructor(
     public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform, public events: Events,
@@ -64,48 +66,16 @@ export class ItemPage {
       }
     })
     this.loadingProvider.dismiss();
+    this.store = this.navParams.get('store');
     this.item = navParams.get('item');
     this.hasImage = this.itemProvider.hasImage(this.item);
     this.itemOptions = this.commonCodeProvider.cloneArray(this.item.options)
     this.loadActiveOptionsAndQty();
-    this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.recommendedOptions["isTA"] = this.isTakeAway;
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     this.immediateTA = navParams.get('immediateTA');
-    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
-      let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-      if (cat.promotions && cat.promotions.activated && cat.promotions.takeAway) {
-        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
-      }
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway)
-        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
-      else {
-        if (this.item.promotions && this.item.promotions.activated && this.item.promotions.takeAway) {
-          this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
-        }
-        else {
-          this.priceTotal = Number(Number(this.item.priceTA).toFixed(2))
-        }
-      }
-    }
-    else {
-      let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-      if (cat.promotions && cat.promotions.activated && cat.promotions.table) {
-        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-      }
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
-        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-      else {
-        if (this.item.promotions && this.item.promotions.activated && this.item.promotions.table) {
-          this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-        }
-        else {
-          this.priceTotal = Number(Number(this.item.price).toFixed(2));
-        }
-      }
-    }
     this.checkAvailableItem();
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -136,6 +106,10 @@ export class ItemPage {
       this.cartProvider.emptyCart();
       this.nav.popToRoot();
     }
+  }
+
+  async ionViewWillLoad(){
+    this.loadPriceTotal();
   }
 
   async ionViewWillEnter() {
@@ -198,24 +172,16 @@ export class ItemPage {
   }
 
   updatePriceTotal() {
-    let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
-      this.priceTotal = Number(Number(this.item.priceTA).toFixed(2))
-      if (this.item.promotions && this.item.promotions.activated && this.item.promotions.takeAway) {
-        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
-      }
-      else if(cat.promotions && cat.promotions.activated && cat.promotions.takeAway)
-        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway)
-        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2))
+      if(this.item.priceTA == this.item.priceWithDiscountTA)
+        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+      else if(this.item.priceTA > this.item.priceWithDiscountTA)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
     }
     else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) {
-      this.priceTotal = Number(Number(this.item.price).toFixed(2))
-      if (this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
-        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-      else if(cat.promotions && cat.promotions.activated && cat.promotions.table) 
-        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+      if(this.item.price == this.item.priceWithDiscount)
+        this.priceTotal = Number(Number(this.item.price).toFixed(2));
+      else if(this.item.price > this.item.priceWithDiscount)
         this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
     }
     this.priceTotal = Number(this.priceTotal);
@@ -304,6 +270,21 @@ export class ItemPage {
     }
   }
 
+  loadPriceTotal() {
+    if(this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0){
+      if(this.item.priceTA > this.item.priceWithDiscountTA)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
+      else
+        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+    }
+    else{
+      if(this.item.price > this.item.priceWithDiscount)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
+      else 
+        this.priceTotal = Number(Number(this.item.price).toFixed(2))
+    }
+  }
+
   viewItemPhoto(itemThumb) {
     if (itemThumb)
       this.photoViewer.show(itemThumb, undefined, { share: false });
@@ -336,6 +317,7 @@ export class ItemPage {
       }
     }
   }
+
 
   countSelected(options) {
     let num = 0;

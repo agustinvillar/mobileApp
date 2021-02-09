@@ -70,6 +70,11 @@
                     <ion-label>{{ category.promotion.discount }} de descuento</ion-label>
                   </ion-chip>
                 </ion-col>
+                <ion-col *ngIf="(isTakeAway || immediateTA) && category.promotion && category.promotion.activated && category.promotion.takeAway">
+                  <ion-chip color="primary" outline="true">
+                    <ion-label>{{ category.promotion.discount }} de descuento</ion-label>
+                  </ion-chip>
+                </ion-col>
               </div>
             </div>
             <div *ngIf="!category.collapsed">
@@ -104,6 +109,13 @@
                           [style.text-decoration]="(item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table) ? 'line-through' : 'none'"
                           *ngIf="!isTakeAway || (isBooking || tableOpeningFamily) || !item.priceTA || item.priceTA<=0" class="unset-grow">
                           ${{ item.price }}</ion-col>
+                          <ion-col class="unset-grow"
+                          *ngIf="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && (!isBooking || (isTakeAway || immediateTA) && (item.priceTA && item.priceTA > 0))">
+                          ${{ item.priceWithDiscountTA }}</ion-col>
+                        <ion-col
+                          [style.text-decoration]="(item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway) ? 'line-through' : 'none'"
+                          *ngIf="!isBooking || (isTakeAway || immediateTA) && (item.priceTA || item.priceTA > 0)" class="unset-grow">
+                          ${{ item.priceTA }}</ion-col>
                       </ion-row>
                     </div>
                   </ion-label>

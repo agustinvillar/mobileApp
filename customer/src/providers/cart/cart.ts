@@ -84,35 +84,17 @@ export class CartProvider {
       let subtotal;
       if(itemIsTA && item.priceTA && item.priceTA>0){
         subtotal = item.priceTA;
-        if(item.promotions && item.promotions.activated && item.promotions.takeAway){
-          subtotal = item.priceWithDiscountTA
-        }
-        else if(store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.takeAway)
+        if(item.priceTA == item.priceWithDiscountTA)
+          subtotal = item.priceTA;
+        else if(item.priceTA > item.priceWithDiscountTA)
           subtotal = item.priceWithDiscountTA;
-        else{
-          if(store && store.categoryStore){
-            let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-            if(cat.promotions && cat.promotions.activated && cat.promotions.takeAway){
-                subtotal = item.priceWithDiscountTA
-            }
-          }
-        }
       }
       else{
         subtotal = item.price;
-        if(item.promotions && item.promotions.activated && item.promotions.table){
+        if(item.price == item.priceWithDiscount)
+          subtotal = item.price;
+        else if(item.price > item.priceWithDiscount)
           subtotal = item.priceWithDiscount;
-        }
-        else if(store.generalPromotion && store.generalPromotion.activated && store.generalPromotion.table)
-          subtotal = item.priceWithDiscount;
-        else{
-          if(store && store.categoryStore){
-            let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-            if(cat.promotions && cat.promotions.activated && cat.promotions.table){
-                subtotal = item.priceWithDiscount
-            }
-          }
-        }
       }
       if (options && options.length) {
         options.forEach(opt => {

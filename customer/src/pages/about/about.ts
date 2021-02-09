@@ -749,13 +749,25 @@ export class AboutPage {
 
   calculatePriceIfDiscount(items, promotion) {
     for (let item of items) {
-      if (item.promotions && item.promotions.activated) {
+      if (item.promotions && item.promotions.activated && item.promotions.table) {
         item.priceWithDiscount = (item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+        item.priceWithDiscountTA = item.priceTA;
+      }
+      else if(item.promotions && item.promotions.activated && item.promotions.takeAway){
+        item.priceWithDiscount = item.price;
         item.priceWithDiscountTA = (item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
       }
-      else if(promotion){
+      else if(promotion && promotion.table){
         item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+        item.priceWithDiscountTA = item.priceTA;
+      }
+      else if(promotion && promotion.takeAway){
+        item.priceWithDiscount = item.price;
         item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
+      }
+      else{
+        item.priceWithDiscount = item.price;
+        item.priceWithDiscountTA = item.priceTA;
       }
     }
   }
