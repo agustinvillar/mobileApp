@@ -54,7 +54,8 @@
             <ion-row *ngIf="store.activePromotion" class="card-badge-container">
               <span>{{ store.activePromotion.discount }} descuento</span>
             </ion-row>
-            <ion-row *ngIf="store.activeGift && !store.activePromotion && !store.activeCoupon">
+            <ion-row
+              *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift && !store.activePromotion && !store.activeCoupon">
               <span>Plato de regalo</span>
             </ion-row>
           </div>

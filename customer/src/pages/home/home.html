@@ -51,6 +51,7 @@
       *ngIf="processedStoreList" 
       [stores]="processedStoreList" 
       [title]="'restaurantes cercanos:'"
+      [navigation]="navigation"
       (storeClicked)="seeDetails($event)"
     ></storesList>
   </ion-grid>

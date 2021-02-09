@@ -38,7 +38,7 @@
             <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
               Cupón
             </ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeGift" class="info-badge" color="servido">
+            <ion-badge *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && isOpen && store.hasAvailability && store.activeGift" class="info-badge" color="servido">
               Plato de regalo
             </ion-badge>
           </ion-col>
@@ -74,7 +74,7 @@
           <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
             Cupón
           </ion-badge>
-          <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeGift" class="info-badge" color="servido">
+          <ion-badge *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && isOpen && store.hasAvailability && store.activeGift" class="info-badge" color="servido">
             Plato de regalo
           </ion-badge>
         </ion-col>
@@ -94,7 +94,7 @@
       <div *ngIf="infoFilter == filters.info" class="info-container">
         <div class="store-info">
           <ion-row class="promotions-row">
-            <div *ngIf="store.activeGift">
+            <div *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift">
               <ion-chip>
                 <ion-label>{{ store.activeGift.description }} </ion-label>
               </ion-chip>

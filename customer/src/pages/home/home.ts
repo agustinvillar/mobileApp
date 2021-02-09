@@ -374,13 +374,13 @@ export class HomePage {
   }
 
   async seeDetails(store) {
-    if(this.navigation === 0)
+    if (this.navigation === 0)
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListBooking', 'HOME');
-    if(this.navigation === 1)
+    if (this.navigation === 1)
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListTable', 'HOME');
-    if(this.navigation === 2)
+    if (this.navigation === 2)
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListTakeAway', 'HOME');
-    if(this.navigation === 3)
+    if (this.navigation === 3)
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListMarket', 'HOME');
     await this.showLoader();
     if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
@@ -896,8 +896,8 @@ export class HomePage {
         this.promoStores.push(store);
         continue;
       }
-      if(this.storeProvider.hasActiveValidGifts(store)) {
-        this.promoStores.push(store);
+      if ((this.navigation == 0 || this.navigation == 1) && this.storeProvider.hasActiveValidGifts(store)) {
+         this.promoStores.push(store);
         continue;
       }
 
@@ -1243,21 +1243,21 @@ export class HomePage {
       await this.sortStoresByDistance();
     }
     this.processedStoreList = this.filteredStoreList;
-    if(this.user && !this.user.menooUser){
+    if (this.user && !this.user.menooUser) {
       this.removeTestingStores();
     }
-    else if(!this.user){
+    else if (!this.user) {
       this.removeTestingStores();
     }
     this.checkEmptyList();
   }
 
-  removeTestingStores(){
-    let index = this.processedStoreList.map((s)=> {return s.id;}).indexOf(TEST_MENOO_ID);
-    let index2 = this.processedStoreList.map((s)=> {return s.id;}).indexOf(CHRIST_REST_ID);
-    if(this.processedStoreList[index])
+  removeTestingStores() {
+    let index = this.processedStoreList.map((s) => { return s.id; }).indexOf(TEST_MENOO_ID);
+    let index2 = this.processedStoreList.map((s) => { return s.id; }).indexOf(CHRIST_REST_ID);
+    if (this.processedStoreList[index])
       this.processedStoreList.splice(index, 1);
-    if(this.processedStoreList[index2])
+    if (this.processedStoreList[index2])
       this.processedStoreList.splice(index2, 1);
   }
 
