@@ -270,6 +270,10 @@ export class PayTACheckoutPage {
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
   }
 
+  toFixed(number){
+   return Number(number).toFixed();
+  }
+
   blurEvent(ev) {
     if (ev) {
       this.platform.registerBackButtonAction(() => {

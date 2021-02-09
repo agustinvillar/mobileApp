@@ -889,6 +889,7 @@ export class HomePage {
     for (let i = 0; i < this.filteredStoreList.length; i++) {
       let storePushed = false;
       const store: Store = this.filteredStoreList[i];
+      store.activePromotion = null;
 
       // search for active coupons
       if (this.offerCuponProvider.hasActiveCoupons(store)) {
@@ -962,16 +963,16 @@ export class HomePage {
             break;
           }
         }
-      } else if (!storePushed) {        
+      } else if (!storePushed) {
         for (let i = 0; i < store.categoryStore.length; i++) {
           const category = store.categoryStore[i];
-          if (category.promotions && category.promotions.activated && category.promotions.takeAway && this.navigation === 2 && category.isActive !== false) {
+          if (category.promotions && category.promotions.activated && category.promotions.takeAway && this.navigation === 2 && category.isActive) {
             this.promoStores.push(store);
             store.activePromotion = category.promotions;
             storePushed = true;
             break;
           }
-          else if(category.promotions && category.promotions.activated && category.promotions.table && this.navigation !== 2 && category.isActive !== false){
+          else if(category.promotions && category.promotions.activated && category.promotions.table && this.navigation !== 2 && category.isActive){
             this.promoStores.push(store);
             store.activePromotion = category.promotions;
             storePushed = true;
