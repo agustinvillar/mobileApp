@@ -148,7 +148,7 @@
             <ion-col>{{ item.name}}</ion-col>
             <ion-col class="unset-grow text-price">
               <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
-              ${{ item.subTotal.toFixed(2) }}
+              ${{ item.subTotal }}
             </ion-col>
           </ion-row>
           <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
