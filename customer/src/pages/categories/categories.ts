@@ -144,10 +144,10 @@ export class CategoriesPage {
             category = categories.find(c => {
               return c.id == cat.catId;
             });
-            if(cat.promotions && cat.promotions.activated)
-            promotions = cat.promotions;
-            else if(this.store.generalPromotion && this.store.generalPromotion.activated)
-            promotions = this.store.generalPromotion;
+            if(cat.promotions && cat.promotions.activated && cat.promotions.table)
+              promotions = cat.promotions;
+            else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+              promotions = this.store.generalPromotion;
             items = this.itemProvider.loadAllItems(items, cat.items, this.allItems, this.store);
             this.calculatePriceIfDiscount(items, promotions);
             if (category) {
@@ -218,9 +218,9 @@ export class CategoriesPage {
       });
     }
     for (let category of categoryStoreArray) {
-      if(category.promotions && category.promotions.activated)
+      if(category.promotions && category.promotions.activated && category.promotions.table)
         promotions = category.promotions;
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated)
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
         promotions = this.store.generalPromotion;
       let items = this.allItems.sort((a, b) => {
         return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
@@ -440,7 +440,7 @@ export class CategoriesPage {
 
   calculatePriceIfDiscount(items, promotion) {
     for (let item of items) {
-      if (item.promotions && item.promotions.activated) {
+      if (item.promotions && item.promotions.activated && item.promotions.table) {
         item.priceWithDiscount = (item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
         item.priceWithDiscountTA = (item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
       }
