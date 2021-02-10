@@ -356,7 +356,7 @@
                 </ion-col>
               </ion-row>
               <div>
-                <ion-col *ngIf="category.promotion && category.promotion.activated && category.promotion.takeAway && (navigation == 2 || navigation == 3)">
+                <ion-col *ngIf="category.promotion && category.promotion.activated && category.promotion.takeAway && navigation == 2">
                   <ion-chip color="primary" outline="true">
                     <ion-label>{{ category.promotion.discount }} de descuento</ion-label>
                   </ion-chip>
@@ -376,19 +376,19 @@
                 </ion-col>
                 <div *ngIf="navigation != 0">
                   <ion-col class="unset-grow"
-                    *ngIf="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table)) && item.priceWithDiscount !== item.price">
+                    *ngIf="item.price > item.priceWithDiscount">
                     ${{ item.priceWithDiscount }}</ion-col>
                   <ion-col
-                    [style.text-decoration]="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table)) && item.priceWithDiscount !== item.price ? 'line-through' : 'none'"
+                    [style.text-decoration]="item.price > item.priceWithDiscount ? 'line-through' : 'none'"
                     class="unset-grow">${{ item.price }}
                   </ion-col>
                 </div>
                 <div *ngIf="navigation == 0">
                   <ion-col class="unset-grow"
-                    *ngIf="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table)) && !store.notShowPriceBooking && item.priceWithDiscount !== item.price">
+                    *ngIf="!store.notShowPriceBooking && item.price > item.priceWithDiscount">
                     ${{ item.priceWithDiscount }}</ion-col>
                   <ion-col
-                    [style.text-decoration]="((item.promotions && item.promotions.activated && item.promotions.table) || (category.promotion && category.promotion.activated && category.promotion.table)) && item.priceWithDiscount !== item.price ? 'line-through' : 'none'"
+                    [style.text-decoration]="item.price > item.priceWithDiscount ? 'line-through' : 'none'"
                     *ngIf="!store.notShowPriceBooking" class="unset-grow">${{ item.price }}</ion-col>
                 </div>
               </ion-row>
@@ -420,16 +420,16 @@
                         <ion-row>
                           <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
                           <ion-col class="unset-grow"
-                            *ngIf="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && (!item.priceTA || item.priceTA<=0) && item.priceWithDiscount !== item.price">
+                            *ngIf="item.price > item.priceWithDiscount && (!item.priceTA || item.priceTA<=0)">
                             ${{ item.priceWithDiscount }}</ion-col>
                           <ion-col class="unset-grow"
-                            *ngIf="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && (item.priceTA && item.priceTA > 0) && item.priceWithDiscountTA !== item.priceTA">
+                            *ngIf="item.priceTA > item.priceWithDiscountTA && (item.priceTA && item.priceTA > 0)">
                             ${{ item.priceWithDiscountTA }}</ion-col>
                           <ion-col
-                            [style.text-decoration]="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && item.priceWithDiscount !== item.price ? 'line-through' : 'none'"
+                            [style.text-decoration]="item.price > item.priceWithDiscount ? 'line-through' : 'none'"
                             *ngIf="!item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col>
                           <ion-col
-                            [style.text-decoration]="((item.promotions && item.promotions.activated && item.promotions.takeAway) || (category.promotion && category.promotion.activated && category.promotion.takeAway)) && item.priceWithDiscountTA !== item.priceTA ? 'line-through' : 'none'"
+                            [style.text-decoration]="item.priceTA > item.priceWithDiscountTA ? 'line-through' : 'none'"
                             *ngIf="item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col>
                         </ion-row>
                       </div>
