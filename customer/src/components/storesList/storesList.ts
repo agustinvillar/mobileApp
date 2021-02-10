@@ -8,6 +8,7 @@ import { Store } from '../../models/store';
 export class StoresListComponent {
   @Input('stores') stores: Store[] = [];
   @Input('title') title: string = 'restaurantes:';
+  @Input('navigation') navigation: number;
   @Output() storeClicked = new EventEmitter<Store>();
 
   constructor() {}
