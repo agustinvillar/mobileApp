@@ -203,7 +203,11 @@ export class ItemPage {
         this.priceTotal += Number(Number(options.selectedUnique.price).toFixed(2));
       }
     });
-    (this.priceTotal *= Number(this.quantity)).toFixed(2);
+    Number((this.priceTotal *= Number(this.quantity)).toFixed(2)).toFixed(2);
+  }
+
+  returnPriceTotal(){
+   return Number(this.priceTotal).toFixed(2);
   }
 
   // check si el plato sigue activo
