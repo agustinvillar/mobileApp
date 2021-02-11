@@ -32,7 +32,6 @@ import moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
 import { Facebook } from '@ionic-native/facebook';
-import { GooglePlus } from '@ionic-native/google-plus';
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { OfferCuponProvider } from '../offerCupon/offerCupon';
 import { ItemProvider } from '../item/item';
@@ -80,7 +79,7 @@ export class UserProvider {
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
-    public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
+    public platform: Platform, public srIntegrationProvider: SRIntegrationProvider,
     public itemProvider: ItemProvider
   ) {
     this.userCollection = this.afs.collection<User>('customers');
@@ -181,7 +180,6 @@ export class UserProvider {
     this.loggedIn = false;
     await this.afAuth.auth.signOut();
 
-    this.googlePlus.logout().catch(e => console.log('Error logout from Google', e));
     const fbStatus = await this.facebook.getLoginStatus();
     if (fbStatus.status === 'connected') { this.facebook.logout().catch(e => console.log('Error logout from Facebook', e)); }
   }

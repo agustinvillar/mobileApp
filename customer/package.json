@@ -37,7 +37,6 @@
     "@ionic-native/firebase": "^4.20.0",
     "@ionic-native/firebase-analytics": "^4.20.0",
     "@ionic-native/geolocation": "^4.7.0",
-    "@ionic-native/google-plus": "^4.20.0",
     "@ionic-native/in-app-browser": "^4.20.0",
     "@ionic-native/keyboard": "^4.20.0",
     "@ionic-native/launch-navigator": "^4.20.0",
@@ -85,7 +84,6 @@
     "cordova-plugin-firebase-analytics": "^4.4.1",
     "cordova-plugin-firebasex": "^7.0.2",
     "cordova-plugin-geolocation": "^2.4.3",
-    "cordova-plugin-googleplus": "^8.5.0",
     "cordova-plugin-hms-location": "file:../../../../Downloads/cordova-plugin-hms-location",
     "cordova-plugin-hms-push": "file:../../../../Downloads/cordova-plugin-hms-push 3",
     "cordova-plugin-inappbrowser": "^3.2.0",
@@ -217,11 +215,6 @@
         "TRANSLATION_PATH": "translations/app/"
       },
       "cordova-plugin-background-mode": {},
-      "cordova-plugin-googleplus": {
-        "REVERSED_CLIENT_ID": "com.googleusercontent.apps.713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b",
-        "PLAY_SERVICES_VERSION": "15.0.1",
-        "WEB_APPLICATION_CLIENT_ID": "713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com"
-      },
       "cordova-plugin-facebook4": {
         "APP_ID": "685918259010029",
         "APP_NAME": "MenooApp",

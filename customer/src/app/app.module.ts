@@ -141,7 +141,6 @@ import { Device } from '@ionic-native/device';
 import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import { Facebook } from '@ionic-native/facebook';
-import { GooglePlus } from '@ionic-native/google-plus';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
@@ -422,7 +421,6 @@ import { StoresListComponent } from '../components/storesList/storesList';
     IntervalsProvider,
     NetworkProvider,
     Facebook,
-    GooglePlus,
     NewsProvider,
     AnalyticsProvider,
     ApprateProvider,

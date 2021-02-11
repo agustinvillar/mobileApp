@@ -8,7 +8,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { Subscription } from 'rxjs';
 
 
-declare var google;
+declare let HWMapJsSDK: any;
 
 //@IonicPage()
 @Component({
@@ -57,19 +57,12 @@ export class StoreMapPage {
   }
 
   loadMap(position: Geoposition){
-    let latitude = position.coords.latitude;
-    let longitude = position.coords.longitude;
-    
     // create a new map by passing HTMLElement
     let mapEle: HTMLElement = document.getElementById('map');
-
-    // create LatLng object
-    let myLatLng = {lat: latitude, lng: longitude};
-
-    // create map
-    this.map = new google.maps.Map(mapEle, {
-      center: myLatLng,
-      zoom: 12
-    });
+    var mapOptions: any = {};
+    mapOptions.center = { lat: position.coords.latitude, lng: position.coords.longitude };
+    mapOptions.zoom = 12;
+    mapOptions.language = 'ENG';
+    this.map = new HWMapJsSDK.HWMap(document.getElementById('map'), mapOptions);
   }
 }

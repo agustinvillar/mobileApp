@@ -34,7 +34,6 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { MaphmsPage } from '../maphms/maphms';
-declare var google: any;
 declare let HWMapJsSDK: any;
 
 @Component({
@@ -535,15 +534,10 @@ export class AboutPage {
     // create LatLng object
     let myLatLng = { lat: latitude, lng: longitude };
 
-    let icon = {
-      url: "assets/icon/menoo_map_marker.svg",
-      anchor: new google.maps.Point(25, 50),
-      scaledSize: new google.maps.Size(50, 50)
-    }
       this.marker = new HWMapJsSDK.HWMarker({
         map: this.map,
         position: myLatLng,
-        icon: icon
+        icon: "assets/icon/menoo_map_marker.svg"
       });
   }
 
