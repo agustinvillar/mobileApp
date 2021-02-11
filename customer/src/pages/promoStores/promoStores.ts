@@ -10,7 +10,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LoadingProvider } from '../../providers/loading/loading';
 
 import { AboutPage } from '../about/about';
-import { MapPage } from '../map/map';
+import { MaphmsPage } from '../maphms/maphms';
 
 @Component({
   selector: 'page-promoStores',
@@ -49,6 +49,6 @@ export class PromoStoresPage {
 
   storesMap() {
     this.analyticsProvider.logButtonClicked('mn_seeRestaurantsMap', 'HOME');
-    this.nav.push(MapPage, { stores: this.stores });
+    this.nav.push(MaphmsPage, { stores: this.stores });
   }
 }

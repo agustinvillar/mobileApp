@@ -6,7 +6,6 @@ import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
-import { MapPage } from '../map/map';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import * as moment from 'moment';
 import { Store } from '../../models/store';
@@ -34,7 +33,9 @@ import { LoginPage } from '../login/login';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { MaphmsPage } from '../maphms/maphms';
 declare var google: any;
+declare let HWMapJsSDK: any;
 
 @Component({
   selector: 'page-about',
@@ -92,6 +93,7 @@ export class AboutPage {
   allItems: Array<Item>;
   prevMenu: any;
   itemSubscription: Subscription;
+  marker: any;
 
   readonly filters = {
     info: 'info',
@@ -516,51 +518,33 @@ export class AboutPage {
   }
 
   goToMap(store) {
-    this.nav.push(MapPage, { store: store });
+    this.nav.push(MaphmsPage, { store: store });
   }
 
   initializeMap() {
     let latitude = this.store.lat;
     let longitude = this.store.long;
-
+    var mapOptions: any = {};
+    mapOptions.center = { lat: latitude, lng: longitude };
+    mapOptions.zoom = 15;
+    mapOptions.language = 'ENG';
     // create a new map by passing HTMLElement
     let mapEle: HTMLElement = document.getElementById('map_canvas_store');
+    this.map = new HWMapJsSDK.HWMap(mapEle, mapOptions);
 
     // create LatLng object
     let myLatLng = { lat: latitude, lng: longitude };
-    var myOptions = {
-      zoom: 15,
-      center: myLatLng,
-      mapTypeControlOptions: {
-        mapTypeIds: []
-      }, // here´s the array of controls
-      disableDefaultUI: true, // a way to quickly hide all controls
-      mapTypeControl: true,
-      scaleControl: true,
-      zoomControl: false,
-      zoomControlOptions: {
-        style: google.maps.ZoomControlStyle.SMALL
-      },
-      mapTypeId: google.maps.MapTypeId.ROADMAP
-    };
-
-    this.map = new google.maps.Map(mapEle, myOptions);
 
     let icon = {
       url: "assets/icon/menoo_map_marker.svg",
       anchor: new google.maps.Point(25, 50),
       scaledSize: new google.maps.Size(50, 50)
     }
-
-    google.maps.event.addListenerOnce(this.map, 'idle', () => {
-      let marker = new google.maps.Marker({
-        position: myLatLng,
+      this.marker = new HWMapJsSDK.HWMarker({
         map: this.map,
+        position: myLatLng,
         icon: icon
       });
-      marker.setMap(this.map);
-      mapEle.classList.add('show-map');
-    });
   }
 
   redirectInstagram() {

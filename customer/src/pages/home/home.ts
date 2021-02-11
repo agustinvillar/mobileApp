@@ -9,7 +9,6 @@ import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
-import { MapPage } from '../map/map';
 import { User } from "../../models/user";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
@@ -396,7 +395,7 @@ export class HomePage {
   }
 
   goToMap() {
-    this.nav.push(MapPage);
+    this.nav.push(MaphmsPage);
   }
 
   filterByFav() {
@@ -835,7 +834,7 @@ export class HomePage {
 
   restauratsMap() {
     this.analyticsProvider.logButtonClicked('mn_seeRestaurantsMap', 'HOME');
-    this.nav.push(MapPage, { stores: this.processedStoreList });
+    this.nav.push(MaphmsPage, { stores: this.processedStoreList });
   }
 
   orderByCloser() {

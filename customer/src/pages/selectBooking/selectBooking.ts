@@ -3,7 +3,6 @@ import { NavController, MenuController, Events, Platform, ModalController } from
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
-import { MapPage } from "../map/map";
 import { AboutPage } from "../about/about";
 import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
@@ -29,6 +28,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { BOOKING_JOIN_SUCCESS, REFUND_ERROR, SWAL_GIVE_BOOKING_AWAY, SWAL_BOOKING_JOIN, SWAL_BOOKING_CANCEL_ERROR } from '../../providers/errors';
+import { MaphmsPage } from '../maphms/maphms';
 
 declare var cordova: any;
 
@@ -258,7 +258,7 @@ export class SelectBookingPage {
     });
   }
   goToMap(store) {
-    this.nav.push(MapPage, { bookingStore: store });
+    this.nav.push(MaphmsPage, { bookingStore: store });
   }
 
   async shareBooking(booking) {

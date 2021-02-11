@@ -9,13 +9,6 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { AboutPage } from '../about/about';
 declare let HWMapJsSDK: any;
 
-/**
- * Generated class for the MaphmsPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
-
 @Component({
   selector: 'page-maphms',
   templateUrl: 'maphms.html',

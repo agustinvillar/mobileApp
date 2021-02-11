@@ -264,25 +264,6 @@ export class MyApp {
     if (!this.isOAuthLogin) {
       if (authData) {
         try {
-          const error: ErrorLog = {
-            error: JSON.stringify(authData),
-            userId: authData.email || null,
-            page: "appComponents",
-            function: "tryToAuthenticate",
-            module: "mobileApp",
-            type: 'loginWithGoogle AuthData'
-          }
-          this.logProvider.addError(error);
-          let token = await this.generalProvider.getJsonWebToken();
-          const error2: ErrorLog = {
-            error: JSON.stringify(token),
-            userId: authData.email || null,
-            page: "appComponents",
-            function: "tryToAuthenticate",
-            module: "mobileApp",
-            type: 'loginWithGoogle Token'
-          }
-          this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
           await this.logout();

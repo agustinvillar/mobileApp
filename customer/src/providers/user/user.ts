@@ -503,28 +503,6 @@ export class UserProvider {
     }
   }
 
-  async loginWithGoogle(linkAccounts: boolean = false) {
-    this.loadingProvider.present();
-    try {
-      this.events.publish("user:oAuthLogin", true);
-      const res = await this.googlePlus.login(GOOGLE_LOGIN_OPTIONS);
-      const googleCredential = firebase.auth.GoogleAuthProvider.credential(res.idToken);
-      const result = await firebase.auth().signInWithCredential(googleCredential);
-      return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
-    } catch (error) {
-      const err: ErrorLog = {
-        error: JSON.stringify(error),
-        userId: null,
-        page: "userProvider",
-        function: "loginWithGoogle",
-        module: "mobileApp",
-        type: 'loginWithGoogle'
-      }
-      this.logProvider.addError(error);
-      this.showLoginError(error);
-    }
-  }
-
   async loginWithApple(linkAccounts: boolean = false) {
     return await this.loginWithFirebaseOAuth(
       new firebase.auth.OAuthProvider(this.OAUTH_APPLE),
@@ -583,9 +561,7 @@ export class UserProvider {
       );
 
       let existingAccount;
-      if (providers[0] === this.OAUTH_GOOGLE) {
-        existingAccount = await this.loginWithGoogle(true);
-      } else if (providers[0] === this.OAUTH_APPLE) {
+      if (providers[0] === this.OAUTH_APPLE) {
         existingAccount = await this.loginWithApple(true);
       }
       await existingAccount.user.linkWithCredential(this.currentFbCredential);
