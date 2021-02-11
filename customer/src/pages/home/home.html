@@ -28,6 +28,8 @@
       [stores]="processedStoreList"
       [quantity]="RECOMMENDED_QUANTITY"
       [options]="recommendedOptions"
+      [isTakeAway]="(navigation == 2 || navigation == 3)"
+      [isBooking]="(navigation == 0 || navigation == 1)"
     >          
     </recommendedItems>
 

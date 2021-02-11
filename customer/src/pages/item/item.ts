@@ -271,11 +271,18 @@ export class ItemPage {
   }
 
   loadPriceTotal() {
+    
     if(this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0){
       if(this.item.priceTA > this.item.priceWithDiscountTA)
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
       else
         this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+    }
+    else if(this.isTakeAway && this.isBooking){
+      if(this.item.price > this.item.priceWithDiscount)
+        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
+      else
+        this.priceTotal = Number(Number(this.item.price).toFixed(2));
     }
     else{
       if(this.item.price > this.item.priceWithDiscount)

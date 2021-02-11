@@ -16,6 +16,8 @@ export class RecommendedItemsComponent {
 
   @Input('stores') stores: Store[];
   @Input('item') item: Item;
+  @Input('isTakeAway') isTakeAway: boolean;
+  @Input('isBooking') isBooking: boolean;
   @Input('quantity') quantity: number = this.DEFAULT_RECOMMENDED_QUANTITY;
   @Input('options') options: {
     mainTitle?: string,
@@ -37,23 +39,44 @@ export class RecommendedItemsComponent {
       if (!this.stores) return;
       if (this.stores.length > 1) {
         this.recommendedItems = await this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser(), this.userProvider.getNavigation());
-      } else {
-        this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation());
-          if (this.recommendedItems) {
-            for (let i = 0; i < this.recommendedItems.length; i++) {
-              const recommended = this.recommendedItems[i];
-              recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
-              let store = await this.stores.find(s=> s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
-              if(recommended.promotions && recommended.promotions.activated)
-                this.calculatePriceIfDiscount(recommended, recommended.promotions);
-              else if(store && store.generalPromotion && store.generalPromotion.activated){
-                recommended.hasStoreActivePromotion = true;
-                this.calculatePriceIfDiscount(recommended, store.generalPromotion);
-              }
-              else if(recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated)
-                this.calculatePriceIfDiscount(recommended, recommended.categoryStore.promotions);
+        if (this.recommendedItems) {
+          for (let i = 0; i < this.recommendedItems.length; i++) {
+            const recommended = this.recommendedItems[i];
+            recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
+            let store = await this.stores.find(s => s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
+            if (recommended.promotions && recommended.promotions.activated)
+              this.calculatePriceIfDiscount(recommended, recommended.promotions);
+            else if (recommended.categoryStore && recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated)
+              this.calculatePriceIfDiscount(recommended, recommended.categoryStore.promotions);
+            else if (store && store.generalPromotion && store.generalPromotion.activated) {
+              recommended.hasStoreActivePromotion = true;
+              this.calculatePriceIfDiscount(recommended, store.generalPromotion);
+            }
+            else {
+              this.calculatePriceIfDiscount(recommended, null);
             }
           }
+        }
+      } else {
+        this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation());
+        if (this.recommendedItems) {
+          for (let i = 0; i < this.recommendedItems.length; i++) {
+            const recommended = this.recommendedItems[i];
+            recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
+            let store = await this.stores.find(s => s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
+            if (recommended.promotions && recommended.promotions.activated)
+              this.calculatePriceIfDiscount(recommended, recommended.promotions);
+            else if (recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated)
+              this.calculatePriceIfDiscount(recommended, recommended.categoryStore.promotions);
+            else if (store && store.generalPromotion && store.generalPromotion.activated) {
+                recommended.hasStoreActivePromotion = true;
+                this.calculatePriceIfDiscount(recommended, store.generalPromotion);
+            }
+            else{
+              this.calculatePriceIfDiscount(recommended, null);
+            }
+          }
+        }
       }
     }, 500);
   }
@@ -67,9 +90,19 @@ export class RecommendedItemsComponent {
   }
 
   calculatePriceIfDiscount(item, promotion) {
-      if(promotion){
+    if (promotion) {
+      if (promotion.table && ((!this.isTakeAway && this.isBooking) || (this.isTakeAway && this.isBooking) || (!this.isTakeAway && !this.isBooking))) {
         item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
-        item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
+        item.priceWithDiscountTA = item.priceTA;
       }
+      else if (promotion.takeAway && (this.isTakeAway && !this.isBooking)) {
+        item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+        item.priceWithDiscount = item.price;
+      }
+    }
+    else {
+      item.priceWithDiscountTA = item.priceTA;
+      item.priceWithDiscount = item.price;
+    }
   }
 }

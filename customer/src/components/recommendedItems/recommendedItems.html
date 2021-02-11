@@ -20,44 +20,28 @@
       <div *ngIf="options.showPrice" class="recommended-price">
         <p *ngIf="
           (!options.isTA || !recommended.priceTA || recommended.priceTA<=0) && 
-          (
-            (recommended.promotions && recommended.promotions.activated) || 
-            (recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated) ||
-            (recommended.hasStoreActivePromotion)
-          )"
+          (recommended.price > recommended.priceWithDiscount)"
         >
           ${{ recommended.priceWithDiscount }}
         </p>
         
         <p *ngIf="
           (!options.isTA || !recommended.priceTA || recommended.priceTA<=0) && 
-          (
-            (!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && 
-            (!recommended.categoryStore.promotions || (recommended.categoryStore.promotions && !recommended.categoryStore.promotions.activated)) &&
-            (!recommended.hasStoreActivePromotion)
-          )"
+          (recommended.price == recommended.priceWithDiscount)"
         >
           ${{ recommended.price }}
         </p>
 
         <p *ngIf="
           (options.isTA && recommended.priceTA && recommended.priceTA>0) && 
-          (
-            (recommended.promotions && recommended.promotions.activated) || 
-            (recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated) ||
-            (recommended.hasStoreActivePromotion)
-          )"
+          (recommended.priceTA > recommended.priceWithDiscountTA)"
         >
           ${{ recommended.priceWithDiscountTA }}
         </p>
 
         <p *ngIf="
           (options.isTA && recommended.priceTA && recommended.priceTA>0) && 
-          (
-            (!recommended.promotions || (recommended.promotions && !recommended.promotions.activated)) && 
-            (!recommended.categoryStore.promotions || (recommended.categoryStore.promotions && !recommended.categoryStore.promotions.activated)) &&
-            (!recommended.hasStoreActivePromotion)
-          )"
+          (recommended.priceTA == recommended.priceWithDiscountTA)"
         >
           ${{ recommended.priceTA }}
         </p>
