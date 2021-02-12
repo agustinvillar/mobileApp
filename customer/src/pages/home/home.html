@@ -39,8 +39,8 @@
     </div>
 
     <div class="filters-container">
-      <ion-row>        
-        <ion-col class="link">        
+      <ion-row>
+        <ion-col class="link">
           <span (tap)="showCategoriesFilters()">
             buscar por categoría
           </span>
@@ -58,6 +58,7 @@
       *ngIf="processedStoreList" 
       [stores]="processedStoreList" 
       [title]="'restaurantes cercanos:'"
+      [navigation]="navigation"
       (storeClicked)="seeDetails($event)"
     ></storesList>
   </ion-grid>
