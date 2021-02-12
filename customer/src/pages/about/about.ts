@@ -28,12 +28,13 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
-import { Market, Keyboard } from 'ionic-native';
+import { Keyboard } from 'ionic-native';
 import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, ERROR_MENU_NOT_AVAILABLE } from '../../providers/errors';
 import { LoginPage } from '../login/login';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { Market } from '../../models/market';
 declare var google: any;
 
 @Component({
@@ -624,8 +625,9 @@ export class AboutPage {
       this.nav.push(ItemPage, {
         item: item,
         store: this.store,
-        isTakeAway: this.navigation == 2,
-        isMarket: this.navigation == 3
+        isTakeAway: this.navigation == 2, 
+        market:this.marketPlace, 
+        immediateTA:this.immediateTA,
       })
     } else {
       return;

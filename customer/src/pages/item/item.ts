@@ -20,6 +20,7 @@ import { RestoMenu } from '../../models/restoMenu';
 import { CategoryProvider } from '../../providers/category/category';
 import { RestoMenuByType } from '../../models/restoMenuByType';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { Market } from '../../models/market';
 
 
 @Component({
@@ -40,6 +41,7 @@ export class ItemPage {
   isTakeAway: any;
   isBooking: any;
   immediateTA: boolean;
+  marketPlace:Market;
   hasActiveOptions: boolean = false;
   itemOptions: Array<ItemVariable> = [];
   bookingRef: any;
@@ -77,8 +79,7 @@ export class ItemPage {
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     this.immediateTA = navParams.get('immediateTA');
-    this.isMarket = navParams.get('isMarket');
-    this
+    this.isMarket = navParams.get('market');
     this.checkAvailableItem();
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -159,7 +160,7 @@ export class ItemPage {
   }
 
   goToCart() {
-    let data = { isTakeAway: this.isTakeAway, store: this.store, immediateTA: this.immediateTA };
+    let data = { isTakeAway: this.isTakeAway, store: this.store,market:this.marketPlace, immediateTA: this.immediateTA };
     if (this.isBooking) {
       data["isBooking"] = true;
       data["bookingRef"] = this.bookingRef;
