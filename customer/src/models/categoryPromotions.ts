@@ -4,5 +4,6 @@ export class CategoryPromotions {
     name?: string;
     takeAway?: boolean;
     table?: boolean;
+    market?: boolean;
     storeId?: string;
 }

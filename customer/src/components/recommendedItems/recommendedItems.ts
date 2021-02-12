@@ -18,6 +18,7 @@ export class RecommendedItemsComponent {
   @Input('item') item: Item;
   @Input('isTakeAway') isTakeAway: boolean;
   @Input('isBooking') isBooking: boolean;
+  @Input('isMarket') isMarket: boolean;
   @Input('quantity') quantity: number = this.DEFAULT_RECOMMENDED_QUANTITY;
   @Input('options') options: {
     mainTitle?: string,
@@ -91,18 +92,26 @@ export class RecommendedItemsComponent {
 
   calculatePriceIfDiscount(item, promotion) {
     if (promotion) {
-      if (promotion.table && ((!this.isTakeAway && this.isBooking) || (this.isTakeAway && this.isBooking) || (!this.isTakeAway && !this.isBooking))) {
+      if (promotion.table && ((!this.isTakeAway && this.isBooking) || (this.isTakeAway && this.isBooking) || (!this.isTakeAway && !this.isBooking && !this.isMarket))) {
         item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
         item.priceWithDiscountTA = item.priceTA;
+        item.priceWithDiscountMarket = item.priceTA
       }
       else if (promotion.takeAway && (this.isTakeAway && !this.isBooking)) {
         item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
         item.priceWithDiscount = item.price;
+        item.priceWithDiscountMarket = item.priceTA;
+      }
+      else if(promotion.market && this.isMarket){
+        item.priceWithDiscountTA = item.priceTA;
+        item.priceWithDiscount = item.price;
+        item.priceWithDiscountMarket = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
       }
     }
     else {
       item.priceWithDiscountTA = item.priceTA;
       item.priceWithDiscount = item.price;
+      item.priceWithDiscountMarket = item.priceTA;
     }
   }
 }

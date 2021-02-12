@@ -290,14 +290,22 @@ export class AboutPage {
             category = categories.find(c => {
               return c.id == cat.catId;
             });
-            if(cat.promotions && cat.promotions.activated && cat.promotions.table && (this.navigation == 1 || this.navigation == 0))
-              promotions = cat.promotions;
-            else if(cat.promotions && cat.promotions.activated && cat.promotions.takeAway && (this.navigation == 2 || this.navigation == 3))
-              promotions = cat.promotions;
-            else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table && (this.navigation == 1 || this.navigation == 0))
-              promotions = this.store.generalPromotion;
-            else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway && (this.navigation == 2 || this.navigation == 3))
-              promotions = this.store.generalPromotion;
+            if (cat.promotions && cat.promotions.activated) {
+              if (cat.promotions.table && (this.navigation == 1 || this.navigation == 0))
+                promotions = cat.promotions;
+              else if (cat.promotions.takeAway && this.navigation == 2)
+                promotions = cat.promotions;
+              else if (cat.promotions.market && this.navigation == 3)
+                promotions = cat.promotions;
+            }
+            else if (this.store.generalPromotion && this.store.generalPromotion.activated) {
+              if (this.store.generalPromotion.table && (this.navigation == 1 || this.navigation == 0))
+                promotions = this.store.generalPromotion;
+              else if (this.store.generalPromotion.takeAway && this.navigation == 2)
+                promotions = this.store.generalPromotion;
+              else if (this.store.generalPromotion.market && this.navigation == 3)
+                promotions = this.store.generalPromotion;
+            }
             items = this.itemProvider.loadAllItems(items, cat.items, this.allItems, this.store);
             this.calculatePriceIfDiscount(items, promotions);
             if (category) {
@@ -757,25 +765,44 @@ export class AboutPage {
   calculatePriceIfDiscount(items, promotion) {
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
-      if (item.promotions && item.promotions.activated && item.promotions.table && (this.navigation == 0 || this.navigation == 1)) {
-        item.priceWithDiscount = Number((item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2));
-        item.priceWithDiscountTA = item.priceTA;
+      if(item.promotions && item.promotions.activated){
+        if (item.promotions.table && (this.navigation == 0 || this.navigation == 1)) {
+          item.priceWithDiscount = Number((item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2));
+          item.priceWithDiscountTA = item.priceTA;
+          item.priceWithDiscountMarket = item.priceTA;
+        }
+        else if(item.promotions.takeAway && this.navigation == 2){
+          item.priceWithDiscount = item.price;
+          item.priceWithDiscountTA = Number((item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
+          item.priceWithDiscountMarket = item.priceTA;
+        }
+        else if(item.promotions.market && this.navigation == 3){
+          item.priceWithDiscount = item.price;
+          item.priceWithDiscountTA = item.priceTA;
+          item.priceWithDiscountMarket = Number((item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
+        }
       }
-      else if(item.promotions && item.promotions.activated && item.promotions.takeAway && (this.navigation == 2 || this.navigation == 3)){
-        item.priceWithDiscount = item.price;
-        item.priceWithDiscountTA = Number((item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
-      }
-      else if(promotion && promotion.table && (this.navigation == 0 || this.navigation == 1)){
-        item.priceWithDiscount = Number((item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2));
-        item.priceWithDiscountTA = item.priceTA;
-      }
-      else if(promotion && promotion.takeAway && (this.navigation == 2 || this.navigation == 3)){
-        item.priceWithDiscount = item.price;
-        item.priceWithDiscountTA = Number((item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
+      else if(promotion){
+        if(promotion.table && (this.navigation == 0 || this.navigation == 1)){
+          item.priceWithDiscount = Number((item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2));
+          item.priceWithDiscountTA = item.priceTA;
+          item.priceWithDiscountMarket = item.priceTA;
+        }
+        else if(promotion.takeAway && this.navigation == 2){
+          item.priceWithDiscount = item.price;
+          item.priceWithDiscountTA = Number((item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
+          item.priceWithDiscountMarket = item.priceTA;
+        }
+        else if(promotion.market && this.navigation == 3){
+          item.priceWithDiscount = item.price;
+          item.priceWithDiscountTA = item.priceTA;
+          item.priceWithDiscountMarket = Number((item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
+        }
       }
       else{
         item.priceWithDiscount = item.price;
         item.priceWithDiscountTA = item.priceTA;
+        item.priceWithDiscountMarket = item.priceTA;
       }
     }
   }

@@ -20,31 +20,43 @@
       <div *ngIf="options.showPrice" class="recommended-price">
         <p *ngIf="
           (!options.isTA || !recommended.priceTA || recommended.priceTA<=0) && 
-          (recommended.price > recommended.priceWithDiscount)"
+          (recommended.price > recommended.priceWithDiscount) && !isMarket"
         >
           ${{ recommended.priceWithDiscount }}
         </p>
         
         <p *ngIf="
           (!options.isTA || !recommended.priceTA || recommended.priceTA<=0) && 
-          (recommended.price == recommended.priceWithDiscount)"
+          (recommended.price == recommended.priceWithDiscount) && !isMarket"
         >
           ${{ recommended.price }}
         </p>
 
         <p *ngIf="
           (options.isTA && recommended.priceTA && recommended.priceTA>0) && 
-          (recommended.priceTA > recommended.priceWithDiscountTA)"
+          (recommended.priceTA > recommended.priceWithDiscountTA) && !isMarket"
         >
           ${{ recommended.priceWithDiscountTA }}
         </p>
 
         <p *ngIf="
           (options.isTA && recommended.priceTA && recommended.priceTA>0) && 
-          (recommended.priceTA == recommended.priceWithDiscountTA)"
+          (recommended.priceTA == recommended.priceWithDiscountTA) && !isMarket"
         >
           ${{ recommended.priceTA }}
         </p>
+        <p *ngIf="
+        (recommended.priceTA && recommended.priceTA>0) && 
+        (recommended.priceTA > recommended.priceWithDiscountMarket) && isMarket"
+      >
+        ${{ recommended.priceWithDiscountMarket }}
+      </p>
+        <p *ngIf="
+        (recommended.priceTA && recommended.priceTA>0) && 
+        (recommended.priceTA == recommended.priceWithDiscountMarket) && isMarket"
+      >
+        ${{ recommended.priceTA }}
+      </p>
       </div>
     </ion-col>
   </ion-row>
