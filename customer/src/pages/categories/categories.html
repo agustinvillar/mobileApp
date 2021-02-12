@@ -59,9 +59,7 @@
                   <img *ngIf="!category.collapsed" src="assets/icon/ArrowUp.svg" tappable>
                 </div>
                 <ion-col class="category-name" [ngClass]="{categoryNameFullWidth: !category.fileName, 
-                categoryFirstResize:category.fileName && category.name.length>=13 && category.name.length < 18,
-                categorySecondResize:category.fileName && category.name.length>=18 && category.name.length < 20,
-                categoryThirdResize:category.fileName && category.name.length>=20}" id="{{category.id}}">
+                  categoryFirstResize:category.fileName && category.name.length>=13}" id="{{category.id}}">
                   {{ category.name }}
                 </ion-col>
                 <ion-col class="background-category" *ngIf="category.fileName "
