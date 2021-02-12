@@ -55,6 +55,7 @@ export class ItemPage {
   priceTotal: number;
   dishesQuantity: Array<{ show: boolean }> = [{ show: true }];
   isMarket: boolean;
+  isTable: boolean;
 
   constructor(
     public nav: NavController, public alertController: AlertController, public navParams: NavParams,
@@ -80,6 +81,7 @@ export class ItemPage {
     this.bookingRef = navParams.get('bookingRef');
     this.immediateTA = navParams.get('immediateTA');
     this.marketPlace = navParams.get('market');
+    this.isTable = navParams.get('tableOpeningFamily');
     this.checkAvailableItem();
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -182,7 +184,7 @@ export class ItemPage {
       else if(this.item.priceTA > this.item.priceWithDiscountTA)
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
     }
-    else if ((!this.isTakeAway && !this.marketPlace)|| this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) {
+    else if ((!this.isTakeAway && !this.marketPlace)|| this.isBooking || this.isTable || !this.item.priceTA || this.item.priceTA <= 0) {
       if(this.item.price == this.item.priceWithDiscount)
         this.priceTotal = Number(Number(this.item.price).toFixed(2));
       else if(this.item.price > this.item.priceWithDiscount)
@@ -292,7 +294,7 @@ export class ItemPage {
       else
         this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
     }
-    else if(this.isTakeAway && this.isBooking){
+    else if(!this.isTakeAway && (this.isBooking || this.isTable)){
       if(this.item.price > this.item.priceWithDiscount)
         this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
       else

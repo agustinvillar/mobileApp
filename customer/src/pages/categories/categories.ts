@@ -42,6 +42,7 @@ export class CategoriesPage {
   };
 
   store: any;
+  menuCategories: any;
   isTakeAway: boolean = false;
   isBooking: boolean;
   bookingRef: DocumentReference;
@@ -139,6 +140,7 @@ export class CategoriesPage {
             });
           }
           this.menu = [];
+          this.menuCategories = menu.categories;
           for (let cat of menu.categories) {
             items = [];
             category = categories.find(c => {
@@ -461,7 +463,7 @@ export class CategoriesPage {
           item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
           item.priceWithDiscountTA = item.priceTA
         }
-        else{
+        else if(this.isTakeAway || this.immediateTA){
           item.priceWithDiscount = item.price
           item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
         }

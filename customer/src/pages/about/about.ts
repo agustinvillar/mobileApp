@@ -768,41 +768,37 @@ export class AboutPage {
   calculatePriceIfDiscount(items, promotion) {
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
-      if(item.promotions && item.promotions.activated){
-        if (item.promotions.table && (this.navigation == 0 || this.navigation == 1)) {
-          item.priceWithDiscount = Number((item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2));
-          item.priceWithDiscountTA = item.priceTA;
-          item.priceWithDiscountMarket = item.priceTA;
-        }
-        else if(item.promotions.takeAway && this.navigation == 2){
-          item.priceWithDiscount = item.price;
-          item.priceWithDiscountTA = Number((item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
-          item.priceWithDiscountMarket = item.priceTA;
-        }
-        else if(item.promotions.market && this.navigation == 3){
-          item.priceWithDiscount = item.price;
-          item.priceWithDiscountTA = item.priceTA;
-          item.priceWithDiscountMarket = Number((item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
-        }
+      if (item.promotions && item.promotions.activated && item.promotions.table && (this.navigation == 0 || this.navigation == 1)) {
+        item.priceWithDiscount = Number((item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2));
+        item.priceWithDiscountTA = item.priceTA;
+        item.priceWithDiscountMarket = item.priceTA;
       }
-      else if(promotion){
-        if(promotion.table && (this.navigation == 0 || this.navigation == 1)){
-          item.priceWithDiscount = Number((item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2));
-          item.priceWithDiscountTA = item.priceTA;
-          item.priceWithDiscountMarket = item.priceTA;
-        }
-        else if(promotion.takeAway && this.navigation == 2){
-          item.priceWithDiscount = item.price;
-          item.priceWithDiscountTA = Number((item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
-          item.priceWithDiscountMarket = item.priceTA;
-        }
-        else if(promotion.market && this.navigation == 3){
-          item.priceWithDiscount = item.price;
-          item.priceWithDiscountTA = item.priceTA;
-          item.priceWithDiscountMarket = Number((item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
-        }
+      else if (item.promotions && item.promotions.activated && item.promotions.takeAway && this.navigation == 2) {
+        item.priceWithDiscount = item.price;
+        item.priceWithDiscountTA = Number((item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
+        item.priceWithDiscountMarket = item.priceTA;
       }
-      else{
+      else if (item.promotions && item.promotions.activated && item.promotions.market && this.navigation == 3) {
+        item.priceWithDiscount = item.price;
+        item.priceWithDiscountTA = item.priceTA;
+        item.priceWithDiscountMarket = Number((item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
+      }
+      else if (promotion && promotion.table && (this.navigation == 0 || this.navigation == 1)) {
+        item.priceWithDiscount = Number((item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2));
+        item.priceWithDiscountTA = item.priceTA;
+        item.priceWithDiscountMarket = item.priceTA;
+      }
+      else if (promotion && promotion.takeAway && this.navigation == 2) {
+        item.priceWithDiscount = item.price;
+        item.priceWithDiscountTA = Number((item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
+        item.priceWithDiscountMarket = item.priceTA;
+      }
+      else if (promotion && promotion.market && this.navigation == 3) {
+        item.priceWithDiscount = item.price;
+        item.priceWithDiscountTA = item.priceTA;
+        item.priceWithDiscountMarket = Number((item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2));
+      }
+      else {
         item.priceWithDiscount = item.price;
         item.priceWithDiscountTA = item.priceTA;
         item.priceWithDiscountMarket = item.priceTA;
