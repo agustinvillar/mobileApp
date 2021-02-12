@@ -12,8 +12,7 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div class="main-content">
-    <ion-slides loop="true"
-      [autoplay]="store.resizedPhotos && store.resizedPhotos.length > 1 ? 3000 : false"
+    <ion-slides loop="true" [autoplay]="store.resizedPhotos && store.resizedPhotos.length > 1 ? 3000 : false"
       [pager]="store.resizedPhotos && store.resizedPhotos.length > 1"
       *ngIf="store.resizedPhotos && store.resizedPhotos.length > 0 && !tableOpeningFamily"
       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }">
@@ -54,6 +53,11 @@
             <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)"
               [ngClass]="{categoryCollapsed: !category.collapsed, categoryExtended:category.collapsed }">
               <ion-row>
+                <div class="category-arrow"
+                  [ngClass]="{categoryArrowResize:category.fileName && category.name.length>=13}">
+                  <img *ngIf="category.collapsed" src="assets/icon/ArrowDown.svg" tappable>
+                  <img *ngIf="!category.collapsed" src="assets/icon/ArrowUp.svg" tappable>
+                </div>
                 <ion-col class="category-name" [ngClass]="{categoryNameFullWidth: !category.fileName, 
                 categoryFirstResize:category.fileName && category.name.length>=13 && category.name.length < 18,
                 categorySecondResize:category.fileName && category.name.length>=18 && category.name.length < 20,
