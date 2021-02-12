@@ -32,17 +32,23 @@
           <h1>{{ item.name }}</h1>
         </ion-col>
         <ion-col class="item-price unset-grow">
-          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)">
+          <span *ngIf="((!isTakeAway && !isMarket) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)">
             ${{ item.price }}
           </span>
-          <span *ngIf="(!isTakeAway || isBooking || !item.priceTA || item.priceTA<=0) && (item.price > item.priceWithDiscount)">
+          <span *ngIf="((!isTakeAway && !isMarket) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price > item.priceWithDiscount)">
             ${{ item.priceWithDiscount }}
           </span>
-          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && (item.priceTA == item.priceWithDiscountTA)">
+          <span *ngIf="(isTakeAway && !isBooking && !isMarket && item.priceTA && item.priceTA>0) && (item.priceTA == item.priceWithDiscountTA)">
             ${{ item.priceTA }}
           </span>
-          <span *ngIf="(isTakeAway && !isBooking && item.priceTA && item.priceTA>0) && (item.priceTA > item.priceWithDiscountTA)">
+          <span *ngIf="(isTakeAway && !isBooking && !isMarket && item.priceTA && item.priceTA>0) && (item.priceTA > item.priceWithDiscountTA)">
             ${{ item.priceWithDiscountTA }}
+          </span>
+          <span *ngIf="(isMarket && item.priceTA && item.priceTA > 0) && (item.priceTA == item.priceWithDiscountMarket)">
+            ${{ item.priceTA }}
+          </span>
+          <span *ngIf="(isMarket && item.priceTA && item.priceTA > 0) && (item.priceTA > item.priceWithDiscountMarket)">
+            ${{ item.priceWithDiscountMarket }}
           </span>
         </ion-col>
       </ion-row>

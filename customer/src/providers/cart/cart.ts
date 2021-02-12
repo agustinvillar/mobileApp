@@ -50,7 +50,7 @@ export class CartProvider {
   }
 
   // add item to cart
-  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean) {
+  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean, fromMarket: boolean) {
     let itemFound = false;
     if(!item.priceWithDiscount){
       item.priceWithDiscount = item.price;
@@ -82,12 +82,19 @@ export class CartProvider {
     // if item can not be found, add item object to cart
     if (!itemFound) {
       let subtotal;
-      if(itemIsTA && item.priceTA && item.priceTA>0){
+      if(itemIsTA && !fromMarket && item.priceTA && item.priceTA>0){
         subtotal = item.priceTA;
         if(item.priceTA == item.priceWithDiscountTA)
           subtotal = item.priceTA;
         else if(item.priceTA > item.priceWithDiscountTA)
           subtotal = item.priceWithDiscountTA;
+      }
+      else if(fromMarket){
+        subtotal = item.priceTA;
+        if(item.priceTA == item.priceWithDiscountMarket)
+          subtotal = item.priceTA;
+        else if(item.priceTA > item.priceWithDiscountMarket)
+          subtotal = item.priceWithDiscountMarket;
       }
       else{
         subtotal = item.price;

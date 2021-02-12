@@ -20,6 +20,7 @@ export class Item {
   promotions?: CategoryPromotions;
   priceWithDiscount?: number;
   priceWithDiscountTA?: number;
+  priceWithDiscountMarket?: number;
   priceTA?: number;
   stock?: number;
   soldCount?: number;

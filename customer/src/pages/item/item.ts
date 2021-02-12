@@ -52,6 +52,7 @@ export class ItemPage {
   hasImage: boolean;
   priceTotal: number;
   dishesQuantity: Array<{ show: boolean }> = [{ show: true }];
+  isMarket: boolean;
 
   constructor(
     public nav: NavController, public alertController: AlertController, public navParams: NavParams,
@@ -76,6 +77,8 @@ export class ItemPage {
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     this.immediateTA = navParams.get('immediateTA');
+    this.isMarket = navParams.get('isMarket');
+    this
     this.checkAvailableItem();
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -145,7 +148,7 @@ export class ItemPage {
         this.guestComment = '';
       }
       this.updatePriceTotal();
-      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking));
+      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking), this.isMarket);
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.goToCart();
     } catch (error) {
@@ -172,17 +175,23 @@ export class ItemPage {
   }
 
   updatePriceTotal() {
-    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
+    if (this.isTakeAway && !this.isBooking && !this.isMarket && this.item.priceTA && this.item.priceTA > 0) {
       if(this.item.priceTA == this.item.priceWithDiscountTA)
         this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
       else if(this.item.priceTA > this.item.priceWithDiscountTA)
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
     }
-    else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) {
+    else if ((!this.isTakeAway && !this.isMarket)|| this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) {
       if(this.item.price == this.item.priceWithDiscount)
         this.priceTotal = Number(Number(this.item.price).toFixed(2));
       else if(this.item.price > this.item.priceWithDiscount)
         this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
+    }
+    else if(this.isMarket){
+      if(this.item.priceTA == this.item.priceWithDiscountMarket)
+        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+      else if(this.item.priceTA > this.item.priceWithDiscountMarket)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountMarket).toFixed(2));
     }
     this.priceTotal = Number(this.priceTotal);
     this.itemOptions.forEach(options => {
@@ -276,7 +285,7 @@ export class ItemPage {
 
   loadPriceTotal() {
     
-    if(this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0){
+    if(this.isTakeAway && !this.isMarket && !this.isBooking && this.item.priceTA && this.item.priceTA > 0){
       if(this.item.priceTA > this.item.priceWithDiscountTA)
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
       else
@@ -287,6 +296,12 @@ export class ItemPage {
         this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
       else
         this.priceTotal = Number(Number(this.item.price).toFixed(2));
+    }
+    else if(this.isMarket){
+      if(this.item.priceTA > this.item.priceWithDiscountMarket)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountMarket).toFixed(2));
+      else
+        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
     }
     else{
       if(this.item.price > this.item.priceWithDiscount)

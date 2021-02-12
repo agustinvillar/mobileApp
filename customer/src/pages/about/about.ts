@@ -624,7 +624,8 @@ export class AboutPage {
       this.nav.push(ItemPage, {
         item: item,
         store: this.store,
-        isTakeAway: this.navigation == 2
+        isTakeAway: this.navigation == 2,
+        isMarket: this.navigation == 3
       })
     } else {
       return;
