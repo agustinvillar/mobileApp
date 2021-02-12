@@ -50,7 +50,7 @@ export class CartProvider {
   }
 
   // add item to cart
-  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean, fromMarket: boolean) {
+  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean, fromMarket: any) {
     let itemFound = false;
     if(!item.priceWithDiscount){
       item.priceWithDiscount = item.price;

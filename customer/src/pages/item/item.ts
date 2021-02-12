@@ -160,7 +160,7 @@ export class ItemPage {
   }
 
   goToCart() {
-    let data = { isTakeAway: this.isTakeAway, store: this.store,market:this.marketPlace, immediateTA: this.immediateTA };
+    let data = { isTakeAway: this.isTakeAway, store: this.store, market:this.marketPlace, immediateTA: this.immediateTA };
     if (this.isBooking) {
       data["isBooking"] = true;
       data["bookingRef"] = this.bookingRef;
