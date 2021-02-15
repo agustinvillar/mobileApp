@@ -342,8 +342,9 @@ export class TableOpeningLandingPage {
   getCouponSwal() {
     this.user = this.userProvider.getCurrentUser();
     const userCoupon = this.user.offerCupons && this.user.offerCupons.find(
-      userCoupon => userCoupon.couponId === this.storeActiveCoupon.id
-    ); 
+      userCoupon => userCoupon.couponId === this.storeActiveCoupon.id &&
+      userCoupon.type.includes(Enums.couponType.TABLE)
+    );
     if (userCoupon && userCoupon.applied) return this.storeCouponUsed = true;
 
     userCoupon ? this.showUseCouponSwal() : this.showAddCouponSwal();
@@ -391,7 +392,7 @@ export class TableOpeningLandingPage {
     if (swal.value) {
       try {
         this.loadingProvider.present();
-        let validCoupon = this.offerCuponProvider.checkCoupon(swal.value, this.user.offerCupons, this.store.id);
+        let validCoupon = this.offerCuponProvider.checkCoupon(swal.value, this.user.offerCupons, this.store.id, Enums.couponType.TABLE);
         if (!validCoupon) { throw ERROR_TRY_AGAIN; }
         
         await this.userProvider.addOfferCupon({ 
