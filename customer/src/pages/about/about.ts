@@ -291,22 +291,18 @@ export class AboutPage {
             category = categories.find(c => {
               return c.id == cat.catId;
             });
-            if (cat.promotions && cat.promotions.activated) {
-              if (cat.promotions.table && (this.navigation == 1 || this.navigation == 0))
+              if (cat.promotions && cat.promotions.activated && cat.promotions.table && (this.navigation == 1 || this.navigation == 0))
                 promotions = cat.promotions;
-              else if (cat.promotions.takeAway && this.navigation == 2)
+              else if (cat.promotions && cat.promotions.activated && cat.promotions.takeAway && this.navigation == 2)
                 promotions = cat.promotions;
-              else if (cat.promotions.market && this.navigation == 3)
+              else if (cat.promotions && cat.promotions.activated && cat.promotions.market && this.navigation == 3)
                 promotions = cat.promotions;
-            }
-            else if (this.store.generalPromotion && this.store.generalPromotion.activated) {
-              if (this.store.generalPromotion.table && (this.navigation == 1 || this.navigation == 0))
+              else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table && (this.navigation == 1 || this.navigation == 0))
                 promotions = this.store.generalPromotion;
-              else if (this.store.generalPromotion.takeAway && this.navigation == 2)
+              else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway && this.navigation == 2)
                 promotions = this.store.generalPromotion;
-              else if (this.store.generalPromotion.market && this.navigation == 3)
+              else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.market && this.navigation == 3)
                 promotions = this.store.generalPromotion;
-            }
             items = this.itemProvider.loadAllItems(items, cat.items, this.allItems, this.store);
             this.calculatePriceIfDiscount(items, promotions);
             if (category) {
@@ -378,11 +374,15 @@ export class AboutPage {
     for (let category of categoryStoreArray) {
       if(category.promotions && category.promotions.activated && category.promotions.table && (this.navigation == 1 || this.navigation == 0))
         promotions = category.promotions;
-      else if(category.promotions && category.promotions.activated && category.promotions.takeAway && (this.navigation == 2 || this.navigation == 3))
+      else if(category.promotions && category.promotions.activated && category.promotions.takeAway && this.navigation == 2)
+        promotions = category.promotions;
+      else if(category.promotions && category.promotions.activated && category.promotions.market && this.navigation == 3)
         promotions = category.promotions;
       else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table && (this.navigation == 1 || this.navigation == 0))
         promotions = this.store.generalPromotion;
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway && (this.navigation == 2 || this.navigation == 3))
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway && this.navigation == 2)
+        promotions = this.store.generalPromotion;
+      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.market && this.navigation == 3)
         promotions = this.store.generalPromotion;
       let items = this.allItems.sort((a, b) => {
         return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });

@@ -87,6 +87,6 @@ export class ModalReceiptDetailsPage {
   }
 
   returnItemTotal(total){
-    Number(total).toFixed(2);
+   return Number(total).toFixed(2);
   }
 }

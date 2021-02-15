@@ -137,22 +137,22 @@
               </ion-col>
               <ion-col class="unset-grow">
                 <span *ngIf="
-                  ((isTable || isBooking) || (orderFilter != filters.takeAway)) && item.price == item.priceWithDiscount
+                  orderFilter == filters.restaurant && item.price == item.priceWithDiscount
                   ">
                   ${{ item.price }}
                 </span>
                 <span *ngIf="
-                    ((isTable || isBooking) || (orderFilter != filters.takeAway)) && item.price > item.priceWithDiscount
+                  orderFilter == filters.restaurant && item.price > item.priceWithDiscount
                   ">
                   ${{ item.priceWithDiscount }} 
                 </span>
                 <span *ngIf="
-                    (orderFilter == filters.takeAway || (!isTable && !isBooking)) && item.priceTA == item.priceWithDiscountTA
+                    orderFilter == filters.takeAway && item.priceTA == item.priceWithDiscountTA
                   ">
                   ${{ item.priceTA }} 
                 </span>
                 <span *ngIf="
-                    (orderFilter == filters.takeAway || (!isTable && !isBooking)) && item.priceTA > item.priceWithDiscountTA
+                    orderFilter == filters.takeAway && item.priceTA > item.priceWithDiscountTA
                   ">
                   ${{ item.priceWithDiscountTA }}
                 </span>
