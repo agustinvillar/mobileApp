@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-title>reservar mesa</ion-title>   
   </ion-navbar>
 </ion-header>
@@ -90,9 +90,8 @@
       </ion-list>
     </div>  
   </ion-grid>
-  
-  <ion-row class="footer-fixed">
-    <button ion-button block color="primary" (click)="checkBeforeSaveBooking()">reservar mesa</button>
-  </ion-row>
 </ion-content>
 
+<ion-footer>
+  <button ion-button block color="primary" (click)="checkBeforeSaveBooking()">reservar mesa</button>
+</ion-footer>

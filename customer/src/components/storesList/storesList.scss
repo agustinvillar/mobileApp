@@ -1,0 +1,65 @@
+storeslist {
+  display: flex;
+  flex: 1;
+  
+  .cards-container {
+    margin-top: 0;
+    width: 100%;
+    
+    ion-card {
+      margin-top: 0.6rem;
+      .card-badge-container {
+        ion-badge {
+          margin: 0.4rem auto;
+        }
+      }
+
+      ion-item {
+        ion-thumbnail {
+          .card-badge-container {
+            ion-badge {
+              width: 100%;
+              border-radius: 4px;
+              padding: 0.4rem 0;
+              text-transform: uppercase;
+              font-family: Isidora-SemiBold;
+              font-size: 1.2rem;
+              margin: 0.8rem 0;
+            }
+          }
+        }
+
+        ion-label {
+          .store-title-container {
+            font-size: 1.7rem;
+            font-weight: 600;
+
+            .store-rating-container {
+              flex-grow: 0.1;
+              white-space: nowrap;
+              font-weight: 600;
+              font-size: 1.4rem;
+              color: color($colors, servido);              
+              align-self: center;
+              img {
+                display: inline;
+                width: 1.2rem;
+                max-width: unset;
+              }
+            }
+          }
+
+          .store-discount {
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: color($colors, blue);
+          }
+          .store-description {
+            font-size: 1.3rem;
+          }
+        }
+      }
+    }
+  }
+}

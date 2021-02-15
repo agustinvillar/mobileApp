@@ -1,0 +1,105 @@
+<!-- NO STORES -->
+<emptyListImg *ngIf="!stores.length" [message]="'todavía no tenemos restaurantes con esas características'">
+</emptyListImg>
+
+<!-- STORES LIST -->
+<ion-list *ngIf="stores.length" no-lines class="cards-container">
+  <ion-row>
+    <ion-col>
+      <h2>{{ title }}</h2>
+    </ion-col>
+  </ion-row>
+  <div *ngFor="let store of stores">
+    <ion-card (click)="emit(store)">
+      <ion-item>
+
+        <ion-thumbnail item-start>
+          <ion-row *ngIf="store.logoImage">
+            <resizableImage [src]="store.logoImage" [size]="200">
+            </resizableImage>
+          </ion-row>
+          <ion-row *ngIf="!store.logoImage">
+            <img src="'assets/img/ionic.png'">
+          </ion-row>
+
+          <ion-row *ngIf="!store.canIopen" class="card-badge-container">
+            <ion-badge color="dark-gray">cerrado</ion-badge>
+          </ion-row>
+          <ion-row *ngIf="store.canIopen && store.isNew" class="card-badge-container">
+            <ion-badge color="primary">nuevo</ion-badge>
+          </ion-row>
+
+        </ion-thumbnail>
+
+        <ion-label>
+          <ion-row class="store-title-container">
+            <ion-col>
+              {{ store.name }}
+            </ion-col>
+            <ion-col class="store-rating-container" *ngIf="store.rating">
+              <span>{{ store.rating | number:'1.1-1' }}</span>
+              <img src="assets/icon/star_icon_green.svg" />
+            </ion-col>
+          </ion-row>
+
+          <div class="store-discount">
+            <ion-row *ngIf="store.activeCoupon && !store.activePromotion" class="card-badge-container">
+              <span *ngIf="store.activeCoupon.discountPercent">
+                Cupón {{ store.activeCoupon.discountPercent }}% descuento
+              </span>
+              <span *ngIf="store.activeCoupon.discountNumber">
+                Cupón ${{ store.activeCoupon.discountNumber }} descuento
+              </span>
+            </ion-row>
+            <ion-row *ngIf="store.activePromotion" class="card-badge-container">
+              <span>{{ store.activePromotion.discount }} descuento</span>
+            </ion-row>
+            <ion-row
+              *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift && !store.activePromotion && !store.activeCoupon">
+              <span>Plato de regalo</span>
+            </ion-row>
+          </div>
+
+          <div class="store-description">
+            <ion-row>
+              <ion-col class="img-col">
+                <img src="assets/icon/map_description_icon_dark.svg">
+              </ion-col>
+              <ion-col>
+                {{ store.address }}
+              </ion-col>
+            </ion-row>
+            <ion-row>
+              <ion-col class="img-col">
+                <img src="assets/icon/gps_description_icon_dark.svg">
+              </ion-col>
+              <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
+                a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name :
+                store.city }}
+              </ion-col>
+              <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
+                a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name :
+                store.city.name }}
+              </ion-col>
+              <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
+                a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city }}
+              </ion-col>
+              <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
+                a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city.name
+                }}
+              </ion-col>
+            </ion-row>
+            <ion-row *ngIf="store.speciality">
+              <ion-col class="img-col">
+                <img src="assets/icon/cutlery_icon_dark.svg">
+              </ion-col>
+              <ion-col>
+                {{ store.speciality }}
+              </ion-col>
+            </ion-row>
+          </div>
+        </ion-label>
+      </ion-item>
+    </ion-card>
+  </div>
+</ion-list>

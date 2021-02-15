@@ -228,15 +228,17 @@ export class ItemProvider {
 
   filterInactiveCatItems(store) {
     let ret = this.allRecommendedItems[store.id];
-    let itemCat;
-    for (let item of ret) {
-      itemCat = store.categoryStore.find(cat => {
-        return cat.id == item.categoryId;
-      });
-      if (itemCat.isActive == false) {
-        ret = ret.filter(it => {
-          return it.categoryId != itemCat.id;
-        })
+    if (ret) {
+      let itemCat;
+      for (let item of ret) {
+        itemCat = store.categoryStore.find(cat => {
+          return cat.id == item.categoryId;
+        });
+        if (itemCat.isActive == false) {
+          ret = ret.filter(it => {
+            return it.categoryId != itemCat.id;
+          })
+        }
       }
     }
     return ret;
@@ -267,6 +269,7 @@ export class ItemProvider {
 
 
   async getStoreRecommended(store: Store, currentItem, quantity: number, view) {
+    if (!store) return [];
     let recommendedItems = await this.getFilteredItemList(store, view);
     if (recommendedItems) {
       for (let index = 0; index < recommendedItems.length; index++) {
@@ -285,6 +288,7 @@ export class ItemProvider {
   }
 
   async getByMostSold(store: Store, quantity: number, currentItem: Item, view) {
+    if (!store) return null;
     let categories = store.categoryStore;
     let items = await this.getFilteredItemList(store, view);
     if (items && items.length > 0) {

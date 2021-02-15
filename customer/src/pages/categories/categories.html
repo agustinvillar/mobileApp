@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-title *ngIf="isBooking">reservar orden</ion-title>
     <ion-title *ngIf="tableOpeningFamily">menú</ion-title>
     <ion-buttons end>
@@ -12,7 +12,8 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div class="main-content">
-    <ion-slides loop="true" [autoplay]="store.resizedPhotos && store.resizedPhotos.length > 1 ? 3000 : false"
+    <ion-slides loop="true"
+      [autoplay]="store.resizedPhotos && store.resizedPhotos.length > 1 ? 3000 : false"
       [pager]="store.resizedPhotos && store.resizedPhotos.length > 1"
       *ngIf="store.resizedPhotos && store.resizedPhotos.length > 0 && !tableOpeningFamily"
       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }">
@@ -37,20 +38,10 @@
       </ion-slide>
     </ion-slides>
 
-    <div *ngIf="!store.resizedPhotos || store.resizedPhotos.length == 0"
-      [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }" class="no-image-cover">
-      <ion-row class="slide-header">
+    <div *ngIf="!store.resizedPhotos || store.resizedPhotos.length == 0">
+      <ion-row class="no-photo-name">
         <ion-col>
           <h1>{{ store.name}}</h1>
-        </ion-col>
-      </ion-row>
-      <ion-row *ngIf="user" class="slide-main">
-        <ion-col>
-          <ion-icon name="ios-heart-outline" class="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"
-            tappable>
-          </ion-icon>
-          <ion-icon name="ios-heart" color="primary" class="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"
-            tappable></ion-icon>
         </ion-col>
       </ion-row>
     </div>
@@ -66,8 +57,7 @@
                 <ion-col class="category-name" [ngClass]="{categoryNameFullWidth: !category.fileName, 
                 categoryFirstResize:category.fileName && category.name.length>=13 && category.name.length < 18,
                 categorySecondResize:category.fileName && category.name.length>=18 && category.name.length < 20,
-                categoryThirdResize:category.fileName && category.name.length>=20}" 
-                id="{{category.id}}">
+                categoryThirdResize:category.fileName && category.name.length>=20}" id="{{category.id}}">
                   {{ category.name }}
                 </ion-col>
                 <ion-col class="background-category" *ngIf="category.fileName "
@@ -132,9 +122,10 @@
       </div>
     </ion-grid>
   </div>
-  <ion-row class="footer-fixed">
-    <button (click)="goToCart()" ion-button block color="primary" [disabled]="!(cart.total > 0)">
-      ver pedido
-    </button>
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button (click)="goToCart()" ion-button block [disabled]="!(cart.total > 0)">
+    ver pedido
+  </button>
+</ion-footer>

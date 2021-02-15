@@ -229,6 +229,15 @@ export class StoreProvider {
     });
   }
 
+  hasActiveValidGifts(store:Store){
+    if(!store.giftedProducts || store.giftedProducts.length==0) return false;
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD')
+    for(let gift of store.giftedProducts){
+      if(gift.active && gift.validUntil>=now) return gift;
+    }
+    return false;
+  }
+
   setStoreAvailability(storeId: string, available: boolean) {
     return this.afs.doc('stores/' + storeId).update({ 'hasAvailability': available });
   }
