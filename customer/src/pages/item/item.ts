@@ -197,9 +197,11 @@ export class ItemPage {
         this.priceTotal = Number(Number(this.item.priceWithDiscountMarket).toFixed(2));
     }
     this.priceTotal = Number(this.priceTotal);
-    this.itemOptions.forEach(options => {
+    for (let i = 0; i < this.itemOptions.length; i++) {
+      const options = this.itemOptions[i];
       if (options.selectMultiple) {
-        options.options.forEach(option => {
+        for (let n = 0; n < options.options.length; n++) {
+          const option = options.options[n];
           if (options.allowsRepetition) {
             if (option.qty > 0 && Number(option.price) > 0) {
               this.priceTotal += Number((Number(option.price) * option.qty).toFixed(2));
@@ -209,12 +211,11 @@ export class ItemPage {
               this.priceTotal += Number(Number(option.price).toFixed(2));
             }
           }
-        });
-
+        }
       } else if (options.selectedUnique) {
         this.priceTotal += Number(Number(options.selectedUnique.price).toFixed(2));
       }
-    });
+    }
     Number((this.priceTotal *= Number(this.quantity)).toFixed(2)).toFixed(2);
   }
 
@@ -287,7 +288,6 @@ export class ItemPage {
   }
 
   loadPriceTotal() {
-    
     if(this.isTakeAway && !this.marketPlace && !this.isBooking && this.item.priceTA && this.item.priceTA > 0){
       if(this.item.priceTA > this.item.priceWithDiscountTA)
         this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));

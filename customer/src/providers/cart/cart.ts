@@ -83,30 +83,32 @@ export class CartProvider {
     if (!itemFound) {
       let subtotal;
       if(itemIsTA && !fromMarket && item.priceTA && item.priceTA>0){
-        subtotal = item.priceTA;
+        subtotal = Number(item.priceTA);
         if(item.priceTA == item.priceWithDiscountTA)
-          subtotal = item.priceTA;
+          subtotal = Number(item.priceTA);
         else if(item.priceTA > item.priceWithDiscountTA)
-          subtotal = item.priceWithDiscountTA;
+          subtotal = Number(item.priceWithDiscountTA);
       }
       else if(fromMarket){
-        subtotal = item.priceTA;
+        subtotal = Number(item.priceTA);
         if(item.priceTA == item.priceWithDiscountMarket)
-          subtotal = item.priceTA;
+          subtotal = Number(item.priceTA);
         else if(item.priceTA > item.priceWithDiscountMarket)
-          subtotal = item.priceWithDiscountMarket;
+          subtotal = Number(item.priceWithDiscountMarket);
       }
       else{
-        subtotal = item.price;
+        subtotal = Number(item.price);
         if(item.price == item.priceWithDiscount)
-          subtotal = item.price;
+          subtotal = Number(item.price);
         else if(item.price > item.priceWithDiscount)
-          subtotal = item.priceWithDiscount;
+          subtotal = Number(item.priceWithDiscount);
       }
       if (options && options.length) {
-        options.forEach(opt => {
-          subtotal +=( Number(opt.price) *  Number(opt.qty));
-        });
+        for (let i = 0; i < options.length; i++) {
+          const opt = options[i];
+          if(opt.qty > 0 && Number(opt.price) > 0)
+            subtotal += (Number(opt.price) * opt.qty);
+        }
       }
       if (!store.logoImage) {
         store.logoImage = DEFAULT_STORE_LOGO;
@@ -120,10 +122,10 @@ export class CartProvider {
       }
       let price;
       if(itemIsTA && item.priceTA && item.priceTA>0){
-        price = item.priceTA;
+        price = Number(item.priceTA);
       }
       else{
-        price = item.price;
+        price = Number(item.price);
       }
       this.cart.items.push(
         {
