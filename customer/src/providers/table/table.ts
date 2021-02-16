@@ -103,25 +103,21 @@ export class TableProvider {
     selectedCard?: Card
   }): Promise<number> {
     try {
-      let family = data.tableFamily;
-      let payingTable = data.tableOpening;
+      let [ family, payingTable ] = [ data.tableFamily, data.tableOpening || data.tableFamily.tableOpenings.find(to => to.payingForAll) ];
       let totalToPay = 0;
-  
-      if (!payingTable) {
-        payingTable = family.tableOpenings.find(to => to.payingForAll);
-      }
-  
-      for (let tableOpening of family.tableOpenings) {
+      
+      //sum tables
+      for (let tableOpening of family.tableOpenings.filter(table => !table.closed)) {
         let tableData = this.commonCodeProvider.cloneObject(data);
         tableData.tableOpening = tableOpening;
-  
-        await this.calculateTableTotal(data);
+        await this.calculateTableTotal(tableData);        
+
         //items amounts
-        totalToPay += this.getItemsAmount(tableOpening);      
+        totalToPay += this.getItemsAmount(tableOpening);
       }
-  
+
       //cutlery
-      totalToPay += family.tableOpenings.length * (payingTable.cutleryPriceTotal + payingTable.artisticCutleryTotal);
+      totalToPay += this.getCutleryAmountFamily(family, payingTable);
   
       //coupon discount
       family.discountAmmount = this.getCouponDiscount(family.offerCupon, totalToPay); 
@@ -160,8 +156,7 @@ export class TableProvider {
     selectedCard?: Card
   }): Promise<number> {
     try {
-      let tableOpening = data.tableOpening;
-      let tableFamily = data.tableFamily;
+      let [ tableFamily, tableOpening ] = [ data.tableFamily, data.tableOpening ];
 
       //items amounts and cutlery
       let totalToPay: number = this.getItemsAmount(tableOpening);
@@ -224,6 +219,22 @@ export class TableProvider {
       tableOpening.artisticCutleryTotal = this.commonCodeProvider.roundNumberTwoDecimals(artisticCutlery);
     }
     return tableOpening.cutleryPriceTotal + tableOpening.artisticCutleryTotal;
+  }
+
+  getCutleryAmountFamily(tableFamily: TableOpeningFamily, payingTable: TableOpening): number {
+    let [ cutleryPriceTotal, culteryPriceAmount, artisticCutleryTotal, artisticCutleryNumber ] = [0,0,0,0];
+    for (let tableOpening of tableFamily.tableOpenings.filter(table => !table.closed)) {
+      cutleryPriceTotal += tableOpening.cutleryPriceTotal;
+      artisticCutleryTotal += tableOpening.artisticCutleryTotal;
+      culteryPriceAmount += tableOpening.culteryPriceAmount;
+      artisticCutleryNumber += tableOpening.artisticCutleryNumber;
+    }
+    payingTable.cutleryPriceTotal = cutleryPriceTotal;
+    payingTable.culteryPriceAmount = culteryPriceAmount;
+    payingTable.artisticCutleryTotal = artisticCutleryTotal;
+    payingTable.artisticCutleryNumber = artisticCutleryNumber;
+
+    return payingTable.cutleryPriceTotal + payingTable.artisticCutleryTotal;
   }
 
   getCouponDiscount(offerCoupon: OfferCupon, totalToPay: number): number {
@@ -295,7 +306,7 @@ export class TableProvider {
     }       
   }
 
-  evaluateCulteryInFamily(family: TableOpeningFamily, tableOpening?) {    
+  evaluateCulteryInFamily(family: TableOpeningFamily, tableOpening?: TableOpening) {    
     let tablesPaid = 0;
     let tablesPaidArtisticCount = 0;
     let remainingToPay = family.tableOpenings.length;

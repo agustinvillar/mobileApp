@@ -51,7 +51,7 @@
                 </ion-label>
                 <ion-radio [value]="card" item-right (ionSelect)="selectCreditCard()"></ion-radio>
               </ion-item>
-              <ion-row *ngIf="this.selectedCard == card" padding-left margin-bottom>
+              <ion-row [hidden]="this.selectedCard !== card" padding-left margin-bottom>
                 <ion-col>
                   <ion-icon name="trash" color="primary" item-start></ion-icon>
                   <span (tap)="deleteCard()" class="link">eliminar tarjeta</span>
@@ -82,7 +82,7 @@
         </ion-row>
       </div>
 
-      <div *ngIf="payMethod == payMethods.TARJETA" class="tip-buttons-container" margin-bottom>
+      <div [hidden]="payMethod !== payMethods.TARJETA" class="tip-buttons-container" margin-bottom>
         <ion-row>
           <ion-col>
             <h3>Servicio</h3>
@@ -113,7 +113,7 @@
             </button>
           </ion-col>
         </ion-row>
-        <ion-row *ngIf="!hideTip">
+        <ion-row [hidden]="hideTip">
           <ion-col class="money-icon">$</ion-col>
           <ion-col class="input-container">
             <ion-input type="number" onkeypress="return event.charCode >= 48" (ionChange)="validateNum()" min="1"
@@ -197,13 +197,13 @@
           <h3>detalle de tu orden</h3>
         </ion-col>
         <ion-col class="unset-grow" align-self-center>
-          <ion-icon *ngIf="hideDetail" name="ios-arrow-down"></ion-icon>
-          <ion-icon *ngIf="!hideDetail" name="ios-arrow-up"></ion-icon>
+          <ion-icon [hidden]="!hideDetail" name="ios-arrow-down"></ion-icon>
+          <ion-icon [hidden]="hideDetail" name="ios-arrow-up"></ion-icon>
         </ion-col>
       </ion-row>
     </div>
 
-    <div [hidden]="hideDetail" class="details-div">
+    <div [hidden]="hideDetail || calculatingTotal" class="details-div">
       <div>
         <ion-row *ngIf="store">
           <ion-col>
@@ -308,7 +308,7 @@
       </div>
     </div>
 
-    <div margin-bottom *ngIf="tableOpening">
+    <div margin-bottom [hidden]="!tableOpening || calculatingTotal">
       <ion-row text-end>
         <ion-col>
           <h2>total: $ {{ totalToPay }}</h2>

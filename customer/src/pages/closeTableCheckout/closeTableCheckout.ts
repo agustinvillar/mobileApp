@@ -97,6 +97,7 @@ export class CloseTableCheckoutPage {
   paymentCoupons: OfferCupon[];
   offerPageModal: Modal;
   canLeave:boolean = false;
+  calculatingTotal: boolean = false;
 
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
@@ -448,9 +449,11 @@ export class CloseTableCheckoutPage {
 
   async setTip(tip: number, tipType: Enums.tipType) {
     if (!tip) { tip = 0; }
-    this.propina = tip;
-    this.tipoPropina = tipType;
-    await this.calculateTotalToPay();
+    if (this.propina !== tip || this.tipoPropina !== tipType) {
+      this.propina = tip;
+      this.tipoPropina = tipType;
+      await this.calculateTotalToPay();
+    }
   }
 
   validateCards() {
@@ -578,8 +581,13 @@ export class CloseTableCheckoutPage {
 
   async calculateTotalToPay() {
     try {
-      await this.loadingProvider.present();
       if (!this.tableOpening || this.tableOpening.closed || !this.tableFamily) return;
+
+      // if it's calculatingTotal wait to finish
+      if (this.calculatingTotal) return setTimeout(() => this.calculateTotalToPay(), 100);      
+
+      await this.loadingProvider.present();
+      this.calculatingTotal = true;
   
       this.resetTableOpeningTip();    
       this.tableOpening.surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0; 
@@ -595,6 +603,7 @@ export class CloseTableCheckoutPage {
         await this.tableProvider.calculateTableFamilyTotal(data) :
         await this.tableProvider.calculateTableTotal(data);
 
+      this.calculatingTotal = false;
       this.hideLoader();
     } catch(e) {
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
@@ -733,9 +742,8 @@ export class CloseTableCheckoutPage {
   async onChangePaymentMethod() {
     await this.loadingProvider.present();
     this.payMethod === PaymentType.TARJETA ?
-      this.propina = this.propina || this.DEFAULT_TIP :
+      this.setTip(this.propina || this.DEFAULT_TIP, this.tipoPropina) :
       this.fixedTip(0);
-    await this.calculateTotalToPay();
     this.hideLoader();
   }
 
