@@ -1,7 +1,11 @@
 page-about {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
-
+  .in-line{
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
   ion-slides {
     height: 35vh;
     background-position: center;

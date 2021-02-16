@@ -190,6 +190,35 @@
             <div id="map_canvas_store" class="mapCanvas"></div>
           </div>
 
+          <!-- HOURS -->
+
+          <ion-row (click)="toggleDescription('hours')" tappable>
+            <ion-col class="text-bold">
+              Horarios:
+            </ion-col>
+            <ion-col class="icon-col">
+              <ion-icon *ngIf="showDescription == 'hours'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'hours'" name="ios-arrow-down"></ion-icon>
+            </ion-col>
+          </ion-row>
+          <div *ngIf="showDescription == 'hours'">
+            <ng-container *ngIf="store.daysSchedule && store.daysSchedule.length > 0">
+            <ion-row *ngFor="let day of store.daysSchedule">
+                <ion-col *ngIf="day.open && day.open24Hours" class="unset-grow">
+                  <span class="in-line">{{day.name}}: 24 horas</span>
+                </ion-col>
+                <ion-col *ngIf="day.open && !day.open24Hours && !day.secondShift">
+                  <span>{{day.name}}: {{day.firstOpen}} - {{day.firstCloses}}</span>
+                </ion-col>
+                <ion-col *ngIf="day.open && !day.open24Hours && day.secondShift">
+                  <span>{{day.name}}: {{day.firstOpen}} - {{day.firstCloses}}   
+                    {{day.secondOpen}} - {{day.secondCloses}}</span>
+                </ion-col>
+                <br>
+            </ion-row>
+            </ng-container>
+          </div>
+
           <!-- FOOD -->
           <ion-row (click)="toggleDescription('food')" tappable>
             <ion-col class="text-bold">
