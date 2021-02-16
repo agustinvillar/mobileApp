@@ -387,19 +387,21 @@
                 <div *ngIf="navigation != 0">
                   <ion-col class="unset-grow"
                     *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated))">
-                    ${{ item.priceWithDiscount }}</ion-col>
+                    ${{ item.priceWithDiscount | roundNumberPipe:2 }}</ion-col>
                   <ion-col
                     [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'"
-                    class="unset-grow">${{ item.price }}
+                    class="unset-grow">${{ item.price | roundNumberPipe:2 }}
                   </ion-col>
                 </div>
                 <div *ngIf="navigation == 0">
                   <ion-col class="unset-grow"
                     *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && !store.notShowPriceBooking">
-                    ${{ item.priceWithDiscount }}</ion-col>
+                    ${{ item.priceWithDiscount | roundNumberPipe:2 }}</ion-col>
                   <ion-col
                     [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'"
-                    *ngIf="!store.notShowPriceBooking" class="unset-grow">${{ item.price }}</ion-col>
+                    *ngIf="!store.notShowPriceBooking" class="unset-grow">
+                    ${{ item.price | roundNumberPipe:2 }}
+                  </ion-col>
                 </div>
               </ion-row>
             </div>
@@ -431,16 +433,20 @@
                           <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
                           <ion-col class="unset-grow"
                             *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (!item.priceTA || item.priceTA<=0)">
-                            ${{ item.priceWithDiscount }}</ion-col>
+                            ${{ item.priceWithDiscount | roundNumberPipe:2 }}</ion-col>
                           <ion-col class="unset-grow"
                             *ngIf="((item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated)) && (item.priceTA && item.priceTA > 0)">
-                            ${{ item.priceWithDiscountTA }}</ion-col>
+                            ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}</ion-col>
                           <ion-col
                             [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'"
-                            *ngIf="!item.priceTA || item.priceTA<=0" class="unset-grow">${{ item.price }}</ion-col>
+                            *ngIf="!item.priceTA || item.priceTA<=0" class="unset-grow">
+                            ${{ item.price | roundNumberPipe:2 }}
+                          </ion-col>
                           <ion-col
                             [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'"
-                            *ngIf="item.priceTA && item.priceTA>0" class="unset-grow">${{ item.priceTA }}</ion-col>
+                            *ngIf="item.priceTA && item.priceTA>0" class="unset-grow">
+                            ${{ item.priceTA | roundNumberPipe:2 }}
+                          </ion-col>
                         </ion-row>
                       </div>
                     </ion-label>
