@@ -29,19 +29,19 @@
           </ion-col>
         </ion-row>
         <ion-row class="slide-pre-footer">
-          <ion-col>
-            <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-            <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
-              class="info-badge" color="danger">
-              sin disponibilidad
-            </ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
-              Cupón
-            </ion-badge>
-            <ion-badge *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && isOpen && store.hasAvailability && store.activeGift" class="info-badge" color="servido">
-              Plato de regalo
-            </ion-badge>
-          </ion-col>
+          <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
+          <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+            class="info-badge" color="danger">
+            sin disponibilidad
+          </ion-badge>
+          <ion-badge *ngIf="store.activeCoupon" class="info-badge" color="servido">
+            Cupón
+          </ion-badge>
+          <ion-badge
+            *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift"
+            class="info-badge" color="servido">
+            Plato de regalo
+          </ion-badge>
         </ion-row>
         <ion-row class="slide-footer">
 
@@ -65,19 +65,19 @@
         </ion-col>
       </ion-row>
       <ion-row class="slide-footer">
-        <ion-col>
-          <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-          <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
-            class="info-badge" color="danger">
-            sin disponibilidad
-          </ion-badge>
-          <ion-badge *ngIf="isOpen && store.hasAvailability && store.activeCoupon" class="info-badge" color="servido">
-            Cupón
-          </ion-badge>
-          <ion-badge *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && isOpen && store.hasAvailability && store.activeGift" class="info-badge" color="servido">
-            Plato de regalo
-          </ion-badge>
-        </ion-col>
+        <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
+        <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+          class="info-badge" color="danger">
+          sin disponibilidad
+        </ion-badge>
+        <ion-badge *ngIf="store.activeCoupon" class="info-badge" color="servido">
+          Cupón
+        </ion-badge>
+        <ion-badge
+          *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift"
+          class="info-badge" color="servido">
+          Plato de regalo
+        </ion-badge>
       </ion-row>
     </div>
 
@@ -94,7 +94,8 @@
       <div *ngIf="infoFilter == filters.info" class="info-container">
         <div class="store-info">
           <ion-row class="promotions-row">
-            <div *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift">
+            <div
+              *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift">
               <ion-chip>
                 <ion-label>{{ store.activeGift.description }} </ion-label>
               </ion-chip>
@@ -188,6 +189,35 @@
           </div>
           <div [hidden]="showDescription !== 'address'" class="block-footer" margin-top margin-bottom>
             <div id="map_canvas_store" class="mapCanvas"></div>
+          </div>
+
+          <!-- HOURS -->
+
+          <ion-row (click)="toggleDescription('hours')" tappable>
+            <ion-col class="text-bold">
+              Horarios:
+            </ion-col>
+            <ion-col class="icon-col">
+              <ion-icon *ngIf="showDescription == 'hours'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'hours'" name="ios-arrow-down"></ion-icon>
+            </ion-col>
+          </ion-row>
+          <div *ngIf="showDescription == 'hours'">
+            <ng-container *ngIf="store.daysSchedule && store.daysSchedule.length > 0">
+            <ion-row *ngFor="let day of store.daysSchedule">
+                <ion-col *ngIf="day.open && day.open24Hours" class="unset-grow">
+                  <span class="in-line">{{day.name}}: 24 horas</span>
+                </ion-col>
+                <ion-col *ngIf="day.open && !day.open24Hours && !day.secondShift">
+                  <span>{{day.name}}: {{day.firstOpen}} - {{day.firstCloses}}</span>
+                </ion-col>
+                <ion-col *ngIf="day.open && !day.open24Hours && day.secondShift">
+                  <span>{{day.name}}: {{day.firstOpen}} - {{day.firstCloses}}   
+                    {{day.secondOpen}} - {{day.secondCloses}}</span>
+                </ion-col>
+                <br>
+            </ion-row>
+            </ng-container>
           </div>
 
           <!-- FOOD -->
@@ -352,10 +382,9 @@
           (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()"
           (ionClear)="onCancelSearch($event)" margin-bottom>
         </ion-searchbar>
-        
-        <emptyListImg *ngIf="!itemsFound" 
-          [message]="'el restaurante no contiene ningún plato con esas características'"
-        ></emptyListImg>
+
+        <emptyListImg *ngIf="!itemsFound"
+          [message]="'el restaurante no contiene ningún plato con esas características'"></emptyListImg>
 
         <ng-container *ngIf="itemsFound">
           <div *ngFor="let category of filteredMenu" class="category-container">
