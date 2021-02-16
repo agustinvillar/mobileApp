@@ -16,6 +16,7 @@ import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { CartPage } from '../cart/cart';
+import { Market } from '../../models/market';
 
 
 @Component({
@@ -36,6 +37,7 @@ export class ItemPage {
   isTakeAway: any;
   isBooking: any;
   immediateTA: boolean;
+  marketPlace:Market;
   hasActiveOptions: boolean = false;
   itemOptions: Array<ItemVariable> = [];
   bookingRef: any;
@@ -74,6 +76,7 @@ export class ItemPage {
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     this.immediateTA = navParams.get('immediateTA');
+    this.marketPlace = navParams.get('market');
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
       let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
       if (cat.promotions && cat.promotions.activated) {
@@ -178,7 +181,7 @@ export class ItemPage {
   }
 
   goToCart() {
-    let data = { isTakeAway: this.isTakeAway, store: this.store, immediateTA: this.immediateTA };
+    let data = { isTakeAway: this.isTakeAway, store: this.store,market:this.marketPlace, immediateTA: this.immediateTA };
     if (this.isBooking) {
       data["isBooking"] = true;
       data["bookingRef"] = this.bookingRef;
