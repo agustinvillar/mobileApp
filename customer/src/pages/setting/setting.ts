@@ -247,15 +247,15 @@ export class SettingPage {
 
   changePhone() {
     // fix temporal para no cargar teléfono
-    return this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+    // return this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
 
-    // let modal = this.modalCtrl.create(SendCodePhonePage);
-    // modal.present();
-    // modal.onDidDismiss(response => {
-    //   if (response && response.verified === true) {
-    //     this.swalProvider.showInfo("¡Teléfono actualizado!", 'success');
-    //   }
-    // });
+    let modal = this.modalCtrl.create(SendCodePhonePage);
+    modal.present();
+    modal.onDidDismiss(response => {
+      if (response && response.verified === true) {
+        this.swalProvider.showInfo("¡Teléfono actualizado!", 'success');
+      }
+    });
   }
 
   async logout() {
