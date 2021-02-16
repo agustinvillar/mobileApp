@@ -500,9 +500,10 @@ export class OrdersPage {
   }
 
   hasReceipt(order: Order) {
+    let payment = this.getOrderPayment(order);
     return (order.orderType == this.orderTypes.Reserva || order.status !== this.orderStatus.Preparando)
       && !order.paidBy
-      && !this.isTable;
+      && !this.isTable && payment
   }
 
   async loadTableFamilyData(ordersToCheck) {
