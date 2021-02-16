@@ -474,7 +474,7 @@ export class CloseTableCheckoutPage {
       if (!this.validate()) return;
 
       this.cartProvider.clearCart();               
-      if (this.tableOpening.totalPaidByClient === 0) return this.payWithCoupon();
+      if (this.totalToPay === 0) return this.payWithCoupon();
 
       switch (this.payMethod) {
         case Enums.PaymentType.EFECTIVO:
@@ -498,7 +498,7 @@ export class CloseTableCheckoutPage {
   }
 
   validate(): boolean {
-    if (this.tableOpening.totalPaidByClient === 0) return true;
+    if (this.totalToPay === 0) return true;
 
     if (!this.validateCards()) return false;
 

@@ -9,7 +9,7 @@
   <ion-grid *ngIf="tableOpening">
 
     <!-- SELECT PAYMENT && TIP START -->
-    <div *ngIf="tableOpening.totalPaidByClient > 0">
+    <div *ngIf="totalToPay > 0">
       <div class="payment-method-container">
         <ion-row>
           <ion-col>
