@@ -223,7 +223,7 @@ export class TableProvider {
 
   getCutleryAmountFamily(tableFamily: TableOpeningFamily, payingTable: TableOpening): number {
     let [ cutleryPriceTotal, culteryPriceAmount, artisticCutleryTotal, artisticCutleryNumber ] = [0,0,0,0];
-    console.log(tableFamily,tableFamily.tableOpenings.filter(table => !table.closed))
+    
     for (let tableOpening of tableFamily.tableOpenings.filter(table => !table.closed)) {
       cutleryPriceTotal += tableOpening.cutleryPriceTotal;
       artisticCutleryTotal += tableOpening.artisticCutleryTotal;
