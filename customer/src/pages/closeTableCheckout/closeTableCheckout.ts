@@ -473,8 +473,7 @@ export class CloseTableCheckoutPage {
     this.commonCodeProvider.clickButtonCall(async () => {
       if (!this.validate()) return;
 
-      this.cartProvider.clearCart();      
-      await this.calculateTotalToPay();            
+      this.cartProvider.clearCart();               
       if (this.tableOpening.totalPaidByClient === 0) return this.payWithCoupon();
 
       switch (this.payMethod) {
@@ -485,6 +484,7 @@ export class CloseTableCheckoutPage {
         case Enums.PaymentType.TARJETA:
           await this.loading.present();
           this.tableOpening.payMethod = this.payMethod.toString();
+          this.hideDetail = true;
           this.payWithCreditCard();
           break;
         case Enums.PaymentType.POS:
@@ -603,14 +603,13 @@ export class CloseTableCheckoutPage {
         await this.tableProvider.calculateTableFamilyTotal(data) :
         await this.tableProvider.calculateTableTotal(data);
 
-      await this.hideLoader();
       this.calculatingTotal = false;
     } catch(e) {
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
       if (e) this.logError(e, 'calculateTotalToPay CTP124', this.tableOpening);
-      await this.hideLoader();
       await this.nav.pop();
     }
+    await this.hideLoader();
   }
 
   async unsetPromoCode() {

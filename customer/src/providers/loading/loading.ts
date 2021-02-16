@@ -44,6 +44,7 @@ export class LoadingProvider {
   async dismiss() {
     if (this.loading) { 
       await this.loading.dismiss(); 
+      this.loading = null;
     }
   }
 }
