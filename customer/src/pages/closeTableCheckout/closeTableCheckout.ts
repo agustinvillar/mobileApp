@@ -114,9 +114,9 @@ export class CloseTableCheckoutPage {
     this.surcharge = this.settingsProvider.getSurcharge();
   }
 
-  ionViewDidEnter() {
+  async ionViewDidEnter() {
     this.canLeave = false;
-    this.loadingProvider.present();
+    await this.loadingProvider.present();
     let storeId;
     this.store = this.navParasm.get('store');
     if (this.store) {
@@ -155,7 +155,7 @@ export class CloseTableCheckoutPage {
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
           await this.loading.dismiss();
-          this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
+          await this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
         }
         if (this.tableOpening.cashPaymentConfirmed) {
           this.hideLoader();
@@ -288,8 +288,8 @@ export class CloseTableCheckoutPage {
   }
 
   validateNum() {
-    if (this.propinaCustom) {
-      let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom)
+    if (this.propinaCustom && this.payMethod === Enums.PaymentType.TARJETA) {
+      let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom);
       if (!regexResult) {
         this.propinaCustom = 0;
         this.swalProvider.showInfo(INVALID_TIP, 'error');
@@ -335,7 +335,7 @@ export class CloseTableCheckoutPage {
   }
 
   async payWithCoupon() {
-    this.loadingProvider.present();
+    await this.loadingProvider.present();
     await this.paymentFlowStart();
     
     try {
@@ -469,7 +469,7 @@ export class CloseTableCheckoutPage {
     return true;
   }
 
-  closeTable() {
+  async closeTable() {
     this.commonCodeProvider.clickButtonCall(async () => {
       if (!this.validate()) return;
 
@@ -479,16 +479,16 @@ export class CloseTableCheckoutPage {
 
       switch (this.payMethod) {
         case Enums.PaymentType.EFECTIVO:
-          this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
+          await this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
           this.payWithCash(false);
           break;
         case Enums.PaymentType.TARJETA:
-          this.loading.present();
+          await this.loading.present();
           this.tableOpening.payMethod = this.payMethod.toString();
           this.payWithCreditCard();
           break;
         case Enums.PaymentType.POS:
-          this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
+          await this.loading.present(WAITING_STORE_PAYMENT_CONFIRMATION, false);
           this.payWithCash(true);
           break;
         default:
@@ -553,7 +553,7 @@ export class CloseTableCheckoutPage {
   async setPromoCode(coupon: OfferCupon) {
     if (!coupon) return;
     try {
-      this.loadingProvider.present();
+      await this.loadingProvider.present();
       await this.offerCuponProvider.transactionCouponUpdate({ 
         'coupon': coupon, 
         'action': Enums.UpdateType.ADD,
@@ -603,13 +603,13 @@ export class CloseTableCheckoutPage {
         await this.tableProvider.calculateTableFamilyTotal(data) :
         await this.tableProvider.calculateTableTotal(data);
 
+      await this.hideLoader();
       this.calculatingTotal = false;
-      this.hideLoader();
     } catch(e) {
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
       if (e) this.logError(e, 'calculateTotalToPay CTP124', this.tableOpening);
       await this.hideLoader();
-      this.nav.pop();
+      await this.nav.pop();
     }
   }
 
@@ -640,7 +640,7 @@ export class CloseTableCheckoutPage {
     return true; 
   }
 
-  payForAll() {
+  async payForAll() {
     if (!this.tableOpening.payingForAll) {
       let modal = this.modalCtrl.create(ModalPayForAllPage, { tableOpeningFamily: this.tableFamily, tableOpening: this.tableOpening });
       modal.onDidDismiss((data) => {
@@ -650,7 +650,7 @@ export class CloseTableCheckoutPage {
       });
       modal.present();
     } else {
-      this.loadingProvider.present();
+      await this.loadingProvider.present();
       this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
         this.tableOpening.payingForAll = false;
         this.loadingProvider.dismiss();
@@ -669,7 +669,7 @@ export class CloseTableCheckoutPage {
 
   async hideLoader() {
     if (!this.tableOpening.paidByOther && (!this.tableOpening.confirmationCash || !(this.tableOpening.confirmationCash && !this.tableOpening.cashPaymentConfirmed))) {
-      await this.loadingProvider.dismiss()
+      await this.loadingProvider.dismiss();
     };
   }
 
@@ -712,7 +712,7 @@ export class CloseTableCheckoutPage {
       });
       if (!swal.value) return;
 
-      this.loadingProvider.present();
+      await this.loadingProvider.present();
       await this.tableProvider.transactionPayAll(this.tableOpening, false);
       this.tableOpening.payingForAll = false;
       this.loadingProvider.dismiss();
