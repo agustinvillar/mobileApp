@@ -94,14 +94,14 @@ export class RecommendedItemsComponent {
       item.priceWithDiscountMarket = item.priceTA
     }
     else if (item.promotions && item.promotions.activated && item.promotions.takeAway && (this.isTakeAway && (!this.isBooking && !this.isTable))) {
-      item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+      item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
       item.priceWithDiscount = item.price;
       item.priceWithDiscountMarket = item.priceTA;
     }
     else if (item.promotions && item.promotions.activated && item.promotions.market && this.isMarket) {
       item.priceWithDiscountTA = item.priceTA;
       item.priceWithDiscount = item.price;
-      item.priceWithDiscountMarket = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+      item.priceWithDiscountMarket = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
     }
     else if (promotion && promotion.table && ((!this.isTakeAway && (this.isBooking || this.isTable)) || (this.isTakeAway && (this.isBooking || this.isTable)) || (!this.isTakeAway && !this.isBooking && !this.isMarket && !this.isTable))) {
       item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
@@ -109,14 +109,14 @@ export class RecommendedItemsComponent {
       item.priceWithDiscountMarket = item.priceTA
     }
     else if (promotion && promotion.takeAway && (this.isTakeAway && (!this.isBooking && !this.isTable))) {
-      item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+      item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
       item.priceWithDiscount = item.price;
       item.priceWithDiscountMarket = item.priceTA;
     }
     else if (promotion && promotion.market && this.isMarket) {
       item.priceWithDiscountTA = item.priceTA;
       item.priceWithDiscount = item.price;
-      item.priceWithDiscountMarket = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+      item.priceWithDiscountMarket = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
     }
     else {
       item.priceWithDiscountTA = item.priceTA;
