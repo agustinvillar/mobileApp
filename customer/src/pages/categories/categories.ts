@@ -454,16 +454,16 @@ export class CategoriesPage {
         item.priceWithDiscount = (item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
         item.priceWithDiscountTA = item.priceTA
       }
-      else if((this.isTakeAway || this.immediateTA) && item.promotions && item.promotions.activated && item.promotions.takeAway){
+      else if((this.isTakeAway || this.immediateTA) && !this.isBooking && item.promotions && item.promotions.activated && item.promotions.takeAway){
         item.priceWithDiscount = item.price
         item.priceWithDiscountTA = (item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
       }
       else if(promotion){
-        if((this.isBooking || this.tableOpeningFamily)){
+        if((this.isBooking || this.tableOpeningFamily) && promotion.activated && promotion.table){
           item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
           item.priceWithDiscountTA = item.priceTA
         }
-        else if(this.isTakeAway || this.immediateTA){
+        else if((this.isTakeAway || this.immediateTA) && !this.isBooking && promotion.activated && promotion.takeAway){
           item.priceWithDiscount = item.price
           item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
         }

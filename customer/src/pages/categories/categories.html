@@ -109,11 +109,11 @@
                       <ion-row>
                         <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
                         <ion-col class="unset-grow"
-                          *ngIf="((!isTakeAway && !immediateTA) && (isBooking || tableOpeningFamily)) && (item.price > item.priceWithDiscount)">
+                          *ngIf="((isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA)) && (item.price > item.priceWithDiscount)">
                           ${{ item.priceWithDiscount }}</ion-col>
                         <ion-col
                           [style.text-decoration]="item.price > item.priceWithDiscount ? 'line-through' : 'none'"
-                          *ngIf="((!isTakeAway && !immediateTA) && (isBooking || tableOpeningFamily)) " class="unset-grow">
+                          *ngIf="(isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA) " class="unset-grow">
                           ${{ item.price }}</ion-col>
                           <ion-col class="unset-grow"
                           *ngIf="((!isBooking && !tableOpeningFamily) && (isTakeAway || immediateTA)) && item.priceTA > item.priceWithDiscountTA">
