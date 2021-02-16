@@ -404,18 +404,7 @@ export class TableOpeningLandingPage {
         await this.addCouponToTable(validCoupon);           
       } catch (error) {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(error, 'error').catch(e => {
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            extraData: e,
-            page: "TableOpeningLandingPage",
-            function: "showAddCouponSwal ADD46",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error);
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-        });
+        this.swalProvider.showInfo(error, 'error');
       }
     }
   }
