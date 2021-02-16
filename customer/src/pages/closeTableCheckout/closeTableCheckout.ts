@@ -741,8 +741,9 @@ export class CloseTableCheckoutPage {
   async onChangePaymentMethod() {
     await this.loadingProvider.present();
     this.payMethod === PaymentType.TARJETA ?
-      this.setTip(this.propina || this.DEFAULT_TIP, this.tipoPropina) :
-      this.fixedTip(0);
+      await this.setTip(this.propina || this.DEFAULT_TIP, this.tipoPropina) :
+      await this.fixedTip(0);
+    await this.calculateTotalToPay();
     this.hideLoader();
   }
 
