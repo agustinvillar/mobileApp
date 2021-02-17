@@ -998,7 +998,7 @@ export class TableProvider {
       tableFamily: this.currentTableFamily,
       tableOpening: table,      
     });
-    return totalToPay > 0;
+    return totalToPay > 0 || (table.offerCupon && table.discountAmmount);
   }
 
   logError(e: any, functionName: string, data: any) {
