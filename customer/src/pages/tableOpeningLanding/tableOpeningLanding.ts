@@ -342,8 +342,8 @@ export class TableOpeningLandingPage {
   getCouponSwal() {
     this.user = this.userProvider.getCurrentUser();
     const userCoupon = this.user.offerCupons && this.user.offerCupons.find(
-      userCoupon => userCoupon.couponId === this.storeActiveCoupon.id &&
-      userCoupon.type.includes(Enums.couponType.TABLE)
+      userCoupon => userCoupon.couponId === this.storeActiveCoupon.id && userCoupon.type
+      && userCoupon.type.includes(Enums.couponType.TABLE)
     );
     if (userCoupon && userCoupon.applied) return this.storeCouponUsed = true;
 

@@ -52,10 +52,10 @@ export class OfferPage {
       this.dismiss();
     });
     if(this.fromTA){
-     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type.includes(couponType.TAKEAWAY)}));
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type && oc.type.includes(couponType.TAKEAWAY)}));
     }
     else{
-     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type.includes(couponType.TABLE)}));
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type &&  oc.type.includes(couponType.TABLE)}));
     }
   }
   
