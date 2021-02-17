@@ -185,14 +185,25 @@ page-about {
           vertical-align: middle;
         }
 
+        .category-arrow{
+          max-width: 7%;
+          margin-left: 5%;
+          padding-top:7%;
+          padding-bottom:5%;
+        }
+
+        .categoryArrowResize{
+          padding-top:6%!important;
+        }
+
         .category-name {
-          max-width: 73%;
+          max-width: 66%;
           overflow-wrap: break-word;
           max-height: 88%;
           padding-top:7%;
           padding-bottom:5%;
           font-family: Isidora;
-          font-size: 2.3rem;
+          font-size: 2rem;
           font-weight: 500;
           padding-left: 5%;
         }

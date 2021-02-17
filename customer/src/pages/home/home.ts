@@ -212,7 +212,9 @@ export class HomePage {
     public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams,
     private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard, private offerCuponProvider: OfferCuponProvider,
     public nativeGeocoder: NativeGeocoder
-  ) { }
+  ) { 
+    this.viewType = this.userProvider.getNavigation();
+  }
 
   async showLoader() {
     await this.loadingProvider.present('Cargando restaurantes...');
@@ -262,9 +264,7 @@ export class HomePage {
     this.showLoader();
     this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.loaderDelay = false;
-    this.today = moment(moment.now()).format("DD [de] MMM");
-
-    this.viewType = this.userProvider.getNavigation();
+    this.today = moment(moment.now()).format("DD [de] MMM");    
 
     this.marketPlace = this.navParams.get('market');
     if (this.marketPlace) {
