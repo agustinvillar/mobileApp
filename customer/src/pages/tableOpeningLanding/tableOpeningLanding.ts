@@ -229,7 +229,7 @@ export class TableOpeningLandingPage {
       if (!swal.value) return;
     } 
 
-    this.tableProvider.hasConsumption(this.tableOpened) ? 
+    await this.tableProvider.hasConsumption(this.tableOpened) ? 
         this.presentCloseTableQuestionSwal() :
         this.presentNoConsumptionSwal();
   }

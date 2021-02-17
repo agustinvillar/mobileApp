@@ -993,14 +993,12 @@ export class TableProvider {
     return false;
   }
 
-  hasConsumption(table: TableOpening) {
-    const orders = table.orders;
-    if (orders) {
-      for (let i = 0; i < orders.length; i++) {
-        if (orders[i].status !== Enums.orderStatus.Cancelado) return true;        
-      }
-    }
-    return false;
+  async hasConsumption(table: TableOpening) {
+    const totalToPay = await this.calculateTableTotal({
+      tableFamily: this.currentTableFamily,
+      tableOpening: table,      
+    });
+    return totalToPay > 0;
   }
 
   logError(e: any, functionName: string, data: any) {
