@@ -173,6 +173,14 @@ ion-title {
     }
   }
 }
+.no-footer {
+  .fixed-content {
+    margin-bottom: 0 !important;
+  }
+  .scroll-content {
+    margin-bottom: 0 !important;
+  }
+}
 
 .scroll-content {
   display: flex;
