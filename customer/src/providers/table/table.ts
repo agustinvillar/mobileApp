@@ -644,7 +644,6 @@ export class TableProvider {
               tToChange = t;
               t.isPayingFlow = paying;
               t.paidByOther = false;
-              await this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
             }
           }
           if (!paying && !tToChange.closed && someonePayingForAll) {
@@ -673,13 +672,15 @@ export class TableProvider {
           this.orderProvider.loadOrdersFamily(family, orders);
           
           for (let i = 0; i < family.tableOpenings.length; i++) {
-            const to = family.tableOpenings[i]; 
+            const to: TableOpening = family.tableOpenings[i]; 
             if (to.id == tableOpening.id) {
               to.confirmationCash = true;
               to.cashPaymentConfirmed = false;
               to.payWithPOS = posPay;
               to.paidByOther = false;
-              await this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
+              to.payingForAll ?
+                await this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening }) :
+                await this.calculateTableTotal({ tableFamily: family, tableOpening: tableOpening });
             }
           }
           return t.update(documentReference.ref, {
@@ -733,7 +734,6 @@ export class TableProvider {
           return to.id != tableOpening.id;
         })
         family.tableOpenings.push(tableOpening);
-        await this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
         let closed = this.evaluateIfClose(family, tableOpening.userId, tableOpening.payingForAll);
         for (let to of family.tableOpenings) {
           if (to.userId == tableOpening.userId) {
@@ -813,7 +813,7 @@ export class TableProvider {
               });
               family.tableOpenings.push(tableOpening);
               this.orderProvider.loadOrdersFamily(family, orders);
-              await this.calculateTableFamilyTotal({ tableFamily: family, tableOpening: tableOpening });
+              await this.calculateTableTotal({ tableFamily: family, tableOpening: tableOpening });
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));
               return t.update(documentReference.ref, data);
