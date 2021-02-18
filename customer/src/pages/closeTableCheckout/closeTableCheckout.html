@@ -293,14 +293,14 @@
             <ion-col class="unset-grow">${{ this.tableOpening.surcharge }}</ion-col>
           </ion-row>
         </div>
-        <ion-row *ngIf="tableFamily.offerCupon">
+        <ion-row *ngIf="tableOpening.offerCupon || (tableFamily.offerCupon && tableOpening.payingForAll)">
           <ion-col>Cupón {{ tableFamily.offerCupon.code }}</ion-col>
           <ion-col class="align-end nowrap">
             -${{ tableFamily.discountAmmount }}
           </ion-col>
         </ion-row>        
-        <div *ngIf="this.tableOpening.discounts">
-          <ion-row *ngFor="let discount of this.tableOpening.discounts">
+        <div *ngIf="tableOpening.discounts">
+          <ion-row *ngFor="let discount of tableOpening.discounts">
             <ion-col>{{discount.Name}}</ion-col>
             <ion-col class="unset-grow nowrap">-${{ discount.Amount }}</ion-col>
           </ion-row>
