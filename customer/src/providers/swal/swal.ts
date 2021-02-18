@@ -4,41 +4,83 @@ import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
 import moment from 'moment';
+import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION } from '../messages';
 
 @Injectable()
 export class SwalProvider {
   private swalInProgress: boolean = false;
+  private cashSwal: boolean = false;
+  private paidByOtherSwal: boolean = false;
 
-  constructor() { }  
+  constructor() { }
+
+  cancelCash() {
+    if (this.cashSwal && !this.paidByOtherSwal) {
+      Swal.clickCancel();
+      this.cashSwal = false;
+    }
+  }
+
+  cancelPaidByOtherSwal() {
+    console.log("called paid by other cancelation")
+    if (!this.cashSwal && this.paidByOtherSwal) {
+      Swal.clickCancel();
+      this.paidByOtherSwal = false;
+    }
+  }
+
+  showBlockingCashSwal() {
+    if (!this.cashSwal) {
+      this.cashSwal = true;
+      this.paidByOtherSwal = false;
+      return this.showBlockingSwal({
+        content: WAITING_STORE_PAYMENT_CONFIRMATION,
+        type: 'warning'
+      });
+    }
+    return null;
+  }
+
+  showBlockingPaidByOtherSwal() {
+    if (!this.paidByOtherSwal) {
+      this.cashSwal = false;
+      this.paidByOtherSwal = true;
+      return this.showBlockingSwal({
+        content: USER_IS_PAYING_FOR_YOU,
+        type: 'warning'
+      });
+    }
+    return null;
+  }
 
   showGeneric(data: {
-    title: string,     
+    title: string,
     lines?: string[],
-    type: string, 
+    type: string,
     options: any
   }) {
     if (this.swalInProgress) return;
 
-    let text = data.title; 
+    let text = data.title;
     if (data.lines) {
       if (data.title) text = `<b>${data.title}</b>`;
       if (data.lines) {
-        data.lines.forEach(line => {          
+        data.lines.forEach(line => {
           text += `<p class="text-medium">${line}</p>`;
         });
       }
-    }    
+    }
 
-    return Swal.fire({ 
-      html: this.getInfoHtml(text, data.type), 
-      ...data.options      
+    return Swal.fire({
+      html: this.getInfoHtml(text, data.type),
+      ...data.options
     });
   }
 
   showBlockingSwal(data: {
     content: string,
     type: string,
-    confirmButtonText?: string, 
+    confirmButtonText?: string,
     timer?: number,
     customClass?: string
   }) {
@@ -54,6 +96,7 @@ export class SwalProvider {
       focusConfirm: false,
       focusCancel: false,
       onClose: (() => {
+        console.log("cancel inside called");
         this.swalInProgress = false;
       })
     };
@@ -98,8 +141,8 @@ export class SwalProvider {
       allowEscapeKey: options.allowEscapeKey,
       allowEnterKey: options.allowEnterKey,
       showCloseButton: options.showCloseButton,
-      customClass: { 
-        container: options.customClass 
+      customClass: {
+        container: options.customClass
       },
       focusConfirm: false,
       focusCancel: false
@@ -112,7 +155,7 @@ export class SwalProvider {
     timer: any = false,
     confirmButton: boolean = true,
     customClass: string = ''
-  ) {          
+  ) {
     return this.show(
       this.getInfoHtml(content, type),
       {
@@ -137,19 +180,19 @@ export class SwalProvider {
 
   showCopyPaste(
     title: string,
-    content:string,
+    content: string,
   ) {
     if (this.swalInProgress) return;
 
     return Swal.fire({
       html: this.getCopyPasteHtml(title, content),
-      showConfirmButton:false,
+      showConfirmButton: false,
       showCancelButton: true,
       cancelButtonText: 'volver'
     });
   }
 
-  showClearCart() {    
+  showClearCart() {
     return this.showGeneric({
       title: `se eliminarán sus pedidos`,
       lines: [`si sales de esta pantalla tus pedidos serán eliminados`],
@@ -217,7 +260,7 @@ export class SwalProvider {
       }
     );
   }
-  
+
   showRemoveCouponConfirm() {
     return this.showGeneric({
       title: '¿Desea quitar el cupón?',
@@ -239,7 +282,7 @@ export class SwalProvider {
       }
     );
   }
-  
+
   showIsEditingError() {
     return this.showInfo(ERROR_STORE_IS_EDITING, 'error');
   }
@@ -284,8 +327,8 @@ export class SwalProvider {
   }
 
   getCouponDescriptionHtml(coupon: OfferCupon) {
-    const discount = coupon.discountNumber > 0 ? 
-      '$' + coupon.discountNumber : 
+    const discount = coupon.discountNumber > 0 ?
+      '$' + coupon.discountNumber :
       coupon.discountPercent + '%';
 
     return `<div class='swal-container'>
@@ -304,7 +347,7 @@ export class SwalProvider {
   }
 
   getCouponInfoDiv(value, title) {
-    return !value ? '' : 
+    return !value ? '' :
       `<ion-row>
         <ion-col class='title-end nowrap'>${title}</ion-col>
         <ion-col>${value}</ion-col>
@@ -395,7 +438,7 @@ export class SwalProvider {
     }
     return "a " + parseFloat(store.distanceFromUser).toFixed(1) + " km";
   }
-  
+
   private getStoreRatingHtml(store: Store) {
     if (store.rating > 0) {
       return `<ion-col class="icon-col">
