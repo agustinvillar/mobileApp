@@ -296,7 +296,6 @@ export class HomePage {
       this.categoriesFiltered = new Array<NewCategory>();
     }
     this.initButtonFilters();
-    this.setDelay();
     this.platform.registerBackButtonAction(() => {
       if (this.navCtrl.canGoBack()) {
         if (this.navigation == 3) {
@@ -364,15 +363,6 @@ export class HomePage {
     return NEW_STORE_LABEL_DAYS > moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
   }
 
-  // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
-  setDelay() {
-    if (this.platform.is('ios') && this.loaderDelay) {
-      this.showLoader();
-      this.commonCodeProvider.setTimeOut(() => this.hideLoader(), 1750);
-    }
-    this.loaderDelay = true;
-  }
-
   async seeDetails(store) {
     if (this.navigation === 0)
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListBooking', 'HOME');
@@ -414,7 +404,6 @@ export class HomePage {
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
 
     filterModal.onDidDismiss(categories => {
-      this.setDelay();
       this.platform.registerBackButtonAction(() => {
         if (this.navCtrl.canGoBack()) {
           this.navCtrl.pop();
@@ -548,7 +537,6 @@ export class HomePage {
           this.setCurrentFilter(data.sort);
         }
       }
-      this.setDelay();
       this.applyFilters();
     });
     filterModal.present();
