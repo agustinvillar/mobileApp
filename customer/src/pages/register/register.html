@@ -1,6 +1,6 @@
 <ion-header no-border>
   <ion-navbar color="white" align-title="center">
-    <ion-title>registrarse</ion-title>
+    <ion-title>crear una cuenta</ion-title>
   </ion-navbar>
 </ion-header>
 
@@ -77,11 +77,11 @@
       </button>
     </ion-list>
   </ion-grid>
-  <div text-center>
-    <ion-row class="bottom-links">
-      <ion-col>
-        <span *ngIf="!loginNeeded" class="link" (tap)="loginPush()" tappable>¿Ya tienes una cuenta?</span>
-      </ion-col>
-    </ion-row>  
-  </div>
 </ion-content>
+
+<ion-footer>
+  <button ion-button block (click)="register()">crear cuenta</button>
+  <p ion-text text-center color="primary" (tap)="loginPush()" tappable>
+    ¿Ya estás registrado?
+  </p>
+</ion-footer>

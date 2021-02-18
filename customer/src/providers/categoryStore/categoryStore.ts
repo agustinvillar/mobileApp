@@ -24,16 +24,4 @@ export class CategoryStoreProvider {
       });
     });
   }
-
-  // find categories by parent category
-  // findParentId(parentId) {
-  //   return this.afs.collection<Category>('categoryStore', ref => ref.where('parentId', '==', parentId))
-  //     .snapshotChanges().map(actions => {
-  //       return actions.map(a => {
-  //         const data = a.payload.doc.data() as Category;
-  //         const id = a.payload.doc.id;
-  //         return {id, ...data};
-  //       });
-  //     });
-  // }
 }

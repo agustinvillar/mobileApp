@@ -9,6 +9,16 @@ export enum extraType {
     Mesa = "Mesa"
 }
 
+export enum restoPushType{
+    RESERVA = 'R',
+    TAKEAWAY = 'T'
+  }
+
+export enum couponType{
+    TAKEAWAY = 'TA',
+    TABLE = 'TO'
+}
+
 export enum bookingStatus {
     Aceptada = 'aceptada', 
     Cancelada = 'cancelada', 
@@ -81,3 +91,17 @@ export enum LoginType{
     Email = 0,
     Phone = 1
 }
+
+export enum UpdateType {
+    ADD = 'ADD',
+    CANCEL = 'CANCEL',
+    REMOVE = 'REMOVE'
+}
+
+export enum StoreIntegration {
+    NONE = "Ninguno",
+    SOFTRESTORAN = "SoftRestaurant",
+    DELISOFT_1 = "Delisoft 1",
+    DELISOFT_2 = "Delisoft 2",
+    ICG = "ICG",
+} 

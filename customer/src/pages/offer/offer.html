@@ -1,5 +1,5 @@
 <ion-header no-border class="header-modal">
-  <ion-navbar color="white" hideBackButton>
+  <ion-navbar color="white" hideBackButton mode="ios">
     <ion-buttons left>
       <button ion-button (click)="dismiss()">
         <ion-icon name="ios-arrow-back"></ion-icon>
@@ -10,63 +10,41 @@
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>
-    <ion-row *ngIf="!userCupons || userCupons.length === 0" class="no-info-container">
-      <ion-col align-self-center> 
-        <ion-row justify-content-center>
-          <img src="assets/img/unavailabe_image.svg"/>
-        </ion-row>
-        <ion-row text-center>
-          <ion-col><h2>no tienes cupones disponibles</h2></ion-col>
-        </ion-row>
-      </ion-col>
-    </ion-row>
+  <ion-grid>    
+    <emptyListImg *ngIf="!userCoupons || userCoupons.length === 0"
+      [message]="'no tienes cupones disponibles'"
+    ></emptyListImg>
 
-    <ion-list *ngIf="userCupons && userCupons.length > 0" class="cards-container flex-stretch">
-      <ion-card *ngFor="let cupon of userCupons">
+    <ion-list *ngIf="userCoupons && userCoupons.length > 0" class="cards-container flex-stretch">
+      <ion-card *ngFor="let coupon of userCoupons">
         <ion-item>
           <ion-row>
-            <ion-col (tap)="selectCupon(cupon)" tappable>
+            <ion-col (tap)="selectCoupon(coupon)" tappable>
               <ion-row class="item-title">
-                <ion-col *ngIf="cupon.discountNumber != 0">
-                  <span>$ {{ cupon.discountNumber }} - {{ cupon.description }}</span>
+                <ion-col *ngIf="coupon.code" class="unset-grow nowrap">
+                  <span>{{ coupon.code }} : </span>
                 </ion-col>
-                <ion-col *ngIf="cupon.discountPercent != 0">
-                  <span>{{ cupon.discountPercent }} % - {{ cupon.description }}</span>
+                <ion-col *ngIf="coupon.discountNumber">
+                  <span>$ {{ coupon.discountNumber }}</span>                  
+                </ion-col>
+                <ion-col *ngIf="coupon.discountPercent">
+                  <span>{{ coupon.discountPercent }} %</span>                  
                 </ion-col>
               </ion-row>
               <ion-row>
-                <ion-col class="text-small">Vence {{ cupon.validUntil }}</ion-col>            
+                <ion-col class="text-small">Válido hasta {{ coupon.validUntil | datePipe: 'DD/MM/YYYY' }}</ion-col>            
               </ion-row>
             </ion-col>
             <ion-col class="img-col" no-padding>
-              <img src="assets/icon/info_primary_icon.svg" (tap)="cuponInfo(cupon)" tappable>  
+              <img src="assets/icon/info_primary_icon.svg" (tap)="couponInfo(coupon)" tappable>  
             </ion-col>
           </ion-row>
         </ion-item>
       </ion-card>
     </ion-list>    
   </ion-grid>
-
-  <ion-row text-center class="footer-fixed">
-    <ion-col class="link" margin-bottom>
-      <span (tap)="goToFAQ()" tappable>¿cómo conseguir más cupones?</span>      
-    </ion-col>
-  
-    <button ion-button block
-      class="button-with-icon"
-      color="primary"  
-      [disabled]="offerCupons == undefined"
-      (click)="addCupon()"
-    >
-      <ion-row>
-        <ion-col class="icon-col">
-          <img src="assets/icon/more_white_icon.svg">   
-        </ion-col>
-        <ion-col>
-          agregar un cupón
-        </ion-col>
-      </ion-row>
-    </button>
-  </ion-row>
 </ion-content>
+
+<ion-footer>
+  <button ion-button block [disabled]="!storesCoupons" (click)="addCoupon()">agregar un cupón</button>
+</ion-footer>

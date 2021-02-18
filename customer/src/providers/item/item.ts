@@ -14,42 +14,45 @@ import { RestoMenuByType } from '../../models/restoMenuByType';
 import { ViewTypes } from '../user/user';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
-import { CategoryStore } from '../../models/categoryStore';
 
 
 @Injectable()
 export class ItemProvider {
-  private allItems: Array<Item>;
   private allRecommendedItems: Item[][];
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
   public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   items: Array<Item>;
   private subscriptionsArray: Subscription[] = [];
+  private allItems: Item[];
   private allMenus: Array<RestoMenu>;
   private allPreloadedMenus: Array<PreLoadedMenu>;
 
   constructor(
-    private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public storeProvider: StoreProvider,
-    public events: Events,
-  ) {
-    let allItemsSub = this.allSnapshot().subscribe(res => {
-      this.allItems = res;
-      this.subsToAllItemSubject.next(res);
-    });
+    private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
+    public storeProvider: StoreProvider, public events: Events
+  ) { }
+
+  init() {
     let recommendedSub = this.getAllRecommended().subscribe(res => {
       this.allRecommendedItems = res;
     });
-    this.storeProvider.listenToRestoMenus().subscribe(res => {
+    this.storeProvider.listenToRestoMenus().subscribe(() => {
       this.getPreLoadedMenus();
       this.getRestoMenus();
     });
-    this.storeProvider.listenToPreLoadedMenus().subscribe(res => {
+    this.storeProvider.listenToPreLoadedMenus().subscribe(() => {
       this.getPreLoadedMenus();
+      this.getRestoMenus();
     });
-    this.getPreLoadedMenus();
-    this.getRestoMenus();
 
-    this.subscriptionsArray.push(allItemsSub, recommendedSub);
+    this.subscriptionsArray.push(recommendedSub);
+  }
+
+  async getAllItems() {
+    if (!this.allItems) {
+      this.allItems = await this.all();
+    }
+    return this.allItems;
   }
 
   subToStoreItems(storeId) {
@@ -78,16 +81,14 @@ export class ItemProvider {
   }
 
   getPreLoadedMenus() {
-    this.storeProvider.getAllPreLoadedMenusOnce().then(res => {
-      let aux: any = res;
-      this.allPreloadedMenus = aux;
+    this.storeProvider.getAllPreLoadedMenusOnce().then((res: PreLoadedMenu[]) => {
+      if (res && res.length > 0) this.allPreloadedMenus = res;
     })
   }
 
   getRestoMenus() {
-    this.storeProvider.getAllRestoMenus().then(res => {
-      let aux: any = res;
-      this.allMenus = aux;
+    this.storeProvider.getAllRestoMenus().then((res: RestoMenu[]) => {
+      if (res && res.length > 0) this.allMenus = res;
     })
   }
 
@@ -95,24 +96,26 @@ export class ItemProvider {
     return this.items;
   }
 
-  getAllMemoryNoStore() {
-    return this.allItems;
+  getAllMenus() {
+    return this.allMenus;
+  }
+
+  getAllPreloadedMenus() {
+    return this.allPreloadedMenus;
   }
 
   // get all items
-  all(items) {
-    let item;
-    items = [];
+  all(): Promise<Item[]> {
+    let item: Item;
+    let items: Item[] = [];
     const db = firebase.firestore();
-    const collection = db.collection('items');
+    const collection = db.collection('items').where('isActive', '==', true);
     return new Promise((resolve, reject) => {
       collection.get().then(snapshot => {
         snapshot.forEach(doc => {
-          item = doc.data();
+          item = doc.data() as Item;
           item.id = doc.id;
-          if (item.isActive === true) {
-            items.push(item)
-          };
+          items.push(item);
         });
         resolve(items);
       });
@@ -207,7 +210,7 @@ export class ItemProvider {
     return this.afs.doc<Item>('items/' + id).valueChanges();
   }
 
- async getFilteredItemList(store, view) {
+  async getFilteredItemList(store, view) {
     let menu;
     let items = [];
     try {
@@ -219,8 +222,26 @@ export class ItemProvider {
         return items;
       }
     } catch (err) {
-      return this.allRecommendedItems[store.id];
+      return store ? this.filterInactiveCatItems(store) : [];
     }
+  }
+
+  filterInactiveCatItems(store) {
+    let ret = this.allRecommendedItems[store.id];
+    if (ret) {
+      let itemCat;
+      for (let item of ret) {
+        itemCat = store.categoryStore.find(cat => {
+          return cat.id == item.categoryId;
+        });
+        if (itemCat.isActive == false) {
+          ret = ret.filter(it => {
+            return it.categoryId != itemCat.id;
+          })
+        }
+      }
+    }
+    return ret;
   }
 
   //get one item from each store
@@ -232,7 +253,6 @@ export class ItemProvider {
       if (a.class > b.class) { return 1; }
       return 0;
     });
-
     let recommendedItems = [];
     for (let index = 0; index < sortedStoreList.length; index++) {
       let items = await this.getStoreRecommended(sortedStoreList[index], null, quantity, view);
@@ -249,6 +269,7 @@ export class ItemProvider {
 
 
   async getStoreRecommended(store: Store, currentItem, quantity: number, view) {
+    if (!store) return [];
     let recommendedItems = await this.getFilteredItemList(store, view);
     if (recommendedItems) {
       for (let index = 0; index < recommendedItems.length; index++) {
@@ -267,6 +288,7 @@ export class ItemProvider {
   }
 
   async getByMostSold(store: Store, quantity: number, currentItem: Item, view) {
+    if (!store) return null;
     let categories = store.categoryStore;
     let items = await this.getFilteredItemList(store, view);
     if (items && items.length > 0) {
@@ -308,13 +330,14 @@ export class ItemProvider {
   }
 
   async evaluateRestoMenu(storeId, navigation) {
-    if(!this.allMenus){
+    if (!this.allMenus) {
       await this.getRestoMenus();
     }
-    if(!this.allPreloadedMenus){
+    if (!this.allPreloadedMenus) {
       await this.getPreLoadedMenus();
     }
-    let restoMenu = this.allMenus.find(menu => {
+    let restoMenu;
+    if (this.allMenus) restoMenu = this.allMenus.find(menu => {
       return menu.storeId == storeId;
     });
     if (restoMenu) {
@@ -367,7 +390,7 @@ export class ItemProvider {
         let exists = itemsToAdd.find(it => {
           return it.id == item.id;
         })
-        if ((!preventRpeatedItems || !exists) && item.isActive && itemCat && (itemCat.isActive == undefined || itemCat.isActive == true)) itemsToAdd.push(item);
+        if ((!preventRpeatedItems || !exists) && item.isActive && (!itemCat || (itemCat.isActive == undefined || itemCat.isActive == true))) itemsToAdd.push(item);
       }
     }
     return itemsToAdd;

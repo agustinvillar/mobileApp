@@ -6,7 +6,11 @@ import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
 import { Promotions } from "./promotions";
 import { Market } from "./market";
+import { OfferCupon } from "./offerCupon";
 import { Cities } from "./cities";
+import { Locality } from "./locality";
+import { GiftedProduct } from "./giftedProduct";
+import { CategoryPromotions } from "./categoryPromotions";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -19,6 +23,7 @@ export class Store {
   bookingGuestQty?:number;
   maxUsQty?: number;
   canIopen?:boolean;
+  cardDiscounts?:any;
   categoryStore?: Array<CategoryStore>;
   city?: Cities;
   closedDay?: string;
@@ -51,9 +56,10 @@ export class Store {
   isTakeAway?:boolean;
   itemCount?: number;
   lat?: number;
+  locality?: Locality;
   logoImage?:string;
   long?: number;
-  moodInPlace?: string;
+  moodInPlace?: string[];
   name?: string;
   neighborhood?: any;
   openTableMargin?: number;
@@ -64,6 +70,7 @@ export class Store {
   resizedPhotos?: Array<any>;
   price?: number;
   promotions?: Array<Promotions>;
+  activePromotion?: CategoryPromotions;
   publicInPlace?: string;
   rating?: any;
   softIntegrated?:boolean;
@@ -92,9 +99,17 @@ export class Store {
   IMMAuthorization?: string;
   createdAt?: string;
   class?: string;
+  offerCupons?: Array<OfferCupon>;
+  activeCoupon?: OfferCupon;
   artisticCutleryFlag?:boolean;
   artisticCutlery?:number;
   closedDaysCalendar?:Array<any>;
+  marketAskTableNumber?:boolean;
+  collapseCategories?:boolean;
+  giftedProducts?:Array<GiftedProduct>;
+  activeGift?:any;
+  isNew?: boolean;
+  services?: string[];
 
   constructor() {
   }

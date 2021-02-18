@@ -11,7 +11,9 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
+import { Device } from '@ionic-native/device';
+import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -25,12 +27,9 @@ import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
-import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 import { QRScanner } from '@ionic-native/qr-scanner';
-
-
 
 // import providers
 import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
@@ -57,6 +56,7 @@ import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 import { SwalProvider } from '../providers/swal/swal';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
+import { LaunchNavigator } from '@ionic-native/launch-navigator';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -74,7 +74,6 @@ import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
 import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
 import { ChatsPage } from '../pages/chats/chats';
-import { FavoritePage } from '../pages/favorite/favorite';
 import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
@@ -115,6 +114,7 @@ import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
+import { PromoStoresPage } from '../pages/promoStores/promoStores';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -155,6 +155,9 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
 import { RegistercontPage } from '../pages/registercont/registercont';
 import { RegisterphonecontPage } from '../pages/registerphonecont/registerphonecont';
 import { LogincontPage } from '../pages/logincont/logincont';
+import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
+import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
+import { StoresListComponent } from '../components/storesList/storesList';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -204,7 +207,6 @@ import { LogincontPage } from '../pages/logincont/logincont';
     ChatsPage,
     ResetpasswordPage,
     FiltersPage,
-    FavoritePage,
     MapPage,
     HomePage,
     HelpPage,
@@ -256,7 +258,11 @@ import { LogincontPage } from '../pages/logincont/logincont';
     PageDebtCheckoutPage,
     TermsAndConditions,
     ResizableImageComponent,
-    RecommendedItemsComponent
+    RecommendedItemsComponent,
+    PromosBannerComponent,
+    EmptyListImgComponent,
+    StoresListComponent,
+    PromoStoresPage
   ],
   imports: [
     HttpModule,
@@ -274,7 +280,6 @@ import { LogincontPage } from '../pages/logincont/logincont';
       navExitApp: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
-    SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
     MultiPickerModule,
@@ -322,7 +327,6 @@ import { LogincontPage } from '../pages/logincont/logincont';
     HelpPage,
     HelpTakeAwayPage,
     RegistercontPage,
-    FavoritePage,
     HomePage,
     HomeSelectorPage,
     ItemPage,
@@ -366,15 +370,21 @@ import { LogincontPage } from '../pages/logincont/logincont';
     PageDebtCheckoutPage,
     TermsAndConditions,
     ResizableImageComponent,
-    RecommendedItemsComponent
+    RecommendedItemsComponent,
+    PromosBannerComponent,
+    EmptyListImgComponent,
+    StoresListComponent,
+    PromoStoresPage
   ],
   providers: [
     LocationAccuracy,
     StatusBar,
     NativeGeocoder,
     Diagnostic,
+    PhotoViewer,
     SplashScreen,
     FirebaseAnalytics,
+    Device,
     Network,
     Geolocation,
     SocialSharing,
@@ -424,7 +434,8 @@ import { LogincontPage } from '../pages/logincont/logincont';
     NewsProvider,
     AnalyticsProvider,
     ApprateProvider,
-    QRScanner
+    QRScanner,
+    LaunchNavigator
     /* import services */
   ]
 })

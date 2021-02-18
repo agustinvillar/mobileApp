@@ -31,6 +31,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Extra } from '../../models/extra';
 import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { Order } from '../../models/order';
 
 @Component({
   selector: 'page-cart',
@@ -154,14 +155,27 @@ export class CartPage {
     }
   }
 
-  buy() {
-    if (this.isTakeAway || this.isBooking) {
-      this.isBooking ?
-        this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
-        this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
-      this.confirmTA();
-    } else {
-      this.confirmTableOrder();
+  async buy() {
+    const swal = await this.swalProvider.showGeneric({
+      title: `¿Deseas finalizar el pedido?`,
+      type: 'question',
+      options: {
+        showCancelButton: true,
+        confirmButtonText: 'confirmar',
+        cancelButtonText: 'volver',
+        allowOutsideClick: false,
+        allowEscapeKey: false
+      }
+    });
+    if (swal.value) {
+      if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
+        this.isBooking ?
+          this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
+          this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
+        this.confirmTA();
+      } else {
+        this.confirmTableOrder();
+      }
     }
   }
 
@@ -177,8 +191,6 @@ export class CartPage {
       totalToPay += Number(this.cart.total);
       let items = [];
       let itemMessage = "";
-      let storeId = this.cart.store.id;
-      let storeName = this.cart.store.name;
       let logoImage = this.cart.store.logoImage;
 
       this.addExtrasAsOrder();
@@ -191,14 +203,24 @@ export class CartPage {
 
       if (!this.currentTableOpening.closed) {
         const increDate = await this.generalProvider.getServerIncrementalAndDate();
-        const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
+        const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
 
         try {                
-          await this.orderProvider.add(
-            this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName,logoImage, orderNum
-          );
+          const orders: Order[] = await this.orderProvider.add({
+            items: this.cart.items, 
+            address: address, 
+            tableOpeningFamilyId: this.currentTableFamily.id, 
+            tableOpeningId: this.currentTableOpening.id,  
+            userName: this.currentTableOpening.userName, 
+            guestComment: this.guestComment, 
+            incremental: increDate.Number, 
+            time: increDate.Date, 
+            store: this.cart.store,
+            logoImage: logoImage, 
+            orderNum: orderNum
+          });
           this.hideLoader();
-          this.swalProvider.showInfo(
+          await this.swalProvider.showInfo(
             "<p>¡Tu pedido ha sido creado!</p>" +
             "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
             "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
@@ -212,15 +234,26 @@ export class CartPage {
             );
           }
 
-          await this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, null, null, this.currentTableOpening.userName, storeId, storeName);
+          await this.orderProvider.addOrderFamily({
+            items: items, 
+            store: this.cart.store,
+            address: address, 
+            openingId: this.currentTableFamily.id, 
+            orderType: Enums.orderType.Mesa, 
+            userName: this.currentTableOpening.userName
+          });
           this.storeProvider.updateTableNotification(this.store, address);
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-          let orders = await this.orderProvider.getAllFamilyOrdersQuery(this.currentTableFamily.id);
-          await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableFamily.culteryPricePerHead, orders);
+          const familyOrders = await this.orderProvider.getAllFamilyOrdersQuery(this.currentTableFamily.id);
+          await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableFamily.culteryPricePerHead, familyOrders);
           if (this.srIntegrationProvider.isSRStore(this.store)) {
-            this.srIntegrationProvider.sendOrdersToSoftRestaurant(
-              this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null
-            );
+            this.srIntegrationProvider.sendOrdersToSoftRestaurant({
+              store: this.store, 
+              orders: orders, 
+              tableNumber: this.currentTableOpening.tableNumber, 
+              tableOpening: this.currentTableOpening,
+              paymentId : 0
+            });
           }
         } catch (e) {
           const error: ErrorLog = {
@@ -258,7 +291,7 @@ export class CartPage {
       takeAwayOpening.userId = this.user.id;
       takeAwayOpening.storeId = this.store.id;
       takeAwayOpening.userName = this.user.name;
-      takeAwayOpening.userPhone = this.user.phone;
+      takeAwayOpening.userPhone = this.user.phone || null;
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
       for (let extra of this.extrasSeleccionados) {

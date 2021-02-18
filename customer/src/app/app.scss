@@ -1,3 +1,7 @@
+.ios ion-content {
+  pointer-events: auto; //iOS scroll freeze fix
+}
+
 html,
 body {
   min-height: 100%;
@@ -6,6 +10,10 @@ body {
 *::-webkit-scrollbar {
   display: none;
 }
+
+.color-primary{
+  color: color($colors, primary);
+} 
 
 .justify-center {
   justify-content: center;
@@ -23,10 +31,18 @@ body {
   float: right;
 }
 
-.newsModal > *{
-  display: flex!important;
-  align-content: center!important;
-  align-items: center!important;
+.newsModal{
+  ion-backdrop {
+    visibility: visible !important;  
+    opacity: 0.35 !important;
+    z-index: 0 !important;
+  }
+}
+
+.newsModal>*:not(ion-backdrop) {
+  display: flex !important;
+  align-content: center !important;
+  align-items: center !important;
   margin-top: 22rem !important;
 }
 
@@ -158,6 +174,14 @@ ion-title {
     img {
       max-width: unset;
     }
+  }
+}
+.no-footer {
+  .fixed-content {
+    margin-bottom: 0 !important;
+  }
+  .scroll-content {
+    margin-bottom: 0 !important;
   }
 }
 
@@ -549,15 +573,6 @@ ion-menu {
   }
 }
 
-.no-info-container {
-  flex: 1;
-  padding: 0 10%;
-
-  img {
-    margin: 1rem;
-  }
-}
-
 .cards-container {
   margin: 1.35vh 0 0.67vh;
 
@@ -677,30 +692,7 @@ ion-menu {
         ion-col {
           padding-left: 0;
           white-space: normal;
-        }
-
-        .store-rating-container {
-          flex-grow: unset;
-          white-space: nowrap;
-          font-weight: 600;
-          font-size: 1.4rem;
-
-          img {
-            display: inline;
-            width: unset;
-            max-width: unset;
-          }
-
-          ion-chip {
-            background-color: color($colors, primary) !important;
-
-            ion-label {
-              margin: 0;
-              padding: 0 0.8rem;
-              color: color($colors, white) !important;
-            }
-          }
-        }
+        }        
       }
 
       .store-description {
@@ -882,6 +874,7 @@ ion-segment {
         flex-direction: column;
 
         .promo-text {
+          text-transform: none;
           font-weight: normal;
           color: color($colors, black);
           white-space: normal;
@@ -1158,14 +1151,15 @@ ion-segment {
     background: color($colors, secondary);
     padding: 1rem !important;
     height: 4.5rem !important;
+    width: 80% !important;
+    text-align: center;
   }
 
   .swal2-actions {
-    width: 75%;
     margin: 0;
 
     button {
-      width: 100%;
+      width: 75%;
       font-family: Isidora;
       text-transform: lowercase;
       font-size: 2rem !important;
@@ -1175,31 +1169,32 @@ ion-segment {
       padding: 1rem 0.2rem !important;
       margin: 0.5rem 0 !important;
     }
-
     .swal2-confirm {
       color: color($colors, white) !important;
       background: color($colors, primary) !important;
     }
-
     .swal2-confirm.activated {
       background: color($colors, primary-dark) !important;
     }
-
     .swal2-cancel {
       color: color($colors, primary) !important;
-      background: color($colors, light) !important;
+      background: color($colors, white) !important;
       border: solid 1px color($colors, primary) !important;
+    }
+    .swal2-styled:focus {
+      box-shadow: none;
     }
   }
 }
 
-.swal2-container {
-  .swal-auto-width {
+.swal-auto-width {
+  .swal2-modal {
     width: auto;
     padding: 2rem;
   }
-
-  .swal-bottom {
+}  
+.swal-bottom {
+  .swal2-modal {
     position: absolute;
     bottom: 0;
     width: 100%;
@@ -1208,35 +1203,41 @@ ion-segment {
     overflow-y: scroll;
     border-radius: 12px 12px 0 0 !important;
     padding: 0 0 1vh 0;
-
+  
     .swal2-close {
       position: fixed;
       top: auto;
       z-index: 99;
       color: color($colors, primary);
     }
-
+    .swal2-confirm{
+      width: 12em !important;
+    }
+    .swal2-cancel{
+      width: 12em !important;
+    }
+  
     .main-content-wide {
       width: 100%;
       padding: 0 5%;
       text-align: start;
-
+  
       ion-row {
         margin: 0;
         display: flex;
         width: 100%;
-
+  
         .main-title {
           flex: 1;
           padding: 0;
           font-size: 2.6rem;
         }
       }
-
+  
       .margin-top {
         margin-top: 2rem;
       }
-
+  
       .margin-bottom {
         margin-bottom: 1rem;
       }
@@ -1293,6 +1294,10 @@ ion-segment {
 .text-small {
   font-size: 1.2rem !important;
 }
+.text-medium {
+  font-size: 1.4rem !important;
+  font-weight: normal;
+}
 
 .unset-grow {
   flex-grow: unset !important;
@@ -1338,6 +1343,47 @@ ion-segment {
 
 .menu-content-reveal {
   box-shadow: none !important;
+}
+
+ion-header {
+  box-shadow: 0px 2px 10px 0px rgba(0, 0, 0, 0.02);
+  border-bottom: 1px solid #EEEEEE;
+  .toolbar-title, .back-button, .bar-button {
+    color: color($colors, primary);
+  }
+}
+.no-border-header {
+  border-bottom: none;
+  box-shadow: none;
+}
+.results-button-container {
+  box-shadow: 0px -2px 10px 0px rgba(0, 0, 0, 0.02);
+  border-top: 1px solid #EEEEEE;
+  ion-col {
+    padding: 0.5rem 0;
+    
+    .button {   
+      width: 90%;     
+      margin: 0.4rem 0;
+      border-radius: 0 4rem 4rem 0;
+      height: 4.3rem;
+    }
+  }
+}
+ion-footer {
+  box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
+  border-top: 1px solid #EEEEEE;
+  padding: 1rem 3rem 1.4rem;
+  .button {
+    height: 5rem;
+    font-size: 2rem;
+  }
+  p {
+    margin-bottom: 2rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+    text-decoration: underline;
+  }
 }
 
 

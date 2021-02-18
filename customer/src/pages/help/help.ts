@@ -27,24 +27,14 @@ export class HelpPage {
   showDescription: number = 0;
   faq: Array<any> = faqQuestions.data;
   prodVersion: string;
+  fromHome: boolean = false;
   
   constructor(
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController, private userProvider: UserProvider,
     public navParams: NavParams, public platform: Platform, private modalController : ModalController, private settingProvider: SettingsProvider
   ) {
-    if(this.platform.is('android')){
-      this.settingProvider.getAndroidVersion().then(version => {
-        this.prodVersion = version;
-        menuCtrl.enable(false);
-        this.initFAQ();
-      });
-    } else {
-      this.settingProvider.getIOSVersion().then(version => {
-        this.prodVersion = version;
-        menuCtrl.enable(false);
-        this.initFAQ();
-      });
-    }
+    this.prodVersion = PROD_VERSION;
+    if (this.navParams.get('fromHome')) this.fromHome = true;
   }
 
   ionViewWillEnter() {

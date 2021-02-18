@@ -20,20 +20,20 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
-      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>
+      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch()" margin-bottom>
     </ion-searchbar>
 
-    <recommendedItems
-      *ngIf="navigation != 3 && !searchTerm && processedStoreList"
-      [stores]="processedStoreList"
-      [quantity]="RECOMMENDED_QUANTITY"
-      [options]="recommendedOptions"
-    >          
+    <recommendedItems *ngIf="navigation != 3 && !searchTerm && processedStoreList" [stores]="processedStoreList"
+      [quantity]="RECOMMENDED_QUANTITY" [options]="recommendedOptions">
     </recommendedItems>
 
+    <div class="promos-div">
+      <promosBanner (tap)="showPromos()"></promosBanner>
+    </div>
+
     <div class="filters-container">
-      <ion-row>        
-        <ion-col class="link">        
+      <ion-row>
+        <ion-col class="link">
           <span (tap)="showCategoriesFilters()">
             buscar por categoría
           </span>
@@ -47,102 +47,19 @@
       </ion-row>
     </div>
 
-    <!-- NO STORES -->
-    <ion-row *ngIf="noStoresInList" class="no-info-container">
-      <ion-col align-self-center no-padding>
-        <ion-row justify-content-center>
-          <img src="assets/img/unavailabe_image.svg" no-margin />
-        </ion-row>
-        <ion-row text-center>
-          <ion-col>
-            todavía no tenemos restaurantes con esas características
-          </ion-col>
-        </ion-row>
-      </ion-col>
-    </ion-row>
-
-    <!-- STORES LIST -->
-    <ion-list *ngIf="!noStoresInList" no-lines class="cards-container">
-      <ion-row>
-        <ion-col>
-          <h2>restaurantes cercanos:</h2>
-        </ion-col>
-      </ion-row>
-      <div *ngFor="let store of processedStoreList">
-        <ion-card (click)="seeDetails(store)">
-          <ion-item>
-            <ion-thumbnail item-start>
-              <ion-row *ngIf="store.logoImage">
-                <resizableImage [src]="store.logoImage" [size]="200">                  
-                </resizableImage>
-              </ion-row>
-              <ion-row *ngIf="!store.logoImage">
-                <img src="'assets/img/ionic.png'">
-              </ion-row>
-              <ion-row *ngIf="!store.canIopen" class="card-badge-container">
-                <ion-badge color="danger">cerrado</ion-badge>
-              </ion-row>
-            </ion-thumbnail>
-            <ion-label>
-              <ion-row class="store-title-container">
-                <ion-col>
-                  {{ store.name }}
-                </ion-col>
-                <ion-col class="store-rating-container" *ngIf="!store.isNew && store.rating">
-                  <span>{{ store.rating | number:'1.1-1' }}</span>
-                  <img src="assets/icon/star_icon.svg" />
-                </ion-col>
-                <ion-col class="store-rating-container" *ngIf="store.isNew" no-padding>
-                  <ion-chip>
-                    <ion-label>Nuevo</ion-label>
-                  </ion-chip>
-                </ion-col>
-              </ion-row>
-              <div class="store-description">
-                <ion-row>
-                  <ion-col class="img-col">
-                    <img src="assets/icon/map_description_icon.svg">
-                  </ion-col>
-                  <ion-col *ngIf="!store.city.name">
-                    {{ store.address }}
-                    {{ store.neighborhood ? store.neighborhood.name : store.city }}
-                  </ion-col>
-                  <ion-col *ngIf="store.city.name">
-                    {{ store.address }}
-                    {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
-                  </ion-col>
-                </ion-row>
-                <ion-row>
-                  <ion-col class="img-col">
-                    <img src="assets/icon/gps_description_icon.svg">
-                  </ion-col>
-                  <ion-col>
-                    <span *ngIf="store.distanceFromUser && !(store.distanceFromUser < 1)">
-                      {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
-                    </span>
-                    <span *ngIf="store.distanceFromUser && store.distanceFromUser < 1">
-                      {{store.distanceFromUser * 1000}} m de distancia
-                    </span>
-                  </ion-col>
-                </ion-row>
-                <ion-row *ngIf="store.speciality">
-                  <ion-col class="img-col"></ion-col>
-                  <ion-col>
-                    {{ store.speciality }}
-                  </ion-col>
-                </ion-row>
-              </div>
-            </ion-label>
-          </ion-item>
-        </ion-card>
-      </div>
-    </ion-list>
+    <storesList 
+      *ngIf="processedStoreList" 
+      [stores]="processedStoreList" 
+      [title]="'restaurantes cercanos:'"
+      [navigation]="navigation"
+      (storeClicked)="seeDetails($event)"
+    ></storesList>
   </ion-grid>
-
-  <div class="footer-fixed" *ngIf="viewType === viewTypes.EAT_IN_RESTAURANT">
-    <button ion-button block color="primary" (click)="joinTable()">
-      <img src="assets/icon/qr_icon.svg" class="button-icon">
-      <span>unirte a una mesa</span>
-    </button>
-  </div>
 </ion-content>
+
+<ion-footer *ngIf="viewType === viewTypes.EAT_IN_RESTAURANT">
+  <button ion-button block (click)="joinTable()">
+    <img src="assets/icon/qr_icon.svg" class="button-icon">
+    <span>unirte a una mesa</span>
+  </button>
+</ion-footer>

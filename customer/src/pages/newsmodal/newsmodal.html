@@ -8,5 +8,8 @@
       </button>
     </ion-buttons>
     <img id="photo-fullscreen" [src]="menews.img">
+    <button class="pushButton" *ngIf="menews.storeId" ion-button (click)="goToStore(menews.storeId)">
+      <span>Ir al restaurante</span>
+    </button>
   </div>
 </ion-content>

@@ -404,12 +404,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const original = snap.data();
 
   //check if it's a tableOpening or a TakeAwayOpening
-  var taOrTo = "";
-  if (original.tableOpening != undefined) {
-    taOrTo = original.tableOpening;
-  } else {
-    taOrTo = original.taOpening;
-  }
+  const taOrTo = original.tableOpening ? original.tableOpening : original.taOpening;  
   const email = original.user.email; // The email of the user.
   const displayName = original.user.name; // The display name of the user.
   const orders = taOrTo.orders;
@@ -431,10 +426,6 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   var variations = "";
 
   body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U${(original.totalToPay).toFixed(2)}</strong><br><br></td> </tr>`;
-  if(taOrTo.offerCupon!=null){
-    body+=  tableCol1 +`Descuentos:<span style="color:#F55330;"> $U`+taOrTo.discountAmmount+`</span></td></tr>`;
-    body+=  tableCol1 +`Código de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
-  }
 
   body += `</table></div></td><tr><td align="left" bgcolor="#ffffff" style="padding: 2% 5% 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
 
@@ -475,16 +466,13 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
 
   if(flag){
-    var culteryPrice = parseFloat(taOrTo.cutleryPriceTotal);
-    var cultery = culteryPrice!= null && culteryPrice > 0;
+    const coupon = getDiscount(taOrTo, original);
+    if (coupon) {
+      body+=  tableCol1 +`Cupón `+coupon.code+`: `+tableCol2+` -$U`+(coupon.amount)+`</td></tr>`;
+    }
+
     var customerQuant;
     customerQuant=taOrTo.culteryPriceAmount;
-    if(original.tableOpening!=undefined){
-      taOrTo =original.tableOpening;
-    }else{
-      taOrTo = original.taOpening;
-      cultery = false;
-    }
 
     if(customerQuant>1){
       body+=  tableCol1 +`Costo por cubiertos `+customerQuant+` unidades: `+tableCol2+` $U`+(taOrTo.cutleryPriceTotal)+`</td></tr>`;
@@ -545,6 +533,21 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     return mailTransport.sendMail(mailOptions);
   }
   return null;
+
+  function getDiscount(tOpening, payment) {
+    if (tOpening.offerCupon && tOpening.discountAmmount) {
+      return {
+        code: tOpening.offerCupon.code,
+        amount: tOpening.discountAmmount || tOpening.offerCupon.discountNumber
+      }
+    } else if (tOpening.payingForAll && payment.tableOpeningFamily &&  payment.tableOpeningFamily.offerCupon) {
+      return {
+        code: payment.tableOpeningFamily.offerCupon.code,
+        amount: payment.tableOpeningFamily.discountAmmount || payment.tableOpeningFamily.offerCupon.discountNumber
+      }
+    }
+    return null;
+  }
 });
 
 exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{resetPasswordId}').onCreate((snap, context) => {
@@ -576,12 +579,12 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
   const previousValue = change.before.data();
 
   // send notification if order's status has changed to refunded
-  if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND) {
+  const totalToPay = Number(newValue.totalToPay);    
+  if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND && totalToPay > 0) {
     const email = newValue.user.email;
     const name = (newValue && newValue.user) ? newValue.user.name : "";
     const paymentDate = new Date(newValue.paymentDate);    
     const date = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
-    const totalToPay = newValue.totalToPay;    
 
     let store = "";
     if (newValue.taOpening && newValue.taOpening.orders) {

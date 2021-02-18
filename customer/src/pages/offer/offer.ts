@@ -8,8 +8,9 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { HelpPage } from '../help/help';
 import { AddCouponPage } from '../addCoupon/addCoupon';
 import { Subscription } from 'rxjs';
-import { LandingPage } from '../landing/landing';
-
+import { LoadingProvider } from '../../providers/loading/loading';
+import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
+import { couponType } from '../../providers/enums';
 
 @Component({
   selector: 'page-offer',
@@ -18,62 +19,76 @@ import { LandingPage } from '../landing/landing';
 
 export class OfferPage {
   user: User;
-  offerCupons: Array<OfferCupon>;
-  userCupons: Array<OfferCupon>;
+  storesCoupons: Array<OfferCupon> = [];
+  userCoupons: Array<OfferCupon> = [];
   fromCheckout: boolean = false;
-  selectedCupon: OfferCupon;
-  subscription: Subscription;
+  fromTA: boolean = false;
+  storeId: string;
+  private subscriptions: Array<Subscription> = [];
 
   constructor(
     public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform,
     public offerCuponProvider: OfferCuponProvider, public viewCtrl: ViewController, public navParams: NavParams,
-    public menuCtrl: MenuController, public nav: NavController
-  ) {
-    this.subscription = offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
+    public menuCtrl: MenuController, public nav: NavController, public loadingProvider: LoadingProvider
+  ) {    
     this.menuCtrl.enable(false);
   }
 
-  ionViewWillEnter() {
-    this.user = this.userProvider.getCurrentUser();
-    this.userCupons = this.user.offerCupons;
-    if (this.userCupons) {
-      this.userCupons = this.user.offerCupons.filter(e => e.active);
-    }
+  async ionViewWillEnter() {
     this.fromCheckout = this.navParams.get('fromCheckout');
+    this.fromTA = this.navParams.get('fromTA');
+    this.storeId = this.navParams.get('storeId');
+    
+    let sub = this.offerCuponProvider.getCouponsSubject().subscribe(coupons => { 
+      this.loadingProvider.present();
+      this.storesCoupons = coupons;
+      this.user = this.userProvider.getCurrentUser();
+      this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(this.user.offerCupons);
+      this.loadingProvider.dismiss();
+    });
+    this.subscriptions.push(sub);
+
     this.platform.registerBackButtonAction(() => {
       this.dismiss();
     });
+    if(this.fromTA){
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type && oc.type.includes(couponType.TAKEAWAY)}));
+    }
+    else{
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type &&  oc.type.includes(couponType.TABLE)}));
+    }
   }
-  ionViewWillLeave() {
-    if (this.subscription) this.subscription.unsubscribe();
+  
+
+  couponInfo(coupon: OfferCupon) {
+    this.swalProvider.showCouponDescription(coupon);
+  }
+
+  // apply and hide modal
+  selectCoupon(coupon: OfferCupon) {
+    if (this.fromCheckout) {
+      for (let index = 0; index < coupon.stores.length; index++) {
+        if (coupon.stores[index].storeId === this.storeId) {
+          return this.viewCtrl.dismiss(coupon);
+        }
+      }
+      return this.swalProvider.showInfo(ERROR_WRONG_STORE_COUPON, 'error');
+    }
+  }
+
+  addCoupon() {
+    this.nav.push(AddCouponPage, {type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE});
+  }
+
+  goToFAQ() {
+    this.nav.push(HelpPage);
   }
 
   dismiss() {
     this.viewCtrl.dismiss();
   }
 
-  cuponInfo(cupon: OfferCupon) {
-    this.swalProvider.showCouponDescription(cupon);
-  }
-
-  // apply and hide modal
-  selectCupon(cupon: OfferCupon) {
-    if (this.fromCheckout) {
-      this.selectedCupon = cupon;
-      this.viewCtrl.dismiss(cupon);
-    }
-  }
-
-  deleteCupon(cupon: OfferCupon) {
-    cupon.active = false;
-    this.userProvider.updateOfferCupons(this.user);
-  }
-
-  addCupon() {
-    this.nav.push(AddCouponPage);
-  }
-
-  goToFAQ() {
-    this.nav.push(HelpPage);
+  ionViewDidLeave() {
+    this.subscriptions.forEach(sub => { if(sub) sub.unsubscribe() });
   }
 }

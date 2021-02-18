@@ -474,8 +474,19 @@ export class CommonCodeProvider {
     else return table.tableNumberId;
   }
 
-  numExists(val){
-    return val!=undefined && val!=null;
+  numExists(val) {
+    return val != undefined && val != null;
+  }
+  validateNum(num) {
+    if (num) {
+      let regexResult = new RegExp(/[0-9]/).test(num)
+      if (!regexResult) {
+        throw 'err';
+      } else {
+        num = Number(num);
+      }
+    }
+    return true;
   }
 
 }

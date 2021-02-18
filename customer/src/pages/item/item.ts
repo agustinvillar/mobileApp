@@ -14,6 +14,9 @@ import * as Enums from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { PhotoViewer } from '@ionic-native/photo-viewer';
+import { CartPage } from '../cart/cart';
+import { Market } from '../../models/market';
 
 
 @Component({
@@ -25,7 +28,7 @@ export class ItemPage {
   readonly ITEM_PHOTO_SIZE: number = 1400;
   recommendedOptions = {
     mainTitle: 'Sugerencias del restaurante:',
-    showPrice: true    
+    showPrice: true
   };
 
   item: Item;
@@ -33,6 +36,8 @@ export class ItemPage {
   categoryPicture: any;
   isTakeAway: any;
   isBooking: any;
+  immediateTA: boolean;
+  marketPlace:Market;
   hasActiveOptions: boolean = false;
   itemOptions: Array<ItemVariable> = [];
   bookingRef: any;
@@ -53,8 +58,13 @@ export class ItemPage {
     public cartProvider: CartProvider, public platform: Platform, public events: Events,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider,
-    private commonCodeProvider: CommonCodeProvider
+    private commonCodeProvider: CommonCodeProvider, public photoViewer: PhotoViewer
   ) {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
+    })
     this.loadingProvider.dismiss();
     this.item = navParams.get('item');
     this.hasImage = this.itemProvider.hasImage(this.item);
@@ -65,6 +75,8 @@ export class ItemPage {
     this.recommendedOptions["isTA"] = this.isTakeAway;
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
+    this.immediateTA = navParams.get('immediateTA');
+    this.marketPlace = navParams.get('market');
     if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
       let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
       if (cat.promotions && cat.promotions.activated) {
@@ -146,7 +158,8 @@ export class ItemPage {
     return cat;
   }
 
-  goBack() {
+  goBack(event) {
+    event.stopPropagation();
     this.nav.pop();
   }
 
@@ -159,12 +172,28 @@ export class ItemPage {
       this.updatePriceTotal();
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking));
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
-      this.nav.pop();
+      this.goToCart();
     } catch (error) {
       let errorText = "";
       error == 'ErrorCart' ? errorText = ERROR_CART_ADD_ITEM_STORE : errorText = error;
       this.swalProvider.showInfo(errorText, 'error');
     }
+  }
+
+  goToCart() {
+    let data = { isTakeAway: this.isTakeAway, store: this.store,market:this.marketPlace, immediateTA: this.immediateTA };
+    if (this.isBooking) {
+      data["isBooking"] = true;
+      data["bookingRef"] = this.bookingRef;
+    }
+    this.pushToCartAndDeleteView(data);
+  }
+
+  pushToCartAndDeleteView(data) {
+    this.nav.push(CartPage, data).then(() => {
+      const startIndex = this.nav.getActive().index - 1;
+      this.nav.remove(startIndex, 1);
+    });
   }
 
   updatePriceTotal() {
@@ -278,6 +307,11 @@ export class ItemPage {
     }
   }
 
+  viewItemPhoto(itemThumb) {
+    if (itemThumb)
+      this.photoViewer.show(itemThumb, undefined, { share: false });
+  }
+
   checkOptionsRestrictions(option: ItemVariable) {
     let num;
     let itemStr;
@@ -309,7 +343,7 @@ export class ItemPage {
   countSelected(options) {
     let num = 0;
     for (let opt of options) {
-      num += opt.qty?opt.qty:0;
+      num += opt.qty ? opt.qty : 0;
     }
     return num;
   }

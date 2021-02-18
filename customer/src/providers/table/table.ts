@@ -18,7 +18,10 @@ import * as Enums from '../../providers/enums';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
-import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE, ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS } from '../errors';
+import { 
+    ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, 
+    ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_TABLE_NOT_EXISTS 
+} from '../errors';
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 import { NotificationProvider } from '../notification/notification';
 
@@ -96,7 +99,8 @@ export class TableProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if(totalToPay > 0 || this.currentTableFamily.hasActiveBookOrders){
+    
+    if (totalToPay > 0 || this.currentTableFamily.hasActiveBookOrders) {
       if (tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
         tableOpening.cutleryPriceTotal = Number((this.currentTableFamily.culteryPricePerHead * tableOpening.culteryPriceAmount).toFixed(2));
         totalToPay += tableOpening.cutleryPriceTotal;
@@ -109,19 +113,27 @@ export class TableProvider {
       }else{
         tableOpening.artisticCutleryTotal =  0;
       }
-      if (tableOpening.promotionalCode) {
-        let discountAmmount = 0;
-        if (tableOpening.promotionalCode.discountNumber) {
-          discountAmmount = tableOpening.promotionalCode.discountNumber;
-        } else if (tableOpening.promotionalCode.discountPercent) {
-          discountAmmount = totalToPay * (tableOpening.promotionalCode.discountPercent / 100);
+      if (!tableOpening.offerCupon) {
+        tableOpening.discountAmmount = 0;
+      } else {
+        if (tableOpening.offerCupon.discountNumber) {
+          tableOpening.discountAmmount = Math.min(totalToPay, tableOpening.offerCupon.discountNumber);
+        }else if (tableOpening.offerCupon.discountPercent && tableOpening.offerCupon.discountPercent > 0 && tableOpening.offerCupon.discountPercent < 100) {
+          tableOpening.discountAmmount = totalToPay * tableOpening.offerCupon.discountPercent / 100;
         }
-        totalToPay = totalToPay - discountAmmount;
-        if (totalToPay < 0) {
-          totalToPay = 0;
+
+        //Si aplica tocar el recargo.
+        const discountAmountSurcharge = Math.min(tableOpening.discountAmmount, totalToPay + tableOpening.surcharge);
+        if (tableOpening.surcharge && totalToPay <= discountAmountSurcharge && !tableOpening.payingForAll) {
+          tableOpening.surcharge = 0;
+          tableOpening.tipAmount = 0;
+          tableOpening.tipPercentage = 0;
         }
+        
+        totalToPay = totalToPay - tableOpening.discountAmmount;
       }
     }
+
     this.calculateTip(tableOpening, totalToPay);
     tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
     tableOpening.totalToPayWithSurcharge = totalToPay
@@ -201,6 +213,7 @@ export class TableProvider {
       tableOpeningPaying.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(tableOpeningPaying.totalPaidByClient);
       totalPaidByClient+=tableOpeningPaying.totalPaidByClient;
     }
+    family.discountAmmount = 0;
     for (let tableOpening of family.tableOpenings) {
       if (!tableOpening.paidByOther && !tableOpening.payingForAll) {
         totalToPay += this.calculateTotalToPay(tableOpening);
@@ -209,12 +222,13 @@ export class TableProvider {
         totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
         propina += tableOpening.propina;
       }
+      if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
     family.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalPaidByClient);
     family.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPayWithSurcharge);
-    family.propina = this.commonCodeProvider.roundNumberTwoDecimals(propina);
+    family.propina = this.commonCodeProvider.roundNumberTwoDecimals(propina); 
   }
 
   evaluateCulteryInFamily(family: TableOpeningFamily, tableOpening?) {
@@ -276,10 +290,36 @@ export class TableProvider {
     return new Promise((resolve, reject) => {
       document.get().then(doc => {
         tf = doc.data();
-        tf.id = doc.id;
-        resolve(tf);
+        if(tf) {
+          tf.id = doc.id;
+          resolve(tf);
+        }else{
+          reject(ERROR_TABLE_NOT_EXISTS);
+        }
       });
     });
+  }
+
+  getMultipleTableFamilyFromIdQuery(ids) {
+    let tfs = [];
+    let tf;
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpeningFamily');
+    let query = collection.where('id', 'in', ids);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        if(snapshot.empty){
+          reject();
+        }else{
+          snapshot.forEach(doc => {
+            tf = doc.data()
+            tf.id = doc.id;
+            tfs.push(tf)
+          });
+          resolve(tfs);
+        }
+      })
+    })
   }
 
   getCurrentTableOpeningFamily() {
@@ -299,7 +339,7 @@ export class TableProvider {
       this.storeProvider.getStoreById(storeId).then(store => {
         this.storeProvider.setCurrentStore(store);
         this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
-        resolve();
+        resolve(null);
       }, err => {
         reject(err);
       });
@@ -309,7 +349,7 @@ export class TableProvider {
   getTableByQRCode(code: string, storeId) {
     return new Promise<any>((resolve, reject) => {
       this.findTableByCode(Number(code), storeId).then(res => {
-        resolve();
+        resolve(null);
       }, err => {
         reject(err);
       })
@@ -322,13 +362,15 @@ export class TableProvider {
         let fam: any = res;
         this.currentTableFamily = fam;
         this.findTableByCode(Number(tableCode), fam.storeId).then(res => {
-          resolve();
+          resolve(null);
         }, err => {
           reject(err);
         });
       }, err => {
         reject(err);
-      });
+      }).catch(err=>{
+        reject(err);
+      })
     });
   }
 
@@ -387,11 +429,11 @@ export class TableProvider {
       });
     } else {
       if(bookId) {
-        this.orderProvider.getBookingOrders(bookId).then(res => {
-          this.registerNewFamily(tableOpening, bookId,openingObservations,this.checkIfActiveBookingOrders(res));
+        return this.orderProvider.getBookingOrders(bookId).then(res => {
+         return this.registerNewFamily(tableOpening, bookId,openingObservations,res?this.checkIfActiveBookingOrders(res):false);
         });
       }else{
-        this.registerNewFamily(tableOpening, bookId,openingObservations,false);
+        return this.registerNewFamily(tableOpening, bookId,openingObservations,false);
       }
     }
   }
@@ -399,7 +441,7 @@ export class TableProvider {
   registerNewFamily(tableOpening, bookId,openingObservations,hasActiveBookOrders){
     return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null, hasActiveBookOrders).then(res => {
       this.initializeAndAddNotification();
-      this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumber);
+      this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumberToShow?tableOpening.tableNumberToShow:tableOpening.tableNumber);
       try {
         this.checkSoft(tableOpening)
       } catch (err) {
@@ -415,9 +457,7 @@ export class TableProvider {
 
   checkSoft(tableOpening) {
     this.storeProvider.getStoreById(tableOpening.storeId).then((store: Store) => {
-      if (store.softIntegrated && store.softName && store.softId) {
-        this.srIntegrationProvider.openTable(store, tableOpening);
-      }
+      this.srIntegrationProvider.openTable(store, tableOpening);
     }, err => {
       throw err;
     });
@@ -464,7 +504,7 @@ export class TableProvider {
             if (to.id != tableOpening.id && to.payingForAll) {
               throw to.userName + ERROR_PAY_FOR_ALL_ALREADY_PAYING;
             }
-            to.paidByOther = to.id != tableOpening.id && !to.isPayingFlow && !to.confirmationCash && paid;
+            to.paidByOther = to.id != tableOpening.id && !to.isPayingFlow && !to.confirmationCash && !to.paymentId && paid;
             to.payingForAll = to.id == tableOpening.id && paid;
           });
           return t.update(documentReference.ref, {
@@ -475,7 +515,7 @@ export class TableProvider {
   }
 
   transactionIsOnPayPage(tableOpening, paying, fam?) {
-    return firebase.firestore().runTransaction(t => {
+    return firebase.firestore().runTransaction(t => {      
       let id;
       if (this.currentTableFamily) {
         id = this.currentTableFamily.id;
@@ -484,23 +524,26 @@ export class TableProvider {
       }
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id);
       return t.get(documentReference.ref)
-        .then(doc => {
+        .then(async doc => {
           let family = doc.data();
           let someonePayingForAll = false;
           let tToChange;
+
           family.tableOpenings.forEach(t => {
             if (t.id != tableOpening.id && t.payingForAll && !t.closed) someonePayingForAll = true;
             if (t.id == tableOpening.id) {
               tToChange = t;
-              t.isPayingFlow = paying
+              t.isPayingFlow = paying;
               t.paidByOther = false;
+              this.calculateTotalToPayFamily(family, null);
             }
           });
           if (!paying && !tToChange.closed && someonePayingForAll) {
             tToChange.paidByOther = true;
           }
           return t.update(documentReference.ref, {
-            tableOpenings: family.tableOpenings,
+            discountAmmount: family.discountAmmount,
+            tableOpenings: family.tableOpenings
           })
         });
     });
@@ -529,6 +572,7 @@ export class TableProvider {
             }
           });
           return t.update(documentReference.ref, {
+            discountAmmount: family.discountAmmount,
             tableOpenings: family.tableOpenings,
             totalToPay: family.totalToPay,
             totalToPayWithPropina: family.totalToPayWithPropina,
@@ -845,7 +889,7 @@ export class TableProvider {
         });
     }).then(() => {
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-      if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED, null, this.currentTableFamily.tableNumberId);
+      if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED, null, this.currentTableFamily.tableNumberToShow? this.currentTableFamily.tableNumberToShow: this.currentTableFamily.tableNumberId);
     });
   }
 
@@ -858,5 +902,22 @@ export class TableProvider {
   updateTableOpeningFamily(tableOpeningFamily: TableOpeningFamily) {
     let data = JSON.parse(JSON.stringify(tableOpeningFamily));
     return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+  }
+
+  isSomeonePaying() {
+    for (const tableOpening of this.currentTableFamily.tableOpenings) {
+      if (tableOpening.paidByOther || tableOpening.payingForAll) return true;
+    }
+    return false;
+  }
+
+  hasConsumption(table: TableOpening) {
+    const orders = table.orders;
+    if (orders) {
+      for (let i = 0; i < orders.length; i++) {
+        if (orders[i].status !== Enums.orderStatus.Cancelado) return true;        
+      }
+    }
+    return false;
   }
 }

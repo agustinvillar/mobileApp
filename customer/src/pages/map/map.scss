@@ -1,14 +1,16 @@
 page-map {
-  .back-button {
-    color: color($colors, black);
+  ion-header {
+    .toolbar-title, .back-button, .bar-button {
+      color: color($colors, black);
+    }
   }
   .scroll-content {
     margin-top: 0 !important;
   }
 }
 
-.swal2-container {
-  .swal-bottom {
+.swal-bottom {
+  .swal2-modal {
     .swal2-header {
       height: 0;
     }
@@ -41,11 +43,13 @@ page-map {
         max-width: unset;
       }
     }
-    .swal2-confirm {
-      width: 65%;
-      color: color($colors, primary) !important;
-      background: color($colors, white) !important;
-      border: solid 1px color($colors, primary) !important;
+    .swal2-actions {
+      .swal2-confirm {
+        width: 65%;
+        color: color($colors, primary) !important;
+        background: color($colors, white) !important;
+        border: solid 1px color($colors, primary) !important;
+      }
     }
   }
 }
