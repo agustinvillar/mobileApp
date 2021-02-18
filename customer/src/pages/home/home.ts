@@ -1254,9 +1254,9 @@ export class HomePage {
 
   removeTestingStores() {
     let index = this.processedStoreList.map((s) => { return s.id; }).indexOf(TEST_MENOO_ID);
-    let index2 = this.processedStoreList.map((s) => { return s.id; }).indexOf(CHRIST_REST_ID);
     if (this.processedStoreList[index])
       this.processedStoreList.splice(index, 1);
+    let index2 = this.processedStoreList.map((s) => { return s.id; }).indexOf(CHRIST_REST_ID);
     if (this.processedStoreList[index2])
       this.processedStoreList.splice(index2, 1);
   }
