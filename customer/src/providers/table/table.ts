@@ -173,7 +173,7 @@ export class TableProvider {
         }
       }
       //cutlery
-      totalToPay += this.getPayingTableCutleryTotal(family, payingTable);
+      totalToPay += this.getTableCutleryTotal(payingTable);
   
       //card discounts
       const discounts = await this.getCardDiscounts(data, totalToPay);
@@ -309,7 +309,7 @@ export class TableProvider {
     return Number(tableOpening.cutleryPriceTotal + tableOpening.artisticCutleryTotal);
   }
 
-  getPayingTableCutleryTotal(tableFamily: TableOpeningFamily, payingTable: TableOpening): number {
+  setPayingTableCutleryTotal(tableFamily: TableOpeningFamily, payingTable: TableOpening): number {
     let [ cutleryPriceTotal, culteryPriceAmount, artisticCutleryTotal, artisticCutleryNumber ] = [0,0,0,0];
     
     for (let tableOpening of tableFamily.tableOpenings) {
@@ -331,6 +331,11 @@ export class TableProvider {
   calculateFamilyCutlery(family: TableOpeningFamily) {
     const paidData = this.getPaidCutlery(family);
     this.setFamilyCutlery(family, paidData);
+    for (let table of family.tableOpenings) {
+      if (!table.closed && table.payingForAll) {
+        this.setPayingTableCutleryTotal(family, table);
+      }
+    }
   }
 
   getPaidCutlery(family: TableOpeningFamily) {
