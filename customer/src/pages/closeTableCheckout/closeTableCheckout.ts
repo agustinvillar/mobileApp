@@ -600,7 +600,7 @@ export class CloseTableCheckoutPage {
         selectedCard: this.selectedCard
       };
       this.totalToPay = this.tableOpening.payingForAll ?
-        await this.tableProvider.calculateTableFamilyTotal(data) :
+        await this.tableProvider.calculatePayingForAllTotal(data) :
         await this.tableProvider.calculateTableTotal(data);
 
       this.calculatingTotal = false;
