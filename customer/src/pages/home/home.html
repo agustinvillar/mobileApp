@@ -23,12 +23,8 @@
       (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch()" margin-bottom>
     </ion-searchbar>
 
-    <recommendedItems
-      *ngIf="navigation != 3 && !searchTerm && processedStoreList"
-      [stores]="processedStoreList"
-      [quantity]="RECOMMENDED_QUANTITY"
-      [options]="recommendedOptions"
-    >          
+    <recommendedItems *ngIf="navigation != 3 && !searchTerm && processedStoreList" [stores]="processedStoreList"
+      [quantity]="RECOMMENDED_QUANTITY" [options]="recommendedOptions">
     </recommendedItems>
 
     <div class="promos-div">
@@ -36,8 +32,8 @@
     </div>
 
     <div class="filters-container">
-      <ion-row>        
-        <ion-col class="link">        
+      <ion-row>
+        <ion-col class="link">
           <span (tap)="showCategoriesFilters()">
             buscar por categoría
           </span>
@@ -55,6 +51,7 @@
       *ngIf="processedStoreList" 
       [stores]="processedStoreList" 
       [title]="'restaurantes cercanos:'"
+      [navigation]="navigation"
       (storeClicked)="seeDetails($event)"
     ></storesList>
   </ion-grid>

@@ -18,7 +18,7 @@
         </ion-row>
         <ion-row radio-group [(ngModel)]="payMethod">
           <ion-col>
-            <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
+            <ion-item no-lines [hidden]="this.store && this.store.paymentProvider != paymentProviderEnum.MERCADO_PAGO">
               <ion-label>tarjeta</ion-label>
               <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
             </ion-item>
