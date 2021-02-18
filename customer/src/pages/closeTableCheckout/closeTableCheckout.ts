@@ -41,10 +41,8 @@ import {
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
-import { WAITING_STORE_PAYMENT_CONFIRMATION } from '../../providers/messages';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
-import Swal from 'sweetalert2';
 
 @Component({
   selector: 'page-closeTableCheckout',

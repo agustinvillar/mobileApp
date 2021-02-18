@@ -32,8 +32,6 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { ErrorLog } from '../../models/ErrorLog';
-import { USER_IS_PAYING_FOR_YOU } from '../../providers/messages';
-import Swal from 'sweetalert2';
 
 @Component({
   selector: 'page-tableOpeningLanding',
