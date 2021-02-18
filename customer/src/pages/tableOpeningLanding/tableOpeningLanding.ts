@@ -209,7 +209,7 @@ export class TableOpeningLandingPage {
     this.tableOpened.orders = this.orderProvider.loadOrdersTable(this.tableOpened.id);
     (this.tableOpened.id);
     this.checkIfPendingOrders(this.tableOpened);
-    this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
+    this.tableProvider.calculateFamilyCutlery(this.tableOpeningFamily);
     this.hideLoader();
 
     if (this.countPreparing > 0) {
