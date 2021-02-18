@@ -163,13 +163,11 @@ export class CloseTableCheckoutPage {
           });
         }
       }
-      console.log("confrimation cash", this.tableOpening.confirmationCash);
       if (this.tableOpening.confirmationCash) {
         this.disableBackButton = true;
         this.swalProvider.showBlockingCashSwal();
         // await this.loading.dismiss();
       } else {
-        console.log("cancel swal");
         this.swalProvider.cancelCash();
       }
     });

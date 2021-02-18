@@ -22,7 +22,6 @@ export class SwalProvider {
   }
 
   cancelPaidByOtherSwal() {
-    console.log("called paid by other cancelation")
     if (!this.cashSwal && this.paidByOtherSwal) {
       Swal.clickCancel();
       this.paidByOtherSwal = false;
@@ -96,7 +95,6 @@ export class SwalProvider {
       focusConfirm: false,
       focusCancel: false,
       onClose: (() => {
-        console.log("cancel inside called");
         this.swalInProgress = false;
       })
     };
