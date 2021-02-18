@@ -116,13 +116,14 @@ export class TableOpeningLandingPage {
             if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
               this.tableOpened.orders = this.orderProvider.loadOrdersTable(this.tableOpened.id);
               this.events.publish('dismissJoinTable');
-              
               if (!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash) {
                 this.hideLoader();
                 this.disableContent = false;
                 this.swalProvider.cancelPaidByOtherSwal();
               } else if (this.tableOpened.paidByOther && !this.tableOpened.closed) {
                 this.swalProvider.showBlockingPaidByOtherSwal();
+              }else{
+                this.swalProvider.cancelPaidByOtherSwal();
               }
               this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
               if (this.host && this.tableOpeningFamily.newUser) {
