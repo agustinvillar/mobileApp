@@ -643,12 +643,14 @@ export class CloseTableCheckoutPage {
     if (!this.tableOpening.payingForAll) {
       let modal = this.modalCtrl.create(ModalPayForAllPage, { tableOpeningFamily: this.tableFamily, tableOpening: this.tableOpening });
       modal.onDidDismiss((data) => {
+        this.payMethod = null;
         if (data) this.calculateTotalToPay();
       });
       modal.present();
     } else {
       await this.loadingProvider.present();
       this.tableProvider.transactionPayAll(this.tableOpening, false).then(() => {
+        this.payMethod = null;
         this.tableOpening.payingForAll = false;
         this.calculateTotalToPay();
         this.loadingProvider.dismiss();
