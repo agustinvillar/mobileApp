@@ -647,7 +647,6 @@ export class MyApp {
               this.nav.insertPages(0, [{ page: TableOpeningLandingPage, params: { storeId: tableFamily.storeId } }, { page: CloseTableCheckoutPage, params: { store: store } }]);
             } else if (openedTable.paidByOther && !openedTable.closed) {
               await this.loadingProvider.dismiss();
-              this.loadingProvider.present(USER_IS_PAYING_FOR_YOU, false);
               this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTablePage) {
