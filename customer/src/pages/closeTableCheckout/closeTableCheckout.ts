@@ -643,6 +643,7 @@ export class CloseTableCheckoutPage {
       let modal = this.modalCtrl.create(ModalPayForAllPage, { tableOpeningFamily: this.tableFamily, tableOpening: this.tableOpening });
       modal.onDidDismiss((data) => {
         this.payMethod = null;
+        this.selectedCard = null;
         if (data) this.calculateTotalToPay();
       });
       modal.present();
@@ -650,6 +651,7 @@ export class CloseTableCheckoutPage {
       await this.loadingProvider.present();
       this.tableProvider.transactionPayAll(this.tableOpening, false).then(() => {
         this.payMethod = null;
+        this.selectedCard = null;
         this.tableOpening.payingForAll = false;
         this.calculateTotalToPay();
         this.loadingProvider.dismiss();

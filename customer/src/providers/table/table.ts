@@ -157,23 +157,25 @@ export class TableProvider {
   }): Promise<number> {
     try {
       let [ family, payingTable ] = [ data.tableFamily, data.tableOpening || data.tableFamily.tableOpenings.find(to => to.payingForAll) ];
-      let totalToPay = 0;
+      let [ totalToPay, offerCoupon ] = [ 0, null ];
       this.calculateFamilyCutlery(family);
   
       for (let tableOpening of family.tableOpenings) {
         if (this.isBeingPaid(tableOpening, payingTable.id)) {
           //items amounts
           totalToPay += this.getItemsAmount(tableOpening);
-  
-          //coupon discount
-          if (tableOpening.offerCupon) {
-            family.discountAmmount = this.getCouponDiscount(tableOpening.offerCupon, totalToPay); 
-            totalToPay -= family.discountAmmount;
-          }
+          if (tableOpening.offerCupon) offerCoupon = tableOpening.offerCupon;
         }
       }
       //cutlery
       totalToPay += this.getTableCutleryTotal(payingTable);
+
+      //coupon discount
+      if (offerCoupon) {
+        family.offerCupon = offerCoupon; 
+        family.discountAmmount = this.getCouponDiscount(offerCoupon, totalToPay); 
+        totalToPay -= family.discountAmmount;
+      }
   
       //card discounts
       const discounts = await this.getCardDiscounts(data, totalToPay);
@@ -262,12 +264,12 @@ export class TableProvider {
   }
 
   getTip(tableOpening: TableOpening, totalToPay: number): number {
-    tableOpening.propina = 0;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
     } else if (this.commonCodeProvider.isValidPercentage(tableOpening.tipPercentage)) {
       tableOpening.propina = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay * tableOpening.tipPercentage / 100);
     }
+    tableOpening.propina = tableOpening.propina || 0;
     return tableOpening.propina;
   }
 
