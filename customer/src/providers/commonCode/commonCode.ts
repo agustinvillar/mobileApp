@@ -375,7 +375,7 @@ export class CommonCodeProvider {
   }
 
   roundNumberTwoDecimals(num: any): number {
-    return Number(num.toFixed(2));
+    return Number(num.toFixed(2)) || 0;
   }
 
   getFirstWord(text) {

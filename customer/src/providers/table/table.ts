@@ -118,12 +118,14 @@ export class TableProvider {
       //coupon discount
       if (!tableOpening.payingForAll && !tableOpening.paidByOther) {
         tableOpening.discountAmmount = this.getCouponDiscount(tableOpening.offerCupon, totalToPay);
-        tableFamily.discountAmmount = tableOpening.discountAmmount;
+        if (tableOpening.discountAmmount) {
+          totalToPay -= tableOpening.discountAmmount;
+          tableFamily.discountAmmount = tableOpening.discountAmmount;
+          tableFamily.offerCupon = tableOpening.offerCupon;
+        }
       } else {
         tableOpening.discountAmmount = 0;
       }        
-      tableFamily.offerCupon = tableOpening.offerCupon;
-      totalToPay -= tableOpening.discountAmmount;  
 
       //card discounts
       const discounts = await this.getCardDiscounts(data, totalToPay); 
@@ -174,9 +176,11 @@ export class TableProvider {
       if (offerCoupon) {
         family.offerCupon = offerCoupon; 
         family.discountAmmount = this.getCouponDiscount(offerCoupon, totalToPay); 
-        payingTable.discountAmmount = family.discountAmmount;
         totalToPay -= family.discountAmmount;
+      } else {
+        family.discountAmmount = 0;
       }
+      payingTable.discountAmmount = family.discountAmmount;
   
       //card discounts
       const discounts = await this.getCardDiscounts(data, totalToPay);
@@ -265,12 +269,12 @@ export class TableProvider {
   }
 
   getTip(tableOpening: TableOpening, totalToPay: number): number {
+    tableOpening.propina = 0;
     if (tableOpening.tipAmount) {
-      tableOpening.propina = Number(tableOpening.tipAmount);
+      tableOpening.propina = this.commonCodeProvider.roundNumberTwoDecimals(Number(tableOpening.tipAmount));
     } else if (this.commonCodeProvider.isValidPercentage(tableOpening.tipPercentage)) {
       tableOpening.propina = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay * tableOpening.tipPercentage / 100);
-    }
-    tableOpening.propina = tableOpening.propina || 0;
+    }    
     return tableOpening.propina;
   }
 
