@@ -204,18 +204,23 @@ export class TableProvider {
 
   async calculateTableFamilyTotal(family: TableOpeningFamily, calculateCutlery: boolean = true) {
     try {      
-      let [ totalToPay, totalPaidByClient, totalToPayWithSurcharge ] = [ 0, 0, 0 ];
+      let [ propina, totalToPay, totalToPayWithPropina, totalPaidByClient, totalToPayWithSurcharge ] = [ 0, 0, 0, 0, 0 ];
       if (calculateCutlery) this.calculateFamilyCutlery(family);
       
       for (let tableOpening of family.tableOpenings) {
         //sum only paying tables
         if (tableOpening.payingForAll || !tableOpening.paidByOther) {  
+          propina += tableOpening.propina;
           totalToPay += tableOpening.totalToPay;
+          totalToPayWithPropina += tableOpening.totalToPayWithPropina;
           totalPaidByClient += tableOpening.totalPaidByClient;
           totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
         }
       }
+
+      family.propina = propina;
       family.totalToPay = totalToPay;
+      family.totalToPayWithPropina = totalToPayWithPropina;
       family.totalPaidByClient = totalPaidByClient;
       family.totalToPayWithSurcharge = totalToPayWithSurcharge;
     } catch(e) {
@@ -672,12 +677,12 @@ export class TableProvider {
               tToChange = t;
               t.isPayingFlow = paying;
               t.paidByOther = false;
-              await this.calculateTableFamilyTotal(family);
             }
           }
           if (!paying && !tToChange.closed && someonePayingForAll) {
             tToChange.paidByOther = true;
           }
+          await this.calculateTableFamilyTotal(family);
           return t.update(documentReference.ref, {
             discountAmmount: family.discountAmmount || 0,
             tableOpenings: family.tableOpenings
@@ -707,9 +712,10 @@ export class TableProvider {
               to.cashPaymentConfirmed = false;
               to.payWithPOS = posPay;
               to.paidByOther = false;
-              await this.calculateTableFamilyTotal(family);
             }
           }
+          await this.calculateTableFamilyTotal(family);
+
           return t.update(documentReference.ref, {
             discountAmmount: family.discountAmmount || 0,
             tableOpenings: family.tableOpenings,
