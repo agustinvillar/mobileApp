@@ -174,6 +174,7 @@ export class TableProvider {
       if (offerCoupon) {
         family.offerCupon = offerCoupon; 
         family.discountAmmount = this.getCouponDiscount(offerCoupon, totalToPay); 
+        payingTable.discountAmmount = family.discountAmmount;
         totalToPay -= family.discountAmmount;
       }
   
@@ -686,7 +687,7 @@ export class TableProvider {
           }
           await this.calculateTableFamilyTotal(family);
           return t.update(documentReference.ref, {
-            discountAmmount: family.discountAmmount || 0,
+            discountAmmount: family.discountAmmount || tableOpening.discountAmmount || 0,
             tableOpenings: family.tableOpenings
           })
         });
@@ -719,7 +720,7 @@ export class TableProvider {
           await this.calculateTableFamilyTotal(family);
 
           return t.update(documentReference.ref, {
-            discountAmmount: family.discountAmmount || 0,
+            discountAmmount: family.discountAmmount || tableOpening.discountAmmount || 0,
             tableOpenings: family.tableOpenings,
             totalToPay: family.totalToPay,
             totalToPayWithPropina: family.totalToPayWithPropina,
