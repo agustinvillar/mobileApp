@@ -35,6 +35,7 @@ export class HelpPage {
   ) {
     this.prodVersion = PROD_VERSION;
     if (this.navParams.get('fromHome')) this.fromHome = true;
+    else this.fromHome = false;
   }
 
   ionViewWillEnter() {
