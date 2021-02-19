@@ -679,7 +679,7 @@ export class TableProvider {
             tToChange.paidByOther = true;
           }
           return t.update(documentReference.ref, {
-            discountAmmount: family.discountAmmount,
+            discountAmmount: family.discountAmmount || 0,
             tableOpenings: family.tableOpenings
           })
         });
@@ -711,7 +711,7 @@ export class TableProvider {
             }
           }
           return t.update(documentReference.ref, {
-            discountAmmount: family.discountAmmount,
+            discountAmmount: family.discountAmmount || 0,
             tableOpenings: family.tableOpenings,
             totalToPay: family.totalToPay,
             totalToPayWithPropina: family.totalToPayWithPropina,
