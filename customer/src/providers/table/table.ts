@@ -391,7 +391,7 @@ export class TableProvider {
       } else if ((to.id == this.currentTableOpening.id || !this.tablePaidOrPaying(to)) && this.tableHasOrders(to)) {
         // if cutlery remaining to pay
         if ((family.cutlery -  cutleryPaid) > 0) {
-          to.culteryPriceAmount = cutleryQuantity
+          to.culteryPriceAmount = this.commonCodeProvider.roundNumberTwoDecimals(cutleryQuantity);
           to.cutleryPriceTotal = this.commonCodeProvider.roundNumberTwoDecimals(this.currentTableFamily.culteryPricePerHead * cutleryQuantity);
         } else {
           to.culteryPriceAmount = 0;
@@ -400,7 +400,7 @@ export class TableProvider {
 
         // if artisticCutlery remaining to pay
         if ((family.artisticCutleryNumber - artisticCutleryPaid) > 0) {
-          to.artisticCutleryNumber = artisticCutleryQuantity;
+          to.artisticCutleryNumber = this.commonCodeProvider.roundNumberTwoDecimals(artisticCutleryQuantity);
           to.artisticCutleryTotal = this.commonCodeProvider.roundNumberTwoDecimals(this.currentTableFamily.artisticCutlery * to.artisticCutleryNumber);
         } else {
           to.artisticCutleryNumber = 0;
