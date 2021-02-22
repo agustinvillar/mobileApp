@@ -209,7 +209,7 @@
                   <ion-col *ngIf="day.open24Hours" class="unset-grow">
                     <span class="in-line">{{day.name}}: 24 horas</span>
                   </ion-col>
-                  <ion-col *ngIf="day.open24Hours && !day.secondShift">
+                  <ion-col *ngIf="!day.open24Hours && !day.secondShift">
                     <span>{{day.name}}: {{day.firstOpen}} - {{day.firstCloses}}</span>
                   </ion-col>
                   <ion-col *ngIf="!day.open24Hours && day.secondShift">
