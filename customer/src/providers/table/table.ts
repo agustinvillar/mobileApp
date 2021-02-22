@@ -332,10 +332,10 @@ export class TableProvider {
         artisticCutleryNumber += tableOpening.artisticCutleryNumber;
       }
     }
-    payingTable.cutleryPriceTotal = cutleryPriceTotal;
-    payingTable.culteryPriceAmount = culteryPriceAmount;
-    payingTable.artisticCutleryTotal = artisticCutleryTotal;
-    payingTable.artisticCutleryNumber = artisticCutleryNumber;
+    payingTable.cutleryPriceTotal = this.commonCodeProvider.roundNumberTwoDecimals(cutleryPriceTotal);
+    payingTable.culteryPriceAmount = this.commonCodeProvider.roundNumberTwoDecimals(culteryPriceAmount);
+    payingTable.artisticCutleryTotal = this.commonCodeProvider.roundNumberTwoDecimals(artisticCutleryTotal);
+    payingTable.artisticCutleryNumber = this.commonCodeProvider.roundNumberTwoDecimals(artisticCutleryNumber);
 
     return payingTable.cutleryPriceTotal + payingTable.artisticCutleryTotal;
   }
