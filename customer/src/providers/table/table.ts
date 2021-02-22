@@ -729,6 +729,7 @@ export class TableProvider {
             totalToPay: family.totalToPay,
             totalToPayWithPropina: family.totalToPayWithPropina,
             totalPaidByClient: family.totalPaidByClient,
+            totalToPayWithSurcharge: family.totalToPayWithSurcharge,
             propina: family.propina
           });
         }).then(t => {
