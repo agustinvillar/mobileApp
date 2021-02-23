@@ -32,6 +32,7 @@ import { PhotosmodalPage } from '../photosmodal/photosmodal';
   templateUrl: 'categories.html'
 })
 export class CategoriesPage {
+  readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
