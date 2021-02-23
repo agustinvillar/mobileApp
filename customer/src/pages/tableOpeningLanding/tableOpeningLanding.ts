@@ -30,9 +30,9 @@ import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
-import { ErrorLog } from '../../models/ErrorLog';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
+import { PaymentProvider } from '../../providers/payment/payment';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -70,7 +70,7 @@ export class TableOpeningLandingPage {
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
-    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, private paymentProvider: PaymentProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider,
     public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider
   ) { }
@@ -295,33 +295,35 @@ export class TableOpeningLandingPage {
   }
 
   async closeTableWithOutOrders() {
-    this.loadingProvider.present();
-    this.cartProvider.clearCart();
-    if (this.tableOpened.offerCupon) {
-      await this.offerCuponProvider.transactionCouponUpdate({
-        'coupon': this.tableOpened.offerCupon,
-        'action': Enums.UpdateType.REMOVE,
-        'tableOpening': this.tableOpened
-      });
+    try {
+      await this.loadingProvider.present();
+      this.cartProvider.clearCart();      
+      if (this.tableOpened.offerCupon) {
+        await this.offerCuponProvider.transactionCouponUpdate({
+          'coupon': this.tableOpened.offerCupon,
+          'action': Enums.UpdateType.REMOVE,
+          'tableOpening': this.tableOpened
+        });
+      }
+      if (this.tableProvider.zeroOrdersPayment(this.tableOpened)) {
+        await this.paymentProvider.payExtraZeroOrder(this.tableOpened.id);
+      }
+      await this.executeCloseTableTransaction();
+    } catch(e) {
+      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
-    this.executeCloseTableTransaction();
+    this.loadingProvider.dismiss();
   }
 
-  executeCloseTableTransaction() {
-    this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id).then(res => {
-      let orders: any = res;
-      this.tableProvider.transactionCloseTableOpening('', this.tableOpened, orders).then(() => {
-        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
-        this.hideLoader();
-        this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
-        this.tableProvider.closedTablePush(this.tableOpened);
-        if (this.srIntegrationProvider.isSRStore(this.store)) {
-          this.srIntegrationProvider.closeTable(this.store, this.tableOpeningFamily, false);
-        }
-      }, err => {
-        this.hideLoader();
-      });
-    })
+  async executeCloseTableTransaction() {
+    const orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);    
+    await this.tableProvider.transactionCloseTableOpening('', this.tableOpened, orders);
+    await this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
+    this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
+    this.tableProvider.closedTablePush(this.tableOpened);
+    if (this.srIntegrationProvider.isSRStore(this.store)) {
+      this.srIntegrationProvider.closeTable(this.store, this.tableOpeningFamily, false);
+    }
   }
 
   initializeCountItems() {

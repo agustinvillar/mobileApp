@@ -237,7 +237,7 @@ export class TableProvider {
   }
 
   getItemsAmount(tableOpening: TableOpening): number {
-    if (!tableOpening.orders && !this.currentTableFamily.hasActiveBookOrders) throw 'NO ORDERS';
+    if (!tableOpening.orders && !this.currentTableFamily.hasActiveBookOrders) return 0;
 
     let totalToPay = 0;
     tableOpening.orders.forEach((order: Order) => {
@@ -1064,12 +1064,21 @@ export class TableProvider {
     return false;
   }
 
-  async hasConsumption(table: TableOpening) {
+  async hasConsumption(table: TableOpening): Promise<boolean>  {
     const totalToPay = await this.calculateTableTotal({
       tableFamily: this.currentTableFamily,
       tableOpening: table,      
     });
-    return totalToPay > 0 || (table.offerCupon && table.discountAmmount);
+    return Boolean(totalToPay > 0 || (table.offerCupon && table.discountAmmount));
+  }
+
+  zeroOrdersPayment(tableOpening: TableOpening): boolean {
+    if (tableOpening.orders.length && this.getItemsAmount(tableOpening) === 0) {
+      for (const order of tableOpening.orders) {      
+        if (order.status !== Enums.orderStatus.Cancelado) return true;
+      }
+    }
+    return false;
   }
 
   logError(e: any, functionName: string, data: any) {
