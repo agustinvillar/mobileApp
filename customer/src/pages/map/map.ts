@@ -6,6 +6,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { AboutPage } from '../about/about';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator';
 
 @Component({
   selector: 'page-map',
@@ -26,7 +27,7 @@ export class MapPage {
   constructor(
     public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
     private platform: Platform, private swalProvider: SwalProvider, public commonCodeProvider: CommonCodeProvider,
-    private generalProvider: GeneralProvider, public menuCtrl: MenuController, public events: Events
+    private generalProvider: GeneralProvider, public menuCtrl: MenuController, public events: Events, private launchNavigator: LaunchNavigator
   ) {
       this.platform.registerBackButtonAction(() =>{
         nav.pop();
@@ -61,7 +62,7 @@ export class MapPage {
     let mapEle: HTMLElement = document.getElementById('map_canvas');
 
     // create LatLng object
-    let myLatLng = {lat: latitude, lng: longitude};
+    let myLatLng = { lat: latitude, lng: longitude };
 
     // create map
     this.map = new google.maps.Map(mapEle, {
@@ -86,28 +87,35 @@ export class MapPage {
     this.createCustomFindMyLocation(centerControlDiv, this.map, myLatLng);
     this.map.controls[google.maps.ControlPosition.RIGHT_BOTTOM].push(centerControlDiv);
 
-    for(let i=0; i< this.stores.length; i++){
+    for (let i = 0; i < this.stores.length; i++) {
       let marker = new google.maps.Marker({
         position: { lat: this.stores[i].lat, lng: this.stores[i].long },
         map: this.map,
         icon: {
           url: "assets/icon/menoo_map_marker.svg",
-          anchor: new google.maps.Point(25,50),
-          scaledSize: new google.maps.Size(50,50)
+          anchor: new google.maps.Point(25, 50),
+          scaledSize: new google.maps.Size(50, 50)
         },
-        animation:google.maps.Animation.DROP,
+        animation: google.maps.Animation.DROP,
       });
 
       marker.setMap(this.map);
 
       if (!this.fromBooking) {
-        google.maps.event.addListener(marker, 'click', async() => {
+        google.maps.event.addListener(marker, 'click', async () => {
           this.selectedStore = this.stores[i];
 
           const time = await this.generalProvider.getServerTime();
           let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
           const swal = await this.swalProvider.showStoreInfo(this.selectedStore, openText);
           if (swal.value) this.nav.push(AboutPage, { store: this.selectedStore });
+          else if (swal.dismiss.toString() == "cancel") {
+            let options: LaunchNavigatorOptions = {
+              app: this.launchNavigator.APP.GOOGLE_MAPS,
+              start: [this.userLat, this.userLong]
+            };
+            this.launchNavigator.navigate([this.selectedStore.lat, this.selectedStore.long], options)
+          }
         });
       }
     }

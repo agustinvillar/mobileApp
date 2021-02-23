@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white" hideBackButton>
+  <ion-navbar color="white" hideBackButton mode="ios">
     <div *ngIf="!isTable && !isBooking">
       <button ion-button menuToggle>
         <img src="assets/icon/menu_icon.svg">
@@ -226,8 +226,8 @@
       </ion-card>
     </div>
   </ion-list>
-  <ion-row class="footer-fixed edit-order-bottom" *ngIf="isBooking">
-    <button (click)="editOrder()" ion-button block color="primary">
+  <ion-row  class="footer-fixed edit-order-bottom" *ngIf="isBooking">
+    <button [disabled]="canAddCheck" (click)="editOrder()" ion-button block color="primary">
       Agregar orden
     </button>
   </ion-row>

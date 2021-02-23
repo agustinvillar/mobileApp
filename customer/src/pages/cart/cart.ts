@@ -169,12 +169,12 @@ export class CartPage {
       });
       if (!swal.value) return;
 
-      if (this.isTakeAway || this.isBooking) {
+      if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
         this.isBooking ?
           this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
           this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
         this.confirmTA();        
-      } else {  
+      } else {
         await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
         if (!this.currentTableOpening.closed) {
           this.nav.setRoot(

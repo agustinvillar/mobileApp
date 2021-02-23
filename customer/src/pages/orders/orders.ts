@@ -19,7 +19,7 @@ import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMI
 import { GeneralProvider } from '../../providers/API/general/general';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { BookingProvider } from '../../providers/booking/booking';
-import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { ERROR_BOOKING_WAS_CANCELED, ERROR_NO_PAYMENT_PROVIDER } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { Payment } from '../../models/payment';
 import { ItemProvider } from '../../providers/item/item';
@@ -62,6 +62,7 @@ export class OrdersPage {
   canCancelInterval: any;
   bookingSubscription: Subscription;
   reviewed: boolean;
+  canAddCheck: boolean = true;
 
 
   constructor(
@@ -77,12 +78,29 @@ export class OrdersPage {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
     this.payments = this.paymentProvider.getAll();
-    this.ordersSub = this.orderProvider.ordersSubject.subscribe(res => {
+    this.ordersSub = this.orderProvider.ordersSubject.subscribe(async res => {
       this.orders = res;
       this.getAmountsFromPayments();
       this.filterAllOrders();
       if (this.booking) {
         this.isBooking = true;
+        this.store = await this.storeProvider.getStoreAsync(this.store.id);
+        if (this.store.paymentProvider && this.store.paymentProvider != 0) {
+          this.canAddCheck = false;
+        } else {
+          this.swalProvider.showGeneric({
+            title: ERROR_NO_PAYMENT_PROVIDER,
+            type: 'error',
+            options: {
+              'showConfirmButton': true,
+              'showCancelButton': false,
+              'confirmButtonText': 'ok',
+              'allowOutsideClick': false,
+              'allowEscapeKey': false
+            }
+          });
+          this.nav.pop();
+        }
         this.filterBookingOrders();
         this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
           let books: any = res;
@@ -98,7 +116,7 @@ export class OrdersPage {
         let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
         if (tableFam && !tableFam.closed) {
           this.isTable = true;
-          this.filteredOrders = this.orderProvider.loadOrdersTable(this.tableProvider.getCurrentTableOpening().id).sort(function(a, b) {
+          this.filteredOrders = this.orderProvider.loadOrdersTable(this.tableProvider.getCurrentTableOpening().id).sort(function (a, b) {
             if (a.orderDate > b.orderDate) { return -1 }
             if (a.orderDate < b.orderDate) { return 1 }
             return 0;
@@ -241,7 +259,7 @@ export class OrdersPage {
     this.canDeleteOrder();
     if (this.orders) {
       this.timeNow = this.generalProvider.getCalculatedTime();
-      this.orders = this.orders.sort(function(a, b) {
+      this.orders = this.orders.sort(function (a, b) {
         if (a.orderDate > b.orderDate) { return -1 }
         if (a.orderDate < b.orderDate) { return 1 }
         return 0;
@@ -341,7 +359,7 @@ export class OrdersPage {
       return order.bookingId == this.booking.id
     });
   }
-  
+
   async confirmCancelOrder(order: Order) {
     const swal = await this.swalProvider.showGeneric({
       title: '¿Está seguro que quiere cancelar el pedido?',
@@ -482,9 +500,10 @@ export class OrdersPage {
   }
 
   hasReceipt(order: Order) {
+    let payment = this.getOrderPayment(order);
     return (order.orderType == this.orderTypes.Reserva || order.status !== this.orderStatus.Preparando)
       && !order.paidBy
-      && !this.isTable;
+      && !this.isTable && payment
   }
 
   async loadTableFamilyData(ordersToCheck) {

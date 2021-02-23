@@ -10,6 +10,7 @@ import { AddCouponPage } from '../addCoupon/addCoupon';
 import { Subscription } from 'rxjs';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
+import { couponType } from '../../providers/enums';
 
 @Component({
   selector: 'page-offer',
@@ -21,6 +22,7 @@ export class OfferPage {
   storesCoupons: Array<OfferCupon> = [];
   userCoupons: Array<OfferCupon> = [];
   fromCheckout: boolean = false;
+  fromTA: boolean = false;
   storeId: string;
   private subscriptions: Array<Subscription> = [];
 
@@ -34,13 +36,14 @@ export class OfferPage {
 
   async ionViewWillEnter() {
     this.fromCheckout = this.navParams.get('fromCheckout');
+    this.fromTA = this.navParams.get('fromTA');
     this.storeId = this.navParams.get('storeId');
     
     let sub = this.offerCuponProvider.getCouponsSubject().subscribe(coupons => { 
       this.loadingProvider.present();
       this.storesCoupons = coupons;
       this.user = this.userProvider.getCurrentUser();
-      this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(this.user.offerCupons); 
+      this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(this.user.offerCupons);
       this.loadingProvider.dismiss();
     });
     this.subscriptions.push(sub);
@@ -48,7 +51,14 @@ export class OfferPage {
     this.platform.registerBackButtonAction(() => {
       this.dismiss();
     });
+    if(this.fromTA){
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type && oc.type.includes(couponType.TAKEAWAY)}));
+    }
+    else{
+     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type &&  oc.type.includes(couponType.TABLE)}));
+    }
   }
+  
 
   couponInfo(coupon: OfferCupon) {
     this.swalProvider.showCouponDescription(coupon);
@@ -67,7 +77,7 @@ export class OfferPage {
   }
 
   addCoupon() {
-    this.nav.push(AddCouponPage);
+    this.nav.push(AddCouponPage, {type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE});
   }
 
   goToFAQ() {

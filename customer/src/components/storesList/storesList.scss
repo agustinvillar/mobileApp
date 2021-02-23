@@ -18,13 +18,13 @@ storeslist {
         ion-thumbnail {
           .card-badge-container {
             ion-badge {
+              width: 100%;
+              border-radius: 4px;
+              padding: 0.4rem 0;
               text-transform: uppercase;
               font-family: Isidora-SemiBold;
               font-size: 1.2rem;
               margin: 0.8rem 0;
-              width: 100%;
-              border-radius: 4px;
-              line-height: 1.5rem;
             }
           }
         }
@@ -40,12 +40,11 @@ storeslist {
               font-weight: 600;
               font-size: 1.4rem;
               color: color($colors, servido);              
-    
+              align-self: center;
               img {
                 display: inline;
-                width: 1.1rem;
+                width: 1.2rem;
                 max-width: unset;
-                vertical-align: middle;
               }
             }
           }

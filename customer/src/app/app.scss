@@ -1,3 +1,7 @@
+.ios ion-content {
+  pointer-events: auto; //iOS scroll freeze fix
+}
+
 html,
 body {
   min-height: 100%;
@@ -171,6 +175,14 @@ ion-title {
     img {
       max-width: unset;
     }
+  }
+}
+.no-footer {
+  .fixed-content {
+    margin-bottom: 0 !important;
+  }
+  .scroll-content {
+    margin-bottom: 0 !important;
   }
 }
 
@@ -1198,6 +1210,12 @@ ion-segment {
       z-index: 99;
       color: color($colors, primary);
     }
+    .swal2-confirm{
+      width: 12em !important;
+    }
+    .swal2-cancel{
+      width: 12em !important;
+    }
   
     .main-content-wide {
       width: 100%;
@@ -1327,11 +1345,44 @@ ion-segment {
   box-shadow: none !important;
 }
 
+ion-header {
+  box-shadow: 0px 2px 10px 0px rgba(0, 0, 0, 0.02);
+  border-bottom: 1px solid #EEEEEE;
+  .toolbar-title, .back-button, .bar-button {
+    color: color($colors, primary);
+  }
+}
+.no-border-header {
+  border-bottom: none;
+  box-shadow: none;
+}
+.results-button-container {
+  box-shadow: 0px -2px 10px 0px rgba(0, 0, 0, 0.02);
+  border-top: 1px solid #EEEEEE;
+  ion-col {
+    padding: 0.5rem 0;
+    
+    .button {   
+      width: 90%;     
+      margin: 0.4rem 0;
+      border-radius: 0 4rem 4rem 0;
+      height: 4.3rem;
+    }
+  }
+}
 ion-footer {
+  box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
+  border-top: 1px solid #EEEEEE;
   padding: 1rem 3rem 1.4rem;
   .button {
     height: 5rem;
     font-size: 2rem;
+  }
+  p {
+    margin-bottom: 2rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+    text-decoration: underline;
   }
 }
 
