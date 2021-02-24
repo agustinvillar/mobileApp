@@ -126,7 +126,11 @@
 
     <div>
       <div>
-        <ion-row *ngIf="tableOpening" class="coupon-button-container" text-right margin-bottom>
+        <ion-row 
+          *ngIf="tableOpening && (tableOpening.offerCupon || (!tableOpening.offerCupon && totalToPay > 0))" 
+          class="coupon-button-container" 
+          text-right margin-bottom
+        >
           <ion-col>
             <button ion-button outline class="button-with-icon">
               <ion-row *ngIf="!tableOpening.offerCupon" (tap)="getPromoCodes()" tappable>
