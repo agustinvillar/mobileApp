@@ -85,6 +85,7 @@ export class PayTACheckoutPage {
   discounts: Discount[];
   loadingDiscounts: boolean;
   tableNumber?: string;
+  alreadyAskedForNumber?:boolean;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -351,7 +352,7 @@ export class PayTACheckoutPage {
     //REEMPLAZAR EN IF THIS.USER.PHONE POR THIS.USER.phoneVerified
 
     if (this.user.phone || this.immediateTA || this.marketPlace) {
-      if (this.marketPlace && this.store.marketAskTableNumber && !this.tableNumber) {
+      if (this.marketPlace && this.store.marketAskTableNumber && !this.tableNumber && !this.alreadyAskedForNumber) {
         const swal = await this.swalProvider.showGeneric({
           title: msg.SWAL_INPUT_TABLE_NUMBER,
           type: 'question',
@@ -360,7 +361,7 @@ export class PayTACheckoutPage {
             inputPlaceholder: 'Mesa',
             showCancelButton: true,
             confirmButtonText: 'confirmar',
-            cancelButtonText: 'volver',
+            cancelButtonText: 'retiro en barra',
             allowOutsideClick: false,
             allowEscapeKey: false
           }
@@ -368,8 +369,9 @@ export class PayTACheckoutPage {
         if (swal.value) {
           this.tableNumber = swal.value;
           this.buy();
-        } else {
-          this.swalProvider.showInfo(error.ERROR_MISSING_TABLE_NUMBER, 'error');
+        }else{
+          this.alreadyAskedForNumber = true;
+          this.buy();
         }
       } else {
         this.buy();
