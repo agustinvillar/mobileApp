@@ -1069,11 +1069,15 @@ export class TableProvider {
       tableFamily: this.currentTableFamily,
       tableOpening: table,      
     });
-    return Boolean(totalToPay > 0 || (table.offerCupon && table.discountAmmount));
+    return Boolean(totalToPay > 0 || (table.offerCupon && table.discountAmmount) || this.zeroOrdersPayment(table, this.currentTableFamily));
   }
 
-  zeroOrdersPayment(tableOpening: TableOpening): boolean {
-    if (tableOpening.orders.length && this.getItemsAmount(tableOpening) === 0) {
+  zeroOrdersPayment(payingTable: TableOpening, tableFamily: TableOpeningFamily): boolean {
+    const tables: TableOpening[] = payingTable.payingForAll ? 
+      tableFamily.tableOpenings.filter(table => !table.closed) : [ payingTable ];
+
+    for (const tableOpening of tables) {        
+      if (this.getItemsAmount(tableOpening) > 0) return false;
       for (const order of tableOpening.orders) {      
         if (order.status !== Enums.orderStatus.Cancelado) return true;
       }

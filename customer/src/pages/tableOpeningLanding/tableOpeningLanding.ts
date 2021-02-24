@@ -32,7 +32,6 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
-import { PaymentProvider } from '../../providers/payment/payment';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -70,7 +69,7 @@ export class TableOpeningLandingPage {
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
-    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, private paymentProvider: PaymentProvider,
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider,
     public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider
   ) { }
@@ -304,9 +303,6 @@ export class TableOpeningLandingPage {
           'action': Enums.UpdateType.REMOVE,
           'tableOpening': this.tableOpened
         });
-      }
-      if (this.tableProvider.zeroOrdersPayment(this.tableOpened)) {
-        await this.paymentProvider.payExtraZeroOrder(this.tableOpened.id);
       }
       await this.executeCloseTableTransaction();
     } catch(e) {
