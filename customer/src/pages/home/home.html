@@ -20,15 +20,11 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
-      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch($event)" margin-bottom>
+      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch()" margin-bottom>
     </ion-searchbar>
 
-    <recommendedItems
-      *ngIf="navigation != 3 && !searchTerm && processedStoreList"
-      [stores]="processedStoreList"
-      [quantity]="RECOMMENDED_QUANTITY"
-      [options]="recommendedOptions"
-    >          
+    <recommendedItems *ngIf="navigation != 3 && !searchTerm && processedStoreList" [stores]="processedStoreList"
+      [quantity]="RECOMMENDED_QUANTITY" [options]="recommendedOptions">
     </recommendedItems>
 
     <div class="promos-div">
@@ -36,8 +32,8 @@
     </div>
 
     <div class="filters-container">
-      <ion-row>        
-        <ion-col class="link">        
+      <ion-row>
+        <ion-col class="link">
           <span (tap)="showCategoriesFilters()">
             buscar por categoría
           </span>
@@ -55,14 +51,15 @@
       *ngIf="processedStoreList" 
       [stores]="processedStoreList" 
       [title]="'restaurantes cercanos:'"
+      [navigation]="navigation"
       (storeClicked)="seeDetails($event)"
     ></storesList>
   </ion-grid>
-
-  <div class="footer-fixed" *ngIf="viewType === viewTypes.EAT_IN_RESTAURANT">
-    <button ion-button block color="primary" (click)="joinTable()">
-      <img src="assets/icon/qr_icon.svg" class="button-icon">
-      <span>unirte a una mesa</span>
-    </button>
-  </div>
 </ion-content>
+
+<ion-footer *ngIf="viewType === viewTypes.EAT_IN_RESTAURANT">
+  <button ion-button block (click)="joinTable()">
+    <img src="assets/icon/qr_icon.svg" class="button-icon">
+    <span>unirte a una mesa</span>
+  </button>
+</ion-footer>

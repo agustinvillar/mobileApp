@@ -82,7 +82,7 @@ export class CartProvider {
     // if item can not be found, add item object to cart
     if (!itemFound) {
       let subtotal;
-      if(itemIsTA && item.priceTA && item.priceTA>0){
+      if (itemIsTA && item.priceTA && item.priceTA>0) {
         subtotal = item.priceTA;
         if(item.promotions && item.promotions.activated){
           subtotal = item.priceWithDiscountTA
@@ -95,8 +95,7 @@ export class CartProvider {
             }
           }
         }
-      }
-      else{
+      } else {
         subtotal = item.price;
         if(item.promotions && item.promotions.activated){
           subtotal = item.priceWithDiscount;
@@ -115,6 +114,7 @@ export class CartProvider {
           subtotal +=( Number(opt.price) *  Number(opt.qty));
         });
       }
+
       if (!store.logoImage) {
         store.logoImage = DEFAULT_STORE_LOGO;
       }
@@ -125,32 +125,28 @@ export class CartProvider {
           logoImage: store.logoImage
         };
       }
-      let price;
-      if(itemIsTA && item.priceTA && item.priceTA>0){
-        price = item.priceTA;
-      }
-      else{
-        price = item.price;
-      }
+      
+      const price = (itemIsTA && item.priceTA && item.priceTA>0) ? item.priceTA : item.price;
+      
       this.cart.items.push(
         {
           id: item.id,
           name: item.name,
           softId: item.softId || '',
           guestComment: guestComment,
-          priceWithDiscount: item.priceWithDiscount?item.priceWithDiscount:null,
-          priceWithDiscountTA: item.priceWithDiscountTA?item.priceWithDiscountTA:null,
-          price: price,
-          priceTA: item.priceTA?item.priceTA:null,
+          priceWithDiscount: item.priceWithDiscount ? Number((+item.priceWithDiscount).toFixed(2)) : null,
+          priceWithDiscountTA: item.priceWithDiscountTA ? Number((+item.priceWithDiscountTA).toFixed(2)) : null,
+          price: Number((+price).toFixed(2)),
+          priceTA: item.priceTA ? Number((+item.priceTA).toFixed(2)) : null,
           itemIsTA: itemIsTA,
           quantity: quantity,
           thumbnail: item.thumbnail,
           options: options,
-          subTotal: subtotal,
+          subTotal: Number((+subtotal).toFixed(2)),
           storeId: item.storeId,
           categoryId: item.categoryId,
           promotions: item.promotions,
-          total: subtotal,
+          total: Number((+subtotal).toFixed(2)),
         });
     }
     this.calculateCart();

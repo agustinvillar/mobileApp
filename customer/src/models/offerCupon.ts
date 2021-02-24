@@ -9,6 +9,7 @@ export class OfferCupon {
   readonly stores: Array<{ storeId: string, storeName: string }>;
   readonly discountPercent?:number;
   readonly discountNumber?:number;
+  readonly type?: any;
   used: number;
   usedInStore?: number;
 

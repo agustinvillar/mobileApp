@@ -14,7 +14,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
 import { UpdateType } from '../../providers/enums';
-import { ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_WRONG_STORE_COUPON } from '../errors';
+import { ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_WRONG_STORE_COUPON, ERROR_INVALID_CODE_TYPE } from '../errors';
 import { API_URL } from '../constants';
 
 @Injectable()
@@ -97,7 +97,7 @@ export class OfferCuponProvider {
     return activeCoupons;
   }
 
-  checkCoupon(code: string, userCoupons: OfferCuponUser[], storeId?: string) {
+  checkCoupon(code: string, userCoupons: OfferCuponUser[], storeId?: string, type?: string) {
     try {
       if (!this.activeCoupons) return null;
 
@@ -105,7 +105,9 @@ export class OfferCuponProvider {
         coupon => coupon.code.toUpperCase() === code.toUpperCase()
       );
       if (!validCupon) { throw ERROR_INVALID_CODE_NOT_EXISTS; }
-
+      
+      if(type && validCupon.type && !validCupon.type.includes(type))
+        throw ERROR_INVALID_CODE_TYPE;
       if (userCoupons && 
         userCoupons.find(userCoupon => userCoupon.couponId === validCupon.id)
       ) {

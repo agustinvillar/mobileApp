@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" mode="ios">
     <ion-title>iniciar sesión</ion-title>
   </ion-navbar>
 </ion-header>
@@ -10,30 +10,30 @@
     
     <!-- Login form -->
     <ion-list no-lines class="login-form form-list" [formGroup]="loginForm">
-      <ion-item>
+      <ion-item no-padding>
         <ion-label stacked>Correo electrónico</ion-label>
         <ion-input type="email" formControlName="email" placeholder="correo electrónico" text-center></ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El correo electrónico es requerido</p>
       <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un correo electrónico válido</p>
 
-      <ion-item>
+      <ion-item no-padding>
         <ion-label stacked>Contraseña</ion-label>
         <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">La contraseña es requerida</p>
+      <p ion-text color="dark-gray" text-center class="forgot-password" (tap)="forgotPassword()" tappable>
+        ¿Olvidaste tu contraseña?
+      </p>  
     </ion-list>
   </ion-grid>
-
-  <div class="footer-fixed">
-    <p text-center ion-text color="primary" class="forgot-password" (tap)="forgotPassword()" tappable>
-      ¿Olvidaste tu contraseña?
-    </p>  
-    <button ion-button block color="primary" (click)="login()" margin-bottom [disabled]="disableLogin()">
-      iniciar sesión
-    </button>
-    <button ion-button block color="primary" outline (click)="register()">
-      crear una cuenta
-    </button>
-  </div>
 </ion-content>
+
+<ion-footer>
+  <button ion-button block (click)="login()" margin-bottom [disabled]="disableLogin()">
+    iniciar sesión
+  </button>
+  <p ion-text text-center color="primary" (tap)="register()" tappable>
+    Crear una cuenta
+  </p>
+</ion-footer>
