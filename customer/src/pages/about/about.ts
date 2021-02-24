@@ -109,7 +109,7 @@ export class AboutPage {
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
     public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider,
-    private analyticsProvider: AnalyticsProvider, public events: Events, private keyboard: Keyboard
+    private analyticsProvider: AnalyticsProvider, public events: Events, private keyboard: Keyboard,
   ) {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
@@ -218,6 +218,9 @@ export class AboutPage {
         return sto.id == this.store.id;
       })
       if (restoExist) {
+        restoExist.resizedPhotos = this.store.resizedPhotos;
+        restoExist.activeCoupon = this.storeProvider.getActiveCoupon(restoExist);
+        restoExist.activeGift = this.storeProvider.hasActiveValidGifts(restoExist);
         this.store = restoExist;
         let aux: any = await this.storeProvider.getRestoMenusOnce(this.store.id);
         this.restoMenu = aux;

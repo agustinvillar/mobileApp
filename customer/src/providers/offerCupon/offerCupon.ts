@@ -106,7 +106,7 @@ export class OfferCuponProvider {
       );
       if (!validCupon) { throw ERROR_INVALID_CODE_NOT_EXISTS; }
       
-      if(type && !validCupon.type.includes(type))
+      if(type && validCupon.type && !validCupon.type.includes(type))
         throw ERROR_INVALID_CODE_TYPE;
       if (userCoupons && 
         userCoupons.find(userCoupon => userCoupon.couponId === validCupon.id)

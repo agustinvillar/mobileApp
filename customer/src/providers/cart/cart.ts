@@ -110,6 +110,7 @@ export class CartProvider {
             subtotal += (Number(opt.price) * opt.qty);
         }
       }
+
       if (!store.logoImage) {
         store.logoImage = DEFAULT_STORE_LOGO;
       }
@@ -133,19 +134,19 @@ export class CartProvider {
           name: item.name,
           softId: item.softId || '',
           guestComment: guestComment,
-          priceWithDiscount: item.priceWithDiscount?item.priceWithDiscount:null,
-          priceWithDiscountTA: item.priceWithDiscountTA?item.priceWithDiscountTA:null,
-          price: price,
-          priceTA: item.priceTA?item.priceTA:null,
+          priceWithDiscount: item.priceWithDiscount ? Number((+item.priceWithDiscount).toFixed(2)) : null,
+          priceWithDiscountTA: item.priceWithDiscountTA ? Number((+item.priceWithDiscountTA).toFixed(2)) : null,
+          price: Number((+price).toFixed(2)),
+          priceTA: item.priceTA ? Number((+item.priceTA).toFixed(2)) : null,
           itemIsTA: itemIsTA,
           quantity: quantity,
           thumbnail: item.thumbnail,
           options: options,
-          subTotal: subtotal,
+          subTotal: Number((+subtotal).toFixed(2)),
           storeId: item.storeId,
           categoryId: item.categoryId,
           promotions: item.promotions,
-          total: subtotal,
+          total: Number((+subtotal).toFixed(2)),
         });
     }
     this.calculateCart();

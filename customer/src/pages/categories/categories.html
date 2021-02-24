@@ -12,8 +12,7 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div class="main-content">
-    <ion-slides loop="true"
-      [autoplay]="store.resizedPhotos && store.resizedPhotos.length > 1 ? 3000 : false"
+    <ion-slides loop="true" [autoplay]="store.resizedPhotos && store.resizedPhotos.length > 1 ? 3000 : false"
       [pager]="store.resizedPhotos && store.resizedPhotos.length > 1"
       *ngIf="store.resizedPhotos && store.resizedPhotos.length > 0 && !tableOpeningFamily"
       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }">
@@ -38,7 +37,7 @@
       </ion-slide>
     </ion-slides>
 
-    <div *ngIf="!store.resizedPhotos || store.resizedPhotos.length == 0">
+    <div *ngIf="!store.resizedPhotos || store.resizedPhotos.length == 0" margin-top>
       <ion-row class="no-photo-name">
         <ion-col>
           <h1>{{ store.name}}</h1>
@@ -55,10 +54,13 @@
             <div *ngIf="category.items.length > 0" class="genericTitle" (click)="collpase(category)"
               [ngClass]="{categoryCollapsed: !category.collapsed, categoryExtended:category.collapsed }">
               <ion-row>
+                <div class="category-arrow"
+                  [ngClass]="{categoryArrowResize:category.fileName && category.name.length>=13}">
+                  <img *ngIf="category.collapsed" src="assets/icon/ArrowDown.svg" tappable>
+                  <img *ngIf="!category.collapsed" src="assets/icon/ArrowUp.svg" tappable>
+                </div>
                 <ion-col class="category-name" [ngClass]="{categoryNameFullWidth: !category.fileName, 
-                categoryFirstResize:category.fileName && category.name.length>=13 && category.name.length < 18,
-                categorySecondResize:category.fileName && category.name.length>=18 && category.name.length < 20,
-                categoryThirdResize:category.fileName && category.name.length>=20}" id="{{category.id}}">
+                  categoryFirstResize:category.fileName && category.name.length>=13}" id="{{category.id}}">
                   {{ category.name }}
                 </ion-col>
                 <ion-col class="background-category" *ngIf="category.fileName "
@@ -110,25 +112,25 @@
                         <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
                         <ion-col class="unset-grow"
                           *ngIf="((isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA)) && (item.price > item.priceWithDiscount)">
-                          ${{ item.priceWithDiscount }}</ion-col>
+                          ${{ item.priceWithDiscount | roundNumberPipe:2 }}</ion-col>
                         <ion-col
                           [style.text-decoration]="item.price > item.priceWithDiscount ? 'line-through' : 'none'"
                           *ngIf="(isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA) " class="unset-grow">
-                          ${{ item.price }}</ion-col>
+                          ${{ item.price | roundNumberPipe:2 }}</ion-col>
                           <ion-col class="unset-grow"
                           *ngIf="((!isBooking && !tableOpeningFamily) && (isTakeAway || immediateTA)) && item.priceTA > item.priceWithDiscountTA">
-                          ${{ item.priceWithDiscountTA }}</ion-col>
+                          ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}</ion-col>
                         <ion-col
                           [style.text-decoration]="item.priceTA > item.priceWithDiscountTA ? 'line-through' : 'none'"
                           *ngIf="((!isBooking && !tableOpeningFamily) && (isTakeAway || immediateTA))" class="unset-grow">
-                          ${{ item.priceTA }}</ion-col>
+                          ${{ item.priceTA | roundNumberPipe:2 }}</ion-col>
                         <ion-col class="unset-grow"
                           *ngIf="(isBooking && (isTakeAway || immediateTA)) && item.price > item.priceWithDiscount">
-                          ${{ item.priceWithDiscount }}</ion-col>
+                          ${{ item.priceWithDiscount | roundNumberPipe:2 }}</ion-col>
                         <ion-col
                           [style.text-decoration]="item.price > item.priceWithDiscount ? 'line-through' : 'none'"
                           *ngIf="(isBooking && isTakeAway)" class="unset-grow">
-                          ${{ item.price }}</ion-col>
+                          ${{ item.price | roundNumberPipe:2 }}</ion-col>
                       </ion-row>
                     </div>
                   </ion-label>

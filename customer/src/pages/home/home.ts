@@ -213,7 +213,9 @@ export class HomePage {
     public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams,
     private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard, private offerCuponProvider: OfferCuponProvider,
     public nativeGeocoder: NativeGeocoder
-  ) { }
+  ) { 
+    this.viewType = this.userProvider.getNavigation();
+  }
 
   async showLoader() {
     await this.loadingProvider.present('Cargando restaurantes...');
@@ -263,9 +265,7 @@ export class HomePage {
     this.showLoader();
     this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.loaderDelay = false;
-    this.today = moment(moment.now()).format("DD [de] MMM");
-
-    this.viewType = this.userProvider.getNavigation();
+    this.today = moment(moment.now()).format("DD [de] MMM");    
 
     this.marketPlace = this.navParams.get('market');
     if (this.marketPlace) {
@@ -297,7 +297,6 @@ export class HomePage {
       this.categoriesFiltered = new Array<NewCategory>();
     }
     this.initButtonFilters();
-    this.setDelay();
     this.platform.registerBackButtonAction(() => {
       if (this.navCtrl.canGoBack()) {
         if (this.navigation == 3) {
@@ -365,15 +364,6 @@ export class HomePage {
     return NEW_STORE_LABEL_DAYS > moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
   }
 
-  // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
-  setDelay() {
-    if (this.platform.is('ios') && this.loaderDelay) {
-      this.showLoader();
-      this.commonCodeProvider.setTimeOut(() => this.hideLoader(), 1750);
-    }
-    this.loaderDelay = true;
-  }
-
   async seeDetails(store) {
     if (this.navigation === 0)
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListBooking', 'HOME');
@@ -415,7 +405,6 @@ export class HomePage {
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
 
     filterModal.onDidDismiss(categories => {
-      this.setDelay();
       this.platform.registerBackButtonAction(() => {
         if (this.navCtrl.canGoBack()) {
           this.navCtrl.pop();
@@ -444,9 +433,9 @@ export class HomePage {
           for (let i = 0; i < store.categoryStore.length; i++) {
             const categoryInStore: CategoryStore = store.categoryStore[i];
             if (
-              (!categoryInStore.customCategory && ((categoryInStore.categoryId === category.id) || (categoryInStore.id === category.id)))
+              ((!categoryInStore.customCategory && (categoryInStore.id == category.id || categoryInStore.categoryId == category.id))
               || (categoryInStore.customCategory && this.searchInCategoryFiltersById(category.id, categoryInStore))
-            ) {
+            ) && categoryInStore.isActive != false) {
               hasOne = true;
             }
           }
@@ -549,7 +538,6 @@ export class HomePage {
           this.setCurrentFilter(data.sort);
         }
       }
-      this.setDelay();
       this.applyFilters();
     });
     filterModal.present();
@@ -1339,9 +1327,9 @@ export class HomePage {
 
   removeTestingStores() {
     let index = this.processedStoreList.map((s) => { return s.id; }).indexOf(TEST_MENOO_ID);
-    let index2 = this.processedStoreList.map((s) => { return s.id; }).indexOf(CHRIST_REST_ID);
     if (this.processedStoreList[index])
       this.processedStoreList.splice(index, 1);
+    let index2 = this.processedStoreList.map((s) => { return s.id; }).indexOf(CHRIST_REST_ID);
     if (this.processedStoreList[index2])
       this.processedStoreList.splice(index2, 1);
   }
