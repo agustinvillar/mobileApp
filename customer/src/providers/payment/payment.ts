@@ -281,7 +281,7 @@ export class PaymentProvider {
     const options = { 
       headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
     };
-    const body = { entity: entity };
+    const body = { id: entity };
     return this.http.post<any>(url, body, options).toPromise();
   }
 
