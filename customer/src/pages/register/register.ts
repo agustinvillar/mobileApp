@@ -25,6 +25,13 @@ export class RegisterPage {
   registerFormEmail: FormGroup;
   registerFormPhone: FormGroup;
   registerType: number = 0;
+  phoneCode: string;
+  countryCode = [
+    {
+      country: "Uruguay",
+      code: "+598"
+    },
+  ]
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
@@ -35,7 +42,8 @@ export class RegisterPage {
       'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required]))
     });
     this.registerFormPhone = formBuilder.group({
-      'phone' : new FormControl('', Validators.compose([Validators.pattern(phonePattern), Validators.maxLength(9), Validators.required]))  
+      'phone' : new FormControl('', Validators.compose([Validators.pattern(phonePattern), Validators.maxLength(9), Validators.required])),
+      'phoneCode' : new FormControl('', Validators.compose([Validators.required]))  
     });
   }
 
@@ -74,10 +82,14 @@ export class RegisterPage {
     let controls = this.registerFormPhone.controls;
     if(this.registerFormPhone.valid){
       this.phone = controls.phone.value;
+      this.phoneCode = controls.phoneCode.value;
     }
     else if(!controls.phone.valid){
       if(controls.phone.errors.required) throw "El celular no puede estar vacío";
       else throw "El celular no es válido";
+    }
+    else if(!controls.phoneCode.valid){
+      throw "Debe ingresar un código identificador para continuar";
     }
   }
 
@@ -110,7 +122,7 @@ export class RegisterPage {
   }
 
   loginPush(){
-    this.nav.setRoot(LogincontPage);
+    this.nav.push(LogincontPage);
   }
 
   loginWithFacebook() {

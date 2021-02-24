@@ -88,3 +88,23 @@ page-register,
     padding-bottom: 0 !important;
   }
 }
+.phone-label {
+  min-height: 24px;
+  div.item-inner {
+    border-bottom: none;
+  }
+}
+.phone-input {
+  div.item-inner {
+    border-top: none;
+    ion-input {
+      width: 1em;
+      input {
+        text-align: right;
+      }
+    }
+  }
+  ion-select {
+    width: 300px;
+  }
+}

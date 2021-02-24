@@ -130,11 +130,8 @@
     </ion-row>
     <button class="nextBtnFinish" ion-button block color="primary" (click)="finishPhoneLogin()">siguiente</button>
   </ion-grid>
-  <div text-center>
-    <ion-row class="bottom-links">
-      <ion-col>
-        <span *ngIf="!loginNeeded" class="link" (tap)="guestAccess()" tappable>¿No tienes una cuenta?</span>
-      </ion-col>
-    </ion-row>  
-  </div>
 </ion-content>
+
+<ion-footer *ngIf="!loginNeeded" >
+  <p ion-text text-center color="primary" (tap)="guestAccess()" tappable>¿No tienes una cuenta?</p>
+</ion-footer>

@@ -14,27 +14,31 @@
         <ion-label stacked>Correo electrónico</ion-label>
         <ion-input type="email" formControlName="email" placeholder="nombre@ejemplo.com" text-center></ion-input>
       </ion-item>
-      <p class="error-msg" *ngIf="!isControlOkEmail('email', 'required') && wasTouchedEmail('email')">El email es requerido</p>
-      <p class="error-msg" *ngIf="!isControlOkEmail('email', 'pattern') && wasTouchedEmail('email')">Ingrese un email válido</p>
+      <p class="error-msg" *ngIf="!isControlOkEmail('email', 'required') && wasTouchedEmail('email')">El email es
+        requerido</p>
+      <p class="error-msg" *ngIf="!isControlOkEmail('email', 'pattern') && wasTouchedEmail('email')">Ingrese un email
+        válido</p>
       <button class="nextBtn" ion-button block color="primary" (click)="registerWithEmailCont()">siguiente</button>
 
-        <hr class="line1">
-        <p class="or">o</p>
-        <hr class="line2">
+      <hr class="line1">
+      <p class="or">o</p>
+      <hr class="line2">
 
       <button class="login-button" ion-button icon-left block outline (click)="registerWithPhone()" margin-bottom>
         <ion-icon name="call"></ion-icon>
         <div class="full-width">Registrar con celular</div>
       </button>
-      <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
+      <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()"
+        margin-bottom>
         <img src="assets/icon/facebook-icon.svg">
         <div class="full-width">Continuar con Facebook</div>
-      </button> 
+      </button>
       <button class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
         <img src="assets/icon/google-icon.svg">
         <div class="full-width">Continuar con Google</div>
-      </button>   
-      <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
+      </button>
+      <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()"
+        margin-bottom>
         <ion-icon name="logo-apple"></ion-icon>
         <div class="full-width">Continuar con Apple</div>
       </button>
@@ -47,31 +51,46 @@
 
     <!-- Login form -->
     <ion-list no-lines class="register-form form-list" [formGroup]="registerFormPhone">
-      <ion-item>
-        <ion-label stacked>Número de celular</ion-label>
-        <ion-input type="tel" formControlName="phone" placeholder="099 111 222 333" text-center></ion-input>
-      </ion-item>
-      <p class="error-msg" *ngIf="!isControlOkPhone('phone', 'required') && wasTouchedPhone('phone')">El celular es requerido</p>
-      <p class="error-msg" *ngIf="(!isControlOkPhone('phone', 'pattern') || !isControlOkPhone('phone', 'maxlength')) && wasTouchedPhone('phone')">Ingrese un celular válido</p>
+      <ion-row>
+        <ion-col col-4>
+          <ion-item>
+            <ion-select placeholder="+" formControlName="phoneCode">
+              <ion-option *ngFor="let c of countryCode" value="c.code">{{c.code}}</ion-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+        <ion-col col-8>
+          <ion-item>
+            <ion-input type="tel" formControlName="phone" placeholder="099 111 222 333" text-center></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+      <p class="error-msg" *ngIf="!isControlOkPhone('phone', 'required') && wasTouchedPhone('phone')">El celular es
+        requerido</p>
+      <p class="error-msg"
+        *ngIf="(!isControlOkPhone('phone', 'pattern') || !isControlOkPhone('phone', 'maxlength')) && wasTouchedPhone('phone')">
+        Ingrese un celular válido</p>
       <button class="nextBtn" ion-button block color="primary" (click)="registerWithPhoneCont()">siguiente</button>
 
-        <hr class="line1">
-        <p class="or">o</p>
-        <hr class="line2">
+      <hr class="line1">
+      <p class="or">o</p>
+      <hr class="line2">
 
       <button class="login-button" ion-button icon-left block outline (click)="registerWithEmail()" margin-bottom>
         <ion-icon name="mail"></ion-icon>
         <div class="full-width">Registrar con email</div>
       </button>
-      <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
+      <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()"
+        margin-bottom>
         <img src="assets/icon/facebook-icon.svg">
         <div class="full-width">Continuar con Facebook</div>
-      </button> 
+      </button>
       <button class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
         <img src="assets/icon/google-icon.svg">
         <div class="full-width">Continuar con Google</div>
-      </button>   
-      <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
+      </button>
+      <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()"
+        margin-bottom>
         <ion-icon name="logo-apple"></ion-icon>
         <div class="full-width">Continuar con Apple</div>
       </button>
@@ -80,7 +99,6 @@
 </ion-content>
 
 <ion-footer>
-  <button ion-button block (click)="register()">crear cuenta</button>
   <p ion-text text-center color="primary" (tap)="loginPush()" tappable>
     ¿Ya estás registrado?
   </p>
