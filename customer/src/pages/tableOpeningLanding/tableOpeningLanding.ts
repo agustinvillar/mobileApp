@@ -100,6 +100,7 @@ export class TableOpeningLandingPage {
             if(this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
           }
         } catch (err) {
+          console.log('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
@@ -128,6 +129,7 @@ export class TableOpeningLandingPage {
             this.nav.setRoot(LandingPage);
           }
         } catch (err) {
+          console.log('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
         this.subscriptions.push(tableSub);
@@ -146,11 +148,13 @@ export class TableOpeningLandingPage {
             this.initializeCountItems();
           }
         } catch (err) {
+          console.log('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
       this.subscriptions.push(orderSub);
     } catch (err) {
+      console.log('error', err);
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
     }
   }
