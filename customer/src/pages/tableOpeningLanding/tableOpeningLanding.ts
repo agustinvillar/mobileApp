@@ -214,7 +214,7 @@ export class TableOpeningLandingPage {
     this.tableOpened.orders = this.orderProvider.loadOrdersTable(this.tableOpened.id);
     (this.tableOpened.id);
     this.checkIfPendingOrders(this.tableOpened);
-    this.tableProvider.evaluateCulteryInFamily(this.tableOpeningFamily, this.tableOpened);
+    this.tableProvider.calculateFamilyCutlery(this.tableOpeningFamily);
     this.hideLoader();
 
     if (this.countPreparing > 0) {
@@ -234,9 +234,9 @@ export class TableOpeningLandingPage {
       if (!swal.value) return;
     }
 
-    this.tableProvider.hasConsumption(this.tableOpened) ?
-      this.presentCloseTableQuestionSwal() :
-      this.presentNoConsumptionSwal();
+    await this.tableProvider.hasConsumption(this.tableOpened) ? 
+        this.presentCloseTableQuestionSwal() :
+        this.presentNoConsumptionSwal();
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
@@ -347,8 +347,10 @@ export class TableOpeningLandingPage {
   getCouponSwal() {
     this.user = this.userProvider.getCurrentUser();
     const userCoupon = this.user.offerCupons && this.user.offerCupons.find(
-      userCoupon => userCoupon.couponId === this.storeActiveCoupon.id && userCoupon.type
-        && userCoupon.type.includes(Enums.couponType.TABLE)
+      userCoupon => 
+        userCoupon.couponId === this.storeActiveCoupon.id &&
+        userCoupon.type && 
+        userCoupon.type.includes(Enums.couponType.TABLE)
     );
     if (userCoupon && userCoupon.applied) return this.storeCouponUsed = true;
 
@@ -407,18 +409,7 @@ export class TableOpeningLandingPage {
         await this.addCouponToTable(validCoupon);
       } catch (error) {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(error, 'error').catch(e => {
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            extraData: e,
-            page: "TableOpeningLandingPage",
-            function: "showAddCouponSwal ADD46",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error);
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-        });
+        this.swalProvider.showInfo(error, 'error');
       }
     }
   }
