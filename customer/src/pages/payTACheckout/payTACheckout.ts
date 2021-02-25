@@ -220,9 +220,7 @@ export class PayTACheckoutPage {
   async payWithCard() {
     if (this.payMethod !== Enums.PaymentType.TARJETA)
       return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
-
     await this.checkCouponUse();
-    this.loadingProvider.dismiss();
     let total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
       this.takeAwayOpening.totalToPay
       : this.takeAwayOpening.totalToPay + this.surcharge;
@@ -336,9 +334,9 @@ export class PayTACheckoutPage {
       if (coupons) { this.user.offerCupons = coupons; }
       this.userProvider.update(this.user);
       this.commonCodeProvider.buttonClickedFalse();
-      this.loadingProvider.dismiss();
       this.backToStart();
-      this.swalProvider.showInfo(this.isBooking ? msg.ORDER_CONFIRMED_BOOKING : msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
+      await this.swalProvider.showInfo(this.isBooking ? msg.ORDER_CONFIRMED_BOOKING : msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
+      this.loadingProvider.dismiss();
     } catch (e) {
       await this.revertUsedCoupon();
       this.logError('completeTakeAway', e);
@@ -510,14 +508,14 @@ export class PayTACheckoutPage {
 
   checkTime() {
     return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(time => {
+      this.generalProvider.getServerTime().then(async time => {
         if (this.isBooking) {
           resolve(true);
         }
         this.errorText = "";
         let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
         if (!res.result) {
-          this.loadingProvider.dismiss();
+          await this.loadingProvider.dismiss();
           this.errorText = res.message;
         }
         resolve(res.result);
