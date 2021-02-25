@@ -30,7 +30,7 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
-import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
+import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER, ERROR_EMAIL_ALREADY_USED, ERROR_PHONE, ERROR_PHONE_NOT_FOUND } from '../../providers/errors';
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { OfferCuponUser } from '../../models/offerCuponUser';
@@ -163,6 +163,15 @@ export class UserProvider {
      return new Promise<any>((resolve,reject)=>{
       this.phoneAuthenticateInDotNet(email, phone).then(token=>{
         resolve(this.afAuth.auth.signInWithPhoneNumber(phone,appVerifier));
+     }).catch(e=>{
+       if(e.statusText == 'Unknown Error'){
+         this.hideLoader();
+         this.swalProvider.showInfo(ERROR_PHONE, 'error');
+         return;
+       }
+       this.storage.remove('token');
+       this.swalProvider.showInfo(ERROR_PHONE_NOT_FOUND, 'error');
+       this.hideLoader();
      });
     });
   }

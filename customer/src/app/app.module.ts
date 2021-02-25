@@ -15,6 +15,7 @@ import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
 import { Device } from '@ionic-native/device';
 import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { Firebase } from '@ionic-native/firebase';
+import { IonicSelectableModule } from 'ionic-selectable';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -158,6 +159,7 @@ import { LogincontPage } from '../pages/logincont/logincont';
 import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
 import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
+import { CountryProvider } from '../providers/country/country';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -269,6 +271,7 @@ import { StoresListComponent } from '../components/storesList/storesList';
     HttpClientModule,
     IonicImageViewerModule,
     FormsModule,
+    IonicSelectableModule,
     BrowserModule,
     IonicModule.forRoot(MyApp, {
       backButtonText: '',
@@ -435,7 +438,8 @@ import { StoresListComponent } from '../components/storesList/storesList';
     AnalyticsProvider,
     ApprateProvider,
     QRScanner,
-    LaunchNavigator
+    LaunchNavigator,
+    CountryProvider
     /* import services */
   ]
 })

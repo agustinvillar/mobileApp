@@ -94,17 +94,18 @@ page-register,
     border-bottom: none;
   }
 }
-.phone-input {
-  div.item-inner {
-    border-top: none;
-    ion-input {
-      width: 1em;
-      input {
-        text-align: right;
-      }
-    }
-  }
-  ion-select {
-    width: 300px;
-  }
+.code-select{
+  font-size: 1.5rem;
+  max-width: 100% !important;
+  width: 100% !important;
+  border-radius: 1em;
+  height: 4.25rem;
+  margin-top: 0.77em;
+  background: color($colors, secondary);
+  margin-right: 0px;
+  text-align: center;
+}
+.country-flag {
+  display: inline-block;
+  width: 20px;
 }

@@ -84,7 +84,7 @@ export class RegisterphonecontPage {
       this.loadingProvider.present(null, true);
       this.validateRegisterPhoneForm();
       const appVerifier = this.recaptchaVerifier;
-      const phoneNumberString = "+598" + this.phoneNumber;
+      const phoneNumberString = this.phoneNumber;
       try {
         this.confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
         this.isRegisteringWithPhone = true;
@@ -138,7 +138,7 @@ export class RegisterphonecontPage {
         this.recaptchaVerifierResend.verify().then(async (asd)=>{
           this.loadingProvider.present();
           const appVerifier = this.recaptchaVerifierResend;
-          const phoneNumberString = "+598" + this.phoneNumber;
+          const phoneNumberString = this.phoneNumber;
           this.confirmation = await this.userProvider.loginWithPhone(this.email, phoneNumberString, appVerifier);
           this.loadingProvider.dismiss();
         });

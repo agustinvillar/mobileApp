@@ -5,6 +5,9 @@ export const ERROR_ANOTHER_DEVICE_LOGIN = 'Se ha iniciado sesión desde otro dis
 export const ERROR_USER_NOT_VERIFIED = 'Su usuario no ha sido verificado, por favor revise su mail.';
 
 export const ERROR_LOGIN = "No se ha podido iniciar sesión. Intenta nuevamente o con otro método.";
+export const ERROR_PHONE = "Ha ocurrido un error. Intenta nuevamente o con otro método";
+export const ERROR_EMAIL_ALREADY_USED = "El email ingresado ya existe o está registrado en el sistema, intente nuevamente";
+export const ERROR_PHONE_NOT_FOUND = "El número telefónico ingresado no existe en nuestros registros, verifique e intente nuevamente";
 export const EXPIRED_SESSION = "La sesión ha expirado";
 export const ERROR_INVALID_USER = "Usuario o Contraseña incorrecto, verifique e intente nuevamente";
 

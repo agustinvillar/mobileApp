@@ -53,13 +53,29 @@
     </ion-list>
   </ion-grid>
   <ion-grid *ngIf="loginType == 1 && !isLoginInWithPhone">
-
+    <p class="main-title">Ingresa tu celular para ingresar</p>
     <!-- Login form -->
     <ion-list no-lines class="login-form form-list" [formGroup]="loginFormPhone">
       <ion-item>
-        <ion-label stacked>Celular</ion-label>
-        <ion-input type="tel" formControlName="phone" placeholder="099 111 222 333" text-center></ion-input>
+        <ion-label stacked>Número telefónico</ion-label>
       </ion-item>
+      <ion-row class="inline-code">
+        <ion-col col-5>
+          <ion-item float-right>
+            <ionic-selectable headerColor="primary" item-content class="code-select" [(ngModel)]="country" formControlName="country" itemValueField="code"
+            itemTextField="code" [items]="countries">
+            <ng-template ionicSelectableItemEndTemplate let-country="item" let-isCountrySelected="isItemSelected">
+              <img class="country-flag" [src]="country.flagUrl">
+            </ng-template>
+            </ionic-selectable>
+          </ion-item>
+        </ion-col>
+        <ion-col col-7>
+          <ion-item>
+            <ion-input type="tel" formControlName="phone" placeholder="099 111 222 333" text-center></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
       <div id="recaptcha-container" class="recaptcha"></div>
       <p class="error-msg" *ngIf="!isControlOkPhone('phone', 'required') && wasTouchedPhone('phone')">El email es requerido</p>
       <p class="error-msg" *ngIf="!isControlOkPhone('phone', 'pattern') && wasTouchedPhone('phone')">Ingrese un email válido</p>

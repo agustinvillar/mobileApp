@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl } from '@angular/forms';
-import { emailPattern } from '../../providers/constants';
+import { emailPattern, phonePattern } from '../../providers/constants';
 import { LoginType } from '../../providers/enums';
 import firebase from 'firebase';
 import { UserProvider } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SwalProvider } from '../../providers/swal/swal';
+import { Country } from '../../models/country';
+import { CountryProvider } from '../../providers/country/country';
 
 
 @Component({
@@ -20,22 +22,34 @@ export class LogincontPage {
   confirmationForm: FormGroup;
   loginType: number = 0;
   phone: string;
+  countryCode: string;
   recaptchaVerifier: firebase.auth.RecaptchaVerifier;
   confirmation;
   isLoginInWithPhone: boolean;
   sixDigitCode: string;
   email: string;
+  country: Country;
+  countries: Country[];
   password: string;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private formBuilder: FormBuilder,
     private userProvider: UserProvider, private loadingProvider: LoadingProvider,
-    private swalProvider: SwalProvider) {
+    private swalProvider: SwalProvider, private countryProvider: CountryProvider) {
+      this.countries = this.countryProvider.getCountries();
+      this.countries.sort((a,b)=>{
+        if(a.name < b.name)
+          return -1;
+        if(a.name > b.name)
+          return 1;
+        return 0;
+      })
     this.loginFormMail = formBuilder.group({
       'email': new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailPattern)])),
       'password': new FormControl('', Validators.required)
     });
     this.loginFormPhone = formBuilder.group({
-      'phone': new FormControl('', Validators.compose([Validators.required]))
+      'phone': new FormControl('', Validators.compose([Validators.pattern(phonePattern), Validators.maxLength(9), Validators.required])),
+      'country': new FormControl('', Validators.compose([Validators.required]))
     });
     this.confirmationForm = formBuilder.group({
       'codeInput1': new FormControl('', Validators.compose([Validators.required])),
@@ -59,10 +73,17 @@ export class LogincontPage {
   validatePhoneForm() {
     let controls = this.loginFormPhone.controls;
 
-    if (this.loginFormPhone.valid)
+    if (this.loginFormPhone.valid){
       this.phone = controls.phone.value;
-    else if (!controls.phone.valid)
-      throw "error";
+      this.countryCode = controls.country.value.code
+    }
+    else if(!controls.phone.valid){
+      if(controls.phone.errors.required) throw "El celular no puede estar vacío";
+      else throw "El celular no es válido";
+    }
+    else if(!controls.country.valid){
+      throw "Debe ingresar un código identificador para continuar";
+    }
   }
 
   validateConfirmationForm() {
@@ -108,25 +129,18 @@ export class LogincontPage {
     this.loginType = LoginType.Email;
   }
 
-  loginWithPhoneCont() {
+  async loginWithPhoneCont() {
     try {
       this.loadingProvider.present();
       this.validatePhoneForm();
-      const phone = '+598' + this.phone;
+      const phone = this.countryCode + this.phone;
       const appVerifier = this.recaptchaVerifier;
-      this.userProvider.getUserByPhone(phone).subscribe(async (user) => {
-        if(user.length > 0){
-          this.confirmation = await this.userProvider.loginWithPhone(user[0].email, user[0].phone, appVerifier);
-          this.isLoginInWithPhone = true;
-          this.loadingProvider.dismiss();
-        }
-        else{
-          this.loadingProvider.dismiss();
-          this.swalProvider.showInfo("No se pudo encontrar ningun usuario con el numero ingresado, verifique que su celular sea correcto e intente nuevamente", "error");
-        }
-      });
+      this.confirmation = await this.userProvider.loginWithPhone(null, phone, appVerifier);
+      this.isLoginInWithPhone = true;
+      this.loadingProvider.dismiss();
     }
     catch (err) {
+      console.log('error', err);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(err, 'error');
     }

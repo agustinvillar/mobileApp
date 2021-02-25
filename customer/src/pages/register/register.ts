@@ -13,6 +13,8 @@ import { Keyboard } from 'ionic-native';
 import { RegisterType } from '../../providers/enums';
 import { RegisterphonecontPage } from '../registerphonecont/registerphonecont';
 import { LogincontPage } from '../logincont/logincont';
+import { CountryProvider } from '../../providers/country/country';
+import { Country } from '../../models/country';
 
 
 @Component({
@@ -26,24 +28,33 @@ export class RegisterPage {
   registerFormPhone: FormGroup;
   registerType: number = 0;
   phoneCode: string;
-  countryCode = [
-    {
-      country: "Uruguay",
-      code: "+598"
-    },
-  ]
+  country: Country;
+  countryCode: string;
+  selectOptions = {
+    cssClass : 'course-popover'
+  };
+  countries: Country[];
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
     public afAuth: AngularFireAuth, public formBuilder : FormBuilder, 
-    private swalProvider: SwalProvider,private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard
+    private swalProvider: SwalProvider,private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard,
+    private countryProvider: CountryProvider
   ) {
+    this.countries = this.countryProvider.getCountries();
+    this.countries.sort((a,b)=>{
+      if(a.name < b.name)
+        return -1;
+      if(a.name > b.name)
+        return 1;
+      return 0;
+    })
     this.registerFormEmail = formBuilder.group({
       'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required]))
     });
     this.registerFormPhone = formBuilder.group({
       'phone' : new FormControl('', Validators.compose([Validators.pattern(phonePattern), Validators.maxLength(9), Validators.required])),
-      'phoneCode' : new FormControl('', Validators.compose([Validators.required]))  
+      'country' : new FormControl('', Validators.compose([Validators.required]))  
     });
   }
 
@@ -82,13 +93,13 @@ export class RegisterPage {
     let controls = this.registerFormPhone.controls;
     if(this.registerFormPhone.valid){
       this.phone = controls.phone.value;
-      this.phoneCode = controls.phoneCode.value;
+      this.countryCode = controls.country.value.code;
     }
     else if(!controls.phone.valid){
       if(controls.phone.errors.required) throw "El celular no puede estar vacío";
       else throw "El celular no es válido";
     }
-    else if(!controls.phoneCode.valid){
+    else if(!controls.country.valid){
       throw "Debe ingresar un código identificador para continuar";
     }
   }
@@ -114,7 +125,8 @@ export class RegisterPage {
   registerWithPhoneCont(){
     try{
       this.validateFormPhone();
-      this.nav.push(RegisterphonecontPage, {phone: this.phone});
+      let phone = this.countryCode + this.phone;
+      this.nav.push(RegisterphonecontPage, {phone: phone});
     }
     catch(error){
       this.swalProvider.showInfo(error, 'error');
@@ -140,6 +152,20 @@ export class RegisterPage {
   // go to login page
   login() {
     this.nav.push(LoginWithMailPage);
+  }
+
+  loadFlags() {
+    setTimeout(function(){ 
+        let radios=document.getElementsByClassName('alert-radio-label');
+        console.log(radios);
+        for (let index = 1; index < radios.length; index++) {
+            let element = radios[index];
+            element.innerHTML=element.innerHTML.concat(`<img class="country-image" 
+           style="width: 30px;height:16px;" src="'+countries[index-1].flag+'" />`);
+           console.log(element);
+          }
+      }, 2000);
+
   }
 
 }
