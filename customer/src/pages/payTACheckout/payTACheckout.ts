@@ -221,6 +221,7 @@ export class PayTACheckoutPage {
     if (this.payMethod !== Enums.PaymentType.TARJETA)
       return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
     await this.checkCouponUse();
+    await this.loadingProvider.dismiss();
     let total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
       this.takeAwayOpening.totalToPay
       : this.takeAwayOpening.totalToPay + this.surcharge;
@@ -280,7 +281,7 @@ export class PayTACheckoutPage {
 
   async completeTakeAway(paymentId: number) {
     try {
-      this.loadingProvider.present();
+      await this.loadingProvider.present();
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
