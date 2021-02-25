@@ -275,13 +275,13 @@ export class PaymentProvider {
     return this.http.post<any>(url, body, options).toPromise();
   }
 
-  async payExtraZeroOrder(entity: string): Promise<number> {
+  async payExtraZeroOrder(tableFamilyId: string, tableOpeningId: string): Promise<number> {
     const token = await this.generalProvider.getJsonWebToken();
     const url = API_URL + '/api/Payments/ExtraPayment';
     const options = { 
       headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
     };
-    const body = { id: entity };
+    const body = { tableFamilyId, tableOpeningId };
     return this.http.post<any>(url, body, options).toPromise();
   }
 

@@ -348,7 +348,7 @@ export class CloseTableCheckoutPage {
           discountAmount: this.getofferCouponDiscount()
         });        
       } else if (this.tableProvider.zeroOrdersPayment(this.tableOpening, this.tableFamily)) {
-        paymentId = await this.paymentProvider.payExtraZeroOrder(this.tableOpening.id);
+        paymentId = await this.paymentProvider.payExtraZeroOrder(this.tableFamily.id, this.tableOpening.id);
       } else {
         throw('ZERO_PAYMENT_ERROR');
       }      
