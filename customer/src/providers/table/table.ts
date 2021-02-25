@@ -1085,6 +1085,30 @@ export class TableProvider {
     return false;
   }
 
+  async updateOrdersTransaction(tableOpeningId: string, tableFamilyId: string) {
+    const docRefFam = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableFamilyId);
+    return firebase.firestore().runTransaction(async t => {
+      const docFam = await t.get(docRefFam.ref);
+      let tableOpeningFamily = docFam.data();
+      
+      const orders: Order[] = await this.orderProvider.getAllFamilyOrdersQuery(tableFamilyId);
+      for (const table of tableOpeningFamily.tableOpenings) {
+        if (table.id === tableOpeningId) {
+          table.orders = [];
+          for (const order of orders) {
+            if (order.tableOpeningId === table.id) table.orders.push(order);
+          }
+        }
+      }        
+
+      const docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
+      const data = JSON.parse(JSON.stringify(tableOpeningFamily));
+      return t.update(docRef.ref, data);
+    }).catch(err => {
+      this.logError(err, 'updateOrdersTransaction', tableFamilyId);
+    });
+  }
+
   logError(e: any, functionName: string, data: any) {
     const error: ErrorLog = {
       error: e,

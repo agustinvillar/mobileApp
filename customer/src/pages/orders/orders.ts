@@ -447,10 +447,13 @@ export class OrdersPage {
     }
   }
 
-  cancel(order) {
+  cancel(order: Order) {
     return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(async () => {
       this.store = await this.storeProvider.getStoreById(order.store.id);
       if (order.orderType !== Enums.orderType.Reserva) {
+        if (order.orderType === Enums.orderType.Mesa) {
+          this.tableProvider.updateOrdersTransaction(order.tableOpeningId, order.tableOpeningFamilyId);
+        }
         this.srIntegrationProvider.checkCancelSR(this.store, order);
         this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
         this.notificationProvider.addSoundNotification(order.store.id, Enums.SoundNotificationType.CANCELED_ORDER, null, Number(order.address));
