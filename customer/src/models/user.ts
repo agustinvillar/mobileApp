@@ -14,30 +14,42 @@ export class User {
   currentDepartment?: string;
   firstLogin?: boolean;
   didTakeAway?: boolean;
-  favorites?: Array<string>;
-  offerCupons?: Array<OfferCuponUser>;
+  favorites?: string[];
+  offerCupons?: OfferCuponUser[];
   lat?: number;
   long?: number;
   mailSubscriptionEnabled?: boolean;
   notificationsEnabled?: boolean;
   emailVerified?: boolean;
-  currentFamilyOpened?:string;
-  currentSession?:number;
-  morose?:boolean;
-  debt?:MoroseDebt;
-  bookingDebt?:Array<BookingDebt>;
-  bookingAmount?:number;
-  bookingNotAssisted?:number;
-  bookingShowUpPercent?:number;
-  blacklistedInStores?: Array<String>;
+  currentFamilyOpened?: string;
+  currentSession?: number;
+  morose?: boolean;
+  debt?: MoroseDebt;
+  bookingDebt?: BookingDebt[];
+  bookingAmount?: number;
+  bookingNotAssisted?: number;
+  bookingShowUpPercent?: number;
+  blacklistedInStores?: string[];
   phoneVerified?: boolean;
   photoIsLoaded?: boolean;
-  lastVerificationMailSended?:string;
+  lastVerificationMailSended?: string;
   didPromptRate?: boolean;
   currentManufacturer?: string;
   currentModel?: string;
   menooUser?: boolean;
+  addresses?: UserAddress[];
 
-  constructor() {
-  }
+  constructor() {}
+}
+
+export class UserAddress {
+  street: string;
+  number: string;
+  apartment?: string;
+  streetCorner: string;
+  city: string;
+  neighborhood: string;
+  comments?: string;
+
+  constructor() {}
 }

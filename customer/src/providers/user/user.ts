@@ -5,7 +5,7 @@ import { GOOGLE_LOGIN_OPTIONS, API_URL, DEPLOY_VERSION, BOOKING_PROXIMITY_MIN_LI
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { User } from "../../models/user";
+import { User, UserAddress } from "../../models/user";
 import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
@@ -233,6 +233,13 @@ export class UserProvider {
     this.currentUser = user;
     this.updateUserDotNet(user);
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
+  }
+
+  addAddress(user: User, newAddress: UserAddress) {
+    user.addresses = user.addresses || [];
+    return this.afs.doc<User>('customers/' + user.id).update({
+      addresses: [ ...user.addresses, this.commonCodeProvider.cloneObject(newAddress) ]
+    });
   }
 
   updateFromId(user: User) {

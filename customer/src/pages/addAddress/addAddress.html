@@ -11,7 +11,7 @@
         <ion-col>
           <ion-item>
             <ion-label stacked color="primary">Calle *</ion-label>
-            <ion-input type="text" formControlName="street" placeholder="Nombre de calle"></ion-input>
+            <ion-input type="text" [(ngModel)]="newAddress.street" formControlName="street" placeholder="Nombre de calle"></ion-input>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -19,13 +19,13 @@
         <ion-col margin-right>
           <ion-item>
             <ion-label stacked color="primary">Número *</ion-label>
-            <ion-input type="text" formControlName="number" placeholder="0000"></ion-input>
+            <ion-input type="text" [(ngModel)]="newAddress.number" formControlName="number" placeholder="0000"></ion-input>
           </ion-item>
         </ion-col>
         <ion-col margin-left>
           <ion-item>
             <ion-label stacked color="primary">Apto</ion-label>
-            <ion-input type="text" formControlName="apartment" placeholder="000"></ion-input>
+            <ion-input type="text" [(ngModel)]="newAddress.apartment" formControlName="apartment" placeholder="000"></ion-input>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -33,7 +33,7 @@
         <ion-col>
           <ion-item>
             <ion-label stacked color="primary">Esquina *</ion-label>
-            <ion-input type="text" formControlName="streetCorner" placeholder="Nombre de calle de esquina"></ion-input>
+            <ion-input type="text" [(ngModel)]="newAddress.streetCorner" formControlName="streetCorner" placeholder="Nombre de calle de esquina"></ion-input>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -41,7 +41,7 @@
         <ion-col>
           <ion-item>
             <ion-label stacked color="primary">Ciudad *</ion-label>
-            <ion-input type="text" formControlName="city" placeholder="Pendiente"></ion-input>
+            <ion-input type="text" [(ngModel)]="newAddress.city" formControlName="city" placeholder="Pendiente"></ion-input>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -49,7 +49,7 @@
         <ion-col>
           <ion-item>
             <ion-label stacked color="primary">Barrio</ion-label>
-            <ion-input type="text" formControlName="neighborhood" placeholder="Pendiente"></ion-input>
+            <ion-input type="text" [(ngModel)]="newAddress.neighborhood" formControlName="neighborhood" placeholder="Pendiente"></ion-input>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -57,7 +57,7 @@
         <ion-col>
           <ion-item>
             <ion-label stacked color="primary">Comentario</ion-label>
-            <ion-input type="text" formControlName="comments" placeholder="No tiene timbre"></ion-input>
+            <ion-input type="text" [(ngModel)]="newAddress.comments" formControlName="comments" placeholder="No tiene timbre"></ion-input>
           </ion-item>
         </ion-col>
       </ion-row>
