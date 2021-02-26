@@ -926,10 +926,9 @@ ion-segment {
   ion-item {
     padding-left: 0;
     border-bottom: none;
-    // box-shadow: none !important;
 
     .item-inner {
-      border-bottom: solid 1px color($colors, light-dark) !important;
+      border-bottom: solid 1px color($colors, secondary-dark) !important;
       box-shadow: none !important;
     }
   }
