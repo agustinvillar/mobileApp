@@ -202,21 +202,23 @@
               <ion-icon *ngIf="showDescription !== 'hours'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
-          <div *ngIf="showDescription == 'hours'">
+          <div class="resto-hours" *ngIf="showDescription == 'hours'">
             <ng-container *ngIf="store.daysSchedule && store.daysSchedule.length > 0">
-            <ion-row *ngFor="let day of store.daysSchedule">
-                <ion-col *ngIf="day.open && day.open24Hours" class="unset-grow">
-                  <span class="in-line">{{day.name}}: 24 horas</span>
-                </ion-col>
-                <ion-col *ngIf="day.open && !day.open24Hours && !day.secondShift">
-                  <span>{{day.name}}: {{day.firstOpen}} - {{day.firstCloses}}</span>
-                </ion-col>
-                <ion-col *ngIf="day.open && !day.open24Hours && day.secondShift">
-                  <span>{{day.name}}: {{day.firstOpen}} - {{day.firstCloses}}   
-                    {{day.secondOpen}} - {{day.secondCloses}}</span>
-                </ion-col>
-                <br>
-            </ion-row>
+              <ng-container *ngFor="let day of store.daysSchedule">
+                <ion-row *ngIf="day.open">
+                  <ion-col *ngIf="day.open24Hours" class="unset-grow">
+                    <span class="in-line">{{day.name}}: 24 horas</span>
+                  </ion-col>
+                  <ion-col *ngIf="!day.open24Hours && !day.secondShift">
+                    <span>{{day.name}}: {{day.firstOpen}} - {{day.firstCloses}}</span>
+                  </ion-col>
+                  <ion-col *ngIf="!day.open24Hours && day.secondShift">
+                    <span>{{day.name}}: {{day.firstOpen}} - {{day.firstCloses}} |
+                      {{day.secondOpen}} - {{day.secondCloses}}</span>
+                  </ion-col>
+                  <br>
+                </ion-row>
+              </ng-container>
             </ng-container>
           </div>
 
