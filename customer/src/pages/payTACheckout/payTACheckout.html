@@ -37,8 +37,15 @@
         </ion-col>
       </ion-row>
       <ion-row class="bordered-row">
-        <ion-col>Pendiente</ion-col>
-        <ion-col text-end>
+        <ion-select *ngIf="user.addresses && user.addresses.length" okText="Ok" cancelText="Salir">
+          <ion-option *ngFor="let address of user.addresses" [value]="address">
+            {{ address.street }} {{ address.number }}
+          </ion-option>
+        </ion-select>
+        <ion-col *ngIf="!user.addresses || !user.addresses.length">No tienes direcciones</ion-col>
+      </ion-row>
+      <ion-row margin-top>
+        <ion-col text-end class="unset-grow nowrap">
           <span class="link" (tap)="addAddress()">agregar dirección</span>
         </ion-col>
       </ion-row>
