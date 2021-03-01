@@ -126,9 +126,11 @@ export class TableProvider {
       } else {
         tableOpening.discountAmmount = 0;
       }        
+      //set totalToPay without tip, fee or discounts
+      tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay); 
 
       //card discounts
-      const discounts = await this.getCardDiscounts(data, totalToPay); 
+      const discounts = await this.getCardDiscounts(data, totalToPay);       
       
       //check if fee and tip apply
       if (!tableOpening.payingForAll) this.checkFeeAndTip(tableOpening, totalToPay - discounts.clientDiscount);
@@ -138,8 +140,7 @@ export class TableProvider {
       tableOpening.totalToPayWithPropina = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
       
       //fee
-      totalToPay += this.getFee(tableOpening);      
-      tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay); 
+      totalToPay += this.getFee(tableOpening);
       
       tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.clientDiscount);
       tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay -  discounts.surchargeDiscount);  
@@ -181,6 +182,9 @@ export class TableProvider {
         family.discountAmmount = 0;
       }
       payingTable.discountAmmount = family.discountAmmount;
+
+      //set totalToPay without tip, fee or discounts
+      payingTable.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay); 
   
       //card discounts
       const discounts = await this.getCardDiscounts(data, totalToPay);
@@ -194,8 +198,7 @@ export class TableProvider {
       payingTable.totalToPayWithPropina = totalToPay;
   
       //fee
-      totalToPay += this.getFee(payingTable);      
-      payingTable.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
+      totalToPay += this.getFee(payingTable);
   
       payingTable.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.clientDiscount);
       payingTable.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay -  discounts.surchargeDiscount);
