@@ -1372,6 +1372,7 @@ ion-header {
   }
 }
 ion-footer {
+  background: color($colors, white);
   box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
   border-top: 1px solid #EEEEEE;
   padding: 1rem 3rem 1.4rem;
