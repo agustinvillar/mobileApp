@@ -221,7 +221,6 @@ export class PayTACheckoutPage {
     if (this.payMethod !== Enums.PaymentType.TARJETA)
       return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
     await this.checkCouponUse();
-    await this.loadingProvider.dismiss();
     let total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
       this.takeAwayOpening.totalToPay
       : this.takeAwayOpening.totalToPay + this.surcharge;
@@ -393,21 +392,17 @@ export class PayTACheckoutPage {
 
   buy() {
     this.commonCodeProvider.clickButtonCall(async () => {
-      this.loadingProvider.present();
 
       if (this.takeAwayOpening.paySurcharge) {
         if (this.cards && this.cards.length == 0) {
-          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
           return this.swalProvider.showInfo(error.ERROR_NO_CARDS, 'error');
         }
         if (this.payMethod == undefined || this.payMethod.length == 0) {
-          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
           return this.swalProvider.showInfo(error.ERROR_SELECT_PAYMENT_METHOD, 'error');
         }
         if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
-          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
           return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
         }

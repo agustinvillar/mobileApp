@@ -25,12 +25,12 @@ export class PayMercadoPagoPage extends PayPage {
     protected navParams: NavParams, private iab: InAppBrowser, private generalProvider: GeneralProvider,
     private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider) {
     super(loadingProvider, viewCtrl, navParams);
-    this.loadingProvider.dismiss();
-    this.loadingProvider.present();
     this.checkout();
   }
 
-  checkout() {
+  async checkout() {
+    await this.loadingProvider.dismiss();
+    await this.loadingProvider.present();
     this.mercadoPagoProvider.getCards().then(cards => {
       this.cards = cards;
       this.cardsId = '';
