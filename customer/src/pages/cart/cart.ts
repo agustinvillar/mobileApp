@@ -105,7 +105,7 @@ export class CartPage {
         this.store = restoExist;
         this.checkIfItsEditing(restoExist);
         this.checkActiveItems();
-        if (this.isTakeAway) this.initExtras();
+        if (this.isTakeAway || this.immediateTA || this.marketPlace) this.initExtras();
       }
     });
 
