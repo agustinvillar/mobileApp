@@ -36,8 +36,7 @@
         </ion-row>
       </ion-slide>
     </ion-slides>
-
-    <div *ngIf="!store.resizedPhotos || store.resizedPhotos.length == 0" margin-top>
+    <div *ngIf="(!store.resizedPhotos || store.resizedPhotos.length == 0) && !tableOpeningFamily" margin-top>
       <ion-row class="no-photo-name">
         <ion-col>
           <h1>{{ store.name}}</h1>
