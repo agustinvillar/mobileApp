@@ -10,6 +10,7 @@ export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
 export let DEFAULT_GALLERY_IMG = 'assets/img/no_gallery_img.svg';
 export let DEFAULT_IMG_PLACEHOLDER = 'assets/img/categories/imagen_de_carga.png';
 export let SEMI_BORDER_BOX_IMG = '../assets/img/semi_border_box.svg';
+export let EXTRAS_BREAD_IMG = 'assets/img/bread-img.png';
 export let PROMO_BANNER_IMG = 'assets/img/promo-banner-2.png';
 export let PROMO_TEXT_IMG = 'assets/img/promo-txt.svg';
 export let PROMO_BUTTON_IMG = 'assets/img/promo-button.svg';

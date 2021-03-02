@@ -1,29 +1,47 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { Item } from '../../models/item';
+
+import { DEFAULT_STORE_LOGO } from '../constants';
 import { Cart } from '../../models/cart';
-import { Store } from '../../models/store';
 import { CartItem } from "../../models/cart-item";
+import { ErrorLog } from '../../models/ErrorLog';
+import { Extra } from '../../models/extra';
+import { Item } from '../../models/item';
 import { ItemVariable } from '../../models/itemVariable';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
-import { DEFAULT_STORE_LOGO } from '../constants';
+import { Order } from '../../models/order';
+import { Store } from '../../models/store';
+import { TableOpening } from '../../models/tableOpening';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+
+import * as Enums from '../../providers/enums';
+import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { GeneralProvider } from '../API/general/general';
 import { ItemProvider } from '../item/item';
-import { SwalProvider } from '../swal/swal';
+import { LoadingProvider } from '../loading/loading';
+import { LogProvider } from '../log/log';
+import { OrderProvider } from '../order/order';
+import { SettingsProvider } from '../settings/settings';
+import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { StoreProvider } from '../store/store';
+import { SwalProvider } from '../swal/swal';
+import { TableProvider } from '../table/table';
 
-/*
- Generated class for the CartProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class CartProvider {
   private cart: Cart;
   private userId: string;
 
-  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public swalProvider:SwalProvider,
-    private storeProvider: StoreProvider) {
+  constructor(
+    public afs: AngularFirestore, public itemProvider: ItemProvider, public swalProvider: SwalProvider,
+    private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider,
+    private orderProvider: OrderProvider, private tableProvider: TableProvider,
+    private generalProvider: GeneralProvider, private settingsProvider: SettingsProvider,
+    private adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    private srIntegrationProvider: SRIntegrationProvider, 
+    private loadingProvider: LoadingProvider, private logProvider: LogProvider
+  ) {
     this.clearCart();
   }
 
@@ -37,10 +55,6 @@ export class CartProvider {
     };
   }
 
-
-  getCartUserId() {
-    return this.userId;
-  }
   //calculate amount of items in carts
   calculateItemsCount() {
     let itemCount = 0;
@@ -62,12 +76,11 @@ export class CartProvider {
     if (this.cart.items && this.cart.items.length > 0 && this.cart.store && this.cart.store.id != store.id) {
       throw 'ErrorCart';
     }
+    if (!store.logoImage) {
+      store.logoImage = DEFAULT_STORE_LOGO;
+    }
     if (!this.cart.store || this.cart.store.id != store.id) {
-      this.cart.store = {
-        id: store.id,
-        name: store.name,
-        logoImage: store.logoImage
-      };
+      this.setCartStore(store);
     }
     for (let cartItem of this.cart.items) {
       // if item has found, just minus the qty
@@ -238,6 +251,140 @@ export class CartProvider {
   emptyCart() {
     this.cart.items = [];
     this.calculateCart();
+  }
+  
+  setCartStore(store: Store) {
+    this.cart.store = {
+      id: store.id,
+      name: store.name,
+      logoImage: store.logoImage
+    };
+  }
+
+  async confirmTableExtras(currentTableOpening: TableOpening, currentTableFamily: TableOpeningFamily, extras: Extra[]) {
+    if (!this.cart.store) {
+      const store = await this.storeProvider.getStoreById(currentTableOpening.storeId);
+      this.storeProvider.setCurrentStore(store);
+      this.setCartStore(store);
+    }
+
+    extras.forEach(extra => { 
+      this.cart.items.push({
+        isExtra: true,
+        name: extra.name,
+        price: extra.price,
+        priceWithDiscount: extra.price,
+        priceWithDiscountTA: extra.price,
+        subTotal: extra.price,
+        total: extra.price,
+        quantity: 1,
+        storeId: this.cart.store.id,
+        options: [],
+        softId: extra.softId || ''    
+      });
+    });
+    this.calculateCart();
+    
+    if (this.cart.items.length) await this.confirmTableOrder(currentTableOpening, currentTableFamily);
+  }
+
+  async confirmTableOrder(currentTableOpening: TableOpening, currentTableFamily: TableOpeningFamily) {
+    try {
+      this.loadingProvider.present('Creando el pedido...');
+      let totalToPay = 0;
+      const address: any = "" + this.commonCodeProvider.getTableNumberToShow(currentTableOpening);
+      totalToPay += Number(this.cart.total);
+      let items = [];
+      let itemMessage = "";      
+
+      for (let item of this.cart.items) { items.push(item); }
+      if (items) {
+        itemMessage = items.length > 1 ?
+          items[0].name + " y " + (items.length - 1) + " items más" :
+          itemMessage = items[0].name + "";
+      }
+
+      if (!currentTableOpening.closed) {
+        const increDate = await this.generalProvider.getServerIncrementalAndDate();
+        const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
+
+        try {                
+          const orders: Order[] = await this.orderProvider.add({
+            items: this.cart.items, 
+            address: address, 
+            tableOpeningFamilyId: currentTableFamily.id, 
+            tableOpeningId: currentTableOpening.id,  
+            userName: currentTableOpening.userName, 
+            guestComment: '', 
+            incremental: increDate.Number, 
+            time: increDate.Date, 
+            store: this.cart.store,
+            logoImage: this.cart.store.logoImage, 
+            orderNum: orderNum
+          });
+          
+          this.emptyCart();          
+
+          await this.orderProvider.addOrderFamily({
+            items: items, 
+            store: this.cart.store,
+            address: address, 
+            openingId: currentTableFamily.id, 
+            orderType: Enums.orderType.Mesa, 
+            userName: currentTableOpening.userName
+          });
+
+          const store: Store = this.storeProvider.currentStore;
+          this.storeProvider.updateTableNotification(store, address);
+          this.adminNotificationBadgesProvider.addNotificationTableActivity(currentTableFamily.storeId);
+          const familyOrders = await this.orderProvider.getAllFamilyOrdersQuery(currentTableFamily.id);
+          await this.tableProvider.setTableOpeningAddTotalToPay(currentTableOpening, totalToPay, itemMessage, currentTableFamily.culteryPricePerHead, familyOrders);
+          if (this.srIntegrationProvider.isSRStore(store)) {
+            this.srIntegrationProvider.sendOrdersToSoftRestaurant({
+              store: store, 
+              orders: orders, 
+              tableNumber: currentTableOpening.tableNumber, 
+              tableOpening: currentTableOpening,
+              paymentId : 0
+            });
+          }
+
+          this.loadingProvider.dismiss();
+          await this.swalProvider.showInfo(
+            "<p>¡Tu pedido ha sido creado!</p>" +
+            "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
+            "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
+            "success"
+          );
+        } catch (e) {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: this.cart.userId,
+            page: "CartProvider",
+            function: "confirmTableOrder CTO124",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+          this.loadingProvider.dismiss();
+          throw(e);
+        }
+      }
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.cart.userId,
+        page: "CartProvider",
+        function: "confirmTableOrder CTO123",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+      this.loadingProvider.dismiss();
+      throw(e);
+    }
   }
 
   async proceedToStore(storeId: string, isTA: boolean): Promise<boolean> {

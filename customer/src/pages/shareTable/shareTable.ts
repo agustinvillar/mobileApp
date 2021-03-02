@@ -1,11 +1,14 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform } from 'ionic-angular';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { ModalController, NavController, Platform } from 'ionic-angular';
+import { Subscription } from 'rxjs';
+
+import { QR_ACTION_JOIN_TABLE, MENOO_DOWNLOAD_URL, SEMI_BORDER_BOX_IMG } from '../../providers/constants';
 import { TableProvider } from '../../providers/table/table';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { LandingPage } from '../landing/landing';
-import { QR_ACTION_JOIN_TABLE, MENOO_DOWNLOAD_URL, SEMI_BORDER_BOX_IMG } from '../../providers/constants';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
+import { LandingPage } from '../landing/landing';
+import { ModalGuestsPage } from '../modalGuests/modalGuests';
 
 @Component({
   selector: 'page-shareTable',
@@ -15,17 +18,20 @@ export class ShareTablePage {
   readonly SEMI_BORDER_BOX_IMG: string = SEMI_BORDER_BOX_IMG;
 
   public tableOpeningFamily: TableOpeningFamily;
-  private shortCode: string;
+  public shortCode: string;
   private prevShortCode: string;
-  private qrCode: string;
+  public qrCode: string;
+  private tableSub: Subscription;
 
-  constructor(public nav: NavController, public tableProvider: TableProvider,
-    public navParams: NavParams, public settingsProvider: SettingsProvider, public platform: Platform) {
+  constructor(
+    public nav: NavController, public tableProvider: TableProvider, public modalCtrl: ModalController, 
+    public settingsProvider: SettingsProvider, public platform: Platform
+  ) {
 
     this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
     if (this.tableOpeningFamily) {
       this.prevShortCode = this.tableOpeningFamily.shortCode;
-      let id = this.tableProvider.getCurrentTableOpeningFamily().id;
+      const id = this.tableProvider.getCurrentTableOpeningFamily().id;
       this.settingsProvider.getShareNums().take(1).subscribe(nums => {
         this.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_JOIN_TABLE + "-" + btoa(id + "_" + this.tableOpeningFamily.tableNumberId);
         this.shortCode = (Math.floor(Math.random() * 900) + 100).toString();
@@ -41,7 +47,21 @@ export class ShareTablePage {
         }).catch(err=>{
         });
       });
+
+      this.tableSub = this.tableProvider.getTableFamilyFromId(id).subscribe(tf => {
+        this.tableOpeningFamily = tf;
+      });
     }
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      } else {
+        this.nav.setRoot(LandingPage)
+      }
+    })
   }
 
   getCode(nums, floor, setDigits){
@@ -62,14 +82,16 @@ export class ShareTablePage {
     return false;
   }
 
-  ionViewWillEnter() {
-    this.platform.registerBackButtonAction(() => {
-      if (this.nav.canGoBack()) {
-        this.nav.pop();
-      } else {
-        this.nav.setRoot(LandingPage)
-      }
-    })
+  seeGuests() {
+    this.modalCtrl.create(
+      ModalGuestsPage, 
+      { tableOpeningFamily: this.tableOpeningFamily }, 
+      { cssClass: "modal-auto-height" }
+    ).present();
+  }
+
+  ionViewWillLeave(){
+    if (this.tableSub) this.tableSub.unsubscribe();
   }
 }
 

@@ -5,6 +5,7 @@ export class Extra{
   price: number;
   type?: 'Mesa' | 'TakeAway';
   description?: string;
+  checked?: boolean;
 
   constructor() {
   }
