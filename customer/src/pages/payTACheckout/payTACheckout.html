@@ -31,24 +31,7 @@
     </div>
     
     <div *ngIf="orderType === orderTypes.Delivery" margin-bottom>
-      <ion-row>
-        <ion-col>
-          <h3>Introduce una dirección</h3>
-        </ion-col>
-      </ion-row>
-      <ion-row class="bordered-row">
-        <ion-select *ngIf="user.addresses && user.addresses.length" okText="Ok" cancelText="Salir">
-          <ion-option *ngFor="let address of user.addresses" [value]="address">
-            {{ address.street }} {{ address.number }}
-          </ion-option>
-        </ion-select>
-        <ion-col *ngIf="!user.addresses || !user.addresses.length">No tienes direcciones</ion-col>
-      </ion-row>
-      <ion-row margin-top>
-        <ion-col text-end class="unset-grow nowrap">
-          <span class="link" (tap)="addAddress()">agregar dirección</span>
-        </ion-col>
-      </ion-row>
+      <selectAddress [user]="user" [(value)]="deliveryAddress"></selectAddress>
     </div>
 
     <div *ngIf="!this.isBooking && !immediateTA" margin-bottom>

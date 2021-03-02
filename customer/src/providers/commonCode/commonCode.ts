@@ -160,6 +160,10 @@ export class CommonCodeProvider {
   cloneObject(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
+  equalObjects(object1, object2): boolean {
+    return Object.keys(object1).every((key) => object1[key] === object2[key]) && 
+      Object.keys(object2).every((key) => object1[key] === object2[key]);
+  }
 
   distance(lat1, lon1, lat2, lon2) {
     let p = 0.017453292519943295;    // Math.PI / 180

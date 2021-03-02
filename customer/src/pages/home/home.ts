@@ -584,7 +584,7 @@ export class HomePage {
   }
 
 
-  userInBlacklist(storeId: String) {
+  userInBlacklist(storeId: string) {
     return (this.user && this.user.blacklistedInStores) ? this.user.blacklistedInStores.indexOf(storeId) !== -1 : false;
   }
 

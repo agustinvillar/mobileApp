@@ -1,0 +1,36 @@
+<ion-row>
+  <ion-col>
+    <h3>Introduce una dirección</h3>
+  </ion-col>
+</ion-row>
+
+<ion-row class="bordered-row">  
+  <ng-container *ngIf="user.addresses && user.addresses.length; else noAddress" class="address-div">
+    <ion-col>
+      <ion-select 
+        [(ngModel)]="selectedAddress" 
+        (ionChange)="emit()" 
+        placeholder="Seleccionar dirección" 
+        cancelText="cancelar" 
+        interface="action-sheet"
+        title="Mis direcciones" 
+      >
+        <ion-option *ngFor="let address of user.addresses" [value]="address">
+          {{ address.street }} {{ address.number }}
+          <span *ngIf="address.apartment"> - ap.{{ address.apartment }}</span>
+        </ion-option>
+      </ion-select>
+    </ion-col>
+    <ion-col *ngIf="selectedAddress" class="unset-grow link" (tap)="view(selectedAddress)">editar</ion-col>
+  </ng-container> 
+  
+  <ng-template #noAddress>
+    <ion-col>No tienes direcciones</ion-col>
+  </ng-template>
+</ion-row>
+
+<ion-row margin-top>
+  <ion-col text-end class="unset-grow nowrap">
+    <span class="link" (tap)="view()">agregar dirección</span>
+  </ion-col>
+</ion-row>

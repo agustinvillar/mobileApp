@@ -43,6 +43,7 @@ export class User {
 }
 
 export class UserAddress {
+  id: string;
   street: string;
   number: string;
   apartment?: string;

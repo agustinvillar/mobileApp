@@ -6,7 +6,7 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
 import { HomePage } from "../home/home";
-import { User } from "../../models/user";
+import { User, UserAddress } from "../../models/user";
 import { Cart } from "../../models/cart";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { ViewTypes, UserProvider } from '../../providers/user/user';
@@ -39,7 +39,6 @@ import { ApprateProvider } from '../../providers/apprate/apprate';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
-import { AddAddressPage } from '../addAddress/addAddress';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -87,6 +86,7 @@ export class PayTACheckoutPage {
   discounts: Discount[];
   loadingDiscounts: boolean;
   tableNumber?: string;
+  deliveryAddress: UserAddress;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -174,7 +174,6 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-
   }
 
   ngOnInit() {
@@ -639,9 +638,5 @@ export class PayTACheckoutPage {
     this.logProvider.logErrors(error)
     this.logProvider.sendErrorViaEmail(error);
     this.loadingProvider.dismiss();
-  }
-
-  addAddress() {
-    this.nav.push(AddAddressPage, { user: this.user });
   }
 }

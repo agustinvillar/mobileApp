@@ -235,10 +235,9 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
   }
 
-  addAddress(user: User, newAddress: UserAddress) {
-    user.addresses = user.addresses || [];
+  updateAddresses(user: User, addresses) {    
     return this.afs.doc<User>('customers/' + user.id).update({
-      addresses: [ ...user.addresses, this.commonCodeProvider.cloneObject(newAddress) ]
+      addresses: addresses
     });
   }
 

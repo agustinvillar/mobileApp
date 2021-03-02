@@ -1,31 +1,37 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavParams, ViewController } from 'ionic-angular';
 
 import { User, UserAddress } from "../../models/user";
 import { letterNumbersPattern } from '../../providers/constants';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from '../../providers/user/user';
+const uuidv4 = require("uuid/v4")
 
 
 @Component({
-  selector: 'page-addAddress',
-  templateUrl: 'addAddress.html'
+  selector: 'page-addressDetail',
+  templateUrl: 'addressDetail.html'
 })
 
-export class AddAddressPage {
+export class AddressDetailPage {
   addressForm: FormGroup;
   user: User;
-  newAddress: UserAddress = new UserAddress();
+  originalAddress: UserAddress;
+  address: UserAddress;
 
   constructor(
-    private nav: NavController, private loadingProvider: LoadingProvider,
+    private loadingProvider: LoadingProvider, private viewCtrl: ViewController,
     private navParams: NavParams, private swalProvider: SwalProvider,
-    public formBuilder: FormBuilder, private userProvider: UserProvider
+    private formBuilder: FormBuilder, private userProvider: UserProvider,
+    private commonCodeProvider: CommonCodeProvider
   ) {
-    this.user = this.navParams.get('user');
+    this.user = this.navParams.get('user');    
+    this.originalAddress = this.navParams.get('address');
+    this.address = this.originalAddress ? this.commonCodeProvider.cloneObject(this.originalAddress) : new UserAddress();
 
     this.addressForm = this.formBuilder.group({
       street: new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(letterNumbersPattern)])),
@@ -70,17 +76,66 @@ export class AddAddressPage {
     } 
   }
 
-  async add() {
+  async submit() {
     try {
       this.loadingProvider.present();
       this.validateForm();
-      await this.userProvider.addAddress(this.user, this.newAddress);
+      this.address.id ? await this.updateAddress() : await this.addAddress();      
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('Dirección guardada', 'success', 1200, false, 'swal-auto-width');
-      this.nav.pop();
+      this.viewCtrl.dismiss(this.address);
     } catch (error) {
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error.showMsg || ERROR_TRY_AGAIN, 'error');
     }
+  }
+
+  async addAddress() {
+    this.address.id = uuidv4();
+    this.address.apartment = this.address.apartment || '';
+    this.address.comments = this.address.comments || ''; 
+    const addresses = this.user.addresses ? [ ...this.user.addresses, this.address ] : [ this.address ];
+    await this.userProvider.updateAddresses(this.user, this.commonCodeProvider.cloneObject(addresses));
+    this.user.addresses = addresses;
+  }
+
+  async updateAddress() {
+    if (this.commonCodeProvider.equalObjects(this.address, this.originalAddress)) return this.dismiss();
+
+    let addresses = this.user.addresses.filter(address => address.id !== this.address.id);    
+    addresses.push(this.address);
+    await this.userProvider.updateAddresses(this.user, this.commonCodeProvider.cloneObject(addresses));
+    this.user.addresses = addresses;
+  }
+
+  async deleteAddress() {
+    try {
+      const swalRes = await this.swalProvider.showGeneric({
+        title: '¿Seguro que desea eliminar la dirección?',
+        type: 'question',
+        options: {
+          'showCancelButton': true,
+          'confirmButtonText': 'eliminar',
+          'cancelButtonText': 'cancelar'
+        }
+      });
+      if (!swalRes) return;
+      this.loadingProvider.present();
+
+      const addresses = this.user.addresses.filter(address => address.id !== this.address.id);
+      await this.userProvider.updateAddresses(this.user, this.commonCodeProvider.cloneObject(addresses));
+      this.user.addresses = addresses;
+
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo('Dirección eliminada', 'success', 1200, false, 'swal-auto-width');
+      this.viewCtrl.dismiss('delete');
+    } catch (error) {
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(error.showMsg || ERROR_TRY_AGAIN, 'error');
+    }
+  }
+
+  dismiss() {
+    this.viewCtrl.dismiss();
   }
 }
