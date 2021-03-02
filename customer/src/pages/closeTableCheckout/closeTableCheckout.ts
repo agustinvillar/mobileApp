@@ -42,7 +42,6 @@ import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
-
 @Component({
   selector: 'page-closeTableCheckout',
   templateUrl: 'closeTableCheckout.html'
@@ -334,21 +333,29 @@ export class CloseTableCheckoutPage {
     this.executeCloseTableTransaction(paymentId);
   }
 
-  async payWithCoupon() {
-    await this.loadingProvider.present();
-    await this.paymentFlowStart();
-
+  async zeroPayment() {
     try {
-      const paymentId = await this.paymentProvider.payWithCoupon({
-        storeId: this.store.id,
-        type: PaymentOrderType.TABLE_OPENING,
-        entity: this.tableOpening.id,
-        offerCupons: this.paymentCoupons,
-        discountAmount: this.getofferCouponDiscount()
-      });
+      await this.loadingProvider.present();
+      await this.paymentFlowStart();
+
+      let paymentId;
+      if (this.tableOpening.offerCupon && this.tableOpening.discountAmmount > 0) {
+        paymentId = await this.paymentProvider.payWithCoupon({
+          storeId: this.store.id,
+          type: PaymentOrderType.TABLE_OPENING,
+          entity: this.tableOpening.id,
+          offerCupons: this.paymentCoupons,
+          discountAmount: this.getofferCouponDiscount()
+        });        
+      } else if (this.tableProvider.zeroOrdersPayment(this.tableOpening, this.tableFamily)) {
+        paymentId = await this.paymentProvider.payExtraZeroOrder(this.tableFamily.id, this.tableOpening.id);
+      } else {
+        throw('ZERO_PAYMENT_ERROR');
+      }      
       this.paymentApproved(paymentId);
 
     } catch (e) {
+      if (e === 'ZERO_PAYMENT_ERROR') throw(e);
       this.paymentDeclined();
     }
   }
@@ -470,28 +477,34 @@ export class CloseTableCheckoutPage {
 
   async closeTable() {
     this.commonCodeProvider.clickButtonCall(async () => {
-      if (!this.validate()) return;
-
-      this.cartProvider.clearCart();               
-      if (this.totalToPay === 0) return this.payWithCoupon();
-
-      switch (this.payMethod) {
-        case Enums.PaymentType.EFECTIVO:
-          this.swalProvider.showBlockingCashSwal();
-          this.payWithCash(false);
-          break;
-        case Enums.PaymentType.TARJETA:
-          await this.loading.present();
-          this.tableOpening.payMethod = this.payMethod.toString();
-          this.hideDetail = true;
-          this.payWithCreditCard();
-          break;
-        case Enums.PaymentType.POS:
-          this.swalProvider.showBlockingCashSwal();
-          this.payWithCash(true);
-          break;
-        default:
-          break;
+      try {
+        if (!this.validate()) throw('VALIDATION_FAILED');
+  
+        this.cartProvider.clearCart();        
+        if (this.totalToPay === 0) return this.zeroPayment();
+  
+        switch (this.payMethod) {
+          case Enums.PaymentType.EFECTIVO:
+            this.swalProvider.showBlockingCashSwal();
+            this.payWithCash(false);
+            break;
+          case Enums.PaymentType.TARJETA:
+            await this.loading.present();
+            this.tableOpening.payMethod = this.payMethod.toString();
+            this.hideDetail = true;
+            this.payWithCreditCard();
+            break;
+          case Enums.PaymentType.POS:
+            this.swalProvider.showBlockingCashSwal();
+            this.payWithCash(true);
+            break;
+          default:
+            break;
+        }
+      } catch (e) {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+        if (e) this.logError(e, 'closeTable CT493', this.tableOpening);
       }
     })
   }

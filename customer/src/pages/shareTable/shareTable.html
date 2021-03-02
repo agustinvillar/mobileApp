@@ -1,22 +1,32 @@
 <ion-header no-border>
   <ion-navbar color="white" mode="ios">
-    <ion-title>compartir mesa</ion-title>   
+    <ion-title>compartir mesa</ion-title>  
+    <ion-buttons end *ngIf="tableOpeningFamily.tableOpenings.length > 1">
+      <button ion-button (click)="seeGuests()">
+        <img src="assets/icon/people_swal_icon.svg">
+        <ion-chip>{{ tableOpeningFamily.tableOpenings.length - 1 }}</ion-chip>
+      </button>
+    </ion-buttons>  
   </ion-navbar>
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <ion-row>
-      <h1>comparte mesa</h1>
-    </ion-row>
-    <ion-row>
-      <p>Las personas que escaneen éste código QR con su celular o 
-        ingresen el siguiente código podrán ingresar a tu mesa</p>
-    </ion-row>
-
+    <div class="info-container">
+      <ion-row>
+        <h1>Invitá a que se unan a tu mesa</h1>
+      </ion-row>
+      <ion-row>
+        <p>Las personas que escaneen éste código QR con su celular o 
+          ingresen el siguiente código podrán ingresar a tu mesa.</p>
+      </ion-row>
+    </div>
+  
     <ion-card class="number-card" text-center>
-      <h2>Código Numérico</h2>
-      <h3>{{ shortCode }}</h3>
+      <h2>
+        Código numérico: 
+        <span class="color-primary">{{ shortCode }}</span>
+      </h2>
     </ion-card>
   
     <ion-card 

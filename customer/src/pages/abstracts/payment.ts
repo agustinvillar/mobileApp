@@ -31,13 +31,13 @@ export abstract class PayPage {
 
     abstract checkout();
 
-    protected approved(paymentId) {
-        this.loadingProvider.dismiss();
+    protected async approved(paymentId) {
+        await this.loadingProvider.dismiss();
         this.viewCtrl.dismiss({ Payment: true, PaymentId: paymentId });
     }
 
-    protected rejected() {
-        this.loadingProvider.dismiss();
+    protected async rejected() {
+        await this.loadingProvider.dismiss();
         this.viewCtrl.dismiss({ Payment: false });
     }
 }
