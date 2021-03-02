@@ -28,7 +28,6 @@ export class SelectAddressComponent {
   async view(address: UserAddress = null) {
     const modal = this.modalCtrl.create(AddressDetailPage, { user: this.user, address: address });
     modal.onDidDismiss(async data => {
-      console.log(data)
       if (data) this.selectedAddress = data === 'delete' ? null : data;      
     });
     modal.present();
