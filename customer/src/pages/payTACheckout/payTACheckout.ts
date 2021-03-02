@@ -221,9 +221,7 @@ export class PayTACheckoutPage {
   async payWithCard() {
     if (this.payMethod !== Enums.PaymentType.TARJETA)
       return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
-
     await this.checkCouponUse();
-    this.loadingProvider.dismiss();
     let total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
       this.takeAwayOpening.totalToPay
       : this.takeAwayOpening.totalToPay + this.surcharge;
@@ -283,7 +281,7 @@ export class PayTACheckoutPage {
 
   async completeTakeAway(paymentId: number) {
     try {
-      this.loadingProvider.present();
+      await this.loadingProvider.present();
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
@@ -337,9 +335,9 @@ export class PayTACheckoutPage {
       if (coupons) { this.user.offerCupons = coupons; }
       this.userProvider.update(this.user);
       this.commonCodeProvider.buttonClickedFalse();
-      this.loadingProvider.dismiss();
       this.backToStart();
-      this.swalProvider.showInfo(this.isBooking ? msg.ORDER_CONFIRMED_BOOKING : msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
+      await this.swalProvider.showInfo(this.isBooking ? msg.ORDER_CONFIRMED_BOOKING : msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
+      this.loadingProvider.dismiss();
     } catch (e) {
       await this.revertUsedCoupon();
       this.logError('completeTakeAway', e);
@@ -396,21 +394,17 @@ export class PayTACheckoutPage {
 
   buy() {
     this.commonCodeProvider.clickButtonCall(async () => {
-      this.loadingProvider.present();
 
       if (this.takeAwayOpening.paySurcharge) {
         if (this.cards && this.cards.length == 0) {
-          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
           return this.swalProvider.showInfo(error.ERROR_NO_CARDS, 'error');
         }
         if (this.payMethod == undefined || this.payMethod.length == 0) {
-          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
           return this.swalProvider.showInfo(error.ERROR_SELECT_PAYMENT_METHOD, 'error');
         }
         if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
-          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
           return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
         }
@@ -512,14 +506,14 @@ export class PayTACheckoutPage {
 
   checkTime() {
     return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(time => {
+      this.generalProvider.getServerTime().then(async time => {
         if (this.isBooking) {
           resolve(true);
         }
         this.errorText = "";
         let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
         if (!res.result) {
-          this.loadingProvider.dismiss();
+          await this.loadingProvider.dismiss();
           this.errorText = res.message;
         }
         resolve(res.result);
