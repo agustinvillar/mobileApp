@@ -22,7 +22,6 @@ export class SelectAddressComponent {
   }
   
   emit() {
-    console.log('EMIT')
     this.valueChange.emit(this.selectedAddress);
   }
 
