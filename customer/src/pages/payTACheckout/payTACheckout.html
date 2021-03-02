@@ -51,8 +51,8 @@
         </ion-col>
       </ion-row>
 
-      <ion-row *ngIf="orderType === orderTypes.Delivery" class="bordered-row">
-        <ion-col>Antes posible</ion-col>
+      <ion-row *ngIf="orderType === orderTypes.Delivery" class="bordered-row" (click)="showHours()">
+        <ion-col>{{ deliveryHour }}</ion-col>
         <ion-col text-end>
           <span class="link">editar</span>
         </ion-col>

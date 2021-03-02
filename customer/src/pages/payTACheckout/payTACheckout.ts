@@ -1,5 +1,5 @@
 import { DiscountType } from './../../providers/API/model/PaymentForEmail';
-import { API_URL } from './../../providers/constants';
+import { API_URL, ASAP_STRING } from './../../providers/constants';
 import { PaymentType, PaymentOrderType } from './../../providers/enums';
 import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -39,6 +39,7 @@ import { ApprateProvider } from '../../providers/apprate/apprate';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
+import { HoursModalPage } from '../hoursModal/hoursModal';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -88,6 +89,7 @@ export class PayTACheckoutPage {
   tableNumber?: string;
   alreadyAskedForNumber?:boolean;
   deliveryAddress: UserAddress;
+  deliveryHour: string = ASAP_STRING;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -617,6 +619,23 @@ export class PayTACheckoutPage {
     } catch (e) {
       this.logError('revertUsedCoupon', e);
     }
+  }
+
+  showHours() {
+    const hoursModal = this.modalCtrl.create(
+      HoursModalPage,
+      {
+        enableBackdropDismiss: true,
+        hours: ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'],
+        selectedHour: this.deliveryHour,
+        showASAP: true
+      }
+    );
+    hoursModal.present();
+
+    hoursModal.onDidDismiss((deliveryHour: string) => {
+      this.deliveryHour = deliveryHour;
+    });
   }
 
   logError(method: string, e: string) {

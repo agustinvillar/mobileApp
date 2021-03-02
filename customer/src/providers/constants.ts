@@ -15,6 +15,7 @@ export let PROMO_BANNER_IMG = 'assets/img/promo-banner-2.png';
 export let PROMO_TEXT_IMG = 'assets/img/promo-txt.svg';
 export let PROMO_BUTTON_IMG = 'assets/img/promo-button.svg';
 export let EMPTY_LIST_IMG = 'assets/img/unavailabe_image.svg';
+export let ASAP_STRING = 'Lo antes posible';
 
 export let RESIZED_IMG_FOLDER = 'resized';
 export let ITEM_DESCRIPTION_LENGTH = 45;

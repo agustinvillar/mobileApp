@@ -13,6 +13,7 @@ page-hoursmodal {
     padding-top: 1rem !important;
 
     .button {
+      text-transform: none;
       font-family: Poppins;
       border: 1px solid color($colors, primary);
       border-radius: 6px;
