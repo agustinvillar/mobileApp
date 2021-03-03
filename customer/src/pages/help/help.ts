@@ -54,8 +54,8 @@ export class HelpPage {
     });
   }
 
-  toggleDescription(name: number) {
-    this.showDescription= (this.showDescription !== name) ? name : 0;
+  toggleDescription(id: number) {
+    this.showDescription= (this.showDescription !== id) ? id : 0;
   }
 
   goToShare(){
