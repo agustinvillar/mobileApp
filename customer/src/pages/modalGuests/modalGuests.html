@@ -1,22 +1,23 @@
-<ion-header no-border>
-  <ion-navbar color="white" mode="ios">
-    <ion-title>invitados</ion-title>
-  </ion-navbar>
-</ion-header>
+<ion-content padding>
+  <ion-row class="header-row">
+    <ion-col>Mesa #{{ tableFamily | tableNumberPipe }} - Invitados:</ion-col>
+  </ion-row>
 
-<ion-content padding class="modalReceiptBody">
-  <p class="guests-div">Cantidad de invitados: {{usersInTable - 1}}</p>
-  <div *ngFor="let to of tableGuests">
-    <ion-row *ngIf="to.userId != tableFamily.hostUserId" class="guests-details-row">
-      <ion-col class="img-col">
-        <img src="assets/icon/people_swal_icon.svg">
-      </ion-col>
-      <ion-col *ngIf="to.closed">
-        {{to.userName}} <span class="inactive-guest">(pago)</span>
-      </ion-col>
-      <ion-col *ngIf="!to.closed">
-        {{to.userName}} <span class="active-guest">(en mesa)</span>
-      </ion-col>
-    </ion-row>   
+  <ion-list class="guests-list">
+    <div *ngFor="let to of tableFamily.tableOpenings">
+      <ion-item *ngIf="to.userId != tableFamily.hostUserId">
+        <ion-row>
+          <ion-col><b>{{to.userName}}</b></ion-col>
+          <ion-col *ngIf="to.closed" class="guest-status">pagó</ion-col>
+          <ion-col *ngIf="!to.closed" class="guest-status" ion-text-end>en mesa</ion-col>
+        </ion-row>   
+      </ion-item>
+    </div>
+  </ion-list>
+
+  <div class="footer-fixed">
+    <ion-row>
+      <button ion-button block outline (click)="dismiss()" class="white-button">volver</button>
+    </ion-row>
   </div>
 </ion-content>

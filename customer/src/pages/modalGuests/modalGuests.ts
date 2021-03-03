@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, Platform, Nav } from 'ionic-angular';
+import { NavParams, ViewController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { TableProvider } from '../../providers/table/table';
-import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-modalGuests',
@@ -10,40 +8,12 @@ import { Subscription } from 'rxjs';
 })
 export class ModalGuestsPage {
   tableFamily: TableOpeningFamily;
-  usersInTable: number = 0;
-  tableGuests: any = [];
-  subscription: Subscription;
 
-  constructor(public viewCtrl: ViewController, public navParams: NavParams, public platform: Platform,
-    public nav: Nav, public tableProvider: TableProvider) {
-    this.platform.registerBackButtonAction(() => {
-      this.viewCtrl.dismiss();
-    })
-    this.tableFamily = this.tableProvider.getCurrentTableOpeningFamily();
-    this.subscription = this.tableProvider.getTableFamilyFromId(this.tableFamily.id).subscribe(tf => {
-      this.tableGuests = [];
-      this.usersInTable = 0;
-      this.tableFamily = tf;
-      for (let i = 0; i < this.tableFamily.tableOpenings.length; i++) {
-        if (!this.tableFamily.tableOpenings[i].closed) {
-          this.usersInTable = this.usersInTable + 1;
-        }
-        this.tableGuests.push(this.tableFamily.tableOpenings[i]);
-      }
-    });
+  constructor(private navParams: NavParams, private viewCtrl: ViewController) {
+    this.tableFamily = this.navParams.get('tableOpeningFamily');
   }
   
-  ionViewWillEnter() {
-    this.platform.registerBackButtonAction(() => {
-      this.viewCtrl.dismiss();
-    })
-  }
-  ionViewDidEnter() {
-    this.platform.registerBackButtonAction(() => {
-      this.viewCtrl.dismiss();
-    })
-  }
-  ionViewWillLeave(){
-    if (this.subscription) this.subscription.unsubscribe();
+  dismiss() {
+    this.viewCtrl.dismiss();
   }
 }

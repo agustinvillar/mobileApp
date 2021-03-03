@@ -588,6 +588,7 @@ export class SRIntegrationProvider {
           id: extra.softId || '',
           itemId: extra.id || '',
           orderId: orders[0].id,
+          quantity: 1,
           name: extra.name,
           price: extra.price
         };

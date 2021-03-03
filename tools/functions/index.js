@@ -404,7 +404,8 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const original = snap.data();
 
   //check if it's a tableOpening or a TakeAwayOpening
-  const taOrTo = original.tableOpening ? original.tableOpening : original.taOpening;  
+  const taOrTo = original.tableOpening ? original.tableOpening : original.taOpening;
+  const totalToPay = original.tableOpening ? taOrTo.totalPaidByClient : original.totalToPay;
   const email = original.user.email; // The email of the user.
   const displayName = original.user.name; // The display name of the user.
   const orders = taOrTo.orders;
@@ -425,7 +426,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   var itemPrice = 0;
   var variations = "";
 
-  body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U${(original.totalToPay).toFixed(2)}</strong><br><br></td> </tr>`;
+  body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U${totalToPay.toFixed(2)}</strong><br><br></td> </tr>`;
 
   body += `</table></div></td><tr><td align="left" bgcolor="#ffffff" style="padding: 2% 5% 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
 
@@ -504,7 +505,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       body+=`<div style='font-size:8px;font-style: italic'>* Menoo: $U${original.menooAmount}</div>`;
     }
 
-    body+= tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U${((original.totalToPay).toFixed(2))}</b></span></td></tr>`;
+    body+= tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U${totalToPay.toFixed(2)}</b></span></td></tr>`;
     
     var payMethodText;
     if (original.paymentType === CASH) {
@@ -579,7 +580,7 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
   const previousValue = change.before.data();
 
   // send notification if order's status has changed to refunded
-  const totalToPay = Number(newValue.totalToPay);    
+  const totalToPay = newValue.tableOpening ? Number(newValue.tableOpening.totalPaidByClient) : Number(newValue.totalToPay); 
   if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND && totalToPay > 0) {
     const email = newValue.user.email;
     const name = (newValue && newValue.user) ? newValue.user.name : "";
