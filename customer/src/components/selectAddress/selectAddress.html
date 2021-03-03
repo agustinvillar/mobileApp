@@ -1,9 +1,3 @@
-<ion-row>
-  <ion-col>
-    <h3>Introduce una dirección</h3>
-  </ion-col>
-</ion-row>
-
 <ng-container *ngIf="user.addresses && user.addresses.length; else noAddress" class="address-div">    
   <ion-row class="bordered-row" (click)="all()">  
     <ion-col *ngIf="selectedAddress">

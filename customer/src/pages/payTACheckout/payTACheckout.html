@@ -31,6 +31,11 @@
     </div>
     
     <div *ngIf="orderType === orderTypes.Delivery" margin-bottom>
+      <ion-row>
+        <ion-col>
+          <h3>Introduce una dirección</h3>
+        </ion-col>
+      </ion-row>
       <selectAddress [user]="user" [(value)]="deliveryAddress"></selectAddress>
     </div>
 
