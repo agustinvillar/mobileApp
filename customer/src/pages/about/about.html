@@ -495,17 +495,21 @@
       </div>
     </ion-grid>
   </div>
+
+  <ion-row *ngIf="navigation==0 && !store.disableBookings" class="footer-fixed">
+    <button (click)="createBooking(store)" ion-button block>
+      reservar mesa
+    </button>
+  </ion-row>
+  <ion-row *ngIf="navigation==3 || (navigation==2 && isTakeAwayOpen)" class="footer-fixed">
+    <button (click)="goToCart()" ion-button block [disabled]="!(cart.total > 0)">
+      pagar pedido
+    </button>
+  </ion-row>
+  <ion-row *ngIf="navigation==1 && isOpen" class="footer-fixed">
+    <button (click)="openTable(store)" ion-button block>
+      abrir mesa
+    </button>
+  </ion-row>
 </ion-content>
 
-<ion-footer>
-  <button *ngIf="navigation==0 && !store.disableBookings" (click)="createBooking(store)" ion-button block>
-    reservar mesa
-  </button>
-  <button *ngIf=" navigation==3 || (navigation==2 && isTakeAwayOpen)" (click)="goToCart()" ion-button block
-    [disabled]="!(cart.total > 0)">
-    pagar pedido
-  </button>
-  <button *ngIf="navigation==1 && isOpen" (click)="openTable(store)" ion-button block>
-    abrir mesa
-  </button>
-</ion-footer>
