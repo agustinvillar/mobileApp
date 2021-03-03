@@ -1,0 +1,15 @@
+page-addressesmodal {
+  .scroll-content {
+    margin-top: 0 !important;
+  }
+  h3 {
+    padding-top: 1rem;
+    font-size: 1.5rem;
+    font-family: Poppins;
+    color: color($colors, primary);
+  }
+  ion-label {
+    display: flex;
+    font-size: 1.5rem;
+  }
+}

@@ -13,9 +13,9 @@ export class HoursModalPage {
   showASAP: boolean;
 
   constructor(public navParams: NavParams, private viewCtrl: ViewController) {
-    this.bookingHours = navParams.get('hours');
-    this.showASAP = navParams.get('showASAP');
-    this.selectedHour = navParams.get('selectedHour');
+    this.bookingHours = this.navParams.get('hours');
+    this.showASAP = this.navParams.get('showASAP');
+    this.selectedHour = this.navParams.get('selectedHour');
   }
 
   selectHour(hour) {

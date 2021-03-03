@@ -629,7 +629,8 @@ export class PayTACheckoutPage {
         hours: ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'],
         selectedHour: this.deliveryHour,
         showASAP: true
-      }
+      },
+      { cssClass: 'modal-bottom' }
     );
     hoursModal.present();
 

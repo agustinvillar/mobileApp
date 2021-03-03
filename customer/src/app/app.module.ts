@@ -156,6 +156,7 @@ import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
 import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
 import { SelectAddressComponent } from '../components/selectAddress/selectAddress';
+import { AddressesModalPage } from '../pages/addressesModal/addressesModal';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -256,7 +257,8 @@ import { SelectAddressComponent } from '../components/selectAddress/selectAddres
     StoresListComponent,
     SelectAddressComponent,
     PromoStoresPage,
-    AddressDetailPage
+    AddressDetailPage,
+    AddressesModalPage
   ],
   imports: [
     HttpModule,
@@ -366,7 +368,8 @@ import { SelectAddressComponent } from '../components/selectAddress/selectAddres
     StoresListComponent,
     SelectAddressComponent,
     PromoStoresPage,
-    AddressDetailPage
+    AddressDetailPage,
+    AddressesModalPage
   ],
   providers: [
     LocationAccuracy,

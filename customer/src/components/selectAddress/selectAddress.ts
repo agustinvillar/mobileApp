@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ModalController } from 'ionic-angular';
 import { User, UserAddress } from '../../models/user';
 import { AddressDetailPage } from '../../pages/addressDetail/addressDetail';
+import { AddressesModalPage } from '../../pages/addressesModal/addressesModal';
 
 @Component({
   selector: 'selectAddress',
@@ -25,10 +26,28 @@ export class SelectAddressComponent {
     this.valueChange.emit(this.selectedAddress);
   }
 
-  async view(address: UserAddress = null) {
+  all() {
+    const modal = this.modalCtrl.create(
+      AddressesModalPage, 
+      { user: this.user, selectedAddress: this.selectedAddress },
+      { cssClass: 'modal-bottom' }
+    );
+    modal.onDidDismiss(data => {
+      if (data) {
+        this.selectedAddress = data === 'delete' ? null : data;
+        this.emit();
+      }
+    });
+    modal.present();
+  }
+
+  async add(address: UserAddress = null) {
     const modal = this.modalCtrl.create(AddressDetailPage, { user: this.user, address: address });
-    modal.onDidDismiss(async data => {
-      if (data) this.selectedAddress = data === 'delete' ? null : data;      
+    modal.onDidDismiss(data => {
+      if (data) {
+        this.selectedAddress = data;
+        this.emit();
+      }
     });
     modal.present();
   }
