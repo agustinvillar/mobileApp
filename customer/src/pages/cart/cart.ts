@@ -185,6 +185,7 @@ export class CartPage {
       }
 
     } catch(e) {
+      console.log(e)
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.cart.userId,
@@ -195,23 +196,22 @@ export class CartPage {
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
+      this.loadingProvider.dismiss();
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
   }  
 
   confirmTA() {
     this.loadingProvider.present();
-    let takeAwayOpening: TakeAwayOpening;
-    takeAwayOpening.userId = this.user.id;
-    takeAwayOpening.storeId = this.store.id;
-    takeAwayOpening.userName = this.user.name;
-    takeAwayOpening.userPhone = this.user.phone || null;
-    takeAwayOpening.observations = this.guestComment;
-    takeAwayOpening.extras = [];
-    for (let extra of this.extrasSeleccionados) {
-      takeAwayOpening.extras.push(extra);
+    let takeAwayOpening: TakeAwayOpening = {
+      userId: this.user.id,
+      storeId: this.store.id,
+      userName: this.user.name,
+      userPhone: this.user.phone || null,
+      observations: this.guestComment,
+      extras: [ ...this.extrasSeleccionados ],
+      orders: []
     }
-    takeAwayOpening.orders = [];
     this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
     
     this.nav.push(PayTACheckoutPage, {
