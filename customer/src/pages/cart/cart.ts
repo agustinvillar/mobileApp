@@ -201,7 +201,7 @@ export class CartPage {
 
   confirmTA() {
     this.loadingProvider.present();
-    let takeAwayOpening = new TakeAwayOpening();
+    let takeAwayOpening: TakeAwayOpening;
     takeAwayOpening.userId = this.user.id;
     takeAwayOpening.storeId = this.store.id;
     takeAwayOpening.userName = this.user.name;

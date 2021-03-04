@@ -8,7 +8,7 @@
   <iframe style="display: none;" id="fingerprint"></iframe>
   <ion-grid>
 
-    <div *ngIf="!this.isBooking && !immediateTA" margin-bottom>
+    <div *ngIf="allowDelivery" margin-bottom>
       <ion-row>
         <ion-col>
           <h3>Elije tipo de entrega</h3>
@@ -164,7 +164,7 @@
       </ion-row>
     </div>
     <div>
-      <ion-row (click)="showDetail()" tappable>
+      <ion-row (click)="hideDetail = !this.hideDetail" tappable>
         <ion-col>
           <h3>detalle de tu orden</h3>
         </ion-col>

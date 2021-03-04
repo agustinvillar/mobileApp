@@ -2,7 +2,7 @@ import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
 import { Extra } from "./extra";
 
-export class TakeAwayOpening {
+export interface TakeAwayOpening {
   id?: string;
   userId: string;
   storeId: string;
@@ -18,7 +18,7 @@ export class TakeAwayOpening {
   userName:string;
   userPhone?: string;
   discountAmmount?: number;
-  paySurcharge? : boolean = true;
+  paySurcharge? : boolean;
   storeLogoImage?: string;
   paymentId?:string;
   culteryPrice?:number;
