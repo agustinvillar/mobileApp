@@ -72,7 +72,7 @@ export class AboutPage {
   hideServices: boolean = true;
   distanceBeyond: number = NOT_SHOW_STORE_BEYOND;
   isCloseDayCalendar: boolean = true;
-  isTakeAwayOpen: boolean = true;
+  isTakeAwayOpen: boolean;
   promotions: Promotions[];
   showSign: boolean = true;
   openText: string;
@@ -214,6 +214,7 @@ export class AboutPage {
 
   async ionViewWillEnter() {
     this.loadingProvider.present();
+    this.isTakeAwayOpen = false;
     this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -331,7 +332,6 @@ export class AboutPage {
 
   async loadTraditionalMenu() {
     this.menu = [];
-    let catego;
     let canCollapse = this.store.collapseCategories;
     let categories = await this.categoryProvider.returnAllCats(this.store.id);
     let foundCat;

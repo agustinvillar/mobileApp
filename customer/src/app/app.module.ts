@@ -108,7 +108,7 @@ import { QrScannerPage } from '../pages/qrScanner/qrScanner';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { HoursModalPage } from '../pages/hoursModal/hoursModal';
-import { ExtrasModalPage } from '../pages/extrasModal/extrasModal';
+import { ExtrasPage } from '../pages/extras/extras';
 import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
@@ -237,7 +237,7 @@ import { StoresListComponent } from '../components/storesList/storesList';
     NotificationUserAlert,
     CardsPage,
     HoursModalPage,
-    ExtrasModalPage,
+    ExtrasPage,
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
@@ -346,7 +346,7 @@ import { StoresListComponent } from '../components/storesList/storesList';
     LocationerrorPage,
     CardsPage,
     HoursModalPage,
-    ExtrasModalPage,
+    ExtrasPage,
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,

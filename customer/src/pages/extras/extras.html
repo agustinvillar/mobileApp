@@ -1,0 +1,56 @@
+<ion-header no-border>
+  <ion-navbar color="white" hideBackButton mode="ios">
+    <ion-buttons left *ngIf="!isModal">
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="ios-arrow-back"></ion-icon>
+      </button>
+    </ion-buttons>
+    <ion-buttons end *ngIf="isModal">
+      <button ion-button (click)="dismiss()">
+        <img src="assets/icon/close_icon.svg"/>
+      </button>
+    </ion-buttons>
+    <ion-title>extras</ion-title>
+  </ion-navbar>
+</ion-header>
+
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-row class="img-row" [ngStyle]="{ 'background-image': 'url(' + EXTRAS_BREAD_IMG + ')' }"></ion-row>
+
+  <ion-grid>
+    <ion-row>
+      <h2>Agregar un extra:</h2>
+    </ion-row>
+
+    <ion-row class="extras-row">
+      <ion-item *ngFor="let extra of extras">
+        <ion-label class="options-text">
+          <ion-row>
+            <ion-col>
+              <b>{{ extra.name }}</b>
+              <p *ngIf="extra.description && extra.description != ''" class="option-description">
+                {{ extra.description }}
+              </p>
+            </ion-col>
+            <ion-col *ngIf="extra.price && extra.price > 0" class="price-col">
+              ${{ extra.price }}
+            </ion-col>
+          </ion-row>       
+        </ion-label>
+        <ion-checkbox color="white" [(ngModel)]="extra.checked" (ionChange)="getSelection()" item-right></ion-checkbox>
+      </ion-item>
+
+      <ion-item>
+        <ion-label class="total-row">
+          <ion-row>
+            <ion-col>Total de extras</ion-col>
+            <ion-col class="total-col">${{ total }}</ion-col>
+          </ion-row>   
+        </ion-label>
+      </ion-item>       
+    </ion-row>
+  </ion-grid>
+  <ion-row class="footer-fixed footer-border" [hidden]="selectedExtras.length === 0">
+    <button (click)="add()" ion-button block color="primary">añadir</button>
+  </ion-row>
+</ion-content>

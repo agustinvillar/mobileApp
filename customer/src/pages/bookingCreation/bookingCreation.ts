@@ -121,7 +121,7 @@ export class BookingCreationPage {
       if (this.calendarModal) {
         this.calendarModal.dismiss();
       }
-      this.nav.push(HomePage);
+      this.nav.setRoot(HomePage);
     }
   }
 

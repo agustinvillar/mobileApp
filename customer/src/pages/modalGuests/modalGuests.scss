@@ -1,24 +1,34 @@
 page-modalguests {
-  .guests-div {
-    margin-top: 0;
-    font-family: Poppins;
+  .header-row {
+    padding: 1rem;
+    background-color: color($colors, primary);
+    color: color($colors, white);
     font-size: 2rem;
     font-weight: 600;
+    text-align: center;
   }
-  .guests-details-row {
-    font-size: 1.6rem;
-    margin-bottom: 1.2rem;
-    .img-col {
-      flex-grow: unset;
-      img {
-        max-width: unset;
+
+  .guests-list {
+    margin-bottom: 2rem;        
+    .item {
+      padding: 0 2.6rem;
+      font-size: 1.6rem;    
+      .item-inner {
+        padding: 0;
+        ion-label {
+          margin-right: 0;
+          white-space: normal;
+        }
+      }
+      .guest-status {
+        color: color($colors, light-dark);
+        text-align: end;
       }
     }
-    .active-guest {
-      color: color($colors, primary);
-    }
-    .inactive-guest {
-      color: color($colors, light-dark);
+  }
+  .footer-fixed {   
+    .white-button {
+      background-color: white;
     }
   }
 }
