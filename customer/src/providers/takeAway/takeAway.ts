@@ -1,55 +1,42 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { TakeAwayOpening } from "../../models/takeAwayOpening";
-import { Store } from '../../models/store';
 import moment from 'moment';
+
 import * as Enums from '../enums';
 import { Cart } from '../../models/cart';
+import { TakeAwayOpening } from "../../models/takeAwayOpening";
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
   private userId: string;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
-  constructor(public afs: AngularFirestore) { }
+  constructor(private afs: AngularFirestore, private commonCodeProvider: CommonCodeProvider) { }
 
-  // find orders by userId, sort by created time
   init(userId) {
     this.userId = userId;
     this.takeAwayOpeningCollection = this.afs.collection<TakeAwayOpening>('takeAwayOpenings',
       ref => ref.where('userId', '==', this.userId));
   }
+
   destroy() {
     this.userId = "";
     this.takeAwayOpeningCollection = null;
   }
 
-  getUserId() {
-    return this.userId;
-  }
+  async registerTakeAwayOpening(takeAwayOpening: TakeAwayOpening, time) {            
+    const docRef = await this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(
+      this.commonCodeProvider.cloneObject(takeAwayOpening)
+    );
+    const now = moment(time, 'YYYY-MM-DD HH:mm');
+    takeAwayOpening.id = docRef.id;
+    takeAwayOpening.createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
 
-  registerTakeAwayOpening(takeAwayOpening: TakeAwayOpening, time) {        
-    let data = JSON.parse(JSON.stringify(takeAwayOpening));
-    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
-      .then(docRef => {
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-        takeAwayOpening.id = docRef.id;
-        takeAwayOpening.createdAt = createdAt;
-        data = JSON.parse(JSON.stringify(takeAwayOpening));
-        this.afs.collection('takeAwayOpenings').doc(docRef.id).update(data);
-        return docRef;
-      });
-  }
-
-  allTheOpenings() {
-    return this.takeAwayOpeningCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as TakeAwayOpening;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
+    await this.afs.collection('takeAwayOpenings').doc(docRef.id).update(
+      this.commonCodeProvider.cloneObject(takeAwayOpening)
+    );
+    return docRef;
   }
 
   // create new order
@@ -70,46 +57,43 @@ export class TakeAwayOpeningProvider {
     return takeAwayOpening;
   }
 
-  setTakeAwayOpeningTotalToPay(takeAwayOpening: TakeAwayOpening, totalToPay: number) {
-    takeAwayOpening.totalToPay = totalToPay;
-    let data = JSON.parse(JSON.stringify(takeAwayOpening));
-    return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
-  }
-
   generateId() {
     return this.afs.createId();
   }
 
-
-  calculateTotalToPay(takeAway: TakeAwayOpening, surcharge: number) {
+  calculateTotalToPay(takeAway: TakeAwayOpening) {
     let totalToPay = 0;
-    for (let i = 0; i < takeAway.orders[0].items.length; i++) {
-      totalToPay = totalToPay + takeAway.orders[0].items[i].total;
+    for (const item of takeAway.orders[0].items) {
+      totalToPay += item.total;
     }
+
     if (takeAway.extras) {
-      for (let extra of takeAway.extras) {
+      for (const extra of takeAway.extras) {
         totalToPay += Number(extra.price);
       }
     }
     takeAway.subTotal = totalToPay;
 
+    const couponData = this.getCouponData(takeAway, totalToPay);
+    takeAway.paySurcharge = couponData.paySurcharge;
+    takeAway.discountAmmount = couponData.discountAmount;
+
+    takeAway.totalToPay = totalToPay - takeAway.discountAmmount;
+  }
+
+  getCouponData(takeAway: TakeAwayOpening, totalToPay: number) {
+    let [ discountAmount, paySurcharge ] = [ 0, true ];
+
     if (takeAway.offerCupon) {
-      if (takeAway.offerCupon.discountNumber) {
-
-        //Si aplica tocar el recargo.
-        const discountAmountSurcharge = Math.min(takeAway.offerCupon.discountNumber, totalToPay + surcharge);
-        takeAway.paySurcharge = (totalToPay - discountAmountSurcharge) > 0;
-
-        takeAway.discountAmmount = Math.min(takeAway.offerCupon.discountNumber, totalToPay);
-      } else if (takeAway.offerCupon.discountPercent && takeAway.offerCupon.discountPercent > 0 && takeAway.offerCupon.discountPercent < 100) {
-        takeAway.discountAmmount = totalToPay * takeAway.offerCupon.discountPercent / 100;
+      if (this.commonCodeProvider.isValidPercentage(takeAway.offerCupon.discountPercent)) {
+        discountAmount = totalToPay * takeAway.offerCupon.discountPercent / 100;
+      } else if (takeAway.offerCupon.discountNumber) {
+        discountAmount = Math.min(takeAway.offerCupon.discountNumber, totalToPay);        
       }
-      totalToPay = totalToPay - takeAway.discountAmmount;
-    } else {
-      takeAway.paySurcharge = true;
-      takeAway.discountAmmount = 0;
+      //Si aplica tocar el recargo.
+      paySurcharge = (totalToPay - discountAmount) > 0;
     }
-    takeAway.totalToPay = totalToPay;
+    return { discountAmount, paySurcharge  }
   }
 
 }

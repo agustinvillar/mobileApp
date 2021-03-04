@@ -28,6 +28,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OrderProvider } from '../order/order';
 import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
 @Injectable()
 export class PaymentProvider {
@@ -37,7 +38,6 @@ export class PaymentProvider {
 
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
-  private currentUser: User;
   private user: User;
   private payments: Array<Payment>;
 
@@ -45,7 +45,7 @@ export class PaymentProvider {
     public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
     private modalCtrl: ModalController, private orderProvider: OrderProvider, public swalProvider: SwalProvider,
-    public loadingProvider: LoadingProvider
+    private commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
     ) {
   }
 
@@ -136,19 +136,17 @@ export class PaymentProvider {
 
   addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
     this.getPaymentItemsFirebase(paymentId).then(res => {
-    }, err => {
+    }, () => {
       this.generalProvider.getServerTime().then(time => {
-        let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
-        let topening = JSON.parse(JSON.stringify(taOpening));
         this.getPaymentInfo(paymentId).then(payment => {
           this.afs.collection<Payment>('payments').add({
             userId: this.userId,
             user: user,
-            taOpening: topening,
+            taOpening: this.commonCodeProvider.cloneObject(taOpening),
             mailSended: false,
             status: "Confirmed",
             totalToPay: payment.Amount,
-            paymentDate: createdAt,
+            paymentDate: moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf(),
             type: "takeAway",
             payMethod: payment.CardBrand,
             paymentType: payment.PaymentMethod,
