@@ -2,8 +2,11 @@ page-item {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
 
+  ion-footer {
+    background: color($colors, secondary);
+  }
   ion-content {
-    background-color: color($colors, secondary) !important;
+    background-color: color($colors, secondary) !important;    
 
     h3 {
       font-family: Poppins;
