@@ -119,7 +119,7 @@ export class AddressDetailPage {
           'cancelButtonText': 'cancelar'
         }
       });
-      if (!swalRes) return;
+      if (!swalRes.value) return;
       this.loadingProvider.present();
 
       const addresses = this.user.addresses.filter(address => address.id !== this.address.id);
