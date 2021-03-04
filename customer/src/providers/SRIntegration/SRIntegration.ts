@@ -20,6 +20,7 @@ import { CartItem } from '../../models/cart-item';
 import { Order } from '../../models/order';
 import { Extra } from '../../models/extra';
 import { orderType, UpdateType, StoreIntegration } from '../enums';
+import { DeliveryOpening } from '../../models/deliveryOpening';
 
 @Injectable()
 export class SRIntegrationProvider {
@@ -63,7 +64,7 @@ export class SRIntegrationProvider {
     return this.externalOrderCollection.doc(takeAwayOpeningId).ref.get();
   }
 
-  async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, discount? : number, paymentId? : Number) {
+  async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening | DeliveryOpening, discount? : number, paymentId? : Number) {
     let createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
 
     await this.sendOrdersToSoftRestaurant({

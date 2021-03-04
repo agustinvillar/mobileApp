@@ -29,6 +29,7 @@ import { OrderProvider } from '../order/order';
 import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
 import { CommonCodeProvider } from '../commonCode/commonCode';
+import { DeliveryOpening } from '../../models/deliveryOpening';
 
 const enum PAYMENT_STATUS {
   CONFIRMED = 'Confirmed'
@@ -142,7 +143,7 @@ export class PaymentProvider {
   }
 
 
-  async addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
+  async addTA(user: User, taOpening: TakeAwayOpening | DeliveryOpening, paymentId: number) {
     try {
       await this.getPaymentItemsFirebase(paymentId);
     } catch(e) {

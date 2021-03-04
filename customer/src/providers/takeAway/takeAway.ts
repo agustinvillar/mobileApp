@@ -6,6 +6,7 @@ import * as Enums from '../enums';
 import { Cart } from '../../models/cart';
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { CommonCodeProvider } from '../commonCode/commonCode';
+import { DeliveryOpening } from '../../models/deliveryOpening';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
@@ -25,7 +26,7 @@ export class TakeAwayOpeningProvider {
     this.takeAwayOpeningCollection = null;
   }
 
-  async registerTakeAwayOpening(takeAwayOpening: TakeAwayOpening, time) {            
+  async registerTakeAwayOpening(takeAwayOpening: TakeAwayOpening | DeliveryOpening, time) {            
     const docRef = await this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(
       this.commonCodeProvider.cloneObject(takeAwayOpening)
     );

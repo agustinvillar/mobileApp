@@ -39,6 +39,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
 import { HoursModalPage } from '../hoursModal/hoursModal';
+import { DeliveryOpening } from '../../models/deliveryOpening';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -47,14 +48,15 @@ import { HoursModalPage } from '../hoursModal/hoursModal';
 export class PayTACheckoutPage {
   get paymentProviderEnum() { return PAYMENT_PROVIDER; }
   readonly CONSTANT_MIDNIGHT: number = 23;
-
   isEditing = false;
   address: any;
   store: Store;
   table: any;
   user: User;
   cart: Cart;
-  takeAway: boolean;
+  takeAway: boolean;  
+  opening: TakeAwayOpening | DeliveryOpening;
+  deliveryOpening: DeliveryOpening;
   takeAwayOpening: TakeAwayOpening;
   hideDetail: boolean = true;
   payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
@@ -212,13 +214,14 @@ export class PayTACheckoutPage {
     try {
       const paymentId: number = await this.paymentProvider.payWithCoupon({
         storeId: this.store.id,
-        type: this.getPaymentOrderType(),
+        type: this.getPaymentOrderType(), // delivery check ENDPOINT
         entity: this.entityId,
         offerCupons: [this.takeAwayOpening.offerCupon],
         discountAmount: this.takeAwayOpening.discountAmmount
       });
       this.completeTakeAway(paymentId);
     } catch (e) {
+      this.logError('payWithCoupon PWC442', e);
       this.revertPayment();
     }
   }
@@ -226,6 +229,7 @@ export class PayTACheckoutPage {
   async payWithCard() {
     if (this.payMethod !== Enums.PaymentType.TARJETA)
       return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
+
     await this.checkCouponUse();
     let total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
       this.takeAwayOpening.totalToPay
@@ -235,7 +239,7 @@ export class PayTACheckoutPage {
 
     const modal = this.paymentProvider.getPaymentModal({
       amount: total,
-      type: this.getPaymentOrderType(),
+      type: this.getPaymentOrderType(), // delivery check ENDPOINT
       entityId: this.entityId,
       store: this.store,
       card: this.selectedCard,
@@ -245,6 +249,7 @@ export class PayTACheckoutPage {
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
+      this.logError('payWithCard PWC443', '');
       this.revertPayment();
     });
     modal.present();
@@ -271,12 +276,12 @@ export class PayTACheckoutPage {
       ]);
 
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-      const resp = await this.takeAwayProvider.registerTakeAwayOpening(this.takeAwayOpening, time); //todo delivery
-      this.takeAwayOpening.id = resp.id;          
+      const resp = await this.takeAwayProvider.registerTakeAwayOpening(this.opening, time); //todo delivery
+      this.opening.id = resp.id;          
 
-      this.takeAwayOpening = await this.orderProvider.addOrderTa({
+      this.opening = await this.orderProvider.addOrderTa({ //todo check delivery data
         orderId: this.entityId, 
-        takeAwayOpening: this.takeAwayOpening,
+        takeAwayOpening: this.opening,
         orderType: this.orderType,
         bookingId: this.bookingRef,
         bookingDate: this.bookingDate,
@@ -288,27 +293,27 @@ export class PayTACheckoutPage {
         isMarket: this.marketPlace
       });
 
-      await this.orderProvider.addOrderFamily({
-        items: this.takeAwayOpening.orders[0].items,
-        store: this.takeAwayOpening.orders[0].store,
-        openingId: this.takeAwayOpening.id,
+      await this.orderProvider.addOrderFamily({ //todo check delivery data
+        items: this.opening.orders[0].items,
+        store: this.opening.orders[0].store,
+        openingId: this.opening.id,
         orderType: this.orderType,
-        takeAwayHour: this.takeAwayOpening.takeAwayHour,
+        takeAwayHour: this.opening.takeAwayHour || null,
         bookingId: this.bookingRef,
         bookingDate: this.bookingDate,
-        userName: this.takeAwayOpening.userName
+        userName: this.opening.userName
       });
 
       this.cartProvider.emptyCart();
-      await this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
+      await this.paymentProvider.addTA(this.user, this.opening, paymentId);
 
-      if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
+      if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) { // todo delivery SR?
         let discountPercent = 0;
         if (this.discounts) {
           const discount = this.discounts.filter(d => d.Type.valueOf() == DiscountType.DISCOUNT.valueOf())[0];
           discountPercent = (discount && discount.Percent) ? discount.Percent : 0;
         }
-        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent, paymentId);
+        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.opening, discountPercent, paymentId);
       }
       
       this.user.didTakeAway = true;
@@ -398,20 +403,32 @@ export class PayTACheckoutPage {
     this.commonCodeProvider.clickButtonCall(async () => {
       if (this.takeAwayOpening.paySurcharge && !this.validatePayMethod()) return;
 
-      const checkTime = await this.checkTime();
+      const checkTime = await this.checkTime(); //todo check delivery time
       this.isBooking ?
         this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
         this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
 
-        //todo delivery
-      if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
-        this.takeAwayOpening.takeAwayHour = this.orderHour;
+      if (
+        this.immediateTA || 
+        (checkTime && this.orderType !== Enums.orderType.TakeAway) || 
+        (this.orderHour && this.orderHour != "" && checkTime)
+      ) {        
         this.takeAwayOpening.userName = this.user.name;
         this.takeAwayOpening.payMethod = this.payMethod;
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
         this.calculateTotalToPay();
 
-        this.takeAwayOpening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
+        if (this.orderType !== Enums.orderType.Delivery) {
+          this.takeAwayOpening.takeAwayHour = this.orderHour;
+          this.opening = this.takeAwayOpening;
+        } else {
+          this.deliveryOpening = this.commonCodeProvider.cloneObject(this.takeAwayOpening) as DeliveryOpening;
+          this.deliveryOpening.deliveryHour = this.deliveryHour;
+          this.deliveryOpening.address = this.deliveryAddress;
+          this.opening = this.deliveryOpening;
+        }
+        
+        this.opening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
       } else {
         if (!this.orderHour || this.orderHour == "")
           this.errorText = error.ERROR_MUST_INDICATE_TIME;
@@ -487,7 +504,7 @@ export class PayTACheckoutPage {
 
   checkTime() {
     return new Promise<any>(async (resolve, reject) => {
-      if (this.isBooking) return resolve(true);
+      if (this.orderType !== Enums.orderType.TakeAway) return resolve(true);
       
       this.errorText = "";
       const time = await this.generalProvider.getServerTime();

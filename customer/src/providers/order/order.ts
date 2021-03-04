@@ -17,6 +17,7 @@ import { LogProvider } from '../log/log';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { Store } from '../../models/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { DeliveryOpening } from '../../models/deliveryOpening';
 
 @Injectable()
 export class OrderProvider {
@@ -308,7 +309,7 @@ export class OrderProvider {
 
   async addOrderTa(data: {
     orderId: string, 
-    takeAwayOpening: TakeAwayOpening, 
+    takeAwayOpening: TakeAwayOpening | DeliveryOpening, 
     orderType: orderType, 
     bookingId: string, 
     bookingDate: string, 

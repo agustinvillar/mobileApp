@@ -1,6 +1,7 @@
 import { TakeAwayOpening } from "./takeAwayOpening";
+import { UserAddress } from "./user";
 
 export interface DeliveryOpening extends TakeAwayOpening {
-  address: string;
+  address: UserAddress;
   deliveryHour: string;
 }
