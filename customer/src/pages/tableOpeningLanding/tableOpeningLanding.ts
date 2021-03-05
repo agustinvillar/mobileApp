@@ -100,7 +100,9 @@ export class TableOpeningLandingPage {
             this.checkStoreCoupons();
             if(this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
             
-            this.extrasAvailable = this.store.extras.filter(extra => extra.type === Enums.extraType.Mesa);
+            if (this.store.extras) {
+              this.extrasAvailable = this.store.extras.filter(extra => extra.type === Enums.extraType.Mesa);
+            }
           }
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
