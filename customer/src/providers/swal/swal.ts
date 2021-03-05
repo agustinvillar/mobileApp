@@ -407,7 +407,7 @@ export class SwalProvider {
                   <ion-col>${selectedHour} hrs</ion-col>
                 </ion-row>
                 <ion-row>
-                  <ion-col><img src='assets/icon/people_swal_icon.svg'></ion-col>
+                  <ion-col class="booking-swal-icon"><img src='assets/icon/people_swal_icon.svg'></ion-col>
                   <ion-col>${customerNumber} personas</ion-col>
                 </ion-row>
               </div>
