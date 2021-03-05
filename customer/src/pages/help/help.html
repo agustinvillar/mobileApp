@@ -1,6 +1,6 @@
 <ion-header no-border>
   <ion-navbar color="white" [hideBackButton] = "fromHome" mode="ios">
-    <button ion-button menuToggle>
+    <button *ngIf="fromHome" ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
     </button>    
     <ion-title>ayuda</ion-title>

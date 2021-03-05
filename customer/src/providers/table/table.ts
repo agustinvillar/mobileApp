@@ -126,9 +126,11 @@ export class TableProvider {
       } else {
         tableOpening.discountAmmount = 0;
       }        
+      //set totalToPay without tip, fee or discounts
+      tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay); 
 
       //card discounts
-      const discounts = await this.getCardDiscounts(data, totalToPay); 
+      const discounts = await this.getCardDiscounts(data, totalToPay);       
       
       //check if fee and tip apply
       if (!tableOpening.payingForAll) this.checkFeeAndTip(tableOpening, totalToPay - discounts.clientDiscount);
@@ -138,8 +140,7 @@ export class TableProvider {
       tableOpening.totalToPayWithPropina = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
       
       //fee
-      totalToPay += this.getFee(tableOpening);      
-      tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay); 
+      totalToPay += this.getFee(tableOpening);
       
       tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.clientDiscount);
       tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay -  discounts.surchargeDiscount);  
@@ -181,6 +182,9 @@ export class TableProvider {
         family.discountAmmount = 0;
       }
       payingTable.discountAmmount = family.discountAmmount;
+
+      //set totalToPay without tip, fee or discounts
+      payingTable.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay); 
   
       //card discounts
       const discounts = await this.getCardDiscounts(data, totalToPay);
@@ -194,8 +198,7 @@ export class TableProvider {
       payingTable.totalToPayWithPropina = totalToPay;
   
       //fee
-      totalToPay += this.getFee(payingTable);      
-      payingTable.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
+      totalToPay += this.getFee(payingTable);
   
       payingTable.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.clientDiscount);
       payingTable.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay -  discounts.surchargeDiscount);
@@ -237,7 +240,7 @@ export class TableProvider {
   }
 
   getItemsAmount(tableOpening: TableOpening): number {
-    if (!tableOpening.orders && !this.currentTableFamily.hasActiveBookOrders) throw 'NO ORDERS';
+    if (!tableOpening.orders && !this.currentTableFamily.hasActiveBookOrders) return 0;
 
     let totalToPay = 0;
     tableOpening.orders.forEach((order: Order) => {
@@ -1064,12 +1067,49 @@ export class TableProvider {
     return false;
   }
 
-  async hasConsumption(table: TableOpening) {
+  async hasConsumption(table: TableOpening): Promise<boolean>  {
     const totalToPay = await this.calculateTableTotal({
       tableFamily: this.currentTableFamily,
       tableOpening: table,      
     });
-    return totalToPay > 0 || (table.offerCupon && table.discountAmmount);
+    return Boolean(totalToPay > 0 || (table.offerCupon && table.discountAmmount) || this.zeroOrdersPayment(table, this.currentTableFamily));
+  }
+
+  zeroOrdersPayment(payingTable: TableOpening, tableFamily: TableOpeningFamily): boolean {
+    const tables: TableOpening[] = payingTable.payingForAll ? 
+      tableFamily.tableOpenings.filter(table => !table.closed) : [ payingTable ];
+
+    for (const tableOpening of tables) {        
+      if (this.getItemsAmount(tableOpening) > 0) return false;
+      for (const order of tableOpening.orders) {      
+        if (order.status !== Enums.orderStatus.Cancelado) return true;
+      }
+    }
+    return false;
+  }
+
+  async updateOrdersTransaction(tableOpeningId: string, tableFamilyId: string) {
+    const docRefFam = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableFamilyId);
+    return firebase.firestore().runTransaction(async t => {
+      const docFam = await t.get(docRefFam.ref);
+      let tableOpeningFamily = docFam.data();
+      
+      const orders: Order[] = await this.orderProvider.getAllFamilyOrdersQuery(tableFamilyId);
+      for (const table of tableOpeningFamily.tableOpenings) {
+        if (table.id === tableOpeningId) {
+          table.orders = [];
+          for (const order of orders) {
+            if (order.tableOpeningId === table.id) table.orders.push(order);
+          }
+        }
+      }        
+
+      const docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
+      const data = JSON.parse(JSON.stringify(tableOpeningFamily));
+      return t.update(docRef.ref, data);
+    }).catch(err => {
+      this.logError(err, 'updateOrdersTransaction', tableFamilyId);
+    });
   }
 
   logError(e: any, functionName: string, data: any) {

@@ -24,14 +24,13 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { BookingProvider } from '../../providers/booking/booking';
-import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { ERROR_BOOKING_WAS_CANCELED, ERROR_TRY_AGAIN } from '../../providers/errors';
 import * as Enums from '../../providers/enums';
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Extra } from '../../models/extra';
-import { ExtrasModalPage } from '../extrasModal/extrasModal';
+import { ExtrasPage } from '../extras/extras';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { Order } from '../../models/order';
 
 @Component({
   selector: 'page-cart',
@@ -46,7 +45,7 @@ export class CartPage {
   store: any;
   isBooking: boolean;
   bookingRef: string;
-  guestComment: string;
+  guestComment: string = '';
   showCurrentTotal: number;
   extrasTotal: number;
   extrasAvailable: Array<any> = [];
@@ -106,7 +105,7 @@ export class CartPage {
         this.store = restoExist;
         this.checkIfItsEditing(restoExist);
         this.checkActiveItems();
-        this.initExtras();
+        if (this.isTakeAway || this.immediateTA || this.marketPlace) this.initExtras();
       }
     });
 
@@ -156,133 +155,50 @@ export class CartPage {
   }
 
   async buy() {
-    const swal = await this.swalProvider.showGeneric({
-      title: `¿Deseas finalizar el pedido?`,
-      type: 'question',
-      options: {
-        showCancelButton: true,
-        confirmButtonText: 'confirmar',
-        cancelButtonText: 'volver',
-        allowOutsideClick: false,
-        allowEscapeKey: false
-      }
-    });
-    if (swal.value) {
+    try {
+      const swal = await this.swalProvider.showGeneric({
+        title: `¿Deseas finalizar el pedido?`,
+        type: 'question',
+        options: {
+          showCancelButton: true,
+          confirmButtonText: 'confirmar',
+          cancelButtonText: 'volver',
+          allowOutsideClick: false,
+          allowEscapeKey: false
+        }
+      });
+      if (!swal.value) return;
+
       if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
         this.isBooking ?
           this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
           this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
-        this.confirmTA();
+        this.confirmTA();        
       } else {
-        this.confirmTableOrder();
-      }
-    }
-  }
-
-  async confirmTableOrder() {
-    if (this.guestComment == undefined || this.guestComment == null) {
-      this.guestComment = '';
-    }
-    this.loadingProvider.present('Creando el pedido...');
-    let totalToPay = 0;
-
-    try {
-      let address: any = "" + this.commonCodeProvider.getTableNumberToShow(this.currentTableOpening);
-      totalToPay += Number(this.cart.total);
-      let items = [];
-      let itemMessage = "";
-      let logoImage = this.cart.store.logoImage;
-
-      this.addExtrasAsOrder();
-      for (let item of this.cart.items) { items.push(item); }
-      if (items) {
-        itemMessage = items.length > 1 ?
-          items[0].name + " y " + (items.length - 1) + " items más" :
-          itemMessage = items[0].name + "";
-      }
-
-      if (!this.currentTableOpening.closed) {
-        const increDate = await this.generalProvider.getServerIncrementalAndDate();
-        const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
-
-        try {                
-          const orders: Order[] = await this.orderProvider.add({
-            items: this.cart.items, 
-            address: address, 
-            tableOpeningFamilyId: this.currentTableFamily.id, 
-            tableOpeningId: this.currentTableOpening.id,  
-            userName: this.currentTableOpening.userName, 
-            guestComment: this.guestComment, 
-            incremental: increDate.Number, 
-            time: increDate.Date, 
-            store: this.cart.store,
-            logoImage: logoImage, 
-            orderNum: orderNum
-          });
-          this.hideLoader();
-          await this.swalProvider.showInfo(
-            "<p>¡Tu pedido ha sido creado!</p>" +
-            "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
-            "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
-            "success"
-          );
-          this.cartProvider.emptyCart();
-          if (!this.currentTableOpening.closed) {
-            this.nav.setRoot(
-              TableOpeningLandingPage,
-              { store: this.store, tableOpening: this.currentTableFamily }
-            );
-          }
-
-          await this.orderProvider.addOrderFamily({
-            items: items, 
-            store: this.cart.store,
-            address: address, 
-            openingId: this.currentTableFamily.id, 
-            orderType: Enums.orderType.Mesa, 
-            userName: this.currentTableOpening.userName
-          });
-          this.storeProvider.updateTableNotification(this.store, address);
-          this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-          const familyOrders = await this.orderProvider.getAllFamilyOrdersQuery(this.currentTableFamily.id);
-          await this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage, this.currentTableFamily.culteryPricePerHead, familyOrders);
-          if (this.srIntegrationProvider.isSRStore(this.store)) {
-            this.srIntegrationProvider.sendOrdersToSoftRestaurant({
-              store: this.store, 
-              orders: orders, 
-              tableNumber: this.currentTableOpening.tableNumber, 
-              tableOpening: this.currentTableOpening,
-              paymentId : 0
-            });
-          }
-        } catch (e) {
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "CheckoutPage",
-            function: "buy L164",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error);
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-          this.hideLoader();
+        await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
+        if (!this.currentTableOpening.closed) {
+          this.nav.setRoot(
+            TableOpeningLandingPage,
+            { store: this.store, tableOpening: this.currentTableFamily }
+          );    
         }
       }
-    } catch (e) {
+
+    } catch(e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        userId: this.user.email,
-        page: "CheckoutPage",
-        function: "buy L189",
+        extraData: e,
+        userId: this.cart.userId,
+        page: "CartPage",
+        function: "buy BUY213",
         module: "mobileApp"
       }
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      this.hideLoader();
+      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
-  }
+  }  
 
   confirmTA() {
     this.loadingProvider.present('Creando el pedido...');
@@ -360,26 +276,14 @@ export class CartPage {
   initExtras() {
     this.extrasSeleccionados = [];
     if (this.store.extras) {
-      this.extrasAvailable = this.store.extras.filter(extra => {
-        return this.isTakeAway && !this.isBooking ? 
-          extra.type === Enums.extraType.TakeAway : 
-          extra.type === Enums.extraType.Mesa
-      });
+      this.extrasAvailable = this.store.extras.filter(extra => extra.type === Enums.extraType.TakeAway);
       this.extrasAvailable.forEach(extra => {
         extra.checked = false;
       });
     }
-
-    // if (!this.isTakeAway && !this.currentTableOpening.extras) {
-    //   this.currentTableOpening.extras = new Array<Extra>();
-    // }
   }
   selectExtras() {
-    const extrasModal = this.modalCtrl.create(
-      ExtrasModalPage, 
-      { extras: this.extrasAvailable },
-      { cssClass: "modal-auto-height" }
-    );
+    const extrasModal = this.modalCtrl.create(ExtrasPage, { extras: this.extrasAvailable, isModal: true });
     extrasModal.present();
 
     extrasModal.onDidDismiss((selectedExtras: Array<any>) => {
@@ -399,26 +303,6 @@ export class CartPage {
   removeExtras() {
     this.initExtras();
     this.extrasUpdated();
-  }
-
-  addExtrasAsOrder() {
-    let extrasNames = 'Extras:';
-    this.extrasSeleccionados.forEach(extra => { 
-      extrasNames+= ' ' + extra.name + ','; 
-    });
-    if (extrasNames != 'Extras:') {
-      this.cart.items.push({
-        'isExtra': true,
-        'name': extrasNames.slice(0, -1),
-        'price': this.extrasTotal,
-        'subTotal': this.extrasTotal,
-        'total': this.extrasTotal,
-        'quantity': 1,
-        'storeId': this.cart.store.id,
-        'options': []               
-      });
-      this.removeExtras();
-    }
   }
 
   alertCartChanges() {

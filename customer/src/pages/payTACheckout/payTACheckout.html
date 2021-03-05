@@ -158,8 +158,8 @@
       </div>
       <div *ngIf="takeAwayOpening.extras">
         <ion-row *ngFor="let extra of takeAwayOpening.extras" padding-left>
-          <ion-col *ngIf="(extra.price>0)">{{ extra.name }}</ion-col>
-          <ion-col class="unset-grow" *ngIf="(extra.price>0)">${{ extra.price }}</ion-col>
+          <ion-col>{{ extra.name }}</ion-col>
+          <ion-col class="unset-grow">${{ extra.price }}</ion-col>
         </ion-row>
       </div>
       <div *ngIf="this.surchargeEnabled && this.takeAwayOpening.paySurcharge">

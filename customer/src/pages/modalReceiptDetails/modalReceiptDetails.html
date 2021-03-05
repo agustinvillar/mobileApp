@@ -64,7 +64,7 @@
 
         <div *ngIf="opening.extras && !isTableOpening">
           <div *ngFor="let extra of opening.extras">
-            <ion-row *ngIf="extra.price > 0">
+            <ion-row>
               <ion-col>{{ extra.name }}</ion-col>
               <ion-col class="unset-grow">${{ extra.price }}</ion-col>
             </ion-row>

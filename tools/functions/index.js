@@ -405,7 +405,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
 
   //check if it's a tableOpening or a TakeAwayOpening
   const taOrTo = original.tableOpening ? original.tableOpening : original.taOpening;
-  const totalToPay = original.tableOpening ? taOrTo.totalPaidByClient : taOrTo.totalToPay;
+  const totalToPay = original.tableOpening ? taOrTo.totalPaidByClient : original.totalToPay;
   const email = original.user.email; // The email of the user.
   const displayName = original.user.name; // The display name of the user.
   const orders = taOrTo.orders;

@@ -73,7 +73,7 @@ export class OrderProvider {
       });
   }  
 
-  getAllFamilyOrdersQuery(famId) {
+  getAllFamilyOrdersQuery(famId): Promise<Order[]> {
     let ta;
     let tas = [];
     let query = firebase.firestore().collection('orders').where('tableOpeningFamilyId', '==', famId);

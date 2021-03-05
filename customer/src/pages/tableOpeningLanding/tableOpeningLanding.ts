@@ -16,7 +16,6 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
 import { CloseTablePage } from '../closeTable/closeTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { ModalGuestsPage } from '../modalGuests/modalGuests';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
@@ -31,7 +30,8 @@ import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
-import { ErrorLog } from '../../models/ErrorLog';
+import { Extra } from '../../models/extra';
+import { ExtrasPage } from '../extras/extras';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -62,6 +62,7 @@ export class TableOpeningLandingPage {
   storeActiveCoupon: OfferCupon;
   storeCouponUsed: boolean = false;
   private subscriptions: Array<Subscription> = [];
+  extrasAvailable: Array<Extra> = [];
 
   constructor(
     public nav: NavController, public navParams: NavParams, public platform: Platform, public menuCtrl: MenuController,
@@ -97,7 +98,11 @@ export class TableOpeningLandingPage {
           if (restoExist) {
             this.store = restoExist;
             this.checkStoreCoupons();
-            if (this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
+            if(this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
+            
+            if (this.store.extras) {
+              this.extrasAvailable = this.store.extras.filter(extra => extra.type === Enums.extraType.Mesa);
+            }
           }
         } catch (err) {
           console.log('error', err);
@@ -183,10 +188,12 @@ export class TableOpeningLandingPage {
     this.nav.push(CartPage, { store: this.store, isTakeAway: false });
   }
 
-  mozo() {
-    this.tableProvider.askForWaiter();
-    this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
-    this.swalProvider.showInfo('¡Enviarémos un mozo a tu mesa!', 'info');
+  addExtra() {
+    this.nav.push(ExtrasPage, { 
+      extras: this.extrasAvailable,
+      tableOpening: this.tableOpened,
+      tableFamily: this.tableOpeningFamily
+    });
   }
 
   editOrder() {
@@ -201,10 +208,6 @@ export class TableOpeningLandingPage {
       this.store = this.storeProvider.getStoreInUse();
     }
     this.nav.push(OrdersPage, { store: this.store, tableOpening: this.tableOpened });
-  }
-
-  seeGuests() {
-    this.nav.push(ModalGuestsPage, { tableOpeningFamily: this.tableOpeningFamily });
   }
 
   async closeTable() {
@@ -297,33 +300,32 @@ export class TableOpeningLandingPage {
   }
 
   async closeTableWithOutOrders() {
-    this.loadingProvider.present();
-    this.cartProvider.clearCart();
-    if (this.tableOpened.offerCupon) {
-      await this.offerCuponProvider.transactionCouponUpdate({
-        'coupon': this.tableOpened.offerCupon,
-        'action': Enums.UpdateType.REMOVE,
-        'tableOpening': this.tableOpened
-      });
+    try {
+      await this.loadingProvider.present();
+      this.cartProvider.clearCart();      
+      if (this.tableOpened.offerCupon) {
+        await this.offerCuponProvider.transactionCouponUpdate({
+          'coupon': this.tableOpened.offerCupon,
+          'action': Enums.UpdateType.REMOVE,
+          'tableOpening': this.tableOpened
+        });
+      }
+      await this.executeCloseTableTransaction();
+    } catch(e) {
+      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
-    this.executeCloseTableTransaction();
+    this.loadingProvider.dismiss();
   }
 
-  executeCloseTableTransaction() {
-    this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id).then(res => {
-      let orders: any = res;
-      this.tableProvider.transactionCloseTableOpening('', this.tableOpened, orders).then(() => {
-        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
-        this.hideLoader();
-        this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
-        this.tableProvider.closedTablePush(this.tableOpened);
-        if (this.srIntegrationProvider.isSRStore(this.store)) {
-          this.srIntegrationProvider.closeTable(this.store, this.tableOpeningFamily, false);
-        }
-      }, err => {
-        this.hideLoader();
-      });
-    })
+  async executeCloseTableTransaction() {
+    const orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);    
+    await this.tableProvider.transactionCloseTableOpening('', this.tableOpened, orders);
+    await this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
+    this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
+    this.tableProvider.closedTablePush(this.tableOpened);
+    if (this.srIntegrationProvider.isSRStore(this.store)) {
+      this.srIntegrationProvider.closeTable(this.store, this.tableOpeningFamily, false);
+    }
   }
 
   initializeCountItems() {

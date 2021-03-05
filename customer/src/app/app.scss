@@ -130,7 +130,7 @@ html {
 }
 
 ion-navbar {
-  font-family: Isidora;
+  font-family: Poppins;
 
   .bar-button-menutoggle,
   .bar-buttons-ios,
@@ -165,8 +165,8 @@ ion-title {
   overflow-y: scroll;
 }
 
-.footer-fixed {
-  padding: 0 6vw 2vh 6vw;
+.footer-fixed {  
+  padding: 1rem 3rem 1.4rem;
 
   .button {
     font-size: 2rem;
@@ -176,6 +176,10 @@ ion-title {
       max-width: unset;
     }
   }
+}
+.footer-border {
+  box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
+  border-top: 1px solid #EEEEEE;
 }
 .no-footer {
   .fixed-content {
@@ -236,7 +240,7 @@ ion-grid {
 }
 
 .toolbar-title {
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   font-weight: 600;
 }
 
@@ -281,7 +285,7 @@ p {
 }
 
 .button {
-  font-family: Isidora;
+  font-family: Poppins;
   text-transform: lowercase;
   font-size: 1.6rem;
   font-weight: 600;
@@ -295,18 +299,17 @@ p {
 
 .squared-button {
   border-radius: 6px;
-  height: 5.6rem;
+  height: 6.5rem;
   font-family: Poppins;
   font-weight: normal;
+  font-size: 1.8rem;
 
   ion-row {
     width: 100%;
-
     ion-col {
       align-self: center;
-
       img {
-        max-width: unset;
+        width: 3.6rem;
       }
     }
   }
@@ -980,7 +983,7 @@ ion-segment {
       position: relative;
       top: auto;
       left: auto;
-      padding: 1px;
+      padding: 0;
       background: color($colors, white);
     }
 
@@ -993,7 +996,7 @@ ion-segment {
     max-width: 80%;
     width: 80%;
     box-shadow: 0px 0px 20px rgba(80, 80, 80, 0.15);
-    border-radius: 12px;
+    border-radius: 8px;
     height: auto;
 
     .title-row {
@@ -1372,6 +1375,7 @@ ion-header {
   }
 }
 ion-footer {
+  background: color($colors, white);
   box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
   border-top: 1px solid #EEEEEE;
   padding: 1rem 3rem 1.4rem;

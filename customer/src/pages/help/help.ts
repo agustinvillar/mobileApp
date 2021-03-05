@@ -35,6 +35,7 @@ export class HelpPage {
   ) {
     this.prodVersion = PROD_VERSION;
     if (this.navParams.get('fromHome')) this.fromHome = true;
+    else this.fromHome = false;
   }
 
   ionViewWillEnter() {
@@ -53,8 +54,8 @@ export class HelpPage {
     });
   }
 
-  toggleDescription(name: number) {
-    this.showDescription= (this.showDescription !== name) ? name : 0;
+  toggleDescription(id: number) {
+    this.showDescription= (this.showDescription !== id) ? id : 0;
   }
 
   goToShare(){
