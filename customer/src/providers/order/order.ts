@@ -18,6 +18,7 @@ import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { Store } from '../../models/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { DeliveryOpening } from '../../models/deliveryOpening';
+import { UserAddress } from '../../models/user';
 
 @Injectable()
 export class OrderProvider {
@@ -190,10 +191,10 @@ export class OrderProvider {
   async addOrderFamily(data : {
     items: Array<CartItem>, 
     store: Store,
-    address?: string, 
+    address?: string | UserAddress, 
     openingId: string, 
     orderType: orderType, 
-    takeAwayHour?: string, 
+    hour?: string, 
     bookingId?: any, 
     bookingDate?: string, 
     userName: string
@@ -208,15 +209,14 @@ export class OrderProvider {
         orderDate = nowStringHours;
       } else {
         let nowString = moment(data.bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString + " " + data.takeAwayHour, "YYYY-MM-DD HH:mm");
+        let orderMoment = moment(nowString + " " + data.hour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
-      // todo delivery
-      await this.afs.collection<OrderFamily>('orderFamily').add({
+      
+      let orderData: OrderFamily = {
         userId: this.userId,
         address: data.address || '',
-        tableOpeningFamilyId: data.openingId,
-        takeAwayHour: data.orderType === orderType.Mesa ? this.TABLE_TA_HOUR_STRING : data.takeAwayHour,
+        tableOpeningFamilyId: data.openingId,        
         orderType: data.orderType,
         bookingId: data.bookingId || 0,
         madeAt: nowStringHours,
@@ -229,7 +229,18 @@ export class OrderProvider {
         storeName: data.store.name,
         printed: false,
         incremental: increDate.Number
-      });
+      };
+
+      switch (data.orderType) {
+        case orderType.Delivery:
+          orderData.deliveryHour = data.hour; break;
+        case orderType.Mesa:
+          orderData.takeAwayHour = this.TABLE_TA_HOUR_STRING; break;
+        default:
+          orderData.takeAwayHour = data.hour; break;
+      }
+      
+      await this.afs.collection<OrderFamily>('orderFamily').add(orderData);
 
       //no notificar ordenes de reservas para turnos posteriores al actual
       const i = now.day();
@@ -309,7 +320,7 @@ export class OrderProvider {
 
   async addOrderTa(data: {
     orderId: string, 
-    takeAwayOpening: TakeAwayOpening | DeliveryOpening, 
+    opening: TakeAwayOpening | DeliveryOpening, 
     orderType: orderType, 
     bookingId: string, 
     bookingDate: string, 
@@ -320,44 +331,58 @@ export class OrderProvider {
     tableNumber?:string,
     isMarket?
   }) {
-    let order = data.takeAwayOpening.orders[0];
+    let order = data.opening.orders[0];
     order.id = data.orderId;
     if (!order || !order.items) throw "no order error";
 
     const now = moment(data.time, 'YYYY-MM-DD HH:mm');
-    const nowStringHours = moment(now.format("YYYY-MM-DD") + " " + data.takeAwayOpening.takeAwayHour, 'YYYY-MM-DD HH:mm');    
     const nowFormatted = JSON.parse(JSON.stringify(now.format("YYYY-MM-DD HH:mm")));
-
-    const orderDate = data.orderType == orderType.TakeAway ? //todo delivery
-      nowStringHours.format("YYYY-MM-DD HH:mm") :
-      moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
     
-    await this.afs.doc<Order>('orders/' + data.orderId).set({
+    let orderData: Order = {
       id: order.id,
       userId: this.userId,
-      tableOpeningId: data.takeAwayOpening.id,
-      orderType: data.orderType,
-      takeAwayHour: data.takeAwayOpening.takeAwayHour,
-      items: order.items,
-      guestComment: data.tableNumber ? `Servir en mesa ${data.tableNumber}` : null,
+      tableOpeningId: data.opening.id,
+      orderType: data.orderType,      
+      items: order.items,      
       bookingId: data.bookingId || 0,
       madeAt: nowFormatted,
-      userName: data.takeAwayOpening.userName,
-      userPhone: data.takeAwayOpening.userPhone || null,
+      userName: data.opening.userName,
+      userPhone: data.opening.userPhone || null,
       updatedAt: data.incremental,
-      orderDate: orderDate,
       orderNumber: data.orderNum,
-      status: [ orderType.TakeAway, orderType.Delivery ].includes(data.orderType) ? orderStatus.Pendiente : orderStatus.Preparando,
+      status: data.orderType === orderType.Reserva ? orderStatus.Preparando : orderStatus.Pendiente,
       isReviewed: false,
       store: {
         id: order.store.id,
         name: order.store.name,
         logoImage: order.store.logoImage || ''
       },
-      extras: data.takeAwayOpening.extras,
+      extras: data.opening.extras,
       isMarket: Boolean(data.isMarket)
-    });    
-    return Promise.resolve(data.takeAwayOpening);
+    }
+
+    switch (data.orderType) {
+      case orderType.Delivery:
+        const deliveryOpening = data.opening as DeliveryOpening;
+        orderData.deliveryHour = deliveryOpening.deliveryHour;
+        orderData.address = deliveryOpening.address;
+        orderData.orderDate = moment(now.format("YYYY-MM-DD") + " " + deliveryOpening.deliveryHour, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD HH:mm");
+        break;
+    
+      case orderType.TakeAway:
+        orderData.orderDate = moment(now.format("YYYY-MM-DD") + " " + data.opening.takeAwayHour, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD HH:mm");
+        orderData.takeAwayHour = data.opening.takeAwayHour;
+        break;
+        
+      default:
+        orderData.orderDate = moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
+        orderData.takeAwayHour = data.opening.takeAwayHour;
+        if (data.tableNumber) orderData.guestComment = `Servir en mesa ${data.tableNumber}`;        
+        break;
+    }
+    
+    await this.afs.doc<Order>('orders/' + data.orderId).set(orderData);    
+    return Promise.resolve(data.opening);
   }
 
   batchSendPendingToServed(orders) {

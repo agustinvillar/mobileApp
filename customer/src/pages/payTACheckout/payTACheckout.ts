@@ -276,12 +276,12 @@ export class PayTACheckoutPage {
       ]);
 
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-      const resp = await this.takeAwayProvider.registerTakeAwayOpening(this.opening, time); //todo delivery
+      const resp = await this.takeAwayProvider.registerTakeAwayOpening(this.opening, time);
       this.opening.id = resp.id;          
 
-      this.opening = await this.orderProvider.addOrderTa({ //todo check delivery data
+      this.opening = await this.orderProvider.addOrderTa({
         orderId: this.entityId, 
-        takeAwayOpening: this.opening,
+        opening: this.opening,
         orderType: this.orderType,
         bookingId: this.bookingRef,
         bookingDate: this.bookingDate,
@@ -293,12 +293,21 @@ export class PayTACheckoutPage {
         isMarket: this.marketPlace
       });
 
-      await this.orderProvider.addOrderFamily({ //todo check delivery data
+      let address;
+      let hour: string = this.opening.takeAwayHour;
+      if (this.orderType === Enums.orderType.Delivery) {
+        const delivery = this.opening as DeliveryOpening;
+        address = delivery.address;
+        hour = delivery.deliveryHour;
+      }
+
+      await this.orderProvider.addOrderFamily({
+        address: address,
         items: this.opening.orders[0].items,
         store: this.opening.orders[0].store,
         openingId: this.opening.id,
         orderType: this.orderType,
-        takeAwayHour: this.opening.takeAwayHour || null,
+        hour: hour,
         bookingId: this.bookingRef,
         bookingDate: this.bookingDate,
         userName: this.opening.userName
@@ -307,7 +316,7 @@ export class PayTACheckoutPage {
       this.cartProvider.emptyCart();
       await this.paymentProvider.addTA(this.user, this.opening, paymentId);
 
-      if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) { // todo delivery SR?
+      if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
         let discountPercent = 0;
         if (this.discounts) {
           const discount = this.discounts.filter(d => d.Type.valueOf() == DiscountType.DISCOUNT.valueOf())[0];
