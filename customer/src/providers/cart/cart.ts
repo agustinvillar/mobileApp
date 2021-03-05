@@ -359,6 +359,7 @@ export class CartProvider {
         } catch (e) {
           const error: ErrorLog = {
             error: JSON.stringify(e),
+            extraData: e,
             userId: this.cart.userId,
             page: "CartProvider",
             function: "confirmTableOrder CTO124",
@@ -374,6 +375,7 @@ export class CartProvider {
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
+        extraData: e,
         userId: this.cart.userId,
         page: "CartProvider",
         function: "confirmTableOrder CTO123",

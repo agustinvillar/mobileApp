@@ -187,6 +187,7 @@ export class CartPage {
     } catch(e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
+        extraData: e,
         userId: this.cart.userId,
         page: "CartPage",
         function: "buy BUY213",
