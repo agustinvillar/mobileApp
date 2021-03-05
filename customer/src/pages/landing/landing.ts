@@ -79,36 +79,42 @@ export class LandingPage {
 
   async checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
-    if (
-      book &&
-      !this.tableProvider.getCurrentTableOpening() &&
-      !this.swalInprogress && this.navCtrl.getActive().component !== ModalJoinTablePage &&
-      this.navCtrl.getActive().component !== QrScannerPage
-    ) {
-      this.swalInprogress = true;
-      this.blockBook = true;
-      setTimeout(() => {
-        this.swalProvider.showGeneric({
-          title: `reserva próxima`,
-          lines: [`¿deseas abrir una mesa?`],
-          type: 'info',
-          options: {
-            'showCancelButton': true,
-            'confirmButtonText': 'abrir mesa',
-            'cancelButtonText': 'volver'
-          }
-        }).then(swal => {
-          if (swal.value) {
-            let component = this.app.getActiveNav().getActive().component;
-            if (component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
-            if (!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {
-              this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
+    new Promise<null>(resolve => {
+      if (
+        book &&
+        !this.tableProvider.getCurrentTableOpening() &&
+        !this.swalInprogress && this.navCtrl.getActive().component !== ModalJoinTablePage &&
+        this.navCtrl.getActive().component !== QrScannerPage
+      ) {
+        this.swalInprogress = true;
+        this.blockBook = true;
+        setTimeout(() => {
+          this.swalProvider.showGeneric({
+            title: `reserva próxima`,
+            lines: [`¿deseas abrir una mesa?`],
+            type: 'info',
+            options: {
+              'showCancelButton': true,
+              'confirmButtonText': 'abrir mesa',
+              'cancelButtonText': 'volver'
             }
-          }
-          this.swalInprogress = false;
-        })
-      }, 10);
-    }
+          }).then(swal => {
+            if (swal.value) {
+              let component = this.app.getActiveNav().getActive().component;
+              if (component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+              if (!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {
+                this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
+              }
+            }
+            this.swalInprogress = false;
+            resolve(null);
+          })
+        }, 10);
+      } else {
+        resolve(null);
+      }
+    })
+
   }
 
   async booking() {
