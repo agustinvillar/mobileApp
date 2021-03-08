@@ -194,7 +194,7 @@ export class OrderProvider {
     address?: string | UserAddress, 
     openingId: string, 
     orderType: orderType, 
-    hour?: string, 
+    orderHour?: string, 
     bookingId?: any, 
     bookingDate?: string, 
     userName: string
@@ -209,7 +209,7 @@ export class OrderProvider {
         orderDate = nowStringHours;
       } else {
         let nowString = moment(data.bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString + " " + data.hour, "YYYY-MM-DD HH:mm");
+        let orderMoment = moment(nowString + " " + data.orderHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
       
@@ -233,11 +233,11 @@ export class OrderProvider {
 
       switch (data.orderType) {
         case orderType.Delivery:
-          orderData.deliveryHour = data.hour; break;
+          orderData.deliveryHour = data.orderHour; break;
         case orderType.Mesa:
           orderData.takeAwayHour = this.TABLE_TA_HOUR_STRING; break;
         default:
-          orderData.takeAwayHour = data.hour; break;
+          orderData.takeAwayHour = data.orderHour; break;
       }
       
       await this.afs.collection<OrderFamily>('orderFamily').add(orderData);
@@ -248,7 +248,8 @@ export class OrderProvider {
         let day = store.daysSchedule[i];
         let shift = this.storeProvider.getCurrentShift(day);
         if (data.orderType !== orderType.Reserva || orderDate <= shift.closes) {
-          this.adminNotificationBadgesProvider.addNotificationOrder(store.id, data.orderType);
+          const type = data.orderType === orderType.Delivery ? orderType.TakeAway : data.orderType;
+          this.adminNotificationBadgesProvider.addNotificationOrder(store.id, type);
           this.notificationProvider.addSoundNotification(store.id, SoundNotificationType.NEW_ORDER, null, null);
         }
       });
@@ -326,6 +327,7 @@ export class OrderProvider {
     guestComment: string, 
     incremental: number, 
     time: string, 
+    orderHour: string,
     orderNum: string,
     tableNumber?:string,
     isMarket?
@@ -335,7 +337,7 @@ export class OrderProvider {
     if (!order || !order.items) throw "no order error";
 
     const now = moment(data.time, 'YYYY-MM-DD HH:mm');
-    const nowFormatted = JSON.parse(JSON.stringify(now.format("YYYY-MM-DD HH:mm")));
+    const nowFormatted = JSON.parse(JSON.stringify(now.format("YYYY-MM-DD HH:mm")));    
     
     let orderData: Order = {
       id: order.id,
@@ -365,17 +367,17 @@ export class OrderProvider {
         const deliveryOpening = data.opening as DeliveryOpening;
         orderData.deliveryHour = deliveryOpening.deliveryHour;
         orderData.address = deliveryOpening.address;
-        orderData.orderDate = moment(now.format("YYYY-MM-DD") + " " + deliveryOpening.deliveryHour, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD HH:mm");
+        orderData.orderDate = moment(now.format("YYYY-MM-DD") + " " + data.orderHour, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD HH:mm");
         break;
     
       case orderType.TakeAway:
         orderData.orderDate = moment(now.format("YYYY-MM-DD") + " " + data.opening.takeAwayHour, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD HH:mm");
-        orderData.takeAwayHour = data.opening.takeAwayHour;
+        orderData.takeAwayHour = data.orderHour;
         break;
         
       default:
         orderData.orderDate = moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
-        orderData.takeAwayHour = data.opening.takeAwayHour;
+        orderData.takeAwayHour = data.orderHour;
         if (data.tableNumber) orderData.guestComment = `Servir en mesa ${data.tableNumber}`;        
         break;
     }

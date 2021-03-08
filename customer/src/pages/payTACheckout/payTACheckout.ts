@@ -281,11 +281,13 @@ export class PayTACheckoutPage {
       this.opening.id = resp.id;      
       
       let address;
-      let hour: string = this.opening.takeAwayHour;
+      let orderHour: string = this.opening.takeAwayHour;
       if (this.orderType === Enums.orderType.Delivery) {
         const delivery = this.opening as DeliveryOpening;
         address = delivery.address;
-        hour = delivery.deliveryHour;
+        orderHour = delivery.deliveryHour !== ASAP_STRING ? 
+          delivery.deliveryHour : 
+          moment(time, 'YYYY-MM-DD HH:mm').format('HH:mm');
       }    
 
       await Promise.all([
@@ -297,6 +299,7 @@ export class PayTACheckoutPage {
           guestComment: this.guestComment,
           incremental: incremental,
           time: time,
+          orderHour: orderHour,
           orderNum: orderNum.toString(),
           tableNumber: this.tableNumber,
           isMarket: this.marketPlace
@@ -307,7 +310,7 @@ export class PayTACheckoutPage {
           store: this.opening.orders[0].store,
           openingId: this.opening.id,
           orderType: this.opening.type,
-          hour: hour,
+          orderHour: orderHour,
           bookingId: this.bookingRef,
           bookingDate: this.bookingDate,
           userName: this.opening.userName
