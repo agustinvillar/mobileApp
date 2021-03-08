@@ -109,7 +109,7 @@ export class LandingPage {
             this.swalInprogress = false;
             resolve(null);
           })
-        }, 10);
+        }, 100);
       } else {
         resolve(null);
       }
