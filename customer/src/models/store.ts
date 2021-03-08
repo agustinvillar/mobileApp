@@ -110,7 +110,15 @@ export class Store {
   activeGift?:any;
   isNew?: boolean;
   services?: string[];
+  adminModules?: Array<AdminModule>;
 
   constructor() {
   }
 }
+
+export class AdminModule {
+  id: string;
+  name: string;
+
+  constructor() {}
+} 

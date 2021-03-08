@@ -121,7 +121,8 @@ export class PayTACheckoutPage {
     
     this.payMethod = Enums.PaymentType.TARJETA;
     this.orderType = this.isBooking ? Enums.orderType.Reserva : Enums.orderType.TakeAway;
-    this.allowDelivery = !this.isBooking && !this.immediateTA && !this.marketPlace;
+    this.allowDelivery = !this.isBooking && !this.immediateTA && !this.marketPlace && 
+      this.storeProvider.hasModule(this.store, Enums.StoreModules.DELIVERY);
     if (!this.takeAwayOpening.extras) {
       this.takeAwayOpening.extras = [];
     }    

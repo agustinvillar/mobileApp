@@ -97,3 +97,7 @@ export enum StoreIntegration {
     DELISOFT_2 = "Delisoft 2",
     ICG = "ICG",
 } 
+
+export enum StoreModules {
+    DELIVERY = "DELIVERY_APP"
+}
