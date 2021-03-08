@@ -36,7 +36,8 @@ const enum PAYMENT_STATUS {
 }
 const enum PAYMENT_TYPE {
   TAKE_AWAY = 'takeAway',
-  TABLE = 'tableOpening'
+  TABLE = 'tableOpening',
+  DELIVERY = 'delivery'
 }
 
 @Injectable()
@@ -161,7 +162,7 @@ export class PaymentProvider {
           status: PAYMENT_STATUS.CONFIRMED,
           totalToPay: payment.Amount,
           paymentDate: moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf(),
-          type: PAYMENT_TYPE.TAKE_AWAY,
+          type: taOpening.type === Enums.orderType.Delivery ? PAYMENT_TYPE.DELIVERY : PAYMENT_TYPE.TAKE_AWAY,
           payMethod: payment.CardBrand,
           paymentType: payment.PaymentMethod,
           expirationMonth: payment.Card.ExpirationMonth,

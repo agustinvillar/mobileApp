@@ -277,41 +277,41 @@ export class PayTACheckoutPage {
 
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       const resp = await this.takeAwayProvider.registerTakeAwayOpening(this.opening, time);
-      this.opening.id = resp.id;          
-
-      this.opening = await this.orderProvider.addOrderTa({
-        orderId: this.entityId, 
-        opening: this.opening,
-        orderType: this.orderType,
-        bookingId: this.bookingRef,
-        bookingDate: this.bookingDate,
-        guestComment: this.guestComment,
-        incremental: incremental,
-        time: time,
-        orderNum: orderNum.toString(),
-        tableNumber: this.tableNumber,
-        isMarket: this.marketPlace
-      });
-
+      this.opening.id = resp.id;      
+      
       let address;
       let hour: string = this.opening.takeAwayHour;
       if (this.orderType === Enums.orderType.Delivery) {
         const delivery = this.opening as DeliveryOpening;
         address = delivery.address;
         hour = delivery.deliveryHour;
-      }
+      }    
 
-      await this.orderProvider.addOrderFamily({
-        address: address,
-        items: this.opening.orders[0].items,
-        store: this.opening.orders[0].store,
-        openingId: this.opening.id,
-        orderType: this.orderType,
-        hour: hour,
-        bookingId: this.bookingRef,
-        bookingDate: this.bookingDate,
-        userName: this.opening.userName
-      });
+      await Promise.all([
+        this.orderProvider.addOrderTa({
+          orderId: this.entityId, 
+          opening: this.opening,
+          bookingId: this.bookingRef,
+          bookingDate: this.bookingDate,
+          guestComment: this.guestComment,
+          incremental: incremental,
+          time: time,
+          orderNum: orderNum.toString(),
+          tableNumber: this.tableNumber,
+          isMarket: this.marketPlace
+        }),  
+        this.orderProvider.addOrderFamily({
+          address: address,
+          items: this.opening.orders[0].items,
+          store: this.opening.orders[0].store,
+          openingId: this.opening.id,
+          orderType: this.opening.type,
+          hour: hour,
+          bookingId: this.bookingRef,
+          bookingDate: this.bookingDate,
+          userName: this.opening.userName
+        })
+      ]);
 
       this.cartProvider.emptyCart();
       await this.paymentProvider.addTA(this.user, this.opening, paymentId);
@@ -422,6 +422,7 @@ export class PayTACheckoutPage {
         (checkTime && this.orderType !== Enums.orderType.TakeAway) || 
         (this.orderHour && this.orderHour != "" && checkTime)
       ) {        
+        this.takeAwayOpening.type = this.orderType;
         this.takeAwayOpening.userName = this.user.name;
         this.takeAwayOpening.payMethod = this.payMethod;
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;

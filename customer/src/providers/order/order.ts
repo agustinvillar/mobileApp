@@ -321,7 +321,6 @@ export class OrderProvider {
   async addOrderTa(data: {
     orderId: string, 
     opening: TakeAwayOpening | DeliveryOpening, 
-    orderType: orderType, 
     bookingId: string, 
     bookingDate: string, 
     guestComment: string, 
@@ -342,7 +341,7 @@ export class OrderProvider {
       id: order.id,
       userId: this.userId,
       tableOpeningId: data.opening.id,
-      orderType: data.orderType,      
+      orderType: data.opening.type,      
       items: order.items,      
       bookingId: data.bookingId || 0,
       madeAt: nowFormatted,
@@ -350,7 +349,7 @@ export class OrderProvider {
       userPhone: data.opening.userPhone || null,
       updatedAt: data.incremental,
       orderNumber: data.orderNum,
-      status: data.orderType === orderType.Reserva ? orderStatus.Preparando : orderStatus.Pendiente,
+      status: data.opening.type === orderType.Reserva ? orderStatus.Preparando : orderStatus.Pendiente,
       isReviewed: false,
       store: {
         id: order.store.id,
@@ -361,7 +360,7 @@ export class OrderProvider {
       isMarket: Boolean(data.isMarket)
     }
 
-    switch (data.orderType) {
+    switch (data.opening.type) {
       case orderType.Delivery:
         const deliveryOpening = data.opening as DeliveryOpening;
         orderData.deliveryHour = deliveryOpening.deliveryHour;
@@ -381,8 +380,7 @@ export class OrderProvider {
         break;
     }
     
-    await this.afs.doc<Order>('orders/' + data.orderId).set(orderData);    
-    return Promise.resolve(data.opening);
+    await this.afs.doc<Order>('orders/' + data.orderId).set(orderData);
   }
 
   batchSendPendingToServed(orders) {

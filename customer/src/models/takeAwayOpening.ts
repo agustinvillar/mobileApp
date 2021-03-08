@@ -1,9 +1,11 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
 import { Extra } from "./extra";
+import { orderType } from "../providers/enums";
 
 export interface TakeAwayOpening {
   id?: string;
+  type?: orderType; 
   userId: string;
   storeId: string;
   observations?:string
