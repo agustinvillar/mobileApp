@@ -25,9 +25,7 @@ import { Payment } from '../../models/payment';
 import { ItemProvider } from '../../providers/item/item';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { NotificationProvider } from '../../providers/notification/notification';
-import { TableOpening } from '../../models/tableOpening';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 
@@ -37,6 +35,12 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 })
 export class OrdersPage {
   readonly DEFAULT_STORE_LOGO: string = DEFAULT_STORE_LOGO;
+  readonly orderStatus = Enums.orderStatus;
+  readonly orderTypes = Enums.orderType;
+  readonly filters = {
+    takeAway: 'takeAway',
+    restaurant: 'restaurant'
+  };
 
   public orders: Array<Order>;
   public filteredOrders: Array<Order>;
@@ -45,14 +49,8 @@ export class OrdersPage {
   payments: Payment[];
   ordersSub: Subscription;
   orderDiff: any;
-  orderStatus = Enums.orderStatus;
-  orderTypes = Enums.orderType;
   orderTime: any;
   timeNow: any;
-  readonly filters = {
-    takeAway: 'takeAway',
-    restaurant: 'restaurant'
-  };
   orderFilter: string = this.filters.takeAway;
   shownDescriptions: Array<string> = [];
   isTable: boolean = false;
@@ -266,11 +264,11 @@ export class OrdersPage {
       });
       this.filteredTakeAwayOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType !== this.orderTypes.Mesa && !order.deleted;
       });
       this.filteredTableOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType != this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType === this.orderTypes.Mesa && !order.deleted;
       });
     }
   }
@@ -331,10 +329,10 @@ export class OrdersPage {
         this.checkTime(order);
       });
       this.filteredTakeAwayOrders = this.orders.filter(order => {
-        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType !== this.orderTypes.Mesa && !order.deleted;
       });
       this.filteredTableOrders = this.orders.filter(order => {
-        return order.orderType != this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType === this.orderTypes.Mesa && !order.deleted;
       });
     }
   }
