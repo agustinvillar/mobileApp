@@ -64,7 +64,7 @@ export class CartProvider {
   }
 
   // add item to cart
-  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean) {
+  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean, fromMarket: any) {
     let itemFound = false;
     if(!item.priceWithDiscount){
       item.priceWithDiscount = item.price;
@@ -95,37 +95,33 @@ export class CartProvider {
     // if item can not be found, add item object to cart
     if (!itemFound) {
       let subtotal;
-      if (itemIsTA && item.priceTA && item.priceTA>0) {
-        subtotal = item.priceTA;
-        if(item.promotions && item.promotions.activated){
-          subtotal = item.priceWithDiscountTA
-        }
-        else{
-          if(store && store.categoryStore){
-            let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-            if(cat.promotions && cat.promotions.activated){
-                subtotal = item.priceWithDiscountTA
-            }
-          }
-        }
-      } else {
-        subtotal = item.price;
-        if(item.promotions && item.promotions.activated){
-          subtotal = item.priceWithDiscount;
-        }
-        else{
-          if(store && store.categoryStore){
-            let cat = store.categoryStore.find(cate => cate.id == item.categoryId);
-            if(cat.promotions && cat.promotions.activated){
-                subtotal = item.priceWithDiscount
-            }
-          }
-        }
+      if(itemIsTA && !fromMarket && item.priceTA && item.priceTA>0){
+        subtotal = Number(item.priceTA);
+        if(item.priceTA == item.priceWithDiscountTA)
+          subtotal = Number(item.priceTA);
+        else if(item.priceTA > item.priceWithDiscountTA)
+          subtotal = Number(item.priceWithDiscountTA);
+      }
+      else if(fromMarket){
+        subtotal = Number(item.priceTA);
+        if(item.priceTA == item.priceWithDiscountMarket)
+          subtotal = Number(item.priceTA);
+        else if(item.priceTA > item.priceWithDiscountMarket)
+          subtotal = Number(item.priceWithDiscountMarket);
+      }
+      else{
+        subtotal = Number(item.price);
+        if(item.price == item.priceWithDiscount)
+          subtotal = Number(item.price);
+        else if(item.price > item.priceWithDiscount)
+          subtotal = Number(item.priceWithDiscount);
       }
       if (options && options.length) {
-        options.forEach(opt => {
-          subtotal +=( Number(opt.price) *  Number(opt.qty));
-        });
+        for (let i = 0; i < options.length; i++) {
+          const opt = options[i];
+          if(opt.qty > 0 && Number(opt.price) > 0)
+            subtotal += (Number(opt.price) * opt.qty);
+        }
       }
 
       if (!store.logoImage) {
@@ -138,9 +134,13 @@ export class CartProvider {
           logoImage: store.logoImage
         };
       }
-      
-      const price = (itemIsTA && item.priceTA && item.priceTA>0) ? item.priceTA : item.price;
-      
+      let price;
+      if(itemIsTA && item.priceTA && item.priceTA>0){
+        price = Number(item.priceTA);
+      }
+      else{
+        price = Number(item.price);
+      }
       this.cart.items.push(
         {
           id: item.id,
