@@ -38,41 +38,41 @@ export class RecommendedItemsComponent {
 
   ngOnInit() {
     setTimeout(async () => {
-      let promotions;
       if (!this.stores) return;
       if (this.stores.length > 1) {
         this.recommendedItems = await this.itemProvider.getHomeRecommended(this.stores, this.quantity, this.userProvider.getCurrentUser(), this.userProvider.getNavigation());
         if (this.recommendedItems) {
           for (let i = 0; i < this.recommendedItems.length; i++) {
+            let promotions = null;
             const recommended = this.recommendedItems[i];
             recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
             let store = await this.stores.find(s => s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
             if (recommended.promotions && recommended.promotions.activated)
-              this.calculatePriceIfDiscount(recommended, recommended.promotions);
+              promotions = recommended.promotions
             else if (recommended.categoryStore && recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated)
-              this.calculatePriceIfDiscount(recommended, recommended.categoryStore.promotions);
+              promotions = recommended.categoryStore.promotions;
             else if (store && store.generalPromotion && store.generalPromotion.activated) {
               recommended.hasStoreActivePromotion = true;
-              this.calculatePriceIfDiscount(recommended, store.generalPromotion);
+              promotions = store.generalPromotion;
             }
-            else {
-              this.calculatePriceIfDiscount(recommended, null);
-            }
+            this.calculatePriceIfDiscount(recommended, promotions)
           }
         }
       } else {
         this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation());
         if (this.recommendedItems) {
           for (let i = 0; i < this.recommendedItems.length; i++) {
+            let promotions = null;
             const recommended = this.recommendedItems[i];
             recommended.categoryStore = this.stores[0].categoryStore.find(c => c.id == recommended.categoryId);
             let store = await this.stores.find(s => s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
             if (recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated)
-              this.calculatePriceIfDiscount(recommended, recommended.categoryStore.promotions);
+              promotions = recommended.categoryStore.promotions;
             else if (store && store.generalPromotion && store.generalPromotion.activated) {
               recommended.hasStoreActivePromotion = true;
-              this.calculatePriceIfDiscount(recommended, store.generalPromotion);
+              promotions = store.generalPromotion;
             }
+            this.calculatePriceIfDiscount(recommended, promotions);
           }
         }
       }
