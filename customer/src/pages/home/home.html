@@ -23,8 +23,15 @@
       (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch()" margin-bottom>
     </ion-searchbar>
 
-    <recommendedItems *ngIf="navigation != 3 && !searchTerm && processedStoreList" [stores]="processedStoreList"
-      [quantity]="RECOMMENDED_QUANTITY" [options]="recommendedOptions">
+    <recommendedItems
+      *ngIf="navigation != 3 && !searchTerm && processedStoreList"
+      [stores]="processedStoreList"
+      [quantity]="RECOMMENDED_QUANTITY"
+      [options]="recommendedOptions"
+      [isTakeAway]="navigation == 2"
+      [isBooking]="(navigation == 0 || navigation == 1)"
+      [isMarket]="navigation == 3"
+    >          
     </recommendedItems>
 
     <div class="promos-div">

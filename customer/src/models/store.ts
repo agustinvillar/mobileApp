@@ -41,6 +41,7 @@ export class Store {
   feedbackCount?: number;
   hasActivePromotions?: boolean;
   hasAvailability?: boolean;
+  generalPromotion?: any;
   id?: string;
   inProduction?:boolean;
   inProductionAt?:string;

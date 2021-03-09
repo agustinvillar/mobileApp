@@ -310,4 +310,8 @@ export class CartPage {
   hideLoader() {
     this.loadingProvider.dismiss();
   }
+
+  returnItemTotal(total){
+    return Number(total).toFixed(2);
+  }
 }

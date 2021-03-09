@@ -56,7 +56,8 @@ export class HomePage {
   readonly RECOMMENDED_QUANTITY: number = 10;
   readonly recommendedOptions = {
     mainTitle: "nuestras recomendaciones:",
-    showStore: true
+    showStore: true,
+    showPrice: true
   };
 
   // slides for slider
@@ -878,6 +879,7 @@ export class HomePage {
     for (let i = 0; i < this.filteredStoreList.length; i++) {
       let storePushed = false;
       const store: Store = this.filteredStoreList[i];
+      store.activePromotion = null;
 
       // search for active coupons
       if (this.offerCuponProvider.hasActiveCoupons(store)) {
@@ -904,42 +906,95 @@ export class HomePage {
           let categories = [];
           for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
             const cats = storePreloadedMenu.categories[l];
-            let categoryFind = store.categoryStore.find(c => c.id == cats.catId)
-            categories.push(categoryFind);
-            if (!storePushed) {
+            if(cats.promotions && cats.promotions.storeId == store.id){
+              categories.push(cats);
+            }
+            if(!storePushed){
               for (let z = 0; z < cats.items.length; z++) {
                 const item = cats.items[z];
                 let itemFound = this.itemList.find(i => i.id == item.id);
-                if (itemFound && itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
-                  this.promoStores.push(store);
-                  store.activePromotion = itemFound.promotions;
-                  storePushed = true;
-                  break;
+                if(itemFound && itemFound.promotions && itemFound.promotions.activated && itemFound.isActive){
+                  if (itemFound.promotions.takeAway && this.navigation == 2) {
+                    this.promoStores.push(store);
+                    store.activePromotion = itemFound.promotions;
+                    storePushed = true;
+                    break;
+                  }
+                  else if(itemFound.promotions.table && (this.navigation == 0 || this.navigation == 1) && !storePushed){
+                    this.promoStores.push(store);
+                    store.activePromotion = itemFound.promotions;
+                    storePushed = true;
+                    break;
+                  }
+                  else if(itemFound.promotions.market && this.navigation == 3 && !storePushed){
+                    this.promoStores.push(store);
+                    store.activePromotion = itemFound.promotions;
+                    storePushed = true;
+                    break;
+                  }
                 }
               }
             }
           }
-          if (categories[0] && !storePushed) {
-            for (let n = 0; n < categories[0].length; n++) {
-              const cat = categories[0][n];
-              if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed) {
-                this.promoStores.push(store);
-                store.activePromotion = cat.promotions;
-                storePushed = true;
-                break;
+          if (categories && !storePushed) {
+            for (let n = 0; n < categories.length; n++) {
+              const cat = categories[n];
+              if(cat.promotions && cat.promotions.activated){
+                if (cat.promotions.takeAway && this.navigation == 2) {
+                  this.promoStores.push(store);
+                  store.activePromotion = cat.promotions;
+                  storePushed = true;
+                }
+                else if(cat.promotions.table && (this.navigation == 0 || this.navigation == 1) && !storePushed){
+                  this.promoStores.push(store);
+                  store.activePromotion = cat.promotions;
+                  storePushed = true;
+                }
+                else if(cat.promotions.market && this.navigation == 3 && !storePushed){
+                  this.promoStores.push(store);
+                  store.activePromotion = cat.promotions;
+                  storePushed = true;
+                }
               }
             }
           }
+          if(store.generalPromotion && store.generalPromotion.activated){
+            if(store.generalPromotion.takeAway && this.navigation == 2 && !storePushed){
+              this.promoStores.push(store);
+              store.activePromotion = store.generalPromotion;
+              storePushed = true;
+            }
+            else if(store.generalPromotion.table && (this.navigation == 0 || this.navigation == 1) && !storePushed){
+              this.promoStores.push(store);
+              store.activePromotion = store.generalPromotion;
+              storePushed = true;
+            }
+            else if(store.generalPromotion.market && this.navigation == 3 && !storePushed){
+              this.promoStores.push(store);
+              store.activePromotion = store.generalPromotion;
+              storePushed = true;
+            }
+          }
         }
-
       } else if (!storePushed) {
         for (let i = 0; i < store.categoryStore.length; i++) {
           const category = store.categoryStore[i];
-          if (category.promotions && category.promotions.activated && category.isActive !== false) {
-            this.promoStores.push(store);
-            store.activePromotion = category.promotions;
-            storePushed = true;
-            break;
+          if(category.promotions && category.promotions.activated && category.isActive){
+            if (category.promotions.takeAway && this.navigation == 2) {
+              this.promoStores.push(store);
+              store.activePromotion = category.promotions;
+              storePushed = true;
+            }
+            else if(category.promotions.table && (this.navigation == 0 || this.navigation == 1) && !storePushed){
+              this.promoStores.push(store);
+              store.activePromotion = category.promotions;
+              storePushed = true;
+            }
+            else if(category.promotions.market && this.navigation == 3 && !storePushed){
+              this.promoStores.push(store);
+              store.activePromotion = category.promotions;
+              storePushed = true;
+            }
           }
         }
 
@@ -948,11 +1003,41 @@ export class HomePage {
         if (!storePushed) {
           for (let i = 0; i < items.length; i++) {
             const item = items[i];
-            if (item.promotions && item.promotions.activated && item.isActive) {
+            if(item.promotions && item.promotions.activated && item.isActive){
+              if (item.promotions.takeAway && this.navigation == 2) {
+                this.promoStores.push(store);
+                store.activePromotion = item.promotions;
+                storePushed = true;
+              }
+              else if(item.promotions.table && (this.navigation == 0 || this.navigation == 1) && !storePushed){
+                this.promoStores.push(store);
+                store.activePromotion = item.promotions;
+                storePushed = true;
+              }
+              else if(item.promotions.market && this.navigation == 3 && !storePushed){
+                this.promoStores.push(store);
+                store.activePromotion = item.promotions;
+                storePushed = true;
+              }
+            }
+          }
+        }
+        if(!storePushed){
+          if(store.generalPromotion && store.generalPromotion.activated){
+            if(store.generalPromotion.takeAway && this.navigation == 2){
               this.promoStores.push(store);
-              store.activePromotion = item.promotions;
+              store.activePromotion = store.generalPromotion;
               storePushed = true;
-              break;
+            }
+            else if(store.generalPromotion.table && (this.navigation == 0 || this.navigation == 1) && !storePushed){
+              this.promoStores.push(store);
+              store.activePromotion = store.generalPromotion;
+              storePushed = true;
+            }
+            else if(store.generalPromotion.market && this.navigation == 3 && !storePushed){
+              this.promoStores.push(store);
+              store.activePromotion = store.generalPromotion;
+              storePushed = true;
             }
           }
         }

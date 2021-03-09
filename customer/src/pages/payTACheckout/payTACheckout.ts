@@ -40,6 +40,7 @@ import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
 import { HoursModalPage } from '../hoursModal/hoursModal';
 import { DeliveryOpening } from '../../models/deliveryOpening';
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -200,7 +201,7 @@ export class PayTACheckoutPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-      this.nav.push(HomePage, { market: this.marketPlace });
+      this.nav.setPages([{ page: HomeSelectorPage }, { page: HomePage, params: { market: this.marketPlace } }])
     }
   }
 
