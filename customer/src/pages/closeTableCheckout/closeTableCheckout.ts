@@ -503,7 +503,7 @@ export class CloseTableCheckoutPage {
         }
       } catch (e) {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+        if (e != 'VALIDATION_FAILED') this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
         if (e) this.logError(e, 'closeTable CT493', this.tableOpening);
       }
     })
