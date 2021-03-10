@@ -397,57 +397,65 @@ export class PayTACheckoutPage {
     }
   }
 
-  validatePayMethod(): boolean {
+  validatePayMethod() {
     if (this.cards && this.cards.length == 0) {
-      this.commonCodeProvider.buttonClickedFalse();
-      this.swalProvider.showInfo(error.ERROR_NO_CARDS, 'error');
+      throw { errorMsg: error.ERROR_NO_CARDS };
     } else if (this.payMethod == undefined || this.payMethod.length == 0) {
-      this.commonCodeProvider.buttonClickedFalse();
-      this.swalProvider.showInfo(error.ERROR_SELECT_PAYMENT_METHOD, 'error');
+      throw { errorMsg: error.ERROR_SELECT_PAYMENT_METHOD };
     } else if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
-      this.commonCodeProvider.buttonClickedFalse();
-      this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
-    } else {
-      return true;
+      throw { errorMsg: error.ERROR_SELECT_CARD };
     }
-    return false;
+  }
+
+  async validate() {
+    if (this.takeAwayOpening.paySurcharge) this.validatePayMethod();    
+
+    if (this.orderType === Enums.orderType.Delivery && !this.deliveryAddress) 
+      throw { errorMsg: error.ERROR_NO_ADDRESS };    
+    
+    if (!this.immediateTA && !this.isBooking) {
+      const checkTime = await this.checkTime(); 
+      if (!checkTime || !this.orderHour) {
+        if (!this.orderHour || this.orderHour == "") this.errorText = error.ERROR_MUST_INDICATE_TIME;        
+        throw { errorMsg: this.errorText };
+      }
+    }
   }
 
   buy() {
     this.commonCodeProvider.clickButtonCall(async () => {
-      if (this.takeAwayOpening.paySurcharge && !this.validatePayMethod()) return;
-
-      this.isBooking ?
-        this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
-        this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
-      
-      if (!this.immediateTA && !this.isBooking) {
-        const checkTime = await this.checkTime(); 
-        if (!checkTime || !this.orderHour) {
-          if (!this.orderHour || this.orderHour == "") this.errorText = error.ERROR_MUST_INDICATE_TIME;
-          this.commonCodeProvider.buttonClickedFalse();
-          return this.swalProvider.showInfo(this.errorText, 'error');
+      try {
+        await this.validate();
+  
+        this.isBooking ?
+          this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
+          this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
+  
+        this.takeAwayOpening.type = this.orderType;
+        this.takeAwayOpening.userName = this.user.name;
+        this.takeAwayOpening.payMethod = this.payMethod;
+        this.takeAwayOpening.storeLogoImage = this.store.logoImage;
+        this.calculateTotalToPay();
+  
+        if (this.orderType !== Enums.orderType.Delivery) {
+          this.takeAwayOpening.takeAwayHour = this.orderHour;
+          this.opening = this.takeAwayOpening;
+        } else {
+          this.deliveryOpening = this.commonCodeProvider.cloneObject(this.takeAwayOpening) as DeliveryOpening;
+          this.deliveryOpening.deliveryHour = this.deliveryHour;
+          this.deliveryOpening.address = this.deliveryAddress;
+          this.opening = this.deliveryOpening;
         }
-      }
+        
+        this.opening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
 
-      this.takeAwayOpening.type = this.orderType;
-      this.takeAwayOpening.userName = this.user.name;
-      this.takeAwayOpening.payMethod = this.payMethod;
-      this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-      this.calculateTotalToPay();
-
-      if (this.orderType !== Enums.orderType.Delivery) {
-        this.takeAwayOpening.takeAwayHour = this.orderHour;
-        this.opening = this.takeAwayOpening;
-      } else {
-        this.deliveryOpening = this.commonCodeProvider.cloneObject(this.takeAwayOpening) as DeliveryOpening;
-        this.deliveryOpening.deliveryHour = this.deliveryHour;
-        this.deliveryOpening.address = this.deliveryAddress;
-        this.opening = this.deliveryOpening;
+      } catch(error) {
+        this.commonCodeProvider.buttonClickedFalse();
+        if (error && error.errorMsg)
+          return this.swalProvider.showInfo(error.errorMsg, 'error');      
+        this.logError('buy B42', error);
       }
-      
-      this.opening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
-    })
+    });
   }
 
   async backToStart() {
