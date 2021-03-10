@@ -453,6 +453,7 @@ export class PayTACheckoutPage {
         this.commonCodeProvider.buttonClickedFalse();
         if (error && error.errorMsg)
           return this.swalProvider.showInfo(error.errorMsg, 'error');      
+        this.swalProvider.showInfo(error.ERROR_TRY_AGAIN, 'error');      
         this.logError('buy B42', error);
       }
     });
