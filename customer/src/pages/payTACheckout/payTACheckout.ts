@@ -1,5 +1,5 @@
 import { DiscountType } from './../../providers/API/model/PaymentForEmail';
-import { API_URL, ASAP_STRING } from './../../providers/constants';
+import { API_URL, ASAP_STRING, DELIVERY_DELAY_MINS, DELIVERY_INTERVALS } from './../../providers/constants';
 import { PaymentType, PaymentOrderType } from './../../providers/enums';
 import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -417,39 +417,36 @@ export class PayTACheckoutPage {
     this.commonCodeProvider.clickButtonCall(async () => {
       if (this.takeAwayOpening.paySurcharge && !this.validatePayMethod()) return;
 
-      const checkTime = await this.checkTime(); //todo check delivery time
       this.isBooking ?
         this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
         this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
-
-      if (
-        this.immediateTA || 
-        (checkTime && this.orderType !== Enums.orderType.TakeAway) || 
-        (this.orderHour && this.orderHour != "" && checkTime)
-      ) {        
-        this.takeAwayOpening.type = this.orderType;
-        this.takeAwayOpening.userName = this.user.name;
-        this.takeAwayOpening.payMethod = this.payMethod;
-        this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-        this.calculateTotalToPay();
-
-        if (this.orderType !== Enums.orderType.Delivery) {
-          this.takeAwayOpening.takeAwayHour = this.orderHour;
-          this.opening = this.takeAwayOpening;
-        } else {
-          this.deliveryOpening = this.commonCodeProvider.cloneObject(this.takeAwayOpening) as DeliveryOpening;
-          this.deliveryOpening.deliveryHour = this.deliveryHour;
-          this.deliveryOpening.address = this.deliveryAddress;
-          this.opening = this.deliveryOpening;
+      
+      if (!this.immediateTA && !this.isBooking) {
+        const checkTime = await this.checkTime(); 
+        if (!checkTime || !this.orderHour) {
+          if (!this.orderHour || this.orderHour == "") this.errorText = error.ERROR_MUST_INDICATE_TIME;
+          this.commonCodeProvider.buttonClickedFalse();
+          return this.swalProvider.showInfo(this.errorText, 'error');
         }
-        
-        this.opening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
-      } else {
-        if (!this.orderHour || this.orderHour == "")
-          this.errorText = error.ERROR_MUST_INDICATE_TIME;
-        this.commonCodeProvider.buttonClickedFalse();
-        this.swalProvider.showInfo(this.errorText, 'error');
       }
+
+      this.takeAwayOpening.type = this.orderType;
+      this.takeAwayOpening.userName = this.user.name;
+      this.takeAwayOpening.payMethod = this.payMethod;
+      this.takeAwayOpening.storeLogoImage = this.store.logoImage;
+      this.calculateTotalToPay();
+
+      if (this.orderType !== Enums.orderType.Delivery) {
+        this.takeAwayOpening.takeAwayHour = this.orderHour;
+        this.opening = this.takeAwayOpening;
+      } else {
+        this.deliveryOpening = this.commonCodeProvider.cloneObject(this.takeAwayOpening) as DeliveryOpening;
+        this.deliveryOpening.deliveryHour = this.deliveryHour;
+        this.deliveryOpening.address = this.deliveryAddress;
+        this.opening = this.deliveryOpening;
+      }
+      
+      this.opening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
     })
   }
 
@@ -519,11 +516,17 @@ export class PayTACheckoutPage {
 
   checkTime() {
     return new Promise<any>(async (resolve, reject) => {
-      if (this.orderType !== Enums.orderType.TakeAway) return resolve(true);
-      
       this.errorText = "";
+      if (
+        this.orderType === Enums.orderType.Reserva || 
+        (this.orderType === Enums.orderType.Delivery && this.deliveryHour === ASAP_STRING)
+      ) {
+        return resolve(true);
+      }
+            
+      const hour = this.orderType === Enums.orderType.Delivery ? this.deliveryHour : this.orderHour;
       const time = await this.generalProvider.getServerTime();
-      const res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
+      const res = this.commonCodeProvider.checkTaTime(time, this.store, hour);
       if (!res.result) {
         await this.loadingProvider.dismiss();
         this.errorText = res.message;
@@ -620,20 +623,45 @@ export class PayTACheckoutPage {
     }
   }
 
-  showHours() {
+  async showHours() {
+    await this.loadingProvider.present();
+    const hours = await this.getDeliveryHours();
+
     const hoursModal = this.modalCtrl.create(
       HoursModalPage,
       {
         enableBackdropDismiss: true,
-        hours: ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'], // todo delivery hours
+        hours: hours,
         selectedHour: this.deliveryHour,
         showASAP: true
       },
       { cssClass: 'modal-bottom' }
     );
+    this.loadingProvider.dismiss();
     hoursModal.present();
 
-    hoursModal.onDidDismiss((deliveryHour: string) => this.deliveryHour = deliveryHour);
+    hoursModal.onDidDismiss(async (deliveryHour: string) => {
+      this.deliveryHour = deliveryHour;
+      if (this.deliveryHour !== ASAP_STRING) {
+        await this.loadingProvider.present();
+        await this.checkTime();
+        this.loadingProvider.dismiss();
+      }
+    });
+  }
+
+  async getDeliveryHours(): Promise<string[]> {
+    const increDate = await this.generalProvider.getServerIncrementalAndDate();
+    const startingHour = moment(increDate.Date, 'YYYY-MM-DD HH:mm').add(DELIVERY_DELAY_MINS, 'minutes').format("HH:mm");
+
+    let hours: string[] = [];
+    for (const availableHour of this.hourValues) {      
+      for (const interval of DELIVERY_INTERVALS) {
+        const hour = `${availableHour.slice(1)}:${interval}`;
+        if (hour >= startingHour) hours.push(hour);
+      }
+    }    
+    return hours;
   }
 
   logError(method: string, e: string) {

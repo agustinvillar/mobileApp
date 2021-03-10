@@ -14,7 +14,7 @@
           <h3>Elije tipo de entrega</h3>
         </ion-col>
       </ion-row>
-      <ion-row radio-group class="list-no-border order-type-row" [(ngModel)]="orderType">
+      <ion-row radio-group class="list-no-border order-type-row" [(ngModel)]="orderType" (ionChange)="checkTime()">
         <ion-item>
           <ion-label>
             <h3>Delivery</h3>
@@ -50,7 +50,7 @@
       <ion-row *ngIf="orderType === orderTypes.TakeAway">
         <ion-col no-padding>
           <ion-datetime displayFormat="HH:mm" doneText="aceptar" cancelText="cancelar" [(ngModel)]="orderHour"
-            (ionChange)="checkTime()" [hourValues]="hourValues" placeholder="Ej: 13:00 hrs" required
+            (ionChange)="checkTime()" [hourValues]="hourValues" required
             text-center>
           </ion-datetime>
         </ion-col>
