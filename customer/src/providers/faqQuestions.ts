@@ -41,9 +41,9 @@ export const data: Array<any> = [
   },
   {
     id: 9,
-    title: '¿Cómo solicito un Pedido?',
-    description: '1) Una vez instalada la App, activa la localización de tu celular para que Menoo te muestre los restaurantes más cercanos a tu ubicación.\n\n2) Selecciona la opción de Pedidos.\n\n3) Accede a la lista de restaurantes y elige el que más se adapte a tus gustos.\n\n'+
-    '4) Luego elige el menú, especifica la hora de retiro y selecciona “Pagar Pedido”.\n\n5) Seguí los pasos para el pago con tarjeta.\n\n6) Recuerda que siempre que quieras corroborar la información podrás entrar en “historial de órdenes” y luego la pestaña “pedidos” disponible en el menú desplegable en la parte superior izquierda de tu pantalla.'
+    title: '¿Cómo solicito un delivery o take away?',
+    description: '1) Una vez instalada la App, activa la localización de tu celular para que Menoo te muestre los restaurantes más cercanos a tu ubicación.\n\n2) Selecciona la opción de Delivery y Take Away.\n\n3) Accede a la lista de restaurantes y elige el que más se adapte a tus gustos.\n\n'+
+    '4) Luego elige el menú, especifica la hora de retiro y selecciona “pagar pedido”.\n\n5) Seguí los pasos para el pago con tarjeta.\n\n6) Recuerda que siempre que quieras corroborar la información podrás entrar en “historial de órdenes” y luego la pestaña “pedidos” disponible en el menú desplegable en la parte superior izquierda de tu pantalla.'
   },
   {
     id: 10,
