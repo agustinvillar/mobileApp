@@ -341,6 +341,7 @@ export class PayTACheckoutPage {
         await this.deliSoftProvider.sendOrderToDeliSoft1({
           orderId: this.entityId,
           type: orderType,
+          storeId: this.store.id,
         });
       }
 

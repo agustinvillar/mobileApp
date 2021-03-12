@@ -17,6 +17,7 @@ export class DeliSoftProvider {
     async sendOrderToDeliSoft1(data: {
         orderId: string,
         type: orderType,
+        storeId: string,
     }) {
         try {
             const token = await this.generalProvider.getJsonWebToken();
@@ -24,6 +25,7 @@ export class DeliSoftProvider {
             const body = {
                 orderId: data.orderId,
                 typeOrder: data.type,
+                storeId: data.storeId,
             };
             const options = {
                 headers: new HttpHeaders()
