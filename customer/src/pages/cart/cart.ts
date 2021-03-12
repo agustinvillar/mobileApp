@@ -155,6 +155,7 @@ export class CartPage {
   }
 
   async buy() {
+    this.analyticsProvider.logButtonClicked('mn_pressedConfirmBtn', 'CART');
     try {
       const swal = await this.swalProvider.showGeneric({
         title: `¿Deseas finalizar el pedido?`,

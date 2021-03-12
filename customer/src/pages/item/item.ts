@@ -21,6 +21,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { RestoMenuByType } from '../../models/restoMenuByType';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { Market } from '../../models/market';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -62,7 +63,8 @@ export class ItemPage {
     public cartProvider: CartProvider, public platform: Platform, public events: Events,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider,
-    private commonCodeProvider: CommonCodeProvider, public photoViewer: PhotoViewer
+    private commonCodeProvider: CommonCodeProvider, public photoViewer: PhotoViewer,
+    public analyticsProvider: AnalyticsProvider
   ) {
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
@@ -150,6 +152,8 @@ export class ItemPage {
       if (this.guestComment == undefined || this.guestComment == null) {
         this.guestComment = '';
       }
+      if(this.isTakeAway && !this.isBooking)
+        this.analyticsProvider.logButtonClicked('mn_addItemTA', 'ITEM');
       this.updatePriceTotal();
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking), this.marketPlace);
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
