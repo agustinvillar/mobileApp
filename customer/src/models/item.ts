@@ -20,6 +20,7 @@ export class Item {
   promotions?: CategoryPromotions;
   priceWithDiscount?: number;
   priceWithDiscountTA?: number;
+  priceWithDiscountMarket?: number;
   priceTA?: number;
   stock?: number;
   soldCount?: number;
@@ -32,7 +33,8 @@ export class Item {
   softId?: string;
   recommended?: boolean;
   resizedThumbnail?: string;
-  categoryStore?: CategoryStore; 
+  categoryStore?: CategoryStore;
+  hasStoreActivePromotion?: boolean; 
   constructor() {
   }
 }

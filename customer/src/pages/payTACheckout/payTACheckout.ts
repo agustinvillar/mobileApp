@@ -39,6 +39,7 @@ import { ApprateProvider } from '../../providers/apprate/apprate';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -85,7 +86,7 @@ export class PayTACheckoutPage {
   discounts: Discount[];
   loadingDiscounts: boolean;
   tableNumber?: string;
-  alreadyAskedForNumber?:boolean;
+  alreadyAskedForNumber?: boolean;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -190,7 +191,7 @@ export class PayTACheckoutPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-      this.nav.push(HomePage, { market: this.marketPlace });
+      this.nav.setPages([{ page: HomeSelectorPage }, { page: HomePage, params: { market: this.marketPlace } }])
     }
   }
 
@@ -267,6 +268,10 @@ export class PayTACheckoutPage {
   ionViewWillLeave() {
     if (this.subscription) this.subscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
+  }
+
+  toFixed(number) {
+    return Number(number).toFixed(2);
   }
 
   blurEvent(ev) {
@@ -348,7 +353,6 @@ export class PayTACheckoutPage {
     // fix temporal para no controlar teléfono en TA
 
     //REEMPLAZAR EN IF THIS.USER.PHONE POR THIS.USER.phoneVerified
-
     if (this.user.phone || this.immediateTA || this.marketPlace) {
       if (this.marketPlace && this.store.marketAskTableNumber && !this.tableNumber && !this.alreadyAskedForNumber) {
         const swal = await this.swalProvider.showGeneric({
@@ -367,7 +371,7 @@ export class PayTACheckoutPage {
         if (swal.value) {
           this.tableNumber = swal.value;
           this.buy();
-        }else{
+        } else {
           this.alreadyAskedForNumber = true;
           this.buy();
         }
@@ -394,22 +398,24 @@ export class PayTACheckoutPage {
 
   buy() {
     this.commonCodeProvider.clickButtonCall(async () => {
-
+      this.loadingProvider.present();
       if (this.takeAwayOpening.paySurcharge) {
         if (this.cards && this.cards.length == 0) {
           this.commonCodeProvider.buttonClickedFalse();
+          this.loadingProvider.dismiss();
           return this.swalProvider.showInfo(error.ERROR_NO_CARDS, 'error');
         }
         if (this.payMethod == undefined || this.payMethod.length == 0) {
           this.commonCodeProvider.buttonClickedFalse();
+          this.loadingProvider.dismiss();
           return this.swalProvider.showInfo(error.ERROR_SELECT_PAYMENT_METHOD, 'error');
         }
         if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
           this.commonCodeProvider.buttonClickedFalse();
+          this.loadingProvider.dismiss();
           return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
         }
       }
-
       const checkTime = await this.checkTime();
       this.isBooking ?
         this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
@@ -421,15 +427,14 @@ export class PayTACheckoutPage {
         this.takeAwayOpening.payMethod = this.payMethod;
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
         this.calculateTotalToPay();
-
-        this.takeAwayOpening.paySurcharge ?
-          this.payWithCard() :
-          this.payWithCoupon();
+        this.takeAwayOpening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
+        this.loadingProvider.dismiss();
       } else {
         if (!this.orderHour || this.orderHour == "")
           this.errorText = error.ERROR_MUST_INDICATE_TIME;
         this.commonCodeProvider.buttonClickedFalse();
         this.swalProvider.showInfo(this.errorText, 'error');
+        this.loadingProvider.dismiss();
       }
     })
   }
