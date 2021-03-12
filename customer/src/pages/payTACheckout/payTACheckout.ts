@@ -296,7 +296,7 @@ export class PayTACheckoutPage {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       const resp = await this.takeAwayProvider.registerTakeAwayOpening(this.takeAwayOpening, time);
       this.takeAwayOpening.id = resp.id;
-      const orderType: Enums.orderType = !this.isBooking ? this.marketPlace ? Enums.orderType.Mercado : Enums.orderType.TakeAway : Enums.orderType.Reserva;
+      const orderType: Enums.orderType = !this.isBooking ? Enums.orderType.TakeAway : Enums.orderType.Reserva;
 
       const incremental = await this.generalProvider.getServerIncremental();
       const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
@@ -340,7 +340,7 @@ export class PayTACheckoutPage {
       if (this.deliSoftProvider.isDeliSoft1(this.store)) {
         await this.deliSoftProvider.sendOrderToDeliSoft1({
           orderId: this.entityId,
-          type: orderType,
+          type:  !this.isBooking ? this.marketPlace ? Enums.orderType.Mercado : Enums.orderType.TakeAway : Enums.orderType.Reserva,
           storeId: this.store.id,
         });
       }
