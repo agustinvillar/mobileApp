@@ -85,4 +85,8 @@ export class ModalReceiptDetailsPage {
       this.viewCtrl.dismiss();
     });
   }
+
+  returnItemTotal(total){
+   return Number(total).toFixed(2);
+  }
 }

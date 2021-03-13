@@ -16,6 +16,10 @@ import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { CartPage } from '../cart/cart';
+import { RestoMenu } from '../../models/restoMenu';
+import { CategoryProvider } from '../../providers/category/category';
+import { RestoMenuByType } from '../../models/restoMenuByType';
+import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { Market } from '../../models/market';
 
 
@@ -50,8 +54,8 @@ export class ItemPage {
   hasImage: boolean;
   priceTotal: number;
   dishesQuantity: Array<{ show: boolean }> = [{ show: true }];
-
-
+  isMarket: boolean;
+  isTable: boolean;
 
   constructor(
     public nav: NavController, public alertController: AlertController, public navParams: NavParams,
@@ -66,45 +70,18 @@ export class ItemPage {
       }
     })
     this.loadingProvider.dismiss();
+    this.store = this.navParams.get('store');
     this.item = navParams.get('item');
     this.hasImage = this.itemProvider.hasImage(this.item);
     this.itemOptions = this.commonCodeProvider.cloneArray(this.item.options)
     this.loadActiveOptionsAndQty();
-    this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.recommendedOptions["isTA"] = this.isTakeAway;
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     this.immediateTA = navParams.get('immediateTA');
     this.marketPlace = navParams.get('market');
-    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
-      let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-      if (cat.promotions && cat.promotions.activated) {
-        this.priceTotal = this.item.priceWithDiscountTA;
-      }
-      else {
-        if (this.item.promotions && this.item.promotions.activated) {
-          this.priceTotal = this.item.priceWithDiscountTA
-        }
-        else {
-          this.priceTotal = this.item.priceTA;
-        }
-      }
-    }
-    else {
-      let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-      if (cat.promotions && cat.promotions.activated) {
-        this.priceTotal = this.item.priceWithDiscount;
-      }
-      else {
-        if (this.item.promotions && this.item.promotions.activated) {
-          this.priceTotal = this.item.priceWithDiscount
-        }
-        else {
-          this.priceTotal = this.item.price;
-        }
-      }
-    }
+    this.isTable = navParams.get('tableOpeningFamily');
     this.checkAvailableItem();
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -135,6 +112,10 @@ export class ItemPage {
       this.cartProvider.emptyCart();
       this.nav.popToRoot();
     }
+  }
+
+  async ionViewWillLoad(){
+    this.loadPriceTotal();
   }
 
   async ionViewWillEnter() {
@@ -170,7 +151,7 @@ export class ItemPage {
         this.guestComment = '';
       }
       this.updatePriceTotal();
-      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking));
+      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment, (this.isTakeAway && !this.isBooking), this.marketPlace);
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.goToCart();
     } catch (error) {
@@ -181,7 +162,7 @@ export class ItemPage {
   }
 
   goToCart() {
-    let data = { isTakeAway: this.isTakeAway, store: this.store,market:this.marketPlace, immediateTA: this.immediateTA };
+    let data = { isTakeAway: this.isTakeAway, store: this.store, market:this.marketPlace, immediateTA: this.immediateTA };
     if (this.isBooking) {
       data["isBooking"] = true;
       data["bookingRef"] = this.bookingRef;
@@ -197,50 +178,49 @@ export class ItemPage {
   }
 
   updatePriceTotal() {
-    if (this.isTakeAway && !this.isBooking && this.item.priceTA && this.item.priceTA > 0) {
-      this.priceTotal = this.item.priceTA;
-      if (this.item.promotions && this.item.promotions.activated) {
-        this.priceTotal = this.item.priceWithDiscountTA;
-      }
-      else {
-        let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-        if (cat.promotions && cat.promotions.activated) {
-          this.priceTotal = this.item.priceWithDiscountTA;
-        }
-      }
+    if (this.isTakeAway && !this.isBooking && !this.marketPlace && this.item.priceTA && this.item.priceTA > 0) {
+      if(this.item.priceTA == this.item.priceWithDiscountTA)
+        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+      else if(this.item.priceTA > this.item.priceWithDiscountTA)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
     }
-    else if (!this.isTakeAway || this.isBooking || !this.item.priceTA || this.item.priceTA <= 0) {
-      this.priceTotal = this.item.price;
-      if (this.item.promotions && this.item.promotions.activated) {
-        this.priceTotal = this.item.priceWithDiscount;
-      }
-      else {
-        let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-        if (cat.promotions && cat.promotions.activated) {
-          this.priceTotal = this.item.priceWithDiscount;
-        }
-      }
+    else if ((!this.isTakeAway && !this.marketPlace)|| this.isBooking || this.isTable || !this.item.priceTA || this.item.priceTA <= 0) {
+      if(this.item.price == this.item.priceWithDiscount)
+        this.priceTotal = Number(Number(this.item.price).toFixed(2));
+      else if(this.item.price > this.item.priceWithDiscount)
+        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
+    }
+    else if(this.marketPlace){
+      if(this.item.priceTA == this.item.priceWithDiscountMarket)
+        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+      else if(this.item.priceTA > this.item.priceWithDiscountMarket)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountMarket).toFixed(2));
     }
     this.priceTotal = Number(this.priceTotal);
-    this.itemOptions.forEach(options => {
+    for (let i = 0; i < this.itemOptions.length; i++) {
+      const options = this.itemOptions[i];
       if (options.selectMultiple) {
-        options.options.forEach(option => {
+        for (let n = 0; n < options.options.length; n++) {
+          const option = options.options[n];
           if (options.allowsRepetition) {
             if (option.qty > 0 && Number(option.price) > 0) {
-              this.priceTotal += Number(option.price) * option.qty;
+              this.priceTotal += Number((Number(option.price) * option.qty).toFixed(2));
             }
           } else {
             if (option.checked) {
-              this.priceTotal += Number(option.price);
+              this.priceTotal += Number(Number(option.price).toFixed(2));
             }
           }
-        });
-
+        }
       } else if (options.selectedUnique) {
-        this.priceTotal += Number(options.selectedUnique.price);
+        this.priceTotal += Number(Number(options.selectedUnique.price).toFixed(2));
       }
-    });
-    this.priceTotal *= Number(this.quantity);
+    }
+    Number((this.priceTotal *= Number(this.quantity)).toFixed(2)).toFixed(2);
+  }
+
+  returnPriceTotal(){
+   return Number(this.priceTotal).toFixed(2);
   }
 
   // check si el plato sigue activo
@@ -307,6 +287,33 @@ export class ItemPage {
     }
   }
 
+  loadPriceTotal() {
+    if(this.isTakeAway && !this.marketPlace && !this.isBooking && this.item.priceTA && this.item.priceTA > 0){
+      if(this.item.priceTA > this.item.priceWithDiscountTA)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
+      else
+        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+    }
+    else if(!this.isTakeAway && (this.isBooking || this.isTable)){
+      if(this.item.price > this.item.priceWithDiscount)
+        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
+      else
+        this.priceTotal = Number(Number(this.item.price).toFixed(2));
+    }
+    else if(this.marketPlace){
+      if(this.item.priceTA > this.item.priceWithDiscountMarket)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountMarket).toFixed(2));
+      else
+        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+    }
+    else{
+      if(this.item.price > this.item.priceWithDiscount)
+        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
+      else 
+        this.priceTotal = Number(Number(this.item.price).toFixed(2))
+    }
+  }
+
   viewItemPhoto(itemThumb) {
     if (itemThumb)
       this.photoViewer.show(itemThumb, undefined, { share: false });
@@ -339,6 +346,7 @@ export class ItemPage {
       }
     }
   }
+
 
   countSelected(options) {
     let num = 0;
