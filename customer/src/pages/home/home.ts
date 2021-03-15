@@ -45,6 +45,9 @@ import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
+import { Diagnostic } from 'ionic-native';
+import { IoslocationerrorPage } from '../ioslocationerror/ioslocationerror';
+import { LocationerrorPage } from '../locationerror/locationerror';
 
 @Component({
   selector: 'page-home',
@@ -261,8 +264,22 @@ export class HomePage {
     this.keyboard.close();
   }
 
+  async checkLocationPermits(): Promise<boolean> {
+    return Boolean(await Diagnostic.isLocationEnabled() && await Diagnostic.isLocationAuthorized());
+  }
+  async showLocationError() {
+    this.hideLoader();
+    const swal = await this.swalProvider.showActivateLocation();
+    await this.nav.setRoot(LandingPage);
+    if (swal.value) {
+      this.platform.is('ios') ? this.nav.push(IoslocationerrorPage) : this.nav.push(LocationerrorPage);
+    }
+  }
+
   async ionViewWillEnter() {
-    this.showLoader();
+    this.showLoader();    
+    if (!await this.checkLocationPermits()) return this.showLocationError();
+
     this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");    
