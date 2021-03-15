@@ -265,7 +265,10 @@ export class HomePage {
   }
 
   async checkLocationPermits(): Promise<boolean> {
-    return Boolean(await Diagnostic.isLocationEnabled() && await Diagnostic.isLocationAuthorized());
+    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+      return Boolean(await Diagnostic.isLocationEnabled() && await Diagnostic.isLocationAuthorized());
+    }
+    return true;
   }
   async showLocationError() {
     this.hideLoader();
