@@ -495,6 +495,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       for (let i = 0; i < original.discounts.length; i++) {
         const discount = original.discounts[i];
         body += tableCol1 + `${discount.name}: ${tableCol2}-$U${discount.amount}</td></tr>`;
+        totalToPay -= discount.amount;
       }
     }
 
