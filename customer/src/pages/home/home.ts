@@ -45,6 +45,8 @@ import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
+import { Diagnostic } from 'ionic-native';
+import { LocationerrorPage } from '../locationerror/locationerror';
 
 @Component({
   selector: 'page-home',
@@ -261,8 +263,31 @@ export class HomePage {
     this.keyboard.close();
   }
 
+  async checkLocationPermits(): Promise<boolean> {
+    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+      return Boolean(await Diagnostic.isLocationEnabled() && await Diagnostic.isLocationAuthorized());
+    }
+    return true;
+  }
+  async showLocationError() {
+    this.hideLoader();
+    if (this.platform.is('ios')) {
+      //hotfix for showing empty list in ios
+      [ this.storesInList, this.processedStoreList, this.noStoresInList ] = [ [], [], true ];
+      this.applyViewToRestosList();
+    } else {
+      const swal = await this.swalProvider.showActivateLocation();
+      if (swal.value) {
+        await this.nav.setRoot(LandingPage);
+        this.nav.push(LocationerrorPage);
+      }
+    }
+  }
+
   async ionViewWillEnter() {
-    this.showLoader();
+    this.showLoader();    
+    if (!await this.checkLocationPermits()) return this.showLocationError();
+
     this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");    

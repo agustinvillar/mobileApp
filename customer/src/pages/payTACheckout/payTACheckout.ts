@@ -447,9 +447,11 @@ export class PayTACheckoutPage {
           this.opening = this.deliveryOpening;
         }
         
-        this.opening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
+        this.opening.paySurcharge ? await this.payWithCard() : await this.payWithCoupon();
+        this.loadingProvider.dismiss();
 
       } catch(error) {
+        this.loadingProvider.dismiss();
         this.commonCodeProvider.buttonClickedFalse();
         if (error && error.errorMsg)
           return this.swalProvider.showInfo(error.errorMsg, 'error');      

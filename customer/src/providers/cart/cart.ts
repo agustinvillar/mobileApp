@@ -336,7 +336,7 @@ export class CartProvider {
             userName: currentTableOpening.userName
           });
 
-          const store: Store = this.storeProvider.currentStore;
+          const store: Store = await this.storeProvider.getStoreById(currentTableOpening.storeId);
           this.storeProvider.updateTableNotification(store, address);
           this.adminNotificationBadgesProvider.addNotificationTableActivity(currentTableFamily.storeId);
           const familyOrders = await this.orderProvider.getAllFamilyOrdersQuery(currentTableFamily.id);
