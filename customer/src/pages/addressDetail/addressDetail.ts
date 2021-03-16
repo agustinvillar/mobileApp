@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AngularFirestore } from '@angular/fire/firestore';
 import { NavParams, ViewController } from 'ionic-angular';
 
 import { User, UserAddress } from "../../models/user";
@@ -9,7 +10,6 @@ import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from '../../providers/user/user';
-const uuidv4 = require("uuid/v4")
 
 
 @Component({
@@ -27,7 +27,7 @@ export class AddressDetailPage {
     private loadingProvider: LoadingProvider, private viewCtrl: ViewController,
     private navParams: NavParams, private swalProvider: SwalProvider,
     private formBuilder: FormBuilder, private userProvider: UserProvider,
-    private commonCodeProvider: CommonCodeProvider
+    private commonCodeProvider: CommonCodeProvider, private afs: AngularFirestore
   ) {
     this.user = this.navParams.get('user');    
     this.originalAddress = this.navParams.get('address');
@@ -91,7 +91,7 @@ export class AddressDetailPage {
   }
 
   async addAddress() {
-    this.address.id = uuidv4();
+    this.address.id = this.afs.createId();
     this.address.apartment = this.address.apartment || '';
     this.address.comments = this.address.comments || ''; 
     const addresses = this.user.addresses ? [ ...this.user.addresses, this.address ] : [ this.address ];
