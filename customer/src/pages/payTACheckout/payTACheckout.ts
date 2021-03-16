@@ -56,7 +56,7 @@ export class PayTACheckoutPage {
   cart: Cart;
   takeAway: boolean;
   takeAwayOpening: TakeAwayOpening;
-  totalToPay = 0;
+  totalToPay: number = 0;
   hideDetail: boolean = true;
   payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
   tableOpening: TableOpening;
@@ -174,7 +174,6 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-
   }
 
   ngOnInit() {
@@ -282,7 +281,7 @@ export class PayTACheckoutPage {
         }
       })
     }
-  }
+  }  
 
   async completeTakeAway(paymentId: number) {
     try {
@@ -310,7 +309,8 @@ export class PayTACheckoutPage {
         time: time,
         orderNum: orderNum,
         tableNumber: this.tableNumber,
-        isMarket: this.marketPlace
+        isMarket: this.marketPlace,
+        discountsTotal: this.getTotalDiscounts()
       });
 
       await this.orderProvider.addOrderFamily({
@@ -507,6 +507,7 @@ export class PayTACheckoutPage {
 
   calculateTotalToPay() {
     this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.surcharge);
+    this.totalToPay = Number((this.takeAwayOpening.totalToPay + this.surcharge - this.getCardDiscounts()).toFixed(2));
   }
 
   checkTime() {
@@ -571,27 +572,41 @@ export class PayTACheckoutPage {
     this.loadingProvider.dismiss();
   }
 
-  selectCreditCard() {
-    this.loadingProvider.present();
-    this.discounts = [];
-    this.loadingDiscounts = true;
-    this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
-      this.discounts = discounts;
-      this.loadingDiscounts = false;
-      this.loadingProvider.dismiss();
-    }).catch(() => {
-      this.loadingDiscounts = false;
-      this.loadingProvider.dismiss();
-    });
+  async selectCreditCard() {
+    try {
+      this.loadingProvider.present();
+      this.discounts = [];
+      this.loadingDiscounts = true;
+      this.discounts = await this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id);
+    } catch(error) {
+      const errorLog: ErrorLog = {
+        error: JSON.stringify(error),
+        userId: this.user.email,
+        page: "PayTACheckoutPage",
+        function: "selectCreditCard SCC12",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(errorLog)
+      this.logProvider.logErrors(errorLog);
+      this.logProvider.sendErrorViaEmail(errorLog);
+    }
+    this.calculateTotalToPay();
+    this.loadingDiscounts = false;
+    this.loadingProvider.dismiss();
   }
-  totalDiscounts(): number {
-    let totalDiscounts = 0.0
+  getCardDiscounts(): number {
+    let totalDiscounts = 0.0;
     if (this.discounts) {
       for (const discount of this.discounts) {
         totalDiscounts += discount.Amount;
       }
     }
     return totalDiscounts;
+  }
+
+  getTotalDiscounts(): number {
+    const totalDiscounts = Number(this.cart.discountsTotal) + Number(this.takeAwayOpening.discountAmmount) + Number(this.getCardDiscounts());
+    return Number(totalDiscounts.toFixed(2));
   }
 
   async checkCouponUse() {
