@@ -46,7 +46,6 @@ import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/nativ
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
 import { Diagnostic } from 'ionic-native';
-import { IoslocationerrorPage } from '../ioslocationerror/ioslocationerror';
 import { LocationerrorPage } from '../locationerror/locationerror';
 
 @Component({
@@ -272,10 +271,16 @@ export class HomePage {
   }
   async showLocationError() {
     this.hideLoader();
-    const swal = await this.swalProvider.showActivateLocation();
-    await this.nav.setRoot(LandingPage);
-    if (swal.value) {
-      this.platform.is('ios') ? this.nav.push(IoslocationerrorPage) : this.nav.push(LocationerrorPage);
+    if (this.platform.is('ios')) {
+      //hotfix for showing empty list in ios
+      [ this.storesInList, this.processedStoreList, this.noStoresInList ] = [ [], [], true ];
+      this.applyViewToRestosList();
+    } else {
+      const swal = await this.swalProvider.showActivateLocation();
+      if (swal.value) {
+        await this.nav.setRoot(LandingPage);
+        this.nav.push(LocationerrorPage);
+      }
     }
   }
 
