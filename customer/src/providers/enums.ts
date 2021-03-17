@@ -1,7 +1,8 @@
 export enum orderType {
     TakeAway = "TakeAway",
     Reserva = "Reserva",
-    Mesa = "Mesas"
+    Mesa = "Mesas",
+    Mercado = 'Mercado',
 }
 
 export enum extraType {
@@ -9,49 +10,49 @@ export enum extraType {
     Mesa = "Mesa"
 }
 
-export enum restoPushType{
+export enum restoPushType {
     RESERVA = 'R',
     TAKEAWAY = 'T'
-  }
+}
 
-export enum couponType{
+export enum couponType {
     TAKEAWAY = 'TA',
     TABLE = 'TO'
 }
 
 export enum bookingStatus {
-    Aceptada = 'aceptada', 
-    Cancelada = 'cancelada', 
-    Caducada = 'caducada', 
+    Aceptada = 'aceptada',
+    Cancelada = 'cancelada',
+    Caducada = 'caducada',
     Eliminada = 'eliminada',
     asistida = 'asistida'
 }
 
 export enum orderStatus {
-    Pendiente = 'pendiente', 
-    Preparando = 'preparando', 
-    Servido = 'servido', 
-    Cancelado = 'cancelado', 
-    Aceptado = 'aceptado', 
+    Pendiente = 'pendiente',
+    Preparando = 'preparando',
+    Servido = 'servido',
+    Cancelado = 'cancelado',
+    Aceptado = 'aceptado',
     Pronto = 'pronto'
 }
 
 export enum cancelSource {
-    customer = 'cliente', 
-    restaurant = 'restaurante', 
-    system = 'sistema', 
+    customer = 'cliente',
+    restaurant = 'restaurante',
+    system = 'sistema',
     pending = 'pendiente'
 }
 
-export enum PaymentType { 
-    TARJETA = 'TARJETA', 
+export enum PaymentType {
+    TARJETA = 'TARJETA',
     EFECTIVO = 'EFECTIVO',
     POS = 'POS'
 }
 
-export enum tipType { 
-    PERCENT = 'PERCENT', 
-    VALUE = 'VALUE' 
+export enum tipType {
+    PERCENT = 'PERCENT',
+    VALUE = 'VALUE'
 }
 
 export enum PaymentOrderType {
@@ -61,17 +62,17 @@ export enum PaymentOrderType {
     BOOKING = 3
 }
 
-export enum PaymentStatus{
+export enum PaymentStatus {
     REFUNDED = 'REFUNDED'
 }
 
-export enum ConnectionStatus{
+export enum ConnectionStatus {
     Online,
     Offline
 }
 
 export enum SoundNotificationType {
-    TABLE_OPENED = 'tableOpening', 
+    TABLE_OPENED = 'tableOpening',
     WAITER_CALLED = 'waiterCalled',
     NEW_ORDER = 'newOrder',
     CANCELED_ORDER = 'canceledOrder',
