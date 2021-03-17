@@ -155,6 +155,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
 import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
 import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
+import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -425,7 +426,8 @@ import { StoresListComponent } from '../components/storesList/storesList';
     AnalyticsProvider,
     ApprateProvider,
     QRScanner,
-    LaunchNavigator
+    LaunchNavigator,
+    DeliSoftProvider,
     /* import services */
   ]
 })

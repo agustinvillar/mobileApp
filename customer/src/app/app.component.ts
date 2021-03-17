@@ -65,7 +65,6 @@ import { take } from 'rxjs/operators';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
-import { USER_IS_PAYING_FOR_YOU } from '../providers/messages';
 import { Device } from '@ionic-native/device';
 
 // end import pages
@@ -545,7 +544,7 @@ export class MyApp {
     this.enteredSwal = true;
     const swal = await this.swalProvider.showActivateLocation();
     if (swal.value) {
-      return this.nav.setRoot(IoslocationerrorPage);
+      return this.nav.push(IoslocationerrorPage);
     } else if (navPop) {
       this.nav.pop()
     };
