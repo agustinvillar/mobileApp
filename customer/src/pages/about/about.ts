@@ -23,7 +23,7 @@ import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { CategoryPromotions } from '../../models/categoryPromotions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG, ITEM_DESCRIPTION_LENGTH } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG, ITEM_DESCRIPTION_LENGTH, DEFAULT_CUSTOM_CAT_IMG } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
@@ -46,6 +46,7 @@ export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
+  readonly DEFAULT_CUSTOM_CATEGORY_IMG: string = DEFAULT_CUSTOM_CAT_IMG;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
   readonly STORE_PHOTOS_SIZE: number = 1400;
@@ -93,6 +94,7 @@ export class AboutPage {
   allItems: Array<Item>;
   prevMenu: any;
   itemSubscription: Subscription;
+
 
   readonly filters = {
     info: 'info',
@@ -279,34 +281,24 @@ export class AboutPage {
           let promotions;
           menu = await this.itemProvider.evaluateRestoMenu(this.store.id, this.userProvider.getNavigation());
           let categories = await this.categoryProvider.returnAllCats(this.store.id);
-          if (this.store.collapseCategories) {
-            menu.categories.forEach(cat => {
-              foundCat = categories.find(systemCat => {
-                return systemCat.id == cat.catId;
-              });
-              if (foundCat) {
-                canCollapse = canCollapse && foundCat.fileName && foundCat.fileName != '';
-              }
-            });
-          }
           this.menu = [];
           for (let cat of menu.categories) {
             items = [];
             category = categories.find(c => {
               return c.id == cat.catId;
             });
-              if (cat.promotions && cat.promotions.activated && cat.promotions.table && (this.navigation == 1 || this.navigation == 0))
-                promotions = cat.promotions;
-              else if (cat.promotions && cat.promotions.activated && cat.promotions.takeAway && this.navigation == 2)
-                promotions = cat.promotions;
-              else if (cat.promotions && cat.promotions.activated && cat.promotions.market && this.navigation == 3)
-                promotions = cat.promotions;
-              else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table && (this.navigation == 1 || this.navigation == 0))
-                promotions = this.store.generalPromotion;
-              else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway && this.navigation == 2)
-                promotions = this.store.generalPromotion;
-              else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.market && this.navigation == 3)
-                promotions = this.store.generalPromotion;
+            if (cat.promotions && cat.promotions.activated && cat.promotions.table && (this.navigation == 1 || this.navigation == 0))
+              promotions = cat.promotions;
+            else if (cat.promotions && cat.promotions.activated && cat.promotions.takeAway && this.navigation == 2)
+              promotions = cat.promotions;
+            else if (cat.promotions && cat.promotions.activated && cat.promotions.market && this.navigation == 3)
+              promotions = cat.promotions;
+            else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table && (this.navigation == 1 || this.navigation == 0))
+              promotions = this.store.generalPromotion;
+            else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway && this.navigation == 2)
+              promotions = this.store.generalPromotion;
+            else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.market && this.navigation == 3)
+              promotions = this.store.generalPromotion;
             items = this.itemProvider.loadAllItems(items, cat.items, this.allItems, this.store);
             this.calculatePriceIfDiscount(items, promotions);
             if (category) {
@@ -320,7 +312,7 @@ export class AboutPage {
                 this.menu.push({
                   id: category.id,
                   name: category.name,
-                  fileName: category.fileName ? this.categoryRoute + category.fileName : '',
+                  fileName: category.fileName ? this.categoryRoute + category.fileName : this.DEFAULT_CUSTOM_CATEGORY_IMG,
                   promotion: promotions ? promotions : null,
                   items: items,
                   collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
@@ -330,7 +322,7 @@ export class AboutPage {
           }
           this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
           if (!loadedItems) this.loadTraditionalMenu();
-          this.menu.length == 0 ? await this.loadTraditionalMenu() :  this.loadingProvider.dismiss();
+          this.menu.length == 0 ? await this.loadTraditionalMenu() : this.loadingProvider.dismiss();
           this.prevMenu = this.filteredMenu;
         } catch (err) {
           await this.loadTraditionalMenu();
@@ -338,7 +330,7 @@ export class AboutPage {
       } else {
         await this.loadTraditionalMenu();
       }
-    }else{
+    } else {
       this.loadingProvider.dismiss();
     }
   }
@@ -368,24 +360,24 @@ export class AboutPage {
         return systemCat.id == cat.id;
       });
       if (foundCat) {
-        canCollapse = this.store.collapseCategories && canCollapse && foundCat.fileName && foundCat.fileName != '';
+        canCollapse = this.store.collapseCategories && canCollapse;
         cat.fileName = foundCat.fileName;
       }
     });
     let hasItems = false;
     let existsInPreMenu;
     for (let category of categoryStoreArray) {
-      if(category.promotions && category.promotions.activated && category.promotions.table && (this.navigation == 1 || this.navigation == 0))
+      if (category.promotions && category.promotions.activated && category.promotions.table && (this.navigation == 1 || this.navigation == 0))
         promotions = category.promotions;
-      else if(category.promotions && category.promotions.activated && category.promotions.takeAway && this.navigation == 2)
+      else if (category.promotions && category.promotions.activated && category.promotions.takeAway && this.navigation == 2)
         promotions = category.promotions;
-      else if(category.promotions && category.promotions.activated && category.promotions.market && this.navigation == 3)
+      else if (category.promotions && category.promotions.activated && category.promotions.market && this.navigation == 3)
         promotions = category.promotions;
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table && (this.navigation == 1 || this.navigation == 0))
+      else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table && (this.navigation == 1 || this.navigation == 0))
         promotions = this.store.generalPromotion;
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway && this.navigation == 2)
+      else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway && this.navigation == 2)
         promotions = this.store.generalPromotion;
-      else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.market && this.navigation == 3)
+      else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.market && this.navigation == 3)
         promotions = this.store.generalPromotion;
       let items = this.allItems.sort((a, b) => {
         return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
@@ -403,7 +395,7 @@ export class AboutPage {
         this.menu.push({
           id: category.id,
           name: category.name,
-          fileName: category.fileName ? this.categoryRoute + category.fileName : '',
+          fileName: category.fileName ? this.categoryRoute + category.fileName : this.DEFAULT_CUSTOM_CATEGORY_IMG,
           items: items,
           promotion: promotions ? promotions : null,
           collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
@@ -628,9 +620,9 @@ export class AboutPage {
       this.nav.push(ItemPage, {
         item: item,
         store: this.store,
-        isTakeAway: this.navigation == 2, 
-        market:this.marketPlace, 
-        immediateTA:this.immediateTA,
+        isTakeAway: this.navigation == 2,
+        market: this.marketPlace,
+        immediateTA: this.immediateTA,
       })
     } else {
       return;
@@ -763,7 +755,7 @@ export class AboutPage {
     if (!category.collapsed) {
       setTimeout(() => {
         let y = document.getElementById(category.id);
-        if(y) y.scrollIntoView()
+        if (y) y.scrollIntoView()
       }, 100);
     }
   }

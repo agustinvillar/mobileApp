@@ -15,7 +15,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { DEFAULT_IMG_PLACEHOLDER, CATEGORY_ROUTE, DEFAULT_ITEM_THUMB, ITEM_DESCRIPTION_LENGTH, DEFAULT_GALLERY_IMG } from '../../providers/constants';
+import { DEFAULT_IMG_PLACEHOLDER, CATEGORY_ROUTE, DEFAULT_ITEM_THUMB, ITEM_DESCRIPTION_LENGTH, DEFAULT_GALLERY_IMG, DEFAULT_CUSTOM_CAT_IMG } from '../../providers/constants';
 import { CategoryProvider } from '../../providers/category/category';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
@@ -34,6 +34,7 @@ import { PhotosmodalPage } from '../photosmodal/photosmodal';
 export class CategoriesPage {
   readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  readonly DEFAULT_CUSTOM_CATEGORY_IMG: string = DEFAULT_CUSTOM_CAT_IMG;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
   readonly STORE_PHOTOS_SIZE: number = 1400;
@@ -130,16 +131,6 @@ export class CategoriesPage {
           let promotions;
           menu = this.evaluateRestoMenu();
           let categories = await this.categoryProvider.returnAllCats(this.store.id);
-          if (this.store.collapseCategories) {
-            menu.categories.forEach(cat => {
-              foundCat = categories.find(systemCat => {
-                return systemCat.id == cat.catId;
-              });
-              if (foundCat) {
-                canCollapse = canCollapse && foundCat.fileName && foundCat.fileName != '';
-              }
-            });
-          }
           this.menu = [];
           this.menuCategories = menu.categories;
           for (let cat of menu.categories) {
@@ -169,7 +160,7 @@ export class CategoriesPage {
                 this.menu.push({
                   id: category.id,
                   name: category.name,
-                  fileName: category.fileName ? this.categoryRoute + category.fileName : '',
+                  fileName: category.fileName ? this.categoryRoute + category.fileName : this.DEFAULT_CUSTOM_CATEGORY_IMG,
                   items: items,
                   promotion: promotions ? promotions : null,
                   collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
@@ -213,17 +204,6 @@ export class CategoriesPage {
     }).filter(cat => {
       return cat.isActive != false;
     });
-    if (this.store.collapseCategories) {
-      categoryStoreArray.forEach(cat => {
-        foundCat = categories.find(systemCat => {
-          return systemCat.id == cat.id;
-        });
-        if (foundCat) {
-          canCollapse = canCollapse && foundCat.fileName && foundCat.fileName != '';
-          cat.fileName = foundCat.fileName;
-        }
-      });
-    }
     for (let category of categoryStoreArray) {
       if((this.isBooking || this.tableOpeningFamily) && category.promotions && category.promotions.activated && category.promotions.table)
         promotions = category.promotions;
@@ -248,7 +228,7 @@ export class CategoriesPage {
         this.menu.push({
           id: category.id,
           name: category.name,
-          fileName: category.fileName ? this.categoryRoute + category.fileName : '',
+          fileName: category.fileName ? this.categoryRoute + category.fileName : this.DEFAULT_CUSTOM_CATEGORY_IMG,
           items: items,
           promotion: promotions,
           collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
