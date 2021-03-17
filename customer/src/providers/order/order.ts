@@ -291,7 +291,7 @@ export class OrderProvider {
       const order: Order = {
         id: orderRef.id,
         userId: this.userId,
-        address: data.address,
+        address: this.commonCodeProvider.cloneObject(data.address),
         tableOpeningFamilyId: data.tableOpeningFamilyId,
         tableOpeningId: data.tableOpeningId,
         items: [i],
@@ -366,7 +366,7 @@ export class OrderProvider {
       case orderType.Delivery:
         const deliveryOpening = data.opening as DeliveryOpening;
         orderData.deliveryHour = deliveryOpening.deliveryHour;
-        orderData.address = deliveryOpening.address;
+        orderData.address = this.commonCodeProvider.cloneObject(deliveryOpening.address);
         orderData.orderDate = moment(now.format("YYYY-MM-DD") + " " + data.orderHour, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD HH:mm");
         break;
     
