@@ -8,9 +8,9 @@
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
-  <ion-card class="container-card">
-    <ion-row class="margin-xs-bottom">
-      <ion-col class="margin-xs-right">
+  <ion-card class="container-card main-buttons">
+    <ion-row>
+      <ion-col class="margin-xs-right margin-xs-bottom">
         <img-button 
           [color]="'light-gray'"
           [title]="'Reservar'"
@@ -19,7 +19,7 @@
           (click)="booking()"
         ></img-button>
       </ion-col>
-      <ion-col class="margin-xs-left">
+      <ion-col class="margin-xs-left margin-xs-bottom">
         <img-button 
           [color]="'light-gray'"
           [title]="'Programar'"

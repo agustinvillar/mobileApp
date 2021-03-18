@@ -1,3 +1,9 @@
 page-landing {    
-
+  @media (max-width: 320px) {
+    .main-buttons {
+      ion-col {
+        flex-basis: 100%;
+      }
+    }
+  }
 }
