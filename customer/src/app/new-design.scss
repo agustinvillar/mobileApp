@@ -1,0 +1,36 @@
+.new-design-content {
+  background-color: color($colors, background-alt);
+  font-family: 'Poppins-Regular';
+  
+  p {
+    padding: 5px;
+    color: color($colors, black);
+    font-weight: 500;
+  }
+
+  .margin-xs-top {
+    margin-top: 0.2rem;
+  }
+  .margin-xs-left {
+    margin-left: 0.2rem;
+  }
+  .margin-xs-bottom {
+    margin-bottom: 0.2rem;
+  }
+  .margin-xs-right {
+    margin-right: 0.2rem;
+  }
+
+  .container-card {
+    background: color($colors, white);
+    border-radius: 0;
+    width: 100%;
+    margin: 0.6rem 0;
+    padding: 1.25rem 2rem;  
+    
+    h1 {
+      font-weight: 600; 
+      font-size: 1.6rem;
+    }    
+  }
+}

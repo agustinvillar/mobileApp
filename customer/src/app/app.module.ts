@@ -30,6 +30,7 @@ import { WheelSelector } from '@ionic-native/wheel-selector';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 import { QRScanner } from '@ionic-native/qr-scanner';
+import { newDesignModule } from '../components/new-design/new-design.module';
 
 // import providers
 import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
@@ -284,7 +285,8 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
     }),
-    PipesModule
+    PipesModule,
+    newDesignModule
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],

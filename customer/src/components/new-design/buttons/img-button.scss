@@ -1,0 +1,40 @@
+img-button {
+  .button {
+    height: 6.75rem;
+    border-radius: 3px;
+    margin: 0;
+    padding: 1rem;
+    color: color($colors, black);
+    font-family: 'Poppins-Regular';
+    text-transform: none;
+    text-align: left;
+
+    .item {
+      background: none;
+      padding: 0;
+
+      ion-thumbnail {
+        min-height: auto;
+        min-width: auto;
+        img {
+          width: 100% !important;
+          height: 100% !important;
+        }
+      }
+
+      .item-inner {
+        padding: 0;
+        .label {
+          margin-right: 0;
+          p {
+            margin: 0;
+            padding: 0;
+            color: color($colors, black);
+            font-size: 1.4rem;
+            line-height: 1.8rem !important;
+          }
+        }
+      }
+    }
+  }
+}

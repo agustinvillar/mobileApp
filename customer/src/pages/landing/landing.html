@@ -1,70 +1,53 @@
-<ion-header no-border class="no-border-header">
-  <ion-navbar hideBackButton>
+<ion-header no-border>
+  <ion-navbar color="white" mode="ios" hideBackButton>
+    <ion-title>Menoo</ion-title>
     <button ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
     </button>    
   </ion-navbar>
 </ion-header>
 
-<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>    
-    <div class="title-container">
-      <p *ngIf="user && userName" left class="title capitalize" color="primary">¡Hola {{userName}}!</p>
-      <p *ngIf="!(user && userName)" left class="title capitalize" color="primary">¡Hola!</p>
-      <p left class="subtitle">¿En qué podemos ayudarte?</p>
-    </div>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
+  <ion-card class="container-card">
+    <ion-row class="margin-xs-bottom">
+      <ion-col class="margin-xs-right">
+        <img-button 
+          [color]="'light-gray'"
+          [title]="'Reservar'"
+          [subtitle]="'una mesa'"
+          [imgRoute]="'assets/icon/new_calendar_icon.svg'" 
+          (click)="booking()"
+        ></img-button>
+      </ion-col>
+      <ion-col class="margin-xs-left">
+        <img-button 
+          [color]="'light-gray'"
+          [title]="'Programar'"
+          [subtitle]="'Take Away'"
+          [imgRoute]="'assets/icon/new_ta_icon.svg'" 
+          (click)="takeAway()"
+        ></img-button>
+      </ion-col>
+    </ion-row>
+  
+    <ion-row>
+      <ion-col>      
+        <img-button 
+          [color]="'light-gray'"
+          [title]="'Pedir mesa en restaurante'"
+          [subtitle]="'Escaneá el código QR'"
+          [imgRoute]="'assets/icon/new_qr_icon.svg'" 
+          (click)="joinTable()"
+        ></img-button>
+      </ion-col>
+    </ion-row>
+  </ion-card>
 
-    <div class="main-cards-container">     
-      <ion-item (tap)="booking()" color="secondary" tappable>
-        <ion-thumbnail item-start class="thumbnail">
-          <img src="assets/icon/booking_landing_icon.svg">
-        </ion-thumbnail>
-        <ion-label>   
-          <ion-row>
-            <p class="card-title">Reservá y pedí</p>
-            <div class="card-description">
-              <p>Elegí tu restaurante, reservá</p>
-              <p>tu mesa y hacé tu pedido</p>
-            </div>
-          </ion-row>  
-        </ion-label>
-      </ion-item>
+  <ion-card class="container-card">
+    <p>Pedí para Take Away</p>
+  </ion-card>
 
-      <ion-item (tap)="eatInRestaurant()" color="primary" tappable>
-        <ion-thumbnail item-start class="thumbnail">
-          <img src="assets/icon/restaurant_landing_icon.svg">
-        </ion-thumbnail>
-        <ion-label>   
-          <ion-row class="text-white">
-            <p class="card-title">Elegí tu restaurante</p>
-            <div class="card-description">
-              <p>Abrí tu mesa, pedí y pagá</p>
-              <p>con Menoo</p>
-            </div>
-          </ion-row>  
-        </ion-label>
-      </ion-item>
-
-      <ion-item (tap)="takeAway()" color="secondary" tappable>
-        <ion-thumbnail item-start class="thumbnail">
-          <img src="assets/icon/TA_landing_icon.svg">
-        </ion-thumbnail>
-        <ion-label>   
-          <ion-row>
-            <p class="card-title">Take Away</p>
-            <div class="card-description">
-              <p>Programá tu pedido</p>
-              <p>para buscarlo</p>
-            </div>
-          </ion-row>  
-        </ion-label>
-      </ion-item>
-    </div>
-  </ion-grid>  
-  <div class="footer-fixed">
-    <button ion-button block color="primary" (click)="joinTable()">
-      <img src="assets/icon/qr_icon.svg" class="button-icon">
-      <span>Pedí con Menoo</span>
-    </button>
-  </div>
+  <ion-card class="container-card">
+    <p>Salí a comer este finde en</p>
+  </ion-card>
 </ion-content>

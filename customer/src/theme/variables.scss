@@ -28,6 +28,10 @@ $font-path: "../assets";
   font-family: 'Poppins';
   src: url($font-path + '/Poppins-Light.ttf');
 }
+@font-face {
+  font-family: 'Poppins-Regular';
+  src: url($font-path + '/Poppins-Regular.ttf');
+}
 
 // * {
 //   font-family: 'Poppins';
@@ -60,6 +64,7 @@ $colors: (
   ),
   primary-dark: #eb5109,
   background-color: #FFFFFF,
+  background-alt: rgba(246, 246, 246, 1),
   secondary: #F7EFE3,
   secondary-light: #FBF8F4, 
   secondary-dark: #e3dcd1, 
@@ -75,6 +80,7 @@ $colors: (
   yellow: #f7b733,
   danger: #FF0000,
   light: #EFEFEF,
+  light-gray: rgba(236, 236, 236, 1),
   tunned-gray: #949291,
   dark-gray: #747477,
   dark: #222,
@@ -86,7 +92,7 @@ $colors: (
   wa-color: #25D366,
   gray: #f8f8f8,
   border-color: #DDD,
-  light-dark: #979797,
+  light-dark: #979797,  
   white: (
     base: #FFFFFF,
     contrast: #FF580A
@@ -104,7 +110,7 @@ $colors: (
   caducada: #5c1f36,
   asistida:#00A650,
   about-icons:#FDB953,
-  facebook-blue:#1778F2
+  facebook-blue:#1778F2,  
 );
 
 // $fab-md-background-color:(transprent);
