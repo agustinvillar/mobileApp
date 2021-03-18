@@ -157,6 +157,7 @@ import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
 import { SelectAddressComponent } from '../components/selectAddress/selectAddress';
 import { AddressesModalPage } from '../pages/addressesModal/addressesModal';
+import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -430,7 +431,8 @@ import { AddressesModalPage } from '../pages/addressesModal/addressesModal';
     AnalyticsProvider,
     ApprateProvider,
     QRScanner,
-    LaunchNavigator
+    LaunchNavigator,
+    DeliSoftProvider,
     /* import services */
   ]
 })

@@ -41,6 +41,7 @@ import * as error from '../../providers/errors';
 import { HoursModalPage } from '../hoursModal/hoursModal';
 import { DeliveryOpening } from '../../models/deliveryOpening';
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { DeliSoftProvider } from '../../providers/deliSoft/delisoft';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -103,7 +104,7 @@ export class PayTACheckoutPage {
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
     public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider,
     private analyticsProvider: AnalyticsProvider, private appRateProvider: ApprateProvider,
-    public offerCuponProvider: OfferCuponProvider
+    public offerCuponProvider: OfferCuponProvider, public deliSoftProvider: DeliSoftProvider
   ) {    
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
@@ -329,7 +330,14 @@ export class PayTACheckoutPage {
         }
         this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.opening, discountPercent, paymentId);
       }
-      
+      if (this.deliSoftProvider.isDeliSoft1(this.store)) {
+        await this.deliSoftProvider.sendOrderToDeliSoft1({
+          orderId: this.entityId,
+          type:  !this.isBooking ? this.marketPlace ? Enums.orderType.Mercado : Enums.orderType.TakeAway : Enums.orderType.Reserva,
+          storeId: this.store.id,
+        });
+      }
+
       this.user.didTakeAway = true;
       const coupons = this.userProvider.getCurrentUser().offerCupons;
       if (coupons) { this.user.offerCupons = coupons; }
