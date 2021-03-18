@@ -126,13 +126,10 @@
 
     <div>
       <div>
-        <ion-row 
-          *ngIf="tableOpening && (tableOpening.offerCupon || (!tableOpening.offerCupon && totalToPay > 0))" 
-          class="coupon-button-container" 
-          text-right margin-bottom
-        >
+        <ion-row *ngIf="tableOpening && (tableOpening.offerCupon || (!tableOpening.offerCupon && totalToPay > 0))"
+          class="coupon-button-container" text-right margin-bottom>
           <ion-col>
-            <button ion-button outline class="button-with-icon">
+            <button ion-button outline class="button-with-icon" [disabled]='creditsChecked'>
               <ion-row *ngIf="!tableOpening.offerCupon" (tap)="getPromoCodes()" tappable>
                 <ion-col>
                   seleccionar cupón
@@ -157,6 +154,23 @@
               <img src="assets/icon/trash_white_icon.svg">
             </button>
           </ion-col>
+        </ion-row>
+        <ion-row *ngIf="store && store.acceptsCredits">
+          <ion-row>
+            <h3>Usar créditos menoo</h3>
+          </ion-row>
+          <ion-row class="credits-details">
+            <ion-col class="credits-info">
+              <ion-label>Total de créditos: $500</ion-label>
+            </ion-col>
+            <ion-col pull-right class="credits-check" *ngIf="!creditsChecked">
+              <span>$500</span>
+              <ion-checkbox [(ngModel)]="creditsChecked" item-right (ionChange)="creditsChanged()"></ion-checkbox>
+            </ion-col>
+            <ion-col pull-right class="credits-check" *ngIf="creditsChecked">
+              <span class="remove-credits" (click)="removeCredits()">quitar</span>
+            </ion-col>
+          </ion-row>
         </ion-row>
         <ion-row
           *ngIf="tableFamily && tableFamily.tableOpenings.length > 0 && canPayForAll && allOtherOrders && allOtherOrders.length > 0"
@@ -302,7 +316,13 @@
           <ion-col class="align-end nowrap">
             -${{ tableFamily.discountAmmount }}
           </ion-col>
-        </ion-row>        
+        </ion-row>
+        <ion-row *ngIf="tableOpening.creditDiscountAmount">
+          <ion-col>créditos menoo</ion-col>
+          <ion-col class="align-end nowrap">
+            -${{ tableOpening.creditDiscountAmount }}
+          </ion-col>
+        </ion-row>
         <div *ngIf="tableOpening.discounts">
           <ion-row *ngFor="let discount of tableOpening.discounts">
             <ion-col>{{discount.Name}}</ion-col>
