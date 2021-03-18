@@ -44,9 +44,7 @@ export class LandingPage {
   }
 
   async getHomeData() {   
-    // await this.loadingProvider.present(); 
     this.takeAwayItems = await this.itemProvider.all();
-    // this.loadingProvider.dismiss();
   }
 
   async ionViewWillEnter() {
