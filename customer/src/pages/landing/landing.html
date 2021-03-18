@@ -8,46 +8,48 @@
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
-  <ion-card class="container-card main-buttons">
-    <ion-row>
-      <ion-col class="margin-xs-right margin-xs-bottom">
-        <img-button 
-          [color]="'light-gray'"
-          [title]="'Reservar'"
-          [subtitle]="'una mesa'"
-          [imgRoute]="'assets/icon/new_calendar_icon.svg'" 
-          (click)="booking()"
-        ></img-button>
-      </ion-col>
-      <ion-col class="margin-xs-left margin-xs-bottom">
-        <img-button 
-          [color]="'light-gray'"
-          [title]="'Programar'"
-          [subtitle]="'Take Away'"
-          [imgRoute]="'assets/icon/new_ta_icon.svg'" 
-          (click)="takeAway()"
-        ></img-button>
-      </ion-col>
-    </ion-row>
+  <div>
+    <ion-card class="container-card main-buttons">
+      <ion-row>
+        <ion-col class="margin-xs-right margin-xs-bottom">
+          <img-button 
+            [color]="'light-gray'"
+            [title]="'Reservar'"
+            [subtitle]="'una mesa'"
+            [imgRoute]="'assets/icon/new_calendar_icon.svg'" 
+            (click)="booking()"
+          ></img-button>
+        </ion-col>
+        <ion-col class="margin-xs-left margin-xs-bottom">
+          <img-button 
+            [color]="'light-gray'"
+            [title]="'Programar'"
+            [subtitle]="'Take Away'"
+            [imgRoute]="'assets/icon/new_ta_icon.svg'" 
+            (click)="takeAway()"
+          ></img-button>
+        </ion-col>
+      </ion-row>
+    
+      <ion-row>
+        <ion-col>      
+          <img-button 
+            [color]="'light-gray'"
+            [title]="'Pedir mesa en restaurante'"
+            [subtitle]="'Escaneá el código QR'"
+            [imgRoute]="'assets/icon/new_qr_icon.svg'" 
+            (click)="joinTable()"
+          ></img-button>
+        </ion-col>
+      </ion-row>
+    </ion-card>
   
-    <ion-row>
-      <ion-col>      
-        <img-button 
-          [color]="'light-gray'"
-          [title]="'Pedir mesa en restaurante'"
-          [subtitle]="'Escaneá el código QR'"
-          [imgRoute]="'assets/icon/new_qr_icon.svg'" 
-          (click)="joinTable()"
-        ></img-button>
-      </ion-col>
-    </ion-row>
-  </ion-card>
-
-  <ion-card class="container-card">
-    <p>Pedí para Take Away</p>
-  </ion-card>
-
-  <ion-card class="container-card">
-    <p>Salí a comer este finde en</p>
-  </ion-card>
+    <ion-card class="container-card">    
+      <horizontal-list [title]="'Pedí para Take Away'" [type]="'items'" [listItems]="takeAwayItems"></horizontal-list>
+    </ion-card>
+  
+    <ion-card class="container-card">
+      <horizontal-list [title]="'Salí a comer este finde en'" [type]="'items'" [listItems]="takeAwayItems"></horizontal-list>
+    </ion-card>
+  </div>
 </ion-content>

@@ -8,13 +8,14 @@ import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LoginPage } from '../login/login';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { TableProvider } from '../../providers/table/table';
 import { QrScannerPage } from '../qrScanner/qrScanner';
 import { App } from 'ionic-angular';
+import { Item } from '../../models/item';
+import { ItemProvider } from '../../providers/item/item';
 
 @Component({
   selector: 'page-landing',
@@ -24,13 +25,14 @@ export class LandingPage {
   user: User;
   blockBook: boolean;
   swalInprogress: boolean = false;
+  takeAwayItems: Item[];
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
-    private analyticsProvider: AnalyticsProvider, public tableProvider: TableProvider, private app: App
+    public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
+    public tableProvider: TableProvider,  private itemProvider: ItemProvider
   ) {
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -38,9 +40,16 @@ export class LandingPage {
         this.blockBook = false;
       });
     }
+    this.getHomeData();
   }
 
-  ionViewWillEnter() {
+  async getHomeData() {   
+    // await this.loadingProvider.present(); 
+    this.takeAwayItems = await this.itemProvider.all();
+    // this.loadingProvider.dismiss();
+  }
+
+  async ionViewWillEnter() {
     this.loadingProvider.dismiss();
     let menu = this.menuCtrl.get();
     menu.swipeEnable(true);

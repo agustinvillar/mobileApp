@@ -1,0 +1,35 @@
+item-card {
+  p {
+    margin: 0;
+  }
+  .item-img-div {            
+    background-position: center;
+    background-size: cover;
+    margin-bottom: 0.4rem;
+    border-radius: 8px;
+    height: 12vh;
+    img {              
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }            
+  }
+  .item-store-name {
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+  .item-name {
+    font-size: 1.2rem;
+  }
+  .item-price {
+    p {
+      font-family: Isidora;
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
+  }
+  .bordered-div {
+    border: solid 1px color($colors, 'light-dark');
+  }
+}

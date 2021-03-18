@@ -1,0 +1,13 @@
+<div *ngIf="listItems && listItems.length > 0">
+  <ion-row *ngIf="title">
+    <ion-col>
+      <p>{{ title }}</p>
+    </ion-col>
+  </ion-row>
+
+  <ion-row [ngClass]="listItems.length == 1 ? 'justify-center' : ''" class="item-row">
+    <ion-col *ngFor="let listItem of listItems" (click)="clickAction(listItem)">
+      <item-card *ngIf="type === dataTypes.items" [item]="listItem"></item-card>
+    </ion-col>
+  </ion-row>
+</div>

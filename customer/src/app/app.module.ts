@@ -146,7 +146,6 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
-import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
@@ -249,7 +248,6 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent,
     RecommendedItemsComponent,
     PromosBannerComponent,
     EmptyListImgComponent,
@@ -358,7 +356,6 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent,
     RecommendedItemsComponent,
     PromosBannerComponent,
     EmptyListImgComponent,

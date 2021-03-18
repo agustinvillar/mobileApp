@@ -1,0 +1,12 @@
+horizontal-list {
+  .item-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -2rem;
+    
+    ion-col {
+      flex-grow: 0.5;
+      min-width: 45%;                          
+    }
+  }
+}

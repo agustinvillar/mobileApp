@@ -1,0 +1,10 @@
+<div class="item-img-div"
+  [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+  <resizableImage [src]="item.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
+  </resizableImage>
+</div>
+<p class="item-store-name">{{ item.storeName }}</p>
+<p class="item-name">{{ item.name }}</p>
+<div class="item-price">
+  <p>${{ item.price }}</p>
+</div>
