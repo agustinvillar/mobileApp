@@ -10,6 +10,7 @@ import { TableProvider } from '../../providers/table/table';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import { Platform } from 'ionic-angular';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-closeTable',
@@ -29,7 +30,8 @@ export class CloseTablePage {
   constructor(
     public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController, 
     private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider,
-    private paymentProvider: PaymentProvider, public platform: Platform
+    private paymentProvider: PaymentProvider, public platform: Platform,
+    public analyitcsProvider: AnalyticsProvider
   ) {   
     this.store = this.navParams.get('store');
     this.consumption = this.navParams.get('consumption');
@@ -70,5 +72,9 @@ export class CloseTablePage {
     if (payment) {
       this.nav.setRoot(ModalReceiptDetailsPage, { payment: payment });
     }
+  }
+
+  ionViewDidEnter(){
+    this.analyitcsProvider.logButtonClicked('mn_closedTable', 'CLOSE_TABLE');
   }
 }

@@ -32,6 +32,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -71,7 +72,8 @@ export class TableOpeningLandingPage {
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider,
-    public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider
+    public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider,
+    public analyticsProvider: AnalyticsProvider
   ) { }
 
   ionViewWillEnter() {
@@ -197,6 +199,7 @@ export class TableOpeningLandingPage {
   }
 
   editOrder() {
+    this.analyticsProvider.logButtonClicked('mn_orderFood', 'TABLE_OPENING_LANDING')
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }

@@ -140,6 +140,7 @@ export class AboutPage {
   }
 
   ionViewDidLeave() {
+    this.analyticsProvider.logButtonClicked('mn_pressedBackAbout', 'ABOUT');
     this.cart = this.cartProvider.get();
     if (this.itemSubscription) this.itemSubscription.unsubscribe; this.itemSubscription = null;
     if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
@@ -512,6 +513,7 @@ export class AboutPage {
   }
 
   openTable(store) {
+    this.analyticsProvider.logButtonClicked('mn_openTable', 'ABOUT');
     this.user = this.userProvider.getCurrentUser();
     if (!this.user) { return this.navCtrl.push(LoginPage, { loginNeeded: true }); }
 
@@ -614,6 +616,7 @@ export class AboutPage {
 
   viewItem(item) {
     if ((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3) && this.isTakeAwayOpen)) {
+      this.analyticsProvider.logButtonClicked('mn_selectedTakeAwayItem', 'ABOUT');
       this.user = this.userProvider.getCurrentUser();
       if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
       this.loadingProvider.present();
@@ -630,6 +633,7 @@ export class AboutPage {
   }
 
   goToCart() {
+    this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'ABOUT');
     if ((this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) || ((this.immediateTA || this.navigation == 3) &&
       this.commonCodeProvider.storeIsOpen(this.store, this.generalProvider.getCalculatedTime()).status)) {
       this.user = this.userProvider.getCurrentUser();
