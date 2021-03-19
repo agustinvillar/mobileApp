@@ -32,10 +32,10 @@ $font-path: "../assets";
   font-family: 'Poppins-Regular';
   src: url($font-path + '/Poppins-Regular.ttf');
 }
-
-// * {
-//   font-family: 'Poppins';
-// }
+@font-face {
+  font-family: 'Roboto';
+  src: url($font-path + '/Roboto-Regular.ttf');
+}
 
 $text-color: #000;
 $background-color: #FFFFFF;

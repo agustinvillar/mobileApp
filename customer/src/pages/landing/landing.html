@@ -13,7 +13,7 @@
       <ion-row>
         <ion-col class="margin-xs-right margin-xs-bottom">
           <img-button 
-            [color]="'light-gray'"
+            [color]="'secondary'"
             [title]="'Reservar'"
             [subtitle]="'una mesa'"
             [imgRoute]="'assets/icon/new_calendar_icon.svg'" 
@@ -22,7 +22,7 @@
         </ion-col>
         <ion-col class="margin-xs-left margin-xs-bottom">
           <img-button 
-            [color]="'light-gray'"
+            [color]="'secondary'"
             [title]="'Programar'"
             [subtitle]="'Take Away'"
             [imgRoute]="'assets/icon/new_ta_icon.svg'" 
@@ -34,7 +34,7 @@
       <ion-row>
         <ion-col>      
           <img-button 
-            [color]="'light-gray'"
+            [color]="'secondary'"
             [title]="'Pedir mesa en restaurante'"
             [subtitle]="'Escaneá el código QR'"
             [imgRoute]="'assets/icon/new_qr_icon.svg'" 
@@ -50,6 +50,10 @@
   
     <ion-card class="container-card">
       <horizontal-list [title]="'Salí a comer este finde en'" [type]="'items'" [listItems]="takeAwayItems"></horizontal-list>
+    </ion-card>
+
+    <ion-card class="container-card">
+      <horizontal-list [title]="'Recomendados'" [type]="'items'" [listItems]="takeAwayItems"></horizontal-list>
     </ion-card>
   </div>
 </ion-content>

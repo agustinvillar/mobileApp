@@ -1,4 +1,4 @@
-@import 'new-design';
+@import './new-design/new-design';
 
 .ios ion-content {
   pointer-events: auto; //iOS scroll freeze fix
@@ -132,7 +132,7 @@ html {
 }
 
 ion-navbar {
-  font-family: Poppins;
+  font-family: Roboto;
 
   .bar-button-menutoggle,
   .bar-buttons-ios,
@@ -242,7 +242,7 @@ ion-grid {
 }
 
 .toolbar-title {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 600;
 }
 

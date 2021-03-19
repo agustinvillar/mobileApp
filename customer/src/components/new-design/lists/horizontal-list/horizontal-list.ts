@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { Item } from '../../../../models/item';
+import { Store } from '../../../../models/store';
 
 enum dataTypes {
   'items' = 'items',
@@ -19,7 +20,7 @@ export class HorizontalListComponent {
 
   constructor() {}
 
-  clickAction(item: Item) {
+  clickAction<T extends Item | Store>(clicked: T) {
 
   }
 }
