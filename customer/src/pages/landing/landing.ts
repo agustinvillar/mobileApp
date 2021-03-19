@@ -16,6 +16,10 @@ import { QrScannerPage } from '../qrScanner/qrScanner';
 import { App } from 'ionic-angular';
 import { Item } from '../../models/item';
 import { ItemProvider } from '../../providers/item/item';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
+import { AboutPage } from '../about/about';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 @Component({
   selector: 'page-landing',
@@ -26,13 +30,16 @@ export class LandingPage {
   blockBook: boolean;
   swalInprogress: boolean = false;
   takeAwayItems: Item[];
+  stores: Store[] = [];
+  recommendedItems: Item[];
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
-    public tableProvider: TableProvider,  private itemProvider: ItemProvider
+    public tableProvider: TableProvider,  private itemProvider: ItemProvider, private storeProvider: StoreProvider,
+    private commonCodeProvider: CommonCodeProvider
   ) {
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -44,7 +51,33 @@ export class LandingPage {
   }
 
   async getHomeData() {   
-    this.takeAwayItems = await this.itemProvider.all();
+    this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
+      this.recommendedItems = await this.itemProvider.getHomeRecommended(stores, 10, this.userProvider.getCurrentUser(), 3);
+      this.takeAwayItems = this.commonCodeProvider.cloneArray(this.recommendedItems).sort(() => Math.random() - 0.5);
+      let sub = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
+        for (const store of stores) {
+          if (['RestoFede', 'Prueba Ejecutivos', 'Moose', 'Sandra Rest'].includes(store.name)) this.stores.push(store);
+        }
+        if (this.stores.length) sub.unsubscribe();
+      });
+    });
+  }
+
+  async goToStore(listItem) {
+    try {
+      const storeId = listItem.storeId || listItem.id;
+      listItem.storeId ? this.userProvider.setNavigation(3) : this.userProvider.setNavigation(2);
+      
+      const store: Store = await this.storeProvider.getStoreById(storeId);
+      this.navCtrl.push(AboutPage, { 
+          store: store, 
+          user: this.user,
+          immediateTA: false,
+          market: false
+      });
+    } catch (err) {
+      this.swalProvider.showInfo(err, 'error');
+    }
   }
 
   async ionViewWillEnter() {

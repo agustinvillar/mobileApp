@@ -6,8 +6,9 @@
   </ion-row>
 
   <ion-row [ngClass]="listItems.length == 1 ? 'justify-center' : ''" class="item-row">
-    <ion-col *ngFor="let listItem of listItems" (click)="clickAction(listItem)">
-      <item-card *ngIf="type === dataTypes.items" [item]="listItem"></item-card>
+    <ion-col *ngFor="let listItem of listItems">
+      <item-card *ngIf="type === dataTypes.items" [item]="listItem" (itemClicked)="emitClick($event)"></item-card>
+      <store-card *ngIf="type === dataTypes.stores" [store]="listItem" (itemClicked)="emitClick($event)"></store-card>
     </ion-col>
   </ion-row>
 </div>

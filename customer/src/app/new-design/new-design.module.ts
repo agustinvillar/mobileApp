@@ -2,15 +2,16 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from 'ionic-angular';
 
+import { HorizontalListComponent } from '../../components/new-design/lists/horizontal-list/horizontal-list';
 import { ImgButtonComponent } from '../../components/new-design/buttons/img-button/img-button';
 import { ItemCardComponent } from '../../components/new-design/items/item-card/item-card';
 import { ResizableImageComponent } from '../../components/new-design/imgs/resizableImage/resizableImage';
-import { HorizontalListComponent } from '../../components/new-design/lists/horizontal-list/horizontal-list';
+import { StoreCardComponent } from '../../components/new-design/stores/store-card/store-card';
 
 import { DatePipe } from '../../pipes/date/date';
-import { TrimStringPipe } from '../../pipes/string/trimString';
-import { TableNumberPipe } from '../../pipes/table/tableNumber';
 import { RoundNumberPipe } from '../../pipes/number/roundNumber';
+import { TableNumberPipe } from '../../pipes/table/tableNumber';
+import { TrimStringPipe } from '../../pipes/string/trimString';
 import { UpperCaseFirstPipe } from '../../pipes/string/uppercaseFirst';
 
 @NgModule({
@@ -19,6 +20,8 @@ import { UpperCaseFirstPipe } from '../../pipes/string/uppercaseFirst';
     ItemCardComponent, 
     HorizontalListComponent,
     ResizableImageComponent,
+    StoreCardComponent,
+
     DatePipe, 
 		TableNumberPipe, 
 		TrimStringPipe, 
@@ -31,6 +34,8 @@ import { UpperCaseFirstPipe } from '../../pipes/string/uppercaseFirst';
     ItemCardComponent,
     HorizontalListComponent,
     ResizableImageComponent,
+    StoreCardComponent,
+
     DatePipe, 
 		TableNumberPipe, 
 		TrimStringPipe, 

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Item } from '../../../../models/item';
 import { Store } from '../../../../models/store';
 
@@ -17,10 +17,11 @@ export class HorizontalListComponent {
   @Input('title') title: string;
   @Input('type') type: dataTypes;
   @Input('listItems') listItems: any;
+  @Output() clickAction = new EventEmitter<Item | Store>();
 
   constructor() {}
 
-  clickAction<T extends Item | Store>(clicked: T) {
-
+  emitClick(clicked: Item | Store) {
+    this.clickAction.emit(clicked);
   }
 }

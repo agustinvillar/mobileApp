@@ -1,0 +1,31 @@
+store-card {
+  .store-img-div {            
+    background-position: center;
+    background-size: cover;
+    margin-bottom: 0.4rem;
+    border-radius: 4px;
+    height: 8.75rem;
+    img {              
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+    }            
+  }
+  
+  .store-details {
+    padding: 0;
+    font-size: 1.1rem;
+  }
+  .store-name {
+    padding: 0;
+    font-weight: 600;
+    font-size: 1.4rem;
+  }
+  .store-subdetails {
+    p {
+      padding: 0;
+      font-size: 1.3rem;
+    }
+  }
+}

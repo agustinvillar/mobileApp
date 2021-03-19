@@ -37,7 +37,7 @@
             [color]="'secondary'"
             [title]="'Pedir mesa en restaurante'"
             [subtitle]="'Escaneá el código QR'"
-            [imgRoute]="'assets/icon/new_qr_icon.svg'" 
+            [imgRoute]="'assets/icon/new_qr_icon_2.svg'" 
             (click)="joinTable()"
           ></img-button>
         </ion-col>
@@ -45,15 +45,15 @@
     </ion-card>
   
     <ion-card class="container-card">    
-      <horizontal-list [title]="'Pedí para Take Away'" [type]="'items'" [listItems]="takeAwayItems"></horizontal-list>
+      <horizontal-list [title]="'Pedí para Take Away'" [type]="'items'" [listItems]="takeAwayItems" (clickAction)="goToStore($event)"></horizontal-list>
     </ion-card>
   
     <ion-card class="container-card">
-      <horizontal-list [title]="'Salí a comer este finde en'" [type]="'items'" [listItems]="takeAwayItems"></horizontal-list>
+      <horizontal-list [title]="'Salí a comer este finde en'" [type]="'stores'" [listItems]="stores" (clickAction)="goToStore($event)"></horizontal-list>
     </ion-card>
 
     <ion-card class="container-card">
-      <horizontal-list [title]="'Recomendados'" [type]="'items'" [listItems]="takeAwayItems"></horizontal-list>
+      <horizontal-list [title]="'Recomendados'" [type]="'items'" [listItems]="recommendedItems" (clickAction)="goToStore($event)"></horizontal-list>
     </ion-card>
   </div>
 </ion-content>

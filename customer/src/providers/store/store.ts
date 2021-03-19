@@ -34,8 +34,6 @@ export class StoreProvider {
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, 
     public offerCuponProvider: OfferCuponProvider
   ) {
-
-
     this.storesSubject = new BehaviorSubject<Array<Store>>([]);
     this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
       this.stores = stores;
