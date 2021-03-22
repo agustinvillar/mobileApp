@@ -918,6 +918,21 @@ export class HomePage {
           storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuTakeAwayRef.id })
         }
         if (storePreloadedMenu) {
+          if (store.generalPromotion && store.generalPromotion.activated) {
+            if (store.generalPromotion.takeAway && this.navigation == 2) {
+              storePushed = true;
+            } else if (store.generalPromotion.table && (this.navigation == 0 || this.navigation == 1)) {
+              storePushed = true;
+            } else if (store.generalPromotion.market && this.navigation == 3) {
+              storePushed = true;
+            }
+            if (storePushed) {
+              this.promoStores.push(store);
+              store.activePromotion = store.generalPromotion;
+              continue;
+            }
+          }
+
           let categories = [];
           for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
             const cats = storePreloadedMenu.categories[l];
@@ -972,24 +987,7 @@ export class HomePage {
                 }
               }
             }
-          }
-          if(store.generalPromotion && store.generalPromotion.activated){
-            if(store.generalPromotion.takeAway && this.navigation == 2 && !storePushed){
-              this.promoStores.push(store);
-              store.activePromotion = store.generalPromotion;
-              storePushed = true;
-            }
-            else if(store.generalPromotion.table && (this.navigation == 0 || this.navigation == 1) && !storePushed){
-              this.promoStores.push(store);
-              store.activePromotion = store.generalPromotion;
-              storePushed = true;
-            }
-            else if(store.generalPromotion.market && this.navigation == 3 && !storePushed){
-              this.promoStores.push(store);
-              store.activePromotion = store.generalPromotion;
-              storePushed = true;
-            }
-          }
+          }          
         }
       } else {
         for (let i = 0; i < store.categoryStore.length; i++) {
