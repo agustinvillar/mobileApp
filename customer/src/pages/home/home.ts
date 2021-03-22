@@ -905,17 +905,7 @@ export class HomePage {
       let storePushed = false;
       const store: Store = this.filteredStoreList[i];
       store.activePromotion = null;
-
-      // search for active coupons
-      if (this.offerCuponProvider.hasActiveCoupons(store)) {
-        this.promoStores.push(store);
-        continue;
-      }
-      if ((this.navigation == 0 || this.navigation == 1) && this.storeProvider.hasActiveValidGifts(store)) {
-         this.promoStores.push(store);
-        continue;
-      }
-
+      
       storeMenu = allMenus.find(am => { return am.storeId == store.id });
       if (storeMenu && this.hasActiveMenu(storeMenu)) {
         if (storeMenu.restoMenuType.menuGlobalRef) {
@@ -1001,7 +991,7 @@ export class HomePage {
             }
           }
         }
-      } else if (!storePushed) {
+      } else {
         for (let i = 0; i < store.categoryStore.length; i++) {
           const category = store.categoryStore[i];
           if(category.promotions && category.promotions.activated && category.isActive){
@@ -1066,6 +1056,18 @@ export class HomePage {
             }
           }
         }
+      }
+
+      if (storePushed) continue;
+
+      // search for active coupons
+      if (this.offerCuponProvider.hasActiveCoupons(store)) {
+        this.promoStores.push(store);
+        continue;
+      }
+      if ((this.navigation == 0 || this.navigation == 1) && this.storeProvider.hasActiveValidGifts(store)) {
+         this.promoStores.push(store);
+        continue;
       }
     }
     return this.promoStores;
