@@ -5,6 +5,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
 import moment from 'moment';
 import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION } from '../messages';
+import { Platform } from 'ionic-angular';
 
 @Injectable()
 export class SwalProvider {
@@ -12,7 +13,7 @@ export class SwalProvider {
   private cashSwal: boolean = false;
   private paidByOtherSwal: boolean = false;
 
-  constructor() { }
+  constructor(public platform: Platform) { }
 
   cancelCash() {
     if (this.cashSwal && !this.paidByOtherSwal) {
@@ -217,6 +218,7 @@ export class SwalProvider {
   }
 
   showActivateLocation(showCancelButton = true) {
+    if (this.platform.is('ios')) return; //hotfix: dont show on ios
     return this.showGeneric({
       title: `activar localización`,
       lines: [
