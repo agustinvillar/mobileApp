@@ -594,18 +594,18 @@ export class PayTACheckoutPage {
     this.loadingDiscounts = false;
     this.loadingProvider.dismiss();
   }
-  getCardDiscounts(): number {
+  getCardDiscounts(withVAT: boolean = true): number {
     let totalDiscounts = 0.0;
     if (this.discounts) {
       for (const discount of this.discounts) {
-        totalDiscounts += discount.Amount;
+        if (withVAT || discount.Type !== DiscountType.IVA) { totalDiscounts += discount.Amount; }
       }
     }
     return totalDiscounts;
   }
 
   getTotalDiscounts(): number {
-    const totalDiscounts = Number(this.cart.discountsTotal) + Number(this.takeAwayOpening.discountAmmount) + Number(this.getCardDiscounts());
+    const totalDiscounts = Number(this.cart.discountsTotal) + Number(this.takeAwayOpening.discountAmmount) + Number(this.getCardDiscounts(false));
     return Number(totalDiscounts.toFixed(2));
   }
 
