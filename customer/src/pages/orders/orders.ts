@@ -15,7 +15,7 @@ import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
+import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO, ASAP_STRING } from '../../providers/constants';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -34,6 +34,7 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
   templateUrl: 'orders.html',
 })
 export class OrdersPage {
+  readonly ASAP_STRING: string = ASAP_STRING;
   readonly DEFAULT_STORE_LOGO: string = DEFAULT_STORE_LOGO;
   readonly orderStatus = Enums.orderStatus;
   readonly orderTypes = Enums.orderType;

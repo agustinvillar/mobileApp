@@ -54,7 +54,7 @@
             <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right (click)="deleteOrder(order)">
           </ion-item>
           <ion-item *ngIf="order.orderType === orderTypes.Delivery">
-            Entrega: {{ order.deliveryHour }}hs
+            Entrega: {{ order.deliveryHour }}<span *ngIf="order.deliveryHour !== ASAP_STRING">hs</span>
             <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right (click)="deleteOrder(order)">
           </ion-item>
         </ion-card-header>
