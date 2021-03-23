@@ -10,6 +10,9 @@ page-addressesmodal {
     ion-label {
       display: flex;
       font-size: 1.5rem;
+      ion-col {
+        white-space: normal;
+      }
     }
   }
 }

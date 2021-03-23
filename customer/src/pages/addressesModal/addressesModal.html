@@ -3,13 +3,15 @@
   <ion-list>
     <ion-item *ngFor="let address of user.addresses" (click)="select(address)">
       <ion-label>
-        <ion-col>
-          {{ address.street }} {{ address.number }}
-          <span *ngIf="address.apartment"> - ap.{{ address.apartment }}</span>
-        </ion-col>
-        <ion-col class="unset-grow link" (tap)="edit(address)">
-          <ion-icon name="md-create" color="primary"></ion-icon>
-        </ion-col>
+        <ion-row>
+          <ion-col>
+            {{ address.street }} {{ address.number }}
+            <span *ngIf="address.apartment"> - ap.{{ address.apartment }}</span>
+          </ion-col>
+          <ion-col class="unset-grow link" (tap)="edit(address)">
+            <ion-icon name="md-create" color="primary"></ion-icon>
+          </ion-col>
+        </ion-row>
       </ion-label>
     </ion-item>
   </ion-list>
