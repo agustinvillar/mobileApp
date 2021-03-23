@@ -1,18 +1,21 @@
 horizontal-list {
-  .list-title {
-    font-weight: 600;
-    font-size: 1.5rem;
-  }
-
-  .item-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: 0 -2rem;
-    
-    ion-col {
-      flex-grow: 0.5;
-      min-width: 47.5%;  
-      padding: 0 1rem;                        
+  .horizontal-list-content {    
+    .list-title {
+      font-family: Isidora;
+      font-weight: 600;
+      font-size: 1.6rem;    
+    }
+  
+    .item-row {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 0 -2rem;
+      
+      ion-col {
+        flex-grow: 0.5;
+        min-width: 47.5%;  
+        padding: 0 1rem;                        
+      }
     }
   }
 }

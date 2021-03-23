@@ -1,6 +1,6 @@
 <ion-header no-border>
   <ion-navbar color="white" mode="ios" hideBackButton>
-    <ion-title>Menoo</ion-title>
+    <ion-title>menoo</ion-title>
     <button ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
     </button>    
@@ -8,7 +8,7 @@
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
-  <div>
+  <div class="main-div">
     <ion-card class="container-card main-buttons">
       <ion-row>
         <ion-col class="margin-xs-right margin-xs-bottom">
@@ -24,7 +24,7 @@
           <img-button 
             [color]="'secondary'"
             [title]="'Programar'"
-            [subtitle]="'Take Away'"
+            [subtitle]="'take away'"
             [imgRoute]="'assets/icon/new_ta_icon.svg'" 
             (click)="takeAway()"
           ></img-button>
@@ -35,8 +35,8 @@
         <ion-col>      
           <img-button 
             [color]="'secondary'"
-            [title]="'Pedir mesa en restaurante'"
-            [subtitle]="'Escaneá el código QR'"
+            [title]="'Desde el restaurante'"
+            [subtitle]="'Podés abir o unirte a una mesa'"
             [imgRoute]="'assets/icon/new_qr_icon.svg'" 
             (click)="joinTable()"
           ></img-button>

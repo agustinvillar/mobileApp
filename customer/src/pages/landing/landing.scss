@@ -1,8 +1,17 @@
 page-landing {    
   @media (max-width: 320px) {
     .main-buttons {
-      ion-col {
-        flex-basis: 100%;
+      padding: 1.25rem 0.4rem !important;
+      
+      img-button {
+        .button {
+          padding: 3.5vw;
+          .item {
+            ion-thumbnail {
+              margin: 0.8rem 1rem 0.8rem 0;
+            }
+          }
+        }
       }
     }
   }
