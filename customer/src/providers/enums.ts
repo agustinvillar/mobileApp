@@ -2,7 +2,8 @@ export enum orderType {
     TakeAway = "TakeAway",
     Reserva = "Reserva",
     Mesa = "Mesas",
-    Mercado = 'Mercado',
+    Delivery = "Delivery",
+    Mercado = 'Mercado'
 }
 
 export enum extraType {
@@ -59,7 +60,8 @@ export enum PaymentOrderType {
     TAKE_AWAY = 0,
     TABLE_OPENING = 1,
     DEUDA = 2,
-    BOOKING = 3
+    BOOKING = 3,
+    DELIVERY = 4
 }
 
 export enum PaymentStatus {
@@ -96,3 +98,7 @@ export enum StoreIntegration {
     DELISOFT_2 = "Delisoft 2",
     ICG = "ICG",
 } 
+
+export enum StoreModules {
+    DELIVERY = "DELIVERY_APP"
+}

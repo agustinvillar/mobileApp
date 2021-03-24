@@ -17,6 +17,7 @@ import { OfferCuponProvider } from '../offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { RestoMenu } from '../../models/restoMenu';
+import { StoreModules } from '../enums';
 
 
 @Injectable()
@@ -655,6 +656,15 @@ export class StoreProvider {
       }
     }
     return null;
+  }
+
+  hasModule(store: Store, moduleId: StoreModules): boolean {
+    if (store.adminModules) {
+      for (const storeModule of store.adminModules) {
+        if (storeModule.id === moduleId) return true;
+      }
+    }
+    return false;
   }
 
   ionViewDidLeave() {

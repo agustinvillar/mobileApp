@@ -167,7 +167,8 @@ export class BookingCreationPage {
         enableBackdropDismiss: true,
         hours: this.bookingHours,
         selectedHour: this.selectedHour
-      }
+      },
+      { cssClass: 'modal-bottom' }
     );
     this.hoursModal.present();
 

@@ -36,8 +36,8 @@ export class HomeSelectorPage {
     },
     {
       img: "tutorial_4.svg",
-      title: "Take Away",
-      description: "Hacé tu pedido para la hora que vos quieras y pasá a buscarla, ahora tu comida espera por vos."
+      title: "Delivery o Take Away",
+      description: "Hacé tu pedido y programá para recibirlo o retirarlo a la hora que vos quieras."
     }
   ];
 

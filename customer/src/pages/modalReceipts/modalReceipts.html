@@ -43,7 +43,8 @@
             </ion-row>
             <ion-row>
               <ion-col *ngIf="payment.tableOpening">Mesa</ion-col>
-              <ion-col *ngIf="!payment.tableOpening">Take away</ion-col>
+              <ion-col *ngIf="!payment.tableOpening && payment.taOpening.type !== orderTypes.Delivery">Take away</ion-col>
+              <ion-col *ngIf="!payment.tableOpening && payment.taOpening.type === orderTypes.Delivery">Delivery</ion-col>
             </ion-row>
           </div>
         </ion-item>

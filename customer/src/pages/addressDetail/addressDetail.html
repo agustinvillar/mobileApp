@@ -1,0 +1,84 @@
+<ion-header no-border>
+  <ion-navbar color="white" hideBackButton mode="ios">
+    <ion-title>dirección de entrega</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <img src="assets/icon/close_icon.svg"/>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid>    
+    <ion-row *ngIf="address.id">
+      <ion-col text-end>
+        <ion-icon name="trash" color="primary"></ion-icon>
+      </ion-col>
+      <ion-col (click)="deleteAddress()" class="link unset-grow">
+        Eliminar 
+      </ion-col>
+    </ion-row>
+    
+    <ion-list class="data-form" [formGroup]="addressForm" no-margin>
+      <ion-row>
+        <ion-col>
+          <ion-item>
+            <ion-label stacked color="primary">Calle *</ion-label>
+            <ion-input type="text" [(ngModel)]="address.street" formControlName="street" placeholder="Nombre de calle"></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col margin-right>
+          <ion-item>
+            <ion-label stacked color="primary">Número de puerta *</ion-label>
+            <ion-input type="text" [(ngModel)]="address.number" formControlName="number" placeholder="0000"></ion-input>
+          </ion-item>
+        </ion-col>
+        <ion-col margin-left>
+          <ion-item>
+            <ion-label stacked color="primary">Apto</ion-label>
+            <ion-input type="text" [(ngModel)]="address.apartment" formControlName="apartment" placeholder="000"></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col>
+          <ion-item>
+            <ion-label stacked color="primary">Esquina *</ion-label>
+            <ion-input type="text" [(ngModel)]="address.streetCorner" formControlName="streetCorner" placeholder="Nombre de calle de esquina"></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col>
+          <ion-item>
+            <ion-label stacked color="primary">Ciudad *</ion-label>
+            <ion-input type="text" [(ngModel)]="address.city" formControlName="city" placeholder="Pendiente"></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col>
+          <ion-item>
+            <ion-label stacked color="primary">Barrio *</ion-label>
+            <ion-input type="text" [(ngModel)]="address.neighborhood" formControlName="neighborhood" placeholder="Pendiente"></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col>
+          <ion-item>
+            <ion-label stacked color="primary">Comentario</ion-label>
+            <ion-input type="text" [(ngModel)]="address.comments" formControlName="comments" placeholder="No tiene timbre"></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </ion-list>
+  </ion-grid>
+</ion-content>
+
+<ion-footer>
+  <button (click)="submit()" ion-button block color="primary">guardar dirección</button>
+</ion-footer>

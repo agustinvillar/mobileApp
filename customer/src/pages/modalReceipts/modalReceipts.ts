@@ -8,6 +8,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { orderType } from '../../providers/enums';
 
 
 @Component({
@@ -15,6 +16,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
   templateUrl: 'modalReceipts.html',
 })
 export class ModalReceiptsPage {
+  readonly orderTypes = orderType;
   myPayments: Array<Payment>;
   paymentsToShow: Array<Payment>;
   subscription: Subscription;

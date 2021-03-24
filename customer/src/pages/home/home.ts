@@ -610,7 +610,7 @@ export class HomePage {
   }
 
 
-  userInBlacklist(storeId: String) {
+  userInBlacklist(storeId: string) {
     return (this.user && this.user.blacklistedInStores) ? this.user.blacklistedInStores.indexOf(storeId) !== -1 : false;
   }
 
@@ -673,7 +673,7 @@ export class HomePage {
         break;
       }
       case ViewTypes.TAKE_AWAY: {
-        this.pageTitle = "take away";
+        this.pageTitle = "pedidos";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         let genericTaCondition;
         this.storesInList = this.storesInList.filter((store: any) => {
@@ -1488,7 +1488,7 @@ export class HomePage {
       if (this.currentTA[i].status == "servido" || this.currentTA[i].status == "aceptado") {
         if (tahourretdf < 15 && tahourretdf > 0 && this.daynow == this.tanow) {
           this.swalProvider.showInfo(
-            "Tienes un Take Away para retirar a la hora: " + this.currentTA[i].takeAwayHour +
+            "Tienes un Pedido para retirar a la hora: " + this.currentTA[i].takeAwayHour +
             "en '" + this.currentTA[i].store.name + "'.",
             'warning'
           );

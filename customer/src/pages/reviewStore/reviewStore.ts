@@ -4,7 +4,6 @@ import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpening } from "../../models/tableOpening";
 import { StoreFeedback } from "../../models/storeFeedback";
-import { HomePage } from "../home/home";
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
@@ -12,7 +11,6 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import { LandingPage } from '../landing/landing';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
@@ -23,7 +21,6 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 })
 export class ReviewStorePage {
-  userId: string;
   tableNumber: any;
   customerNumber: any;
   // working days
@@ -90,14 +87,12 @@ export class ReviewStorePage {
     let takeAwayOpening = this.navParams.get("takeAwayOpening");
     
     if(this.navParams.get("takeAwayOpening")){
-      this.userId = takeAwayProvider.getUserId();
       let date: string[];
       date = takeAwayOpening.orderDate.split(" ");
       this.openingDate = date[0];
       this.openingHour = date[1];
     }
     else if(this.navParams.get("tableOpening")){
-      this.userId = tableProvider.getUserId();
       let date: string[];
       date = tableOpening.openedAt.split(" ");
       this.openingDate = date[0];
@@ -117,7 +112,7 @@ export class ReviewStorePage {
     if(order) this.orderProvider.review(order.id);
     let newFeedback: StoreFeedback = {
       storeId: this.store.id,
-      userId: this.userId,
+      userId: this.userProvider.getCurrentUser().id,
       foodQuality: this.foodQuality,
       serviceSpeed: this.serviceSpeed,
       price: this.price,

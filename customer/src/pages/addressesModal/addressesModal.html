@@ -1,0 +1,21 @@
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <h3 text-center color="primary">Mis direcciones</h3>
+  <ion-list>
+    <ion-item *ngFor="let address of user.addresses" (click)="select(address)">
+      <ion-label>
+        <ion-row>
+          <ion-col>
+            {{ address.street }} {{ address.number }}
+            <span *ngIf="address.apartment"> - ap.{{ address.apartment }}</span>
+          </ion-col>
+          <ion-col class="unset-grow link" (tap)="edit(address)">
+            <ion-icon name="md-create" color="primary"></ion-icon>
+          </ion-col>
+        </ion-row>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+  <ion-row class="footer-fixed">
+    <button ion-button block outline color="primary" (click)="add()">agregar dirección</button>
+  </ion-row>
+</ion-content>

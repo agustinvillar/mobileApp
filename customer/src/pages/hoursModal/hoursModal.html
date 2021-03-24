@@ -1,5 +1,11 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false" >
   <ion-grid>
+    <ion-row *ngIf="showASAP">
+      <ion-col>
+        <button ion-button outline color="primary" *ngIf="asap!=selectedHour" (tap)="selectHour(asap)">{{ asap }}</button>
+        <button ion-button solid color="primary" *ngIf="asap==selectedHour" (tap)="selectHour(asap)">{{ asap }}</button>
+      </ion-col>
+    </ion-row>    
     <ion-row>
       <ion-col col-4 *ngFor="let hour of bookingHours">
         <button ion-button outline color="primary" *ngIf="hour!=selectedHour"(tap)="selectHour(hour)">{{ hour }}</button>

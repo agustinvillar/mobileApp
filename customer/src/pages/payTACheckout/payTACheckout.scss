@@ -14,6 +14,22 @@ page-payTACheckout {
     font-weight: 600;
   }
 
+  .order-type-row {
+    ion-item {    
+      min-height: 3.5rem;
+      height: 3.5rem;
+    }
+  }
+  .bordered-row {
+    margin-left: 1rem;
+    border-bottom: 1px solid color($colors, border-color);
+    color: color($colors, dark-gray);
+    ion-col {
+      padding-left: 0;
+      padding-right: 0;
+    }
+  }
+
   .payment-method-container {
     h3 {
       margin-bottom: 0;

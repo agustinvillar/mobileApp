@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Order } from "../../models/order";
 import moment from 'moment';
-import * as Enums from '../enums';
+import { orderType, orderStatus, cancelSource, SoundNotificationType } from '../enums';
 import * as firebase from 'firebase/app';
 import { OrderFamily } from '../../models/orderFamily';
 import { CartItem } from '../../models/cart-item';
@@ -17,6 +17,8 @@ import { LogProvider } from '../log/log';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { Store } from '../../models/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { DeliveryOpening } from '../../models/deliveryOpening';
+import { UserAddress } from '../../models/user';
 
 @Injectable()
 export class OrderProvider {
@@ -110,7 +112,7 @@ export class OrderProvider {
   loadOrdersFamily(family: TableOpeningFamily, familyOrders) {
     for (let to of family.tableOpenings) {
       to.orders = familyOrders.filter(o => {
-        return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
+        return o.tableOpeningId == to.id && o.status != orderStatus.Cancelado;
       });
     }
   }
@@ -129,7 +131,7 @@ export class OrderProvider {
     let newArray = [];
     for (let to of family.tableOpenings) {
       this.commonCodeProvider.concatArray(newArray, orders.filter(o => {
-        return o.tableOpeningId == to.id && !to.closed && (tableOpening.id == to.id || (!to.isPayingFlow && !to.confirmationCash)) && o.status != Enums.orderStatus.Cancelado;
+        return o.tableOpeningId == to.id && !to.closed && (tableOpening.id == to.id || (!to.isPayingFlow && !to.confirmationCash)) && o.status != orderStatus.Cancelado;
       }))
     }
     return newArray;
@@ -189,10 +191,10 @@ export class OrderProvider {
   async addOrderFamily(data : {
     items: Array<CartItem>, 
     store: Store,
-    address?: string, 
+    address?: string | UserAddress, 
     openingId: string, 
-    orderType: Enums.orderType, 
-    takeAwayHour?: string, 
+    orderType: orderType, 
+    orderHour?: string, 
     bookingId?: any, 
     bookingDate?: string, 
     userName: string
@@ -203,19 +205,18 @@ export class OrderProvider {
       const nowStringHours = now.format("YYYY-MM-DD HH:mm");
         
       let orderDate;
-      if (data.orderType == Enums.orderType.Mesa) {
+      if (data.orderType === orderType.Mesa) {
         orderDate = nowStringHours;
       } else {
         let nowString = moment(data.bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString + " " + data.takeAwayHour, "YYYY-MM-DD HH:mm");
+        let orderMoment = moment(nowString + " " + data.orderHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
       
-      await this.afs.collection<OrderFamily>('orderFamily').add({
+      let orderData: OrderFamily = {
         userId: this.userId,
         address: data.address || '',
-        tableOpeningFamilyId: data.openingId,
-        takeAwayHour: data.orderType === Enums.orderType.Mesa ? this.TABLE_TA_HOUR_STRING : data.takeAwayHour,
+        tableOpeningFamilyId: data.openingId,        
         orderType: data.orderType,
         bookingId: data.bookingId || 0,
         madeAt: nowStringHours,
@@ -228,16 +229,28 @@ export class OrderProvider {
         storeName: data.store.name,
         printed: false,
         incremental: increDate.Number
-      });
+      };
+
+      switch (data.orderType) {
+        case orderType.Delivery:
+          orderData.deliveryHour = data.orderHour; break;
+        case orderType.Mesa:
+          orderData.takeAwayHour = this.TABLE_TA_HOUR_STRING; break;
+        default:
+          orderData.takeAwayHour = data.orderHour; break;
+      }
+      
+      await this.afs.collection<OrderFamily>('orderFamily').add(orderData);
 
       //no notificar ordenes de reservas para turnos posteriores al actual
       const i = now.day();
       this.storeProvider.get(data.store.id).take(1).subscribe(store => {
         let day = store.daysSchedule[i];
         let shift = this.storeProvider.getCurrentShift(day);
-        if (data.orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
-          this.adminNotificationBadgesProvider.addNotificationOrder(store.id, data.orderType);
-          this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_ORDER, null, null);
+        if (data.orderType !== orderType.Reserva || orderDate <= shift.closes) {
+          const type = data.orderType === orderType.Delivery ? orderType.TakeAway : data.orderType;
+          this.adminNotificationBadgesProvider.addNotificationOrder(store.id, type);
+          this.notificationProvider.addSoundNotification(store.id, SoundNotificationType.NEW_ORDER, null, null);
         }
       });
     } catch (e) {
@@ -278,12 +291,12 @@ export class OrderProvider {
       const order: Order = {
         id: orderRef.id,
         userId: this.userId,
-        address: data.address,
+        address: this.commonCodeProvider.cloneObject(data.address),
         tableOpeningFamilyId: data.tableOpeningFamilyId,
         tableOpeningId: data.tableOpeningId,
         items: [i],
         takeAwayHour: this.TABLE_TA_HOUR_STRING,
-        orderType: Enums.orderType.Mesa,
+        orderType: orderType.Mesa,
         bookingId: 0,
         guestComment: data.guestComment,
         madeAt: nowStringHours,
@@ -291,7 +304,7 @@ export class OrderProvider {
         updatedAt: data.incremental,
         orderDate: nowStringHours,
         orderNumber: data.orderNum,
-        status: Enums.orderStatus.Preparando,
+        status: orderStatus.Preparando,
         total: i.total,
         store: {
           id: data.store.id,
@@ -308,55 +321,68 @@ export class OrderProvider {
 
   async addOrderTa(data: {
     orderId: string, 
-    takeAwayOpening: TakeAwayOpening, 
-    orderType: Enums.orderType, 
+    opening: TakeAwayOpening | DeliveryOpening, 
     bookingId: string, 
     bookingDate: string, 
     guestComment: string, 
     incremental: number, 
     time: string, 
+    orderHour: string,
     orderNum: string,
     tableNumber?:string,
     isMarket?
   }) {
-    let order = data.takeAwayOpening.orders[0];
+    let order = data.opening.orders[0];
     order.id = data.orderId;
     if (!order || !order.items) throw "no order error";
 
     const now = moment(data.time, 'YYYY-MM-DD HH:mm');
-    const nowStringHours = moment(now.format("YYYY-MM-DD") + " " + data.takeAwayOpening.takeAwayHour, 'YYYY-MM-DD HH:mm');    
-    const nowFormatted = JSON.parse(JSON.stringify(now.format("YYYY-MM-DD HH:mm")));
-
-    const orderDate = data.orderType == Enums.orderType.TakeAway ?
-      nowStringHours.format("YYYY-MM-DD HH:mm") :
-      moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
+    const nowFormatted = JSON.parse(JSON.stringify(now.format("YYYY-MM-DD HH:mm")));    
     
-    await this.afs.doc<Order>('orders/' + data.orderId).set({
+    let orderData: Order = {
       id: order.id,
       userId: this.userId,
-      tableOpeningId: data.takeAwayOpening.id,
-      orderType: data.orderType,
-      takeAwayHour: data.takeAwayOpening.takeAwayHour,
-      items: order.items,
-      guestComment: data.tableNumber?'Servir en mesa '+data.tableNumber:null,
+      tableOpeningId: data.opening.id,
+      orderType: data.opening.type,      
+      items: order.items,      
       bookingId: data.bookingId || 0,
       madeAt: nowFormatted,
-      userName: data.takeAwayOpening.userName,
-      userPhone: data.takeAwayOpening.userPhone || null,
+      userName: data.opening.userName,
+      userPhone: data.opening.userPhone || null,
       updatedAt: data.incremental,
-      orderDate: orderDate,
       orderNumber: data.orderNum,
-      status: data.orderType === Enums.orderType.TakeAway ? Enums.orderStatus.Pendiente : Enums.orderStatus.Preparando,
+      status: data.opening.type === orderType.Reserva ? orderStatus.Preparando : orderStatus.Pendiente,
       isReviewed: false,
       store: {
         id: order.store.id,
         name: order.store.name,
         logoImage: order.store.logoImage || ''
       },
-      extras: data.takeAwayOpening.extras,
-      isMarket: data.isMarket?true:false,
-    });    
-    return Promise.resolve(data.takeAwayOpening);
+      extras: data.opening.extras,
+      isMarket: Boolean(data.isMarket)
+    }
+
+    switch (data.opening.type) {
+      case orderType.Delivery:
+        const deliveryOpening = data.opening as DeliveryOpening;
+        orderData.deliveryHour = deliveryOpening.deliveryHour;
+        orderData.address = this.commonCodeProvider.cloneObject(deliveryOpening.address);
+        orderData.orderDate = moment(now.format("YYYY-MM-DD") + " " + data.orderHour, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD HH:mm");
+        break;
+    
+      case orderType.TakeAway:
+        orderData.orderDate = moment(now.format("YYYY-MM-DD") + " " + data.opening.takeAwayHour, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD HH:mm");
+        orderData.takeAwayHour = data.orderHour;
+        break;
+        
+      default:
+        orderData.orderDate = moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
+        orderData.takeAwayHour = data.orderHour;
+        if (data.tableNumber) orderData.guestComment = `Servir en mesa ${data.tableNumber}`;        
+        break;
+    }
+    
+    await this.afs.doc<Order>('orders/' + data.orderId).set(orderData);
   }
 
   batchSendPendingToServed(orders) {
@@ -376,10 +402,10 @@ export class OrderProvider {
 
   cancelPendingOrders(orders) {
     for (let order of orders) {
-      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
-        if (order.status == Enums.orderStatus.Preparando) {
-          order.status = Enums.orderStatus.Servido;
-          order.cancelSource = Enums.cancelSource.pending
+      if (order.status == orderStatus.Servido || order.status == orderStatus.Preparando) {
+        if (order.status == orderStatus.Preparando) {
+          order.status = orderStatus.Servido;
+          order.cancelSource = cancelSource.pending
         }
       }
       order.closed = true;
@@ -409,8 +435,8 @@ export class OrderProvider {
   }
   //change order status
   //DO CHANGES HERE
-  async updateStatus(orderId: string, status: string, cancelSource?: Enums.cancelSource) {
-    if (status === Enums.orderStatus.Cancelado) {
+  async updateStatus(orderId: string, status: string, cancelSource?: cancelSource) {
+    if (status === orderStatus.Cancelado) {
       return this.generalProvider.getServerIncremental().then(time => {
         this.afs.doc<Order>('orders/' + orderId).update({
           status: status,
@@ -445,8 +471,8 @@ export class OrderProvider {
       for (let order of ordersToCancel) {
         docRef = this.afs.doc<Order>('orders/' + order.id);
         batch.update(docRef.ref, {
-          status: Enums.orderStatus.Cancelado,
-          cancelSource: Enums.cancelSource.customer
+          status: orderStatus.Cancelado,
+          cancelSource: cancelSource.customer
         });
       }
       return batch.commit();

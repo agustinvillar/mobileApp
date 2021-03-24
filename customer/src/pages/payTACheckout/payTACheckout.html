@@ -7,21 +7,62 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <iframe style="display: none;" id="fingerprint"></iframe>
   <ion-grid>
+
+    <div *ngIf="allowDelivery" margin-bottom>
+      <ion-row>
+        <ion-col>
+          <h3>Elije tipo de entrega</h3>
+        </ion-col>
+      </ion-row>
+      <ion-row radio-group class="list-no-border order-type-row" [(ngModel)]="orderType" (ionChange)="checkTime()">
+        <ion-item>
+          <ion-label>
+            <h3>Delivery</h3>
+          </ion-label>
+          <ion-radio [value]="orderTypes.Delivery" item-right></ion-radio>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Retiro por restaurante</h3>
+          </ion-label>
+          <ion-radio [value]="orderTypes.TakeAway" item-right></ion-radio>
+        </ion-item>
+      </ion-row>
+    </div>
+    
+    <div *ngIf="orderType === orderTypes.Delivery" margin-bottom>
+      <ion-row>
+        <ion-col>
+          <h3>Introduce una dirección</h3>
+        </ion-col>
+      </ion-row>
+      <selectAddress [user]="user" [(value)]="deliveryAddress"></selectAddress>
+    </div>
+
     <div *ngIf="!this.isBooking && !immediateTA" margin-bottom>
       <ion-row>
         <ion-col>
-          <h3>1. programar horario para retirar</h3>
+          <h3 *ngIf="orderType === orderTypes.TakeAway">Programa horario para retirar</h3>
+          <h3 *ngIf="orderType === orderTypes.Delivery">Programa horario para entrega</h3>
         </ion-col>
       </ion-row>
-      <ion-row>
+
+      <ion-row *ngIf="orderType === orderTypes.TakeAway">
         <ion-col no-padding>
-          <!-- value="{{takeAwayOpening.takeAwayHour}}"  -->
           <ion-datetime displayFormat="HH:mm" doneText="aceptar" cancelText="cancelar" [(ngModel)]="orderHour"
-            (ionChange)="checkTime()" [hourValues]="hourValues" placeholder="Ej: 13:00 hrs" required
+            (ionChange)="checkTime()" [hourValues]="hourValues" required
             text-center>
           </ion-datetime>
         </ion-col>
       </ion-row>
+
+      <ion-row *ngIf="orderType === orderTypes.Delivery" class="bordered-row" (click)="showHours()">
+        <ion-col>{{ deliveryHour }}</ion-col>
+        <ion-col text-end>
+          <span class="link">editar</span>
+        </ion-col>
+      </ion-row>
+
       <ion-row>
         <ion-col class="text-error">{{ errorText }}</ion-col>
       </ion-row>
@@ -30,8 +71,7 @@
     <div *ngIf="takeAwayOpening.paySurcharge" class="payment-method-container">
       <ion-row>
         <ion-col>
-          <h3 *ngIf="this.isBooking">tus medios de pago</h3>
-          <h3 *ngIf="!this.isBooking">2. tus medios de pago</h3>
+          <h3>Selecciona medio de pago</h3>
         </ion-col>
       </ion-row>
 
@@ -73,7 +113,7 @@
       </ion-row>
 
       <div class="content-margin" *ngIf="this.cards && this.cards.length == 0">
-        <ion-row>
+        <ion-row padding-left>
           <ion-col class="text-light">aún no tienes tarjetas agregadas</ion-col>
         </ion-row>
       </div>
@@ -124,7 +164,7 @@
       </ion-row>
     </div>
     <div>
-      <ion-row (click)="showDetail()" tappable>
+      <ion-row (click)="hideDetail = !this.hideDetail" tappable>
         <ion-col>
           <h3>detalle de tu orden</h3>
         </ion-col>
@@ -148,7 +188,7 @@
             <ion-col>{{ item.name}}</ion-col>
             <ion-col class="unset-grow text-price">
               <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
-              ${{ toFixed(item.subTotal) }}
+              ${{ item.subTotal | roundNumberPipe:2 }}
             </ion-col>
           </ion-row>
           <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
@@ -190,11 +230,8 @@
     </div>
     <div margin-bottom>
       <ion-row text-end>
-        <ion-col *ngIf="takeAwayOpening.paySurcharge">
-          <h2>total: $ {{(takeAwayOpening.totalToPay + this.surcharge - this.totalDiscounts()).toFixed(2)}}</h2>
-        </ion-col>
-        <ion-col *ngIf="!takeAwayOpening.paySurcharge">
-          <h2>total: $ 0</h2>
+        <ion-col>
+          <h2>total: $ {{ totalToPay }}</h2>
         </ion-col>
       </ion-row>
     </div>

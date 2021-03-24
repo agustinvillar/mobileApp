@@ -91,15 +91,15 @@ export class SettingsProvider {
     return this.afs.collection('settings').doc<platformstatus>('PlatformStatus').valueChanges();
   }
 
-  getOrderNumberAndIncrease() {
+  getOrderNumberAndIncrease(): Promise<number> {
     const documentReference = this.afs.doc<settings>('settings/' + 'order');
     // running the transaction
     return new Promise((resolve, reject) => {
       return firebase.firestore().runTransaction(t => {
         return t.get(documentReference.ref)
           .then(doc => {
-            let order = doc.data();
-            let orderNumber = order.orderNumber;
+            const order = doc.data();
+            const orderNumber: number = order.orderNumber;
             resolve(orderNumber);
             t.update(documentReference.ref, {
               orderNumber: order.orderNumber + 1,
