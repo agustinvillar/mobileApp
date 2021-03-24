@@ -94,8 +94,9 @@ export class AddressDetailPage {
     this.address.id = this.afs.createId();
     this.address.apartment = this.address.apartment || '';
     this.address.comments = this.address.comments || ''; 
+    this.address = this.commonCodeProvider.cloneObject(this.address);
     const addresses = this.user.addresses ? [ ...this.user.addresses, this.address ] : [ this.address ];
-    await this.userProvider.updateAddresses(this.user, this.commonCodeProvider.cloneObject(addresses));
+    await this.userProvider.updateAddresses(this.user, addresses);
     this.user.addresses = addresses;
   }
 
@@ -103,8 +104,8 @@ export class AddressDetailPage {
     if (this.commonCodeProvider.equalObjects(this.address, this.originalAddress)) return this.dismiss();
 
     let addresses = this.user.addresses.filter(address => address.id !== this.address.id);    
-    addresses.push(this.address);
-    await this.userProvider.updateAddresses(this.user, this.commonCodeProvider.cloneObject(addresses));
+    addresses.push(this.commonCodeProvider.cloneObject(this.address));
+    await this.userProvider.updateAddresses(this.user, addresses);
     this.user.addresses = addresses;
   }
 
@@ -122,8 +123,10 @@ export class AddressDetailPage {
       if (!swalRes.value) return;
       this.loadingProvider.present();
 
-      const addresses = this.user.addresses.filter(address => address.id !== this.address.id);
-      await this.userProvider.updateAddresses(this.user, this.commonCodeProvider.cloneObject(addresses));
+      const addresses = this.commonCodeProvider.cloneObject(
+        this.user.addresses.filter(address => address.id !== this.address.id)
+      );
+      await this.userProvider.updateAddresses(this.user, addresses);
       this.user.addresses = addresses;
 
       this.loadingProvider.dismiss();
