@@ -367,6 +367,7 @@ export class AboutPage {
     let hasItems = false;
     let existsInPreMenu;
     for (let category of categoryStoreArray) {
+      promotions = null;
       if (category.promotions && category.promotions.activated && category.promotions.table && (this.navigation == 1 || this.navigation == 0))
         promotions = category.promotions;
       else if (category.promotions && category.promotions.activated && category.promotions.takeAway && this.navigation == 2)
