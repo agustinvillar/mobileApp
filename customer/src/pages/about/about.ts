@@ -283,6 +283,7 @@ export class AboutPage {
           let categories = await this.categoryProvider.returnAllCats(this.store.id);
           this.menu = [];
           for (let cat of menu.categories) {
+            promotions = null;
             items = [];
             category = categories.find(c => {
               return c.id == cat.catId;
