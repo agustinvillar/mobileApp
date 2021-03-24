@@ -966,16 +966,6 @@ export class HomePage {
           continue;
         }
 
-        for (let i = 0; i < store.categoryStore.length; i++) {
-          const category = store.categoryStore[i];
-          if (category.promotions && category.promotions.activated && category.isActive && this.storeProvider.hasPromo(category.promotions, this.navigation)) {
-            storePushed = true;
-            this.promoStores.push(store);
-            store.activePromotion = category.promotions;
-            break;
-          }
-        }
-
         let items: any;
         items = this.itemList.filter(i => { return i.storeId == store.id });
         if (!storePushed) {
@@ -988,7 +978,17 @@ export class HomePage {
               break;
             }
           }
-        }        
+        } 
+
+        for (let i = 0; i < store.categoryStore.length; i++) {
+          const category = store.categoryStore[i];
+          if (category.promotions && category.promotions.activated && category.isActive && this.storeProvider.hasPromo(category.promotions, this.navigation)) {
+            storePushed = true;
+            this.promoStores.push(store);
+            store.activePromotion = category.promotions;
+            break;
+          }
+        }       
       }
 
       if (storePushed) continue;
