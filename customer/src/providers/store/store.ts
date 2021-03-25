@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
-import { Store } from "../../models/store";
+import { GeneralPromotion, Store } from "../../models/store";
 import firebase from 'firebase';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { GeneralProvider } from '../API/general/general';
@@ -17,6 +17,7 @@ import { OfferCuponProvider } from '../offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { RestoMenu } from '../../models/restoMenu';
+import { CategoryPromotions } from '../../models/categoryPromotions';
 
 
 @Injectable()
@@ -655,6 +656,20 @@ export class StoreProvider {
       }
     }
     return null;
+  }
+
+  hasPromo(promo: CategoryPromotions | GeneralPromotion, nav: number): boolean {
+    return this.isPromoTA(promo, nav) || this.isPromoTable(promo, nav) || this.isPromoMarket(promo, nav);
+  }
+  
+  isPromoTA(promo: CategoryPromotions | GeneralPromotion, nav: number): boolean {
+    return Boolean(promo.takeAway && nav == 2);
+  }
+  isPromoTable(promo: CategoryPromotions | GeneralPromotion, nav: number): boolean {
+    return Boolean(promo.table && (nav == 0 || nav == 1));
+  }
+  isPromoMarket(promo: CategoryPromotions | GeneralPromotion, nav: number): boolean {
+    return Boolean(promo.market && nav == 3);
   }
 
   ionViewDidLeave() {
