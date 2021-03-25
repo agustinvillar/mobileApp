@@ -283,6 +283,7 @@ export class AboutPage {
           let categories = await this.categoryProvider.returnAllCats(this.store.id);
           this.menu = [];
           for (let cat of menu.categories) {
+            promotions = null;
             items = [];
             category = categories.find(c => {
               return c.id == cat.catId;
@@ -367,6 +368,7 @@ export class AboutPage {
     let hasItems = false;
     let existsInPreMenu;
     for (let category of categoryStoreArray) {
+      promotions = null;
       if (category.promotions && category.promotions.activated && category.promotions.table && (this.navigation == 1 || this.navigation == 0))
         promotions = category.promotions;
       else if (category.promotions && category.promotions.activated && category.promotions.takeAway && this.navigation == 2)
