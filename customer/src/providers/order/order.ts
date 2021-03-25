@@ -317,7 +317,8 @@ export class OrderProvider {
     time: string, 
     orderNum: string,
     tableNumber?:string,
-    isMarket?
+    isMarket?,
+    discountsTotal: number
   }) {
     let order = data.takeAwayOpening.orders[0];
     order.id = data.orderId;
@@ -354,7 +355,8 @@ export class OrderProvider {
         logoImage: order.store.logoImage || ''
       },
       extras: data.takeAwayOpening.extras,
-      isMarket: data.isMarket?true:false,
+      isMarket: Boolean(data.isMarket),
+      discountsTotal: data.discountsTotal
     });    
     return Promise.resolve(data.takeAwayOpening);
   }
