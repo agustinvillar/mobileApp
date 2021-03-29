@@ -226,8 +226,15 @@ page-categories {
 
             .item-price {
               flex-grow: unset;
-              align-self: flex-end;
-              font-size: 1.6rem;
+              font-weight: 600;
+              font-size: 1.3rem;
+            }
+            .item-original-price {
+              flex-grow: unset;
+              color: color($colors, tunned-gray);
+              font-weight: normal;
+              font-size: 1.2rem;
+              text-decoration: line-through;
             }
           }
         }

@@ -41,7 +41,7 @@ export class Store {
   feedbackCount?: number;
   hasActivePromotions?: boolean;
   hasAvailability?: boolean;
-  generalPromotion?: any;
+  generalPromotion?: GeneralPromotion;
   id?: string;
   inProduction?:boolean;
   inProductionAt?:string;
@@ -114,4 +114,14 @@ export class Store {
 
   constructor() {
   }
+}
+export class GeneralPromotion {
+  id: string;
+  activated: boolean;
+  dateFrom: string;
+  dateTo: string;
+  discount: string;
+  market?: boolean;
+  table?: boolean;
+  takeAway?: boolean;
 }
