@@ -613,8 +613,8 @@ export class SRIntegrationProvider {
   }): number {
     const { cartTotal, totalDiscounts, cartDiscounts } = discountsData;
 
-    const srTotal = this.commonCodeProvider.removeVAT(cartTotal + cartDiscounts);
-    const srDiscounts = totalDiscounts ? this.commonCodeProvider.removeVAT(totalDiscounts) : 0;
+    const srTotal = cartTotal + cartDiscounts;
+    const srDiscounts = totalDiscounts ? totalDiscounts : 0;
 
     return Number((srDiscounts / srTotal * 100).toFixed(2));
   }

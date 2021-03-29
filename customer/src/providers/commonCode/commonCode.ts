@@ -494,6 +494,7 @@ export class CommonCodeProvider {
   }
 
   removeVAT(numberWithVAT: number): number {
-    return Number((numberWithVAT * 100 / 122).toFixed(2));
+    const VAT_PERCENTAGE = 122;
+    return Number((numberWithVAT * 100 / VAT_PERCENTAGE).toFixed(2));
   }
 }
