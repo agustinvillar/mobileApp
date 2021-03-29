@@ -1,14 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.menoouy.menoouy" ios-CFBundleVersion="0.0.1" version="1.5.7" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.menoouy.menoouy" ios-CFBundleVersion="0.0.1" version="1.5.8" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Menoo</name>
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
     <content src="index.html" />
     <access origin="*" />
-    <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
-        <application android:usesCleartextTraffic="true" />
-    </edit-config>
-    <allow-navigation href="*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
     <allow-intent href="tel:*" />
@@ -18,6 +14,7 @@
     <preference name="loadUrlTimeoutValue" value="60000" />
     <preference name="Orientation" value="portrait" />
     <preference name="ScrollEnabled" value="false" />
+    <preference name="android-minSdkVersion" value="19" />
     <preference name="BackupWebStorage" value="none" />
     <preference name="SplashMaintainAspectRatio" value="true" />
     <preference name="ShowSplashScreenSpinner" value="true" />
@@ -30,9 +27,6 @@
     <preference name="ShowSplashScreen" value="true" />
     <preference name="SplashScreenWidth" value="230" />
     <preference name="SplashScreenHeight" value="230" />
-    <preference name="android-usesCleartextTraffic" value="true" />
-    <preference name="android-minSdkVersion" value="19" />
-    <preference name="android-targetSdkVersion" value="29" />
     <platform name="android">
         <allow-intent href="market:*" />
         <preference name="AndroidLaunchMode" value="singleTask" />
@@ -125,9 +119,6 @@
             <array>
                 <string>remote-notification</string>
             </array>
-        </edit-config>
-        <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application" xmlns:android="http://schemas.android.com/apk/res/android">
-            <application android:usesCleartextTraffic="true" />
         </edit-config>
         <config-file parent="UIUserInterfaceStyle" platform="ios" target="*-Info.plist">
             <string>Light</string>
