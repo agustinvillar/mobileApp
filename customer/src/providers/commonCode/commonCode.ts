@@ -492,4 +492,8 @@ export class CommonCodeProvider {
   isValidPercentage(value: number) {
     return value && value > 0 && value < 100;
   }
+
+  removeVAT(numberWithVAT: number): number {
+    return Number((numberWithVAT * 100 / 122).toFixed(2));
+  }
 }

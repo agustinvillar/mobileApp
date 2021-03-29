@@ -300,6 +300,7 @@ export class PayTACheckoutPage {
       const incremental = await this.generalProvider.getServerIncremental();
       const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
 
+      const discountsTotal = this.getTotalDiscounts();
       this.takeAwayOpening = await this.orderProvider.addOrderTa({
         orderId: this.entityId,
         takeAwayOpening: this.takeAwayOpening,
@@ -312,7 +313,7 @@ export class PayTACheckoutPage {
         orderNum: orderNum,
         tableNumber: this.tableNumber,
         isMarket: this.marketPlace,
-        discountsTotal: this.getTotalDiscounts()
+        discountsTotal: discountsTotal
       });
 
       await this.orderProvider.addOrderFamily({
@@ -324,18 +325,20 @@ export class PayTACheckoutPage {
         bookingId: this.bookingRef,
         bookingDate: this.bookingDate,
         userName: this.takeAwayOpening.userName
-      });
-
-      this.cartProvider.emptyCart();
+      });     
 
       await this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
       if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
-        let discountPercent = 0;
-        if (this.discounts) {
-          const discount = this.discounts.filter(d => d.Type.valueOf() == DiscountType.DISCOUNT.valueOf())[0];
-          discountPercent = (discount && discount.Percent) ? discount.Percent : 0;
-        }
-        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent, paymentId);
+        this.srIntegrationProvider.sendTakeAwayToSoftRestaurant({
+          store: this.store, 
+          takeAwayOpening: this.takeAwayOpening, 
+          paymentId,
+          discountsData: {
+            cartTotal: this.cart.total,
+            totalDiscounts: discountsTotal, 
+            cartDiscounts: this.cart.discountsTotal
+          }
+        });
       }
       if (this.deliSoftProvider.isDeliSoft1(this.store)) {
         await this.deliSoftProvider.sendOrderToDeliSoft1({
@@ -344,6 +347,8 @@ export class PayTACheckoutPage {
           storeId: this.store.id,
         });
       }
+
+      this.cartProvider.emptyCart();
 
       this.user.didTakeAway = true;
       const coupons = this.userProvider.getCurrentUser().offerCupons;

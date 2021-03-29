@@ -1,4 +1,4 @@
-import { Discount } from './../../models/payment';
+import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { ApiStoreProvider } from '../API/apiStoreProvider';
@@ -63,17 +63,26 @@ export class SRIntegrationProvider {
     return this.externalOrderCollection.doc(takeAwayOpeningId).ref.get();
   }
 
-  async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, discount? : number, paymentId? : Number) {
-    let createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
+  async sendTakeAwayToSoftRestaurant(data: {
+    store: Store, 
+    takeAwayOpening: TakeAwayOpening,
+    paymentId: number,
+    discountsData: {
+      cartTotal: number,
+      totalDiscounts: number,
+      cartDiscounts: number
+    }
+  }) {
+    const createdTableNumber = await this.openTakeAwayTable(data.store, data.takeAwayOpening.id);
 
     await this.sendOrdersToSoftRestaurant({
-      store: store, 
-      orders: takeAwayOpening.orders,
+      store: data.store, 
+      orders: data.takeAwayOpening.orders,
       tableNumber: createdTableNumber, 
-      takeAwayOpening: takeAwayOpening,
-      takeAwayExtras: takeAwayOpening.extras,
-      discountPercent : discount,
-      paymentId : paymentId
+      takeAwayOpening: data.takeAwayOpening,
+      takeAwayExtras: data.takeAwayOpening.extras,
+      discountPercent : this.calculateDiscountPercent(data.discountsData),
+      paymentId : data.paymentId
     });
   }
 
@@ -85,7 +94,7 @@ export class SRIntegrationProvider {
       }
       const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening);
       await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, tableOpening.capacity);
-      let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      const createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       
       this.externalTableOpeningCollection.doc(tableOpening.tableFamilyId).set({
         storeId: store.id,
@@ -269,15 +278,12 @@ export class SRIntegrationProvider {
       let observations = '';
       if (data.takeAwayOpening) {
         observations = data.takeAwayOpening.observations;
-      } else {
+      } else if (data.tableOpening) { 
         if (data.tableOpening.orders && data.tableOpening.orders[0]) {
           observations = data.tableOpening.orders[0].guestComment;
         }
-      }
-      if (data.tableOpening) 
-      { 
         data.tableNumber = this.commonCodeProvider.getTableNumberToShow(data.tableOpening) 
-      };
+      }
 
       await this.apiStoreProvider.sendOrderToStoreSR({
         store: data.store, 
@@ -597,5 +603,19 @@ export class SRIntegrationProvider {
     }
 
     return srOders;
+  }
+
+  // calculates percentage discount for products without VAT
+  calculateDiscountPercent(discountsData: {
+      cartTotal: number,
+      totalDiscounts: number,
+      cartDiscounts: number
+  }): number {
+    const { cartTotal, totalDiscounts, cartDiscounts } = discountsData;
+
+    const srTotal = this.commonCodeProvider.removeVAT(cartTotal + cartDiscounts);
+    const srDiscounts = totalDiscounts ? this.commonCodeProvider.removeVAT(totalDiscounts) : 0;
+
+    return Number((srDiscounts / srTotal * 100).toFixed(2));
   }
 }
