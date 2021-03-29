@@ -146,6 +146,8 @@ export class CloseTableCheckoutPage {
           this.rut = "";
           if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
             this.culteryPrice = Number(this.store.culteryPrice);
+            if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+              this.culteryPrice = this.culteryPrice - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.culteryPrice / 100))
             this.tableFamily.culteryPricePerHead = this.culteryPrice;
           }
         }
@@ -216,6 +218,8 @@ export class CloseTableCheckoutPage {
           this.store = restoExist;
           if (restoExist.cutlery) {
             this.culteryPrice = restoExist.culteryPrice;
+            if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+              this.culteryPrice = this.culteryPrice - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.culteryPrice / 100))
             this.tableFamily.culteryPricePerHead = this.culteryPrice;
           }
           this.calculateTotalToPay();
