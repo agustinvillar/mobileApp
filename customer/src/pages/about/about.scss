@@ -236,6 +236,27 @@ page-about {
 
       }
 
+      .item-div {
+        ion-row {
+          border-bottom: 1px solid color($colors, border-color);
+          margin: 1rem 0;
+          padding: 0.4rem 0;
+  
+          .item-data {
+            p {
+              margin: 0 0 0.4rem 0;
+              font-size: 1.4rem;
+            }
+            .item-description {
+              color: color($colors, dark-gray);
+              font-size: 1.2rem;
+            }
+          }
+        }
+        .row:last-child {
+          border-bottom: none;
+        }
+      }
 
       ion-card {
         ion-item {
@@ -279,13 +300,7 @@ page-about {
           }
 
           .store-description {
-            font-size: 1.2rem;
-
-            .item-price {
-              flex-grow: unset;
-              align-self: flex-end;
-              font-size: 1.6rem;
-            }
+            font-size: 1.2rem;            
           }
         }
       }
@@ -331,5 +346,26 @@ page-about {
   }
   .resto-hours{
     font-size: 1.4rem;
+  }
+  
+  .item-price {
+    flex-grow: unset;
+    font-weight: 600;
+    font-size: 1.5rem;
+  }
+  .item-original-price {
+    flex-grow: unset;
+    color: color($colors, tunned-gray);
+    font-weight: normal;
+    font-size: 1.3rem;
+    text-decoration: line-through;
+  }
+  ion-card {
+    .item-price {
+      font-size: 1.3rem;
+    }
+    .item-original-price {
+      font-size: 1.2rem;
+    }
   }
 }

@@ -109,27 +109,38 @@
                     <div class="store-description">
                       <ion-row>
                         <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
-                        <ion-col class="unset-grow"
-                          *ngIf="((isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA)) && (item.price > item.priceWithDiscount)">
+                        <ion-col
+                          *ngIf="(isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA) "
+                          [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
+                        >
+                          ${{ item.price | roundNumberPipe:2 }}
+                        </ion-col>
+                        <ion-col
+                          *ngIf="((!isBooking && !tableOpeningFamily) && (isTakeAway || immediateTA))"
+                          [ngClass]="item.priceTA > item.priceWithDiscountTA ? 'item-original-price' : 'item-price'"
+                        >
+                          ${{ item.priceTA | roundNumberPipe:2 }}
+                        </ion-col>
+                        <ion-col
+                          *ngIf="(isBooking && isTakeAway)"
+                          [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
+                        >
+                          ${{ item.price | roundNumberPipe:2 }}
+                        </ion-col>
+                        <ion-col class="item-price"
+                          *ngIf="((isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA)) && (item.price > item.priceWithDiscount)"
+                        >
                           ${{ item.priceWithDiscount | roundNumberPipe:2 }}</ion-col>
-                        <ion-col
-                          [style.text-decoration]="item.price > item.priceWithDiscount ? 'line-through' : 'none'"
-                          *ngIf="(isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA) " class="unset-grow">
-                          ${{ item.price | roundNumberPipe:2 }}</ion-col>
-                          <ion-col class="unset-grow"
-                          *ngIf="((!isBooking && !tableOpeningFamily) && (isTakeAway || immediateTA)) && item.priceTA > item.priceWithDiscountTA">
-                          ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}</ion-col>
-                        <ion-col
-                          [style.text-decoration]="item.priceTA > item.priceWithDiscountTA ? 'line-through' : 'none'"
-                          *ngIf="((!isBooking && !tableOpeningFamily) && (isTakeAway || immediateTA))" class="unset-grow">
-                          ${{ item.priceTA | roundNumberPipe:2 }}</ion-col>
-                        <ion-col class="unset-grow"
-                          *ngIf="(isBooking && (isTakeAway || immediateTA)) && item.price > item.priceWithDiscount">
-                          ${{ item.priceWithDiscount | roundNumberPipe:2 }}</ion-col>
-                        <ion-col
-                          [style.text-decoration]="item.price > item.priceWithDiscount ? 'line-through' : 'none'"
-                          *ngIf="(isBooking && isTakeAway)" class="unset-grow">
-                          ${{ item.price | roundNumberPipe:2 }}</ion-col>
+                        <ion-col class="item-price"
+                          *ngIf="((!isBooking && !tableOpeningFamily) && (isTakeAway || immediateTA)) && item.priceTA > item.priceWithDiscountTA"
+                        >
+                          ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}
+                        </ion-col>
+                        <ion-col class="item-price"
+                          *ngIf="(isBooking && (isTakeAway || immediateTA)) && item.price > item.priceWithDiscount"
+                        >
+                          ${{ item.priceWithDiscount | roundNumberPipe:2 }}
+                        </ion-col>
                       </ion-row>
                     </div>
                   </ion-label>

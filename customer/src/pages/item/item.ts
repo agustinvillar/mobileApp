@@ -308,7 +308,7 @@ export class ItemPage {
     }
     else{
       if(this.item.price > this.item.priceWithDiscount)
-        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
+        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
       else 
         this.priceTotal = Number(Number(this.item.price).toFixed(2))
     }

@@ -134,6 +134,7 @@ export class CategoriesPage {
           this.menu = [];
           this.menuCategories = menu.categories;
           for (let cat of menu.categories) {
+            promotions = null;
             items = [];
             category = categories.find(c => {
               return c.id == cat.catId;
@@ -205,6 +206,7 @@ export class CategoriesPage {
       return cat.isActive != false;
     });
     for (let category of categoryStoreArray) {
+      promotions = null;
       if((this.isBooking || this.tableOpeningFamily) && category.promotions && category.promotions.activated && category.promotions.table)
         promotions = category.promotions;
       else if((this.isTakeAway || this.immediateTA) && category.promotions && category.promotions.activated && category.promotions.takeAway)
