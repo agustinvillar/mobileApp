@@ -495,18 +495,18 @@ ion-chip {
 }
 
 ion-menu {
-  font-family: Isidora;
+  font-family: Poppins-Regular;
 
   .menu-inner {
     min-width: 85%;
   }
 
   .content-ios {
-    background-color: color($colors, blue);
+    background-color: color($colors, white);
   }
 
   .content-md {
-    background-color: color($colors, blue);
+    background-color: color($colors, white);
   }
 
   ion-list {
@@ -514,25 +514,25 @@ ion-menu {
   }
 
   .item-ios.activated {
-    background-color: color($colors, blue-dark);
+    background-color: color($colors, border-color);
   }
 
   .item-md.activated {
-    background-color: color($colors, blue-dark);
-  }
+    background-color: color($colors, border-color);
+  }  
 
   .item {
     margin-bottom: 1vh;
-    padding-left: 14%;
+    margin-left: 7%;
     background-color: inherit;
     font-weight: 600;
 
     .item-inner {
       border-bottom: none !important;
 
-      .label {
-        color: color($colors, white);
-        font-size: inherit;
+      .label {        
+        font-size: 1.6rem !important;
+        color: color($colors, tunned-gray);
       }
     }
   }
@@ -546,8 +546,15 @@ ion-menu {
     font-weight: 600;
   }
 
-  .add-margin-bottom {
-    margin-bottom: 7vh;
+  .buttons-div {
+    .line-break {
+      margin-bottom: 3.8vh;
+      padding-bottom: 3.8vh;
+      border-bottom: solid 1px color($colors, border-color);
+    }
+    .line-break:last-child {
+      border-bottom: none;
+    }
   }
 
   @media (max-width: 320px) {

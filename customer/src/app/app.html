@@ -1,4 +1,4 @@
-<ion-menu [content]="content" persistent="true" id="myMenu" (ionOpen)="menuOpened()" (ionClose)="menuClosed()">
+<ion-menu [content]="content" type="overlay" persistent="true" id="myMenu" (ionOpen)="menuOpened()" (ionClose)="menuClosed()">
   <ion-header no-border class="no-border-header">
     <ion-navbar hideBackButton>
       <ion-buttons end>
@@ -10,14 +10,13 @@
   </ion-header>
 
   <ion-content>
-    <ion-list>
-      <div *ngFor="let page of pages">
+    <ion-list class="buttons-div">
+      <ng-container *ngFor="let page of pages">
         <button           
           *ngIf="user || page.noAuth"
           ion-item detail-none
           menuClose 
-          [class.large-text]="page.role =='title'" 
-          [class.add-margin-bottom]="page.role =='end-group'" 
+          [class.line-break]="page.role =='end-group'" 
           (click)="openPage(page)"
         >
           <span item-left class="icon-box-size">
@@ -26,7 +25,7 @@
           {{ page.title }}
           <ion-badge danger item-right *ngIf="page.count">{{ page.count }}</ion-badge>
         </button>
-      </div>
+      </ng-container>
 
       <button *ngIf="!user" ion-item detail-none menuClose (click)="login()">
         <span item-left class="icon-box-size">
