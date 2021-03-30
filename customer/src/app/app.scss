@@ -806,7 +806,7 @@ ion-segment {
     padding: 1.5vh;
     border: 0.07rem solid color($colors, black);
     border-radius: 7px !important;
-    background-color: color($colors, secondary-light);
+    background-color: color($colors, secondary);
     height: 100%;
     text-align: center;
 
@@ -1356,6 +1356,11 @@ ion-header {
   border-bottom: 1px solid #EEEEEE;
   .toolbar-title, .back-button, .bar-button {
     color: color($colors, primary);
+  }
+  .map-icon {
+    img {
+      height: 2.2rem;
+    }
   }
 }
 .no-border-header {

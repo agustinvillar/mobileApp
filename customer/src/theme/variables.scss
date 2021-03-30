@@ -33,6 +33,10 @@ $font-path: "../assets";
   src: url($font-path + '/Poppins-Regular.ttf');
 }
 @font-face {
+  font-family: 'Poppins-Bold';
+  src: url($font-path + '/Poppins-Bold.ttf');
+}
+@font-face {
   font-family: 'Roboto';
   src: url($font-path + '/Roboto-Regular.ttf');
 }
@@ -65,11 +69,10 @@ $colors: (
   primary-dark: #eb5109,
   background-color: #FFFFFF,
   background-alt: rgba(246, 246, 246, 1),
-  secondary: #F7EFE3,
+  secondary: #F8F8F8,
   secondary-light: #FBF8F4, 
-  secondary-dark: #e3dcd1, 
   secondary-alternative: (
-    base: #F7EFE3,
+    base: #F8F8F8,
     contrast: #FF580A
   ),
   blue: #371FDD,

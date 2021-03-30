@@ -7,6 +7,7 @@ import { ImgButtonComponent } from '../../components/new-design/buttons/img-butt
 import { ItemCardComponent } from '../../components/new-design/items/item-card/item-card';
 import { ResizableImageComponent } from '../../components/new-design/imgs/resizableImage/resizableImage';
 import { StoreCardComponent } from '../../components/new-design/stores/store-card/store-card';
+import { SquareImgButtonComponent } from '../../components/new-design/buttons/square-img-button/square-img-button';
 
 import { DatePipe } from '../../pipes/date/date';
 import { RoundNumberPipe } from '../../pipes/number/roundNumber';
@@ -21,6 +22,7 @@ import { UpperCaseFirstPipe } from '../../pipes/string/uppercaseFirst';
     HorizontalListComponent,
     ResizableImageComponent,
     StoreCardComponent,
+    SquareImgButtonComponent,
 
     DatePipe, 
 		TableNumberPipe, 
@@ -35,6 +37,7 @@ import { UpperCaseFirstPipe } from '../../pipes/string/uppercaseFirst';
     HorizontalListComponent,
     ResizableImageComponent,
     StoreCardComponent,
+    SquareImgButtonComponent,
 
     DatePipe, 
 		TableNumberPipe, 

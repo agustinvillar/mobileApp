@@ -11,35 +11,33 @@
   <div class="main-div">
     <ion-card class="container-card main-buttons">
       <ion-row>
-        <ion-col class="margin-xs-right margin-xs-bottom">
-          <img-button 
+        <!-- rediseño: cambiar <square-img-button> por <img-button> -->
+        <ion-col>
+          <square-img-button 
             [color]="'secondary'"
             [title]="'Reservar'"
             [subtitle]="'una mesa'"
             [imgRoute]="'assets/icon/transition_calendar_icon.svg'" 
             (click)="booking()"
-          ></img-button>
+          ></square-img-button>
         </ion-col>
-        <ion-col class="margin-xs-left margin-xs-bottom">
-          <img-button 
+        <ion-col class="margin-md-right margin-md-left">
+          <square-img-button 
             [color]="'secondary'"
             [title]="'Programar'"
             [subtitle]="'take away'"
             [imgRoute]="'assets/icon/transition_ta_icon.svg'" 
             (click)="takeAway()"
-          ></img-button>
+          ></square-img-button>
         </ion-col>
-      </ion-row>
-    
-      <ion-row>
         <ion-col>      
-          <img-button 
+          <square-img-button 
             [color]="'secondary'"
-            [title]="'Desde el restaurante'"
-            [subtitle]="'Podés abir o unirte a una mesa'"
+            [title]="'Pedí desde'"
+            [subtitle]="'la mesa'"
             [imgRoute]="'assets/icon/transition_qr_icon.svg'" 
             (click)="joinTable()"
-          ></img-button>
+          ></square-img-button>
         </ion-col>
       </ion-row>
     </ion-card>
