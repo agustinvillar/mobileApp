@@ -6,6 +6,7 @@ import { HorizontalListComponent } from '../../components/new-design/lists/horiz
 import { ImgButtonComponent } from '../../components/new-design/buttons/img-button/img-button';
 import { ItemCardComponent } from '../../components/new-design/items/item-card/item-card';
 import { ResizableImageComponent } from '../../components/new-design/imgs/resizableImage/resizableImage';
+import { SimpleChipComponent } from '../../components/new-design/chips/simple-chip/simple-chip';
 import { StoreCardComponent } from '../../components/new-design/stores/store-card/store-card';
 import { SquareImgButtonComponent } from '../../components/new-design/buttons/square-img-button/square-img-button';
 
@@ -21,6 +22,7 @@ import { UpperCaseFirstPipe } from '../../pipes/string/uppercaseFirst';
     ItemCardComponent, 
     HorizontalListComponent,
     ResizableImageComponent,
+    SimpleChipComponent,
     StoreCardComponent,
     SquareImgButtonComponent,
 
@@ -36,6 +38,7 @@ import { UpperCaseFirstPipe } from '../../pipes/string/uppercaseFirst';
     ItemCardComponent,
     HorizontalListComponent,
     ResizableImageComponent,
+    SimpleChipComponent,
     StoreCardComponent,
     SquareImgButtonComponent,
 

@@ -9,10 +9,12 @@ recommendedItems {
       flex-wrap: nowrap;
       overflow-x: auto;
       margin: 0 -6.15vw;
+      padding: 0 6.15vw;
       
       ion-col {
         flex-grow: 0.5;
         min-width: 45%;
+        padding: 0.4rem 1rem;
                   
         p {
           margin: 0;
@@ -22,7 +24,7 @@ recommendedItems {
           background-size: cover;
           margin-bottom: 0.4rem;
           border-radius: 8px;
-          height: 12vh;
+          height: 10vh;
           img {              
             height: 100%;
             width: 100%;
@@ -47,6 +49,10 @@ recommendedItems {
         .bordered-div {
           border: solid 1px color($colors, 'light-dark');
         }
+      }
+
+      ion-col:first-child {
+        margin-left: -1rem;
       }
     }
   }
