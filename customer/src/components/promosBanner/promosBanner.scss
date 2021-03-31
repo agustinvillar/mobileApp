@@ -3,6 +3,8 @@ promosBanner {
     background-color: color($colors, yellow);
     height: 9vh;
     border-radius: 12px;
+    padding-top: 0;
+    padding-bottom: 0;
 
     ion-col {
       height: 100%;

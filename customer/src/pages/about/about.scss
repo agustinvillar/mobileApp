@@ -312,7 +312,9 @@ page-about {
 }
 
   .info-icon {
-    color: color($colors, about-icons)
+    color: color($colors, light-gray);
+    font-size: 1.3rem; 
+    font-weight: 600;
   }
 
   ion-searchbar {
@@ -365,6 +367,11 @@ page-about {
     }
     .item-original-price {
       font-size: 1.2rem;
+    }
+  }
+  simple-chip {
+    p {
+      margin: 0 0 0 0.4rem;
     }
   }
 }

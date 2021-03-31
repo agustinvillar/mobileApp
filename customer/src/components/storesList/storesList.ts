@@ -12,7 +12,7 @@ export class StoresListComponent {
   readonly TA_DELIVERY: number = 2;
 
   @Input('stores') stores: Store[] = [];
-  @Input('title') title: string = 'restaurantes:';
+  @Input('title') title: string = 'Restaurantes:';
   @Input('navigation') navigation: number;
   @Output() storeClicked = new EventEmitter<Store>();
 

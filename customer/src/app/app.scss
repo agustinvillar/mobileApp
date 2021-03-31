@@ -487,7 +487,7 @@ ion-chip {
 
 .card {
   width: 100%;
-  margin: 5.5% 0;
+  margin: 1rem 0;
   background-color: map-get($colors, secondary);
   border-radius: 10px;
   box-shadow: none;
@@ -531,19 +531,15 @@ ion-menu {
       border-bottom: none !important;
 
       .label {        
-        font-size: 1.6rem !important;
-        color: color($colors, tunned-gray);
+        font-family: Poppins-SemiBold;
+        font-size: 1.4rem !important;
+        color: color($colors, black);
       }
     }
   }
 
   .icon-box-size {
     width: 12.5vw;
-  }
-
-  .large-text {
-    font-size: 2rem !important;
-    font-weight: 600;
   }
 
   .buttons-div {
@@ -554,34 +550,6 @@ ion-menu {
     }
     .line-break:last-child {
       border-bottom: none;
-    }
-  }
-
-  @media (max-width: 320px) {
-    .label {
-      font-size: 1.6rem !important;
-    }
-
-    .large-text {
-      .label {
-        font-size: 2rem !important;
-      }
-    }
-  }
-
-  @media (min-height: 670px) {
-    .add-margin-bottom {
-      margin-bottom: 8vh;
-    }
-
-    .label {
-      font-size: 1.8rem !important;
-    }
-
-    .large-text {
-      .label {
-        font-size: 2.2rem !important;
-      }
     }
   }
 }
