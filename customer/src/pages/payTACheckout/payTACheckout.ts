@@ -304,7 +304,8 @@ export class PayTACheckoutPage {
           orderHour: orderHour,
           orderNum: orderNum.toString(),
           tableNumber: this.tableNumber,
-          isMarket: this.marketPlace
+          isMarket: this.marketPlace,
+          discountsTotal: this.getTotalDiscounts()
         }),  
         this.orderProvider.addOrderFamily({
           address: address,
@@ -530,7 +531,7 @@ export class PayTACheckoutPage {
   calculateTotalToPay() {
     this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening);
     this.totalToPay = !this.takeAwayOpening.paySurcharge ? '0' :
-      (this.takeAwayOpening.totalToPay + this.surcharge - this.totalDiscounts()).toFixed(2);
+      (this.takeAwayOpening.totalToPay + this.surcharge - this.getCardDiscounts()).toFixed(2);
   }
 
   checkTime() {
@@ -603,14 +604,19 @@ export class PayTACheckoutPage {
     this.loadingProvider.dismiss();
   }
 
-  totalDiscounts(): number {
+  getCardDiscounts(withVAT: boolean = true): number {
     let totalDiscounts = 0.0;
     if (this.discounts) {
       for (const discount of this.discounts) {
-        totalDiscounts += discount.Amount;
+        if (withVAT || discount.Type !== DiscountType.IVA) { totalDiscounts += discount.Amount; }
       }
     }
     return totalDiscounts;
+  }
+
+  getTotalDiscounts(): number {
+    const totalDiscounts = Number(this.cart.discountsTotal) + Number(this.takeAwayOpening.discountAmmount) + Number(this.getCardDiscounts(false));
+    return Number(totalDiscounts.toFixed(2));
   }
 
   async checkCouponUse() {

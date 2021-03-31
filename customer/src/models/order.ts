@@ -45,4 +45,5 @@ export class Order {
   isMarket?:boolean;
   surcharge?:number;
   totalWithCardDiscounts?: number;
+  discountsTotal?: number;
 }

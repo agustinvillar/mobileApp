@@ -330,7 +330,8 @@ export class OrderProvider {
     orderHour: string,
     orderNum: string,
     tableNumber?:string,
-    isMarket?
+    isMarket?,
+    discountsTotal: number
   }) {
     let order = data.opening.orders[0];
     order.id = data.orderId;
@@ -359,7 +360,8 @@ export class OrderProvider {
         logoImage: order.store.logoImage || ''
       },
       extras: data.opening.extras,
-      isMarket: Boolean(data.isMarket)
+      isMarket: Boolean(data.isMarket),
+      discountsTotal: data.discountsTotal
     }
 
     switch (data.opening.type) {
@@ -383,6 +385,7 @@ export class OrderProvider {
     }
     
     await this.afs.doc<Order>('orders/' + data.orderId).set(orderData);
+    return Promise.resolve(data.opening);
   }
 
   batchSendPendingToServed(orders) {
