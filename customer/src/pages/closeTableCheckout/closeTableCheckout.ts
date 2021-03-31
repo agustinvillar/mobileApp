@@ -96,6 +96,7 @@ export class CloseTableCheckoutPage {
   offerPageModal: Modal;
   canLeave: boolean = false;
   calculatingTotal: boolean = false;
+  creditsChecked?: boolean = false;
 
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
@@ -481,7 +482,7 @@ export class CloseTableCheckoutPage {
         if (!this.validate()) throw ('VALIDATION_FAILED');
 
         this.cartProvider.clearCart();
-        if (this.totalToPay === 0) return this.zeroPayment();
+        if (this.totalToPay === 0 && this.paymentCoupons.length) return this.zeroPayment();
 
         switch (this.payMethod) {
           case Enums.PaymentType.EFECTIVO:
@@ -546,6 +547,15 @@ export class CloseTableCheckoutPage {
     this.nav.push(HomePage);
   }
 
+  removeCredits(){
+    this.creditsChecked = false;
+    this.creditsChanged();
+  }
+
+  creditsChanged(){
+    this.calculateTotalToPay();
+  }
+
   getPromoCodes() {
     this.offerPageModal = this.modalCtrl.create(OfferPage, { fromCheckout: true, storeId: this.store.id });
     this.offerPageModal.onDidDismiss(data => {
@@ -595,13 +605,14 @@ export class CloseTableCheckoutPage {
 
       this.resetTableOpeningTip();
       this.tableOpening.surcharge = this.payMethod == Enums.PaymentType.TARJETA ? this.surcharge : 0;
+      this.tableOpening.creditDiscountAmount = this.creditsChecked ? 500 : 0;
 
       const data = {
         tableFamily: this.tableFamily,
         tableOpening: this.tableOpening,
         store: this.store,
         payMethod: this.payMethod,
-        selectedCard: this.selectedCard
+        selectedCard: this.selectedCard,
       };
       this.totalToPay = this.tableOpening.payingForAll ?
         await this.tableProvider.calculatePayingForAllTotal(data) :
