@@ -56,7 +56,7 @@ export class LandingPage {
       this.takeAwayItems = this.commonCodeProvider.cloneArray(this.recommendedItems).sort(() => Math.random() - 0.5);
       let sub = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
         for (const store of stores) {
-          if (['RestoFede', 'Prueba Ejecutivos', 'Moose', 'Sandra Rest'].includes(store.name)) this.stores.push(store);
+          if (['RestoFede', 'Prueba Ejecutivos', 'Sandra Rest'].includes(store.name)) this.stores.push(store);
         }
         if (this.stores.length) sub.unsubscribe();
       });

@@ -94,8 +94,12 @@ $colors: (
   it-color: #8a3ab9,
   wa-color: #25D366,
   gray: #f8f8f8,
-  border-color: #DDD,
-  light-dark: #979797,  
+  border-color: (
+    base: #DDD,
+    contrast: #6A6A6A
+  ),
+  border-color-light: #F2F2F2,
+  light-dark: #979797,
   white: (
     base: #FFFFFF,
     contrast: #FF580A

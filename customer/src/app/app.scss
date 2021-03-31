@@ -514,11 +514,11 @@ ion-menu {
   }
 
   .item-ios.activated {
-    background-color: color($colors, border-color);
+    background-color: color($colors, border-color-light);
   }
 
   .item-md.activated {
-    background-color: color($colors, border-color);
+    background-color: color($colors, border-color-light);
   }  
 
   .item {
@@ -550,7 +550,7 @@ ion-menu {
     .line-break {
       margin-bottom: 3.8vh;
       padding-bottom: 3.8vh;
-      border-bottom: solid 1px color($colors, border-color);
+      border-bottom: solid 1px color($colors, border-color-light);
     }
     .line-break:last-child {
       border-bottom: none;

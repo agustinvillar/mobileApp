@@ -30,14 +30,11 @@ export class StoreCardComponent {
   }
 
   async getResizedPhoto() {
-    console.log(this.store)
     if (this.store && this.store.photos && this.store.photos.length) {
-      console.log(this.store.photos)
       this.store.resizedPhotos = [];
       const photo = this.store.photos[0];
       const resizedPhoto = await this.commonCodeProvider.getResizedImg(photo, this.STORE_PHOTOS_SIZE);
       this.store.resizedPhotos.push({ resized: resizedPhoto, original: photo });
-      console.log(this.store.resizedPhotos)
     }
   }
 }
