@@ -46,6 +46,10 @@
 
     <div>
       <p class="filter-title">Filtros rápidos:</p>
+      <ion-item *ngIf="allowDelivery">
+        <ion-checkbox color="white" checked="false" [(ngModel)]="filterDelivery"></ion-checkbox>
+        <ion-label item-left>entrega delivery</ion-label>
+      </ion-item>
       <ion-item>
         <ion-checkbox color="white" checked="false" [(ngModel)]="filterOpen"></ion-checkbox>
         <ion-label item-left>abierto</ion-label>

@@ -20,6 +20,7 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { AboutPage } from '../about/about';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 @Component({
   selector: 'page-landing',
@@ -27,6 +28,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 })
 export class LandingPage {
   user: User;
+  taDeliveryLabel: string;
   blockBook: boolean;
   swalInprogress: boolean = false;
   takeAwayItems: Item[];
@@ -39,7 +41,7 @@ export class LandingPage {
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
     public tableProvider: TableProvider,  private itemProvider: ItemProvider, private storeProvider: StoreProvider,
-    private commonCodeProvider: CommonCodeProvider
+    private commonCodeProvider: CommonCodeProvider, private settingsProvider: SettingsProvider
   ) {
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -47,6 +49,7 @@ export class LandingPage {
         this.blockBook = false;
       });
     }
+    this.taDeliveryLabel = this.settingsProvider.getDeliveryEnabled() ? 'pedido' : 'take away';
     this.getHomeData();
   }
 

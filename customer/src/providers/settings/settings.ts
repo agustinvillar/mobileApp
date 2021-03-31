@@ -10,12 +10,6 @@ import { ServicesProvided } from '../../models/ServicesProvided';
 import { MoodInPlace } from '../../models/MoodInPlace';
 import { PROD_VERSION } from '../constants';
 
-/*
-  Generated class for the SettingsProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class SettingsProvider {
   private serverstatus: boolean;
@@ -24,6 +18,8 @@ export class SettingsProvider {
   private minAllowedVersion: string
   private surcharge : number;
   private surchargeEnabled : boolean;
+  private deliveryEnabled : boolean;
+
   constructor(public afs: AngularFirestore, public events: Events) {
     this.listenConstants();
   }
@@ -32,6 +28,7 @@ export class SettingsProvider {
     this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
       this.surcharge = res.surcharge;
       this.surchargeEnabled = res.surchargeEnabled;
+      this.deliveryEnabled = res.deliveryEnabled;
     });
   }
 
@@ -66,6 +63,10 @@ export class SettingsProvider {
 
   getSurchargeEnabled() {
     return this.surchargeEnabled;
+  }
+  
+  getDeliveryEnabled(): boolean {
+    return this.deliveryEnabled;
   }
 
   getDefaultTAMaring() {

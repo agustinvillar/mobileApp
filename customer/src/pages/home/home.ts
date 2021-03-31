@@ -11,7 +11,7 @@ import { CategoryProvider } from "../../providers/category/category";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { User } from "../../models/user";
-import { GeneralPromotion, Store } from "../../models/store";
+import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
@@ -47,7 +47,7 @@ import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
 import { Diagnostic } from 'ionic-native';
 import { LocationerrorPage } from '../locationerror/locationerror';
-import { CategoryPromotions } from '../../models/categoryPromotions';
+import { StoreModules } from './../../providers/enums';
 
 @Component({
   selector: 'page-home',
@@ -121,6 +121,7 @@ export class HomePage {
   filterFavorites: boolean = false;
   filtersArray = ['hola', 'manola'];
 
+  filterDelivery: boolean = false;
   filterOpen: boolean = false;
   filterClose: boolean = false;
   filterName: boolean = false;
@@ -546,11 +547,14 @@ export class HomePage {
       hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen,
       favoritesFilter: this.filterFavorites,
+      isDeliveryFilter: this.filterDelivery,
+      allowDelivery: this.navigation === 2 && this.settingsProvider.getDeliveryEnabled(),
     });
     filterModal.onDidDismiss(async data => {
       if (data != null && data != "dismiss") {
         this.filterAvailable = data.availability;
         this.filterOpen = data.open;
+        this.filterDelivery = data.delivery;
         this.filterDiscounts = data.discounts;
         this.priceRange = data.priceRange;
         if (this.priceRange.upper != 2500 || this.priceRange.lower != 100)
@@ -673,8 +677,8 @@ export class HomePage {
         });
         break;
       }
-      case ViewTypes.TAKE_AWAY: {
-        this.pageTitle = "pedidos";
+      case ViewTypes.TAKE_AWAY: {        
+        this.pageTitle = this.settingsProvider.getDeliveryEnabled() ? "pedidos" : "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         let genericTaCondition;
         this.storesInList = this.storesInList.filter((store: any) => {
@@ -867,6 +871,14 @@ export class HomePage {
       return 0;
     });
 
+  }
+
+  onlyDelivery() {
+    this.OpenfilterButtonColor = "#ffffff";
+    this.OpenfilterButtonTextColor = "#ffa07a";
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
+      return (this.storeProvider.hasModule(store, StoreModules.DELIVERY));
+    });
   }
 
   onlyOpen() {
@@ -1102,6 +1114,7 @@ export class HomePage {
     this.filterCategories = false;
     this.filterSingleCategory = false;
     this.filterPriceRange = false;
+    this.filterDelivery = false;
     this.filterOpen = false;
     this.filterDiscounts = false;
     this.filterClose = false;
@@ -1243,6 +1256,11 @@ export class HomePage {
     }
     if (this.filterHyper) {
       this.OrderByHypertense();
+      this.filterCount++;
+      filterApplied = true;
+    }
+    if (this.filterDelivery) {
+      this.onlyDelivery();
       this.filterCount++;
       filterApplied = true;
     }

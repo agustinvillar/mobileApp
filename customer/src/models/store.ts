@@ -112,6 +112,7 @@ export class Store {
   isNew?: boolean;
   services?: string[];
   adminModules?: Array<AdminModule>;
+  showDelivery?: boolean;
 
   constructor() {
   }

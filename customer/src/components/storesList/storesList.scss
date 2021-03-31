@@ -52,6 +52,9 @@ storeslist {
 
           .store-description {
             font-size: 1.3rem;
+            ion-row {
+              margin-bottom: 0.3rem;
+            }
           }
         }
       }
