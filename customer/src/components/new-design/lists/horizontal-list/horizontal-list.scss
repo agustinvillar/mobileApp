@@ -8,13 +8,16 @@ horizontal-list {
     .item-row {
       flex-wrap: nowrap;
       overflow-x: auto;
-      margin: 0 -2rem;
+      margin: 0 -3.5vw;
       padding: 0 3.5vw;
       
       ion-col {
         flex-grow: 0.5;
-        min-width: 47.5%;  
-        padding: 0 1rem;                        
+        min-width: 47.5%;
+        padding: 0 1rem;
+      }
+      ion-col:first-child {
+        margin-left: -0.5rem;
       }
     }
   }
