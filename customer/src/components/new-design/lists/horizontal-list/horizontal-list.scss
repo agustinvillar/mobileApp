@@ -1,0 +1,21 @@
+horizontal-list {
+  .horizontal-list-content {    
+    .list-title {
+      font-family: Isidora-SemiBold;
+      font-size: 1.7rem;    
+    }
+  
+    .item-row {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 0 -2rem;
+      padding: 0 3.5vw;
+      
+      ion-col {
+        flex-grow: 0.5;
+        min-width: 47.5%;  
+        padding: 0 1rem;                        
+      }
+    }
+  }
+}

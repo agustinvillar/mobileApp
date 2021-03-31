@@ -1,0 +1,32 @@
+@import 'new-design-utilities';
+
+.new-design-content {
+  background-color: color($colors, background-alt);
+  font-family: Poppins-Regular;
+  
+  .main-div {
+    ion-card:first-child {
+      margin-top: 0;
+    }
+
+    p {
+      padding: 5px;
+      color: color($colors, black);
+      font-weight: 500;
+    }  
+  
+    .container-card {
+      background: color($colors, white);
+      border-radius: 0;
+      width: 100%;
+      margin: 0.6rem 0;
+      padding: 1.25rem 3.5vw;  
+      
+      h1 {
+        font-weight: 600; 
+        font-size: 1.6rem;
+      }    
+    }
+  }
+
+}

@@ -13,7 +13,6 @@ page-about {
     background-size: auto;
 
     .swiper-container {
-      border-radius: 12px 12px 0 0;
       overflow-x: hidden;
     }
 
@@ -238,7 +237,7 @@ page-about {
 
       .item-div {
         ion-row {
-          border-bottom: 1px solid color($colors, border-color);
+          border-bottom: 1px solid color($colors, border-color-light);
           margin: 1rem 0;
           padding: 0.4rem 0;
   

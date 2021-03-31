@@ -1,3 +1,5 @@
+@import './new-design/new-design';
+
 .ios ion-content {
   pointer-events: auto; //iOS scroll freeze fix
 }
@@ -240,7 +242,7 @@ ion-grid {
 }
 
 .toolbar-title {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 600;
 }
 
@@ -493,18 +495,18 @@ ion-chip {
 }
 
 ion-menu {
-  font-family: Isidora;
+  font-family: Poppins-Regular;
 
   .menu-inner {
     min-width: 85%;
   }
 
   .content-ios {
-    background-color: color($colors, blue);
+    background-color: color($colors, white);
   }
 
   .content-md {
-    background-color: color($colors, blue);
+    background-color: color($colors, white);
   }
 
   ion-list {
@@ -512,25 +514,25 @@ ion-menu {
   }
 
   .item-ios.activated {
-    background-color: color($colors, blue-dark);
+    background-color: color($colors, border-color-light);
   }
 
   .item-md.activated {
-    background-color: color($colors, blue-dark);
-  }
+    background-color: color($colors, border-color-light);
+  }  
 
   .item {
     margin-bottom: 1vh;
-    padding-left: 14%;
+    margin-left: 7%;
     background-color: inherit;
     font-weight: 600;
 
     .item-inner {
       border-bottom: none !important;
 
-      .label {
-        color: color($colors, white);
-        font-size: inherit;
+      .label {        
+        font-size: 1.6rem !important;
+        color: color($colors, tunned-gray);
       }
     }
   }
@@ -544,8 +546,15 @@ ion-menu {
     font-weight: 600;
   }
 
-  .add-margin-bottom {
-    margin-bottom: 7vh;
+  .buttons-div {
+    .line-break {
+      margin-bottom: 3.8vh;
+      padding-bottom: 3.8vh;
+      border-bottom: solid 1px color($colors, border-color-light);
+    }
+    .line-break:last-child {
+      border-bottom: none;
+    }
   }
 
   @media (max-width: 320px) {
@@ -804,7 +813,7 @@ ion-segment {
     padding: 1.5vh;
     border: 0.07rem solid color($colors, black);
     border-radius: 7px !important;
-    background-color: color($colors, secondary-light);
+    background-color: color($colors, secondary);
     height: 100%;
     text-align: center;
 
@@ -1363,6 +1372,11 @@ ion-header {
   border-bottom: 1px solid #EEEEEE;
   .toolbar-title, .back-button, .bar-button {
     color: color($colors, primary);
+  }
+  .map-icon {
+    img {
+      height: 2.2rem;
+    }
   }
 }
 .no-border-header {
