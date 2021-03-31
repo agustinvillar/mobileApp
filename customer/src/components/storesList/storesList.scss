@@ -5,17 +5,21 @@ storeslist {
   .cards-container {
     margin-top: 0;
     width: 100%;
+
+    h2 {
+      font-family: Isidora-SemiBold;
+      font-size: 1.7rem;
+    }
     
-    ion-card {
+    ion-card {      
       margin-top: 0.6rem;
-      .card-badge-container {
-        ion-badge {
-          margin: 0.4rem auto;
-        }
-      }
+      min-width: 80vw;
 
       ion-item {
         ion-thumbnail {
+          align-self: flex-start;
+          padding-top: 0.5rem;
+          
           .card-badge-container {
             ion-badge {
               width: 100%;
@@ -29,7 +33,7 @@ storeslist {
           }
         }
 
-        ion-label {
+        ion-label {          
           .store-title-container {
             font-size: 1.7rem;
             font-family: Isidora-SemiBold;
@@ -37,8 +41,9 @@ storeslist {
             .store-rating-container {
               flex-grow: 0.1;
               white-space: nowrap;
-              font-family: Isidora-SemiBold;              
-              font-size: 1.4rem;
+              font-family: Poppins;              
+              font-size: 1.3rem;
+              font-weight: 600;
               color: color($colors, servido);              
               align-self: center;
               img {
@@ -50,9 +55,11 @@ storeslist {
             }
           }
 
-          .store-description {
+          .store-description {  
+            font-family: Poppins;          
             font-size: 1.3rem;
-            ion-row {
+            font-weight: normal;
+            .row {
               margin-bottom: 0.3rem;
             }
           }

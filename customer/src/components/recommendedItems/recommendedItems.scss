@@ -1,15 +1,15 @@
 recommendedItems {
   .recommended-container {
-    margin-bottom: 1rem;
-    h3 {
-      padding-left: 1rem;
+    h2 {
+      font-family: Isidora-SemiBold;
+      font-size: 1.7rem;
     }
   
     .recommended-row {
       flex-wrap: nowrap;
       overflow-x: auto;
       margin: 0 -6.15vw;
-      padding: 0 6.15vw;
+      padding: 0 calc(6.15vw + 0.5rem);
       
       ion-col {
         flex-grow: 0.5;
@@ -18,6 +18,7 @@ recommendedItems {
                   
         p {
           margin: 0;
+          padding: 0;
         }
         .recommended-img-div {            
           background-position: center;

@@ -21,11 +21,18 @@
           </ion-col>
         </ion-row>
         <ion-row *ngIf="user" class="slide-main">
-          <ion-col>
+          <ion-col class="unset-grow">
             <ion-icon name="ios-heart-outline" class="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"
               tappable></ion-icon>
             <ion-icon name="ios-heart" color="primary" class="iconHeart" (click)="bookmark(store)"
               [hidden]="!store.isFav" tappable></ion-icon>
+          </ion-col>
+          <ion-col class="unset-grow">                
+            <simple-chip *ngIf="store.activeCoupon" [text]="'Cupón'"></simple-chip>
+            <simple-chip 
+              *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift"
+              [text]="'Plato de regalo'"
+            ></simple-chip>
           </ion-col>
         </ion-row>
         <ion-row class="slide-pre-footer">
@@ -33,15 +40,7 @@
           <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
             class="info-badge" color="danger">
             sin disponibilidad
-          </ion-badge>
-          <ion-badge *ngIf="store.activeCoupon" class="info-badge" color="servido">
-            Cupón
-          </ion-badge>
-          <ion-badge
-            *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift"
-            class="info-badge" color="servido">
-            Plato de regalo
-          </ion-badge>
+          </ion-badge>          
         </ion-row>
         <ion-row class="slide-footer">
 
@@ -57,11 +56,18 @@
         </ion-col>
       </ion-row>
       <ion-row *ngIf="user" class="slide-main">
-        <ion-col>
+        <ion-col class="unset-grow">
           <ion-icon name="ios-heart-outline" class="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"
             tappable></ion-icon>
           <ion-icon name="ios-heart" color="primary" class="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"
             tappable></ion-icon>
+        </ion-col>
+        <ion-col class="unset-grow">
+          <simple-chip *ngIf="store.activeCoupon" [text]="'Cupón'"></simple-chip>
+          <simple-chip 
+          *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift"
+          [text]="'Plato de regalo'"
+          ></simple-chip>
         </ion-col>
       </ion-row>
       <ion-row class="slide-footer">
@@ -69,14 +75,6 @@
         <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
           class="info-badge" color="danger">
           sin disponibilidad
-        </ion-badge>
-        <ion-badge *ngIf="store.activeCoupon" class="info-badge" color="servido">
-          Cupón
-        </ion-badge>
-        <ion-badge
-          *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift"
-          class="info-badge" color="servido">
-          Plato de regalo
         </ion-badge>
       </ion-row>
     </div>
@@ -111,8 +109,7 @@
 
           <ion-row>
             <ion-col class="icon-col">
-              <ion-icon class="info-icon" name="ios-information-circle-outline"
-                style="font-size: 1.3rem; FONT-WEIGHT: 600;"></ion-icon>
+              <ion-icon class="info-icon" name="ios-information-circle-outline"></ion-icon>
             </ion-col>
             <ion-col>
               {{ store.description }}
@@ -256,7 +253,7 @@
           <div *ngIf="showDescription == 'services'">
             <ion-row *ngIf="store.services && store.services.length!=0">
               <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_icon.svg">
               </ion-col>
               <ion-col>
                 {{store.services}}
@@ -264,13 +261,13 @@
             </ion-row>
             <ion-row *ngIf="store.costPerPerson && store.costPerPerson > 0">
               <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_icon.svg">
               </ion-col>
               <ion-col>En el entorno de ${{ store.costPerPerson }} por persona</ion-col>
             </ion-row>
             <ion-row *ngIf="promotions.length > 0">
               <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_icon.svg">
               </ion-col>
               <ion-col>
                 Descuentos: <p *ngFor="let promo of promotions">{{ promo.title }}
@@ -278,7 +275,7 @@
             </ion-row>
             <ion-row *ngIf="store.moodInPlace">
               <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_icon.svg">
               </ion-col>
               <ion-col>
                 Ambiente: <p>{{ store.moodInPlace }}</p>
@@ -286,13 +283,13 @@
             </ion-row>
             <ion-row *ngIf="store.publicInPlace">
               <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_icon.svg">
               </ion-col>
               <ion-col>Público: {{ store.publicInPlace }} </ion-col>
             </ion-row>
             <ion-row *ngIf="store.culteryPrice">
               <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_icon.svg">
               </ion-col>
               <ion-col>Costo cubierto: ${{ store.culteryPrice }} </ion-col>
             </ion-row>
@@ -312,19 +309,19 @@
           <div *ngIf="showDescription == 'special_services'">
             <ion-row *ngIf="store.isCeliac">
               <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_icon.svg">
               </ion-col>
               <ion-col>Celíacos</ion-col>
             </ion-row>
             <ion-row *ngIf="store.isDiabetic">
               <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_icon.svg">
               </ion-col>
               <ion-col>Diabéticos</ion-col>
             </ion-row>
             <ion-row *ngIf="store.isHyperTense">
               <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_icon.svg">
               </ion-col>
               <ion-col>Hipertensos</ion-col>
             </ion-row>
