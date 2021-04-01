@@ -59,14 +59,15 @@ export class GeneralProvider {
     });
   }
 
-  getJsonWebToken() {
+  getJsonWebToken(proccedence?) {
+    if(!proccedence) proccedence = 'not specified';
     return new Promise<string>((resolve, reject) => {
       this.storage.ready().then(() => {
         this.storage.get("token").then(token => {
-          if (!token) return reject(this.events.publish("LogoutDotNet"));
+          if (!token) return reject(this.events.publish("LogoutDotNet", proccedence+' line 66'));
 
           const jwt = JSON.parse(token) as JsonWebToken;
-          if (!jwt) return reject(this.events.publish("LogoutDotNet"));
+          if (!jwt) return reject(this.events.publish("LogoutDotNet",  proccedence+' line 69'));
 
           let isExpired = true;
           if (jwt && jwt.Expires)
@@ -87,7 +88,7 @@ export class GeneralProvider {
                 return resolve(response.AccessToken);
               },
               error => {
-                return reject(this.events.publish("LogoutDotNet"));
+                return reject(this.events.publish("LogoutDotNet",  proccedence+' line 90'));
               }
             );
           } else {
@@ -99,7 +100,7 @@ export class GeneralProvider {
   }
 
   getServerIncremental(): Promise<any> {
-    return this.getJsonWebToken().then(token => {
+    return this.getJsonWebToken('getServerIncremental').then(token => {
       const options = {
         headers: new HttpHeaders()
           .append("Content-Type", "application/json")
@@ -112,7 +113,7 @@ export class GeneralProvider {
   }
 
   getServerIncrementalAndDate(): Promise<any> {
-    return this.getJsonWebToken().then(token => {
+    return this.getJsonWebToken('getServerIncrementalAndDate').then(token => {
       const options = {
         headers: new HttpHeaders()
           .append("Content-Type", "application/json")
@@ -134,7 +135,7 @@ export class GeneralProvider {
   }
 
   resetNewPassword(currentpassword, newpassword) {
-    return this.getJsonWebToken().then(token => {
+    return this.getJsonWebToken('resetNewPassword').then(token => {
       const url = API_URL + "api/Login/ChangePassword";
       const options = {
         headers: new HttpHeaders().append("Content-Type", "application/json")
@@ -146,7 +147,7 @@ export class GeneralProvider {
   }
 
   sendCodeNumber(phoneNumber, email) {
-    return this.getJsonWebToken().then(token => {
+    return this.getJsonWebToken('sendCodeNumber').then(token => {
       const body = {
         Phone: phoneNumber,
         Email: email,
