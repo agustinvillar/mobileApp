@@ -379,6 +379,7 @@ export class ItemProvider {
   loadAllItems(itemsToAdd, itemRef, memoryItems, store, preventRpeatedItems?) {
     let item;
     let itemCat;
+    let isDelisoft = this.commonCodeProvider.isDeliSoft1(store);
     for (let it of itemRef) {
       item = memoryItems.find(i => {
         return i.id == it.id;
@@ -390,7 +391,7 @@ export class ItemProvider {
         let exists = itemsToAdd.find(it => {
           return it.id == item.id;
         })
-        if ((!preventRpeatedItems || !exists) && item.isActive && (!itemCat || (itemCat.isActive == undefined || itemCat.isActive == true))) itemsToAdd.push(item);
+        if ((!preventRpeatedItems || !exists) && (!isDelisoft || (isDelisoft && item.softId)) && item.isActive && (!itemCat || (itemCat.isActive == undefined || itemCat.isActive == true))) itemsToAdd.push(item);
       }
     }
     return itemsToAdd;

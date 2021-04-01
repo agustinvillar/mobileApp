@@ -39,8 +39,4 @@ export class DeliSoftProvider {
         }
     }
 
-    isDeliSoft1(store: Store): boolean {
-        return Boolean(store.softIntegrated && store.softName == StoreIntegration.DELISOFT_1);
-    }
-
 }
