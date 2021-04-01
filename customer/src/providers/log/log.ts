@@ -14,8 +14,14 @@ export class LogProvider {
 
   // get all categories
   async addError(error) {
-    error.datetime = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
-    return this.afs.collection<ErrorLog>('errorLog').add(error);
+    try{
+      error.datetime = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      return this.afs.collection<ErrorLog>('errorLog').add(error);
+    }catch(err){
+      let res = this.generalProvider.getCalculatedTime()
+      if(res) error.datetime = res.format('YYYY-MM-DD HH:mm')
+      return this.afs.collection<ErrorLog>('errorLog').add(error);
+    }
   }
 
   logErrors(error: ErrorLog) {
