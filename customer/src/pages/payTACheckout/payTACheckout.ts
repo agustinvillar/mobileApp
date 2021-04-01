@@ -337,7 +337,7 @@ export class PayTACheckoutPage {
         }
         this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent, paymentId);
       }
-      if (this.deliSoftProvider.isDeliSoft1(this.store)) {
+      if (this.commonCodeProvider.isDeliSoft1(this.store)) {
         await this.deliSoftProvider.sendOrderToDeliSoft1({
           orderId: this.entityId,
           type:  !this.isBooking ? this.marketPlace ? Enums.orderType.Mercado : Enums.orderType.TakeAway : Enums.orderType.Reserva,

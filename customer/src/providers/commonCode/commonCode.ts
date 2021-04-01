@@ -492,4 +492,8 @@ export class CommonCodeProvider {
   isValidPercentage(value: number) {
     return value && value > 0 && value < 100;
   }
+
+  isDeliSoft1(store: Store): boolean {
+    return Boolean(store.softIntegrated && store.softName == Enums.StoreIntegration.DELISOFT_1);
+}
 }

@@ -64,6 +64,7 @@ export class CategoriesPage {
   prevMenu: any;
   itemSubscription: Subscription;
   allItems: Array<Item>;
+  isDeliSoft: boolean;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -76,6 +77,7 @@ export class CategoriesPage {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
     this.store = this.navParams.get('store');
+    this.isDeliSoft = this.commonCodeProvider.isDeliSoft1(this.store);
     this.storeId = this.store.id;
     if (this.cart.store && this.cart.store.id != this.storeId) {
       this.cartProvider.clearCart();
@@ -218,7 +220,7 @@ export class CategoriesPage {
       let items = this.allItems.sort((a, b) => {
         return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
       }).filter(item => {
-        return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+        return (item.categoryId == category.categoryId || item.categoryId == category.id ) && item.isActive && (!this.isDeliSoft || (this.isDeliSoft && item.softId));;
       })
       if (items.length > 0) {
         this.calculatePriceIfDiscount(items, promotions);

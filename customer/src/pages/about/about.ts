@@ -94,6 +94,7 @@ export class AboutPage {
   allItems: Array<Item>;
   prevMenu: any;
   itemSubscription: Subscription;
+  isDeliSoft: boolean;
 
 
   readonly filters = {
@@ -116,6 +117,7 @@ export class AboutPage {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
     this.store = this.navParams.get('store');
+    this.isDeliSoft = this.commonCodeProvider.isDeliSoft1(this.store);
     this.user = this.navParams.get('user');
     this.marketPlace = this.navParams.get('market');
     this.immediateTA = this.navParams.get('immediateTA');
@@ -384,7 +386,7 @@ export class AboutPage {
       let items = this.allItems.sort((a, b) => {
         return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
       }).filter(item => {
-        return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+        return (item.categoryId == category.categoryId || item.categoryId == category.id) && item.isActive && (!this.isDeliSoft || (this.isDeliSoft && item.softId));
       })
       if (items.length > 0) {
         this.calculatePriceIfDiscount(items, promotions);
