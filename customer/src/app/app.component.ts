@@ -346,7 +346,7 @@ export class MyApp {
         // this.checkDatabase();
         const currentUser = this.userProvider.getCurrentUser();
 
-        if (currentUser && currentUser.currentSession != user.currentSession) {
+        if (currentUser && user.currentSession && currentUser.currentSession && currentUser.currentSession != user.currentSession) {
           const error: ErrorLog = {
             error: JSON.stringify(authData),
             userId: authData && authData.email ? authData.email : null,
