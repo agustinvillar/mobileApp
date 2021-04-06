@@ -91,7 +91,7 @@ export class UserProvider {
   }
 
   verifyNumber(phoneNumber: string, code: string) {
-    return this.generalProvider.getJsonWebToken().then(token => {
+    return this.generalProvider.getJsonWebToken('verifyNumber').then(token => {
       return this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
         Phone: phoneNumber,
         Code: code,
@@ -107,11 +107,19 @@ export class UserProvider {
   }
 
   logoutDotNet() {
-    this.events.subscribe('LogoutDotNet', () => {
+    this.events.subscribe('LogoutDotNet', (line) => {
       if (!this.isRegistering) {
         this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
       }
       this.hideLoader();
+      const error: ErrorLog = {
+        error: line,
+        page: "appComponents",
+        function: "logoutDotNet",
+        module: "mobileApp",
+        type: 'logoutDotNet'
+      }
+      this.logProvider.addError(error);
       this.logout();
     });
   }
@@ -242,7 +250,7 @@ export class UserProvider {
 
 
   updateUserDotNet(user: User) {
-    this.generalProvider.getJsonWebToken().then(token => {
+    this.generalProvider.getJsonWebToken('updateUserDotNet').then(token => {
       const url = API_URL + 'api/Login/SetUser';
       const body = { UserName: user.name, Email: user.email, PhoneNumber: user.phone }
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) }
@@ -472,14 +480,6 @@ export class UserProvider {
     });
   }
 
-  logOutIfNewSession() {
-    this.getCurrent().subscribe(user => {
-      if (this.currentUser.currentSession != user.currentSession) {
-        this.logout();
-      }
-    });
-  }
-
   loginWithFacebook() {
     this.platform.is('ios') ?
       this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID) :
@@ -652,7 +652,7 @@ export class UserProvider {
   }
 
   verifyEmailDotNet() {
-    this.generalProvider.getJsonWebToken().then(token => {
+    this.generalProvider.getJsonWebToken('verifyEmailDotNet').then(token => {
       const url = API_URL + 'api/Login/VerifyEmail';
       const body = { Email: this.currentUser.email };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };

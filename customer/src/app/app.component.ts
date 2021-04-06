@@ -237,6 +237,14 @@ export class MyApp {
       this.user = userphoto
     });
     this.events.subscribe('user:logout', () => {
+      const error: ErrorLog = {
+        userId: this.user?this.user.name:null,
+        page: "appComponents",
+        function: "mainFlow",
+        module: "mobileApp",
+        type: 'MainFlow user:logout event'
+      }
+      this.logProvider.addError(error);
       this.logout();
     });
 
@@ -272,7 +280,7 @@ export class MyApp {
             type: 'loginWithGoogle AuthData'
           }
           this.logProvider.addError(error);
-          let token = await this.generalProvider.getJsonWebToken();
+          let token = await this.generalProvider.getJsonWebToken('tryToAuthenticate');
           const error2: ErrorLog = {
             error: JSON.stringify(token),
             userId: authData.email || null,
@@ -284,6 +292,15 @@ export class MyApp {
           this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: authData && authData.email ? authData.email : null,
+            page: "appComponents",
+            function: "tryToAuthenticate",
+            module: "mobileApp",
+            type: 'MainFlow tryToAuthenticate error'
+          }
+          this.logProvider.addError(error);
           await this.logout();
           this.hideSplashAnimation();
         }
@@ -330,6 +347,15 @@ export class MyApp {
         const currentUser = this.userProvider.getCurrentUser();
 
         if (currentUser && user.currentSession && currentUser.currentSession && currentUser.currentSession != user.currentSession) {
+          const error: ErrorLog = {
+            error: JSON.stringify(authData),
+            userId: authData && authData.email ? authData.email : null,
+            page: "appComponents",
+            function: "mainFlow",
+            module: "mobileApp",
+            type: 'MainFlow current session error'
+          }
+          this.logProvider.addError(error);
           await this.logout();
           this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
         } else {
@@ -425,7 +451,15 @@ export class MyApp {
         );
       }
     }
-
+    const error: ErrorLog = {
+      error: JSON.stringify(authData),
+      userId: authData && authData.email ? authData.email : null,
+      page: "appComponents",
+      function: "mainFlow",
+      module: "mobileApp",
+      type: 'MainFlow verifyuser logout'
+    }
+    this.logProvider.addError(error);
     this.logout();
   }
 
