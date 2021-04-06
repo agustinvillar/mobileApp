@@ -329,7 +329,7 @@ export class MyApp {
         // this.checkDatabase();
         const currentUser = this.userProvider.getCurrentUser();
 
-        if (currentUser && currentUser.currentSession != user.currentSession) {
+        if (currentUser && user.currentSession && currentUser.currentSession && currentUser.currentSession != user.currentSession) {
           await this.logout();
           this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
         } else {
