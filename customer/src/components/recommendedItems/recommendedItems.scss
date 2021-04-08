@@ -56,6 +56,14 @@ recommendedItems {
       ion-col:first-child {
         margin-left: -1rem;
       }
+      ion-col:last-child:after {
+        content: "";
+        display: block;
+        position: absolute;
+        right: -4.5vw;
+        width: 4.5vw;
+        height: 1px;
+      }
     }
   }
 }

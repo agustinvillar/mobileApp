@@ -19,6 +19,14 @@ horizontal-list {
       ion-col:first-child {
         margin-left: -0.5rem;
       }
+      ion-col:last-child:after {
+        content: "";
+        display: block;
+        position: absolute;
+        right: -2vw;
+        width: 2vw;
+        height: 1px;
+      }
     }
   }
 }
