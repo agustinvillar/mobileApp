@@ -9,6 +9,12 @@ page-filters {
     }
   }
 
+  .main-div .container-card {    
+    p, .col {
+      padding: 0;
+    }
+  }
+
   .filter-title {
     margin: 1.4rem 0 0.6rem;
     font-size: 1.6rem;
@@ -30,6 +36,7 @@ page-filters {
   }
 
   .checkbox {
+    margin-left: 0 !important;
     margin-right: 1.5rem !important;
   }
 
