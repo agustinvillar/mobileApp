@@ -10,7 +10,7 @@ page-filters {
   }
 
   .filter-title {
-    margin: 1.4rem 0 0 0.4rem;
+    margin: 1.4rem 0 0;
     font-size: 1.6rem;
     font-weight: 600;
   }
@@ -23,9 +23,10 @@ page-filters {
 
   ion-item {
     padding: 0 !important;
-    ion-radio {
+    .radio {
+      margin-left: 0 !important;
       margin-right: 1rem !important;
-    }    
+    }
   }
 
   .checkbox {

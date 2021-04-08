@@ -19,7 +19,7 @@
     <div class="order-by-container">
       <p class="filter-title">Ordenar por:</p>
       <ion-row radio-group [(ngModel)]="sort">
-        <div col-6 *ngFor="let sort of sorts">
+        <div col-6 *ngFor="let sort of sorts" no-padding>
           <ion-col col-6 *ngIf="user || !sort.auth">
             <ion-item >
               <ion-radio name="sortSelected" value="{{ sort.sortName }}" item-left></ion-radio>
@@ -77,16 +77,16 @@
         *ngIf="servicesProvided && servicesProvided.length != 0" 
         (click)="showServices = !showServices" tappable 
       >
-        <ion-col>
+        <ion-col no-padding>
           <p class="filter-title">Servicios:</p>
         </ion-col>
-        <ion-col class="arrow-col">
+        <ion-col class="arrow-col" no-padding>
           <ion-icon *ngIf="showServices" name="ios-arrow-up"></ion-icon>
           <ion-icon *ngIf="!showServices" name="ios-arrow-down"></ion-icon>
         </ion-col>
       </ion-row>
       <ion-row *ngIf="showServices">
-        <ion-col>
+        <ion-col no-padding>
           <ion-item *ngFor="let service of servicesProvided">
             <ion-checkbox color="white" checked="false" (ionChange)="addServiceFilter(service)"></ion-checkbox>
             <ion-label >{{service.toLowerCase()}}</ion-label>
@@ -100,16 +100,16 @@
         *ngIf="moodInPlace && moodInPlace.length != 0" 
         (click)="showMood = !showMood" tappable 
       >
-          <ion-col>
+          <ion-col no-padding>
             <p class="filter-title">Ambiente:</p>
           </ion-col>
-          <ion-col class="arrow-col">
+          <ion-col class="arrow-col" no-padding>
             <ion-icon *ngIf="showMood" name="ios-arrow-up"></ion-icon>
             <ion-icon *ngIf="!showMood" name="ios-arrow-down"></ion-icon>
           </ion-col>
       </ion-row>
       <ion-row *ngIf="showMood">
-        <ion-col>
+        <ion-col no-padding>
           <ion-item *ngFor="let mood of moodInPlace">
             <ion-checkbox color="white" checked="false" (ionChange)="addMoodFilter(mood)"></ion-checkbox>
             <ion-label>{{mood.toLowerCase()}}</ion-label>
