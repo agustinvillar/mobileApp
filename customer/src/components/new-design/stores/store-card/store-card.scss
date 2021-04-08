@@ -15,6 +15,7 @@ store-card {
     }
     
     .store-details {
+      @extend .text-ellipsis;
       padding: 0;
       font-size: 1.1rem;
     }
@@ -26,6 +27,7 @@ store-card {
     }
     .store-subdetails {
       p {
+        @extend .text-ellipsis;
         padding: 0;
         font-size: 1.4rem;
       }

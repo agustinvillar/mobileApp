@@ -58,3 +58,9 @@
 .margin-lg-right {
   margin-right: 1.4rem;
 }
+
+.text-ellipsis {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}

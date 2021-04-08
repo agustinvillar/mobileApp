@@ -38,6 +38,7 @@ recommendedItems {
           font-size: 1.2rem;
         }
         .recommended-name {
+          @extend .text-ellipsis;
           font-size: 1.2rem;
         }
         .recommended-price {
