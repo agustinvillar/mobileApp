@@ -14,127 +14,124 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>
-    <div class="order-by-container">
-      <p class="filter-title">Ordenar por:</p>
-      <ion-row radio-group [(ngModel)]="sort">
-        <div col-6 *ngFor="let sort of sorts">
-          <ion-col col-6 *ngIf="user || !sort.auth">
-            <ion-item >
-              <ion-radio name="sortSelected" value="{{ sort.sortName }}" item-left></ion-radio>
-              <ion-label>{{ sort.name }}</ion-label>
-            </ion-item>
-          </ion-col>
-        </div>
-      </ion-row>
-    </div>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
+  <div class="main-div">
 
-    <div class="price-range-container">
-      <p class="filter-title">Rango de precios:</p>
-      <ion-item text-center>
-          <ion-label color="primary">${{dualValue2.lower}} - ${{dualValue2.upper}}</ion-label>
-      </ion-item> 
-      <ion-item>
-        <ion-range dualKnobs="true" [(ngModel)]="dualValue2" min="100" max="2500" step="100"></ion-range>        
-      </ion-item>
-      <ion-row class="range-labels">
-        <ion-col>$100</ion-col>
-        <ion-col text-end>$2500</ion-col>
-      </ion-row>
-    </div>
+    <ion-card class="container-card">
+      <div class="order-by-container">
+        <p class="filter-title">Ordenar por:</p>
+        <ion-row radio-group [(ngModel)]="sort">
+          <div col-6 *ngFor="let sort of sorts" no-padding>
+            <ion-col col-6 *ngIf="user || !sort.auth">
+              <ion-item >
+                <ion-radio name="sortSelected" value="{{ sort.sortName }}" item-left></ion-radio>
+                <ion-label>{{ sort.name }}</ion-label>
+              </ion-item>
+            </ion-col>
+          </div>
+        </ion-row>
+      </div>
+    </ion-card>
 
-    <div>
-      <p class="filter-title">Filtros rápidos:</p>
-      <ion-item *ngIf="allowDelivery">
-        <ion-checkbox color="white" checked="false" [(ngModel)]="filterDelivery"></ion-checkbox>
-        <ion-label item-left>entrega delivery</ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-checkbox color="white" checked="false" [(ngModel)]="filterOpen"></ion-checkbox>
-        <ion-label item-left>abierto</ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-checkbox color="white" checked="false" [(ngModel)]="filterAvailable"></ion-checkbox>
-        <ion-label item-left>disponible</ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-checkbox color="white" checked="false" [(ngModel)]="filterDiscounts"></ion-checkbox>
-        <ion-label item-left>descuentos</ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-checkbox color="white" checked="false" [(ngModel)]="filterHypertensive"></ion-checkbox>
-        <ion-label item-left>hipertensos</ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-checkbox color="white" checked="false" [(ngModel)]="filterDiabetic"></ion-checkbox>
-        <ion-label item-left>diabéticos</ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-checkbox color="white" checked="false" [(ngModel)]="filterCeliac"></ion-checkbox>
-        <ion-label item-left>celíacos</ion-label>
-      </ion-item>
-    </div>   
+    <ion-card class="container-card">
+      <div class="price-range-container">
+        <p class="filter-title">Rango de precios:</p>
+        <ion-item text-center>
+            <ion-label color="primary">${{dualValue2.lower}} - ${{dualValue2.upper}}</ion-label>
+        </ion-item> 
+        <ion-item>
+          <ion-range dualKnobs="true" [(ngModel)]="dualValue2" min="100" max="2500" step="100"></ion-range>        
+        </ion-item>
+        <ion-row class="range-labels">
+          <ion-col>$100</ion-col>
+          <ion-col text-end>$2500</ion-col>
+        </ion-row>
+      </div>
+    </ion-card>
 
-    <div class="expandable-filter">
-      <ion-row 
-        *ngIf="servicesProvided && servicesProvided.length != 0" 
-        (click)="showServices = !showServices" tappable 
-      >
-        <ion-col>
-          <p class="filter-title">Servicios:</p>
-        </ion-col>
-        <ion-col class="arrow-col">
-          <ion-icon *ngIf="showServices" name="ios-arrow-up"></ion-icon>
-          <ion-icon *ngIf="!showServices" name="ios-arrow-down"></ion-icon>
-        </ion-col>
-      </ion-row>
-      <ion-row *ngIf="showServices">
-        <ion-col>
-          <ion-item *ngFor="let service of servicesProvided">
-            <ion-checkbox color="white" checked="false" (ionChange)="addServiceFilter(service)"></ion-checkbox>
-            <ion-label >{{service.toLowerCase()}}</ion-label>
-          </ion-item>
-        </ion-col>
-      </ion-row>
-    </div>
-
-    <div class="expandable-filter">
-      <ion-row 
-        *ngIf="moodInPlace && moodInPlace.length != 0" 
-        (click)="showMood = !showMood" tappable 
-      >
-          <ion-col>
-            <p class="filter-title">Ambiente:</p>
-          </ion-col>
-          <ion-col class="arrow-col">
-            <ion-icon *ngIf="showMood" name="ios-arrow-up"></ion-icon>
-            <ion-icon *ngIf="!showMood" name="ios-arrow-down"></ion-icon>
-          </ion-col>
-      </ion-row>
-      <ion-row *ngIf="showMood">
-        <ion-col>
-          <ion-item *ngFor="let mood of moodInPlace">
-            <ion-checkbox color="white" checked="false" (ionChange)="addMoodFilter(mood)"></ion-checkbox>
-            <ion-label>{{mood.toLowerCase()}}</ion-label>
-          </ion-item>
-        </ion-col>
-      </ion-row>
-    </div>
-  </ion-grid>
+    <ion-card class="container-card">
+      <div>
+        <p class="filter-title">Filtros rápidos:</p>
+        <ion-item *ngIf="allowDelivery">
+          <ion-checkbox color="white" checked="false" [(ngModel)]="filterDelivery"></ion-checkbox>
+          <ion-label item-left>entrega delivery</ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-checkbox color="white" checked="false" [(ngModel)]="filterOpen"></ion-checkbox>
+          <ion-label item-left>abierto</ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-checkbox color="white" checked="false" [(ngModel)]="filterAvailable"></ion-checkbox>
+          <ion-label item-left>disponible</ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-checkbox color="white" checked="false" [(ngModel)]="filterDiscounts"></ion-checkbox>
+          <ion-label item-left>descuentos</ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-checkbox color="white" checked="false" [(ngModel)]="filterHypertensive"></ion-checkbox>
+          <ion-label item-left>hipertensos</ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-checkbox color="white" checked="false" [(ngModel)]="filterDiabetic"></ion-checkbox>
+          <ion-label item-left>diabéticos</ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-checkbox color="white" checked="false" [(ngModel)]="filterCeliac"></ion-checkbox>
+          <ion-label item-left>celíacos</ion-label>
+        </ion-item>
+      </div>   
   
-  <ion-row class="results-button-container" margin-bottom>
-    <ion-col>
-      <button ion-button (click)="applyFilter()" class="button-with-icon">
-        <ion-row>
-          <ion-col class="icon-col">
-            <ion-icon name="ios-arrow-back" color="white"></ion-icon>
+      <div class="expandable-filter">
+        <ion-row 
+          *ngIf="servicesProvided && servicesProvided.length != 0" 
+          (click)="showServices = !showServices" tappable 
+        >
+          <ion-col no-padding>
+            <p class="filter-title">Servicios:</p>
           </ion-col>
-          <ion-col>
-            ver resultados
+          <ion-col class="arrow-col" no-padding>
+            <ion-icon *ngIf="showServices" name="ios-arrow-up"></ion-icon>
+            <ion-icon *ngIf="!showServices" name="ios-arrow-down"></ion-icon>
           </ion-col>
         </ion-row>
-      </button>
-    </ion-col>
-  </ion-row>
+        <ion-row *ngIf="showServices">
+          <ion-col no-padding>
+            <ion-item *ngFor="let service of servicesProvided">
+              <ion-checkbox color="white" checked="false" (ionChange)="addServiceFilter(service)"></ion-checkbox>
+              <ion-label >{{service.toLowerCase()}}</ion-label>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </div>
+  
+      <div class="expandable-filter">
+        <ion-row 
+          *ngIf="moodInPlace && moodInPlace.length != 0" 
+          (click)="showMood = !showMood" tappable 
+        >
+            <ion-col no-padding>
+              <p class="filter-title">Ambiente:</p>
+            </ion-col>
+            <ion-col class="arrow-col" no-padding>
+              <ion-icon *ngIf="showMood" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="!showMood" name="ios-arrow-down"></ion-icon>
+            </ion-col>
+        </ion-row>
+        <ion-row *ngIf="showMood">
+          <ion-col no-padding>
+            <ion-item *ngFor="let mood of moodInPlace">
+              <ion-checkbox color="white" checked="false" (ionChange)="addMoodFilter(mood)"></ion-checkbox>
+              <ion-label>{{mood.toLowerCase()}}</ion-label>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </div>
+    </ion-card>
+    
+  </div>
 </ion-content>
+
+<ion-footer>
+  <button ion-button block (click)="applyFilter()">ver resultados</button>
+</ion-footer>

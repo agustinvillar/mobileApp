@@ -8,6 +8,9 @@
     ion-card:first-child {
       margin-top: 0;
     }
+    ion-card:last-child {
+      margin-bottom: 0;
+    }
 
     p {
       padding: 5px;

@@ -8,6 +8,7 @@ horizontal-list {
     .item-row {
       flex-wrap: nowrap;
       overflow-x: auto;
+      overflow-y: hidden; // prevent ios bouncing effect
       margin: 0 -3.5vw;
       padding: 0 3.5vw;
       
@@ -18,6 +19,14 @@ horizontal-list {
       }
       ion-col:first-child {
         margin-left: -0.5rem;
+      }
+      ion-col:last-child:after {
+        content: "";
+        display: block;
+        position: absolute;
+        right: -2vw;
+        width: 2vw;
+        height: 1px;
       }
     }
   }
