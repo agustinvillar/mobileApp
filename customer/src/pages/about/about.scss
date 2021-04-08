@@ -236,6 +236,8 @@ page-about {
       }
 
       .item-div {
+        margin-left: 0;
+        
         ion-row {
           border-bottom: 1px solid color($colors, border-color-light);
           margin: 1rem 0;
