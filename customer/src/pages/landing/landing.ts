@@ -15,11 +15,12 @@ import { TableProvider } from '../../providers/table/table';
 import { QrScannerPage } from '../qrScanner/qrScanner';
 import { App } from 'ionic-angular';
 import { Item } from '../../models/item';
-import { ItemProvider } from '../../providers/item/item';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { AboutPage } from '../about/about';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-landing',
@@ -32,14 +33,15 @@ export class LandingPage {
   takeAwayItems: Item[];
   stores: Store[] = [];
   recommendedItems: Item[];
+  lists: HomeList[] = [];
+  listSubs: Subscription;
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
-    public tableProvider: TableProvider,  private itemProvider: ItemProvider, private storeProvider: StoreProvider,
-    private commonCodeProvider: CommonCodeProvider
+    public tableProvider: TableProvider,  private storeProvider: StoreProvider, private settingsProvider: SettingsProvider
   ) {
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -51,24 +53,19 @@ export class LandingPage {
   }
 
   async getHomeData() {   
-    this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
-      this.recommendedItems = await this.itemProvider.getHomeRecommended(stores, 10, this.userProvider.getCurrentUser(), 3);
-      this.takeAwayItems = this.commonCodeProvider.cloneArray(this.recommendedItems).sort(() => Math.random() - 0.5);
-      let sub = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
-        for (const store of stores) {
-          if (['RestoFede', 'Prueba Ejecutivos', 'Sandra Rest'].includes(store.name)) this.stores.push(store);
-        }
-        if (this.stores.length) sub.unsubscribe();
-      });
-    });
+    this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => this.lists = lists);
   }
 
-  async goToStore(listItem) {
+  async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
     try {
-      const storeId = listItem.storeId || listItem.id;
-      listItem.storeId ? this.userProvider.setNavigation(3) : this.userProvider.setNavigation(2);
+      await this.loadingProvider.present();
+      action === ListAction.TakeAway ? 
+        this.userProvider.setNavigation(ViewTypes.TAKE_AWAY) : 
+        this.userProvider.setNavigation(ViewTypes.BOOKING);
       
-      const store: Store = await this.storeProvider.getStoreById(storeId);
+      const store: Store = await this.storeProvider.getStoreById(listItem.storeId);
+      await this.loadingProvider.dismiss();
+      
       this.navCtrl.push(AboutPage, { 
           store: store, 
           user: this.user,
@@ -76,6 +73,7 @@ export class LandingPage {
           market: false
       });
     } catch (err) {
+      await this.loadingProvider.dismiss();
       this.swalProvider.showInfo(err, 'error');
     }
   }
@@ -110,6 +108,7 @@ export class LandingPage {
   }
 
   ionViewWillLeave() {
+    this.listSubs.unsubscribe();
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
     this.events.unsubscribe('bookingIsClose');

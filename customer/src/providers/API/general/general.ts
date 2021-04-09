@@ -7,12 +7,6 @@ import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
 import { CommonCodeProvider } from "../../commonCode/commonCode";
 
-/*
-  Generated class for the ChatProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class GeneralProvider {
   private dontShowServerDate = false;
@@ -157,6 +151,11 @@ export class GeneralProvider {
     });
   }
 
-
-
+  getHomeLists() {
+    const url = API_URL + "api/Store/HomeStore";
+    const options = {
+      headers: new HttpHeaders().append("Content-Type", "application/json")
+    };
+    return this.http.get(url, options).toPromise();    
+  }
 }

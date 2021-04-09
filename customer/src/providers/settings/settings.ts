@@ -8,14 +8,13 @@ import firebase from 'firebase';
 import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/ServicesProvided';
 import { MoodInPlace } from '../../models/MoodInPlace';
+import { HomeList } from '../../models/homeList';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../log/log';
 import { PROD_VERSION } from '../constants';
+import { BehaviorSubject } from 'rxjs';
+import { ErrorLog } from '../../models/ErrorLog';
 
-/*
-  Generated class for the SettingsProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class SettingsProvider {
   private serverstatus: boolean;
@@ -24,8 +23,15 @@ export class SettingsProvider {
   private minAllowedVersion: string
   private surcharge : number;
   private surchargeEnabled : boolean;
-  constructor(public afs: AngularFirestore, public events: Events) {
+  public homeListsSubject: BehaviorSubject<HomeList[]> = new BehaviorSubject<HomeList[]>([]);
+  public homeLists: HomeList[] = [];
+
+  constructor(
+    public afs: AngularFirestore, public events: Events, private generalProvider: GeneralProvider,
+    private logProvider: LogProvider
+  ) {
     this.listenConstants();
+    this.getHomeLists();
   }
 
   listenConstants() {
@@ -33,6 +39,24 @@ export class SettingsProvider {
       this.surcharge = res.surcharge;
       this.surchargeEnabled = res.surchargeEnabled;
     });
+  }
+
+  async getHomeLists() {
+    try {
+      const lists = await this.generalProvider.getHomeLists() as HomeList[];
+      this.homeLists = lists;
+      this.homeListsSubject.next(lists);
+    } catch (error) {
+      const err: ErrorLog = {
+        error: JSON.stringify(error),
+        extraData: error,
+        page: "SettingsProvider",
+        function: "getHomeLists",
+        module: "mobileApp",
+        type: 'getHomeLists'
+      }
+      this.logProvider.addError(err);
+    }
   }
 
   getConstantsOnce() {
