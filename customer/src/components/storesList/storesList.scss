@@ -9,6 +9,7 @@ storeslist {
     h2 {
       font-family: Isidora-SemiBold;
       font-size: 1.7rem;
+      margin: 1.3rem 0 0;
     }
 
     .card-col:last-of-type {
@@ -17,6 +18,7 @@ storeslist {
     
     ion-card {      
       margin-top: 0.6rem;
+      margin-bottom: 0;
       min-width: 80vw;
 
       ion-item {
