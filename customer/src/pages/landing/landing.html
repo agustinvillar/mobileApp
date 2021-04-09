@@ -41,17 +41,14 @@
         </ion-col>
       </ion-row>
     </ion-card>
-  
-    <ion-card class="container-card">    
-      <horizontal-list [title]="'Pedí para Take Away'" [type]="'items'" [listItems]="takeAwayItems" (clickAction)="goToStore($event)"></horizontal-list>
-    </ion-card>
-  
-    <ion-card class="container-card">
-      <horizontal-list [title]="'Salí a comer este finde en'" [type]="'stores'" [listItems]="stores" (clickAction)="goToStore($event)"></horizontal-list>
-    </ion-card>
 
-    <ion-card class="container-card">
-      <horizontal-list [title]="'Recomendados'" [type]="'items'" [listItems]="recommendedItems" (clickAction)="goToStore($event)"></horizontal-list>
+    <ion-card *ngFor="let list of lists" class="container-card">
+      <horizontal-list 
+        [title]="list.title" 
+        [type]="list.type" 
+        [listItems]="list.listItems" 
+        (clickAction)="goToStore($event, list.action)"
+      ></horizontal-list>
     </ion-card>
   </div>
 </ion-content>

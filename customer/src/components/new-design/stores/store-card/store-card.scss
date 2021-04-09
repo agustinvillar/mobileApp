@@ -27,11 +27,7 @@ store-card {
       font-size: 1.4rem;
     }
     .store-subdetails {
-      p {
-        @extend .text-ellipsis;
-        padding: 0;
-        font-size: 1.4rem;
-      }
+      @extend .text-ellipsis;
     }
   }
 }

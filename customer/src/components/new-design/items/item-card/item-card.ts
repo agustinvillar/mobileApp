@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DEFAULT_IMG_PLACEHOLDER } from '../../../../providers/constants';
-import { Item } from '../../../../models/item';
+import { HomeListItem } from '../../../../models/homeList';
 
 @Component({
   selector: 'item-card',
@@ -8,8 +8,8 @@ import { Item } from '../../../../models/item';
 })
 export class ItemCardComponent {  
   readonly DEFAULT_IMG_PLACEHOLDER = DEFAULT_IMG_PLACEHOLDER;
-  @Input('item') item: Item;
-  @Output() itemClicked = new EventEmitter<Item>();
+  @Input('item') item: HomeListItem;
+  @Output() itemClicked = new EventEmitter<HomeListItem>();
 
   constructor() {}
 

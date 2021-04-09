@@ -1,13 +1,8 @@
 <div (click)="emit()" class="store-card-content">
-  <div 
-    class="store-img-div"
-    *ngIf="store.resizedPhotos && store.resizedPhotos.length"
-    [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }"    
-  >
-    <resizableImage [src]="store.resizedPhotos[0].resized" [size]="800" (load)="onImageLoad($event)">                  
-    </resizableImage>
+  <div class="store-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+    <resizableImage [src]="store.imageUrl" [size]="800" (load)="onImageLoad($event)"></resizableImage>
   </div>
   <p class="store-details">{{ store.address | upperCaseFirstPipe }}</p>
-  <p class="store-name">{{ store.name | upperCaseFirstPipe }}</p>
+  <p class="store-name">{{ store.storeName | upperCaseFirstPipe }}</p>
   <div class="store-subdetails">{{ store.speciality }}</div>
 </div>

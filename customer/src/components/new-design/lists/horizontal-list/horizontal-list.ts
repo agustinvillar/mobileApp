@@ -1,27 +1,21 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Item } from '../../../../models/item';
-import { Store } from '../../../../models/store';
-
-enum dataTypes {
-  'items' = 'items',
-  'stores' = 'stores'
-}
+import { ListType, HomeListItem, HomeListStore } from '../../../../models/homeList';
 
 @Component({
   selector: 'horizontal-list',
   templateUrl: 'horizontal-list.html'
 })
 export class HorizontalListComponent {
-  readonly dataTypes = dataTypes;
+  readonly dataTypes = ListType;
 
   @Input('title') title: string;
-  @Input('type') type: dataTypes;
-  @Input('listItems') listItems: any;
-  @Output() clickAction = new EventEmitter<Item | Store>();
+  @Input('type') type: ListType;
+  @Input('listItems') listItems: HomeListItem[] | HomeListStore[];
+  @Output() clickAction = new EventEmitter<HomeListItem | HomeListStore>();
 
   constructor() {}
 
-  emitClick(clicked: Item | Store) {
+  emitClick(clicked: HomeListItem | HomeListStore) {
     this.clickAction.emit(clicked);
   }
 }
