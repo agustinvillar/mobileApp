@@ -18,6 +18,7 @@ item-card {
       margin: 0;
     }
     .item-store-name {
+      @extend .text-ellipsis;
       padding: 0;
       font-size: 1.1rem;
     }

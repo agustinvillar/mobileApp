@@ -174,7 +174,7 @@ page-about {
       }
 
       .genericTitle {
-        border-radius: 4px 4px 4px 4px;
+        border-radius: 10px;
         margin-bottom: 4px;
         min-height: 7rem !important;
         vertical-align: middle;
@@ -224,6 +224,7 @@ page-about {
         }
 
         .background-category {
+          border-radius: 10px;
           background-size: 145%!important;
           background-repeat: no-repeat;
           background-position-x: 10%;
@@ -279,10 +280,6 @@ page-about {
           ion-label {
             margin: 0.4rem 0 0.4rem 0.8rem !important;
             white-space: normal;
-
-            ion-col {
-              align-self: center;
-            }
           }
 
           .store-title-container {

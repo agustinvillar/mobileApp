@@ -15,27 +15,27 @@ export class FiltersPage {
   public sorts = [
     {
       id: 1,
-      name: "nombre",
+      name: "Nombre",
       sortName: "name"
     },
     {
       id: 2,
-      name: "distancia",
+      name: "Distancia",
       sortName: "close"
     },
     {
       id: 3,
-      name: "calificación",
+      name: "Calificación",
       sortName: "star"
     },
     {
       id: 4,
-      name: "precio",
+      name: "Precio",
       sortName: "price"
     },
     {
       id: 5,
-      name: "favoritos",
+      name: "Favoritos",
       sortName: "fav",
       auth: true
     }

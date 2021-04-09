@@ -33,19 +33,21 @@ recommendedItems {
             border-radius: 8px;
           }            
         }
-        .recommended-store-name {
-          font-weight: 600;
-          font-size: 1.2rem;
-        }
         .recommended-name {
           @extend .text-ellipsis;
-          font-size: 1.2rem;
+          font-family: Poppins-SemiBold;
+          font-size: 1.4rem;
+        }
+        .recommended-store-name {   
+          @extend .text-ellipsis;       
+          font-family: Poppins-Regular;
+          font-size: 1.1rem;
         }
         .recommended-price {
           p {
-            font-family: Isidora;
-            font-size: 1.8rem;
-            font-weight: 600;
+            font-family: Poppins-Regular;
+            font-size: 1.4rem;
+            font-weight: normal;
           }
         }
         .bordered-div {

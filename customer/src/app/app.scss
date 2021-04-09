@@ -384,8 +384,8 @@ ion-datetime {
 .radio-md {
   .radio-icon {
     border-color: color($colors, black);
-    height: 2.4rem;
-    width: 2.4rem;
+    height: 2rem;
+    width: 2rem;
   }
 
   .radio-checked {
@@ -393,8 +393,8 @@ ion-datetime {
   }
 
   .radio-inner {
-    width: 1.2rem;
-    height: 1.2rem;
+    width: 0.8rem;
+    height: 0.8rem;
     top: 4px;
     left: 4px;
   }
@@ -404,8 +404,8 @@ ion-datetime {
   .radio-icon {
     border: solid 2px color($colors, black);
     border-radius: 50%;
-    height: 2.4rem;
-    width: 2.4rem;
+    height: 2rem;
+    width: 2rem;
   }
 
   .radio-checked {
@@ -413,8 +413,8 @@ ion-datetime {
 
     .radio-inner {
       border-radius: 50%;
-      width: 1.2rem;
-      height: 1.2rem;
+      width: 0.8rem;
+      height: 0.8rem;
       top: 4px;
       left: 4px;
       transform: scale3d(1, 1, 1);
@@ -430,23 +430,26 @@ ion-datetime {
   .checkbox-icon {
     border-color: color($colors, black);
     background-color: inherit;
-    height: 2.4rem;
-    width: 2.4rem;
+    height: 2rem;
+    width: 2rem;
   }
 
   .checkbox-checked {
     border-color: color($colors, primary);
 
     .checkbox-inner {
-      height: 1.5rem;
-      width: 0.6rem;
-      left: 0.7rem;
+      height: 1rem;
+      width: 0.5rem;
+      margin-top: 0.2rem;
+      left: 0.6rem;
     }
   }
 }
 
 .checkbox-ios {
   .checkbox-icon {
+    height: 2rem;
+    width: 2rem;
     border-width: 2px;
     border-radius: 10%;
     border-color: color($colors, black);
@@ -457,10 +460,11 @@ ion-datetime {
     border-color: color($colors, primary);
 
     .checkbox-inner {
-      height: 14px;
-      width: 6px;
-      top: 0px;
-      left: 6px;
+      height: 1rem;
+      width: 0.5rem;
+      margin-top: 0.2rem;
+      top: 0;
+      left: 0.6rem;
       border-width: 2px;
       border-top-width: 0;
       border-left-width: 0;
@@ -780,7 +784,7 @@ ion-segment {
 
   .category-button {
     padding: 1.5vh;
-    border: 0.07rem solid color($colors, black);
+    border: none;
     border-radius: 7px !important;
     background-color: color($colors, secondary);
     height: 100%;
@@ -795,6 +799,7 @@ ion-segment {
 
     .category-title {
       font-size: 1.2rem;
+      font-weight: 600;
     }
 
     img {
@@ -1317,7 +1322,7 @@ ion-segment {
 .top-right-button {
   background-color: color($colors, white);
   color: color($colors, primary);
-  text-transform: uppercase;
+  text-transform: capitalize;
   text-decoration: underline;
   font-family: Poppins;
   font-size: 1.2rem;

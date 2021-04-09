@@ -17,8 +17,14 @@ page-filters {
 
   .filter-title {
     margin: 1.4rem 0 0.6rem;
+    font-family: Poppins-Regular;
     font-size: 1.6rem;
-    font-weight: 600;
+    font-weight: 600 !important;
+
+    .range-values {
+      float: right;
+      color: color($colors, primary);
+    }
   }
 
   .order-by-container {
@@ -43,15 +49,20 @@ page-filters {
   .price-range-container {
     margin: 1.5rem 0 2rem;
     
-    ion-range {
-      padding: 0 0.8rem; 
-    }
+    .range-container {
+      width: 80%;
+      margin: 0 10%;
 
-    .range-labels {
-      ion-col {      
-        padding: 0;
-        font-size: 1.2rem;
-        color: color($colors, primary);
+      ion-range {
+        padding: 0 0 0 0.8rem; 
+      }
+  
+      .range-labels {
+        ion-col {      
+          padding: 0;
+          font-size: 1.2rem;
+          color: color($colors, dark);
+        }
       }
     }
   }

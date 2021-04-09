@@ -11,7 +11,7 @@
   </ion-row>
 
   <ion-row>
-    <ion-col *ngFor="let store of stores">
+    <ion-col *ngFor="let store of stores" class="card-col">
 
       <ion-card (click)="emit(store)">
         <ion-item>
@@ -80,7 +80,7 @@
                 <ion-col class="color-primary">Entrega delivery</ion-col>
               </ion-row>
 
-              <ion-row class="text-bold">
+              <ion-row>
                 <ion-col class="img-col">
                   <img src="assets/icon/gps_description_icon_dark.svg">
                 </ion-col>
