@@ -30,7 +30,7 @@
           <ion-col class="unset-grow">                
             <simple-chip *ngIf="store.activeCoupon" [text]="'Cupón'"></simple-chip>
             <simple-chip 
-              *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift"
+              *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift"
               [text]="'Plato de regalo'"
             ></simple-chip>
           </ion-col>
@@ -65,7 +65,7 @@
         <ion-col class="unset-grow">
           <simple-chip *ngIf="store.activeCoupon" [text]="'Cupón'"></simple-chip>
           <simple-chip 
-          *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift"
+          *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift"
           [text]="'Plato de regalo'"
           ></simple-chip>
         </ion-col>
@@ -93,7 +93,7 @@
         <div class="store-info">
           <ion-row class="promotions-row">
             <div
-              *ngIf="navigation!=null && navigation!=undefined && (navigation==0 || navigation==1) && store.activeGift">
+              *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift">
               <ion-chip>
                 <ion-label>{{ store.activeGift.description }} </ion-label>
               </ion-chip>
@@ -376,7 +376,7 @@
 
       <div *ngIf="infoFilter == filters.menu" class="menu-container">
         <recommendedItems *ngIf="menu.length && navigation != 0" [stores]="[store]" [options]="recommendedOptions"
-          [isTakeAway]="navigation == 2" [isBooking]="(navigation == 0 || navigation == 1)"
+          [isTakeAway]="navigation == 2" [isBooking]="navigation == 0"
           [isMarket]="navigation == 3">
         </recommendedItems>
         <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
@@ -409,12 +409,6 @@
               <div>
                 <ion-col
                   *ngIf="category.promotion && category.promotion.activated && category.promotion.takeAway && navigation == 2">
-                  <ion-chip color="primary" outline="true">
-                    <ion-label>{{ category.promotion.discount }} de descuento</ion-label>
-                  </ion-chip>
-                </ion-col>
-                <ion-col
-                  *ngIf="category.promotion && category.promotion.activated && category.promotion.table && navigation == 1">
                   <ion-chip color="primary" outline="true">
                     <ion-label>{{ category.promotion.discount }} de descuento</ion-label>
                   </ion-chip>
@@ -567,11 +561,6 @@
   <ion-row *ngIf="navigation==3 || (navigation==2 && isTakeAwayOpen)" class="footer-fixed footer-border">
     <button (click)="goToCart()" ion-button block [disabled]="!(cart.total > 0)">
       pagar pedido
-    </button>
-  </ion-row>
-  <ion-row *ngIf="navigation==1 && isOpen" class="footer-fixed footer-border">
-    <button (click)="openTable(store)" ion-button block>
-      abrir mesa
     </button>
   </ion-row>
 </ion-content>

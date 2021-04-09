@@ -399,7 +399,7 @@ export class HomePage {
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListTakeAway', 'HOME');
     if (this.navigation === 3)
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListMarket', 'HOME');
-    await this.showLoader();
+      
     if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
       this.nav.push(AboutPage, {
         store: store,
@@ -408,7 +408,6 @@ export class HomePage {
         market: this.marketPlace
       });
     }
-    this.hideLoader();
   }
 
   goToMap() {
