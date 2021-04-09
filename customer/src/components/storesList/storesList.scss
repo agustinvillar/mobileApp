@@ -9,6 +9,7 @@ storeslist {
     h2 {
       font-family: Isidora-SemiBold;
       font-size: 1.7rem;
+      margin: 1.3rem 0 0;
     }
 
     .card-col:last-of-type {
@@ -17,6 +18,7 @@ storeslist {
     
     ion-card {      
       margin-top: 0.6rem;
+      margin-bottom: 0;
       min-width: 80vw;
 
       ion-item {
@@ -40,7 +42,7 @@ storeslist {
         ion-label {          
           .store-title-container {
             padding-left: 1.25vw;
-            font-size: 1.4rem;
+            font-size: 1.5rem;
             font-family: Poppins-SemiBold;
 
             .store-rating-container {
@@ -62,7 +64,7 @@ storeslist {
 
           .store-description {  
             font-family: Poppins-Regular;          
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             font-weight: normal;
             .row {
               margin-bottom: 0.3rem;

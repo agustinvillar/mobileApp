@@ -427,15 +427,15 @@
                   <p class="text-bold">{{ item.name }}</p>
                   <p *ngIf="item.description" class="item-description"> {{ item.description }}</p>
                 </ion-col>
-                <div *ngIf="navigation != 0">
+                <ng-container *ngIf="navigation != 0">
                   <ion-col [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'">
                     ${{ item.price }}
                   </ion-col>
                   <ion-col class="item-price" *ngIf="item.price > item.priceWithDiscount">
                     ${{ item.priceWithDiscount }}
                   </ion-col>
-                </div>
-                <div *ngIf="navigation == 0">                  
+                </ng-container>
+                <ng-container *ngIf="navigation == 0">                  
                   <ion-col 
                     *ngIf="!store.notShowPriceBooking"
                     [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
@@ -445,7 +445,7 @@
                   <ion-col class="item-price" *ngIf="!store.notShowPriceBooking && item.price > item.priceWithDiscount">
                     ${{ item.priceWithDiscount }}
                   </ion-col>
-                </div>
+                </ng-container>
               </ion-row>
             </div>
             <div *ngIf="navigation==2">
