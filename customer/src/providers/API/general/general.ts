@@ -2,7 +2,7 @@ import { API_URL } from "./../../constants";
 import { Injectable } from "@angular/core";
 import moment from "moment";
 import { Events } from "ionic-angular";
-import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
 import { CommonCodeProvider } from "../../commonCode/commonCode";
@@ -156,13 +156,11 @@ export class GeneralProvider {
     department: string
   }) {
     const url = API_URL + "api/Store/HomeStore";
-    const body = {
-      city: data.city,
-      department: data.department
-    };
-    const options = {
-      headers: new HttpHeaders().append("Content-Type", "application/json")
-    };
-    return this.http.post(url, body, options).toPromise();    
+    const headers = new HttpHeaders().append("Content-Type", "application/json");
+    const params = new HttpParams()
+      .set("city", data.city)
+      .set("department", data.department);
+
+    return this.http.get(url, { headers, params }).toPromise();    
   }
 }
