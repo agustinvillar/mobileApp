@@ -9,6 +9,7 @@ import { API_URL } from '../../providers/constants';
 import { ErrorLog } from '../../models/ErrorLog';
 import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
 import { PayPage } from '../abstracts/payment';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-pay-mercado-pago',
@@ -23,9 +24,13 @@ export class PayMercadoPagoPage extends PayPage {
 
   constructor(protected loadingProvider: LoadingProvider, protected viewCtrl: ViewController,
     protected navParams: NavParams, private iab: InAppBrowser, private generalProvider: GeneralProvider,
-    private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider) {
+    private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider, private analyticsProvider: AnalyticsProvider) {
     super(loadingProvider, viewCtrl, navParams);
     this.checkout();
+  }
+
+  ionViewDidLoad(){
+    this.analyticsProvider.logButtonClicked('mn_open_mercadopago', 'PAY_MERCADO_PAGO');
   }
 
   async checkout() {
@@ -68,6 +73,7 @@ export class PayMercadoPagoPage extends PayPage {
 
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
             if (pay.status == PaymentStatus.APPROVED) {
+              this.analyticsProvider.logButtonClicked('mn_mercadopago_pay', 'PAY_MERCADO_PAGO');
               subs.unsubscribe();
               browser.close();
               this.approved(pay.paymentId);
