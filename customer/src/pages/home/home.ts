@@ -5,13 +5,13 @@ import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
-import { UserProvider, ViewTypes } from "../../providers/user/user";
+import { GuestCityData, UserProvider, ViewTypes } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { User } from "../../models/user";
-import { GeneralPromotion, Store } from "../../models/store";
+import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
@@ -42,12 +42,10 @@ import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
-import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
 import { Diagnostic } from 'ionic-native';
 import { LocationerrorPage } from '../locationerror/locationerror';
-import { CategoryPromotions } from '../../models/categoryPromotions';
 
 @Component({
   selector: 'page-home',
@@ -180,7 +178,7 @@ export class HomePage {
   itemsByStore: any;
   pageFirstLoad: boolean = true;
   marketPlace: Market;
-  reserverseGeocoderGuestResult: NativeGeocoderReverseResult[];
+  guestCityData: GuestCityData;
 
   filters = [
     {
@@ -203,7 +201,6 @@ export class HomePage {
 
   itemsSubscription: Subscription;
   loaderDelay: boolean = false;
-  guestCurrentPosition: any;
 
 
   constructor(
@@ -214,8 +211,7 @@ export class HomePage {
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
     public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams,
-    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard, private offerCuponProvider: OfferCuponProvider,
-    public nativeGeocoder: NativeGeocoder
+    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard, private offerCuponProvider: OfferCuponProvider
   ) { 
     this.viewType = this.userProvider.getNavigation();
   }
@@ -305,8 +301,7 @@ export class HomePage {
       this.getCurrentOrder();
     }
     else {
-      this.guestCurrentPosition = await this.geolocation.getCurrentPosition();
-      this.reserverseGeocoderGuestResult = await this.nativeGeocoder.reverseGeocode(this.guestCurrentPosition.coords.latitude, this.guestCurrentPosition.coords.longitude);
+      this.guestCityData = await this.userProvider.getGuestCityData();
       this.itemProvider.init();
     }
     this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
@@ -663,11 +658,11 @@ export class HomePage {
           }
           else {
             if (store.locality)
-              return store.isResto && this.reserverseGeocoderGuestResult[0].administrativeArea && this.reserverseGeocoderGuestResult[0].administrativeArea.toLowerCase().includes(store.locality.name.toLowerCase());
+              return store.isResto && this.guestCityData.department && this.guestCityData.department.toLowerCase().includes(store.locality.name.toLowerCase());
             else if (!store.city.name)
-              return store.isResto && (store.city == this.reserverseGeocoderGuestResult[0].locality);
+              return store.isResto && (store.city == this.guestCityData.city);
             else
-              return store.isResto && (store.city.name == this.reserverseGeocoderGuestResult[0].locality);
+              return store.isResto && (store.city.name == this.guestCityData.city);
           }
         });
         break;
@@ -688,11 +683,11 @@ export class HomePage {
           }
           else {
             if (store.locality)
-              return genericTaCondition && this.reserverseGeocoderGuestResult[0].administrativeArea && this.reserverseGeocoderGuestResult[0].administrativeArea.toLowerCase().includes(store.locality.name.toLowerCase());
+              return genericTaCondition && this.guestCityData.department && this.guestCityData.department.toLowerCase().includes(store.locality.name.toLowerCase());
             else if (!store.city.name)
-              return genericTaCondition && (store.city == this.reserverseGeocoderGuestResult[0].locality);
+              return genericTaCondition && (store.city == this.guestCityData.city);
             else
-              return genericTaCondition && (store.city.name == this.reserverseGeocoderGuestResult[0].locality);
+              return genericTaCondition && (store.city.name == this.guestCityData.city);
           }
         });
         break;

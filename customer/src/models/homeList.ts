@@ -11,7 +11,7 @@ export class HomeList {
   readonly title: string;
   readonly action: ListAction;
   readonly type: ListType;
-  readonly listItems: HomeListStore[] | HomeListItem[];
+  listItems: HomeListStore[] | HomeListItem[];
 
   constructor() {}
 }

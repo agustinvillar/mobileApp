@@ -290,10 +290,12 @@ export class MyApp {
       } else {
         // no auth
         this.user = null;
-        this.events.publish("gotTestingQuestion");
         this.initGuestProviders();
         this.loadingProvider.dismiss();
         this.nav.setRoot(LoginPage);
+
+        const userCityData = await this.userProvider.getGuestCityData();
+        await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
         this.hideSplashAnimation();
       }
       this.settingsProvider.serverStatus();
@@ -324,9 +326,8 @@ export class MyApp {
         this.verifyUser(authData, user);
 
       } else {
-        // set current user
-        this.events.publish("gotTestingQuestion");
         // this.checkDatabase();
+        // set current user
         const currentUser = this.userProvider.getCurrentUser();
 
         if (currentUser && currentUser.currentSession != user.currentSession) {
@@ -335,9 +336,10 @@ export class MyApp {
         } else {
           this.fcm.getToken(authData.uid);
           this.userProvider.setCurrentUser(user);
-          this.getCurrentCity();
+          this.getCurrentCity(user);
           this.userProvider.updateCurrentDevice(this.device.manufacturer, this.device.model);
-          if (this.firstLoadCheck) {
+          
+          if (this.firstLoadCheck) {                            
             this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
               if (res && res.length > 0) {
                 if (this.subscription) this.subscription.unsubscribe();
@@ -353,6 +355,7 @@ export class MyApp {
           } catch (e) {
           }
           if (this.firstLoad) {
+            await this.settingsProvider.getHomeLists({ city: user.currentCity, department: user.currentDepartment });
             this.categoryProvider.init();
             this.userProvider.registerCurrentSession();
             this.firstLoad = false;
@@ -449,12 +452,14 @@ export class MyApp {
     return true;
   }
 
-  async getCurrentCity() {
+  async getCurrentCity(user: User) {
     try {
       await this.userProvider.updateUserPosition();
       const { lat, long } = this.userProvider.getCurrentUser();
       const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
-      this.userProvider.updateCurrentCity(lat, long, result[0].locality, result[0].administrativeArea);
+      user.currentCity = result[0].locality;
+      user.currentDepartment = result[0].administrativeArea;
+      this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
     } catch (error) {
       console.log(error);
     }
