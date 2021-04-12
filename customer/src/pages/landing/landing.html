@@ -1,70 +1,56 @@
-<ion-header no-border class="no-border-header">
-  <ion-navbar hideBackButton>
+<ion-header no-border>
+  <ion-navbar color="white" mode="ios" hideBackButton>
+    <ion-title>menoo</ion-title>
     <button ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
     </button>    
   </ion-navbar>
 </ion-header>
 
-<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>    
-    <div class="title-container">
-      <p *ngIf="user && userName" left class="title capitalize" color="primary">¡Hola {{userName}}!</p>
-      <p *ngIf="!(user && userName)" left class="title capitalize" color="primary">¡Hola!</p>
-      <p left class="subtitle">¿En qué podemos ayudarte?</p>
-    </div>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
+  <div class="main-div">
+    <ion-card class="container-card main-buttons">
+      <ion-row>
+        <!-- rediseño: cambiar <square-img-button> por <img-button> -->
+        <ion-col>
+          <square-img-button 
+            [color]="'lighter-gray'"
+            [title]="'Reservar'"
+            [subtitle]="'una mesa'"
+            [imgRoute]="'assets/icon/transition_calendar_icon.svg'" 
+            (click)="booking()"
+          ></square-img-button>
+        </ion-col>
+        <ion-col class="margin-md-right margin-md-left">
+          <square-img-button 
+            [color]="'lighter-gray'"
+            [title]="'Programar'"
+            [subtitle]="'take away'"
+            [imgRoute]="'assets/icon/transition_ta_icon.svg'" 
+            (click)="takeAway()"
+          ></square-img-button>
+        </ion-col>
+        <ion-col>      
+          <square-img-button 
+            [color]="'lighter-gray'"
+            [title]="'Pedir desde'"
+            [subtitle]="'el restaurante'"
+            [imgRoute]="'assets/icon/transition_qr_icon.svg'" 
+            (click)="joinTable()"
+          ></square-img-button>
+        </ion-col>
+      </ion-row>
+    </ion-card>
 
-    <div class="main-cards-container">     
-      <ion-item (tap)="booking()" color="secondary" tappable>
-        <ion-thumbnail item-start class="thumbnail">
-          <img src="assets/icon/booking_landing_icon.svg">
-        </ion-thumbnail>
-        <ion-label>   
-          <ion-row>
-            <p class="card-title">Reservá y pedí</p>
-            <div class="card-description">
-              <p>Elegí tu restaurante, reservá</p>
-              <p>tu mesa y hacé tu pedido</p>
-            </div>
-          </ion-row>  
-        </ion-label>
-      </ion-item>
-
-      <ion-item (tap)="eatInRestaurant()" color="primary" tappable>
-        <ion-thumbnail item-start class="thumbnail">
-          <img src="assets/icon/restaurant_landing_icon.svg">
-        </ion-thumbnail>
-        <ion-label>   
-          <ion-row class="text-white">
-            <p class="card-title">Elegí tu restaurante</p>
-            <div class="card-description">
-              <p>Abrí tu mesa, pedí y pagá</p>
-              <p>con Menoo</p>
-            </div>
-          </ion-row>  
-        </ion-label>
-      </ion-item>
-
-      <ion-item (tap)="takeAway()" color="secondary" tappable>
-        <ion-thumbnail item-start class="thumbnail">
-          <img src="assets/icon/TA_landing_icon.svg">
-        </ion-thumbnail>
-        <ion-label>   
-          <ion-row>
-            <p class="card-title">Take Away</p>
-            <div class="card-description">
-              <p>Programá tu pedido</p>
-              <p>para buscarlo</p>
-            </div>
-          </ion-row>  
-        </ion-label>
-      </ion-item>
-    </div>
-  </ion-grid>  
-  <div class="footer-fixed">
-    <button ion-button block color="primary" (click)="joinTable()">
-      <img src="assets/icon/qr_icon.svg" class="button-icon">
-      <span>Pedí con Menoo</span>
-    </button>
+    <ng-container *ngFor="let list of lists">
+      <ion-card class="container-card" *ngIf="list.listItems && list.listItems.length">
+        <horizontal-list 
+          [title]="list.title" 
+          [type]="list.type" 
+          [listItems]="list.listItems" 
+          (clickAction)="goToStore($event, list.action)"
+        ></horizontal-list>
+      </ion-card>
+    </ng-container>
   </div>
 </ion-content>

@@ -13,7 +13,6 @@ page-about {
     background-size: auto;
 
     .swiper-container {
-      border-radius: 12px 12px 0 0;
       overflow-x: hidden;
     }
 
@@ -175,7 +174,7 @@ page-about {
       }
 
       .genericTitle {
-        border-radius: 4px 4px 4px 4px;
+        border-radius: 10px;
         margin-bottom: 4px;
         min-height: 7rem !important;
         vertical-align: middle;
@@ -225,6 +224,7 @@ page-about {
         }
 
         .background-category {
+          border-radius: 10px;
           background-size: 145%!important;
           background-repeat: no-repeat;
           background-position-x: 10%;
@@ -237,8 +237,10 @@ page-about {
       }
 
       .item-div {
+        margin-left: 0;
+        
         ion-row {
-          border-bottom: 1px solid color($colors, border-color);
+          border-bottom: 1px solid color($colors, border-color-light);
           margin: 1rem 0;
           padding: 0.4rem 0;
   
@@ -278,10 +280,6 @@ page-about {
           ion-label {
             margin: 0.4rem 0 0.4rem 0.8rem !important;
             white-space: normal;
-
-            ion-col {
-              align-self: center;
-            }
           }
 
           .store-title-container {
@@ -313,7 +311,9 @@ page-about {
 }
 
   .info-icon {
-    color: color($colors, about-icons)
+    color: color($colors, light-gray);
+    font-size: 1.3rem; 
+    font-weight: 600;
   }
 
   ion-searchbar {
@@ -366,6 +366,11 @@ page-about {
     }
     .item-original-price {
       font-size: 1.2rem;
+    }
+  }
+  simple-chip {
+    p {
+      margin: 0 0 0 0.4rem;
     }
   }
 }

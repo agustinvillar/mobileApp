@@ -1,28 +1,31 @@
 recommendedItems {
   .recommended-container {
-    margin-bottom: 1rem;
-    h3 {
-      padding-left: 1rem;
+    h2 {
+      font-family: Isidora-SemiBold;
+      font-size: 1.7rem;
     }
   
     .recommended-row {
       flex-wrap: nowrap;
       overflow-x: auto;
       margin: 0 -6.15vw;
+      padding: 0 calc(6.15vw + 0.5rem);
       
       ion-col {
         flex-grow: 0.5;
         min-width: 45%;
+        padding: 0.4rem 1rem;
                   
         p {
           margin: 0;
+          padding: 0;
         }
         .recommended-img-div {            
           background-position: center;
           background-size: cover;
           margin-bottom: 0.4rem;
           border-radius: 8px;
-          height: 12vh;
+          height: 10vh;
           img {              
             height: 100%;
             width: 100%;
@@ -30,23 +33,38 @@ recommendedItems {
             border-radius: 8px;
           }            
         }
-        .recommended-store-name {
-          font-weight: 600;
-          font-size: 1.2rem;
-        }
         .recommended-name {
-          font-size: 1.2rem;
+          @extend .text-ellipsis;
+          font-family: Poppins-SemiBold;
+          font-size: 1.4rem;
+        }
+        .recommended-store-name {   
+          @extend .text-ellipsis;       
+          font-family: Poppins-Regular;
+          font-size: 1.1rem;
         }
         .recommended-price {
           p {
-            font-family: Isidora;
-            font-size: 1.8rem;
-            font-weight: 600;
+            font-family: Poppins-Regular;
+            font-size: 1.4rem;
+            font-weight: normal;
           }
         }
         .bordered-div {
           border: solid 1px color($colors, 'light-dark');
         }
+      }
+
+      ion-col:first-child {
+        margin-left: -1rem;
+      }
+      ion-col:last-child:after {
+        content: "";
+        display: block;
+        position: absolute;
+        right: -4.5vw;
+        width: 4.5vw;
+        height: 1px;
       }
     }
   }

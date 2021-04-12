@@ -4,7 +4,7 @@
     <ion-title *ngIf="tableOpeningFamily">menú</ion-title>
     <ion-buttons end>
       <button ion-button class="top-right-button" *ngIf="tableOpeningFamily" (click)="mozo()">
-        <img src="assets/icon/bell_icon_white.svg" />
+        <img src="assets/icon/bell_icon.svg" />
       </button>
     </ion-buttons>
   </ion-navbar>
@@ -101,9 +101,6 @@
                     <ion-row class="store-title-container">
                       <ion-col>
                         {{ item.name }}
-                      </ion-col>
-                      <ion-col class="add-icon-container">
-                        <img src="assets/icon/more_icon.svg">
                       </ion-col>
                     </ion-row>
                     <div class="store-description">

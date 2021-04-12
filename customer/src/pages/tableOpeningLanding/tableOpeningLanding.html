@@ -29,19 +29,19 @@
       <button ion-button block (click)="editOrder()" class="squared-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="icon-col"><img src="assets/icon/food_white_icon.svg"></ion-col>
-          <ion-col class="button-text">pedir comida</ion-col>
+          <ion-col class="button-text">Pedir comida</ion-col>
           <ion-col class="arrow-col">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
         </ion-row>
       </button>
 
-      <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button"
+      <button ion-button block (click)="viewTableOrders()" color="white" class="squared-button bordered-button"
         [disabled]="disableContent">
         <ion-row>
           <ion-col class="icon-col"><img src="assets/icon/ticket_icon.svg"></ion-col>
           <ion-col  class="button-text">
-            ver mi pedido
+            Ver mi pedido
             <ion-badge *ngIf="countItems > 0" color="primary-light">{{ countItems }}</ion-badge>
           </ion-col>
           <ion-col class="arrow-col">
@@ -50,11 +50,11 @@
         </ion-row>
       </button>
 
-      <button ion-button block *ngIf="host" (click)="shareTableQR()" color="secondary-alternative"
-        class="squared-button" [disabled]="disableContent">
+      <button ion-button block *ngIf="host" (click)="shareTableQR()" color="white"
+        class="squared-button bordered-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="icon-col"><img src="assets/icon/share_icon.svg"></ion-col>
-          <ion-col class="button-text">compartir mesa</ion-col>
+          <ion-col class="button-text">Compartir mesa</ion-col>
           <ion-col class="arrow-col">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
@@ -62,21 +62,21 @@
       </button>
 
       <button ion-button block *ngIf="extrasAvailable.length" (click)="addExtra()" 
-      color="secondary-alternative" class="squared-button" [disabled]="disableContent">
+      color="white" class="squared-button bordered-button" [disabled]="disableContent">
         <ion-row>
           <ion-col class="icon-col"><img src="assets/icon/extra_icon.svg"></ion-col>
-          <ion-col class="button-text">agregar un extra</ion-col>
+          <ion-col class="button-text">Agregar un extra</ion-col>
           <ion-col class="arrow-col">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
         </ion-row>
       </button>
 
-      <button ion-button block (click)="closeTable()" color="secondary-alternative" class="squared-button"
+      <button ion-button block (click)="closeTable()" color="white" class="squared-button bordered-button"
         [disabled]="disableContent">
         <ion-row>
           <ion-col class="icon-col"><img src="assets/icon/logout_icon.svg"></ion-col>
-          <ion-col class="button-text">pagar mesa</ion-col>
+          <ion-col class="button-text">Pagar mi cuenta</ion-col>
           <ion-col class="arrow-col">
             <ion-icon name="ios-arrow-forward"></ion-icon>
           </ion-col>
@@ -93,7 +93,7 @@
         <span>|</span>
       </ion-col>
       <ion-col text-left>
-        <img src="../assets/icon/info_primary_icon.svg" />
+        <img src="../assets/icon/info_black_icon.svg" />
         <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>
       </ion-col>
     </ion-row>
@@ -101,7 +101,7 @@
     <ion-row *ngIf="!this.storeActiveCoupon || this.tableOpeningFamily.offerCupon || storeCouponUsed" text-center
       class="footer-fixed">
       <ion-col>
-        <img src="../assets/icon/info_primary_icon.svg" />
+        <img src="../assets/icon/info_black_icon.svg" />
         <span class="link" (tap)="goToLiveService()" tappable>preciso ayuda</span>
       </ion-col>
     </ion-row>

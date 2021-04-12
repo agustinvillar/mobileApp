@@ -3,7 +3,7 @@ import { AngularFirestore } from "angularfire2/firestore";
 import { Item } from "../../models/item";
 import { ItemReview } from "../../models/item-review";
 import firebase from 'firebase';
-import { Subscription, BehaviorSubject } from 'rxjs';
+import { Subscription, BehaviorSubject, Observable } from 'rxjs';
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { StoreProvider } from '../store/store';
 import { Store } from '../../models/store';
@@ -18,9 +18,8 @@ import { PreLoadedMenu } from '../../models/preLoadedMenu';
 
 @Injectable()
 export class ItemProvider {
-  private allRecommendedItems: Item[][];
+  private allRecommendedItems: {};
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
-  public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   items: Array<Item>;
   private subscriptionsArray: Subscription[] = [];
   private allItems: Item[];
@@ -180,14 +179,14 @@ export class ItemProvider {
     });
   }
 
-  getAllRecommended() {
+  getAllRecommended(): Observable<{}> {
     return this.afs.collection<Item>('items', ref =>
       ref.where('recommended', '==', true)
         .where('isActive', '==', true)
         .orderBy('name', 'asc')
     ).snapshotChanges().map(actions => {
-      let item;
-      let items = [];
+      let item: Item;
+      let items = {};
       actions.forEach(a => {
         const data = a.payload.doc.data() as Item;
         const id = a.payload.doc.id;

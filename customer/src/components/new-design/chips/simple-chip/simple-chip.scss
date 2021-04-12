@@ -1,0 +1,10 @@
+simple-chip {
+  p {
+    border-radius: 2px;
+    padding: 0.2rem 0.6rem;
+    color: color($colors, primary) !important;
+    background-color: color($colors, yellow);
+    font-size: 1.3rem !important;
+    font-weight: 600 !important;
+  }
+}

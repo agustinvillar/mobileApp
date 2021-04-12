@@ -28,10 +28,18 @@ $font-path: "../assets";
   font-family: 'Poppins';
   src: url($font-path + '/Poppins-Light.ttf');
 }
-
-// * {
-//   font-family: 'Poppins';
-// }
+@font-face {
+  font-family: 'Poppins-Regular';
+  src: url($font-path + '/Poppins-Regular.ttf');
+}
+@font-face {
+  font-family: 'Poppins-SemiBold';
+  src: url($font-path + '/Poppins-SemiBold.ttf');
+}
+@font-face {
+  font-family: 'Roboto';
+  src: url($font-path + '/Roboto-Regular.ttf');
+}
 
 $text-color: #000;
 $background-color: #FFFFFF;
@@ -60,11 +68,11 @@ $colors: (
   ),
   primary-dark: #eb5109,
   background-color: #FFFFFF,
-  secondary: #F7EFE3,
+  background-alt: rgba(246, 246, 246, 1),
+  secondary: #F8F8F8,
   secondary-light: #FBF8F4, 
-  secondary-dark: #e3dcd1, 
   secondary-alternative: (
-    base: #F7EFE3,
+    base: #F8F8F8,
     contrast: #FF580A
   ),
   blue: #371FDD,
@@ -72,10 +80,12 @@ $colors: (
   black: #000000,
   red: #d7305f,
   green: #4abdac,
-  yellow: #f7b733,
+  yellow: #FFD500,
   danger: #FF0000,
   light: #EFEFEF,
-  tunned-gray: #949291,
+  lighter-gray: #F3F3F3,
+  light-gray: #C4C4C4,
+  tunned-gray: #8F8F8F,
   dark-gray: #747477,
   dark: #222,
   favorite: #4abdac,
@@ -85,7 +95,11 @@ $colors: (
   it-color: #8a3ab9,
   wa-color: #25D366,
   gray: #f8f8f8,
-  border-color: #DDD,
+  border-color: (
+    base: #DDD,
+    contrast: #6A6A6A
+  ),
+  border-color-light: #F2F2F2,
   light-dark: #979797,
   white: (
     base: #FFFFFF,
@@ -104,7 +118,7 @@ $colors: (
   caducada: #5c1f36,
   asistida:#00A650,
   about-icons:#FDB953,
-  facebook-blue:#1778F2
+  facebook-blue:#1778F2,  
 );
 
 // $fab-md-background-color:(transprent);
