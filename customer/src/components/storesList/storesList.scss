@@ -5,17 +5,27 @@ storeslist {
   .cards-container {
     margin-top: 0;
     width: 100%;
+
+    h2 {
+      font-family: Isidora-SemiBold;
+      font-size: 1.7rem;
+      margin: 1.3rem 0 0;
+    }
+
+    .card-col:last-of-type {
+      margin-bottom: 1rem;
+    }
     
-    ion-card {
+    ion-card {      
       margin-top: 0.6rem;
-      .card-badge-container {
-        ion-badge {
-          margin: 0.4rem auto;
-        }
-      }
+      margin-bottom: 0;
+      min-width: 80vw;
 
       ion-item {
         ion-thumbnail {
+          align-self: flex-start;
+          padding-top: 0.5rem;
+          
           .card-badge-container {
             ion-badge {
               width: 100%;
@@ -29,34 +39,42 @@ storeslist {
           }
         }
 
-        ion-label {
+        ion-label {          
           .store-title-container {
-            font-size: 1.7rem;
-            font-weight: 600;
+            padding-left: 1.25vw;
+            font-size: 1.6rem;
+            font-family: Poppins-SemiBold;
 
             .store-rating-container {
               flex-grow: 0.1;
               white-space: nowrap;
+              font-family: Poppins;              
+              font-size: 1.3rem;
               font-weight: 600;
-              font-size: 1.4rem;
               color: color($colors, servido);              
               align-self: center;
               img {
                 display: inline;
+                height: 1rem;
                 width: 1.2rem;
                 max-width: unset;
               }
             }
           }
 
-          .store-discount {
-            margin-bottom: 0.4rem;
-            font-weight: 600;
+          .store-description {  
+            font-family: Poppins-Regular;          
             font-size: 1.3rem;
-            color: color($colors, blue);
-          }
-          .store-description {
-            font-size: 1.3rem;
+            font-weight: normal;
+            .row {
+              margin-bottom: 0.3rem;
+              .img-col {
+                flex-grow: 0.1;
+                img {
+                  margin: auto;
+                }
+              }
+            }
           }
         }
       }

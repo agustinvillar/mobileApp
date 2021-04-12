@@ -1,0 +1,14 @@
+<div *ngIf="listItems && listItems.length > 0" class="horizontal-list-content margin-sm-bottom">
+  <ion-row *ngIf="title" class="margin-md-bottom">
+    <ion-col no-padding>
+      <p class="list-title no-margin">{{ title }}</p>
+    </ion-col>
+  </ion-row>
+
+  <ion-row [ngClass]="listItems.length == 1 ? 'justify-center' : ''" class="item-row">
+    <ion-col *ngFor="let listItem of listItems">
+      <item-card *ngIf="type === dataTypes.Items" [item]="listItem" (itemClicked)="emitClick($event)"></item-card>
+      <store-card *ngIf="type === dataTypes.Stores" [store]="listItem" (storeClicked)="emitClick($event)"></store-card>
+    </ion-col>
+  </ion-row>
+</div>

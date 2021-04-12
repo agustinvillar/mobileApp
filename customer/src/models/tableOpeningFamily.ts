@@ -1,6 +1,7 @@
 import { ActivityLog } from "./activityLog";
 import { OfferCupon } from "./offerCupon";
 import { TableOpening } from "./tableOpening";
+import { User } from "./user";
 
 export class TableOpeningFamily {
   id?:string;
@@ -24,6 +25,7 @@ export class TableOpeningFamily {
   tableNumberToShow?:number;
   tableCapacity?:number;
   waiterNeeded?:boolean;
+  waiter?:User;
   qrCode?:string;
   shortCode?:string;
   newUser?:boolean;

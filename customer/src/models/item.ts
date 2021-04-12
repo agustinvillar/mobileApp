@@ -35,6 +35,7 @@ export class Item {
   resizedThumbnail?: string;
   categoryStore?: CategoryStore;
   hasStoreActivePromotion?: boolean; 
+  discountApplied?: boolean;
   constructor() {
   }
 }

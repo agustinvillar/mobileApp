@@ -30,6 +30,7 @@ import { WheelSelector } from '@ionic-native/wheel-selector';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 import { QRScanner } from '@ionic-native/qr-scanner';
+import { newDesignModule } from './new-design/new-design.module';
 
 // import providers
 import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
@@ -135,7 +136,6 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
-import { PipesModule } from '../pipes/pipes.module';
 import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import { Facebook } from '@ionic-native/facebook';
@@ -145,7 +145,6 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
-import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
@@ -248,7 +247,6 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent,
     RecommendedItemsComponent,
     PromosBannerComponent,
     EmptyListImgComponent,
@@ -284,7 +282,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
     }),
-    PipesModule
+    newDesignModule
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
@@ -356,7 +354,6 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent,
     RecommendedItemsComponent,
     PromosBannerComponent,
     EmptyListImgComponent,

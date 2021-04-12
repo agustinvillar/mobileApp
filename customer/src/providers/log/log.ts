@@ -14,12 +14,18 @@ export class LogProvider {
 
   // get all categories
   async addError(error) {
-    error.datetime = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
-    return this.afs.collection<ErrorLog>('errorLog').add(error);
+    try{
+      error.datetime = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      return this.afs.collection<ErrorLog>('errorLog').add(error);
+    }catch(err){
+      let res = this.generalProvider.getCalculatedTime()
+      if(res) error.datetime = res.format('YYYY-MM-DD HH:mm')
+      return this.afs.collection<ErrorLog>('errorLog').add(error);
+    }
   }
 
   logErrors(error: ErrorLog) {
-    this.generalProvider.getJsonWebToken().then(token => {
+    this.generalProvider.getJsonWebToken('logErrors').then(token => {
       const body = error;
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       this.http.post(API_URL + 'api/Utils/ErrorLog', body, options).toPromise();
@@ -27,7 +33,7 @@ export class LogProvider {
   }
 
   sendErrorViaEmail(error : ErrorLog) {
-    this.generalProvider.getJsonWebToken().then(token => {
+    this.generalProvider.getJsonWebToken('sendErrorViaEmail').then(token => {
         const body = {
           "To": ["soporte@menoo.com.uy", "avillar@menoo.com.uy"],
           "CC": [],

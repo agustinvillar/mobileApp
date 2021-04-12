@@ -8,13 +8,19 @@ import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LoginPage } from '../login/login';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { TableProvider } from '../../providers/table/table';
 import { QrScannerPage } from '../qrScanner/qrScanner';
 import { App } from 'ionic-angular';
+import { Item } from '../../models/item';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
+import { AboutPage } from '../about/about';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-landing',
@@ -24,25 +30,55 @@ export class LandingPage {
   user: User;
   blockBook: boolean;
   swalInprogress: boolean = false;
-  userName: string;
+  takeAwayItems: Item[];
+  stores: Store[] = [];
+  recommendedItems: Item[];
+  lists: HomeList[] = [];
+  listSubs: Subscription;
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
-    private analyticsProvider: AnalyticsProvider, public tableProvider: TableProvider, private app: App
+    public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
+    public tableProvider: TableProvider,  private storeProvider: StoreProvider, private settingsProvider: SettingsProvider
   ) {
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
-        this.userName = this.commonCodeProvider.getFirstWord(this.user.name);
         this.blockBook = false;
       });
     }
+    this.getHomeData();
   }
 
-  ionViewWillEnter() {
+  async getHomeData() {   
+    this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => this.lists = lists);
+  }
+
+  async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
+    try {
+      await this.loadingProvider.present();
+      action === ListAction.TakeAway ? 
+        this.userProvider.setNavigation(ViewTypes.TAKE_AWAY) : 
+        this.userProvider.setNavigation(ViewTypes.BOOKING);
+      
+      const store: Store = await this.storeProvider.getStoreById(listItem.storeId);
+      await this.loadingProvider.dismiss();
+      
+      this.navCtrl.push(AboutPage, { 
+          store: store, 
+          user: this.user,
+          immediateTA: false,
+          market: false
+      });
+    } catch (err) {
+      await this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(err, 'error');
+    }
+  }
+
+  async ionViewWillEnter() {
     this.loadingProvider.dismiss();
     let menu = this.menuCtrl.get();
     menu.swipeEnable(true);
@@ -72,6 +108,7 @@ export class LandingPage {
   }
 
   ionViewWillLeave() {
+    this.listSubs.unsubscribe();
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
     this.events.unsubscribe('bookingIsClose');

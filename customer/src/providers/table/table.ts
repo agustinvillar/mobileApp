@@ -950,7 +950,7 @@ export class TableProvider {
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
       let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
       return t.get(documentReference.ref)
-        .then(doc => {
+        .then(async doc => {
           let store = doc.data();
           let table = store.tables.find(t => {
             return t.numberId == tableOpening.tableNumber;
@@ -960,11 +960,10 @@ export class TableProvider {
           }
           table.isBusy = true;
           table.hasMovement = true;
-          table.hasWaiter = false;
-          return t.update(documentReference.ref, {
+          table.hasWaiter = table.assignedWaiter ? true : false;
+          await t.update(documentReference.ref, {
             tables: store.tables,
           })
-        }).then(t => {
           tableOpening.tableFamilyId = docRef.id;
           let tableOpenings = [];
           tableOpenings.push(tableOpening);
@@ -1002,14 +1001,13 @@ export class TableProvider {
           tableOpeningFamily.activeGuestQuantity = 1;
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
+          tableOpeningFamily.waiter = table.assignedWaiter ? table.assignedWaiter : null;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
-          return t.set(docRef, data2);
-        }).then(t => {
-          return t.update(userRef.ref, {
+          await t.set(docRef, data2);
+          await t.update(userRef.ref, {
             currentFamilyOpened: docRef.id,
           });
-        }).then(t => {
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
@@ -1023,6 +1021,7 @@ export class TableProvider {
         })
     });
   }
+
 
   askForWaiter() {
     return firebase.firestore().runTransaction(t => {

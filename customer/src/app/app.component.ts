@@ -237,6 +237,14 @@ export class MyApp {
       this.user = userphoto
     });
     this.events.subscribe('user:logout', () => {
+      const error: ErrorLog = {
+        userId: this.user?this.user.name:null,
+        page: "appComponents",
+        function: "mainFlow",
+        module: "mobileApp",
+        type: 'MainFlow user:logout event'
+      }
+      this.logProvider.addError(error);
       this.logout();
     });
 
@@ -272,7 +280,7 @@ export class MyApp {
             type: 'loginWithGoogle AuthData'
           }
           this.logProvider.addError(error);
-          let token = await this.generalProvider.getJsonWebToken();
+          let token = await this.generalProvider.getJsonWebToken('tryToAuthenticate');
           const error2: ErrorLog = {
             error: JSON.stringify(token),
             userId: authData.email || null,
@@ -284,16 +292,27 @@ export class MyApp {
           this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: authData && authData.email ? authData.email : null,
+            page: "appComponents",
+            function: "tryToAuthenticate",
+            module: "mobileApp",
+            type: 'MainFlow tryToAuthenticate error'
+          }
+          this.logProvider.addError(error);
           await this.logout();
           this.hideSplashAnimation();
         }
       } else {
         // no auth
         this.user = null;
-        this.events.publish("gotTestingQuestion");
         this.initGuestProviders();
         this.loadingProvider.dismiss();
         this.nav.setRoot(LoginPage);
+
+        const userCityData = await this.userProvider.getGuestCityData();
+        await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
         this.hideSplashAnimation();
       }
       this.settingsProvider.serverStatus();
@@ -324,20 +343,29 @@ export class MyApp {
         this.verifyUser(authData, user);
 
       } else {
-        // set current user
-        this.events.publish("gotTestingQuestion");
         // this.checkDatabase();
+        // set current user
         const currentUser = this.userProvider.getCurrentUser();
 
-        if (currentUser && currentUser.currentSession != user.currentSession) {
+        if (currentUser && user.currentSession && currentUser.currentSession && currentUser.currentSession != user.currentSession) {
+          const error: ErrorLog = {
+            error: JSON.stringify(authData),
+            userId: authData && authData.email ? authData.email : null,
+            page: "appComponents",
+            function: "mainFlow",
+            module: "mobileApp",
+            type: 'MainFlow current session error'
+          }
+          this.logProvider.addError(error);
           await this.logout();
           this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
         } else {
           this.fcm.getToken(authData.uid);
           this.userProvider.setCurrentUser(user);
-          this.getCurrentCity();
+          this.getCurrentCity(user);
           this.userProvider.updateCurrentDevice(this.device.manufacturer, this.device.model);
-          if (this.firstLoadCheck) {
+          
+          if (this.firstLoadCheck) {                            
             this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
               if (res && res.length > 0) {
                 if (this.subscription) this.subscription.unsubscribe();
@@ -353,6 +381,7 @@ export class MyApp {
           } catch (e) {
           }
           if (this.firstLoad) {
+            await this.settingsProvider.getHomeLists({ city: user.currentCity, department: user.currentDepartment });
             this.categoryProvider.init();
             this.userProvider.registerCurrentSession();
             this.firstLoad = false;
@@ -425,7 +454,15 @@ export class MyApp {
         );
       }
     }
-
+    const error: ErrorLog = {
+      error: JSON.stringify(authData),
+      userId: authData && authData.email ? authData.email : null,
+      page: "appComponents",
+      function: "mainFlow",
+      module: "mobileApp",
+      type: 'MainFlow verifyuser logout'
+    }
+    this.logProvider.addError(error);
     this.logout();
   }
 
@@ -449,12 +486,14 @@ export class MyApp {
     return true;
   }
 
-  async getCurrentCity() {
+  async getCurrentCity(user: User) {
     try {
       await this.userProvider.updateUserPosition();
       const { lat, long } = this.userProvider.getCurrentUser();
       const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
-      this.userProvider.updateCurrentCity(lat, long, result[0].locality, result[0].administrativeArea);
+      user.currentCity = result[0].locality;
+      user.currentDepartment = result[0].administrativeArea;
+      this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
     } catch (error) {
       console.log(error);
     }
@@ -658,6 +697,7 @@ export class MyApp {
             if (tableFamily.pending && !openedTable.paymentId) {
               this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
+              this.swalProvider.cancelCash();
               this.loadingProvider.dismiss();
               return;
             } else if (openedTable.payingForAll && !openedTable.closed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
