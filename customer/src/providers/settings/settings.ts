@@ -10,6 +10,7 @@ import { ServicesProvided } from '../../models/ServicesProvided';
 import { MoodInPlace } from '../../models/MoodInPlace';
 import { HomeList } from '../../models/homeList';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogProvider } from '../log/log';
 import { PROD_VERSION } from '../constants';
 import { BehaviorSubject } from 'rxjs';
@@ -25,14 +26,12 @@ export class SettingsProvider {
   private surchargeEnabled : boolean;
   private deliveryEnabled : boolean;
   public homeListsSubject: BehaviorSubject<HomeList[]> = new BehaviorSubject<HomeList[]>([]);
-  public homeLists: HomeList[] = [];
 
   constructor(
     public afs: AngularFirestore, public events: Events, private generalProvider: GeneralProvider,
-    private logProvider: LogProvider
+    private logProvider: LogProvider, private commonCodeProvider: CommonCodeProvider
   ) {
     this.listenConstants();
-    this.getHomeLists();
   }
 
   listenConstants() {
@@ -43,10 +42,15 @@ export class SettingsProvider {
     });
   }
 
-  async getHomeLists() {
+  async getHomeLists(data: {
+    city: string,
+    department: string
+  }) {
     try {
-      const lists = await this.generalProvider.getHomeLists() as HomeList[];
-      this.homeLists = lists;
+      let lists = await this.generalProvider.getHomeLists(data) as HomeList[];
+      for(const list of lists) {
+        list.listItems = this.commonCodeProvider.getRandomItems(list.listItems, list.listItems.length);
+      }
       this.homeListsSubject.next(lists);
     } catch (error) {
       const err: ErrorLog = {

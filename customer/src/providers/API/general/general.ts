@@ -151,11 +151,18 @@ export class GeneralProvider {
     });
   }
 
-  getHomeLists() {
+  getHomeLists(data: {
+    city: string,
+    department: string
+  }) {
     const url = API_URL + "api/Store/HomeStore";
+    const body = {
+      city: data.city,
+      department: data.department
+    };
     const options = {
       headers: new HttpHeaders().append("Content-Type", "application/json")
     };
-    return this.http.get(url, options).toPromise();    
+    return this.http.post(url, body, options).toPromise();    
   }
 }
