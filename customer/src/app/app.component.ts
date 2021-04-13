@@ -93,8 +93,6 @@ export class MyApp {
   userSubscription: Subscription;
   checkMorose: boolean = false;
   subscription: Subscription;
-  bookingSubscription: Subscription;
-  storeSubscription: Subscription;
   newsSubscription: Subscription;
   isOAuthLogin: boolean = false;
 
@@ -381,22 +379,22 @@ export class MyApp {
           } catch (e) {
           }
           if (this.firstLoad) {
-            await this.settingsProvider.getHomeLists({ city: user.currentCity, department: user.currentDepartment });
+            this.firstLoad = false;            
             this.categoryProvider.init();
             this.userProvider.registerCurrentSession();
-            this.firstLoad = false;
-            this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
-              this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
+            let bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+              let storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
                 if (res && res.length > 0 && sto && sto.length > 0) {
-                  this.userProvider.bookingChecks(true);
-                  this.storeSubscription.unsubscribe();
-                  this.bookingSubscription.unsubscribe();
+                  this.userProvider.bookingChecks(true);                  
                   this.events.subscribe('IntervalOneMinute', () => {
                     this.userProvider.bookingChecks(true);
                   });
+                  if (bookingSubscription) bookingSubscription.unsubscribe();
+                  if (storeSubscription) storeSubscription.unsubscribe();
                 }
               })
             });
+            await this.settingsProvider.getHomeLists({ city: user.currentCity, department: user.currentDepartment });
           } else {
             if (!this.isMorose(user)) {
               this.user = user;
