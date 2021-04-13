@@ -32,7 +32,7 @@ storeslist {
               border-radius: 4px;
               padding: 0.4rem 0;
               text-transform: uppercase;
-              font-family: Isidora-SemiBold;
+              font-family: Poppins-Regular;
               font-size: 1.2rem;
               margin: 0.8rem 0;
             }
@@ -66,6 +66,10 @@ storeslist {
             font-family: Poppins-Regular;          
             font-size: 1.3rem;
             font-weight: normal;
+            .store-discount {
+              padding-left: 1.25vw;
+              font-weight: 600;
+            }
             .row {
               margin-bottom: 0.3rem;
               .img-col {
