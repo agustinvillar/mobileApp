@@ -43,8 +43,11 @@ export class PayGeoPayPage extends PayPage {
           this.offerCuponIds, this.discountAmount).then(paymentId => {
             this.approved(paymentId);
           }).catch(e => {
-            this.logProvider.addError(e);
-            this.logProvider.logErrors(e);
+            let error = {
+              error: e,
+            }
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
             this.rejected();
           });
       } else {
@@ -53,14 +56,20 @@ export class PayGeoPayPage extends PayPage {
           this.offerCuponIds, this.discountAmount).then(paymentId => {
             this.approved(paymentId);
           }).catch(e => {
-            this.logProvider.addError(e);
-            this.logProvider.logErrors(e);
+            let error = {
+              error: e,
+            }
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
             this.rejected();
           });
       }
     } catch (err) {
-      this.logProvider.addError(err);
-      this.logProvider.logErrors(err);
+      let error = {
+        error: err,
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
     }
   }
 
