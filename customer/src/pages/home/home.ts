@@ -56,7 +56,7 @@ export class HomePage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly RECOMMENDED_QUANTITY: number = 10;
   readonly recommendedOptions = {
-    mainTitle: "Nuestras recomendaciones:",
+    mainTitle: "Nuestras recomendaciones",
     showStore: true,
     showPrice: true
   };
