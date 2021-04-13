@@ -45,6 +45,7 @@ export class PayGeoPayPage extends PayPage {
           }).catch(e => {
             let error = {
               error: e,
+              type:'geoPay button'
             }
             this.logProvider.addError(error);
             this.logProvider.logErrors(error);
@@ -58,6 +59,7 @@ export class PayGeoPayPage extends PayPage {
           }).catch(e => {
             let error = {
               error: e,
+              type:'geoPay button'
             }
             this.logProvider.addError(error);
             this.logProvider.logErrors(error);
@@ -67,6 +69,7 @@ export class PayGeoPayPage extends PayPage {
     } catch (err) {
       let error = {
         error: err,
+        type:'geoPay button'
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
