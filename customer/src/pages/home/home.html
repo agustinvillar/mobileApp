@@ -10,63 +10,62 @@
       <button ion-button (tap)="showFilters()">
         <img src="assets/icon/filters_icon.svg" item-left>
       </button>
-      <button *ngIf="!noStoresInList" ion-button (tap)="restauratsMap()">
+      <button *ngIf="!noStoresInList" ion-button (tap)="restauratsMap()" class="map-icon">
         <img src="assets/icon/map_icon.svg">
       </button>
     </ion-buttons>
   </ion-navbar>
 </ion-header>
 
-<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>
-    <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
-      (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch()" margin-bottom>
-    </ion-searchbar>
-
-    <recommendedItems
-      *ngIf="navigation != 3 && !searchTerm && processedStoreList"
-      [stores]="processedStoreList"
-      [quantity]="RECOMMENDED_QUANTITY"
-      [options]="recommendedOptions"
-      [isTakeAway]="navigation == 2"
-      [isBooking]="(navigation == 0 || navigation == 1)"
-      [isMarket]="navigation == 3"
-    >          
-    </recommendedItems>
-
-    <div class="promos-div">
-      <promosBanner (tap)="showPromos()"></promosBanner>
-    </div>
-
-    <div class="filters-container">
-      <ion-row>
-        <ion-col class="link">
-          <span (tap)="showCategoriesFilters()">
-            buscar por categoría
-          </span>
-        </ion-col>
-        <ion-col *ngIf="filterCount>0" class="unset-grow">
-          <ion-chip color="primary-light">
-            <ion-icon name="close" (tap)="deleteAllFilters()" color="primary-light" tappable></ion-icon>
-            <ion-label> Filtros: {{filterCount}}</ion-label>
-          </ion-chip>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">  
+  <div class="main-div">
+    <ion-card class="container-card">    
+      <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
+        (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()" (ionClear)="onCancelSearch()" margin-bottom>
+      </ion-searchbar>
+  
+      <recommendedItems
+        *ngIf="navigation != 3 && !searchTerm && processedStoreList"
+        [stores]="processedStoreList"
+        [quantity]="RECOMMENDED_QUANTITY"
+        [options]="recommendedOptions"
+        [isTakeAway]="navigation == 2"
+        [isBooking]="(navigation == 0 || navigation == 1)"
+        [isMarket]="navigation == 3"
+      >          
+      </recommendedItems>
+    </ion-card>
+    
+    <ion-card class="container-card stores-card">
+      <ion-row class="promos-div">
+        <ion-col>
+          <promosBanner (tap)="showPromos()"></promosBanner>
         </ion-col>
       </ion-row>
-    </div>
-
-    <storesList 
-      *ngIf="processedStoreList" 
-      [stores]="processedStoreList" 
-      [title]="'restaurantes cercanos:'"
-      [navigation]="navigation"
-      (storeClicked)="seeDetails($event)"
-    ></storesList>
-  </ion-grid>
+  
+      <div class="filters-container">
+        <ion-row>
+          <ion-col class="link">
+            <span (tap)="showCategoriesFilters()">
+              buscar por categoría
+            </span>
+          </ion-col>
+          <ion-col *ngIf="filterCount>0" class="unset-grow">
+            <ion-chip color="primary-light">
+              <ion-icon name="close" (tap)="deleteAllFilters()" color="primary-light" tappable></ion-icon>
+              <ion-label> Filtros: {{filterCount}}</ion-label>
+            </ion-chip>
+          </ion-col>
+        </ion-row>
+      </div>
+  
+      <storesList 
+        *ngIf="processedStoreList" 
+        [stores]="processedStoreList" 
+        [title]="'Restaurantes cercanos'"
+        [navigation]="navigation"
+        (storeClicked)="seeDetails($event)"
+      ></storesList>
+    </ion-card>
+  </div>  
 </ion-content>
-
-<ion-footer *ngIf="viewType === viewTypes.EAT_IN_RESTAURANT">
-  <button ion-button block (click)="joinTable()">
-    <img src="assets/icon/qr_icon.svg" class="button-icon">
-    <span>unirte a una mesa</span>
-  </button>
-</ion-footer>

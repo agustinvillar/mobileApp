@@ -25,7 +25,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG, ITEM_DESCRIPTION_LENGTH, DEFAULT_CUSTOM_CAT_IMG } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
-import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
 import { Keyboard } from 'ionic-native';
 import { ERROR_TAKEAWAY_UNAVAILABLE, ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY, ERROR_MENU_NOT_AVAILABLE } from '../../providers/errors';
@@ -114,7 +113,7 @@ export class AboutPage {
     public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider,
     private analyticsProvider: AnalyticsProvider, public events: Events, private keyboard: Keyboard,
   ) {
-    this.loadingProvider.present('Cargando menú...');
+    this.loadingProvider.present();
     this.alertPresented = false;
     this.store = this.navParams.get('store');
     this.user = this.navParams.get('user');
@@ -284,6 +283,7 @@ export class AboutPage {
           let categories = await this.categoryProvider.returnAllCats(this.store.id);
           this.menu = [];
           for (let cat of menu.categories) {
+            promotions = null;
             items = [];
             category = categories.find(c => {
               return c.id == cat.catId;
@@ -368,6 +368,7 @@ export class AboutPage {
     let hasItems = false;
     let existsInPreMenu;
     for (let category of categoryStoreArray) {
+      promotions = null;
       if (category.promotions && category.promotions.activated && category.promotions.table && (this.navigation == 1 || this.navigation == 0))
         promotions = category.promotions;
       else if (category.promotions && category.promotions.activated && category.promotions.takeAway && this.navigation == 2)
@@ -493,45 +494,6 @@ export class AboutPage {
     this.analyticsProvider.logButtonClicked('mn_bookingStep1_createBooking', 'ABOUT');
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.nav.push(BookingCreationPage, { store: store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });
-  }
-
-  //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
-  async giveOptions(store) {
-    const swal = await this.swalProvider.showGeneric({
-      title: `próximo a ${store.name}`,
-      lines: [`¿deseas abrir una mesa ahora?`],
-      type: 'info',
-      options: {
-        'showCancelButton': true,
-        'confirmButtonText': 'abrir ahora',
-        'cancelButtonText': 'reservar'
-      }
-    });
-    swal.value ?
-      this.openTable(store) :
-      this.createBooking(store);
-  }
-
-  openTable(store) {
-    this.user = this.userProvider.getCurrentUser();
-    if (!this.user) { return this.navCtrl.push(LoginPage, { loginNeeded: true }); }
-
-    this.loadingProvider.present('Cargando...');
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let i = now.day();
-      if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.storeIsOpen(this.store, now)) {
-        this.loadingProvider.dismiss();
-        this.nav.push(ModalJoinTablePage, { storeId: store.id });
-      } else {
-        this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(
-          'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre',
-          'error'
-        );
-        this.isOpen = false;
-      }
-    });
   }
 
   goToMap(store) {

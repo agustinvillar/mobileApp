@@ -32,6 +32,8 @@ import { TableProvider } from '../table/table';
 export class CartProvider {
   private cart: Cart;
   private userId: string;
+  private market: boolean;
+  private takeAway: boolean;
 
   constructor(
     public afs: AngularFirestore, public itemProvider: ItemProvider, public swalProvider: SwalProvider,
@@ -52,6 +54,7 @@ export class CartProvider {
       total: 0,
       userId: this.userId ? this.userId : null,
       store: null,
+      discountsTotal: 0
     };
   }
 
@@ -65,13 +68,13 @@ export class CartProvider {
 
   // add item to cart
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean, fromMarket: any) {
-    let itemFound = false;
-    if(!item.priceWithDiscount){
-      item.priceWithDiscount = item.price;
-    }
-    if(!item.priceWithDiscountTA){
-      item.priceWithDiscountTA = item.priceTA;
-    }
+    this.takeAway = itemIsTA; 
+    this.market = Boolean(fromMarket);    
+
+    item.priceWithDiscount = item.priceWithDiscount || item.price;
+    item.priceWithDiscountTA = item.priceWithDiscountTA || item.priceTA || item.price;
+    item.priceWithDiscountMarket = item.priceWithDiscountMarket || item.priceTA || item.price;
+    
     options = (options && options.length) ? options : null;
     if (this.cart.items && this.cart.items.length > 0 && this.cart.store && this.cart.store.id != store.id) {
       throw 'ErrorCart';
@@ -82,6 +85,8 @@ export class CartProvider {
     if (!this.cart.store || this.cart.store.id != store.id) {
       this.setCartStore(store);
     }
+
+    let itemFound = false;
     for (let cartItem of this.cart.items) {
       // if item has found, just minus the qty
       if ((cartItem.id == item.id)) {
@@ -94,28 +99,8 @@ export class CartProvider {
     }
     // if item can not be found, add item object to cart
     if (!itemFound) {
-      let subtotal;
-      if(itemIsTA && !fromMarket && item.priceTA && item.priceTA>0){
-        subtotal = Number(item.priceTA);
-        if(item.priceTA == item.priceWithDiscountTA)
-          subtotal = Number(item.priceTA);
-        else if(item.priceTA > item.priceWithDiscountTA)
-          subtotal = Number(item.priceWithDiscountTA);
-      }
-      else if(fromMarket){
-        subtotal = Number(item.priceTA);
-        if(item.priceTA == item.priceWithDiscountMarket)
-          subtotal = Number(item.priceTA);
-        else if(item.priceTA > item.priceWithDiscountMarket)
-          subtotal = Number(item.priceWithDiscountMarket);
-      }
-      else{
-        subtotal = Number(item.price);
-        if(item.price == item.priceWithDiscount)
-          subtotal = Number(item.price);
-        else if(item.price > item.priceWithDiscount)
-          subtotal = Number(item.priceWithDiscount);
-      }
+      let subtotal = this.getPrice(item);
+
       if (options && options.length) {
         for (let i = 0; i < options.length; i++) {
           const opt = options[i];
@@ -134,21 +119,16 @@ export class CartProvider {
           logoImage: store.logoImage
         };
       }
-      let price;
-      if(itemIsTA && item.priceTA && item.priceTA>0){
-        price = Number(item.priceTA);
-      }
-      else{
-        price = Number(item.price);
-      }
+      const price = this.hasTakeAwayPrice(item) ? Number(item.priceTA) : Number(item.price);
       this.cart.items.push(
         {
           id: item.id,
           name: item.name,
           softId: item.softId || '',
           guestComment: guestComment,
-          priceWithDiscount: item.priceWithDiscount ? Number((+item.priceWithDiscount).toFixed(2)) : null,
-          priceWithDiscountTA: item.priceWithDiscountTA ? Number((+item.priceWithDiscountTA).toFixed(2)) : null,
+          priceWithDiscount: Number((+item.priceWithDiscount).toFixed(2)),
+          priceWithDiscountTA: Number((+item.priceWithDiscountTA).toFixed(2)),
+          priceWithDiscountMarket: Number((+item.priceWithDiscountMarket).toFixed(2)),
           price: Number((+price).toFixed(2)),
           priceTA: item.priceTA ? Number((+item.priceTA).toFixed(2)) : null,
           itemIsTA: itemIsTA,
@@ -163,6 +143,23 @@ export class CartProvider {
         });
     }
     this.calculateCart();
+  }
+
+  getPrice(item: Item | CartItem): number {
+    if (this.market) {
+      return Math.min(Number(item.priceTA), Number(item.priceWithDiscountMarket));
+    } else if (this.hasTakeAwayPrice(item)) {
+      return Math.min(Number(item.priceTA), Number(item.priceWithDiscountTA));
+    } else {
+      return Math.min(Number(item.price), Number(item.priceWithDiscount));
+    }
+  }
+  getOriginalPrice(item: Item | CartItem): number {
+    return this.market || this.hasTakeAwayPrice(item) ? Number(item.priceTA) : Number(item.price);
+  }
+
+  hasTakeAwayPrice(item: Item | CartItem): boolean {
+    return Boolean(this.takeAway && item.priceTA && item.priceTA>0);
   }
 
   // increase the quantity for item
@@ -226,11 +223,13 @@ export class CartProvider {
 
   // calculate cart total
   calculateCart() {
-    let total = 0;
+    let [ total, discountsTotal ] = [ 0, 0 ];
     this.cart.items.map(item => {
       item.total = item.subTotal * item.quantity;
       total += item.total;
+      discountsTotal += (this.getOriginalPrice(item) - this.getPrice(item)) * item.quantity;
     });
+    this.cart.discountsTotal = Number(discountsTotal.toFixed(2));
     this.cart.total = total;
   }
   // setup init data for cart
