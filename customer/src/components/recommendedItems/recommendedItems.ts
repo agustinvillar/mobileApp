@@ -46,7 +46,7 @@ export class RecommendedItemsComponent {
       if (this.stores.length > 1) {
         for (let i = 0; i < this.stores.length; i++) {
           const store = this.stores[i];
-          let restoMenu = this.storeProvider.getRestoMenusOnce(store.id);
+          let restoMenu = await this.storeProvider.getRestoMenusOnce(store.id);
           if(restoMenu)
             storesWithCustomMenu.push(store);
         }
@@ -106,7 +106,7 @@ export class RecommendedItemsComponent {
         }
       } else {
         const store = this.stores[0];
-        let restoMenu = this.storeProvider.getRestoMenusOnce(store.id);
+        let restoMenu = await this.storeProvider.getRestoMenusOnce(store.id);
         if(restoMenu)
           storesWithCustomMenu.push(store);
         this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation());
