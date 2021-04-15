@@ -7,6 +7,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { UserProvider } from '../../providers/user/user';
 import { StoreProvider } from '../../providers/store/store';
 import { CategoryProvider } from '../../providers/category/category';
+import { RestoMenu } from '../../models/restoMenu';
 
 @Component({
   selector: 'recommendedItems',
@@ -106,8 +107,8 @@ export class RecommendedItemsComponent {
         }
       } else {
         const store = this.stores[0];
-        let restoMenu = await this.storeProvider.getRestoMenusOnce(store.id);
-        if(restoMenu)
+        let restoMenu: RestoMenu = await this.storeProvider.getRestoMenusOnce(store.id);
+        if(restoMenu && (restoMenu.restoMenuType.menuGlobalRef || restoMenu.restoMenuType.menuTableOpeningRef || restoMenu.restoMenuType.menuTakeAwayRef))
           storesWithCustomMenu.push(store);
         this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.item, this.quantity, this.userProvider.getNavigation());
         if (this.recommendedItems) {
