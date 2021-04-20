@@ -178,7 +178,7 @@ export class ModalJoinTablePage {
             if (dayOfWeek.day == openingDayOfWeek) {
               for (let shift of dayOfWeek.shifts) {
                 if (shift.tables && shift.tables.length &&
-                  shift.timeStart <= currentTimeFormat && shift.timeEnd >= currentTimeFormat) {
+                  shift.timeStart <= currentTimeFormat && shift.timeEnd > currentTimeFormat) {
                   for (let table of shift.tables) {
                     if (table.numberId == tableOpening.tableNumber) return waiter;
                   }
