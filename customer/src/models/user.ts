@@ -16,6 +16,7 @@ export class User {
   didTakeAway?: boolean;
   favorites?: Array<string>;
   offerCupons?: Array<OfferCuponUser>;
+  locationProvided?: boolean;
   lat?: number;
   long?: number;
   mailSubscriptionEnabled?: boolean;

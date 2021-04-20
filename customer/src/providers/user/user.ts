@@ -76,6 +76,8 @@ export class UserProvider {
   public isRegistering;
 
   currentFbCredential: firebase.auth.OAuthCredential;
+  guestLocation: { city: string, department: string };
+  locationChecked: boolean;
 
   constructor(
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
@@ -733,15 +735,18 @@ export class UserProvider {
 
   async getGuestCityData(): Promise<GuestCityData> {
     if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
-      const guestCurrentPosition = await this.geolocation.getCurrentPosition();
-      const reserverseGeocoder: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(
-        guestCurrentPosition.coords.latitude,
-        guestCurrentPosition.coords.longitude
-      );
-      return { 
-        city: reserverseGeocoder[0].locality, 
-        department: reserverseGeocoder[0].administrativeArea 
-      };
+      if (this.commonCodeProvider.isLocationAuthorized() && !this.guestLocation) {
+        const guestCurrentPosition = await this.geolocation.getCurrentPosition();
+        const reserverseGeocoder: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(
+          guestCurrentPosition.coords.latitude,
+          guestCurrentPosition.coords.longitude
+        );
+        this.guestLocation = {
+          city: reserverseGeocoder[0].locality,
+          department: reserverseGeocoder[0].administrativeArea
+        }
+      }
+      return this.guestLocation;
     }
     // return Montevideo for debugging on browser
     return { city: 'Montevideo', department: 'Montevideo' };
@@ -763,5 +768,24 @@ export class UserProvider {
       user.lat = this.currentUser.lat;
       user.long = this.currentUser.long;
     });
+  }
+
+  setLocationProvided(provided: boolean) {
+    this.currentUser.locationProvided = provided;
+    return this.afs.doc<User>('customers/' + this.currentUser.id).update({
+      locationProvided: provided,
+    });
+  }
+
+  setGuestLocation(city: string, department: string) {
+    this.guestLocation = { city , department };
+  }
+
+  isLocationChecked(): boolean {
+    if (!this.locationChecked) {
+      this.locationChecked = true;
+      return false;
+    }
+    return true;
   }
 }
