@@ -1,0 +1,15 @@
+<ion-header no-border>
+  <ion-navbar color="white" hideBackButton mode="ios">
+    <ion-title>seleccionar departamento</ion-title>
+  </ion-navbar>
+</ion-header>
+
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-row class="cities-row">
+    <ion-item *ngFor="let location of locations" (click)="selectLocation(location)">
+      <ion-label>
+        {{ location.department }}
+      </ion-label>
+    </ion-item>
+  </ion-row>
+</ion-content>

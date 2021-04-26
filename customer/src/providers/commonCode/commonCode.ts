@@ -1,16 +1,14 @@
 import { Injectable } from '@angular/core';
+import { Diagnostic } from 'ionic-native';
+import { Platform } from 'ionic-angular';
 import moment from 'moment';
 import { Store } from '../../models/store';
 import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, ALPHA_NUMERIC_ALPHABET, KOMMUNICATE_APP_ID } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import * as Enums from '../enums';
 import firebase from 'firebase';
 import { firebaseConfig } from '../../app/app.module';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { LoadingProvider } from '../loading/loading';
-import { RestoMenuByType } from '../../models/restoMenuByType';
-import { ViewTypes } from '../user/user';
 declare var kommunicate: any;
 
 @Injectable()
@@ -26,7 +24,9 @@ export class CommonCodeProvider {
   buttonClicked: boolean = false;
   showTutorial: boolean = true;
 
-  constructor(public loadingProvider: LoadingProvider, public afs: AngularFirestore) { }
+  constructor(
+    public loadingProvider: LoadingProvider, public afs: AngularFirestore, public platform: Platform
+  ) { }
 
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
@@ -491,5 +491,11 @@ export class CommonCodeProvider {
 
   isValidPercentage(value: number) {
     return value && value > 0 && value < 100;
+  }
+
+  async isLocationAuthorized() {
+    return (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) ?
+      await Diagnostic.isLocationAuthorized() :
+      false;
   }
 }

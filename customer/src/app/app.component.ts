@@ -66,6 +66,7 @@ import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
+import { ItemProvider } from '../providers/item/item';
 
 // end import pages
 
@@ -161,7 +162,7 @@ export class MyApp {
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility, private analyticsProvider: AnalyticsProvider,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
     public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
-    public device: Device
+    public device: Device, public itemProvider: ItemProvider
   ) {
     this.initApp();
   }
@@ -309,8 +310,10 @@ export class MyApp {
         this.loadingProvider.dismiss();
         this.nav.setRoot(LoginPage);
 
-        const userCityData = await this.userProvider.getGuestCityData();
-        await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
+        if (await this.commonCodeProvider.isLocationAuthorized()) {
+          const userCityData = await this.userProvider.getGuestCityData();
+          await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
+        }
         this.hideSplashAnimation();
       }
       this.settingsProvider.serverStatus();
@@ -382,6 +385,14 @@ export class MyApp {
             this.firstLoad = false;            
             this.categoryProvider.init();
             this.userProvider.registerCurrentSession();
+
+            if (await this.commonCodeProvider.isLocationAuthorized()) {
+              await this.settingsProvider.getHomeLists({ 
+                city: user.currentCity, 
+                department: user.currentDepartment 
+              });
+            }
+
             let bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
               let storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
                 if (res && res.length > 0 && sto && sto.length > 0) {
@@ -393,8 +404,7 @@ export class MyApp {
                   if (storeSubscription) storeSubscription.unsubscribe();
                 }
               })
-            });
-            await this.settingsProvider.getHomeLists({ city: user.currentCity, department: user.currentDepartment });
+            });            
           } else {
             if (!this.isMorose(user)) {
               this.user = user;
@@ -872,6 +882,7 @@ export class MyApp {
   }
 
   initGuestProviders() {
+    this.itemProvider.init();
     this.categoryProvider.init();
     this.newCategoryProvider.init();
   }
