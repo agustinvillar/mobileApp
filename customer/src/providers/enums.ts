@@ -96,3 +96,14 @@ export enum StoreIntegration {
     DELISOFT_2 = "Delisoft 2",
     ICG = "ICG",
 } 
+
+
+export enum PrintEvents {
+    TABLE_OPENED = 'TABLE_OPENED',
+    TABLE_CLOSED = "TABLE_CLOSED",
+    NEW_TABLE_ORDER = "NEW_TABLE_ORDER",
+    NEW_BOOKING = "NEW_BOOKING",
+    NEW_TAKE_AWAY = "NEW_TAKE_AWAY",
+    ORDER_CANCELLED = "ORDER_CANCELLED",
+    REQUEST_PAYMENT = "REQUEST_PAYMENT",
+}

@@ -12,6 +12,7 @@ import { BehaviorSubject } from 'rxjs';
 import { Cart } from '../../models/cart';
 import { NotificationProvider } from '../notification/notification';
 import { BOOKING_ALREADY_IN_BOOKING, BOOKING_CODE_NOT_EXISTS } from '../errors';
+import { PrintProvider } from '../print/print';
 
 /*
  Generated class for the OrderProvider provider.
@@ -30,7 +31,8 @@ export class BookingProvider {
 
 
 
-  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider, private notificationProvider: NotificationProvider) {
+  constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider, private notificationProvider: NotificationProvider,
+    private printProvider: PrintProvider) {
 
   }
 
@@ -121,7 +123,7 @@ export class BookingProvider {
           userId: userId,
           userName: userName,
           userEmail: userEmail,
-          shareCode:null
+          shareCode: null
         });
       } else {
         throw BOOKING_ALREADY_IN_BOOKING
@@ -156,8 +158,9 @@ export class BookingProvider {
     if (!store.logoImage) {
       store.logoImage = DEFAULT_STORE_LOGO;
     }
+    let bookRef = this.afs.collection<Bookings>('bookings').ref.doc();
     this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_BOOKING, bookingDateHour, null);
-    return this.afs.collection<Bookings>('bookings').add({
+    this.afs.doc<Bookings>('bookings/' + bookRef.id).set({
       userId: this.userId,
       userName: userName,
       userEmail: userEmail,
@@ -186,6 +189,7 @@ export class BookingProvider {
       },
       orders: orders
     });
+    return this.printProvider.addPrintingEvent(Enums.PrintEvents.NEW_BOOKING, bookRef.id);
   }
 
   async getStoreAsync(id: string) {
@@ -274,7 +278,7 @@ export class BookingProvider {
 
   // Returns bookings array sorted in ascending order
   sortUpcomingBookings(bookings) {
-    return bookings.sort(function(a, b) {
+    return bookings.sort(function (a, b) {
       if (a.bookingDate > b.bookingDate) { return 1 }
       if (a.bookingDate < b.bookingDate) { return -1 }
       return 0;

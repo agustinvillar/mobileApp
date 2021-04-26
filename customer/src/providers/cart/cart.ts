@@ -324,14 +324,14 @@ export class CartProvider {
           
           this.emptyCart();          
 
-          await this.orderProvider.addOrderFamily({
-            items: items, 
-            store: this.cart.store,
-            address: address, 
-            openingId: currentTableFamily.id, 
-            orderType: Enums.orderType.Mesa, 
-            userName: currentTableOpening.userName
-          });
+          // await this.orderProvider.addOrderFamily({
+          //   items: items, 
+          //   store: this.cart.store,
+          //   address: address, 
+          //   openingId: currentTableFamily.id, 
+          //   orderType: Enums.orderType.Mesa, 
+          //   userName: currentTableOpening.userName
+          // });
 
           const store: Store = await this.storeProvider.getStoreById(currentTableOpening.storeId);
           this.storeProvider.updateTableNotification(store, address);

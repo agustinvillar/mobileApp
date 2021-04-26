@@ -315,16 +315,16 @@ export class PayTACheckoutPage {
         discountsTotal: this.getTotalDiscounts()
       });
 
-      await this.orderProvider.addOrderFamily({
-        items: this.takeAwayOpening.orders[0].items,
-        store: this.takeAwayOpening.orders[0].store,
-        openingId: this.takeAwayOpening.id,
-        orderType: orderType,
-        takeAwayHour: this.takeAwayOpening.takeAwayHour,
-        bookingId: this.bookingRef,
-        bookingDate: this.bookingDate,
-        userName: this.takeAwayOpening.userName
-      });
+      // await this.orderProvider.addOrderFamily({
+      //   items: this.takeAwayOpening.orders[0].items,
+      //   store: this.takeAwayOpening.orders[0].store,
+      //   openingId: this.takeAwayOpening.id,
+      //   orderType: orderType,
+      //   takeAwayHour: this.takeAwayOpening.takeAwayHour,
+      //   bookingId: this.bookingRef,
+      //   bookingDate: this.bookingDate,
+      //   userName: this.takeAwayOpening.userName
+      // });
 
       this.cartProvider.emptyCart();
 
