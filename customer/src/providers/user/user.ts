@@ -43,9 +43,9 @@ export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
 }
 
-export type GuestCityData = { 
-  city: string, 
-  department: string 
+export type GuestCityData = {
+  city: string,
+  department: string
 };
 @Injectable()
 export class UserProvider {
@@ -209,6 +209,24 @@ export class UserProvider {
   setCurrentUser(user: User) {
     this.currentUser = user;
     this.events.publish("userUpdated");
+  }
+
+  getWaitersOnce(storeId) {
+    let waiter;
+    let waiters = [];
+    let query = firebase.firestore().collection('admins').where('storeId', '==', storeId).where('userType', '==', 'Mozo');
+    return new Promise<Array<User>>((resolve, reject) => {
+      query.get().then(snapshot => {
+        if (!snapshot.empty) {
+          snapshot.forEach(doc => {
+            waiter = doc.data() as User;
+            waiter.id = doc.id;
+            waiters.push(waiter);
+          });
+        }
+        resolve(waiters);
+      });
+    });
   }
 
   removeFirstLogin() {

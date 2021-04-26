@@ -111,6 +111,7 @@ export class Store {
   activeGift?:any;
   isNew?: boolean;
   services?: string[];
+  automaticTableAssignment?:boolean;
 
   constructor() {
   }
