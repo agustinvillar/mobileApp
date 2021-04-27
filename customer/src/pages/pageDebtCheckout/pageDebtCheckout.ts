@@ -187,7 +187,7 @@ export class PageDebtCheckoutPage {
         })
         .then(() => {
           this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-          this.tableProvider.closedTablePush(this.tableOpening);
+          this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
           this.hideLoader();
           this.dismiss();
         })

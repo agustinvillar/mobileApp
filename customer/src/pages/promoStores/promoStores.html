@@ -3,7 +3,7 @@
 
     <ion-title>promociones</ion-title>
 
-    <ion-buttons end *ngIf="navigation != 3 && stores.length" class="header-buttons">
+    <ion-buttons end *ngIf="navigation != 3 && stores.length && user && user.locationProvided !== false" class="header-buttons">
       <button ion-button (tap)="storesMap()" class="map-icon">
         <img src="assets/icon/map_icon.svg">
       </button>

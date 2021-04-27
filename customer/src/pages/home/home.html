@@ -10,7 +10,7 @@
       <button ion-button (tap)="showFilters()">
         <img src="assets/icon/filters_icon.svg" item-left>
       </button>
-      <button *ngIf="!noStoresInList" ion-button (tap)="restauratsMap()" class="map-icon">
+      <button *ngIf="!noStoresInList && user && user.locationProvided !== false" ion-button (tap)="restauratsMap()" class="map-icon">
         <img src="assets/icon/map_icon.svg">
       </button>
     </ion-buttons>
@@ -25,7 +25,7 @@
       </ion-searchbar>
   
       <recommendedItems
-        *ngIf="navigation != 3 && !searchTerm && processedStoreList"
+        *ngIf="navigation != 3 && !searchTerm && processedStoreList && user"
         [stores]="processedStoreList"
         [quantity]="RECOMMENDED_QUANTITY"
         [options]="recommendedOptions"

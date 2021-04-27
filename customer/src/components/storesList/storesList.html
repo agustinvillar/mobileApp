@@ -77,19 +77,28 @@
                   <img src="assets/icon/gps_description_icon_dark.svg">
                 </ion-col>
                 <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
-                  a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name :
-                  store.city }}
+                  <span *ngIf="user && user.locationProvided !== false">
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km, 
+                  </span>
+                  {{ store.neighborhood ? store.neighborhood.name : store.city }}
                 </ion-col>
                 <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
-                  a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name :
-                  store.city.name }}
+                  <span *ngIf="user && user.locationProvided !== false">
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km, 
+                  </span>
+                  {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                 </ion-col>
                 <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
-                  a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city }}
+                  <span *ngIf="user && user.locationProvided !== false">
+                    a {{store.distanceFromUser * 1000}} m, 
+                  </span>
+                  , {{ store.neighborhood ? store.neighborhood.name : store.city }}
                 </ion-col>
                 <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
-                  a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city.name
-                  }}
+                  <span *ngIf="user && user.locationProvided !== false">
+                    a {{store.distanceFromUser * 1000}} m, 
+                  </span>            
+                  {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                 </ion-col>
               </ion-row>
               <ion-row *ngIf="store.speciality">

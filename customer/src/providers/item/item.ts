@@ -253,16 +253,18 @@ export class ItemProvider {
       return 0;
     });
     let recommendedItems = [];
-    for (let index = 0; index < sortedStoreList.length; index++) {
-      let items = await this.getStoreRecommended(sortedStoreList[index], null, quantity, view);
-      if (items) {
-        recommendedItems.push(items[0]);
-        if (quantity && recommendedItems.length === quantity) break;
+    if (user) {
+      for (let index = 0; index < sortedStoreList.length; index++) {
+        let items = await this.getStoreRecommended(sortedStoreList[index], null, quantity, view);
+        if (items) {
+          recommendedItems.push(items[0]);
+          if (quantity && recommendedItems.length === quantity) break;
+        }
       }
+      recommendedItems = recommendedItems.filter(ri => {
+        return ri.storeCity == user.currentCity;
+      });
     }
-    recommendedItems = recommendedItems.filter(ri => {
-      return ri.storeCity == user.currentCity;
-    });
     return recommendedItems;
   }
 
