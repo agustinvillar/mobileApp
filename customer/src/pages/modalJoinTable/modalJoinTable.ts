@@ -317,6 +317,7 @@ export class ModalJoinTablePage {
               }
             } else {
               this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
+              this.hideLoader();
             }
             break;
           }
