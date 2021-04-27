@@ -42,6 +42,7 @@ import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 @Component({
   selector: 'page-closeTableCheckout',
   templateUrl: 'closeTableCheckout.html'
@@ -106,7 +107,8 @@ export class CloseTableCheckoutPage {
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider,
-    private appRateProvider: ApprateProvider, public notificationProvider: NotificationProvider, public offerCuponProvider: OfferCuponProvider
+    private appRateProvider: ApprateProvider, public notificationProvider: NotificationProvider, public offerCuponProvider: OfferCuponProvider,
+    public analyticsProvider: AnalyticsProvider
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -478,8 +480,8 @@ export class CloseTableCheckoutPage {
   async closeTable() {
     this.commonCodeProvider.clickButtonCall(async () => {
       try {
+        this.analyticsProvider.logButtonClicked('mn_closeTablePay', 'CLOSE_TABLE_CHECKOUT');
         if (!this.validate()) throw ('VALIDATION_FAILED');
-
         this.cartProvider.clearCart();
         if (this.totalToPay === 0) return this.zeroPayment();
 
