@@ -419,7 +419,7 @@ export class CloseTableCheckoutPage {
             this.appRateProvider.promptRate();
           }
         });
-        this.tableProvider.closedTablePush(this.tableOpening);
+        this.tableProvider.closedTablePush(this.tableOpening, false,  paymentId);
         this.hideLoader();
         this.dismiss();
       })

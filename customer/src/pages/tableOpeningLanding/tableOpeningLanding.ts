@@ -322,7 +322,7 @@ export class TableOpeningLandingPage {
     await this.tableProvider.transactionCloseTableOpening('', this.tableOpened, orders);
     await this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
     this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
-    this.tableProvider.closedTablePush(this.tableOpened);
+    this.tableProvider.closedTablePush(this.tableOpened, true);
     if (this.srIntegrationProvider.isSRStore(this.store)) {
       this.srIntegrationProvider.closeTable(this.store, this.tableOpeningFamily, false);
     }

@@ -869,7 +869,7 @@ export class TableProvider {
     });
   }
 
-  closedTablePush(tableOpening: TableOpening) {
+  closedTablePush(tableOpening: TableOpening, noOrders?: boolean, paymentId?: string) {
     this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
       tableId: tableOpening.id,
       tableNumber: tableOpening.tableNumber,
@@ -877,6 +877,8 @@ export class TableProvider {
       closedAt: tableOpening.closedAt,
       userName: tableOpening.userName,
       dismissed: false,
+      paymentId: paymentId ? paymentId : null,
+      noOrders: noOrders ? noOrders : false,
       storeId: tableOpening.storeId
     });
   }
