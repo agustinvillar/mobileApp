@@ -66,6 +66,7 @@ import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
+import { ItemProvider } from '../providers/item/item';
 
 // end import pages
 
@@ -93,8 +94,6 @@ export class MyApp {
   userSubscription: Subscription;
   checkMorose: boolean = false;
   subscription: Subscription;
-  bookingSubscription: Subscription;
-  storeSubscription: Subscription;
   newsSubscription: Subscription;
   isOAuthLogin: boolean = false;
 
@@ -163,7 +162,7 @@ export class MyApp {
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility, private analyticsProvider: AnalyticsProvider,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
     public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
-    public device: Device
+    public device: Device, public itemProvider: ItemProvider
   ) {
     this.initApp();
   }
@@ -237,6 +236,14 @@ export class MyApp {
       this.user = userphoto
     });
     this.events.subscribe('user:logout', () => {
+      const error: ErrorLog = {
+        userId: this.user?this.user.name:null,
+        page: "appComponents",
+        function: "mainFlow",
+        module: "mobileApp",
+        type: 'MainFlow user:logout event'
+      }
+      this.logProvider.addError(error);
       this.logout();
     });
 
@@ -272,7 +279,7 @@ export class MyApp {
             type: 'loginWithGoogle AuthData'
           }
           this.logProvider.addError(error);
-          let token = await this.generalProvider.getJsonWebToken();
+          let token = await this.generalProvider.getJsonWebToken('tryToAuthenticate');
           const error2: ErrorLog = {
             error: JSON.stringify(token),
             userId: authData.email || null,
@@ -284,6 +291,15 @@ export class MyApp {
           this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: authData && authData.email ? authData.email : null,
+            page: "appComponents",
+            function: "tryToAuthenticate",
+            module: "mobileApp",
+            type: 'MainFlow tryToAuthenticate error'
+          }
+          this.logProvider.addError(error);
           await this.logout();
           this.hideSplashAnimation();
         }
@@ -294,8 +310,10 @@ export class MyApp {
         this.loadingProvider.dismiss();
         this.nav.setRoot(LoginPage);
 
-        const userCityData = await this.userProvider.getGuestCityData();
-        await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
+        if (await this.commonCodeProvider.isLocationAuthorized()) {
+          const userCityData = await this.userProvider.getGuestCityData();
+          await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
+        }
         this.hideSplashAnimation();
       }
       this.settingsProvider.serverStatus();
@@ -330,7 +348,16 @@ export class MyApp {
         // set current user
         const currentUser = this.userProvider.getCurrentUser();
 
-        if (currentUser && currentUser.currentSession != user.currentSession) {
+        if (currentUser && user.currentSession && currentUser.currentSession && currentUser.currentSession != user.currentSession) {
+          const error: ErrorLog = {
+            error: JSON.stringify(authData),
+            userId: authData && authData.email ? authData.email : null,
+            page: "appComponents",
+            function: "mainFlow",
+            module: "mobileApp",
+            type: 'MainFlow current session error'
+          }
+          this.logProvider.addError(error);
           await this.logout();
           this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
         } else {
@@ -355,22 +382,29 @@ export class MyApp {
           } catch (e) {
           }
           if (this.firstLoad) {
-            await this.settingsProvider.getHomeLists({ city: user.currentCity, department: user.currentDepartment });
+            this.firstLoad = false;            
             this.categoryProvider.init();
             this.userProvider.registerCurrentSession();
-            this.firstLoad = false;
-            this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
-              this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
+
+            if (await this.commonCodeProvider.isLocationAuthorized()) {
+              await this.settingsProvider.getHomeLists({ 
+                city: user.currentCity, 
+                department: user.currentDepartment 
+              });
+            }
+
+            let bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+              let storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
                 if (res && res.length > 0 && sto && sto.length > 0) {
-                  this.userProvider.bookingChecks(true);
-                  this.storeSubscription.unsubscribe();
-                  this.bookingSubscription.unsubscribe();
+                  this.userProvider.bookingChecks(true);                  
                   this.events.subscribe('IntervalOneMinute', () => {
                     this.userProvider.bookingChecks(true);
                   });
+                  if (bookingSubscription) bookingSubscription.unsubscribe();
+                  if (storeSubscription) storeSubscription.unsubscribe();
                 }
               })
-            });
+            });            
           } else {
             if (!this.isMorose(user)) {
               this.user = user;
@@ -428,7 +462,15 @@ export class MyApp {
         );
       }
     }
-
+    const error: ErrorLog = {
+      error: JSON.stringify(authData),
+      userId: authData && authData.email ? authData.email : null,
+      page: "appComponents",
+      function: "mainFlow",
+      module: "mobileApp",
+      type: 'MainFlow verifyuser logout'
+    }
+    this.logProvider.addError(error);
     this.logout();
   }
 
@@ -663,6 +705,7 @@ export class MyApp {
             if (tableFamily.pending && !openedTable.paymentId) {
               this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
+              this.swalProvider.cancelCash();
               this.loadingProvider.dismiss();
               return;
             } else if (openedTable.payingForAll && !openedTable.closed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
@@ -839,6 +882,7 @@ export class MyApp {
   }
 
   initGuestProviders() {
+    this.itemProvider.init();
     this.categoryProvider.init();
     this.newCategoryProvider.init();
   }

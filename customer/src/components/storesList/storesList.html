@@ -44,26 +44,26 @@
               </ion-col>
             </ion-row>
 
-            <div class="store-discount">
-              <ion-row *ngIf="store.activeCoupon && !store.activePromotion" class="margin-sm-bottom">
-                <simple-chip 
-                  *ngIf="store.activeCoupon.discountPercent"
-                  [text]="'Cupón ' + store.activeCoupon.discountPercent + '% descuento'"
-                ></simple-chip>
-                <simple-chip 
-                  *ngIf="store.activeCoupon.discountNumber"
-                  [text]="'Cupón $' + store.activeCoupon.discountNumber + ' descuento'"
-                ></simple-chip>
-              </ion-row>
-              <ion-row *ngIf="store.activePromotion" class="margin-sm-bottom">
-                <simple-chip [text]="store.activePromotion.discount + ' descuento'"></simple-chip>
-              </ion-row>
-              <ion-row *ngIf="navigation && (navigation==0 || navigation==1) && store.activeGift && !store.activePromotion && !store.activeCoupon" class="margin-sm-bottom">
-                <simple-chip [text]="'Plato de regalo'"></simple-chip>
-              </ion-row>
-            </div>
-
             <div class="store-description">
+              <div class="store-discount color-primary">
+                <ion-row *ngIf="store.activeCoupon && !store.activePromotion" class="margin-sm-bottom">
+                  <ion-col *ngIf="store.activeCoupon.discountPercent">
+                    Cupón {{ store.activeCoupon.discountPercent }}% descuento
+                  </ion-col>
+                  <ion-col *ngIf="store.activeCoupon.discountNumber">
+                    Cupón ${{ store.activeCoupon.discountNumber }} descuento
+                  </ion-col>
+                </ion-row>
+                <ion-row *ngIf="store.activePromotion" class="margin-sm-bottom">
+                  <ion-col>
+                    {{ store.activePromotion.discount }} descuento
+                  </ion-col>
+                </ion-row>
+                <ion-row *ngIf="navigation && (navigation==0 || navigation==1) && store.activeGift && !store.activePromotion && !store.activeCoupon" class="margin-sm-bottom">
+                  <ion-col>Plato de regalo</ion-col>
+                </ion-row>
+              </div>
+              
               <ion-row>
                 <ion-col class="img-col">
                   <img src="assets/icon/map_description_icon_dark.svg">
@@ -85,19 +85,28 @@
                   <img src="assets/icon/gps_description_icon_dark.svg">
                 </ion-col>
                 <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
-                  a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name :
-                  store.city }}
+                  <span *ngIf="user && user.locationProvided !== false">
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km, 
+                  </span>
+                  {{ store.neighborhood ? store.neighborhood.name : store.city }}
                 </ion-col>
                 <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
-                  a {{ store.distanceFromUser | number:'1.1-1'}} km, {{ store.neighborhood ? store.neighborhood.name :
-                  store.city.name }}
+                  <span *ngIf="user && user.locationProvided !== false">
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km, 
+                  </span>
+                  {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                 </ion-col>
                 <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
-                  a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city }}
+                  <span *ngIf="user && user.locationProvided !== false">
+                    a {{store.distanceFromUser * 1000}} m, 
+                  </span>
+                  , {{ store.neighborhood ? store.neighborhood.name : store.city }}
                 </ion-col>
                 <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
-                  a {{store.distanceFromUser * 1000}} m, {{ store.neighborhood ? store.neighborhood.name : store.city.name
-                  }}
+                  <span *ngIf="user && user.locationProvided !== false">
+                    a {{store.distanceFromUser * 1000}} m, 
+                  </span>            
+                  {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                 </ion-col>
               </ion-row>
 

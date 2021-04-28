@@ -113,6 +113,7 @@ export class Store {
   services?: string[];
   adminModules?: Array<AdminModule>;
   showDelivery?: boolean;
+  automaticTableAssignment?:boolean;
 
   constructor() {
   }

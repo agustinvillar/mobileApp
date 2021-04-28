@@ -42,13 +42,15 @@
       </ion-row>
     </ion-card>
 
-    <ion-card *ngFor="let list of lists" class="container-card">
-      <horizontal-list 
-        [title]="list.title" 
-        [type]="list.type" 
-        [listItems]="list.listItems" 
-        (clickAction)="goToStore($event, list.action)"
-      ></horizontal-list>
-    </ion-card>
+    <ng-container *ngFor="let list of lists">
+      <ion-card class="container-card" *ngIf="list.listItems && list.listItems.length">
+        <horizontal-list 
+          [title]="list.title" 
+          [type]="list.type" 
+          [listItems]="list.listItems" 
+          (clickAction)="goToStore($event, list.action)"
+        ></horizontal-list>
+      </ion-card>
+    </ng-container>
   </div>
 </ion-content>

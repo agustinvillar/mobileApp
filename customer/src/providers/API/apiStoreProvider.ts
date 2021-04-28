@@ -17,7 +17,7 @@ export class ApiStoreProvider {
 
   async sendTableOpeningSR(store: Store, tableNumber: string | Number, tableCapacity: Number) {
     try {
-      const token = await this.generalProvider.getJsonWebToken();
+      const token = await this.generalProvider.getJsonWebToken('sendTableOpeningSR');
       const url = API_URL + 'api/SoftRest/SendTable';
       const body = { 
         storeId: Number(store.softId), 
@@ -46,7 +46,7 @@ export class ApiStoreProvider {
 
   async sendTableClosedSR(store: Store, tableNumber: string | Number, tableOpeningId: string) {
     try {
-      const token = await this.generalProvider.getJsonWebToken();
+      const token = await this.generalProvider.getJsonWebToken('sendTableClosedSR');
       const url = API_URL + 'api/SoftRest/CloseTable';
       const body = { 
         storeId: Number(store.softId), 

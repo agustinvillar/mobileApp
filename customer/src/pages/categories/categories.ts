@@ -192,17 +192,7 @@ export class CategoriesPage {
     let foundCat;
     let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
     let promotions;
-    categoryStoreArray = this.store.categoryStore.sort(function (a, b) {
-      let nameA = a.name.toUpperCase(); // ignore upper and lowercase
-      let nameB = b.name.toUpperCase(); // ignore upper and lowercase
-      if (nameA < nameB) {
-        return -1;
-      }
-      if (nameA > nameB) {
-        return 1;
-      }
-      return 0;
-    }).filter(cat => {
+    categoryStoreArray = this.store.categoryStore.filter(cat => {
       return cat.isActive != false;
     });
     for (let category of categoryStoreArray) {

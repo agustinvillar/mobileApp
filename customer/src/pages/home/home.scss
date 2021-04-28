@@ -48,27 +48,36 @@ page-home {
     }
   }
 
-  .new-design-content .main-div .stores-card {
-    margin-bottom: 0;
-    padding-bottom: 0;    
+  .new-design-content .main-div {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 
-    .promos-div {
-      margin: 0.4rem 0 1rem;
-    }
-  
-    .filters-container {
-      font-family: Poppins;
-      ion-chip {
-        margin: 0;
-        ion-label {
-          margin: 0 0.4rem;
-          padding-right: 1.4rem;
-          font-weight: normal;
-        }
-        ion-icon {
-          font-size: 1.2rem;
-          height: 2.4rem;
-          line-height: 2.4rem;
+    .stores-card {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      margin: 0;
+      padding-bottom: 0;    
+
+      .promos-div {
+        margin: 0.4rem 0 1rem;
+      }
+    
+      .filters-container {
+        font-family: Poppins;
+        ion-chip {
+          margin: 0;
+          ion-label {
+            margin: 0 0.4rem;
+            padding-right: 1.4rem;
+            font-weight: normal;
+          }
+          ion-icon {
+            font-size: 1.2rem;
+            height: 2.4rem;
+            line-height: 2.4rem;
+          }
         }
       }
     }

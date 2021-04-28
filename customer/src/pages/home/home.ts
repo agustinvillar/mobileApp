@@ -57,7 +57,7 @@ export class HomePage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly RECOMMENDED_QUANTITY: number = 10;
   readonly recommendedOptions = {
-    mainTitle: "Nuestras recomendaciones:",
+    mainTitle: "Nuestras recomendaciones",
     showStore: true,
     showPrice: true
   };
@@ -268,24 +268,9 @@ export class HomePage {
     }
     return true;
   }
-  async showLocationError() {
-    this.hideLoader();
-    if (this.platform.is('ios')) {
-      //hotfix for showing empty list in ios
-      [ this.storesInList, this.processedStoreList, this.noStoresInList ] = [ [], [], true ];
-      this.applyViewToRestosList();
-    } else {
-      const swal = await this.swalProvider.showActivateLocation();
-      if (swal.value) {
-        await this.nav.setRoot(LandingPage);
-        this.nav.push(LocationerrorPage);
-      }
-    }
-  }
 
   async ionViewWillEnter() {
-    this.showLoader();    
-    if (!await this.checkLocationPermits()) return this.showLocationError();
+    this.showLoader();
 
     this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.loaderDelay = false;
@@ -301,8 +286,7 @@ export class HomePage {
     this.user = this.userProvider.getCurrentUser();
     if (this.user) {
       this.getCurrentOrder();
-    }
-    else {
+    } else {
       this.guestCityData = await this.userProvider.getGuestCityData();
       this.itemProvider.init();
     }
@@ -582,12 +566,12 @@ export class HomePage {
     });
   }
 
-  async initStores() {
-    this.applyViewToRestosList();
-    this.setStoreExtraData();
-    await this.checkUserPositionAndApplyView();
-    await this.applyFilters();
-    await this.getStoresPromos();
+  async initStores() {    
+    this.applyViewToRestosList();    
+    this.setStoreExtraData();    
+    await this.checkUserPositionAndApplyView();    
+    await this.applyFilters();    
+    await this.getStoresPromos();    
     this.hideLoader();
   }
 
@@ -615,6 +599,8 @@ export class HomePage {
   }
 
   async checkUserPositionAndApplyView() {
+    if (!this.user || !this.user.locationProvided) return;
+
     this.user = this.userProvider.getCurrentUser();
 
     if (this.user) {
@@ -904,7 +890,7 @@ export class HomePage {
   }
 
   getStoresPromos() {
-    this.promoStores = [];
+    this.promoStores = [];    
     let allMenus = this.itemProvider.getAllMenus();
     let allPreloadedMenus = this.itemProvider.getAllPreloadedMenus();
     let storeMenu: RestoMenu;
@@ -1285,7 +1271,7 @@ export class HomePage {
     if (this.searchTerm) {
       this.searchByWord();
     }
-    if (!filterApplied) {
+    if (!filterApplied && this.user && this.user.locationProvided !== false) {
       await this.sortStoresByDistance();
     }
     this.processedStoreList = this.filteredStoreList;
