@@ -408,6 +408,12 @@
               </ion-row>
               <div>
                 <ion-col
+                  *ngIf="category.promotion && category.promotion.activated && category.promotion.table && (navigation == 1 || navigation == 0)">
+                  <ion-chip color="primary" outline="true">
+                    <ion-label>{{ category.promotion.discount }} de descuento</ion-label>
+                  </ion-chip>
+                </ion-col>
+                <ion-col
                   *ngIf="category.promotion && category.promotion.activated && category.promotion.takeAway && navigation == 2">
                   <ion-chip color="primary" outline="true">
                     <ion-label>{{ category.promotion.discount }} de descuento</ion-label>
