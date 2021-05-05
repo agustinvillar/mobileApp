@@ -32,7 +32,7 @@ export const ERROR_STORE_UNAVAILABLE = "El restaurante no está disponible en é
 export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';
 export const ERROR_WRONG_STORE = 'La mesa que está escaneando no corresponde al restaurante que seleccionó';
 
-export const ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY = 'El restaurante no permite realizar más Take Away por hoy.';
+export const ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY = 'El restaurante no permite realizar más pedidos por hoy.';
 export const ERROR_MENU_NOT_AVAILABLE = 'El menú no esta disponible en este momento.';
 export const ERROR_CART_ADD_ITEM_GENERIC = 'No se pudo agregar el producto.';
 export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
@@ -41,6 +41,7 @@ export const ERROR_BOOKING_WAS_CANCELED = 'Lo sentimos, la reserva fue cancelada
 export const ERROR_MUST_INDICATE_TIME = "Debe indicar una hora para retirar el pedido.";
 
 export const ERROR_TAKEAWAY_UNAVAILABLE = 'Lo sentimos, el restaurante está cerrado.';
+export const ERROR_NO_ADDRESS = 'Por favor, ingresa una dirección de entrega.';
 export const ERROR_INVALID_PHONE = 'Por favor, ingrese un número de teléfono con formato:<br> +598 xx xxx xxx ó 09x xxx xxx';
 export const ERROR_TRY_AGAIN = 'Por favor, vuelva intentarlo más tarde. Nuestro equipo técnico está trabajando para solucionar el problema';
 

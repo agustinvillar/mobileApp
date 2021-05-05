@@ -133,7 +133,7 @@ export class ModalJoinTablePage {
           let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
           let tableOpening = new TableOpening();
           tableOpening.id = Date.now().toString();
-          tableOpening.userId = this.tableProvider.getUserId();
+          tableOpening.userId = this.userProvider.getCurrentUser().id;
           tableOpening.storeId = store.id;
           tableOpening.storeName = store.name;
           tableOpening.tableNumber = table.numberId;

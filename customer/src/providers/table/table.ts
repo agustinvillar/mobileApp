@@ -558,9 +558,6 @@ export class TableProvider {
     return found;
   }
 
-  getUserId() {
-    return this.userId;
-  }
   istHost() {
     return this.currentTableFamily.hostUserId == this.userId;
   }

@@ -185,6 +185,7 @@ export class CartPage {
       }
 
     } catch(e) {
+      console.log(e)
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e,
@@ -196,48 +197,35 @@ export class CartPage {
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
+      this.loadingProvider.dismiss();
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
   }  
 
   confirmTA() {
-    this.loadingProvider.present('Creando el pedido...');
-    this.generalProvider.getServerTime().then(() => {
-      let takeAwayOpening = new TakeAwayOpening();
-      takeAwayOpening.userId = this.user.id;
-      takeAwayOpening.storeId = this.store.id;
-      takeAwayOpening.userName = this.user.name;
-      takeAwayOpening.userPhone = this.user.phone || null;
-      takeAwayOpening.observations = this.guestComment;
-      takeAwayOpening.extras = [];
-      for (let extra of this.extrasSeleccionados) {
-        takeAwayOpening.extras.push(extra);
-      }
-      takeAwayOpening.orders = [];
-      
-      this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
-      if (this.isBooking) {
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          isBooking: this.isBooking,
-          bookingRef: this.bookingRef,
-          guestComment: this.guestComment,
-        });
-      } else {
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          bookingRef: this.bookingRef,
-          guestComment: this.guestComment,
-          immediateTA:this.immediateTA,
-          market:this.marketPlace
-        });
-      }
-      this.hideLoader();
+    this.loadingProvider.present();
+    let takeAwayOpening: TakeAwayOpening = {
+      userId: this.user.id,
+      storeId: this.store.id,
+      userName: this.user.name,
+      userPhone: this.user.phone || null,
+      observations: this.guestComment,
+      extras: [ ...this.extrasSeleccionados ],
+      orders: []
+    }
+    this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
+    
+    this.nav.push(PayTACheckoutPage, {
+      store: this.store,
+      takeAwayOpening: this.takeAwayOpening,
+      cart: this.cart,
+      isBooking: this.isBooking,
+      immediateTA: this.immediateTA,
+      market: this.marketPlace,
+      bookingRef: this.bookingRef,
+      guestComment: this.guestComment,
     });
+    this.hideLoader();
   }
 
   updateCartTotal() {

@@ -28,16 +28,26 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OrderProvider } from '../order/order';
 import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { DeliveryOpening } from '../../models/deliveryOpening';
+
+const enum PAYMENT_STATUS {
+  CONFIRMED = 'Confirmed'
+}
+const enum PAYMENT_TYPE {
+  TAKE_AWAY = 'takeAway',
+  TABLE = 'tableOpening',
+  DELIVERY = 'delivery'
+}
 
 @Injectable()
 export class PaymentProvider {
 
   private readonly DEFAULT_PAYMENT_PAGE = PayMercadoPagoPage;
-  private readonly DEFAULT_ADDCARD_PAGE = MercadoPagoAddCardPage;
+  private readonly DEFAULT_ADDCARD_PAGE = MercadoPagoAddCardPage;  
 
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
-  private currentUser: User;
   private user: User;
   private payments: Array<Payment>;
 
@@ -45,7 +55,7 @@ export class PaymentProvider {
     public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
     private modalCtrl: ModalController, private orderProvider: OrderProvider, public swalProvider: SwalProvider,
-    public loadingProvider: LoadingProvider
+    private commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
     ) {
   }
 
@@ -91,11 +101,11 @@ export class PaymentProvider {
             tableOpening: topening,
             tableOpeningFamily: tableOpeningFamily,
             mailSended: false,
-            status: "Confirmed",
+            status: PAYMENT_STATUS.CONFIRMED,
             totalToPay: pay.Amount,
             paymentDate: createdAt,
             rut: data.rut || null,
-            type: "tableOpening",
+            type: PAYMENT_TYPE.TABLE,
             payMethod: pay.CardBrand,
             paymentType: pay.PaymentMethod,
             paymentId: data.paymentId,
@@ -134,55 +144,57 @@ export class PaymentProvider {
   }
 
 
-  addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
-    this.getPaymentItemsFirebase(paymentId).then(res => {
-    }, err => {
-      this.generalProvider.getServerTime().then(time => {
-        let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
-        let topening = JSON.parse(JSON.stringify(taOpening));
-        this.getPaymentInfo(paymentId).then(payment => {
-          this.afs.collection<Payment>('payments').add({
-            userId: this.userId,
-            user: user,
-            taOpening: topening,
-            mailSended: false,
-            status: "Confirmed",
-            totalToPay: payment.Amount,
-            paymentDate: createdAt,
-            type: "takeAway",
-            payMethod: payment.CardBrand,
-            paymentType: payment.PaymentMethod,
-            expirationMonth: payment.Card.ExpirationMonth,
-            expirationYear: payment.Card.ExpirationYear,
-            firstSixDigits: payment.Card.FirstSixDigits,
-            lastFourDigits: payment.Card.LastFourDigits,
-            paymentId: paymentId,
-            provider: payment.Provider, 
-            menooPercent: payment.MenooPercent,
-            restoPercent: payment.RestoPercent,
-            restoAmount: payment.RestoAmount,
-            menooAmount: payment.MenooAmount,
-            surcharge: payment.Surcharge,
-            discounts: payment.Discounts.map(d => {
-              return { amount: d.Amount, name: d.Name, type: d.Type }
-            })
-          }).then(()=>{
-            this.orderProvider.updateDiscounts(taOpening.id, payment.Discounts, payment.Amount);
-          }).catch(error => { throw error; })
-        }).catch((e) => {
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "addTA L137",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error)
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
+  async addTA(user: User, taOpening: TakeAwayOpening | DeliveryOpening, paymentId: number) {
+    try {
+      await this.getPaymentItemsFirebase(paymentId);
+    } catch(e) {
+      try {
+        const [time, payment ] = await Promise.all([
+          this.generalProvider.getServerTime(), 
+          this.getPaymentInfo(paymentId)
+        ]);
+
+        await this.afs.collection<Payment>('payments').add({
+          userId: this.userId,
+          user: user,
+          taOpening: this.commonCodeProvider.cloneObject(taOpening),
+          mailSended: false,
+          status: PAYMENT_STATUS.CONFIRMED,
+          totalToPay: payment.Amount,
+          paymentDate: moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf(),
+          type: taOpening.type === Enums.orderType.Delivery ? PAYMENT_TYPE.DELIVERY : PAYMENT_TYPE.TAKE_AWAY,
+          payMethod: payment.CardBrand,
+          paymentType: payment.PaymentMethod,
+          expirationMonth: payment.Card.ExpirationMonth,
+          expirationYear: payment.Card.ExpirationYear,
+          firstSixDigits: payment.Card.FirstSixDigits,
+          lastFourDigits: payment.Card.LastFourDigits,
+          paymentId: paymentId,
+          provider: payment.Provider, 
+          menooPercent: payment.MenooPercent,
+          restoPercent: payment.RestoPercent,
+          restoAmount: payment.RestoAmount,
+          menooAmount: payment.MenooAmount,
+          surcharge: payment.Surcharge,
+          discounts: payment.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name, type: d.Type }
+          })
         });
-      });
-    })
+        await this.orderProvider.updateDiscounts(taOpening.id, payment.Discounts, payment.Amount);
+        
+      } catch(e) {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "addTA L137",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      }
+    }
   }
 
   getPaymentItemsFirebase(paymentId) {

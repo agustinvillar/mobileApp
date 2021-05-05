@@ -16,6 +16,7 @@ export let PROMO_BANNER_IMG = 'assets/img/promo-banner-2.png';
 export let PROMO_TEXT_IMG = 'assets/img/promo-txt.svg';
 export let PROMO_BUTTON_IMG = 'assets/img/promo-button.svg';
 export let EMPTY_LIST_IMG = 'assets/img/unavailabe_image.svg';
+export let ASAP_STRING = 'Lo antes posible';
 
 export let RESIZED_IMG_FOLDER = 'resized';
 export let ITEM_DESCRIPTION_LENGTH = 45;
@@ -31,6 +32,8 @@ export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
 export const TAKEAWAY_CANCEL_GRACE = 15;
 export const TAKEAWAY_CANCEL_LIMIT = 30;
+export const DELIVERY_DELAY_MINS = 60;
+export const DELIVERY_INTERVALS = ['00', '15', '30', '45'];
 export const BOOKING_ORDER_CANCEL_LIMIT = 60;
 export const NEW_STORE_LABEL_DAYS = 15;
 export const TWENTY_FOUR = '24:00';
@@ -75,7 +78,8 @@ export const GOOGLE_LOGIN_OPTIONS = {
 };
 
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{6,18}$/;
-export let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-export let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
-export let phonePattern: RegExp = /^[0-9]+$/;
+export let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+export let namePattern : RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
+export let letterNumbersPattern : RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ0-9.]+)([ ]+)?)+$/;
+export let phonePattern : RegExp = /^[0-9]+$/;
 export let MOBILE_PAGE_TITLES = { HOME_SELECTOR_TITLE: 'Inicio', SETTING_TITLE: 'Perfil y ajustes', SELECT_BOOKING_TITLE: 'Mis Reservas', ORDERS_TITLE: 'Historial de órdenes', OFFER_TITLE: 'Mis Cupones', HELP_TITLE: 'Preguntas frecuentes', CONTACT_TITLE: 'Contáctanos' };

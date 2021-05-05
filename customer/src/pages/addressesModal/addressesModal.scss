@@ -1,0 +1,18 @@
+page-addressesmodal {
+  h3 {
+    padding-top: 1rem;
+    font-size: 1.5rem;
+    font-family: Poppins;
+    color: color($colors, primary);
+  }
+  ion-list {
+    flex: 1;
+    ion-label {
+      display: flex;
+      font-size: 1.5rem;
+      ion-col {
+        white-space: normal;
+      }
+    }
+  }
+}

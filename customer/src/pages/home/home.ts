@@ -46,6 +46,7 @@ import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
 import { Diagnostic } from 'ionic-native';
 import { LocationerrorPage } from '../locationerror/locationerror';
+import { StoreModules } from './../../providers/enums';
 
 @Component({
   selector: 'page-home',
@@ -119,6 +120,7 @@ export class HomePage {
   filterFavorites: boolean = false;
   filtersArray = ['hola', 'manola'];
 
+  filterDelivery: boolean = false;
   filterOpen: boolean = false;
   filterClose: boolean = false;
   filterName: boolean = false;
@@ -524,11 +526,14 @@ export class HomePage {
       hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen,
       favoritesFilter: this.filterFavorites,
+      isDeliveryFilter: this.filterDelivery,
+      allowDelivery: this.navigation === 2 && this.settingsProvider.getDeliveryEnabled(),
     });
     filterModal.onDidDismiss(async data => {
       if (data != null && data != "dismiss") {
         this.filterAvailable = data.availability;
         this.filterOpen = data.open;
+        this.filterDelivery = data.delivery;
         this.filterDiscounts = data.discounts;
         this.priceRange = data.priceRange;
         if (this.priceRange.upper != 2500 || this.priceRange.lower != 100)
@@ -589,7 +594,7 @@ export class HomePage {
   }
 
 
-  userInBlacklist(storeId: String) {
+  userInBlacklist(storeId: string) {
     return (this.user && this.user.blacklistedInStores) ? this.user.blacklistedInStores.indexOf(storeId) !== -1 : false;
   }
 
@@ -653,8 +658,8 @@ export class HomePage {
         });
         break;
       }
-      case ViewTypes.TAKE_AWAY: {
-        this.pageTitle = "take away";
+      case ViewTypes.TAKE_AWAY: {        
+        this.pageTitle = this.settingsProvider.getDeliveryEnabled() ? "pedidos" : "take away";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         let genericTaCondition;
         this.storesInList = this.storesInList.filter((store: any) => {
@@ -847,6 +852,14 @@ export class HomePage {
       return 0;
     });
 
+  }
+
+  onlyDelivery() {
+    this.OpenfilterButtonColor = "#ffffff";
+    this.OpenfilterButtonTextColor = "#ffa07a";
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
+      return (this.storeProvider.hasModule(store, StoreModules.DELIVERY));
+    });
   }
 
   onlyOpen() {
@@ -1082,6 +1095,7 @@ export class HomePage {
     this.filterCategories = false;
     this.filterSingleCategory = false;
     this.filterPriceRange = false;
+    this.filterDelivery = false;
     this.filterOpen = false;
     this.filterDiscounts = false;
     this.filterClose = false;
@@ -1223,6 +1237,11 @@ export class HomePage {
     }
     if (this.filterHyper) {
       this.OrderByHypertense();
+      this.filterCount++;
+      filterApplied = true;
+    }
+    if (this.filterDelivery) {
+      this.onlyDelivery();
       this.filterCount++;
       filterApplied = true;
     }
@@ -1403,7 +1422,7 @@ export class HomePage {
       if (this.currentTA[i].status == "servido" || this.currentTA[i].status == "aceptado") {
         if (tahourretdf < 15 && tahourretdf > 0 && this.daynow == this.tanow) {
           this.swalProvider.showInfo(
-            "Tienes un Take Away para retirar a la hora: " + this.currentTA[i].takeAwayHour +
+            "Tienes un Pedido para retirar a la hora: " + this.currentTA[i].takeAwayHour +
             "en '" + this.currentTA[i].store.name + "'.",
             'warning'
           );

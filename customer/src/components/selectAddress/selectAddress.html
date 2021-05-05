@@ -1,0 +1,16 @@
+<ng-container *ngIf="user.addresses && user.addresses.length; else noAddress" class="address-div">    
+  <ion-row class="bordered-row" (click)="all()">  
+    <ion-col *ngIf="selectedAddress">
+      {{ selectedAddress.street }} {{ selectedAddress.number }}
+      <span *ngIf="selectedAddress.apartment"> - ap.{{ selectedAddress.apartment }}</span>
+    </ion-col>
+    <ion-col *ngIf="!selectedAddress">Seleccionar dirección</ion-col>    
+    <ion-col class="unset-grow link">editar</ion-col>
+  </ion-row>
+</ng-container> 
+  
+<ng-template #noAddress>
+  <ion-row class="bordered-row" (click)="add()">
+    <ion-col class="link">agregar dirección</ion-col>
+  </ion-row>
+</ng-template>

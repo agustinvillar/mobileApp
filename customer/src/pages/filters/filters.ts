@@ -41,6 +41,8 @@ export class FiltersPage {
     }
   ];
 
+  allowDelivery: boolean;
+  filterDelivery: boolean;
   filterOpen: boolean;
   filterDiscounts: boolean;
   filterAvailable: boolean;
@@ -69,7 +71,7 @@ export class FiltersPage {
 
   constructor(
     public viewCtrl: ViewController, params: NavParams,private platform: Platform, public navCtrl: NavController, 
-    public settingProvider: SettingsProvider, public userProvider: UserProvider
+    public settingProvider: SettingsProvider, public userProvider: UserProvider, private settingsProvider: SettingsProvider
   ) {
     this.user = this.userProvider.getCurrentUser();
     this.serviceSubscription = this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -82,9 +84,12 @@ export class FiltersPage {
 
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
-
+    
     this.showMood = false;
     this.showServices = false;
+    
+    this.allowDelivery = params.get('allowDelivery');
+    this.filterDelivery = this.allowDelivery ? params.get('isDeliveryFilter') : false;
   }
 
   ionViewWillEnter() {
@@ -100,6 +105,7 @@ export class FiltersPage {
   }
 
   resetFilters() {
+    this.filterDelivery = false;
     this.filterOpen = false;
     this.filterAvailable = false;
     this.filterPriceRange = false;
@@ -155,7 +161,7 @@ export class FiltersPage {
   // apply and hide modal
   applyFilter() {
     this.checkPriceFilter();
-    let data = { 'availability': this.filterAvailable, 'open': this.filterOpen, 'discounts': this.filterDiscounts, 'calification': '4', 'sort': this.sort, 'priceRange': this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters };
+    let data = { 'availability': this.filterAvailable, 'delivery': this.filterDelivery, 'open': this.filterOpen, 'discounts': this.filterDiscounts, 'calification': '4', 'sort': this.sort, 'priceRange': this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters };
     this.viewCtrl.dismiss(data);
   }
 

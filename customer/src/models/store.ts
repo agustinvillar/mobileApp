@@ -111,11 +111,20 @@ export class Store {
   activeGift?:any;
   isNew?: boolean;
   services?: string[];
+  adminModules?: Array<AdminModule>;
+  showDelivery?: boolean;
   automaticTableAssignment?:boolean;
 
   constructor() {
   }
 }
+
+export class AdminModule {
+  id: string;
+  name: string;
+
+  constructor() {}
+} 
 export class GeneralPromotion {
   id: string;
   activated: boolean;

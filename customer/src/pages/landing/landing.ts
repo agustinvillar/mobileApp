@@ -29,6 +29,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 })
 export class LandingPage {
   user: User;
+  taDeliveryLabel: string;
   blockBook: boolean;
   swalInprogress: boolean = false;
   takeAwayItems: Item[];
@@ -51,6 +52,7 @@ export class LandingPage {
         this.blockBook = false;
       });
     }
+    this.taDeliveryLabel = this.settingsProvider.getDeliveryEnabled() ? 'pedido' : 'take away';
     this.checkCity();
     this.getHomeData();
   }

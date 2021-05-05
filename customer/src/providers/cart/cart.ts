@@ -304,8 +304,10 @@ export class CartProvider {
       }
 
       if (!currentTableOpening.closed) {
-        const increDate = await this.generalProvider.getServerIncrementalAndDate();
-        const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
+        const [ increDate, orderNum ] = await Promise.all([
+          this.generalProvider.getServerIncrementalAndDate(),
+          this.settingsProvider.getOrderNumberAndIncrease()
+        ]);
 
         try {                
           const orders: Order[] = await this.orderProvider.add({
@@ -319,7 +321,7 @@ export class CartProvider {
             time: increDate.Date, 
             store: this.cart.store,
             logoImage: this.cart.store.logoImage, 
-            orderNum: orderNum
+            orderNum: orderNum.toString()
           });
           
           this.emptyCart();          

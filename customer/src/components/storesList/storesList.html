@@ -72,6 +72,14 @@
                   {{ store.address }}
                 </ion-col>
               </ion-row>
+
+              <ion-row *ngIf="store.showDelivery">
+                <ion-col class="img-col">
+                  <img src="assets/icon/delivery_icon.svg">
+                </ion-col>
+                <ion-col class="color-primary">Entrega delivery</ion-col>
+              </ion-row>
+
               <ion-row>
                 <ion-col class="img-col">
                   <img src="assets/icon/gps_description_icon_dark.svg">
@@ -101,6 +109,7 @@
                   {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                 </ion-col>
               </ion-row>
+
               <ion-row *ngIf="store.speciality">
                 <ion-col class="img-col">
                   <img src="assets/icon/cutlery_icon_dark.svg">
@@ -113,7 +122,7 @@
           </ion-label>
         </ion-item>
       </ion-card>
-
+      
     </ion-col>
   </ion-row>
 </ion-list>

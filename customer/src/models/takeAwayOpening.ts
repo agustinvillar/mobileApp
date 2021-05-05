@@ -1,9 +1,11 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
 import { Extra } from "./extra";
+import { orderType } from "../providers/enums";
 
-export class TakeAwayOpening {
+export interface TakeAwayOpening {
   id?: string;
+  type?: orderType; 
   userId: string;
   storeId: string;
   observations?:string
@@ -18,7 +20,7 @@ export class TakeAwayOpening {
   userName:string;
   userPhone?: string;
   discountAmmount?: number;
-  paySurcharge? : boolean = true;
+  paySurcharge? : boolean;
   storeLogoImage?: string;
   paymentId?:string;
   culteryPrice?:number;

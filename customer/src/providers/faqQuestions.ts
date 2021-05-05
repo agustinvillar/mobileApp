@@ -7,12 +7,12 @@ export const data: Array<any> = [
   {
     id: 2,
     title: '¿Cómo funcionamos?',
-    description: 'Busca el restorán que más se ajuste a tus preferencias. Una vez seleccionado podrás hacer una reserva de mesa, ordenar un take away o abrir mesa para ordenar mediante nuestra carta electrónica y pagar on line.'
+    description: 'Busca el restorán que más se ajuste a tus preferencias. Una vez seleccionado podrás hacer una reserva de mesa, ordenar un pedido o abrir mesa para ordenar mediante nuestra carta electrónica y pagar on line.'
   },
   {
     id: 3,
     title: '¿Cómo puedo pagar?',
-    description: 'En Menoo aceptamos diferentes formas de pago dependiendo del servicio:\n\nPago efectivo: Solo disponible para cuando se consume en el restaurante.\n\nPago con Tarjetas de Crédito: Deberás ingresar los datos de tu tarjeta en nuestra app para poder procesar los pagos directamente disponibles para take away y comer en el restaurante.\n\nPago con tarjeta de débito (Solo visa) en todos los servicios.'
+    description: 'En Menoo aceptamos diferentes formas de pago dependiendo del servicio:\n\nPago efectivo: Solo disponible para cuando se consume en el restaurante.\n\nPago con Tarjetas de Crédito: Deberás ingresar los datos de tu tarjeta en nuestra app para poder procesar los pagos directamente disponibles para pedidos y comer en el restaurante.\n\nPago con tarjeta de débito (Solo visa) en todos los servicios.'
   },
   {
     id: 4,
@@ -41,9 +41,9 @@ export const data: Array<any> = [
   },
   {
     id: 9,
-    title: '¿Cómo solicito un Take Away?',
-    description: '1) Una vez instalada la App, activa la localización de tu celular para que Menoo te muestre los restaurantes más cercanos a tu ubicación.\n\n2) Selecciona la opción de Take Away.\n\n3) Accede a la lista de restaurantes y elige el que más se adapte a tus gustos.\n\n'+
-    '4) Luego elige el menú, especifica la hora de retiro y selecciona “Pagar Pedido”.\n\n5) Seguí los pasos para el pago con tarjeta.\n\n6) Recuerda que siempre que quieras corroborar la información podrás entrar en “historial de órdenes” y luego la pestaña “take away” disponible en el menú desplegable en la parte superior izquierda de tu pantalla.'
+    title: '¿Cómo solicito un delivery o take away?',
+    description: '1) Una vez instalada la App, activa la localización de tu celular para que Menoo te muestre los restaurantes más cercanos a tu ubicación.\n\n2) Selecciona la opción de Delivery y Take Away.\n\n3) Accede a la lista de restaurantes y elige el que más se adapte a tus gustos.\n\n'+
+    '4) Luego elige el menú, especifica la hora de retiro y selecciona “pagar pedido”.\n\n5) Seguí los pasos para el pago con tarjeta.\n\n6) Recuerda que siempre que quieras corroborar la información podrás entrar en “historial de órdenes” y luego la pestaña “pedidos” disponible en el menú desplegable en la parte superior izquierda de tu pantalla.'
   },
   {
     id: 10,

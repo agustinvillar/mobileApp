@@ -15,7 +15,7 @@ import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
+import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO, ASAP_STRING } from '../../providers/constants';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -25,9 +25,7 @@ import { Payment } from '../../models/payment';
 import { ItemProvider } from '../../providers/item/item';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { NotificationProvider } from '../../providers/notification/notification';
-import { TableOpening } from '../../models/tableOpening';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 
@@ -36,7 +34,14 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
   templateUrl: 'orders.html',
 })
 export class OrdersPage {
+  readonly ASAP_STRING: string = ASAP_STRING;
   readonly DEFAULT_STORE_LOGO: string = DEFAULT_STORE_LOGO;
+  readonly orderStatus = Enums.orderStatus;
+  readonly orderTypes = Enums.orderType;
+  readonly filters = {
+    takeAway: 'takeAway',
+    restaurant: 'restaurant'
+  };
 
   public orders: Array<Order>;
   public filteredOrders: Array<Order>;
@@ -45,14 +50,8 @@ export class OrdersPage {
   payments: Payment[];
   ordersSub: Subscription;
   orderDiff: any;
-  orderStatus = Enums.orderStatus;
-  orderTypes = Enums.orderType;
   orderTime: any;
   timeNow: any;
-  readonly filters = {
-    takeAway: 'takeAway',
-    restaurant: 'restaurant'
-  };
   orderFilter: string = this.filters.takeAway;
   shownDescriptions: Array<string> = [];
   isTable: boolean = false;
@@ -266,11 +265,11 @@ export class OrdersPage {
       });
       this.filteredTakeAwayOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType !== this.orderTypes.Mesa && !order.deleted;
       });
       this.filteredTableOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType != this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType === this.orderTypes.Mesa && !order.deleted;
       });
     }
   }
@@ -331,10 +330,10 @@ export class OrdersPage {
         this.checkTime(order);
       });
       this.filteredTakeAwayOrders = this.orders.filter(order => {
-        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType !== this.orderTypes.Mesa && !order.deleted;
       });
       this.filteredTableOrders = this.orders.filter(order => {
-        return order.orderType != this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType === this.orderTypes.Mesa && !order.deleted;
       });
     }
   }

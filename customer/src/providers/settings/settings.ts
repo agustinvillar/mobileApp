@@ -24,6 +24,7 @@ export class SettingsProvider {
   private minAllowedVersion: string
   private surcharge : number;
   private surchargeEnabled : boolean;
+  private deliveryEnabled : boolean;
   public homeListsSubject: BehaviorSubject<HomeList[]> = new BehaviorSubject<HomeList[]>([]);
 
   constructor(
@@ -37,6 +38,7 @@ export class SettingsProvider {
     this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
       this.surcharge = res.surcharge;
       this.surchargeEnabled = res.surchargeEnabled;
+      this.deliveryEnabled = res.deliveryEnabled;
     });
   }
 
@@ -95,6 +97,10 @@ export class SettingsProvider {
   getSurchargeEnabled() {
     return this.surchargeEnabled;
   }
+  
+  getDeliveryEnabled(): boolean {
+    return this.deliveryEnabled;
+  }
 
   getDefaultTAMaring() {
     return this.defaultTAMaring;
@@ -119,15 +125,15 @@ export class SettingsProvider {
     return this.afs.collection('settings').doc<platformstatus>('PlatformStatus').valueChanges();
   }
 
-  getOrderNumberAndIncrease() {
+  getOrderNumberAndIncrease(): Promise<number> {
     const documentReference = this.afs.doc<settings>('settings/' + 'order');
     // running the transaction
     return new Promise((resolve, reject) => {
       return firebase.firestore().runTransaction(t => {
         return t.get(documentReference.ref)
           .then(doc => {
-            let order = doc.data();
-            let orderNumber = order.orderNumber;
+            const order = doc.data();
+            const orderNumber: number = order.orderNumber;
             resolve(orderNumber);
             t.update(documentReference.ref, {
               orderNumber: order.orderNumber + 1,

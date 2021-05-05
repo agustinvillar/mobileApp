@@ -2,6 +2,7 @@ import { CartItem } from "./cart-item";
 import * as Enums from '../providers/enums';
 import { Extra } from "./extra";
 import { Discount } from "./payment";
+import { UserAddress } from "./user";
 
 export class Order {
   id?: string;
@@ -9,7 +10,7 @@ export class Order {
   total?: number;
   canCancel?: boolean;
   canDelete?: boolean;
-  address?: string;
+  address?: string | UserAddress;
   deleted?: boolean;
   status?: Enums.orderStatus;
   madeAt?: string;
@@ -23,6 +24,7 @@ export class Order {
   tableOpeningFamilyId?: string;
   tableOpeningId?:string;
   takeAwayHour?: string;
+  deliveryHour?: string;
   orderType: Enums.orderType;
   orderDiscounts?: Discount[];
   guestComment?: string;

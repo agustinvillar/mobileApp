@@ -1,0 +1,11 @@
+page-addressdetail {  
+  .data-form {
+    ion-row:first-of-type {
+      ion-item {
+        ion-label {
+          margin-top: 0;
+        }
+      }
+    }
+  }
+}

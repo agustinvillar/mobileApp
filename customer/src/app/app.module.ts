@@ -116,6 +116,7 @@ import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
+import { AddressDetailPage } from '../pages/addressDetail/addressDetail';
 import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
 // end import pages
 
@@ -154,6 +155,8 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
 import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
 import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
+import { SelectAddressComponent } from '../components/selectAddress/selectAddress';
+import { AddressesModalPage } from '../pages/addressesModal/addressesModal';
 import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 
 // AF2 Settings
@@ -252,6 +255,10 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
+    SelectAddressComponent,
+    PromoStoresPage,
+    AddressDetailPage,
+    AddressesModalPage,
     PromoStoresPage,
     SelectLocationPage
   ],
@@ -360,6 +367,10 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
+    SelectAddressComponent,
+    PromoStoresPage,
+    AddressDetailPage,
+    AddressesModalPage,
     PromoStoresPage,
     SelectLocationPage
   ],
