@@ -19,14 +19,14 @@
       <p class="recommended-name">{{ recommended.name }}</p>
       <div *ngIf="options.showPrice" class="recommended-price">
         <p *ngIf="
-          (!isTakeAway || !recommended.priceTA || recommended.priceTA<=0) && 
+          (isBooking || isTable) && 
           (recommended.price > recommended.priceWithDiscount) && !isMarket"
         >
           ${{ recommended.priceWithDiscount }}
         </p>
         
         <p *ngIf="
-          (!isTakeAway || !recommended.priceTA || recommended.priceTA<=0) && 
+          (isBooking || isTable) && 
           (recommended.price == recommended.priceWithDiscount) && !isMarket && !recommended.discountApplied"
         >
           ${{ recommended.price }}
