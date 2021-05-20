@@ -546,7 +546,7 @@ export class UserProvider {
         module: "mobileApp",
         type: 'loginWithGoogle'
       }
-      this.logProvider.addError(error);
+      this.logProvider.addError(err);
       this.showLoginError(error);
     }
   }
@@ -631,6 +631,17 @@ export class UserProvider {
       error.statusText == 'Unknown Error' ?
         this.swalProvider.showInfo(ERROR_LOGIN, 'error') :
         this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
+
+      const err: ErrorLog = {
+        error: error,
+        extraData: JSON.stringify(error),
+        userId: null,
+        page: "userProvider",
+        function: "loginDotNetOAuth",
+        module: "mobileApp",
+        type: 'loginDotNetOAuth'
+      }
+      this.logProvider.addError(err);
     }
   }
 
@@ -639,6 +650,17 @@ export class UserProvider {
     this.hideLoader();
     console.log("Login error: " + JSON.stringify(error));
     this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+
+    const err: ErrorLog = {
+      error: error,
+      extraData: JSON.stringify(error),
+      userId: null,
+      page: "userProvider",
+      function: "showLoginError",
+      module: "mobileApp",
+      type: 'showLoginError'
+    }
+    this.logProvider.addError(err);
   }
 
   // create new user if not exist
