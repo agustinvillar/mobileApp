@@ -7,7 +7,7 @@ import { SplashScreen } from '@ionic-native/splash-screen';
   templateUrl: 'splash.html',
 })
 export class SplashPage {
-  readonly ANIMATION_MIN_TIME = 2500;
+  readonly ANIMATION_MIN_TIME = 2300;
   readonly ANIMATION_MAX_TIME = 30000;
 
   animationPlayed: boolean = false;

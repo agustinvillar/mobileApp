@@ -16,10 +16,11 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-  }
-
-  .viewport {
     position: relative;
+    background: color($colors, primary);
+  }
+  .viewport.animate {
+    background: transparent;
   }
 
   .holder {
