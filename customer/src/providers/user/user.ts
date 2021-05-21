@@ -812,7 +812,7 @@ export class UserProvider {
 
   setLocationProvided(provided: boolean) {
     this.currentUser.locationProvided = provided;
-    return this.afs.doc<User>('customers/' + this.currentUser.id).update({
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       locationProvided: provided,
     });
   }
