@@ -15,9 +15,9 @@ body {
   display: none;
 }
 
-.color-primary{
+.color-primary {
   color: color($colors, primary);
-} 
+}
 
 .justify-center {
   justify-content: center;
@@ -35,9 +35,9 @@ body {
   float: right;
 }
 
-.newsModal{
+.newsModal {
   ion-backdrop {
-    visibility: visible !important;  
+    visibility: visible !important;
     opacity: 0.35 !important;
     z-index: 0 !important;
   }
@@ -168,7 +168,7 @@ ion-title {
   overflow-y: scroll;
 }
 
-.footer-fixed {  
+.footer-fixed {
   padding: 1rem 3rem 1.4rem;
 
   .button {
@@ -180,14 +180,17 @@ ion-title {
     }
   }
 }
+
 .footer-border {
   box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
   border-top: 1px solid #EEEEEE;
 }
+
 .no-footer {
   .fixed-content {
     margin-bottom: 0 !important;
   }
+
   .scroll-content {
     margin-bottom: 0 !important;
   }
@@ -309,8 +312,10 @@ p {
 
   ion-row {
     width: 100%;
+
     ion-col {
       align-self: center;
+
       img {
         width: 3.6rem;
       }
@@ -524,7 +529,7 @@ ion-menu {
 
   .item-md.activated {
     background-color: color($colors, border-color-light);
-  }  
+  }
 
   .item {
     margin-bottom: 1vh;
@@ -535,7 +540,7 @@ ion-menu {
     .item-inner {
       border-bottom: none !important;
 
-      .label {        
+      .label {
         font-family: Poppins-SemiBold;
         font-size: 1.4rem !important;
         color: color($colors, black);
@@ -553,6 +558,7 @@ ion-menu {
       padding-bottom: 3.8vh;
       border-bottom: solid 1px color($colors, border-color-light);
     }
+
     .line-break:last-child {
       border-bottom: none;
     }
@@ -678,7 +684,7 @@ ion-menu {
         ion-col {
           padding-left: 0;
           white-space: normal;
-        }        
+        }
       }
 
       .store-description {
@@ -1127,6 +1133,43 @@ ion-segment {
     margin-top: 30%;
   }
 
+  .swal-location {
+    margin-right: 7%;
+    margin-left: 7%;
+    text-align: center;
+    font-family: Poppins;
+    color: color($colors, black);
+    font-size: 1.6rem;
+
+    .swal-icon-header {
+      img {
+        margin-top: 5%;
+        max-width: 45%;
+      }
+    }
+
+    .title {
+      width: 80%;
+      margin-top: 10%!important;
+      font-size: 2rem;
+      font-weight:bolder!important;
+    }
+
+    .swal-location-content1 {
+      justify-content: center;
+      max-width: 60%!important;
+      margin-top: 10%!important;
+    }
+
+    .swal-location-content2 {
+      justify-content: center;
+      padding-left: 5%;
+      padding-right:5%;
+      margin-top: 10%!important;
+      font-weight:bolder;
+    }
+  }
+
 
 
   .swal2-input {
@@ -1156,18 +1199,22 @@ ion-segment {
       padding: 1rem 0.2rem !important;
       margin: 0.5rem 0 !important;
     }
+
     .swal2-confirm {
       color: color($colors, white) !important;
       background: color($colors, primary) !important;
     }
+
     .swal2-confirm.activated {
       background: color($colors, primary-dark) !important;
     }
+
     .swal2-cancel {
       color: color($colors, primary) !important;
       background: color($colors, white) !important;
       border: solid 1px color($colors, primary) !important;
     }
+
     .swal2-styled:focus {
       box-shadow: none;
     }
@@ -1179,7 +1226,8 @@ ion-segment {
     width: auto;
     padding: 2rem;
   }
-}  
+}
+
 .swal-bottom {
   .swal2-modal {
     position: absolute;
@@ -1190,41 +1238,43 @@ ion-segment {
     overflow-y: scroll;
     border-radius: 12px 12px 0 0 !important;
     padding: 0 0 1vh 0;
-  
+
     .swal2-close {
       position: fixed;
       top: auto;
       z-index: 99;
       color: color($colors, primary);
     }
-    .swal2-confirm{
+
+    .swal2-confirm {
       width: 12em !important;
     }
-    .swal2-cancel{
+
+    .swal2-cancel {
       width: 12em !important;
     }
-  
+
     .main-content-wide {
       width: 100%;
       padding: 0 5%;
       text-align: start;
-  
+
       ion-row {
         margin: 0;
         display: flex;
         width: 100%;
-  
+
         .main-title {
           flex: 1;
           padding: 0;
           font-size: 2.6rem;
         }
       }
-  
+
       .margin-top {
         margin-top: 2rem;
       }
-  
+
       .margin-bottom {
         margin-bottom: 1rem;
       }
@@ -1281,6 +1331,7 @@ ion-segment {
 .text-small {
   font-size: 1.2rem !important;
 }
+
 .text-medium {
   font-size: 1.4rem !important;
   font-weight: normal;
@@ -1333,28 +1384,36 @@ ion-segment {
 ion-header {
   box-shadow: 0px 2px 10px 0px rgba(0, 0, 0, 0.02);
   border-bottom: 1px solid #EEEEEE;
-  .toolbar-title, .back-button, .bar-button {
+
+  .toolbar-title,
+  .back-button,
+  .bar-button {
     color: color($colors, primary);
   }
+
   .map-icon {
     img {
       height: 2.2rem;
     }
   }
 }
+
 .no-border-header {
   border-bottom: none;
   box-shadow: none;
 }
+
 ion-footer {
   background: color($colors, white);
   box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
   border-top: 1px solid #EEEEEE;
   padding: 1rem 3rem 1.4rem;
+
   .button {
     height: 5rem;
     font-size: 2rem;
   }
+
   p {
     margin-bottom: 2rem;
     font-size: 1.6rem;
@@ -1363,7 +1422,7 @@ ion-footer {
   }
 }
 
-.booking-swal-icon{
+.booking-swal-icon {
   img {
     width: 15%;
   }
