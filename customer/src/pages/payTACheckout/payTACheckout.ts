@@ -503,7 +503,7 @@ export class PayTACheckoutPage {
     }
   }
 
-  addCard() {
+  callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
     modal.onDidDismiss(data => {
       if (data && data.cards) {
@@ -513,6 +513,17 @@ export class PayTACheckoutPage {
       this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
+  }
+
+  addCard() {
+    if (!this.cards.length) {
+      setTimeout(() => {
+        this.swalProvider.showCardAddInfo(() => {
+          this.callAddCardModal()
+        });
+      }, 100);
+    
+    } else this.callAddCardModal();
   }
 
   calculateTotalToPay() {

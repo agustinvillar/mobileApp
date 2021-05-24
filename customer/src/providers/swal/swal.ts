@@ -228,6 +228,19 @@ export class SwalProvider {
     });
   }
 
+  showCardAddInfo(callback) {
+    return Swal.fire({
+      html: this.getCardWarningHtml('Datos de Tarjeta',
+        'Para un futuro pedido puede ser que le pidamos llenar nuevamente los datos.',
+        'Toda información ingresada cuenta con la máxima seguridad.',
+        'Lamentamos la molestia.'),
+      showConfirmButton: true,
+      confirmButtonText: 'entendido',
+    }).then(res => {
+      if (res.value) callback();
+    })
+  }
+
   showStoreInfo(store: Store, openText: string) {
     return this.show(
       this.getStoreInfoHtml(store, openText),
@@ -321,7 +334,7 @@ export class SwalProvider {
   }
 
   private getLocationHtml(title, content, content2) {
-    return `<div class='swal-location'>
+    return `<div class='swal-icon-as-title'>
               <div>
                 <ion-row class='swal-icon-header'>
                 <br>
@@ -333,9 +346,33 @@ export class SwalProvider {
                   ${title}
                   </ion-row>
                   <br> <br>
-                  <ion-row class='swal-location-content1'>${content}</ion-row>
+                  <ion-row class='swal-content1'>${content}</ion-row>
                   <br> <br>
-                  <ion-row class='swal-location-content2'>${content2}</ion-row>
+                  <ion-row class='swal-content2'>${content2}</ion-row>
+                  <br>  <br>
+                </div>
+              </div>
+            </div>`;
+  }
+
+  private getCardWarningHtml(title, content, content2, content3) {
+    return `<div class='swal-icon-as-title'>
+              <div>
+                <ion-row class='swal-icon-header'>
+                <br>
+                ${this.getIconHtml('ico-tarjetadatos')}
+                </ion-row>
+                <div>
+                <br>
+                  <ion-row class='title'>
+                  ${title}
+                  </ion-row>
+                  <br> <br>
+                  <ion-row class='swal-content1'>${content}</ion-row>
+                  <br> <br>
+                  <ion-row class='swal-content2'>${content2}</ion-row>
+                  <br> <br>
+                  <ion-row class='swal-content1'>${content3}</ion-row>
                   <br>  <br>
                 </div>
               </div>

@@ -177,7 +177,6 @@ export class RecommendedItemsComponent {
   }
 
   calculatePriceIfDiscount(item, promotion) {
-    debugger;
     if (item.promotions && item.promotions.activated && item.promotions.table && ((this.isBooking || this.isTable) || (!this.isTakeAway && !this.isBooking && !this.isMarket && !this.isTable))) {
       item.discountApplied = true;
       item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
