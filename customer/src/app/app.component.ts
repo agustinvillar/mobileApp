@@ -435,7 +435,8 @@ export class MyApp {
       this.swalProvider.showInfo(ERROR_USER_NOT_VERIFIED, 'error');
 
     } else {
-      this.userProvider.getUserById(authData.uid).subscribe(async user => {
+      let sub = this.userProvider.getUserById(authData.uid).subscribe(async user => {
+        sub.unsubscribe();
         const time = await this.generalProvider.getServerTime();
         user.id = authData.uid;
         user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
