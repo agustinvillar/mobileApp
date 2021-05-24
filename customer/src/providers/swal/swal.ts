@@ -219,19 +219,26 @@ export class SwalProvider {
 
   showActivateLocation(showCancelButton = true) {
     if (this.platform.is('ios')) return; //hotfix: dont show on ios
-    return this.showGeneric({
-      title: `activar localización`,
-      lines: [
-        `Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación.`,
-        `Ésto es necesario para utilizar Menoo correctamente.`
-      ],
-      type: 'warning',
-      options: {
-        showCancelButton: showCancelButton,
-        confirmButtonText: 'activar ubicación',
-        cancelButtonText: 'volver'
-      }
+    return Swal.fire({
+      html: this.getLocationHtml('Activar localización',
+        'Para usar menoo correctamente, necesitamos que nos des acceso a tu ubicación.',
+        'De esta manera podemos mostrarte restaurantes cercanos a tí!'),
+      showCancelButton: showCancelButton,
+      confirmButtonText: 'Activar',
     });
+  }
+
+  showCardAddInfo(callback) {
+    return Swal.fire({
+      html: this.getCardWarningHtml('Datos de Tarjeta',
+        'Para un futuro pedido puede ser que le pidamos llenar nuevamente los datos.',
+        'Toda información ingresada cuenta con la máxima seguridad.',
+        'Lamentamos la molestia.'),
+      showConfirmButton: true,
+      confirmButtonText: 'entendido',
+    }).then(res => {
+      if (res.value) callback();
+    })
   }
 
   showStoreInfo(store: Store, openText: string) {
@@ -313,7 +320,7 @@ export class SwalProvider {
 
   private getCopyPasteHtml(title: string, content: string) {
     return `<div class='swal-container'>
-              <ion-row class='swal-header'>
+              <ion-row class='main-title'>
                 <ion-col>${title}</ion-col>
                 <div class='swal-code-copy'>
                   <ion-col class='swal-code-copy-col1'>${content}</ion-col>
@@ -323,6 +330,52 @@ export class SwalProvider {
                   </ion-col>
                 </div>
               </ion-row>
+            </div>`;
+  }
+
+  private getLocationHtml(title, content, content2) {
+    return `<div class='swal-icon-as-title'>
+              <div>
+                <ion-row class='swal-icon-header'>
+                <br>
+                ${this.getIconHtml('ico-location')}
+                </ion-row>
+                <div>
+                <br>
+                  <ion-row class='title'>
+                  ${title}
+                  </ion-row>
+                  <br> <br>
+                  <ion-row class='swal-content1'>${content}</ion-row>
+                  <br> <br>
+                  <ion-row class='swal-content2'>${content2}</ion-row>
+                  <br>  <br>
+                </div>
+              </div>
+            </div>`;
+  }
+
+  private getCardWarningHtml(title, content, content2, content3) {
+    return `<div class='swal-icon-as-title'>
+              <div>
+                <ion-row class='swal-icon-header'>
+                <br>
+                ${this.getIconHtml('ico-tarjetadatos')}
+                </ion-row>
+                <div>
+                <br>
+                  <ion-row class='title'>
+                  ${title}
+                  </ion-row>
+                  <br> <br>
+                  <ion-row class='swal-content1'>${content}</ion-row>
+                  <br> <br>
+                  <ion-row class='swal-content2'>${content2}</ion-row>
+                  <br> <br>
+                  <ion-row class='swal-content1'>${content3}</ion-row>
+                  <br>  <br>
+                </div>
+              </div>
             </div>`;
   }
 

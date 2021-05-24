@@ -421,7 +421,7 @@ export class CloseTableCheckoutPage {
             this.appRateProvider.promptRate();
           }
         });
-        this.tableProvider.closedTablePush(this.tableOpening, false,  paymentId);
+        this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
         this.hideLoader();
         this.dismiss();
       })
@@ -735,7 +735,7 @@ export class CloseTableCheckoutPage {
     }).join(", ");
   }
 
-  addCard() {
+  callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
     modal.onDidDismiss(data => {
       if (data && data.cards) {
@@ -745,6 +745,17 @@ export class CloseTableCheckoutPage {
       this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
+  }
+
+  async addCard() {
+    if (!this.cards.length) {
+      setTimeout(() => {
+        this.swalProvider.showCardAddInfo(() => {
+          this.callAddCardModal()
+        });
+      }, 100);
+    
+    } else this.callAddCardModal();
   }
 
   async onChangePaymentMethod() {
