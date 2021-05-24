@@ -36,6 +36,7 @@ export class LandingPage {
   recommendedItems: Item[];
   lists: HomeList[] = [];
   listSubs: Subscription;
+  
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
@@ -55,8 +56,12 @@ export class LandingPage {
     this.getHomeData();
   }
 
-  async getHomeData() {   
-    this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => this.lists = lists);
+  async getHomeData() {  
+    await this.loadingProvider.present(); 
+    this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
+      this.lists = lists;
+     this.loadingProvider.dismiss();
+    });
   }
 
   async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
