@@ -496,16 +496,30 @@ export class MyApp {
   }
 
   async getCurrentCity(user: User) {
-    try {
-      await this.userProvider.updateUserPosition();
-      const { lat, long } = this.userProvider.getCurrentUser();
-      const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
-      user.currentCity = result[0].locality;
-      user.currentDepartment = result[0].administrativeArea;
-      this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
-    } catch (error) {
-      console.log(error);
+    if(!user.currentCity){
+      try {
+        await this.userProvider.updateUserPosition();
+        const { lat, long } = this.userProvider.getCurrentUser();
+        const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+        user.currentCity = result[0].locality;
+        user.currentDepartment = result[0].administrativeArea;
+        this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
+      } catch (error) {
+        console.log(error);
+      }
     }
+    setInterval(async ()=>{
+      try {
+        await this.userProvider.updateUserPosition();
+        const { lat, long } = this.userProvider.getCurrentUser();
+        const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+        user.currentCity = result[0].locality;
+        user.currentDepartment = result[0].administrativeArea;
+        this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
+      } catch (error) {
+        console.log(error);
+      }
+    }, (1000 * 60) * 5)
   }
 
   async checkVersionCompatibility() {
