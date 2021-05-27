@@ -506,9 +506,7 @@ export class MyApp {
         user.currentCity = result[0].locality;
         user.currentDepartment = result[0].administrativeArea;
         this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
-      } catch (error) {
-        console.log(error);
-      }
+      } catch (error) {}
     }, time);
   }
 
