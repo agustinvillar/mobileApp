@@ -1,3 +1,4 @@
+import { tableDiscounts } from "../providers/enums";
 import { ActivityLog } from "./activityLog";
 import { OfferCupon } from "./offerCupon";
 import { TableOpening } from "./tableOpening";
@@ -42,5 +43,11 @@ export class TableOpeningFamily {
   discountAmmount?: number;
   artisticCutlery?:number;
   artisticCutleryNumber?:number;
-  totalToPayWithSurcharge?:number;;
+  totalToPayWithSurcharge?:number;
+  tableDiscounts?: Array<{
+    name: string,
+    type: tableDiscounts,
+    number: number,
+    calculated?:number,
+}>;
 }

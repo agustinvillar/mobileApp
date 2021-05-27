@@ -110,6 +110,13 @@
             -${{ opening.discountAmmount }}
           </ion-col>
         </ion-row>
+        <div *ngIf="opening.tableDiscounts">
+          <ion-row *ngFor="let discount of opening.tableDiscounts">
+            <ion-col>{{ discount.name }}<span *ngIf="discount.type == discountTypes.PERCENT">
+              {{discount.number}}% OFF </span>:</ion-col>
+            <ion-col class="unset-grow">-${{ discount.calculated }}</ion-col>
+          </ion-row> 
+        </div>
         <ion-row *ngFor="let discount of myPayment.discounts">
           <ion-col>{{ discount.name }}:</ion-col>
           <ion-col class="unset-grow">-${{ discount.amount }}</ion-col>

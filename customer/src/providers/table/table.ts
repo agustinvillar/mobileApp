@@ -129,12 +129,16 @@ export class TableProvider {
       }
       //set totalToPay without tip, fee or discounts
       tableOpening.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
-
+      const tableDiscounts = this.setTableDiscounts({
+        tableFamily: data.tableFamily,
+        tableOpening: data.tableOpening,
+        totalToPay: totalToPay
+      });
       //card discounts
-      const discounts = await this.getCardDiscounts(data, totalToPay);
+      const discounts = await this.getCardDiscounts(data, totalToPay - tableDiscounts);
 
       //check if fee and tip apply
-      if (!tableOpening.payingForAll) this.checkFeeAndTip(tableOpening, totalToPay - discounts.clientDiscount);
+      if (!tableOpening.payingForAll) this.checkFeeAndTip(tableOpening, totalToPay - (discounts.clientDiscount + tableDiscounts));
 
       //tip
       totalToPay += this.getTip(tableOpening, totalToPay + tableOpening.discountAmmount);
@@ -143,10 +147,11 @@ export class TableProvider {
       //fee
       totalToPay += this.getFee(tableOpening);
 
-      tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.clientDiscount);
-      tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.surchargeDiscount);
+      tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - (discounts.clientDiscount + tableDiscounts));
+      tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - (discounts.surchargeDiscount + tableDiscounts));
       return tableOpening.totalPaidByClient;
     } catch (e) {
+      console.log(e);
       if (e) this.logError(e, 'calculateTableTotal CTT123', data.tableOpening);
       throw (null);
     }
@@ -187,11 +192,18 @@ export class TableProvider {
       //set totalToPay without tip, fee or discounts
       payingTable.totalToPay = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay);
 
+      //table discounts total
+      const tableDiscounts = this.setTableDiscounts({
+        tableFamily: data.tableFamily,
+        tableOpening: data.tableOpening,
+        totalToPay: totalToPay
+      });
+
       //card discounts
-      const discounts = await this.getCardDiscounts(data, totalToPay);
+      const discounts = await this.getCardDiscounts(data, totalToPay - tableDiscounts);
 
       //check if fee and tip apply
-      this.checkFeeAndTip(payingTable, totalToPay - discounts.clientDiscount);
+      this.checkFeeAndTip(payingTable, totalToPay - (discounts.clientDiscount + tableDiscounts));
 
       //tip
       payingTable.propina = this.getTip(payingTable, totalToPay + family.discountAmmount);
@@ -201,8 +213,8 @@ export class TableProvider {
       //fee
       totalToPay += this.getFee(payingTable);
 
-      payingTable.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.clientDiscount);
-      payingTable.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.surchargeDiscount);
+      payingTable.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - (discounts.clientDiscount + tableDiscounts));
+      payingTable.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - (discounts.surchargeDiscount + tableDiscounts));
       await this.calculateTableFamilyTotal(family, false);
 
       return payingTable.totalPaidByClient;
@@ -239,6 +251,7 @@ export class TableProvider {
       throw (null);
     }
   }
+
 
   getItemsAmount(tableOpening: TableOpening): number {
     if (!tableOpening.orders && !this.currentTableFamily.hasActiveBookOrders) return 0;
@@ -286,6 +299,25 @@ export class TableProvider {
     return tableOpening.surcharge || 0;
   }
 
+  setTableDiscounts(data: {
+    tableFamily: TableOpeningFamily,
+    tableOpening: TableOpening,
+    totalToPay: number;
+  }) {
+    let tableDiscounts = 0;
+    if (data.tableFamily.tableDiscounts) {
+      data.tableOpening.tableDiscounts = this.commonCodeProvider.cloneArray(data.tableFamily.tableDiscounts);
+      for (let discount of data.tableOpening.tableDiscounts) {
+        if (discount.type == Enums.tableDiscounts.PERCENT) {
+          discount.calculated = data.totalToPay * (discount.number / 100)
+        }
+        else discount.calculated = discount.number;
+        tableDiscounts += discount.calculated;
+      }
+    }
+    return tableDiscounts;
+  }
+
   async getCardDiscounts(data: {
     tableFamily: TableOpeningFamily,
     tableOpening: TableOpening,
@@ -306,7 +338,6 @@ export class TableProvider {
           data.selectedCard.FirstSixDigits,
           data.store.id
         );
-
         if (data.tableOpening.discounts) {
           for (let discount of data.tableOpening.discounts) {
             clientDiscount += discount.Amount;
@@ -1004,7 +1035,7 @@ export class TableProvider {
           tableOpeningFamily.activeGuestQuantity = 1;
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
-          tableOpeningFamily.waiter = waiter ? waiter: null;
+          tableOpeningFamily.waiter = waiter ? waiter : null;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
           await t.set(docRef, data2);

@@ -1,6 +1,7 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
 import { Extra } from "./extra";
+import { tableDiscounts } from "../providers/enums";
 
 export class TableOpening {
   observations?: string;
@@ -45,4 +46,10 @@ export class TableOpening {
   artisticCutleryTotal?:number;
   artisticCutleryNumber?:number;
   totalToPayWithSurcharge?:number;
+  tableDiscounts?: Array<{
+    name: string,
+    type: tableDiscounts,
+    number: number,
+    calculated?:number,
+}>;
 }

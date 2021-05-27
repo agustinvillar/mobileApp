@@ -97,6 +97,7 @@ export class CloseTableCheckoutPage {
   offerPageModal: Modal;
   canLeave: boolean = false;
   calculatingTotal: boolean = false;
+  discountTypes = Enums.tableDiscounts;
 
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,

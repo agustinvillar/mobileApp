@@ -126,11 +126,8 @@
 
     <div>
       <div>
-        <ion-row 
-          *ngIf="tableOpening && (tableOpening.offerCupon || (!tableOpening.offerCupon && totalToPay > 0))" 
-          class="coupon-button-container" 
-          text-right margin-bottom
-        >
+        <ion-row *ngIf="tableOpening && (tableOpening.offerCupon || (!tableOpening.offerCupon && totalToPay > 0))"
+          class="coupon-button-container" text-right margin-bottom>
           <ion-col>
             <button ion-button outline class="button-with-icon">
               <ion-row *ngIf="!tableOpening.offerCupon" (tap)="getPromoCodes()" tappable>
@@ -302,7 +299,14 @@
           <ion-col class="align-end nowrap">
             -${{ tableFamily.discountAmmount }}
           </ion-col>
-        </ion-row>        
+        </ion-row>
+        <div *ngIf="tableOpening.tableDiscounts">
+          <ion-row *ngFor="let discount of tableOpening.tableDiscounts">
+            <ion-col>{{discount.name}} <span *ngIf="discount.type == discountTypes.PERCENT">
+                {{discount.number}}% OFF </span></ion-col>
+            <ion-col class="unset-grow nowrap">-${{ discount.calculated }}</ion-col>
+          </ion-row>
+        </div>
         <div *ngIf="tableOpening.discounts">
           <ion-row *ngFor="let discount of tableOpening.discounts">
             <ion-col>{{discount.Name}}</ion-col>
