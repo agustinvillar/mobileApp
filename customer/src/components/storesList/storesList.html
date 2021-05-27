@@ -55,18 +55,9 @@
                   </ion-col>
                 </ion-row>
                 <ion-row class="margin-sm-bottom">
-                  <ion-col *ngIf="store.activePromotion && (!store.highestDiscount || store.highestDiscount.discountPercent <=0)" class="store-active-promotion">
+                  <ion-col *ngIf="store.activePromotion" class="store-active-promotion">
                     {{ store.activePromotion.discount }} OFF
-                  </ion-col>
-                  <ion-col *ngIf="store.activePromotion && store.highestDiscount && store.highestDiscount.discountPercent > 0" class="store-active-promotion">
-                    {{ store.activePromotion.discount }} OFF
-                  </ion-col>
-                  <ion-col class="card-discount-not-prom"  *ngIf="!store.activePromotion && store.highestDiscount && store.highestDiscount.discountPercent > 0">
-                    {{ store.highestDiscount.discountPercent }}% OFF {{ store.highestDiscount.acquirer }}
-                  </ion-col>
-                  <ion-col class="card-discount-col" *ngIf="store.activePromotion && store.highestDiscount && store.highestDiscount.discountPercent > 0">
-                    +{{ store.highestDiscount.discountPercent }}% {{ store.highestDiscount.acquirer }}
-                  </ion-col>
+                  </ion-col>  
                 </ion-row>
                 <ion-row *ngIf="navigation && (navigation==0 || navigation==1) && store.activeGift && !store.activePromotion && !store.activeCoupon" class="margin-sm-bottom">
                   <ion-col>Plato de regalo</ion-col>
@@ -116,6 +107,26 @@
                 </ion-col>
                 <ion-col>
                   {{ store.speciality }}
+                </ion-col>
+              </ion-row>
+              <ion-row *ngIf="store.highestDiscount && store.highestDiscount.discountPercent > 0">
+                <ion-col class="card-discount-col-large"  *ngIf="!store.activePromotion && store.highestDiscount.issuer.length > 6">
+                  {{ store.highestDiscount.discountPercent }}% {{ store.highestDiscount.issuer }}
+                </ion-col>
+                <ion-col class="card-discount-col-large" *ngIf="store.activePromotion && store.highestDiscount.issuer.length > 6">
+                  +{{ store.highestDiscount.discountPercent }}% {{ store.highestDiscount.issuer }}
+                </ion-col>
+                <ion-col class="card-discount-col-short"  *ngIf="!store.activePromotion && store.highestDiscount.issuer.length <= 6">
+                  {{ store.highestDiscount.discountPercent }}% {{ store.highestDiscount.issuer }}
+                </ion-col>
+                <ion-col class="card-discount-col-short" *ngIf="store.activePromotion && store.highestDiscount.issuer.length <= 6">
+                  +{{ store.highestDiscount.discountPercent }}% {{ store.highestDiscount.issuer }}
+                </ion-col>
+                <ion-col *ngIf="store.highestDiscount.acquirer == 'MASTER CARD'" class="img-col-cards">
+                  <img class="card-img" [src]="'assets/img/' + store.highestDiscount.acquirer.toLowerCase() + '.svg'">
+                </ion-col>
+                <ion-col *ngIf="store.highestDiscount.acquirer == 'VISA' || store.highestDiscount.acquirer == 'OCA'" class="img-col-visa-oca">
+                  <img class="card-img-visa-oca" [src]="'assets/img/' + store.highestDiscount.acquirer.toLowerCase() + '.svg'">
                 </ion-col>
               </ion-row>
             </div>

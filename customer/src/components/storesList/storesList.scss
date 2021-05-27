@@ -2,25 +2,53 @@ storeslist {
   display: flex;
   flex: 1;
   .store-active-promotion{
-    width: 30% !important;
-    max-width: 30% !important;
+    width: 6rem !important;
+    max-width: 6rem !important;
     letter-spacing: 0.05rem;
   }
-  .card-discount-not-prom{
-    height: 2rem;
-    border-radius: 1em !important;
-    width: 90% !important;
-    max-width: 90% !important;
-    letter-spacing: 0.05rem;
-  }
-  .card-discount-col{
+  .card-discount-col-large{
     height: 2rem;
     text-align: center !important;
     letter-spacing: 0.05rem;
-    border-radius: 1em !important;
-    width: 45% !important;
-    max-width: 45% !important;
-    background-color: #FCE363 !important;
+    border-radius: 0.5rem !important;
+    max-width: 12rem !important;
+    background-color: #F9E3D9 !important;
+    color: #FF580A !important;
+    font-size: 1.2rem !important;
+    white-space: nowrap !important;
+    margin-left: 0.7rem !important;
+  }
+  .card-discount-col-short{
+    height: 2rem;
+    text-align: center !important;
+    letter-spacing: 0.05rem;
+    border-radius: 0.5rem !important;
+    max-width: 6.5rem !important;
+    background-color: #F9E3D9 !important;
+    color: #FF580A !important;
+    font-size: 1.2rem !important;
+    white-space: nowrap !important;
+    margin-left: 0.7rem !important;
+  }
+  .img-col-cards{
+    width: 3rem !important;
+    max-width: 3rem !important;
+  }
+  .img-col-visa-oca{
+    width: 2.5rem !important;
+    max-width: 2.5rem !important;
+  }
+  .card-img{
+    height: 1.4rem;
+    width: 5rem !important;
+    max-width: 5rem !important;
+    margin-top: 0.25rem !important;
+  }
+  .card-img-visa-oca{
+    height: 1.2rem !important;
+    width: 5rem !important;
+    max-width: 5rem !important;
+    margin-top: 0.25rem !important;
   }
   .cards-container {
     margin-top: 0;

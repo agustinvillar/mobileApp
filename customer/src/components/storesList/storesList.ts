@@ -27,14 +27,14 @@ export class StoresListComponent {
   }
 
   getStoreHighestDiscount(){
-    let highestDiscount = {
-      acquirer: "",
-      discountPercent: 0,
-      issuer: "",
-      number: "",
-    };
     for (let i = 0; i < this.stores.length; i++) {
       const store = this.stores[i];
+      let highestDiscount = {
+        acquirer: "",
+        discountPercent: 0,
+        issuer: "",
+        number: "",
+      };
       if(store.cardDiscounts){
         for (let n = 0; n < store.cardDiscounts.length; n++) {
           const cardDiscount = store.cardDiscounts[n];
