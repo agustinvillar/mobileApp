@@ -18,7 +18,7 @@ export class StoresListComponent {
     this.user = this.userProvider.getCurrentUser();
   }
 
-  ngAfterViewInit(){
+  ngAfterViewInit() {
     this.getStoreHighestDiscount();
   }
 
@@ -26,7 +26,7 @@ export class StoresListComponent {
     this.storeClicked.emit(store);
   }
 
-  getStoreHighestDiscount(){
+  getStoreHighestDiscount() {
     for (let i = 0; i < this.stores.length; i++) {
       const store = this.stores[i];
       let highestDiscount = {
@@ -35,13 +35,14 @@ export class StoresListComponent {
         issuer: "",
         number: "",
       };
-      if(store.cardDiscounts){
+      if (store.cardDiscounts) {
         for (let n = 0; n < store.cardDiscounts.length; n++) {
           const cardDiscount = store.cardDiscounts[n];
-          if(Number(cardDiscount.discountPercent) > Number(highestDiscount.discountPercent))
+          if (Number(cardDiscount.discountPercent) >= Number(highestDiscount.discountPercent)) {
             highestDiscount = cardDiscount;
+          }
         }
-        store.highestDiscount = highestDiscount;
+        store.highestDiscounts = store.cardDiscounts.filter((d => { return d.discountPercent == highestDiscount.discountPercent }));
       }
     }
   }
