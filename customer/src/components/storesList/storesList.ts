@@ -17,8 +17,33 @@ export class StoresListComponent {
   constructor(private userProvider: UserProvider) {
     this.user = this.userProvider.getCurrentUser();
   }
-  
+
+  ngAfterViewInit() {
+    this.getStoreHighestDiscount();
+  }
+
   emit(store: Store) {
     this.storeClicked.emit(store);
+  }
+
+  getStoreHighestDiscount() {
+    for (let i = 0; i < this.stores.length; i++) {
+      const store = this.stores[i];
+      let highestDiscount = {
+        acquirer: "",
+        discountPercent: 0,
+        issuer: "",
+        number: "",
+      };
+      if (store.cardDiscounts) {
+        for (let n = 0; n < store.cardDiscounts.length; n++) {
+          const cardDiscount = store.cardDiscounts[n];
+          if (Number(cardDiscount.discountPercent) >= Number(highestDiscount.discountPercent)) {
+            highestDiscount = cardDiscount;
+          }
+        }
+        store.highestDiscounts = store.cardDiscounts.filter((d => { return d.discountPercent == highestDiscount.discountPercent }));
+      }
+    }
   }
 }
