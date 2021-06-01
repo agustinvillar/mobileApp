@@ -9,15 +9,17 @@ export class ApprateProvider {
   }
 
   promptRate() {
-    this.appRate.preferences.storeAppURL = {
-      ios: '1483860480',
-      android: 'market://details?id=com.menoouy.menoouy'
-    }
-    this.appRate.preferences.simpleMode = true;
-    this.appRate.preferences.callbacks = {
-      onButtonClicked: (buttonIndex) => {
-        if (buttonIndex != 2) {
-          this.userProvider.updateRatingPrompt();
+    this.appRate.preferences = {
+      storeAppURL: {
+        ios: '1483860480',
+        android: 'market://details?id=com.menoouy.menoouy'
+      },
+      simpleMode: true,
+      callbacks: {
+        onButtonClicked: (buttonIndex) => {
+          if (buttonIndex != 2) {
+            this.userProvider.updateRatingPrompt();
+          }
         }
       }
     }

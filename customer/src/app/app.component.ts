@@ -96,6 +96,7 @@ export class MyApp {
   subscription: Subscription;
   newsSubscription: Subscription;
   isOAuthLogin: boolean = false;
+  cityRepeat: number = 1;
 
   public pages = [
     {
@@ -237,7 +238,7 @@ export class MyApp {
     });
     this.events.subscribe('user:logout', () => {
       const error: ErrorLog = {
-        userId: this.user?this.user.name:null,
+        userId: this.user ? this.user.name : null,
         page: "appComponents",
         function: "mainFlow",
         module: "mobileApp",
@@ -365,8 +366,8 @@ export class MyApp {
           this.userProvider.setCurrentUser(user);
           this.getCurrentCity(user);
           this.userProvider.updateCurrentDevice(this.device.manufacturer, this.device.model);
-          
-          if (this.firstLoadCheck) {                            
+
+          if (this.firstLoadCheck) {
             this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
               if (res && res.length > 0) {
                 if (this.subscription) this.subscription.unsubscribe();
@@ -382,21 +383,21 @@ export class MyApp {
           } catch (e) {
           }
           if (this.firstLoad) {
-            this.firstLoad = false;            
+            this.firstLoad = false;
             this.categoryProvider.init();
             this.userProvider.registerCurrentSession();
 
             if (await this.commonCodeProvider.isLocationAuthorized()) {
-              await this.settingsProvider.getHomeLists({ 
-                city: user.currentCity, 
-                department: user.currentDepartment 
+              await this.settingsProvider.getHomeLists({
+                city: user.currentCity,
+                department: user.currentDepartment
               });
             }
 
             let bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
               let storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
                 if (res && res.length > 0 && sto && sto.length > 0) {
-                  this.userProvider.bookingChecks(true);                  
+                  this.userProvider.bookingChecks(true);
                   this.events.subscribe('IntervalOneMinute', () => {
                     this.userProvider.bookingChecks(true);
                   });
@@ -404,7 +405,7 @@ export class MyApp {
                   if (storeSubscription) storeSubscription.unsubscribe();
                 }
               })
-            });            
+            });
           } else {
             if (!this.isMorose(user)) {
               this.user = user;
@@ -496,16 +497,21 @@ export class MyApp {
   }
 
   async getCurrentCity(user: User) {
-    try {
-      await this.userProvider.updateUserPosition();
-      const { lat, long } = this.userProvider.getCurrentUser();
-      const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
-      user.currentCity = result[0].locality;
-      user.currentDepartment = result[0].administrativeArea;
-      this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
-    } catch (error) {
-      console.log(error);
+    let time = 1000 * 60 * 5;
+    if (this.cityRepeat == 1) {
+      this.cityRepeat++;
+      time = 100;
     }
+    setTimeout(async () => {
+      try {
+        await this.userProvider.updateUserPosition();
+        const { lat, long } = this.userProvider.getCurrentUser();
+        const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+        user.currentCity = result[0].locality;
+        user.currentDepartment = result[0].administrativeArea;
+        this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
+      } catch (error) { }
+    }, time);
   }
 
   async checkVersionCompatibility() {
@@ -869,7 +875,7 @@ export class MyApp {
   proceedOpenPage(page) {
     let pageTitle = page.title.replace(/\s/g, "");
     this.analyticsProvider.logButtonClicked('mn_menuOption_' + pageTitle, 'MENU');
-    if(page.title === MOBILE_PAGE_TITLES.HELP_TITLE) {
+    if (page.title === MOBILE_PAGE_TITLES.HELP_TITLE) {
       this.nav.push(page.component, { 'fromHome': true });
     } else if (page.title === MOBILE_PAGE_TITLES.CONTACT_TITLE) {
       this.goToLiveService();
