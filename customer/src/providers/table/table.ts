@@ -309,7 +309,7 @@ export class TableProvider {
       data.tableOpening.tableDiscounts = this.commonCodeProvider.cloneArray(data.tableFamily.tableDiscounts);
       for (let discount of data.tableOpening.tableDiscounts) {
         if (discount.type == Enums.tableDiscounts.PERCENT) {
-          discount.calculated = data.totalToPay * (discount.number / 100)
+          discount.calculated = this.commonCodeProvider.roundNumberTwoDecimals(data.totalToPay * (discount.number / 100))
         }
         else discount.calculated = discount.number;
         tableDiscounts += discount.calculated;
