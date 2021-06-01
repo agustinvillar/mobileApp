@@ -429,7 +429,8 @@ export class PayTACheckoutPage {
       const checkTime = await this.checkTime();
       this.isBooking ?
         this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
-        this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
+        (this.marketPlace ? this.analyticsProvider.logButtonClicked('mn_confirmPaymentMarket', 'PAY_TA_CHECKOUT') :
+         this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT'));
 
       if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
         this.takeAwayOpening.takeAwayHour = this.orderHour;
@@ -503,7 +504,7 @@ export class PayTACheckoutPage {
     }
   }
 
-  addCard() {
+  callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
     modal.onDidDismiss(data => {
       if (data && data.cards) {
@@ -513,6 +514,17 @@ export class PayTACheckoutPage {
       this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
+  }
+
+  addCard() {
+    if (!this.cards.length) {
+      setTimeout(() => {
+        this.swalProvider.showCardAddInfo(() => {
+          this.callAddCardModal()
+        });
+      }, 100);
+    
+    } else this.callAddCardModal();
   }
 
   calculateTotalToPay() {

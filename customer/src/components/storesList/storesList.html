@@ -27,7 +27,7 @@
             <ion-row *ngIf="!store.canIopen" class="card-badge-container">
               <ion-badge color="border-color">cerrado</ion-badge>
             </ion-row>
-            <ion-row *ngIf="store.canIopen && store.isNew" class="card-badge-container">
+            <ion-row *ngIf="store.canIopen && store.isNew && (!store.rating || store.rating == 0)" class="card-badge-container">
               <ion-badge color="primary">nuevo</ion-badge>
             </ion-row>
 
@@ -54,16 +54,18 @@
                     Cupón ${{ store.activeCoupon.discountNumber }} descuento
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="store.activePromotion" class="margin-sm-bottom">
-                  <ion-col>
-                    {{ store.activePromotion.discount }} descuento
+                <ion-row class="margin-sm-bottom">
+                  <ion-col *ngIf="store.activePromotion" class="store-active-promotion">
+                    {{ store.activePromotion.discount }} OFF
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="navigation && (navigation==0 || navigation==1) && store.activeGift && !store.activePromotion && !store.activeCoupon" class="margin-sm-bottom">
+                <ion-row
+                  *ngIf="navigation && (navigation==0 || navigation==1) && store.activeGift && !store.activePromotion && !store.activeCoupon"
+                  class="margin-sm-bottom">
                   <ion-col>Plato de regalo</ion-col>
                 </ion-row>
               </div>
-              
+
               <ion-row>
                 <ion-col class="img-col">
                   <img src="assets/icon/map_description_icon_dark.svg">
@@ -78,26 +80,26 @@
                 </ion-col>
                 <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
                   <span *ngIf="user && user.locationProvided !== false">
-                    a {{ store.distanceFromUser | number:'1.1-1'}} km, 
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km,
                   </span>
                   {{ store.neighborhood ? store.neighborhood.name : store.city }}
                 </ion-col>
                 <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
                   <span *ngIf="user && user.locationProvided !== false">
-                    a {{ store.distanceFromUser | number:'1.1-1'}} km, 
+                    a {{ store.distanceFromUser | number:'1.1-1'}} km,
                   </span>
                   {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                 </ion-col>
                 <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
                   <span *ngIf="user && user.locationProvided !== false">
-                    a {{store.distanceFromUser * 1000}} m, 
+                    a {{store.distanceFromUser * 1000}} m,
                   </span>
                   , {{ store.neighborhood ? store.neighborhood.name : store.city }}
                 </ion-col>
                 <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
                   <span *ngIf="user && user.locationProvided !== false">
-                    a {{store.distanceFromUser * 1000}} m, 
-                  </span>            
+                    a {{store.distanceFromUser * 1000}} m,
+                  </span>
                   {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
                 </ion-col>
               </ion-row>
@@ -108,6 +110,40 @@
                 <ion-col>
                   {{ store.speciality }}
                 </ion-col>
+              </ion-row>
+              <ion-row *ngIf="store.highestDiscounts && store.highestDiscounts.length > 0">
+                <ng-container *ngIf="store.highestDiscounts[0].discountPercent > 0">
+                  <ion-col class="card-discount-col-large"
+                    *ngIf="!store.activePromotion && store.highestDiscounts[0].issuer.length > 6">
+                    <div class="div-discount-data">{{ store.highestDiscounts[0].discountPercent }}%
+                      {{ store.highestDiscounts[0].issuer }}</div>
+                  </ion-col>
+                  <ion-col class="card-discount-col-large"
+                    *ngIf="store.activePromotion && store.highestDiscounts[0].issuer.length > 6">
+                    <div class="div-discount-data">+{{ store.highestDiscounts[0].discountPercent }}%
+                      {{ store.highestDiscounts[0].issuer }}</div>
+                  </ion-col>
+                  <ion-col class="card-discount-col-short"
+                    *ngIf="!store.activePromotion && store.highestDiscounts[0].issuer.length <= 6">
+                    <div class="div-discount-data">{{ store.highestDiscounts[0].discountPercent }}%
+                      {{ store.highestDiscounts[0].issuer }}</div>
+                  </ion-col>
+                  <ion-col class="card-discount-col-short"
+                    *ngIf="store.activePromotion && store.highestDiscounts[0].issuer.length <= 6">
+                    <div class="div-discount-data">+{{ store.highestDiscounts[0].discountPercent }}%
+                      {{ store.highestDiscounts[0].issuer }}</div>
+                  </ion-col>
+                  <ng-container *ngFor="let highestDiscount of store.highestDiscounts">
+                    <ion-col *ngIf="highestDiscount.acquirer == 'MASTER CARD'" class="img-col-cards">
+                      <img class="card-img" [src]="'assets/img/' + highestDiscount.acquirer.toLowerCase() + '.svg'">
+                    </ion-col>
+                    <ion-col *ngIf="highestDiscount.acquirer == 'VISA' || highestDiscount.acquirer == 'OCA'"
+                      class="img-col-visa-oca">
+                      <img class="card-img-visa-oca"
+                        [src]="'assets/img/' + highestDiscount.acquirer.toLowerCase() + '.svg'">
+                    </ion-col>
+                  </ng-container>
+                </ng-container>
               </ion-row>
             </div>
           </ion-label>

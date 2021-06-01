@@ -60,9 +60,7 @@ export class RecommendedItemsComponent {
               let store = storesWithCustomMenu.find(s=>{return s.id == recommended.storeId});
               let menu = await this.itemProvider.evaluateRestoMenu(recommended.storeId, this.userProvider.getNavigation());
               for (let n = 0; n < menu.categories.length; n++) {
-                const mc = menu.categories[n];
-                console.log(mc.catId)
-                console.log(recommended.categoryId);
+                const mc = menu.categories[n];                                
               }
               let cat = menu.categories.find(mc=> { return mc.catId == recommended.categoryId});
               if (cat && cat.promotions && cat.promotions.activated && cat.promotions.table && (this.isTable || this.isBooking))
@@ -119,9 +117,7 @@ export class RecommendedItemsComponent {
               let store = storesWithCustomMenu.find(s=>{return s.id == recommended.storeId});
               let menu = await this.itemProvider.evaluateRestoMenu(recommended.storeId, this.userProvider.getNavigation());
               for (let n = 0; n < menu.categories.length; n++) {
-                const mc = menu.categories[n];
-                console.log(mc.catId)
-                console.log(recommended.categoryId);
+                const mc = menu.categories[n];                                
               }
               let cat = menu.categories.find(mc=> { return mc.catId == recommended.categoryId});
               if (cat && cat.promotions && cat.promotions.activated && cat.promotions.table && (this.isTable || this.isBooking))
@@ -177,7 +173,7 @@ export class RecommendedItemsComponent {
   }
 
   calculatePriceIfDiscount(item, promotion) {
-    if (item.promotions && item.promotions.activated && item.promotions.table && ((!this.isTakeAway && (this.isBooking || this.isTable)) || (this.isTakeAway && (this.isBooking || this.isTable)) || (!this.isTakeAway && !this.isBooking && !this.isMarket))) {
+    if (item.promotions && item.promotions.activated && item.promotions.table && ((this.isBooking || this.isTable) || (!this.isTakeAway && !this.isBooking && !this.isMarket && !this.isTable))) {
       item.discountApplied = true;
       item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
       item.priceWithDiscountTA = item.priceTA;
@@ -195,7 +191,7 @@ export class RecommendedItemsComponent {
       item.priceWithDiscount = item.price;
       item.priceWithDiscountMarket = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
     }
-    else if (promotion && promotion.table && ((!this.isTakeAway && (this.isBooking || this.isTable)) || (this.isTakeAway && (this.isBooking || this.isTable)) || (!this.isTakeAway && !this.isBooking && !this.isMarket && !this.isTable))) {
+    else if (promotion && promotion.table && (this.isBooking || this.isTable) || (!this.isTakeAway && !this.isBooking && !this.isMarket && !this.isTable)) {
       item.discountApplied = true;
       item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
       item.priceWithDiscountTA = item.priceTA;

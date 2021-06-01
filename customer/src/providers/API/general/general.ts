@@ -18,18 +18,22 @@ export class GeneralProvider {
     private storage: Storage,
     private commonProvider: CommonCodeProvider
   ) {
-    this.getServerTime().then(time => {
-      this.serverTime = time;
-      this.commonProvider.setInterval(() => {
-        this.getServerTime().then(time => {
-          this.serverTime = time;
-        });
-      }, 1000 * 60);
-    });
+    try{
+      this.getServerTime().then(time => {
+        this.serverTime = time;
+        this.commonProvider.setInterval(() => {
+          this.getServerTime().then(time => {
+            this.serverTime = time;
+          });
+        }, 1000 * 60);
+      });
+    }catch(err){
+
+    }
   }
 
   getCalculatedTime() {
-    return moment(this.serverTime, "YYYY-MM-DD HH:mm:ss");
+    return this.serverTime?moment(this.serverTime, "YYYY-MM-DD HH:mm:ss"):null;
   }
 
   getServerTime() {
