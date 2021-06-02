@@ -27,7 +27,8 @@
             <ion-row *ngIf="!store.canIopen" class="card-badge-container">
               <ion-badge color="border-color">cerrado</ion-badge>
             </ion-row>
-            <ion-row *ngIf="store.canIopen && store.isNew && (!store.rating || store.rating == 0)" class="card-badge-container">
+            <ion-row *ngIf="store.canIopen && store.isNew && (!store.rating || store.rating == 0)"
+              class="card-badge-container">
               <ion-badge color="primary">nuevo</ion-badge>
             </ion-row>
 
@@ -134,15 +135,24 @@
                       {{ store.highestDiscount.issuer }}</div>
                   </ion-col>
                   <ng-container *ngIf="store.highestDiscount.acquirers.length > 1">
-                    <ng-container *ngFor="let acquirer of store.highestDiscount.acquirers">
-                      <ion-col *ngIf="acquirer == 'MASTER CARD'" class="img-col-cards multiple-margin">
-                        <img class="card-img" [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
-                      </ion-col>
-                      <ion-col *ngIf="acquirer == 'VISA' || acquirer == 'OCA'"
-                        class="img-col-visa-oca">
-                        <img class="card-img-visa-oca"
-                          [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
-                      </ion-col>
+                    <ng-container *ngFor="let acquirer of store.highestDiscount.acquirers; let i = index">
+                      <ng-container *ngIf="i>0">
+                        <ion-col *ngIf="acquirer == 'MASTER CARD'" class="img-col-cards multiple-margin">
+                          <img class="card-img" [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                        </ion-col>
+                        <ion-col *ngIf="acquirer == 'VISA' || acquirer == 'OCA'"
+                          class="img-col-visa-oca multiple-margin-visa">
+                          <img class="card-img-visa-oca" [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                        </ion-col>
+                      </ng-container>
+                      <ng-container *ngIf="i == 0">
+                        <ion-col *ngIf="acquirer == 'MASTER CARD'" class="img-col-cards">
+                          <img class="card-img" [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                        </ion-col>
+                        <ion-col *ngIf="acquirer == 'VISA' || acquirer == 'OCA'" class="img-col-visa-oca">
+                          <img class="card-img-visa-oca" [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                        </ion-col>
+                      </ng-container>
                     </ng-container>
                   </ng-container>
                   <ng-container *ngIf="store.highestDiscount.acquirers.length == 1">
@@ -150,10 +160,8 @@
                       <ion-col *ngIf="acquirer == 'MASTER CARD'" class="img-col-cards">
                         <img class="card-img" [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
                       </ion-col>
-                      <ion-col *ngIf="acquirer == 'VISA' || acquirer == 'OCA'"
-                        class="img-col-visa-oca">
-                        <img class="card-img-visa-oca"
-                          [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                      <ion-col *ngIf="acquirer == 'VISA' || acquirer == 'OCA'" class="img-col-visa-oca">
+                        <img class="card-img-visa-oca" [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
                       </ion-col>
                     </ng-container>
                   </ng-container>
