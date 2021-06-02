@@ -1150,24 +1150,34 @@ ion-segment {
 
     .title {
       width: 80%;
-      margin-top: 10%!important;
+      margin-top: 10% !important;
       font-size: 2rem;
-      font-weight:bolder!important;
+      font-weight: bolder !important;
     }
 
     .swal-content1 {
       justify-content: center;
-      max-width: 60%!important;
-      margin-top: 10%!important;
+      max-width: 60% !important;
+      margin-top: 10% !important;
     }
 
     .swal-content2 {
       justify-content: center;
       padding-left: 5%;
-      padding-right:5%;
-      margin-top: 10%!important;
-      font-weight:bolder;
+      padding-right: 5%;
+      margin-top: 10% !important;
+      font-weight: bolder;
     }
+  }
+
+  #inputSwalCopyButton {
+    background: none;
+    color: inherit;
+    border: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    outline: inherit;
   }
 
 
