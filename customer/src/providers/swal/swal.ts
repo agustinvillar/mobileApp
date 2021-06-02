@@ -325,8 +325,9 @@ export class SwalProvider {
                 <div class='swal-code-copy'>
                   <ion-col class='swal-code-copy-col1'>${content}</ion-col>
                   <ion-col class='swal-code-copy-col2'>
-                    <button id='inputSwalCopyButton' type='button role='button></button>
+                    <button id='inputSwalCopyButton' style='none' type='button role='button>
                     <img src='assets/icon/copy_icon.svg'>
+                    </button>
                   </ion-col>
                 </div>
               </ion-row>
