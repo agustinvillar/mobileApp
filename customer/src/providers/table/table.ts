@@ -146,9 +146,9 @@ export class TableProvider {
 
       //fee
       totalToPay += this.getFee(tableOpening);
-
-      tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - (discounts.clientDiscount + tableDiscounts));
-      tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - (discounts.surchargeDiscount + tableDiscounts));
+   
+      tableOpening.totalPaidByClient = this.commonCodeProvider.setTotal(totalToPay - (discounts.clientDiscount + tableDiscounts));
+      tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.setTotal(totalToPay - (discounts.surchargeDiscount + tableDiscounts));
       return tableOpening.totalPaidByClient;
     } catch (e) {
       console.log(e);
@@ -213,8 +213,8 @@ export class TableProvider {
       //fee
       totalToPay += this.getFee(payingTable);
 
-      payingTable.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - (discounts.clientDiscount + tableDiscounts));
-      payingTable.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - (discounts.surchargeDiscount + tableDiscounts));
+      payingTable.totalPaidByClient = this.commonCodeProvider.setTotal(totalToPay - (discounts.clientDiscount + tableDiscounts));
+      payingTable.totalToPayWithSurcharge = this.commonCodeProvider.setTotal(totalToPay - (discounts.surchargeDiscount + tableDiscounts));
       await this.calculateTableFamilyTotal(family, false);
 
       return payingTable.totalPaidByClient;
@@ -255,7 +255,6 @@ export class TableProvider {
 
   getItemsAmount(tableOpening: TableOpening): number {
     if (!tableOpening.orders && !this.currentTableFamily.hasActiveBookOrders) return 0;
-
     let totalToPay = 0;
     tableOpening.orders.forEach((order: Order) => {
       if (order.items.length > 0 && this.orderTaken(order)) {
@@ -307,15 +306,23 @@ export class TableProvider {
     let tableDiscounts = 0;
     if (data.tableFamily.tableDiscounts) {
       data.tableOpening.tableDiscounts = this.commonCodeProvider.cloneArray(data.tableFamily.tableDiscounts);
-      for (let discount of data.tableOpening.tableDiscounts) {
+      tableDiscounts = this.calculateTableDiscounts(data.tableOpening, data.totalToPay);
+    }
+    return tableDiscounts;
+  }
+
+  calculateTableDiscounts(tableOpening, totalToPay) {
+    let tableDiscounts = 0;
+    if (tableOpening.tableDiscounts) {
+      for (let discount of tableOpening.tableDiscounts) {
         if (discount.type == Enums.tableDiscounts.PERCENT) {
-          discount.calculated = this.commonCodeProvider.roundNumberTwoDecimals(data.totalToPay * (discount.number / 100))
+          discount.calculated = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay * (discount.number / 100))
         }
         else discount.calculated = discount.number;
         tableDiscounts += discount.calculated;
       }
     }
-    return tableDiscounts;
+    return this.commonCodeProvider.roundNumberTwoDecimals(tableDiscounts);
   }
 
   async getCardDiscounts(data: {
@@ -1105,7 +1112,7 @@ export class TableProvider {
       tableFamily: this.currentTableFamily,
       tableOpening: table,
     });
-    return Boolean(totalToPay > 0 || (table.offerCupon && table.discountAmmount) || this.zeroOrdersPayment(table, this.currentTableFamily));
+    return Boolean(totalToPay > 0 || (table.offerCupon && table.discountAmmount) || this.zeroOrdersPayment(table, this.currentTableFamily) || this.checkForTableDiscountZeroPayment(table));
   }
 
   zeroOrdersPayment(payingTable: TableOpening, tableFamily: TableOpeningFamily): boolean {
@@ -1113,12 +1120,21 @@ export class TableProvider {
       tableFamily.tableOpenings.filter(table => !table.closed) : [payingTable];
 
     for (const tableOpening of tables) {
-      if (this.getItemsAmount(tableOpening) > 0) return false;
+      if (this.checkForOnlyExtras(tableOpening) > 0) return false;
       for (const order of tableOpening.orders) {
         if (order.status !== Enums.orderStatus.Cancelado) return true;
       }
     }
     return false;
+  }
+
+  checkForOnlyExtras(tableOpening) {
+    return this.getItemsAmount(tableOpening);
+  }
+
+  checkForTableDiscountZeroPayment(tableOpening) {
+    let itemTotal = this.getItemsAmount(tableOpening);
+    return itemTotal > 0 && (itemTotal - this.calculateTableDiscounts(tableOpening, itemTotal)) <= 0;
   }
 
   async updateOrdersTransaction(tableOpeningId: string, tableFamilyId: string) {

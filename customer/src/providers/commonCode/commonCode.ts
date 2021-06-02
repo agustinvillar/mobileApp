@@ -198,13 +198,13 @@ export class CommonCodeProvider {
       requestAnimation = window.requestAnimationFrame,
       start = dateNow(),
       stop,
-      intervalFunc = function() {
+      intervalFunc = function () {
         dateNow() - start < delay || (start += delay, callback());
         stop || requestAnimation(intervalFunc)
       }
     requestAnimation(intervalFunc);
     return {
-      clear: function() { stop = 1 }
+      clear: function () { stop = 1 }
     }
   }
 
@@ -214,12 +214,12 @@ export class CommonCodeProvider {
       requestAnimation = window.requestAnimationFrame,
       start = dateNow(),
       stop,
-      timeoutFunc = function() {
+      timeoutFunc = function () {
         dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
       };
     requestAnimation(timeoutFunc);
     return {
-      clear: function() { stop = 1 }
+      clear: function () { stop = 1 }
     }
   }
 
@@ -376,6 +376,12 @@ export class CommonCodeProvider {
 
   roundNumberTwoDecimals(num: any): number {
     return Number(num.toFixed(2)) || 0;
+  }
+
+  setTotal(num) {
+    num = this.roundNumberTwoDecimals(num);
+    if (num < 0) return 0;
+    return num;
   }
 
   getFirstWord(text) {
