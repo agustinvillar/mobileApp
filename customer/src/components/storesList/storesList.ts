@@ -30,19 +30,23 @@ export class StoresListComponent {
     for (let i = 0; i < this.stores.length; i++) {
       const store = this.stores[i];
       let highestDiscount = {
-        acquirer: "",
+        acquirers: [],
         discountPercent: 0,
         issuer: "",
         number: "",
       };
       if (store.cardDiscounts) {
         for (let n = 0; n < store.cardDiscounts.length; n++) {
-          const cardDiscount = store.cardDiscounts[n];
-          if (Number(cardDiscount.discountPercent) >= Number(highestDiscount.discountPercent)) {
-            highestDiscount = cardDiscount;
+          const cd = store.cardDiscounts[n];
+          if (Number(cd.discountPercent) >= Number(highestDiscount.discountPercent)) {
+            highestDiscount.issuer = cd.issuer;
+            highestDiscount.discountPercent = cd.discountPercent;
+            if(!highestDiscount.acquirers.find(hd=>{ return hd == cd.acquirer}))
+              highestDiscount.acquirers.push(cd.acquirer);
+            highestDiscount.number = cd.number;
           }
         }
-        store.highestDiscounts = store.cardDiscounts.filter((d => { return d.discountPercent == highestDiscount.discountPercent }));
+        store.highestDiscount = highestDiscount;
       }
     }
   }

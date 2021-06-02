@@ -111,37 +111,51 @@
                   {{ store.speciality }}
                 </ion-col>
               </ion-row>
-              <ion-row *ngIf="store.highestDiscounts && store.highestDiscounts.length > 0">
-                <ng-container *ngIf="store.highestDiscounts[0].discountPercent > 0">
+              <ion-row *ngIf="store.highestDiscount">
+                <ng-container *ngIf="store.highestDiscount.discountPercent > 0">
                   <ion-col class="card-discount-col-large"
-                    *ngIf="!store.activePromotion && store.highestDiscounts[0].issuer.length > 6">
-                    <div class="div-discount-data">{{ store.highestDiscounts[0].discountPercent }}%
-                      {{ store.highestDiscounts[0].issuer }}</div>
+                    *ngIf="!store.activePromotion && store.highestDiscount.issuer.length > 6">
+                    <div class="div-discount-data">{{ store.highestDiscount.discountPercent }}%
+                      {{ store.highestDiscount.issuer }}</div>
                   </ion-col>
                   <ion-col class="card-discount-col-large"
-                    *ngIf="store.activePromotion && store.highestDiscounts[0].issuer.length > 6">
-                    <div class="div-discount-data">+{{ store.highestDiscounts[0].discountPercent }}%
-                      {{ store.highestDiscounts[0].issuer }}</div>
+                    *ngIf="store.activePromotion && store.highestDiscount.issuer.length > 6">
+                    <div class="div-discount-data">+{{ store.highestDiscount.discountPercent }}%
+                      {{ store.highestDiscount.issuer }}</div>
                   </ion-col>
                   <ion-col class="card-discount-col-short"
-                    *ngIf="!store.activePromotion && store.highestDiscounts[0].issuer.length <= 6">
-                    <div class="div-discount-data">{{ store.highestDiscounts[0].discountPercent }}%
-                      {{ store.highestDiscounts[0].issuer }}</div>
+                    *ngIf="!store.activePromotion && store.highestDiscount.issuer.length <= 6">
+                    <div class="div-discount-data">{{ store.highestDiscount.discountPercent }}%
+                      {{ store.highestDiscount.issuer }}</div>
                   </ion-col>
                   <ion-col class="card-discount-col-short"
-                    *ngIf="store.activePromotion && store.highestDiscounts[0].issuer.length <= 6">
-                    <div class="div-discount-data">+{{ store.highestDiscounts[0].discountPercent }}%
-                      {{ store.highestDiscounts[0].issuer }}</div>
+                    *ngIf="store.activePromotion && store.highestDiscount.issuer.length <= 6">
+                    <div class="div-discount-data">+{{ store.highestDiscount.discountPercent }}%
+                      {{ store.highestDiscount.issuer }}</div>
                   </ion-col>
-                  <ng-container *ngFor="let highestDiscount of store.highestDiscounts">
-                    <ion-col *ngIf="highestDiscount.acquirer == 'MASTER CARD'" class="img-col-cards">
-                      <img class="card-img" [src]="'assets/img/' + highestDiscount.acquirer.toLowerCase() + '.svg'">
-                    </ion-col>
-                    <ion-col *ngIf="highestDiscount.acquirer == 'VISA' || highestDiscount.acquirer == 'OCA'"
-                      class="img-col-visa-oca">
-                      <img class="card-img-visa-oca"
-                        [src]="'assets/img/' + highestDiscount.acquirer.toLowerCase() + '.svg'">
-                    </ion-col>
+                  <ng-container *ngIf="store.highestDiscount.acquirers.length > 1">
+                    <ng-container *ngFor="let acquirer of store.highestDiscount.acquirers">
+                      <ion-col *ngIf="acquirer == 'MASTER CARD'" class="img-col-cards multiple-margin">
+                        <img class="card-img" [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                      </ion-col>
+                      <ion-col *ngIf="acquirer == 'VISA' || acquirer == 'OCA'"
+                        class="img-col-visa-oca">
+                        <img class="card-img-visa-oca"
+                          [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                      </ion-col>
+                    </ng-container>
+                  </ng-container>
+                  <ng-container *ngIf="store.highestDiscount.acquirers.length == 1">
+                    <ng-container *ngFor="let acquirer of store.highestDiscount.acquirers">
+                      <ion-col *ngIf="acquirer == 'MASTER CARD'" class="img-col-cards">
+                        <img class="card-img" [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                      </ion-col>
+                      <ion-col *ngIf="acquirer == 'VISA' || acquirer == 'OCA'"
+                        class="img-col-visa-oca">
+                        <img class="card-img-visa-oca"
+                          [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                      </ion-col>
+                    </ng-container>
                   </ng-container>
                 </ng-container>
               </ion-row>
