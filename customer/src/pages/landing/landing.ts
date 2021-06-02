@@ -21,7 +21,8 @@ import { AboutPage } from '../about/about';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
 import { Subscription } from 'rxjs';
-
+import { SelectLocationPage } from '../selectLocation/selectLocation';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
@@ -35,13 +36,15 @@ export class LandingPage {
   recommendedItems: Item[];
   lists: HomeList[] = [];
   listSubs: Subscription;
+  
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
-    public tableProvider: TableProvider,  private storeProvider: StoreProvider, private settingsProvider: SettingsProvider
+    public tableProvider: TableProvider,  private storeProvider: StoreProvider, 
+    private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider
   ) {
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -49,11 +52,16 @@ export class LandingPage {
         this.blockBook = false;
       });
     }
+    this.checkCity();
     this.getHomeData();
   }
 
-  async getHomeData() {   
-    this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => this.lists = lists);
+  async getHomeData() {  
+    await this.loadingProvider.present(); 
+    this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
+      this.lists = lists;
+     this.loadingProvider.dismiss();
+    });
   }
 
   async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
@@ -152,6 +160,25 @@ export class LandingPage {
       }
     })
 
+  }
+
+  async checkCity() {
+    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+      if (this.userProvider.isLocationChecked()) return;
+      
+      const locationAuth = await this.commonCodeProvider.isLocationAuthorized();    
+      const user = this.userProvider.getCurrentUser();
+      if (user) this.userProvider.setLocationProvided(locationAuth);
+  
+      if (!locationAuth) {
+        this.modalCtrl.create(SelectLocationPage).present();
+      } else if (!user && !this.lists.length) {
+        await this.loadingProvider.present();
+        const userCityData = await this.userProvider.getGuestCityData();
+        await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
+        await this.loadingProvider.dismiss();
+      }
+    }
   }
 
   async booking() {

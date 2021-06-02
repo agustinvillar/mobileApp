@@ -33,14 +33,14 @@ export class SettingPage {
   newPassword: string;
   confirmPassword: string;
   updatePassword: boolean = false;
-  subscription:Subscription;
+  subscription: Subscription;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public logProvider: LogProvider, private loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider,
-    public commonCodeProvider:CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider
   ) {
     events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu')
@@ -81,7 +81,7 @@ export class SettingPage {
 
       this.settingsForm = formBuilder.group({
         email: new FormControl(this.user.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-        name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),       
+        name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
         currentPassword: new FormControl(''),
         newPassword: new FormControl('', Validators.compose([Validators.pattern(passRegex)])),
         confirmPassword: new FormControl(''),
@@ -98,10 +98,10 @@ export class SettingPage {
     menu.swipeEnable(true);
     this.checkIfUploadedPhoto();
   }
-  ionViewWillLeave(){
+  ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if(this.subscription) this.subscription.unsubscribe();
+    if (this.subscription) this.subscription.unsubscribe();
   }
 
 
@@ -109,7 +109,7 @@ export class SettingPage {
     this.nav.push(ResetpasswordPage);
   }
 
-  validateForm() {    
+  validateForm() {
     let controls = this.settingsForm.controls;
 
     if (controls.newPassword.value) {
@@ -139,17 +139,17 @@ export class SettingPage {
 
     if (!this.currentPassword) { throw ("Ingrese su contraseña actual") }
 
-    if(!controls.currentPassword.valid || this.currentPassword == "") 
+    if (!controls.currentPassword.valid || this.currentPassword == "")
       throw "La contraseña actual debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
-   
-    if(!controls.newPassword.valid) 
+
+    if (!controls.newPassword.valid)
       throw "La nueva contraseña debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
 
     if (this.newPassword != this.confirmPassword)
       throw "Las contraseñas no coinciden";
 
-    if(this.newPassword == this.currentPassword)
-      throw "La nueva contraseña no puede ser igual a la antigua"; 
+    if (this.newPassword == this.currentPassword)
+      throw "La nueva contraseña no puede ser igual a la antigua";
   }
 
   async save() {
@@ -184,7 +184,7 @@ export class SettingPage {
   }
 
   async uploadUserPhoto() {
-    this.loadingProvider.present();    
+    this.loadingProvider.present();
     const file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
     const supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
 
@@ -195,9 +195,9 @@ export class SettingPage {
 
     try {
       for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
-        let path = '/images/' + new Date().getTime() +'_'+ selectedFile.name;
-        let iRef = firebase.storage().ref().child(path);    
-        
+        let path = '/images/' + new Date().getTime() + '_' + selectedFile.name;
+        let iRef = firebase.storage().ref().child(path);
+
         const snapshot = await iRef.put(selectedFile);
         this.user.photoUrl = await snapshot.ref.getDownloadURL();
         this.user.photoIsLoaded = true;
@@ -214,7 +214,7 @@ export class SettingPage {
     try {
       const cards = await this.paymentProvider.deleteCardConfirm(card);
       if (cards !== false) this.cards = cards;
-    } catch(e) {
+    } catch (e) {
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -230,12 +230,23 @@ export class SettingPage {
     this.loadingProvider.dismiss();
   }
 
-  addCard() {
+  callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
     return modal.present();
   }
-  
+
+  addCard() {
+    if (!this.cards || !this.cards.length) {
+      setTimeout(() => {
+        this.swalProvider.showCardAddInfo(() => {
+          this.callAddCardModal()
+        });
+      }, 100);
+
+    } else this.callAddCardModal();
+  }
+
   removePhoto(user) {
     user.photoUrl = DEFAULT_AVATAR;
     user.photoIsLoaded = false;
@@ -271,7 +282,7 @@ export class SettingPage {
       }
     });
     if (!swal.value) return;
-    
+
     this.loadingProvider.present();
     this.events.publish("user:logout");
   }

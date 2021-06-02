@@ -115,6 +115,7 @@ import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
+import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -253,7 +254,8 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
-    PromoStoresPage
+    PromoStoresPage,
+    SelectLocationPage
   ],
   imports: [
     HttpModule,
@@ -361,7 +363,8 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
-    PromoStoresPage
+    PromoStoresPage,
+    SelectLocationPage
   ],
   providers: [
     LocationAccuracy,

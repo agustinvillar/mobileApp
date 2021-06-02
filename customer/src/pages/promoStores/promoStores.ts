@@ -44,7 +44,6 @@ export class PromoStoresPage {
         market: this.marketPlace
       });
     }
-    await this.loadingProvider.dismiss();
   }
 
   storesMap() {

@@ -200,7 +200,7 @@ export class StoreProvider {
     let menus;
     const db = firebase.firestore();
     const doc = db.collection('restoMenu').doc(storeId);
-    return new Promise((resolve, reject) => {
+    return new Promise<RestoMenu>((resolve, reject) => {
       doc.get().then(doc => {
         if (doc.data()) {
           menus = doc.data().restoMenu;

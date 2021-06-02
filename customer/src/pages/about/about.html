@@ -6,47 +6,83 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div class="main-content">
-    <ion-slides loop="true" [autoplay]="store.resizedPhotos && store.resizedPhotos.length > 1 ? 3000 : false"
-      [pager]="store.resizedPhotos && store.resizedPhotos.length > 1"
-      *ngIf="store.resizedPhotos && store.resizedPhotos.length > 0"
-      [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }">
-      <ion-slide *ngFor="let photo of store.resizedPhotos"
-        [ngStyle]="{'background-image': 'url(' + photo.resized + ')'}">
-        <ion-row class="slide-header">
-          <ion-col>
-            <h1>{{ store.name}}</h1>
-          </ion-col>
-          <ion-col class="unset-grow">
-            <img (tap)="openPhotosModal()" src="assets/icon/open_img_icon.svg" tappable>
-          </ion-col>
-        </ion-row>
-        <ion-row *ngIf="user" class="slide-main">
-          <ion-col class="unset-grow">
-            <ion-icon name="ios-heart-outline" class="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"
-              tappable></ion-icon>
-            <ion-icon name="ios-heart" color="primary" class="iconHeart" (click)="bookmark(store)"
-              [hidden]="!store.isFav" tappable></ion-icon>
-          </ion-col>
-          <ion-col class="unset-grow">                
-            <simple-chip *ngIf="store.activeCoupon" [text]="'Cupón'"></simple-chip>
-            <simple-chip 
-              *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift"
-              [text]="'Plato de regalo'"
-            ></simple-chip>
-          </ion-col>
-        </ion-row>
-        <ion-row class="slide-pre-footer">
-          <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-          <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
-            class="info-badge" color="danger">
-            sin disponibilidad
-          </ion-badge>          
-        </ion-row>
-        <ion-row class="slide-footer">
+    <ng-container *ngIf="store.resizedPhotos && store.resizedPhotos.length > 1">
+      <ion-slides loop="true" autoplay="3000" pager="true"
+        [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }">
+        <ion-slide *ngFor="let photo of store.resizedPhotos"
+          [ngStyle]="{'background-image': 'url(' + photo.resized + ')'}">
+          <ion-row class="slide-header">
+            <ion-col>
+              <h1>{{ store.name}}</h1>
+            </ion-col>
+            <ion-col class="unset-grow">
+              <img (tap)="openPhotosModal()" src="assets/icon/open_img_icon.svg" tappable>
+            </ion-col>
+          </ion-row>
+          <ion-row *ngIf="user" class="slide-main">
+            <ion-col class="unset-grow">
+              <ion-icon name="ios-heart-outline" class="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"
+                tappable></ion-icon>
+              <ion-icon name="ios-heart" color="primary" class="iconHeart" (click)="bookmark(store)"
+                [hidden]="!store.isFav" tappable></ion-icon>
+            </ion-col>
+            <ion-col class="unset-grow">
+              <simple-chip *ngIf="store.activeCoupon" [text]="'Cupón'"></simple-chip>
+              <simple-chip *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift"
+                [text]="'Plato de regalo'"></simple-chip>
+            </ion-col>
+          </ion-row>
+          <ion-row class="slide-pre-footer">
+            <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
+            <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+              class="info-badge" color="danger">
+              sin disponibilidad
+            </ion-badge>
+          </ion-row>
+          <ion-row class="slide-footer">
 
-        </ion-row>
-      </ion-slide>
-    </ion-slides>
+          </ion-row>
+        </ion-slide>
+      </ion-slides>
+    </ng-container>
+    <ng-container *ngIf="store.resizedPhotos && store.resizedPhotos.length == 1">
+      <ion-slides [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }">
+        <ion-slide *ngFor="let photo of store.resizedPhotos"
+          [ngStyle]="{'background-image': 'url(' + photo.resized + ')'}">
+          <ion-row class="slide-header">
+            <ion-col>
+              <h1>{{ store.name}}</h1>
+            </ion-col>
+            <ion-col class="unset-grow">
+              <img (tap)="openPhotosModal()" src="assets/icon/open_img_icon.svg" tappable>
+            </ion-col>
+          </ion-row>
+          <ion-row *ngIf="user" class="slide-main">
+            <ion-col class="unset-grow">
+              <ion-icon name="ios-heart-outline" class="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"
+                tappable></ion-icon>
+              <ion-icon name="ios-heart" color="primary" class="iconHeart" (click)="bookmark(store)"
+                [hidden]="!store.isFav" tappable></ion-icon>
+            </ion-col>
+            <ion-col class="unset-grow">
+              <simple-chip *ngIf="store.activeCoupon" [text]="'Cupón'"></simple-chip>
+              <simple-chip *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift"
+                [text]="'Plato de regalo'"></simple-chip>
+            </ion-col>
+          </ion-row>
+          <ion-row class="slide-pre-footer">
+            <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
+            <ion-badge *ngIf="isOpen && !store.hasAvailability && isOpen && navigation!=2 && navigation!=3"
+              class="info-badge" color="danger">
+              sin disponibilidad
+            </ion-badge>
+          </ion-row>
+          <ion-row class="slide-footer">
+
+          </ion-row>
+        </ion-slide>
+      </ion-slides>
+    </ng-container>
 
     <div *ngIf="!store.resizedPhotos || store.resizedPhotos.length == 0"
       [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }" class="no-image-cover">
@@ -64,10 +100,8 @@
         </ion-col>
         <ion-col class="unset-grow">
           <simple-chip *ngIf="store.activeCoupon" [text]="'Cupón'"></simple-chip>
-          <simple-chip 
-          *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift"
-          [text]="'Plato de regalo'"
-          ></simple-chip>
+          <simple-chip *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift"
+            [text]="'Plato de regalo'"></simple-chip>
         </ion-col>
       </ion-row>
       <ion-row class="slide-footer">
@@ -92,8 +126,7 @@
       <div *ngIf="infoFilter == filters.info" class="info-container">
         <div class="store-info">
           <ion-row class="promotions-row">
-            <div
-              *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift">
+            <div *ngIf="navigation!=null && navigation!=undefined && navigation==0 && store.activeGift">
               <ion-chip>
                 <ion-label>{{ store.activeGift.description }} </ion-label>
               </ion-chip>
@@ -376,8 +409,8 @@
 
       <div *ngIf="infoFilter == filters.menu" class="menu-container">
         <recommendedItems *ngIf="menu.length && navigation != 0" [stores]="[store]" [options]="recommendedOptions"
-          [isTakeAway]="navigation == 2" [isBooking]="navigation == 0"
-          [isMarket]="navigation == 3">
+          [isTakeAway]="navigation == 2" [isBooking]="navigation == 0" [isMarket]="navigation == 3"
+          [isTable]="navigation == 1">
         </recommendedItems>
         <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm"
           (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()"
@@ -402,11 +435,16 @@
                   {{ category.name }}
                 </ion-col>
                 <ion-col class="background-category"
-                  [ngStyle]="{ 'background-image':'url(../'+ category.fileName +')' }"
-                  item-left>
+                  [ngStyle]="{ 'background-image':'url(../'+ category.fileName +')' }" item-left>
                 </ion-col>
               </ion-row>
               <div>
+                <ion-col
+                  *ngIf="category.promotion && category.promotion.activated && category.promotion.table && (navigation == 1 || navigation == 0)">
+                  <ion-chip color="primary" outline="true">
+                    <ion-label>{{ category.promotion.discount }} de descuento</ion-label>
+                  </ion-chip>
+                </ion-col>
                 <ion-col
                   *ngIf="category.promotion && category.promotion.activated && category.promotion.takeAway && navigation == 2">
                   <ion-chip color="primary" outline="true">
@@ -435,11 +473,9 @@
                     ${{ item.priceWithDiscount }}
                   </ion-col>
                 </ng-container>
-                <ng-container *ngIf="navigation == 0">                  
-                  <ion-col 
-                    *ngIf="!store.notShowPriceBooking"
-                    [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
-                  >
+                <ng-container *ngIf="navigation == 0">
+                  <ion-col *ngIf="!store.notShowPriceBooking"
+                    [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'">
                     ${{ item.price }}
                   </ion-col>
                   <ion-col class="item-price" *ngIf="!store.notShowPriceBooking && item.price > item.priceWithDiscount">
@@ -471,28 +507,22 @@
                       <div class="store-description">
                         <ion-row>
                           <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
-                          <ion-col
-                            *ngIf="!item.priceTA || item.priceTA<=0" 
-                            [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
-                          >
+                          <ion-col *ngIf="!item.priceTA || item.priceTA<=0"
+                            [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'">
                             ${{ item.price | roundNumberPipe:2 }}
                           </ion-col>
-                          <ion-col
-                            *ngIf="item.priceTA && item.priceTA>0" 
-                            [ngClass]="item.priceTA > item.priceWithDiscountTA ? 'item-original-price' : 'item-price'"
-                          >
+                          <ion-col *ngIf="item.priceTA && item.priceTA>0"
+                            [ngClass]="item.priceTA > item.priceWithDiscountTA ? 'item-original-price' : 'item-price'">
                             ${{ item.priceTA | roundNumberPipe:2 }}
                           </ion-col>
                           <ion-col class="item-price"
-                            *ngIf="item.price > item.priceWithDiscount && (!item.priceTA || item.priceTA<=0)"
-                          >
+                            *ngIf="item.price > item.priceWithDiscount && (!item.priceTA || item.priceTA<=0)">
                             ${{ item.priceWithDiscount | roundNumberPipe:2 }}
                           </ion-col>
                           <ion-col class="item-price"
-                            *ngIf="item.priceTA > item.priceWithDiscountTA && (item.priceTA && item.priceTA > 0)"
-                          >
+                            *ngIf="item.priceTA > item.priceWithDiscountTA && (item.priceTA && item.priceTA > 0)">
                             ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}
-                          </ion-col>                          
+                          </ion-col>
                         </ion-row>
                       </div>
                     </ion-label>
@@ -523,17 +553,14 @@
                       <div class="store-description">
                         <ion-row>
                           <ion-col>{{ item.description | trimStringPipe: DESCRIPTION_LIMIT }}</ion-col>
-                          <ion-col
-                            *ngIf="item.priceTA && item.priceTA>0" 
-                            [ngClass]="item.priceTA > item.priceWithDiscountMarket ? 'item-original-price' : 'item-price'"
-                          >
+                          <ion-col *ngIf="item.priceTA && item.priceTA>0"
+                            [ngClass]="item.priceTA > item.priceWithDiscountMarket ? 'item-original-price' : 'item-price'">
                             ${{ item.priceTA }}
                           </ion-col>
                           <ion-col class="item-price"
-                            *ngIf="item.priceTA > item.priceWithDiscountMarket && (item.priceTA && item.priceTA > 0)"
-                          >
+                            *ngIf="item.priceTA > item.priceWithDiscountMarket && (item.priceTA && item.priceTA > 0)">
                             ${{ item.priceWithDiscountMarket | roundNumberPipe:2 }}
-                          </ion-col>                         
+                          </ion-col>
                         </ion-row>
                       </div>
                     </ion-label>

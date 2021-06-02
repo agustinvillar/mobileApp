@@ -118,19 +118,19 @@ export class SelectBookingPage {
           return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
       });
       if (this.bookingFilter == this.filters.futuras) {
-        this.filteredBookings.sort(function(a, b) {
+        this.filteredBookings.sort(function (a, b) {
           if (a.bookingDate > b.bookingDate) { return 1 }
           if (a.bookingDate < b.bookingDate) { return -1 }
           return 0;
         })
       } else {
-        this.filteredBookings.sort(function(a, b) {
+        this.filteredBookings.sort(function (a, b) {
           if (a.bookingDate > b.bookingDate) { return -1 }
           if (a.bookingDate < b.bookingDate) { return 1 }
           return 0;
         })
       }
-      this.filteredBookings.sort(function(a, b) {
+      this.filteredBookings.sort(function (a, b) {
         if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
         return 0;
       });
@@ -201,11 +201,11 @@ export class SelectBookingPage {
       if (res.isEditing) {
         this.loadingProvider.dismiss();
         return this.swalProvider.showIsEditingError();
-      } 
+      }
 
       if (
-        booking.bookingState == Enums.bookingStatus.Cancelada || 
-        booking.bookingState == Enums.bookingStatus.Caducada || 
+        booking.bookingState == Enums.bookingStatus.Cancelada ||
+        booking.bookingState == Enums.bookingStatus.Caducada ||
         booking.bookingState == Enums.bookingStatus.asistida
       ) {
         this.loadingProvider.present();
@@ -235,9 +235,9 @@ export class SelectBookingPage {
 
         if (swal.value) {
           this.loadingProvider.present();
-          try {            
+          try {
             const store: Store = await this.storeProvider.getStoreAsync(booking.store.id);
-            
+
             await this.paymentProvider.refundBooking(booking.id);
             await this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store);
             this.orderProvider.cancelBookingOrders(booking);
@@ -247,9 +247,9 @@ export class SelectBookingPage {
 
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
             this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.CANCELED_BOOKING, null, null);
-            
+
             this.modalCtrl.create(ModalCancelledPage, { type: 'booking' }).present();
-          } catch(e) {
+          } catch (e) {
             this.swalProvider.showInfo(SWAL_BOOKING_CANCEL_ERROR, 'error');
           }
           this.loadingProvider.dismiss();
@@ -286,7 +286,7 @@ export class SelectBookingPage {
           await this.bookingsProvider.addBookinShareCode(booking.id, code);
           this.showBookingCode(code);
         }
-      } catch(e) {
+      } catch (e) {
         this.showCantCanelSwal();
       }
       this.loadingProvider.dismiss();
@@ -302,6 +302,7 @@ export class SelectBookingPage {
     let btn2 = document.getElementById("inputSwalCopyButton");
     btn2.addEventListener("click", () => {
       cordova.plugins.clipboard.copy(code);
+      this.swalProvider.showInfo('Código copiado!', 'info', 1200, false);
     });
   }
 
@@ -334,19 +335,19 @@ export class SelectBookingPage {
     });
     if (!swal.value) return;
 
-    this.loadingProvider.present();    
+    this.loadingProvider.present();
     try {
       const usr = this.userProvider.getCurrentUser();
       await this.bookingsProvider.replaceUserShareCode(
-        swal.value, 
-        this.userProvider.getUid(), 
-        usr.name, 
+        swal.value,
+        this.userProvider.getUid(),
+        usr.name,
         usr.email
       );
       this.swalProvider.showInfo(BOOKING_JOIN_SUCCESS, 'success');
     } catch (err) {
       this.swalProvider.showInfo(err, 'error');
-    }    
+    }
     this.loadingProvider.dismiss();
   }
 }
