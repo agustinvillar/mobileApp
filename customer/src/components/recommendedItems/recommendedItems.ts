@@ -78,7 +78,7 @@ export class RecommendedItemsComponent {
             }
             else{
               let store = await this.stores.find(s => s.id == recommended.storeId);
-              recommended.categoryStore = await store.categoryStore.find(c => c.id == recommended.categoryId);
+              recommended.categoryStore = store.categoryStore ? await store.categoryStore.find(c => c.id == recommended.categoryId) : null;
               if (recommended.promotions && recommended.promotions.activated)
                 promotions = recommended.promotions
               else if (recommended.categoryStore && recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated && recommended.categoryStore.promotions.table && ((!this.isTakeAway && (this.isBooking || this.isTable)) || (this.isTakeAway && (this.isBooking || this.isTable)) || (!this.isTakeAway && !this.isBooking && !this.isMarket && !this.isTable)))
@@ -135,7 +135,7 @@ export class RecommendedItemsComponent {
             }
             else{
               let store = await this.stores.find(s => s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
-              recommended.categoryStore = await store.categoryStore.find(c => c.id == recommended.categoryId);
+              recommended.categoryStore = store && store.categoryStore ? await store.categoryStore.find(c => c.id == recommended.categoryId) : null;
               if (recommended.promotions && recommended.promotions.activated)
                 promotions = recommended.promotions
               else if (recommended.categoryStore && recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated && recommended.categoryStore.promotions.table && ((!this.isTakeAway && (this.isBooking || this.isTable)) || (this.isTakeAway && (this.isBooking || this.isTable)) || (!this.isTakeAway && !this.isBooking && !this.isMarket && !this.isTable)))
