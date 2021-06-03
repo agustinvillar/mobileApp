@@ -27,7 +27,7 @@ storeslist {
           padding: 0.4rem 0.6rem;
           text-transform: uppercase;
           font-family: Poppins-Regular;
-          font-size: 1.2rem;
+          font-size: 1.1rem;
           letter-spacing: 0.05rem;
         }
 
@@ -36,6 +36,7 @@ storeslist {
           padding-top: 0.5rem;
 
           .badge {
+            font-size: 1.2rem;
             width: 100%;
             margin: 0.8rem 0;
           }
@@ -101,7 +102,7 @@ storeslist {
                   display: inline-block;
                   margin-left: 0.3rem;
                   width: auto;
-                  height: 1.1rem;
+                  height: 1rem;
                   vertical-align: middle;
                 }
               }
