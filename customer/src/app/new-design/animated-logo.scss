@@ -139,6 +139,15 @@
     animation: rotate 1600ms ease-in-out infinite;
   }
 
+  .fade-out .logo-scale,
+  .fade-out .letter,
+  .fade-out .tools-holder {
+    opacity: 0;
+    -webkit-transition-duration: 1250ms;
+    -o-transition-duration: 1250ms;
+    transition-duration: 1250ms;
+  }
+
   @keyframes scaleDown {
     0% {
       transform: scale(10);
