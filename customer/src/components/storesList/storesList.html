@@ -122,7 +122,10 @@
 
                 <ion-col class="cards-col">
                   <ng-container *ngFor="let acquirer of store.highestDiscount.acquirers">
-                    <img [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'">
+                    <img 
+                      *ngIf="promoCards.indexOf(acquirer) !== -1"
+                      [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'"
+                    >
                   </ng-container>
                 </ion-col>
               </ion-row>

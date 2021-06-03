@@ -96,3 +96,9 @@ export enum StoreIntegration {
     DELISOFT_2 = "Delisoft 2",
     ICG = "ICG",
 } 
+
+export enum PromoCards {
+    MASTER_CARD = "MASTER CARD",
+    VISA = "VISA",
+    OCA = "OCA",
+}
