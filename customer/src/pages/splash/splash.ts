@@ -9,6 +9,7 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 export class SplashPage {
   readonly ANIMATION_MIN_TIME = 2300;
   readonly ANIMATION_MAX_TIME = 30000;
+  readonly ANIMATION_FADE_OUT_TIME = 1000;
 
   animationPlayed: boolean = false;
   appLoaded: boolean = false;
@@ -41,8 +42,12 @@ export class SplashPage {
   }
 
   hideAnimation() {    
-    if (this.appLoaded && this.animationPlayed) {
-      this.viewCtrl.dismiss();      
+    if (this.appLoaded && this.animationPlayed) {      
+      setTimeout(() => {
+        this.viewCtrl.dismiss(null, null, { animate: false });  
+      }, this.ANIMATION_FADE_OUT_TIME);
+
+      if (this.$target) this.$target.classList.add('fade-out');
     }
   }
 }

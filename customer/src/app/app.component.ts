@@ -257,7 +257,7 @@ export class MyApp {
       });
     });
 
-    this.modalCtrl.create(SplashPage).present();
+    this.modalCtrl.create(SplashPage).present({ animate: false });
   }
 
   hideSplashAnimation() {
