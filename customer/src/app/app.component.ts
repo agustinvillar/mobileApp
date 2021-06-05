@@ -382,30 +382,48 @@ export class MyApp {
             this.msgService.initializeFirebase(user.id);
           } catch (e) {
           }
+
           if (this.firstLoad) {
-            this.firstLoad = false;
-            this.categoryProvider.init();
-            this.userProvider.registerCurrentSession();
-
-            if (await this.commonCodeProvider.isLocationAuthorized()) {
-              await this.settingsProvider.getHomeLists({
-                city: user.currentCity,
-                department: user.currentDepartment
-              });
-            }
-
-            let bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
-              let storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
-                if (res && res.length > 0 && sto && sto.length > 0) {
-                  this.userProvider.bookingChecks(true);
-                  this.events.subscribe('IntervalOneMinute', () => {
+            try {
+              this.firstLoad = false;
+              this.categoryProvider.init();
+              this.userProvider.registerCurrentSession();
+  
+              if (await this.commonCodeProvider.isLocationAuthorized()) {
+                await this.settingsProvider.getHomeLists({
+                  city: user.currentCity,
+                  department: user.currentDepartment
+                });
+              } else if (this.commonCodeProvider.isBrowser()) { // for browser debugging
+                await this.settingsProvider.getHomeLists({
+                  city: user.currentCity || 'Montevideo',
+                  department: user.currentDepartment  || 'Montevideo'
+                });
+              }
+  
+              let bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+                let storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
+                  if (res && res.length > 0 && sto && sto.length > 0) {
                     this.userProvider.bookingChecks(true);
-                  });
-                  if (bookingSubscription) bookingSubscription.unsubscribe();
-                  if (storeSubscription) storeSubscription.unsubscribe();
-                }
-              })
-            });
+                    this.events.subscribe('IntervalOneMinute', () => {
+                      this.userProvider.bookingChecks(true);
+                    });
+                    if (bookingSubscription) bookingSubscription.unsubscribe();
+                    if (storeSubscription) storeSubscription.unsubscribe();
+                  }
+                })
+              });
+            } catch (e) {
+              const error: ErrorLog = {
+                error: JSON.stringify(user),
+                page: "app.component",
+                function: "mainFlow",
+                module: "mobileApp",
+                type: 'First Load Error'
+              }
+              this.logProvider.addError(error);
+            } 
+            this.hideSplashAnimation();
           } else {
             if (!this.isMorose(user)) {
               this.user = user;
@@ -423,8 +441,6 @@ export class MyApp {
           }
         }
       }
-
-      this.hideSplashAnimation();
     });
   }
 
