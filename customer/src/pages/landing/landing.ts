@@ -57,10 +57,8 @@ export class LandingPage {
   }
 
   async getHomeData() {  
-    await this.loadingProvider.present(); 
     this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
       this.lists = lists;
-     this.loadingProvider.dismiss();
     });
   }
 
