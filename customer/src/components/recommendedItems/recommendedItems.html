@@ -1,24 +1,30 @@
 <div class="recommended-container">
-  <ion-row *ngIf="options.mainTitle">
-    <ion-col>
-      <h2>{{ options.mainTitle }}</h2>
-    </ion-col>
-  </ion-row>
-
   <ng-container *ngIf="!recommendedItems || !recommendedItems.length; else showRecommended">
-    <ion-row class="recommended-row">
-      <ion-col *ngFor="let i of [].constructor(3)">
-        <div class="recommended-img-div">   
-          <skeletonBox [height]="'10vh'" [borderRadius]="'8px'"></skeletonBox>
-        </div>
-        <skeletonBox [width]="'60%'" [margin]="'0.8rem 0'"></skeletonBox>
-        <skeletonBox [margin]="'0.8rem 0'"></skeletonBox>
-        <skeletonBox [width]="'30%'" [margin]="'0.8rem 0'"></skeletonBox>
-      </ion-col>
-    </ion-row>
+    <ng-container *ngIf="options.showSkeleton">
+      <ion-row *ngIf="options.mainTitle">
+        <ion-col>
+          <h2>{{ options.mainTitle }}</h2>
+        </ion-col>
+      </ion-row>
+      <ion-row class="recommended-row">
+        <ion-col *ngFor="let i of [].constructor(3)">
+          <div class="recommended-img-div">   
+            <skeletonBox [height]="'10vh'" [borderRadius]="'8px'"></skeletonBox>
+          </div>
+          <skeletonBox [width]="'60%'" [margin]="'0.8rem 0'"></skeletonBox>
+          <skeletonBox [margin]="'0.8rem 0'"></skeletonBox>
+          <skeletonBox [width]="'30%'" [margin]="'0.8rem 0'"></skeletonBox>
+        </ion-col>
+      </ion-row>
+    </ng-container>
   </ng-container>
 
   <ng-template #showRecommended>
+    <ion-row *ngIf="options.mainTitle">
+      <ion-col>
+        <h2>{{ options.mainTitle }}</h2>
+      </ion-col>
+    </ion-row>
     <ion-row
       [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''"
       class="recommended-row" 
