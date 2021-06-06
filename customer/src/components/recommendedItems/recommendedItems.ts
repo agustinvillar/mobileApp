@@ -28,12 +28,14 @@ export class RecommendedItemsComponent {
     mainTitle?: string,
     showPrice?: boolean,
     showStore?: boolean,
-    isTA?: boolean
+    isTA?: boolean,
+    showSkeleton?: boolean
   } = {
       mainTitle: '',
       showPrice: false,
       showStore: false,
-      isTA: false
+      isTA: false,
+      showSkeleton: false
     };
   recommendedItems: Array<Item> = [];
 
