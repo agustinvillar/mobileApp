@@ -37,8 +37,10 @@ export class RecommendedItemsComponent {
     };
   recommendedItems: Array<Item> = [];
 
-  constructor(public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider,
-    public storeProvider: StoreProvider, public categoryProvider: CategoryProvider) { }
+  constructor(
+    public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider,
+    public storeProvider: StoreProvider, public categoryProvider: CategoryProvider
+  ) { }
 
   ngOnInit() {
     setTimeout(async () => {
@@ -59,9 +61,7 @@ export class RecommendedItemsComponent {
             if(storesWithCustomMenu.find(s=>{ return s.id == recommended.storeId})){
               let store = storesWithCustomMenu.find(s=>{return s.id == recommended.storeId});
               let menu = await this.itemProvider.evaluateRestoMenu(recommended.storeId, this.userProvider.getNavigation());
-              for (let n = 0; n < menu.categories.length; n++) {
-                const mc = menu.categories[n];                                
-              }
+
               let cat = menu.categories.find(mc=> { return mc.catId == recommended.categoryId});
               if (cat && cat.promotions && cat.promotions.activated && cat.promotions.table && (this.isTable || this.isBooking))
                 promotions = cat.promotions;
@@ -77,8 +77,8 @@ export class RecommendedItemsComponent {
                 promotions = store.generalPromotion;
             }
             else{
-              let store = await this.stores.find(s => s.id == recommended.storeId);
-              recommended.categoryStore = store.categoryStore ? await store.categoryStore.find(c => c.id == recommended.categoryId) : null;
+              let store = this.stores.find(s => s.id == recommended.storeId);
+              recommended.categoryStore = store.categoryStore ? store.categoryStore.find(c => c.id == recommended.categoryId) : null;
               if (recommended.promotions && recommended.promotions.activated)
                 promotions = recommended.promotions
               else if (recommended.categoryStore && recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated && recommended.categoryStore.promotions.table && ((!this.isTakeAway && (this.isBooking || this.isTable)) || (this.isTakeAway && (this.isBooking || this.isTable)) || (!this.isTakeAway && !this.isBooking && !this.isMarket && !this.isTable)))
@@ -134,8 +134,8 @@ export class RecommendedItemsComponent {
                 promotions = store.generalPromotion;
             }
             else{
-              let store = await this.stores.find(s => s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
-              recommended.categoryStore = store && store.categoryStore ? await store.categoryStore.find(c => c.id == recommended.categoryId) : null;
+              let store = this.stores.find(s => s.id == recommended.storeId && (s.generalPromotion && s.generalPromotion.activated));
+              recommended.categoryStore = store && store.categoryStore ? store.categoryStore.find(c => c.id == recommended.categoryId) : null;
               if (recommended.promotions && recommended.promotions.activated)
                 promotions = recommended.promotions
               else if (recommended.categoryStore && recommended.categoryStore.promotions && recommended.categoryStore.promotions.activated && recommended.categoryStore.promotions.table && ((!this.isTakeAway && (this.isBooking || this.isTable)) || (this.isTakeAway && (this.isBooking || this.isTable)) || (!this.isTakeAway && !this.isBooking && !this.isMarket && !this.isTable)))
