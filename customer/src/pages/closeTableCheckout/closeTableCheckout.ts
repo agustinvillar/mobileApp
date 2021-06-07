@@ -737,6 +737,8 @@ export class CloseTableCheckoutPage {
 
   callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
+    if(this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.analyticsProvider.logButtonClicked('mn_addCardGP', 'CLOSE_TABLE_CHECKOUT');
     modal.onDidDismiss(data => {
       if (data && data.cards) {
         this.cards = data.cards;
