@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
+import { PromoCards } from '../../providers/enums';
 
 @Component({
   selector: 'storesList',
@@ -12,6 +13,7 @@ export class StoresListComponent {
   @Input('title') title: string = 'Restaurantes';
   @Input('navigation') navigation: number;
   @Output() storeClicked = new EventEmitter<Store>();
+  readonly promoCards = Object.values(PromoCards);
   user: User;
 
   constructor(private userProvider: UserProvider) {
