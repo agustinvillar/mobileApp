@@ -5,7 +5,7 @@ import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
-import { UserProvider, ViewTypes } from "../../providers/user/user";
+import { GuestCityData, UserProvider, ViewTypes } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -42,9 +42,10 @@ import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
-import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
+import { Diagnostic } from 'ionic-native';
+import { LocationerrorPage } from '../locationerror/locationerror';
 
 @Component({
   selector: 'page-home',
@@ -55,8 +56,10 @@ export class HomePage {
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
   readonly RECOMMENDED_QUANTITY: number = 10;
   readonly recommendedOptions = {
-    mainTitle: "nuestras recomendaciones:",
-    showStore: true
+    mainTitle: "Nuestras recomendaciones",
+    showStore: true,
+    showPrice: true,
+    showSkeleton: true
   };
 
   // slides for slider
@@ -176,7 +179,7 @@ export class HomePage {
   itemsByStore: any;
   pageFirstLoad: boolean = true;
   marketPlace: Market;
-  reserverseGeocoderGuestResult: NativeGeocoderReverseResult[];
+  guestCityData: GuestCityData;
 
   filters = [
     {
@@ -199,7 +202,6 @@ export class HomePage {
 
   itemsSubscription: Subscription;
   loaderDelay: boolean = false;
-  guestCurrentPosition: any;
 
 
   constructor(
@@ -210,8 +212,7 @@ export class HomePage {
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
     public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams,
-    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard, private offerCuponProvider: OfferCuponProvider,
-    public nativeGeocoder: NativeGeocoder
+    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard, private offerCuponProvider: OfferCuponProvider
   ) { 
     this.viewType = this.userProvider.getNavigation();
   }
@@ -260,8 +261,16 @@ export class HomePage {
     this.keyboard.close();
   }
 
+  async checkLocationPermits(): Promise<boolean> {
+    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+      return Boolean(await Diagnostic.isLocationEnabled() && await Diagnostic.isLocationAuthorized());
+    }
+    return true;
+  }
+
   async ionViewWillEnter() {
     this.showLoader();
+
     this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");    
@@ -276,10 +285,8 @@ export class HomePage {
     this.user = this.userProvider.getCurrentUser();
     if (this.user) {
       this.getCurrentOrder();
-    }
-    else {
-      this.guestCurrentPosition = await this.geolocation.getCurrentPosition();
-      this.reserverseGeocoderGuestResult = await this.nativeGeocoder.reverseGeocode(this.guestCurrentPosition.coords.latitude, this.guestCurrentPosition.coords.longitude);
+    } else {
+      this.guestCityData = await this.userProvider.getGuestCityData();
       this.itemProvider.init();
     }
     this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
@@ -372,7 +379,7 @@ export class HomePage {
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListTakeAway', 'HOME');
     if (this.navigation === 3)
       this.analyticsProvider.logButtonClicked('mn_openRestoOnListMarket', 'HOME');
-    await this.showLoader();
+      
     if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
       this.nav.push(AboutPage, {
         store: store,
@@ -381,7 +388,6 @@ export class HomePage {
         market: this.marketPlace
       });
     }
-    this.hideLoader();
   }
 
   goToMap() {
@@ -556,12 +562,12 @@ export class HomePage {
     });
   }
 
-  async initStores() {
-    this.applyViewToRestosList();
-    this.setStoreExtraData();
-    await this.checkUserPositionAndApplyView();
-    await this.applyFilters();
-    await this.getStoresPromos();
+  async initStores() {    
+    this.applyViewToRestosList();    
+    this.setStoreExtraData();    
+    await this.checkUserPositionAndApplyView();    
+    await this.applyFilters();    
+    await this.getStoresPromos();    
     this.hideLoader();
   }
 
@@ -589,6 +595,8 @@ export class HomePage {
   }
 
   async checkUserPositionAndApplyView() {
+    if (!this.user || !this.user.locationProvided) return;
+
     this.user = this.userProvider.getCurrentUser();
 
     if (this.user) {
@@ -637,11 +645,11 @@ export class HomePage {
           }
           else {
             if (store.locality)
-              return store.isResto && this.reserverseGeocoderGuestResult[0].administrativeArea && this.reserverseGeocoderGuestResult[0].administrativeArea.toLowerCase().includes(store.locality.name.toLowerCase());
+              return store.isResto && this.guestCityData.department && this.guestCityData.department.toLowerCase().includes(store.locality.name.toLowerCase());
             else if (!store.city.name)
-              return store.isResto && (store.city == this.reserverseGeocoderGuestResult[0].locality);
+              return store.isResto && (store.city == this.guestCityData.city);
             else
-              return store.isResto && (store.city.name == this.reserverseGeocoderGuestResult[0].locality);
+              return store.isResto && (store.city.name == this.guestCityData.city);
           }
         });
         break;
@@ -662,11 +670,11 @@ export class HomePage {
           }
           else {
             if (store.locality)
-              return genericTaCondition && this.reserverseGeocoderGuestResult[0].administrativeArea && this.reserverseGeocoderGuestResult[0].administrativeArea.toLowerCase().includes(store.locality.name.toLowerCase());
+              return genericTaCondition && this.guestCityData.department && this.guestCityData.department.toLowerCase().includes(store.locality.name.toLowerCase());
             else if (!store.city.name)
-              return genericTaCondition && (store.city == this.reserverseGeocoderGuestResult[0].locality);
+              return genericTaCondition && (store.city == this.guestCityData.city);
             else
-              return genericTaCondition && (store.city.name == this.reserverseGeocoderGuestResult[0].locality);
+              return genericTaCondition && (store.city.name == this.guestCityData.city);
           }
         });
         break;
@@ -870,7 +878,7 @@ export class HomePage {
   }
 
   getStoresPromos() {
-    this.promoStores = [];
+    this.promoStores = [];    
     let allMenus = this.itemProvider.getAllMenus();
     let allPreloadedMenus = this.itemProvider.getAllPreloadedMenus();
     let storeMenu: RestoMenu;
@@ -878,17 +886,8 @@ export class HomePage {
     for (let i = 0; i < this.filteredStoreList.length; i++) {
       let storePushed = false;
       const store: Store = this.filteredStoreList[i];
-
-      // search for active coupons
-      if (this.offerCuponProvider.hasActiveCoupons(store)) {
-        this.promoStores.push(store);
-        continue;
-      }
-      if ((this.navigation == 0 || this.navigation == 1) && this.storeProvider.hasActiveValidGifts(store)) {
-         this.promoStores.push(store);
-        continue;
-      }
-
+      store.activePromotion = null;
+      
       storeMenu = allMenus.find(am => { return am.storeId == store.id });
       if (storeMenu && this.hasActiveMenu(storeMenu)) {
         if (storeMenu.restoMenuType.menuGlobalRef) {
@@ -900,47 +899,52 @@ export class HomePage {
         else if (storeMenu.restoMenuType.menuTakeAwayRef) {
           storePreloadedMenu = allPreloadedMenus.find(ap => { return ap.id == storeMenu.restoMenuType.menuTakeAwayRef.id })
         }
-        if (storePreloadedMenu) {
+        if (storePreloadedMenu) {          
+          if (store.generalPromotion && store.generalPromotion.activated && this.storeProvider.hasPromo(store.generalPromotion, this.navigation)) {
+            this.promoStores.push(store);
+            store.activePromotion = store.generalPromotion;
+            continue;
+          }
+
           let categories = [];
           for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
             const cats = storePreloadedMenu.categories[l];
-            let categoryFind = store.categoryStore.find(c => c.id == cats.catId)
-            categories.push(categoryFind);
-            if (!storePushed) {
-              for (let z = 0; z < cats.items.length; z++) {
-                const item = cats.items[z];
-                let itemFound = this.itemList.find(i => i.id == item.id);
-                if (itemFound && itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
+            if(cats.promotions && cats.promotions.storeId == store.id){
+              categories.push(cats);
+            }
+            
+            for (let z = 0; z < cats.items.length; z++) {
+              const item = cats.items[z];
+              let itemFound = this.itemList.find(i => i.id == item.id);
+              if (itemFound && itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {                
+                if (this.storeProvider.hasPromo(itemFound.promotions, this.navigation)) {
+                  storePushed = true;
                   this.promoStores.push(store);
                   store.activePromotion = itemFound.promotions;
-                  storePushed = true;
                   break;
                 }
               }
             }
+            if (storePushed) break;
           }
-          if (categories[0] && !storePushed) {
-            for (let n = 0; n < categories[0].length; n++) {
-              const cat = categories[0][n];
-              if (cat.promotions && cat.promotions.activated && cat.isActive && !storePushed) {
+
+          if (categories && !storePushed) {
+            for (let n = 0; n < categories.length; n++) {
+              const cat = categories[n];
+              if (cat.promotions && cat.promotions.activated && this.storeProvider.hasPromo(cat.promotions, this.navigation)) {
+                storePushed = true;
                 this.promoStores.push(store);
                 store.activePromotion = cat.promotions;
-                storePushed = true;
-                break;
+                break;                
               }
             }
-          }
+          }          
         }
-
-      } else if (!storePushed) {
-        for (let i = 0; i < store.categoryStore.length; i++) {
-          const category = store.categoryStore[i];
-          if (category.promotions && category.promotions.activated && category.isActive !== false) {
-            this.promoStores.push(store);
-            store.activePromotion = category.promotions;
-            storePushed = true;
-            break;
-          }
+      } else {
+        if (store.generalPromotion && store.generalPromotion.activated && this.storeProvider.hasPromo(store.generalPromotion, this.navigation)) {
+          this.promoStores.push(store);
+          store.activePromotion = store.generalPromotion;
+          continue;
         }
 
         let items: any;
@@ -948,14 +952,36 @@ export class HomePage {
         if (!storePushed) {
           for (let i = 0; i < items.length; i++) {
             const item = items[i];
-            if (item.promotions && item.promotions.activated && item.isActive) {
+            if (item.promotions && item.promotions.activated && item.isActive && this.storeProvider.hasPromo(item.promotions, this.navigation)) {              
+              storePushed = true;
               this.promoStores.push(store);
               store.activePromotion = item.promotions;
-              storePushed = true;
               break;
             }
           }
-        }
+        } 
+
+        for (let i = 0; i < store.categoryStore.length; i++) {
+          const category = store.categoryStore[i];
+          if (category.promotions && category.promotions.activated && category.isActive && this.storeProvider.hasPromo(category.promotions, this.navigation)) {
+            storePushed = true;
+            this.promoStores.push(store);
+            store.activePromotion = category.promotions;
+            break;
+          }
+        }       
+      }
+
+      if (storePushed) continue;
+
+      // search for active coupons
+      if (this.offerCuponProvider.hasActiveCoupons(store)) {
+        this.promoStores.push(store);
+        continue;
+      }
+      if ((this.navigation == 0 || this.navigation == 1) && this.storeProvider.hasActiveValidGifts(store)) {
+         this.promoStores.push(store);
+        continue;
       }
     }
     return this.promoStores;
@@ -1227,7 +1253,7 @@ export class HomePage {
     if (this.searchTerm) {
       this.searchByWord();
     }
-    if (!filterApplied) {
+    if (!filterApplied && this.user && this.user.locationProvided !== false) {
       await this.sortStoresByDistance();
     }
     this.processedStoreList = this.filteredStoreList;

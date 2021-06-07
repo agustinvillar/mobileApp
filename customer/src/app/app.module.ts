@@ -31,6 +31,7 @@ import { WheelSelector } from '@ionic-native/wheel-selector';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 import { QRScanner } from '@ionic-native/qr-scanner';
+import { newDesignModule } from './new-design/new-design.module';
 
 // import providers
 import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
@@ -110,12 +111,13 @@ import { QrScannerPage } from '../pages/qrScanner/qrScanner';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { HoursModalPage } from '../pages/hoursModal/hoursModal';
-import { ExtrasModalPage } from '../pages/extrasModal/extrasModal';
+import { ExtrasPage } from '../pages/extras/extras';
 import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
+import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -136,7 +138,6 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
-import { PipesModule } from '../pipes/pipes.module';
 import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import { Facebook } from '@ionic-native/facebook';
@@ -146,7 +147,6 @@ import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
-import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
 import { NumberVerificationPage } from '../pages/number-verification/number-verification';
@@ -160,6 +160,8 @@ import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
 import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
 import { CountryProvider } from '../providers/country/country';
+import { SkeletonBoxComponent } from '../components/skeleton/skeletonBox';
+import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -247,7 +249,7 @@ import { CountryProvider } from '../providers/country/country';
     NotificationUserAlert,
     CardsPage,
     HoursModalPage,
-    ExtrasModalPage,
+    ExtrasPage,
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
@@ -259,12 +261,13 @@ import { CountryProvider } from '../providers/country/country';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent,
     RecommendedItemsComponent,
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
-    PromoStoresPage
+    SkeletonBoxComponent,
+    PromoStoresPage,
+    SelectLocationPage
   ],
   imports: [
     HttpModule,
@@ -296,7 +299,7 @@ import { CountryProvider } from '../providers/country/country';
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
     }),
-    PipesModule
+    newDesignModule
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
@@ -360,7 +363,7 @@ import { CountryProvider } from '../providers/country/country';
     LocationerrorPage,
     CardsPage,
     HoursModalPage,
-    ExtrasModalPage,
+    ExtrasPage,
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
@@ -372,12 +375,13 @@ import { CountryProvider } from '../providers/country/country';
     ModalPayForAllPage,
     PageDebtCheckoutPage,
     TermsAndConditions,
-    ResizableImageComponent,
     RecommendedItemsComponent,
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
-    PromoStoresPage
+    SkeletonBoxComponent,
+    PromoStoresPage,
+    SelectLocationPage
   ],
   providers: [
     LocationAccuracy,
@@ -440,6 +444,7 @@ import { CountryProvider } from '../providers/country/country';
     QRScanner,
     LaunchNavigator,
     CountryProvider
+    DeliSoftProvider,
     /* import services */
   ]
 })

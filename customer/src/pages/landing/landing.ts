@@ -8,14 +8,21 @@ import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LoginPage } from '../login/login';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { TableProvider } from '../../providers/table/table';
 import { QrScannerPage } from '../qrScanner/qrScanner';
 import { App } from 'ionic-angular';
-
+import { Item } from '../../models/item';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
+import { AboutPage } from '../about/about';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
+import { Subscription } from 'rxjs';
+import { SelectLocationPage } from '../selectLocation/selectLocation';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
@@ -24,25 +31,60 @@ export class LandingPage {
   user: User;
   blockBook: boolean;
   swalInprogress: boolean = false;
-  userName: string;
+  takeAwayItems: Item[];
+  stores: Store[] = [];
+  recommendedItems: Item[];
+  lists: HomeList[] = [];
+  listSubs: Subscription;
+  
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
-    public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
-    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
-    private analyticsProvider: AnalyticsProvider, public tableProvider:TableProvider, private app:App
+    public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
+    public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
+    public tableProvider: TableProvider,  private storeProvider: StoreProvider, 
+    private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider
   ) {
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
-        this.userName = this.commonCodeProvider.getFirstWord(this.user.name);
         this.blockBook = false;
       });
     }
+    this.checkCity();
+    this.getHomeData();
   }
 
-  ionViewWillEnter() {
+  async getHomeData() {  
+    this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
+      this.lists = lists;
+    });
+  }
+
+  async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
+    try {
+      await this.loadingProvider.present();
+      action === ListAction.TakeAway ? 
+        this.userProvider.setNavigation(ViewTypes.TAKE_AWAY) : 
+        this.userProvider.setNavigation(ViewTypes.BOOKING);
+      
+      const store: Store = await this.storeProvider.getStoreById(listItem.storeId);
+      await this.loadingProvider.dismiss();
+      
+      this.navCtrl.push(AboutPage, { 
+          store: store, 
+          user: this.user,
+          immediateTA: false,
+          market: false
+      });
+    } catch (err) {
+      await this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(err, 'error');
+    }
+  }
+
+  async ionViewWillEnter() {
     this.loadingProvider.dismiss();
     let menu = this.menuCtrl.get();
     menu.swipeEnable(true);
@@ -65,13 +107,14 @@ export class LandingPage {
       menu.swipeEnable(true);
     });
     this.events.subscribe("bookingIsClose", book => {
-      let component =  this.app.getActiveNav().getActive().component
-      if(component == ModalCmp) component =  this.app.getActiveNav().getActive().data.component;
-      if (component != SelectBookingPage && component!=ModalJoinTablePage && component!=QrScannerPage) this.checkBook();
+      let component = this.app.getActiveNav().getActive().component
+      if (component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+      if (component != SelectBookingPage && component != ModalJoinTablePage && component != QrScannerPage) this.checkBook();
     });
   }
 
   ionViewWillLeave() {
+    this.listSubs.unsubscribe();
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
     this.events.unsubscribe('bookingIsClose');
@@ -79,34 +122,60 @@ export class LandingPage {
 
   async checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
-    if (
-      book && 
-      !this.tableProvider.getCurrentTableOpening() && 
-      !this.swalInprogress && this.navCtrl.getActive().component !== ModalJoinTablePage && 
-      this.navCtrl.getActive().component !== QrScannerPage
-    ) {
-      this.swalInprogress = true;
-      this.blockBook = true;
-
-      const swal = await this.swalProvider.showGeneric({
-        title: `reserva próxima`,
-        lines: [`¿deseas abrir una mesa?`],
-        type: 'info',
-        options: {
-          'showCancelButton': true,
-          'confirmButtonText': 'abrir mesa',
-          'cancelButtonText': 'volver'
-        }
-      });
-      
-      if (swal.value) {
-        let component = this.app.getActiveNav().getActive().component;
-        if(component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
-        if(!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {
-          this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
-        }
+    new Promise<null>(resolve => {
+      if (
+        book &&
+        !this.tableProvider.getCurrentTableOpening() &&
+        !this.swalInprogress && this.navCtrl.getActive().component !== ModalJoinTablePage &&
+        this.navCtrl.getActive().component !== QrScannerPage
+      ) {
+        this.swalInprogress = true;
+        this.blockBook = true;
+        setTimeout(() => {
+          this.swalProvider.showGeneric({
+            title: `reserva próxima`,
+            lines: [`¿deseas abrir una mesa?`],
+            type: 'info',
+            options: {
+              'showCancelButton': true,
+              'confirmButtonText': 'abrir mesa',
+              'cancelButtonText': 'volver'
+            }
+          }).then(swal => {
+            if (swal.value) {
+              let component = this.app.getActiveNav().getActive().component;
+              if (component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+              if (!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {
+                this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
+              }
+            }
+            this.swalInprogress = false;
+            resolve(null);
+          })
+        }, 100);
+      } else {
+        resolve(null);
       }
-      this.swalInprogress = false;
+    })
+
+  }
+
+  async checkCity() {
+    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+      if (this.userProvider.isLocationChecked()) return;
+      
+      const locationAuth = await this.commonCodeProvider.isLocationAuthorized();    
+      const user = this.userProvider.getCurrentUser();
+      if (user) this.userProvider.setLocationProvided(locationAuth);
+  
+      if (!locationAuth) {
+        this.modalCtrl.create(SelectLocationPage).present();
+      } else if (!user && !this.lists.length) {
+        await this.loadingProvider.present();
+        const userCityData = await this.userProvider.getGuestCityData();
+        await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
+        await this.loadingProvider.dismiss();
+      }
     }
   }
 

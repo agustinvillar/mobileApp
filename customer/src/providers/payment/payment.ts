@@ -64,9 +64,6 @@ export class PaymentProvider {
     this.userId = "";
     this.paymentCollection = null;
   }
-  getCurrentUser() {
-    return this.currentUser;
-  }
 
   add(
     data: {
@@ -188,7 +185,6 @@ export class PaymentProvider {
     })
   }
 
-
   getPaymentItemsFirebase(paymentId) {
     let payment;
     const db = firebase.firestore();
@@ -234,64 +230,6 @@ export class PaymentProvider {
     }
   }
 
-  getAllPaymentsByUserId(userId){
-    let pay;
-    let payments = [];
-    const db = firebase.firestore();
-    const collection = db.collection('payments');
-    let query = collection.where('userId', '==', userId).orderBy('paymentDate', 'desc')
-    return new Promise<Payment[]>((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          pay = doc.data();
-          pay.id = doc.id;
-          payments.push(pay);
-        });
-        resolve(payments);
-      });
-    });
-  }
-
-  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
-    return firebase.firestore().runTransaction(t => {
-      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
-      return t.get(tFReference.ref)
-        .then(doc => {
-          let tableFamily = doc.data();
-          for (let to of tableFamily.tableOpenings) {
-            if (to.id == toId) {
-              to.paymentId = paymentId;
-            }
-          }
-          return t.update(tFReference.ref, {
-            tableOpenings: tableFamily.tableOpenings
-          });
-        });
-    });
-  }
-
-  updateFirebaseIdTakeAwayPayment(paymentId, taId) {
-    return this.afs.doc<TakeAwayOpening>('takeAwayOpenings/' + taId).update({
-      paymentId: paymentId,
-    })
-  }
-
-  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType, entityId: string, propina?: number) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/Cash';
-      const body = {
-        Email: email,
-        Amount: amount,
-        StoreId: storeId,
-        Tipo: tipo,
-        Tip: propina ? propina : 0,
-        EntityId: entityId
-      };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.post(url, body, options).toPromise();
-    });
-  }
-
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/GetPaymentInfoForEmail';
@@ -334,6 +272,16 @@ export class PaymentProvider {
       headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
     };
     const body = data;
+    return this.http.post<any>(url, body, options).toPromise();
+  }
+
+  async payExtraZeroOrder(tableFamilyId: string, tableOpeningId: string): Promise<number> {
+    const token = await this.generalProvider.getJsonWebToken();
+    const url = API_URL + '/api/Payments/ExtraPayment';
+    const options = { 
+      headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
+    };
+    const body = { tableFamilyId, tableOpeningId };
     return this.http.post<any>(url, body, options).toPromise();
   }
 

@@ -187,7 +187,7 @@ export class PageDebtCheckoutPage {
         })
         .then(() => {
           this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-          this.tableProvider.closedTablePush(this.tableOpening);
+          this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
           this.hideLoader();
           this.dismiss();
         })
@@ -239,17 +239,20 @@ export class PageDebtCheckoutPage {
   }
 
 
-  calculateTotalToPay() {
+  async calculateTotalToPay() {
     if (this.tableFamily && (!this.tableFamily.bookingId || (this.tableFamily.bookingId && this.booking))) {
       let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
         return ord.status != Enums.orderStatus.Cancelado;
       }).length
-      if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
-        this.tableFamily.culteryPricePerHead = Number(this.store.culteryPrice);
-      }
       if (nonCanceledOrders > 0) {
-        this.tableProvider.evaluateCulteryInFamily(this.tableFamily,this.tableOpening);
-        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
+        await this.tableProvider.calculateTableTotal({
+          tableFamily: this.tableFamily,
+          tableOpening: this.tableOpening,
+          store: this.store,
+          payMethod: this.payMethod, 
+          selectedCard: this.selectedCard
+        });
+        this.totalToPay = this.tableOpening.totalPaidByClient;
       } else {
         this.totalToPay = 0;
       }

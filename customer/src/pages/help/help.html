@@ -1,16 +1,14 @@
 <ion-header no-border>
   <ion-navbar color="white" [hideBackButton] = "fromHome" mode="ios">
-    <button ion-button menuToggle>
+    <button *ngIf="fromHome" ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
     </button>    
-    <ion-title>ayuda</ion-title>
+    <ion-title>preguntas frecuentes</ion-title>
   </ion-navbar>
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>
-    <h1 text-center>Preguntas frecuentes</h1>
-   
+  <ion-grid>   
     <div class="questions-container">
       
       <div *ngFor="let question of faq" class="question-row">

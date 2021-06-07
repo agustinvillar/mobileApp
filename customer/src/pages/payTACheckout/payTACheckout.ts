@@ -39,6 +39,8 @@ import { ApprateProvider } from '../../providers/apprate/apprate';
 import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { DeliSoftProvider } from '../../providers/deliSoft/delisoft';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -55,7 +57,7 @@ export class PayTACheckoutPage {
   cart: Cart;
   takeAway: boolean;
   takeAwayOpening: TakeAwayOpening;
-  totalToPay = 0;
+  totalToPay: number = 0;
   hideDetail: boolean = true;
   payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
   tableOpening: TableOpening;
@@ -85,6 +87,7 @@ export class PayTACheckoutPage {
   discounts: Discount[];
   loadingDiscounts: boolean;
   tableNumber?: string;
+  alreadyAskedForNumber?: boolean;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -95,7 +98,7 @@ export class PayTACheckoutPage {
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
     public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider,
     private analyticsProvider: AnalyticsProvider, private appRateProvider: ApprateProvider,
-    public offerCuponProvider: OfferCuponProvider
+    public offerCuponProvider: OfferCuponProvider, public deliSoftProvider: DeliSoftProvider
   ) {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -172,7 +175,6 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-
   }
 
   ngOnInit() {
@@ -189,7 +191,7 @@ export class PayTACheckoutPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-      this.nav.push(HomePage, { market: this.marketPlace });
+      this.nav.setPages([{ page: HomeSelectorPage }, { page: HomePage, params: { market: this.marketPlace } }])
     }
   }
 
@@ -220,9 +222,7 @@ export class PayTACheckoutPage {
   async payWithCard() {
     if (this.payMethod !== Enums.PaymentType.TARJETA)
       return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
-
     await this.checkCouponUse();
-    this.loadingProvider.dismiss();
     let total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
       this.takeAwayOpening.totalToPay
       : this.takeAwayOpening.totalToPay + this.surcharge;
@@ -270,6 +270,10 @@ export class PayTACheckoutPage {
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
   }
 
+  toFixed(number) {
+    return Number(number).toFixed(2);
+  }
+
   blurEvent(ev) {
     if (ev) {
       this.platform.registerBackButtonAction(() => {
@@ -278,11 +282,11 @@ export class PayTACheckoutPage {
         }
       })
     }
-  }
+  }  
 
   async completeTakeAway(paymentId: number) {
     try {
-      this.loadingProvider.present();
+      await this.loadingProvider.present();
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
@@ -291,13 +295,14 @@ export class PayTACheckoutPage {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       const resp = await this.takeAwayProvider.registerTakeAwayOpening(this.takeAwayOpening, time);
       this.takeAwayOpening.id = resp.id;
-      const orderType = !this.isBooking ? Enums.orderType.TakeAway : Enums.orderType.Reserva;
+      const orderType: Enums.orderType = !this.isBooking ? Enums.orderType.TakeAway : Enums.orderType.Reserva;
 
       const incremental = await this.generalProvider.getServerIncremental();
       const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
 
       this.takeAwayOpening = await this.orderProvider.addOrderTa({
-        orderId: this.entityId, takeAwayOpening: this.takeAwayOpening,
+        orderId: this.entityId,
+        takeAwayOpening: this.takeAwayOpening,
         orderType: orderType,
         bookingId: this.bookingRef,
         bookingDate: this.bookingDate,
@@ -306,7 +311,8 @@ export class PayTACheckoutPage {
         time: time,
         orderNum: orderNum,
         tableNumber: this.tableNumber,
-        isMarket: this.marketPlace
+        isMarket: this.marketPlace,
+        discountsTotal: this.getTotalDiscounts()
       });
 
       await this.orderProvider.addOrderFamily({
@@ -331,14 +337,22 @@ export class PayTACheckoutPage {
         }
         this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, discountPercent, paymentId);
       }
+      if (this.deliSoftProvider.isDeliSoft1(this.store)) {
+        await this.deliSoftProvider.sendOrderToDeliSoft1({
+          orderId: this.entityId,
+          type:  !this.isBooking ? this.marketPlace ? Enums.orderType.Mercado : Enums.orderType.TakeAway : Enums.orderType.Reserva,
+          storeId: this.store.id,
+        });
+      }
+
       this.user.didTakeAway = true;
       const coupons = this.userProvider.getCurrentUser().offerCupons;
       if (coupons) { this.user.offerCupons = coupons; }
       this.userProvider.update(this.user);
       this.commonCodeProvider.buttonClickedFalse();
-      this.loadingProvider.dismiss();
       this.backToStart();
-      this.swalProvider.showInfo(this.isBooking ? msg.ORDER_CONFIRMED_BOOKING : msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
+      await this.swalProvider.showInfo(this.isBooking ? msg.ORDER_CONFIRMED_BOOKING : msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
+      this.loadingProvider.dismiss();
     } catch (e) {
       await this.revertUsedCoupon();
       this.logError('completeTakeAway', e);
@@ -349,9 +363,8 @@ export class PayTACheckoutPage {
     // fix temporal para no controlar teléfono en TA
 
     //REEMPLAZAR EN IF THIS.USER.PHONE POR THIS.USER.phoneVerified
-
     if (this.user.phone || this.immediateTA || this.marketPlace) {
-      if (this.marketPlace && this.store.marketAskTableNumber && !this.tableNumber) {
+      if (this.marketPlace && this.store.marketAskTableNumber && !this.tableNumber && !this.alreadyAskedForNumber) {
         const swal = await this.swalProvider.showGeneric({
           title: msg.SWAL_INPUT_TABLE_NUMBER,
           type: 'question',
@@ -360,7 +373,7 @@ export class PayTACheckoutPage {
             inputPlaceholder: 'Mesa',
             showCancelButton: true,
             confirmButtonText: 'confirmar',
-            cancelButtonText: 'volver',
+            cancelButtonText: 'retiro en barra',
             allowOutsideClick: false,
             allowEscapeKey: false
           }
@@ -369,7 +382,8 @@ export class PayTACheckoutPage {
           this.tableNumber = swal.value;
           this.buy();
         } else {
-          this.swalProvider.showInfo(error.ERROR_MISSING_TABLE_NUMBER, 'error');
+          this.alreadyAskedForNumber = true;
+          this.buy();
         }
       } else {
         this.buy();
@@ -395,29 +409,28 @@ export class PayTACheckoutPage {
   buy() {
     this.commonCodeProvider.clickButtonCall(async () => {
       this.loadingProvider.present();
-
       if (this.takeAwayOpening.paySurcharge) {
         if (this.cards && this.cards.length == 0) {
-          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
+          this.loadingProvider.dismiss();
           return this.swalProvider.showInfo(error.ERROR_NO_CARDS, 'error');
         }
         if (this.payMethod == undefined || this.payMethod.length == 0) {
-          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
+          this.loadingProvider.dismiss();
           return this.swalProvider.showInfo(error.ERROR_SELECT_PAYMENT_METHOD, 'error');
         }
         if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
-          this.loadingProvider.dismiss();
           this.commonCodeProvider.buttonClickedFalse();
+          this.loadingProvider.dismiss();
           return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
         }
       }
-
       const checkTime = await this.checkTime();
       this.isBooking ?
         this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
-        this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
+        (this.marketPlace ? this.analyticsProvider.logButtonClicked('mn_confirmPaymentMarket', 'PAY_TA_CHECKOUT') :
+         this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT'));
 
       if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
         this.takeAwayOpening.takeAwayHour = this.orderHour;
@@ -425,15 +438,14 @@ export class PayTACheckoutPage {
         this.takeAwayOpening.payMethod = this.payMethod;
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
         this.calculateTotalToPay();
-
-        this.takeAwayOpening.paySurcharge ?
-          this.payWithCard() :
-          this.payWithCoupon();
+        this.takeAwayOpening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
+        this.loadingProvider.dismiss();
       } else {
         if (!this.orderHour || this.orderHour == "")
           this.errorText = error.ERROR_MUST_INDICATE_TIME;
         this.commonCodeProvider.buttonClickedFalse();
         this.swalProvider.showInfo(this.errorText, 'error');
+        this.loadingProvider.dismiss();
       }
     })
   }
@@ -492,7 +504,7 @@ export class PayTACheckoutPage {
     }
   }
 
-  addCard() {
+  callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
     modal.onDidDismiss(data => {
       if (data && data.cards) {
@@ -504,20 +516,32 @@ export class PayTACheckoutPage {
     modal.present();
   }
 
+  addCard() {
+    if (!this.cards.length) {
+      setTimeout(() => {
+        this.swalProvider.showCardAddInfo(() => {
+          this.callAddCardModal()
+        });
+      }, 100);
+    
+    } else this.callAddCardModal();
+  }
+
   calculateTotalToPay() {
     this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.surcharge);
+    this.totalToPay = Number((this.takeAwayOpening.totalToPay + this.surcharge - this.getCardDiscounts()).toFixed(2));
   }
 
   checkTime() {
     return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(time => {
+      this.generalProvider.getServerTime().then(async time => {
         if (this.isBooking) {
           resolve(true);
         }
         this.errorText = "";
         let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
         if (!res.result) {
-          this.loadingProvider.dismiss();
+          await this.loadingProvider.dismiss();
           this.errorText = res.message;
         }
         resolve(res.result);
@@ -570,27 +594,41 @@ export class PayTACheckoutPage {
     this.loadingProvider.dismiss();
   }
 
-  selectCreditCard() {
-    this.loadingProvider.present();
-    this.discounts = [];
-    this.loadingDiscounts = true;
-    this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
-      this.discounts = discounts;
-      this.loadingDiscounts = false;
-      this.loadingProvider.dismiss();
-    }).catch(() => {
-      this.loadingDiscounts = false;
-      this.loadingProvider.dismiss();
-    });
+  async selectCreditCard() {
+    try {
+      this.loadingProvider.present();
+      this.discounts = [];
+      this.loadingDiscounts = true;
+      this.discounts = await this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id);
+    } catch(error) {
+      const errorLog: ErrorLog = {
+        error: JSON.stringify(error),
+        userId: this.user.email,
+        page: "PayTACheckoutPage",
+        function: "selectCreditCard SCC12",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(errorLog)
+      this.logProvider.logErrors(errorLog);
+      this.logProvider.sendErrorViaEmail(errorLog);
+    }
+    this.calculateTotalToPay();
+    this.loadingDiscounts = false;
+    this.loadingProvider.dismiss();
   }
-  totalDiscounts(): number {
-    let totalDiscounts = 0.0
+  getCardDiscounts(withVAT: boolean = true): number {
+    let totalDiscounts = 0.0;
     if (this.discounts) {
       for (const discount of this.discounts) {
-        totalDiscounts += discount.Amount;
+        if (withVAT || discount.Type !== DiscountType.IVA) { totalDiscounts += discount.Amount; }
       }
     }
     return totalDiscounts;
+  }
+
+  getTotalDiscounts(): number {
+    const totalDiscounts = Number(this.cart.discountsTotal) + Number(this.takeAwayOpening.discountAmmount) + Number(this.getCardDiscounts(false));
+    return Number(totalDiscounts.toFixed(2));
   }
 
   async checkCouponUse() {

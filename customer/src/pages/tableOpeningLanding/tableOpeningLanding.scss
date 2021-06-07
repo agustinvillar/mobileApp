@@ -7,147 +7,240 @@ page-tableopeninglanding {
     ion-grid {
       height: 100%;
       padding-top: 2rem !important;
+    }
 
-      .main-info-container {
-        flex-grow: 0.4;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        font-family: Isidora;
+    .main-info-container {
+      flex-grow: 0.4;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      font-family: Isidora;      
 
-        .title-row {
-          width: 60%;
+      .table-number-row {
+        font-family: Isidora-SemiBold;        
+      }
+      p {
+        margin-top: 0;
+        padding-right: 5%;
+      }
+    }
+
+    .main-actions-container {
+      flex-grow: 1;
+      flex-direction: column;
+      justify-content: flex-start;
+
+      .icon-col {
+        flex: 0.15;
+      }
+
+      .arrow-col {
+        flex: 0.1;
+        text-align: end;
+      }
+
+      ion-badge {
+        margin-left: 0.4rem;
+      }
+      
+      .squared-button {
+        text-transform: none;
+      }
+      .bordered-button {
+        border: solid 1px color($colors, border-color);
+      }
+    }
+
+    .footer-fixed {
+      padding: 0 0 2vh;
+
+      ion-col {
+        margin-bottom: 1.2rem;
+        padding: 0.5rem 0;
+
+        img {
+          height: 75%;
+          margin-right: 0.2rem;
+          vertical-align: middle;
         }
 
-        .store-name-row {
-          font-size: 3.5rem;
-          font-weight: 550;
-          height: 4rem;
-        }
-
-        .table-number-row {
-          font-size: 3.5rem;
-          font-weight: 700;
-        }
-
-        p {
-          margin-top: 0;
-          font-size: 1.4rem;
+        .link {
+          vertical-align: middle;
+          font-size: 1.6rem;
+          font-weight: 500;
+          color: color($colors, black);
         }
       }
 
+      .footer-divider {
+        flex-grow: unset;
+        margin: 0 1.2rem;
+        color: color($colors, black);
+      }
+    }
+
+
+    @media (min-height: 813px) {      
+      .main-info-container {
+        .store-name-row {
+          height: 4.5rem;
+          font-size: 5rem;
+        }
+        .table-number-row {
+          font-size: 5rem;
+          ion-label {
+            margin-bottom: 1rem;
+          }   
+        }
+        p {
+          margin-bottom: 1rem;
+          font-size: 1.9rem;  
+          line-height: 2.6rem;
+        }
+      }
       .main-actions-container {
-        flex-grow: 1;
-        flex-direction: column;
-        justify-content: flex-start;
+        margin-top: 0.5vh;
+        .button.squared-button {
+          margin: 2.4vh 0;
+          font-size: 1.9rem;
+          height: 6.5rem;
+        }        
+      }
 
-        .icon-col {
-          min-width: 15%;
-          max-width: 15%
+      .footer-fixed {
+        ion-col {
+          .link {
+            font-size: 1.6rem;
+          }
         }
+      }
+    }
 
-        .button-text {
-          text-align: left;
-          width: 75%;
+    @media (max-height: 812px) {
+      .main-info-container {
+        .store-name-row {
+          height: 4.5rem;
+          font-size: 4.5rem;
+        }        
+        .table-number-row {
+          font-size: 4.5rem;       
+          ion-label {
+            margin-bottom: 1rem;
+          }   
         }
-
-        .unset-grow {
-          width: 5%;
+        p {
+          margin-bottom: 1rem;    
+          font-size: 1.7rem;  
+          line-height: 2.4rem;    
         }
-
-        .button {
-          margin: 1vh 0;
-          font-weight: 500;
-        }
-
-        ion-badge {
-          margin-left: 0.4rem;
-        }
-
-        .img-width {
-          max-width: 2.5rem !important;
-        }
-
-        img {
-          max-width: 100%;
+      }
+      .main-actions-container {
+        .button.squared-button {
+          margin: 2.7vh 0;
+          font-size: 1.7rem;
+          height: 6rem;
         }
       }
 
       .footer-fixed {
-        padding: 0 0 2vh;
-
         ion-col {
-          margin-bottom: 1.2rem;
-          padding: 0.5rem 0;
-
-          img {
-            height: 75%;
-            margin-right: 0.2rem;
-            vertical-align: middle;
-          }
-
           .link {
-            vertical-align: middle;
-            font-size: 1.6rem;
-            font-weight: 500;
+            font-size: 1.5rem;
           }
-        }
-
-        .footer-divider {
-          flex-grow: unset;
-          margin: 0 1.2rem;
-          color: color($colors, primary);
         }
       }
     }
 
-    @media (max-height: 640px) {
-      ion-grid {
-        h1 {
-          font-size: 2.6rem;
+    @media (max-height: 667px) {
+      .main-info-container {
+        .store-name-row {
+          height: 3.8rem;
+          font-size: 4rem;
         }
-
+        .table-number-row {
+          font-size: 4rem;
+          ion-label {
+            margin-bottom: 0;
+          }
+        }
         p {
-          font-size: 1.2rem;
-        }
-
-        .main-actions-container {
-          .button.squared-button {
-            font-size: 1.4rem;
-            height: 5rem;
-          }
-        }
-
-        .footer-fixed {
-          ion-col {
-            .link {
-              font-size: 1.4rem;
-            }
-          }
+          margin-bottom: 1vh;
+          font-size: 1.5rem;
+          line-height: 2rem;
         }
       }
-    }
 
-    @media (max-width: 370px) {
-      .button-text {
-        text-align: left !important;
-        margin-left: 5% !important;
-      }
-    }
-
-    @media (min-width: 371px) {
-      .button-text {
-        text-align: center !important;
-        margin-left: 0% !important;
-      }
-    }
-
-    @media (min-height: 731px) {
       .main-actions-container {
-        margin-top: 2rem;
+        .button.squared-button {
+          margin: 2.2vh 0;
+          font-size: 1.5rem;
+          height: 5.5rem;
+        }
+      }
 
-        .button.action-middle-margin {
-          margin-top: 3.5rem;
+      .footer-fixed {
+        ion-col {
+          .link {
+            font-size: 1.4rem;
+          }
+        }
+      }
+    }
+
+    @media (max-height: 568px) {    
+      background: white;
+      ion-grid {
+        padding-top: 0 !important;
+      }
+
+      .main-info-container {
+        .store-name-row {
+          height: 3.5rem;
+          font-size: 3.5rem;
+        }
+        .table-number-row {
+          font-size: 3.5rem;
+          ion-label {
+            margin-bottom: 0;
+          }
+        }
+        p {
+          font-size: 1.4rem;
+          line-height: 2rem;
+        }
+      }
+
+      .main-actions-container {
+        .button.squared-button {
+          margin: 2.2vh 0;
+          font-size: 1.4rem;
+          height: 5rem;
+        }
+      }
+
+      .footer-fixed {
+        ion-col {
+          .link {
+            font-size: 1.3rem;
+          }
+        }
+      }
+    }
+
+    @media (max-width: 375px) {      
+      .main-actions-container {
+        .button-text {
+          text-align: left;
+          margin-left: 5%;
+        }
+      }
+    }
+
+    @media (min-width: 376px) {
+      .main-actions-container {
+        .button-text {
+          text-align: center;
+          margin-left: 0%;
         }
       }
     }

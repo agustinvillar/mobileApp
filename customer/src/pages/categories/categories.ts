@@ -15,7 +15,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { DEFAULT_IMG_PLACEHOLDER, CATEGORY_ROUTE, DEFAULT_ITEM_THUMB, ITEM_DESCRIPTION_LENGTH, DEFAULT_GALLERY_IMG } from '../../providers/constants';
+import { DEFAULT_IMG_PLACEHOLDER, CATEGORY_ROUTE, DEFAULT_ITEM_THUMB, ITEM_DESCRIPTION_LENGTH, DEFAULT_GALLERY_IMG, DEFAULT_CUSTOM_CAT_IMG } from '../../providers/constants';
 import { CategoryProvider } from '../../providers/category/category';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
@@ -32,7 +32,9 @@ import { PhotosmodalPage } from '../photosmodal/photosmodal';
   templateUrl: 'categories.html'
 })
 export class CategoriesPage {
+  readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
   readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  readonly DEFAULT_CUSTOM_CATEGORY_IMG: string = DEFAULT_CUSTOM_CAT_IMG;
   readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
   readonly DESCRIPTION_LIMIT: number = ITEM_DESCRIPTION_LENGTH;
   readonly STORE_PHOTOS_SIZE: number = 1400;
@@ -42,6 +44,7 @@ export class CategoriesPage {
   };
 
   store: any;
+  menuCategories: any;
   isTakeAway: boolean = false;
   isBooking: boolean;
   bookingRef: DocumentReference;
@@ -125,25 +128,27 @@ export class CategoriesPage {
           let existsInPreMenu;
           let canCollapse = this.store.collapseCategories;
           let foundCat;
+          let promotions;
           menu = this.evaluateRestoMenu();
           let categories = await this.categoryProvider.returnAllCats(this.store.id);
-          if (this.store.collapseCategories) {
-            menu.categories.forEach(cat => {
-              foundCat = categories.find(systemCat => {
-                return systemCat.id == cat.catId;
-              });
-              if (foundCat) {
-                canCollapse = canCollapse && foundCat.fileName && foundCat.fileName != '';
-              }
-            });
-          }
           this.menu = [];
+          this.menuCategories = menu.categories;
           for (let cat of menu.categories) {
+            promotions = null;
             items = [];
             category = categories.find(c => {
               return c.id == cat.catId;
             });
+            if((this.isBooking || this.tableOpeningFamily) && cat.promotions && cat.promotions.activated && cat.promotions.table)
+              promotions = cat.promotions;
+            else if((this.isTakeAway || this.immediateTA) && cat.promotions && cat.promotions.activated && cat.promotions.takeAway)
+              promotions = cat.promotions;
+            else if((this.isBooking || this.tableOpeningFamily) && this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+              promotions = this.store.generalPromotion;
+            else if((this.isTakeAway || this.immediateTA) && this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway)
+              promotions = this.store.generalPromotion;
             items = this.itemProvider.loadAllItems(items, cat.items, this.allItems, this.store);
+            this.calculatePriceIfDiscount(items, promotions);
             if (category) {
               if (items && items.length > 0) {
                 existsInPreMenu = false;
@@ -156,9 +161,9 @@ export class CategoriesPage {
                 this.menu.push({
                   id: category.id,
                   name: category.name,
-                  fileName: category.fileName ? this.categoryRoute + category.fileName : '',
+                  fileName: category.fileName ? this.categoryRoute + category.fileName : this.DEFAULT_CUSTOM_CATEGORY_IMG,
                   items: items,
-                  promotion: category.promotions ? category.promotions : null,
+                  promotion: promotions ? promotions : null,
                   collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
                 });
               }
@@ -186,37 +191,27 @@ export class CategoriesPage {
     let categories = await this.categoryProvider.returnAllCats(this.store.id);
     let foundCat;
     let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
-    categoryStoreArray = this.store.categoryStore.sort(function (a, b) {
-      let nameA = a.name.toUpperCase(); // ignore upper and lowercase
-      let nameB = b.name.toUpperCase(); // ignore upper and lowercase
-      if (nameA < nameB) {
-        return -1;
-      }
-      if (nameA > nameB) {
-        return 1;
-      }
-      return 0;
-    }).filter(cat => {
+    let promotions;
+    categoryStoreArray = this.store.categoryStore.filter(cat => {
       return cat.isActive != false;
     });
-    if (this.store.collapseCategories) {
-      categoryStoreArray.forEach(cat => {
-        foundCat = categories.find(systemCat => {
-          return systemCat.id == cat.id;
-        });
-        if (foundCat) {
-          canCollapse = canCollapse && foundCat.fileName && foundCat.fileName != '';
-          cat.fileName = foundCat.fileName;
-        }
-      });
-    }
     for (let category of categoryStoreArray) {
+      promotions = null;
+      if((this.isBooking || this.tableOpeningFamily) && category.promotions && category.promotions.activated && category.promotions.table)
+        promotions = category.promotions;
+      else if((this.isTakeAway || this.immediateTA) && category.promotions && category.promotions.activated && category.promotions.takeAway)
+        promotions = category.promotions;
+      else if((this.isBooking || this.tableOpeningFamily) && this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+        promotions = this.store.generalPromotion;
+      else if((this.isTakeAway || this.immediateTA) && this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.takeAway)
+        promotions = this.store.generalPromotion;
       let items = this.allItems.sort((a, b) => {
         return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
       }).filter(item => {
         return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
       })
       if (items.length > 0) {
+        this.calculatePriceIfDiscount(items, promotions);
         if (this.prevMenu) {
           existsInPreMenu = this.prevMenu.find(menuCat => {
             return menuCat.id == category.id;
@@ -225,9 +220,9 @@ export class CategoriesPage {
         this.menu.push({
           id: category.id,
           name: category.name,
-          fileName: category.fileName ? this.categoryRoute + category.fileName : '',
+          fileName: category.fileName ? this.categoryRoute + category.fileName : this.DEFAULT_CUSTOM_CATEGORY_IMG,
           items: items,
-          promotion: category.promotions,
+          promotion: promotions,
           collapsed: existsInPreMenu ? existsInPreMenu.collapsed : canCollapse,
         });
       }
@@ -423,6 +418,33 @@ export class CategoriesPage {
         let y = document.getElementById(category.id);
         if(y) y.scrollIntoView()
       }, 100);
+    }
+  }
+
+  calculatePriceIfDiscount(items, promotion) {
+    for (let item of items) {
+      if ((this.isBooking || this.tableOpeningFamily) && item.promotions && item.promotions.activated && item.promotions.table) {
+        item.priceWithDiscount = (item.price - ((Number(item.promotions.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+        item.priceWithDiscountTA = item.priceTA
+      }
+      else if((this.isTakeAway || this.immediateTA) && !this.isBooking && item.promotions && item.promotions.activated && item.promotions.takeAway){
+        item.priceWithDiscount = item.price
+        item.priceWithDiscountTA = (item.priceTA - ((Number(item.promotions.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
+      }
+      else if(promotion){
+        if((this.isBooking || this.tableOpeningFamily) && promotion.activated && promotion.table){
+          item.priceWithDiscount = (item.price - ((Number(promotion.discount.replace('%', '')) * item.price) / 100)).toFixed(2);
+          item.priceWithDiscountTA = item.priceTA
+        }
+        else if((this.isTakeAway || this.immediateTA) && !this.isBooking && promotion.activated && promotion.takeAway){
+          item.priceWithDiscount = item.price
+          item.priceWithDiscountTA = (item.priceTA - ((Number(promotion.discount.replace('%', '')) * item.priceTA) / 100)).toFixed(2);
+        }
+      }
+      else{
+        item.priceWithDiscount = item.price;
+        item.priceWithDiscountTA = item.priceTA;
+      }
     }
   }
 

@@ -26,6 +26,7 @@ import { SwalProvider } from '../swal/swal';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { firebaseConfig } from '../../app/app.module';
 import { Geolocation } from '@ionic-native/geolocation';
+import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { StoreProvider } from '../store/store';
 import moment from 'moment';
@@ -41,6 +42,11 @@ import { ErrorLog } from '../../models/ErrorLog';
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
 }
+
+export type GuestCityData = {
+  city: string,
+  department: string
+};
 @Injectable()
 export class UserProvider {
   readonly APP_SOURCE_ID = 0;
@@ -70,6 +76,8 @@ export class UserProvider {
   public isRegistering;
 
   currentFbCredential: firebase.auth.OAuthCredential;
+  guestLocation: { city: string, department: string };
+  locationChecked: boolean;
 
   constructor(
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
@@ -81,7 +89,8 @@ export class UserProvider {
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
     public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
-    public alertCtrl: AlertController, public itemProvider: ItemProvider
+    public alertCtrl: AlertController, public itemProvider: ItemProvider,
+    public nativeGeocoder: NativeGeocoder
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -91,7 +100,7 @@ export class UserProvider {
   }
 
   verifyNumber(phoneNumber: string, code: string) {
-    return this.generalProvider.getJsonWebToken().then(token => {
+    return this.generalProvider.getJsonWebToken('verifyNumber').then(token => {
       return this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
         Phone: phoneNumber,
         Code: code,
@@ -107,11 +116,19 @@ export class UserProvider {
   }
 
   logoutDotNet() {
-    this.events.subscribe('LogoutDotNet', () => {
+    this.events.subscribe('LogoutDotNet', (line) => {
       if (!this.isRegistering) {
         this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
       }
       this.hideLoader();
+      const error: ErrorLog = {
+        error: line,
+        page: "appComponents",
+        function: "logoutDotNet",
+        module: "mobileApp",
+        type: 'logoutDotNet'
+      }
+      this.logProvider.addError(error);
       this.logout();
     });
   }
@@ -213,6 +230,24 @@ export class UserProvider {
     this.events.publish("userUpdated");
   }
 
+  getWaitersOnce(storeId) {
+    let waiter;
+    let waiters = [];
+    let query = firebase.firestore().collection('admins').where('storeId', '==', storeId).where('userType', '==', 'Mozo');
+    return new Promise<Array<User>>((resolve, reject) => {
+      query.get().then(snapshot => {
+        if (!snapshot.empty) {
+          snapshot.forEach(doc => {
+            waiter = doc.data() as User;
+            waiter.id = doc.id;
+            waiters.push(waiter);
+          });
+        }
+        resolve(waiters);
+      });
+    });
+  }
+
   removeFirstLogin() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       firstLogin: false,
@@ -260,7 +295,7 @@ export class UserProvider {
 
 
   updateUserDotNet(user: User) {
-    this.generalProvider.getJsonWebToken().then(token => {
+    this.generalProvider.getJsonWebToken('updateUserDotNet').then(token => {
       const url = API_URL + 'api/Login/SetUser';
       const body = { UserName: user.name, Email: user.email, PhoneNumber: user.phone }
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) }
@@ -490,14 +525,6 @@ export class UserProvider {
     });
   }
 
-  logOutIfNewSession() {
-    this.getCurrent().subscribe(user => {
-      if (this.currentUser.currentSession != user.currentSession) {
-        this.logout();
-      }
-    });
-  }
-
   loginWithFacebook() {
     this.platform.is('ios') ?
       this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID) :
@@ -538,7 +565,7 @@ export class UserProvider {
         module: "mobileApp",
         type: 'loginWithGoogle'
       }
-      this.logProvider.addError(error);
+      this.logProvider.addError(err);
       this.showLoginError(error);
     }
   }
@@ -623,6 +650,17 @@ export class UserProvider {
       error.statusText == 'Unknown Error' ?
         this.swalProvider.showInfo(ERROR_LOGIN, 'error') :
         this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
+
+      const err: ErrorLog = {
+        error: error,
+        extraData: JSON.stringify(error),
+        userId: null,
+        page: "userProvider",
+        function: "loginDotNetOAuth",
+        module: "mobileApp",
+        type: 'loginDotNetOAuth'
+      }
+      this.logProvider.addError(err);
     }
   }
 
@@ -631,6 +669,17 @@ export class UserProvider {
     this.hideLoader();
     console.log("Login error: " + JSON.stringify(error));
     this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+
+    const err: ErrorLog = {
+      error: error,
+      extraData: JSON.stringify(error),
+      userId: null,
+      page: "userProvider",
+      function: "showLoginError",
+      module: "mobileApp",
+      type: 'showLoginError'
+    }
+    this.logProvider.addError(err);
   }
 
   // create new user if not exist
@@ -674,7 +723,7 @@ export class UserProvider {
   }
 
   verifyEmailDotNet() {
-    this.generalProvider.getJsonWebToken().then(token => {
+    this.generalProvider.getJsonWebToken('verifyEmailDotNet').then(token => {
       const url = API_URL + 'api/Login/VerifyEmail';
       const body = { Email: this.currentUser.email };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
@@ -767,6 +816,25 @@ export class UserProvider {
     });
   }
 
+  async getGuestCityData(): Promise<GuestCityData> {
+    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+      if (this.commonCodeProvider.isLocationAuthorized() && !this.guestLocation) {
+        const guestCurrentPosition = await this.geolocation.getCurrentPosition();
+        const reserverseGeocoder: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(
+          guestCurrentPosition.coords.latitude,
+          guestCurrentPosition.coords.longitude
+        );
+        this.guestLocation = {
+          city: reserverseGeocoder[0].locality,
+          department: reserverseGeocoder[0].administrativeArea
+        }
+      }
+      return this.guestLocation;
+    }
+    // return Montevideo for debugging on browser
+    return { city: 'Montevideo', department: 'Montevideo' };
+  }
+
   updateUserPosition() {
     return this.geolocation.getCurrentPosition().then((resp) => {
       if (this.currentUser) {
@@ -783,5 +851,24 @@ export class UserProvider {
       user.lat = this.currentUser.lat;
       user.long = this.currentUser.long;
     });
+  }
+
+  setLocationProvided(provided: boolean) {
+    this.currentUser.locationProvided = provided;
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      locationProvided: provided,
+    });
+  }
+
+  setGuestLocation(city: string, department: string) {
+    this.guestLocation = { city , department };
+  }
+
+  isLocationChecked(): boolean {
+    if (!this.locationChecked) {
+      this.locationChecked = true;
+      return false;
+    }
+    return true;
   }
 }

@@ -6,6 +6,7 @@ import { PayPage } from '../abstracts/payment';
 import { Card } from '../../models/card';
 import { FormGroup, FormBuilder, FormControl, Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { PaymentOrderType } from '../../providers/enums';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-pay-geo-pay',
@@ -19,7 +20,8 @@ export class PayGeoPayPage extends PayPage {
   fingerPrint: string;
 
   constructor(public loadingProvider: LoadingProvider, public viewCtrl: ViewController, private navCtrl: NavController,
-    public navParams: NavParams, private geopay: GeoPayProvider, public formBuilder: FormBuilder) {
+    public navParams: NavParams, private geopay: GeoPayProvider, public formBuilder: FormBuilder,
+    public logProvider: LogProvider) {
 
     super(loadingProvider, viewCtrl, navParams);
 
@@ -30,27 +32,47 @@ export class PayGeoPayPage extends PayPage {
       this.checkout();
   }
 
-  checkout() {
-    this.procesing = true;
-    this.loadingProvider.dismiss();
-    this.loadingProvider.present();
-
-    if (this.type == PaymentOrderType.TAKE_AWAY.valueOf()) {
-      this.geopay.authorizePayment(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
-        this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint,
-        this.offerCuponIds, this.discountAmount).then(paymentId => {
-          this.approved(paymentId);
-        }).catch(e => {
-          this.rejected();
-        });
-    } else {
-      this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
-        this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint,
-        this.offerCuponIds, this.discountAmount).then(paymentId => {
-          this.approved(paymentId);
-        }).catch(e => {
-          this.rejected();
-        });
+  async checkout() {
+    try {
+      this.procesing = true;
+      await this.loadingProvider.dismiss();
+      await this.loadingProvider.present();
+      if (this.type == PaymentOrderType.TAKE_AWAY.valueOf()) {
+        this.geopay.authorizePayment(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
+          this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint,
+          this.offerCuponIds, this.discountAmount).then(paymentId => {
+            this.approved(paymentId);
+          }).catch(e => {
+            let error = {
+              error: JSON.stringify(e),
+              type: 'geoPay button'
+            }
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
+            this.rejected();
+          });
+      } else {
+        this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
+          this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint,
+          this.offerCuponIds, this.discountAmount).then(paymentId => {
+            this.approved(paymentId);
+          }).catch(e => {
+            let error = {
+              error: JSON.stringify(e),
+              type: 'geoPay button'
+            }
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
+            this.rejected();
+          });
+      }
+    } catch (err) {
+      let error = {
+        error: JSON.stringify(err),
+        type: 'geoPay button trycatch'
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
     }
   }
 
@@ -68,7 +90,7 @@ export class PayGeoPayPage extends PayPage {
     };
   }
 
-  goBack() : void {
+  goBack(): void {
     this.navCtrl.pop();
   }
 

@@ -1,6 +1,7 @@
 import { MoroseDebt } from "./moroseDebt";
 import { BookingDebt } from "./bookingDebt";
 import { OfferCuponUser } from "./offerCuponUser";
+import { WaiterDayOfWeek } from "./waiterDayOfWeek";
 
 
 export class User {
@@ -16,6 +17,7 @@ export class User {
   didTakeAway?: boolean;
   favorites?: Array<string>;
   offerCupons?: Array<OfferCuponUser>;
+  locationProvided?: boolean;
   lat?: number;
   long?: number;
   mailSubscriptionEnabled?: boolean;
@@ -37,6 +39,7 @@ export class User {
   currentManufacturer?: string;
   currentModel?: string;
   menooUser?: boolean;
+  waiterShiftsDays?:Array<WaiterDayOfWeek>;
 
   constructor() {
   }
