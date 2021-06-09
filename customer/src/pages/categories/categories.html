@@ -45,8 +45,7 @@
     </div>
     <ion-grid>
       <div class="menu-container">
-        <recommendedItems *ngIf="menu[0] && menu[0].items" [stores]="[store]" [options]="recommendedOptions"
-        [isTakeAway]="isTakeAway" [isBooking]="isBooking" [isTable]="tableOpeningFamily">
+        <recommendedItems *ngIf="menu[0] && menu[0].items" [stores]="[store]" [options]="recommendedOptions">
         </recommendedItems>
         <ng-container>
           <div *ngFor="let category of menu" class="category-container">

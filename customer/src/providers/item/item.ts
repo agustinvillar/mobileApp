@@ -4,7 +4,7 @@ import { Item } from "../../models/item";
 import { ItemReview } from "../../models/item-review";
 import firebase from 'firebase';
 import { Subscription, BehaviorSubject, Observable } from 'rxjs';
-import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { API_URL, DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { StoreProvider } from '../store/store';
 import { Store } from '../../models/store';
 import { Events } from 'ionic-angular';
@@ -14,6 +14,8 @@ import { RestoMenuByType } from '../../models/restoMenuByType';
 import { ViewTypes } from '../user/user';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { GeneralProvider } from '../API/general/general';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 
 @Injectable()
@@ -28,7 +30,8 @@ export class ItemProvider {
 
   constructor(
     private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
-    public storeProvider: StoreProvider, public events: Events
+    public storeProvider: StoreProvider, public events: Events,
+    public generalProvider: GeneralProvider, public http: HttpClient
   ) { }
 
   init() {
@@ -244,48 +247,29 @@ export class ItemProvider {
   }
 
   //get one item from each store
-  async getHomeRecommended(storeList: Array<Store>, quantity?: number, user?: User, view?) {
-    let sortedStoreList = this.commonCodeProvider.cloneArray(storeList);
-    sortedStoreList.sort((a: Store, b: Store) => {
-      if (!a.class) return 0;
-      if (!b.class || a.class < b.class) { return -1; }
-      if (a.class > b.class) { return 1; }
-      return 0;
-    });
-    let recommendedItems = [];
-    if (user) {
-      for (let index = 0; index < sortedStoreList.length; index++) {
-        let items = await this.getStoreRecommended(sortedStoreList[index], null, quantity, view);
-        if (items) {
-          recommendedItems.push(items[0]);
-          if (quantity && recommendedItems.length === quantity) break;
-        }
-      }
-      recommendedItems = recommendedItems.filter(ri => {
-        return ri.storeCity == user.currentCity;
-      });
+  async getHomeRecommended(view) {
+    try{
+      const url = API_URL + 'api/Store/HomeNavigation/' + view + '/';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json')};
+      return this.http.get<any>(url, options).toPromise();
     }
-    return recommendedItems;
+    catch(err){
+
+    }
   }
 
 
-  async getStoreRecommended(store: Store, currentItem, quantity: number, view) {
-    if (!store) return [];
-    let recommendedItems = await this.getFilteredItemList(store, view);
-    if (recommendedItems) {
-      for (let index = 0; index < recommendedItems.length; index++) {
-        let item = recommendedItems[index];
-        if (this.isRecommended(item)) {
-          item = item;
-          item.storeName = store.name;
-          item.storeCity = store.city.name ? store.city.name : store.city;
-        }
+  async getStoreRecommended(store: Store, view) {
+    try{
+      const url = API_URL + 'api/Store/HomeNavigation/' + view + '/' + store.id;
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json')
       }
+      return this.http.get<any>(url, options).toPromise();
     }
-    if (recommendedItems && recommendedItems.length > 0)
-      return recommendedItems.slice(0, quantity);
-    else
-      return await this.getByMostSold(store, quantity, currentItem, view);
+    catch(err){
+      console.log(err);
+    }
   }
 
   async getByMostSold(store: Store, quantity: number, currentItem: Item, view) {
