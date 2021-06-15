@@ -43,13 +43,9 @@ export class RecommendedItemsComponent {
     setTimeout(async () => {
       if (!this.stores) return;
       if (this.stores.length > 1) {
-        console.log(this.userProvider.getNavigation());
         this.recommendedItems = await this.itemProvider.getHomeRecommended(this.userProvider.getNavigation());
-        console.log(this.recommendedItems);
       } else {
-        console.log(this.userProvider.getNavigation());
         this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.userProvider.getNavigation());
-        console.log(this.recommendedItems);
       }
     }, 500);
   }
