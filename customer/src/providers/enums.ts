@@ -100,4 +100,10 @@ export enum StoreIntegration {
 export enum tableDiscounts {
     PERCENT = 'percent',
     AMOUNT = 'amount',
+} 
+
+export enum PromoCards {
+    MASTER_CARD = "MASTER CARD",
+    VISA = "VISA",
+    OCA = "OCA",
 }

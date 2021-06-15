@@ -504,4 +504,8 @@ export class CommonCodeProvider {
       await Diagnostic.isLocationAuthorized() :
       false;
   }
+
+  isBrowser() {
+    return this.platform.is('core') || this.platform.is('mobileweb');
+  }
 }

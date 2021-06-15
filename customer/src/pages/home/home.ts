@@ -58,7 +58,8 @@ export class HomePage {
   readonly recommendedOptions = {
     mainTitle: "Nuestras recomendaciones",
     showStore: true,
-    showPrice: true
+    showPrice: true,
+    showSkeleton: true
   };
 
   // slides for slider

@@ -94,8 +94,7 @@
     visibility: hidden;
   }
 
-  .letter,
-  .tools-holder {
+  .letter {
     opacity: 0;
     -webkit-transition: opacity 400ms 100ms;
     -o-transition: opacity 400ms 100ms;
@@ -104,9 +103,9 @@
 
   .tools-holder {
     opacity: 1;
-    -webkit-transition-delay: 300ms;
-    -o-transition-delay: 300ms;
-    transition-delay: 300ms;
+    -webkit-transition-delay: 750ms;
+    -o-transition-delay: 750ms;
+    transition-delay: 750ms;
   }
 
   .animate .animated {
@@ -137,6 +136,15 @@
     -webkit-animation: rotate 1600ms ease-in-out infinite;
     -o-animation: rotate 1600ms ease-in-out infinite;
     animation: rotate 1600ms ease-in-out infinite;
+  }
+
+  .fade-out .logo-scale,
+  .fade-out .letter,
+  .fade-out .tools-holder {
+    opacity: 0;
+    -webkit-transition-duration: 1250ms;
+    -o-transition-duration: 1250ms;
+    transition-duration: 1250ms;
   }
 
   @keyframes scaleDown {
