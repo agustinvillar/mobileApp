@@ -97,6 +97,7 @@ export class CloseTableCheckoutPage {
   offerPageModal: Modal;
   canLeave: boolean = false;
   calculatingTotal: boolean = false;
+  discountTypes = Enums.tableDiscounts;
 
   constructor(
     public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
@@ -349,7 +350,12 @@ export class CloseTableCheckoutPage {
           offerCupons: this.paymentCoupons,
           discountAmount: this.getofferCouponDiscount()
         });
-      } else if (this.tableProvider.zeroOrdersPayment(this.tableOpening, this.tableFamily)) {
+      } else if (this.tableProvider.checkForTableDiscountZeroPayment(this.tableOpening)) {
+        this.payMethod = Enums.PaymentType.EFECTIVO;
+        this.swalProvider.showBlockingCashSwal();
+        return this.payWithCash(false);
+      }
+      else if (this.tableProvider.zeroOrdersPayment(this.tableOpening, this.tableFamily)) {
         paymentId = await this.paymentProvider.payExtraZeroOrder(this.tableFamily.id, this.tableOpening.id);
       } else {
         throw ('ZERO_PAYMENT_ERROR');
@@ -364,7 +370,6 @@ export class CloseTableCheckoutPage {
 
   async payWithCreditCard() {
     await this.paymentFlowStart();
-
     const modal = this.paymentProvider.getPaymentModal({
       amount: this.payAmount(),
       type: PaymentOrderType.TABLE_OPENING,
@@ -388,7 +393,8 @@ export class CloseTableCheckoutPage {
     this.stopListeningToSubscription();
     await this.tableProvider.transactionConfirmationCash(this.tableOpening, this.famOrders, isPOS);
     this.commonCodeProvider.buttonClickedFalse();
-    if (!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
+    this.loadingProvider.dismiss();
+    this.resumeListeningToSubscription();
   }
 
   executeCloseTableTransaction(paymentId) {
@@ -756,7 +762,7 @@ export class CloseTableCheckoutPage {
           this.callAddCardModal()
         });
       }, 100);
-    
+
     } else this.callAddCardModal();
   }
 

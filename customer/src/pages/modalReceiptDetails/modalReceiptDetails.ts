@@ -21,6 +21,7 @@ export class ModalReceiptDetailsPage {
   offerCoupon: OfferCupon;
   datePayment: moment.Moment;
   total: number;
+  discountTypes = Enums.tableDiscounts;
 
   constructor(
     public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,

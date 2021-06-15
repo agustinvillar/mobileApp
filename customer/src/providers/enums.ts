@@ -95,6 +95,11 @@ export enum StoreIntegration {
     DELISOFT_1 = "Delisoft 1",
     DELISOFT_2 = "Delisoft 2",
     ICG = "ICG",
+}
+
+export enum tableDiscounts {
+    PERCENT = 'percent',
+    AMOUNT = 'amount',
 } 
 
 export enum PromoCards {
