@@ -338,8 +338,8 @@ export class CloseTableCheckoutPage {
 
   async zeroPayment() {
     try {
-      await this.paymentFlowStart();
       await this.loadingProvider.present();
+      await this.paymentFlowStart();
       let paymentId;
       if (this.tableOpening.offerCupon && this.tableOpening.discountAmmount > 0) {
         paymentId = await this.paymentProvider.payWithCoupon({
