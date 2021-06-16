@@ -299,6 +299,8 @@ export class CategoriesPage {
     });
     this.events.subscribe('recommendedItemClick', item =>{
       this.auxSubscription = this.itemProvider.get(item.itemId).subscribe((it)=>{
+        it.price = item.price;
+        it.discountCalculated = true;
         this.viewItem(it);
       })
     });
