@@ -97,7 +97,7 @@ export class TableOpeningLandingPage {
           });
           if (restoExist) {
             this.store = restoExist;
-            this.checkStoreCoupons();
+            // this.checkStoreCoupons();
             if (this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
 
             if (this.store.extras) {
@@ -346,14 +346,14 @@ export class TableOpeningLandingPage {
     }
   }
 
-  checkStoreCoupons() {
-    if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
-    this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
-    if (this.storeActiveCoupon) {
-      this.showCouponSwal = false;
-      this.getCouponSwal();
-    }
-  }
+  // checkStoreCoupons() {
+  //   if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
+  //   this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
+  //   if (this.storeActiveCoupon) {
+  //     this.showCouponSwal = false;
+  //     this.getCouponSwal();
+  //   }
+  // }
 
   getCouponSwal() {
     this.user = this.userProvider.getCurrentUser();
