@@ -58,7 +58,7 @@ export class PageDebtCheckoutPage {
   bookingDebt: any;
   totalDebt: number;
   debt: boolean;
-  cards: Card[];
+  cards: Card[] = [];
   selectedCard: Card;
 
   storeSubscription: Subscription;
