@@ -73,7 +73,7 @@ export class CloseTableCheckoutPage {
   rut: string;
   culteryPrice: number = 0;
   booking: Bookings;
-  cards: Card[];
+  cards: Card[] = [];
   selectedCard: Card;
   storeSubscription: Subscription;
   tableSubscription: Subscription;
