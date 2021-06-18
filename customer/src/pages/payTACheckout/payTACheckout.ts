@@ -67,7 +67,7 @@ export class PayTACheckoutPage {
   hourTakeAway: string;
   bookingRef: any;
   guestComment: any;
-  cards: Card[];
+  cards: Card[] = [];
   showCards: boolean;
   subscription: Subscription;
   bookingSubscription: Subscription;
