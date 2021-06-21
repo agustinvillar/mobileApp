@@ -165,6 +165,7 @@ export class TableOpeningLandingPage {
         }
       });
       this.subscriptions.push(orderSub);
+      this.checkStoreCoupons();
     } catch (err) {
       console.log('error', err);
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
