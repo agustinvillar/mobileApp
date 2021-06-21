@@ -32,6 +32,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -71,7 +72,8 @@ export class TableOpeningLandingPage {
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider,
-    public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider
+    public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider,
+    public settingsProvider: SettingsProvider
   ) { }
 
   ionViewWillEnter() {
@@ -346,14 +348,17 @@ export class TableOpeningLandingPage {
     }
   }
 
-  // checkStoreCoupons() {
-  //   if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
-  //   this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
-  //   if (this.storeActiveCoupon) {
-  //     this.showCouponSwal = false;
-  //     this.getCouponSwal();
-  //   }
-  // }
+  async checkStoreCoupons() {
+    let couponAsk: boolean = await this.settingsProvider.getCouponAsk();
+    if(couponAsk){
+      if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
+      this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
+      if (this.storeActiveCoupon) {
+        this.showCouponSwal = false;
+        this.getCouponSwal();
+      }
+    }
+  }
 
   getCouponSwal() {
     this.user = this.userProvider.getCurrentUser();
