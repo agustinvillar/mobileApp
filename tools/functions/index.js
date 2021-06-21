@@ -475,7 +475,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     var customerQuant;
     customerQuant=taOrTo.culteryPriceAmount;
 
-    if(customerQuant>1){
+    if(customerQuant && customerQuant>0){
       body+=  tableCol1 +`Costo por cubiertos `+customerQuant+` unidades: `+tableCol2+` $U`+(taOrTo.cutleryPriceTotal)+`</td></tr>`;
     }
 
