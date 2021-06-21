@@ -87,7 +87,7 @@ export class UserProvider {
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
-    public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
+    public platform: Platform, public srIntegrationProvider: SRIntegrationProvider,
     public itemProvider: ItemProvider, public nativeGeocoder: NativeGeocoder
   ) {
     this.userCollection = this.afs.collection<User>('customers');
