@@ -155,6 +155,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
 import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
 import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
+import { SkeletonBoxComponent } from '../components/skeleton/skeletonBox';
 import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 
 // AF2 Settings
@@ -254,6 +255,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
+    SkeletonBoxComponent,
     PromoStoresPage,
     SelectLocationPage
   ],
@@ -363,6 +365,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
+    SkeletonBoxComponent,
     PromoStoresPage,
     SelectLocationPage
   ],

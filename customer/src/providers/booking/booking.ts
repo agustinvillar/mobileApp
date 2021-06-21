@@ -121,7 +121,7 @@ export class BookingProvider {
           userId: userId,
           userName: userName,
           userEmail: userEmail,
-          shareCode:null
+          shareCode: null
         });
       } else {
         throw BOOKING_ALREADY_IN_BOOKING
@@ -132,7 +132,7 @@ export class BookingProvider {
   }
 
   //create new booking
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userEmail) {
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userEmail, userPhone) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
@@ -141,13 +141,13 @@ export class BookingProvider {
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
         this.generalProvider.getServerTime().then(time => {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage, userName, userEmail));
+          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage, userName, userEmail, userPhone));
         });
       });
     });
   }
 
-  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string, userName: string, userEmail: string) {
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string, userName: string, userEmail: string, userPhone: string) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
@@ -161,6 +161,7 @@ export class BookingProvider {
       userId: this.userId,
       userName: userName,
       userEmail: userEmail,
+      userPhone: userPhone,
       bookingDate: bookingDateHour,
       bookingHour: bookingHour,
       bookingNumber: this.randomise(10000, 99999),
@@ -274,7 +275,7 @@ export class BookingProvider {
 
   // Returns bookings array sorted in ascending order
   sortUpcomingBookings(bookings) {
-    return bookings.sort(function(a, b) {
+    return bookings.sort(function (a, b) {
       if (a.bookingDate > b.bookingDate) { return 1 }
       if (a.bookingDate < b.bookingDate) { return -1 }
       return 0;
@@ -282,7 +283,3 @@ export class BookingProvider {
   }
 
 }
-
-
-
-

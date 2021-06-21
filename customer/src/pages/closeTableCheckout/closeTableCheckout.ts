@@ -73,7 +73,7 @@ export class CloseTableCheckoutPage {
   rut: string;
   culteryPrice: number = 0;
   booking: Bookings;
-  cards: Card[];
+  cards: Card[] = [];
   selectedCard: Card;
   storeSubscription: Subscription;
   tableSubscription: Subscription;
@@ -338,8 +338,8 @@ export class CloseTableCheckoutPage {
 
   async zeroPayment() {
     try {
-      await this.paymentFlowStart();
       await this.loadingProvider.present();
+      await this.paymentFlowStart();
       let paymentId;
       if (this.tableOpening.offerCupon && this.tableOpening.discountAmmount > 0) {
         paymentId = await this.paymentProvider.payWithCoupon({
@@ -737,6 +737,8 @@ export class CloseTableCheckoutPage {
 
   callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
+    if(this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.analyticsProvider.logButtonClicked('mn_addCardGP', 'CLOSE_TABLE_CHECKOUT');
     modal.onDidDismiss(data => {
       if (data && data.cards) {
         this.cards = data.cards;

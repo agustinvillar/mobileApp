@@ -67,7 +67,7 @@ export class PayTACheckoutPage {
   hourTakeAway: string;
   bookingRef: any;
   guestComment: any;
-  cards: Card[];
+  cards: Card[] = [];
   showCards: boolean;
   subscription: Subscription;
   bookingSubscription: Subscription;
@@ -506,6 +506,8 @@ export class PayTACheckoutPage {
 
   callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
+    if(this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.analyticsProvider.logButtonClicked('mn_addCardGP', 'PAY_TA_CHECKOUT');
     modal.onDidDismiss(data => {
       if (data && data.cards) {
         this.cards = data.cards;
