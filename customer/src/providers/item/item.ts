@@ -7,16 +7,13 @@ import { Subscription, BehaviorSubject, Observable } from 'rxjs';
 import { API_URL, DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { StoreProvider } from '../store/store';
 import { Store } from '../../models/store';
-import { Events } from 'ionic-angular';
-import { User } from '../../models/user';
-import { CommonCodeProvider } from '../commonCode/commonCode';
 import { RestoMenuByType } from '../../models/restoMenuByType';
 import { ViewTypes } from '../user/user';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
-import { GeneralProvider } from '../API/general/general';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-
+import { ErrorLog } from '../../models/ErrorLog';
+import { LogProvider } from '../log/log';
 
 @Injectable()
 export class ItemProvider {
@@ -29,9 +26,8 @@ export class ItemProvider {
   private allPreloadedMenus: Array<PreLoadedMenu>;
 
   constructor(
-    private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
-    public storeProvider: StoreProvider, public events: Events,
-    public generalProvider: GeneralProvider, public http: HttpClient
+    public afs: AngularFirestore, public storeProvider: StoreProvider,
+    public http: HttpClient, public logProvider: LogProvider
   ) { }
 
   init() {
@@ -248,27 +244,41 @@ export class ItemProvider {
 
   //get one item from each store
   async getHomeRecommended(view) {
-    try{
+    try {
       const url = API_URL + 'api/Store/HomeNavigation/' + view + '/';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json')};
       return this.http.get<any>(url, options).toPromise();
-    }
-    catch(err){
-
+    } catch(err) {
+      const error: ErrorLog = {
+        error: JSON.stringify(err),
+        page: "ItemProvider",
+        function: "getHomeRecommended",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
     }
   }
 
 
   async getStoreRecommended(store: Store, view) {
-    try{
+    try {
       const url = API_URL + 'api/Store/HomeNavigation/' + view + '/' + store.id;
       const options = {
         headers: new HttpHeaders().append('Content-Type', 'application/json')
       }
       return this.http.get<any>(url, options).toPromise();
-    }
-    catch(err){
-      console.log(err);
+    } catch(err) {
+      const error: ErrorLog = {
+        error: JSON.stringify(err),
+        page: "ItemProvider",
+        function: "getStoreRecommended",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
     }
   }
 
