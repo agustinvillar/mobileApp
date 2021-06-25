@@ -42,11 +42,12 @@ export class RecommendedItemsComponent {
   ngOnInit() {
     setTimeout(async () => {
       let user = this.userProvider.getCurrentUser();
+      let isMenooUser:boolean = user.menooUser ? true : false;
       if (!this.stores) return;
       if (this.stores.length > 1)
-        this.recommendedItems = await this.itemProvider.getHomeRecommended(this.userProvider.getNavigation(), user.id);
+        this.recommendedItems = await this.itemProvider.getHomeRecommended(this.userProvider.getNavigation(), isMenooUser);
       else
-        this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], user.id, this.userProvider.getNavigation());
+        this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.userProvider.getNavigation());
     }, 500);
   }
 

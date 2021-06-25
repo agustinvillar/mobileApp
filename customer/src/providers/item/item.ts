@@ -243,13 +243,13 @@ export class ItemProvider {
   }
 
   //get one item from each store
-  async getHomeRecommended(view, userId: string) {
+  async getHomeRecommended(view, menooUser: boolean) {
     try {
       const url = API_URL + 'api/Store/HomeNavigation';
       const headers = new HttpHeaders().append('Content-Type', 'application/json');
       const params = new HttpParams()
       .set("navigation", view)
-      .set("userId", userId);
+      .set("menooUser", menooUser.toString());
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
     } catch(err) {
       const error: ErrorLog = {
@@ -265,14 +265,13 @@ export class ItemProvider {
   }
 
 
-  async getStoreRecommended(store: Store, userId: string, view) {
+  async getStoreRecommended(store: Store, view) {
     try {
       const url = API_URL + 'api/Store/HomeNavigation';
       const headers = new HttpHeaders().append('Content-Type', 'application/json');
       const params = new HttpParams()
       .set("navigation", view)
-      .set("storeId", store.id)
-      .set("userId", userId);
+      .set("storeId", store.id);
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
     } catch(err) {
       const error: ErrorLog = {
