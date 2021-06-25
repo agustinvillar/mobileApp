@@ -286,7 +286,6 @@ export class PayTACheckoutPage {
 
   async completeTakeAway(paymentId: number) {
     try {
-      await this.loadingProvider.present();
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
@@ -439,7 +438,6 @@ export class PayTACheckoutPage {
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
         this.calculateTotalToPay();
         this.takeAwayOpening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
-        this.loadingProvider.dismiss();
       } else {
         if (!this.orderHour || this.orderHour == "")
           this.errorText = error.ERROR_MUST_INDICATE_TIME;
