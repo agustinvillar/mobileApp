@@ -250,7 +250,7 @@ export class ItemProvider {
       const params = new HttpParams()
       .set("navigation", view)
       .set("userId", userId);
-      return this.http.get(url, { headers, params }).toPromise();
+      return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
     } catch(err) {
       const error: ErrorLog = {
         error: JSON.stringify(err),
@@ -273,7 +273,7 @@ export class ItemProvider {
       .set("navigation", view)
       .set("storeId", store.id)
       .set("userId", userId);
-      return this.http.get(url, { headers, params }).toPromise();
+      return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
     } catch(err) {
       const error: ErrorLog = {
         error: JSON.stringify(err),
