@@ -243,9 +243,9 @@ export class ItemProvider {
   }
 
   //get one item from each store
-  async getHomeRecommended(view) {
+  async getHomeRecommended(view, userId: string) {
     try {
-      const url = API_URL + 'api/Store/HomeNavigation/' + view + '/';
+      const url = API_URL + 'api/Store/HomeNavigation?navigation=' + view + '&storeId' + '&userId=' + userId;
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json')};
       return this.http.get<any>(url, options).toPromise();
     } catch(err) {
@@ -262,9 +262,9 @@ export class ItemProvider {
   }
 
 
-  async getStoreRecommended(store: Store, view) {
+  async getStoreRecommended(store: Store, userId: string, view) {
     try {
-      const url = API_URL + 'api/Store/HomeNavigation/' + view + '/' + store.id;
+      const url = API_URL + 'api/Store/HomeNavigation?navigation=' + view + '&storeId=' + store.id + '&userId=' + userId;
       const options = {
         headers: new HttpHeaders().append('Content-Type', 'application/json')
       }
