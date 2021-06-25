@@ -11,7 +11,7 @@ import { RestoMenuByType } from '../../models/restoMenuByType';
 import { ViewTypes } from '../user/user';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
 
@@ -245,9 +245,12 @@ export class ItemProvider {
   //get one item from each store
   async getHomeRecommended(view, userId: string) {
     try {
-      const url = API_URL + 'api/Store/HomeNavigation?navigation=' + view + '&storeId' + '&userId=' + userId;
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json')};
-      return this.http.get<any>(url, options).toPromise();
+      const url = API_URL + 'api/Store/HomeNavigation';
+      const headers = new HttpHeaders().append('Content-Type', 'application/json');
+      const params = new HttpParams()
+      .set("navigation", view)
+      .set("userId", userId);
+      return this.http.get(url, { headers, params }).toPromise();
     } catch(err) {
       const error: ErrorLog = {
         error: JSON.stringify(err),
@@ -264,11 +267,13 @@ export class ItemProvider {
 
   async getStoreRecommended(store: Store, userId: string, view) {
     try {
-      const url = API_URL + 'api/Store/HomeNavigation?navigation=' + view + '&storeId=' + store.id + '&userId=' + userId;
-      const options = {
-        headers: new HttpHeaders().append('Content-Type', 'application/json')
-      }
-      return this.http.get<any>(url, options).toPromise();
+      const url = API_URL + 'api/Store/HomeNavigation';
+      const headers = new HttpHeaders().append('Content-Type', 'application/json');
+      const params = new HttpParams()
+      .set("navigation", view)
+      .set("storeId", store.id)
+      .set("userId", userId);
+      return this.http.get(url, { headers, params }).toPromise();
     } catch(err) {
       const error: ErrorLog = {
         error: JSON.stringify(err),
