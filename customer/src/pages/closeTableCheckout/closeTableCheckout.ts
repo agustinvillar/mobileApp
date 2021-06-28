@@ -73,7 +73,7 @@ export class CloseTableCheckoutPage {
   rut: string;
   culteryPrice: number = 0;
   booking: Bookings;
-  cards: Card[] = [];
+  cards: Card[];
   selectedCard: Card;
   storeSubscription: Subscription;
   tableSubscription: Subscription;
@@ -222,7 +222,6 @@ export class CloseTableCheckoutPage {
           }
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-
           this.paymentProvider.getCards(this.store).then(cards => {
             let cardStillExists;
             if (this.selectedCard) {
@@ -231,7 +230,9 @@ export class CloseTableCheckoutPage {
               });
             }
             if (!cardStillExists) this.cards = cards;
-          });
+          }).catch(err=>{
+            this.cards = [];
+          })
         }
       }
     });

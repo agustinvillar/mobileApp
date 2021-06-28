@@ -79,7 +79,7 @@
       </div>
 
       <div class="content-margin"
-        *ngIf="!this.cards && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
+        *ngIf="!this.cards">
         <ion-row padding-left>
           <ion-col class="text-light">
             cargando tarjetas...<ion-spinner name="crescent" color="primary"></ion-spinner>
@@ -202,5 +202,5 @@
 </ion-content>
 
 <ion-footer>
-  <button (click)="finishTA()" ion-button block>finalizar pedido</button>
+  <button [disabled]="!this.cards && payMethod == payMethods.TARJETA" (click)="finishTA()" ion-button block>finalizar pedido</button>
 </ion-footer>
