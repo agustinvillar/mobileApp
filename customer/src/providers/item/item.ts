@@ -4,17 +4,16 @@ import { Item } from "../../models/item";
 import { ItemReview } from "../../models/item-review";
 import firebase from 'firebase';
 import { Subscription, BehaviorSubject, Observable } from 'rxjs';
-import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { API_URL, DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { StoreProvider } from '../store/store';
 import { Store } from '../../models/store';
-import { Events } from 'ionic-angular';
-import { User } from '../../models/user';
-import { CommonCodeProvider } from '../commonCode/commonCode';
 import { RestoMenuByType } from '../../models/restoMenuByType';
 import { ViewTypes } from '../user/user';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
-
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { ErrorLog } from '../../models/ErrorLog';
+import { LogProvider } from '../log/log';
 
 @Injectable()
 export class ItemProvider {
@@ -27,8 +26,8 @@ export class ItemProvider {
   private allPreloadedMenus: Array<PreLoadedMenu>;
 
   constructor(
-    private commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
-    public storeProvider: StoreProvider, public events: Events
+    public afs: AngularFirestore, public storeProvider: StoreProvider,
+    public http: HttpClient, public logProvider: LogProvider
   ) { }
 
   init() {
@@ -244,48 +243,47 @@ export class ItemProvider {
   }
 
   //get one item from each store
-  async getHomeRecommended(storeList: Array<Store>, quantity?: number, user?: User, view?) {
-    let sortedStoreList = this.commonCodeProvider.cloneArray(storeList);
-    sortedStoreList.sort((a: Store, b: Store) => {
-      if (!a.class) return 0;
-      if (!b.class || a.class < b.class) { return -1; }
-      if (a.class > b.class) { return 1; }
-      return 0;
-    });
-    let recommendedItems = [];
-    if (user) {
-      for (let index = 0; index < sortedStoreList.length; index++) {
-        let items = await this.getStoreRecommended(sortedStoreList[index], null, quantity, view);
-        if (items) {
-          recommendedItems.push(items[0]);
-          if (quantity && recommendedItems.length === quantity) break;
-        }
+  async getHomeRecommended(view, menooUser: boolean) {
+    try {
+      const url = API_URL + 'api/Store/HomeNavigation';
+      const headers = new HttpHeaders().append('Content-Type', 'application/json');
+      const params = new HttpParams()
+      .set("navigation", view)
+      .set("menooUser", menooUser.toString());
+      return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
+    } catch(err) {
+      const error: ErrorLog = {
+        error: JSON.stringify(err),
+        page: "ItemProvider",
+        function: "getHomeRecommended",
+        module: "mobileApp"
       }
-      recommendedItems = recommendedItems.filter(ri => {
-        return ri.storeCity == user.currentCity;
-      });
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
     }
-    return recommendedItems;
   }
 
 
-  async getStoreRecommended(store: Store, currentItem, quantity: number, view) {
-    if (!store) return [];
-    let recommendedItems = await this.getFilteredItemList(store, view);
-    if (recommendedItems) {
-      for (let index = 0; index < recommendedItems.length; index++) {
-        let item = recommendedItems[index];
-        if (this.isRecommended(item)) {
-          item = item;
-          item.storeName = store.name;
-          item.storeCity = store.city.name ? store.city.name : store.city;
-        }
+  async getStoreRecommended(store: Store, view) {
+    try {
+      const url = API_URL + 'api/Store/HomeNavigation';
+      const headers = new HttpHeaders().append('Content-Type', 'application/json');
+      const params = new HttpParams()
+      .set("navigation", view)
+      .set("storeId", store.id);
+      return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
+    } catch(err) {
+      const error: ErrorLog = {
+        error: JSON.stringify(err),
+        page: "ItemProvider",
+        function: "getStoreRecommended",
+        module: "mobileApp"
       }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
     }
-    if (recommendedItems && recommendedItems.length > 0)
-      return recommendedItems.slice(0, quantity);
-    else
-      return await this.getByMostSold(store, quantity, currentItem, view);
   }
 
   async getByMostSold(store: Store, quantity: number, currentItem: Item, view) {
