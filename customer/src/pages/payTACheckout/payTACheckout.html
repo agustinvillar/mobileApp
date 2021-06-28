@@ -202,5 +202,5 @@
 </ion-content>
 
 <ion-footer>
-  <button (click)="finishTA()" ion-button block>finalizar pedido</button>
+  <button [disabled]="!this.cards" (click)="finishTA()" ion-button block>finalizar pedido</button>
 </ion-footer>

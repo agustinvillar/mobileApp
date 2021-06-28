@@ -323,7 +323,7 @@
 </ion-content>
 
 <ion-footer>
-  <button ion-button block (click)="closeTable()">
+  <button [disabled]="!this.cards" ion-button block (click)="closeTable()">
     pagar pedido
   </button>
 </ion-footer>
