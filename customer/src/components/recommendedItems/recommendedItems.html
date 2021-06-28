@@ -32,50 +32,14 @@
       <ion-col *ngFor="let recommended of recommendedItems" (click)="clickAction(recommended)">
         <div class="recommended-img-div"
           [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-          <resizableImage [src]="recommended.thumbnail" [size]="800" (load)="onImageLoad($event)">                  
+          <resizableImage [src]="recommended.imageUrl" [size]="800" (load)="onImageLoad($event)">                  
           </resizableImage>
         </div>
         <p *ngIf="options.showStore" class="recommended-store-name">{{ recommended.storeName }}</p>
-        <p class="recommended-name">{{ recommended.name }}</p>
+        <p class="recommended-name">{{ recommended.itemName }}</p>
         <div *ngIf="options.showPrice" class="recommended-price">
-          <p *ngIf="
-            (isBooking || isTable) && 
-            (recommended.price > recommended.priceWithDiscount) && !isMarket"
-          >
-            ${{ recommended.priceWithDiscount }}
-          </p>
-          
-          <p *ngIf="
-            (isBooking || isTable) && 
-            (recommended.price == recommended.priceWithDiscount) && !isMarket && !recommended.discountApplied"
-          >
-            ${{ recommended.price }}
-          </p>
-  
-          <p *ngIf="
-            (isTakeAway && recommended.priceTA && recommended.priceTA>0) && 
-            (recommended.priceTA > recommended.priceWithDiscountTA) && !isMarket"
-          >
-            ${{ recommended.priceWithDiscountTA }}
-          </p>
-  
-          <p *ngIf="
-            (isTakeAway && recommended.priceTA && recommended.priceTA>0) && 
-            (recommended.priceTA == recommended.priceWithDiscountTA) && !isMarket && !recommended.discountApplied"
-          >
-            ${{ recommended.priceTA }}
-          </p>
-          <p *ngIf="
-          (recommended.priceTA && recommended.priceTA>0) && 
-          (recommended.priceTA > recommended.priceWithDiscountMarket) && isMarket"
-        >
-          ${{ recommended.priceWithDiscountMarket }}
-        </p>
-          <p *ngIf="
-          (recommended.priceTA && recommended.priceTA>0) && 
-          (recommended.priceTA == recommended.priceWithDiscountMarket) && isMarket && !recommended.discountApplied"
-        >
-          ${{ recommended.priceTA }}
+          <p>
+          ${{ recommended.price }}
         </p>
         </div>
       </ion-col>

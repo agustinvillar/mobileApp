@@ -31,7 +31,7 @@
         <ion-col>
           <h1>{{ item.name }}</h1>
         </ion-col>
-        <ion-col class="item-price unset-grow">
+        <ion-col *ngIf="!item.discountCalculated" class="item-price unset-grow">
           <span *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)">
             ${{ item.price | roundNumberPipe:2 }}
           </span>
@@ -51,9 +51,14 @@
             ${{ item.priceWithDiscountMarket }}
           </span>
         </ion-col>
+        <ion-col *ngIf="item.discountCalculated">
+          <span>
+            ${{ item.price | roundNumberPipe:2 }}
+          </span>
+        </ion-col>
       </ion-row>
       <ion-row *ngIf="hasImage">
-        <ion-col class="item-price">
+        <ion-col *ngIf="!item.discountCalculated" class="item-price">
           <span *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)">
             ${{ item.price | roundNumberPipe:2 }}
           </span>
@@ -71,6 +76,11 @@
           </span>
           <span *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA > item.priceWithDiscountMarket)">
             ${{ item.priceWithDiscountMarket }}
+          </span>
+        </ion-col>
+        <ion-col *ngIf="item.discountCalculated">
+          <span>
+            ${{ item.price | roundNumberPipe:2 }}
           </span>
         </ion-col>
       </ion-row>
@@ -167,9 +177,6 @@
       *ngIf="!hasImage"
       [stores]="[store]"
       [item]="item"
-      [options]="recommendedOptions"
-      [isTakeAway]="isTakeAway"
-      [isBooking]="isBooking"
     >          
     </recommendedItems>
   </ion-grid>

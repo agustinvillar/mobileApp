@@ -60,6 +60,7 @@ export class PayTACheckoutPage {
   totalToPay: number = 0;
   hideDetail: boolean = true;
   payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
+  payMethods = Enums.PaymentType;
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
   isBooking: boolean;
@@ -67,7 +68,7 @@ export class PayTACheckoutPage {
   hourTakeAway: string;
   bookingRef: any;
   guestComment: any;
-  cards: Card[] = [];
+  cards: Card[];
   showCards: boolean;
   subscription: Subscription;
   bookingSubscription: Subscription;
@@ -122,6 +123,8 @@ export class PayTACheckoutPage {
       this.cards = cards;
       if (this.cards && this.cards.length == 0)
         this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
+    }).catch(err=>{
+      this.cards = [];
     })
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then(booking => {
@@ -286,7 +289,6 @@ export class PayTACheckoutPage {
 
   async completeTakeAway(paymentId: number) {
     try {
-      await this.loadingProvider.present();
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
@@ -439,7 +441,6 @@ export class PayTACheckoutPage {
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
         this.calculateTotalToPay();
         this.takeAwayOpening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
-        this.loadingProvider.dismiss();
       } else {
         if (!this.orderHour || this.orderHour == "")
           this.errorText = error.ERROR_MUST_INDICATE_TIME;
