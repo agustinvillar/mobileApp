@@ -122,6 +122,8 @@ export class PayTACheckoutPage {
       this.cards = cards;
       if (this.cards && this.cards.length == 0)
         this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
+    }).catch(err=>{
+      this.cards = [];
     })
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then(booking => {
