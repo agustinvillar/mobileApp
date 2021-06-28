@@ -223,7 +223,7 @@ export class CloseTableCheckoutPage {
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
           this.paymentProvider.getCards(this.store).then(cards => {
-            let cardStillExists:any = false;
+            let cardStillExists;
             if (this.selectedCard) {
               cardStillExists = cards.filter(card => {
                 card.Id == this.selectedCard.Id;
