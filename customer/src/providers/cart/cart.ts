@@ -70,13 +70,15 @@ export class CartProvider {
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean, fromMarket: any) {
     this.takeAway = itemIsTA; 
     this.market = Boolean(fromMarket);    
-    item.priceWithDiscount = item.price;
-    item.priceWithDiscountTA = item.price;
-    item.priceWithDiscountMarket = item.price;
     if(!item.discountCalculated){
       item.priceWithDiscount = item.priceWithDiscount || item.price;
       item.priceWithDiscountTA = item.priceWithDiscountTA || item.priceTA || item.price;
       item.priceWithDiscountMarket = item.priceWithDiscountMarket || item.priceTA || item.price;
+    }
+    else{
+      item.priceWithDiscount = item.price;
+      item.priceWithDiscountTA = item.price;
+      item.priceWithDiscountMarket = item.price;
     }
 
     options = (options && options.length) ? options : null;
