@@ -68,7 +68,8 @@ export class OfferCuponProvider {
       coupon.active &&
       coupon.quantity > coupon.used &&
       now >= coupon.startDate && 
-      now <= coupon.validUntil;
+      now <= coupon.validUntil
+      && !coupon.genericCoupon;
   }
 
   hasActiveCoupons(store: Store) {
