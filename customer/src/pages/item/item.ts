@@ -51,6 +51,7 @@ export class ItemPage {
   subscription: Subscription;
   itemSubscription: Subscription;
   bookingSubscription: Subscription;
+  auxSubscription: Subscription;
   hasImage: boolean;
   priceTotal: number;
   dishesQuantity: Array<{ show: boolean }> = [{ show: true }];
@@ -124,7 +125,13 @@ export class ItemPage {
         this.item.thumbnail, this.ITEM_PHOTO_SIZE
       );
     }
-    this.events.subscribe('recommendedItemClick', item => this.viewRecommended(item));
+    this.events.subscribe('recommendedItemClick', item =>{
+      this.auxSubscription = this.itemProvider.get(item.itemId).subscribe((it)=>{
+        it.price = item.price;
+        it.discountCalculated = true;
+        this.viewRecommended(it);
+      });
+    });
   }
 
   ionViewWillLeave() {
@@ -366,9 +373,11 @@ export class ItemPage {
   }
 
 
-  viewRecommended(recommended) {
+  async viewRecommended(recommended) {
+    if(this.auxSubscription)
+      this.auxSubscription.unsubscribe();
     this.loadingProvider.present();
-    this.nav.pop();
+    await this.nav.pop();
     this.nav.push(ItemPage, {
       item: recommended,
       store: this.store,
