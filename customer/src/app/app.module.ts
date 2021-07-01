@@ -15,6 +15,7 @@ import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
 import { Device } from '@ionic-native/device';
 import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { Firebase } from '@ionic-native/firebase';
+import { IonicSelectableModule } from 'ionic-selectable';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -148,12 +149,17 @@ import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
+import { NumberVerificationPage } from '../pages/number-verification/number-verification';
 import { PrivacyPolicyPage } from '../pages/privacy-policy/privacy-policy';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { RecommendedItemsComponent } from '../components/recommendedItems/recommendedItems';
+import { RegistercontPage } from '../pages/registercont/registercont';
+import { RegisterphonecontPage } from '../pages/registerphonecont/registerphonecont';
+import { LogincontPage } from '../pages/logincont/logincont';
 import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
 import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
+import { CountryProvider } from '../providers/country/country';
 import { SkeletonBoxComponent } from '../components/skeleton/skeletonBox';
 import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 
@@ -162,12 +168,14 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 //TOGGLE TO TESTING
  
 //   export const firebaseConfig = {
-//    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-//    authDomain: "comemosya.firebaseapp.com",
-//    databaseURL: "https://comemosya.firebaseio.com",
-//    projectId: "comemosya",
-//    storageBucket: "comemosya.appspot.com",
-//    messagingSenderId: "713407117701"
+//     apiKey: "AIzaSyAjcHeybtiiM3torFEsTfQILqSByDSm3A4",
+//     authDomain: "comemosya.firebaseapp.com",
+//     databaseURL: "https://comemosya.firebaseio.com",
+//     projectId: "comemosya",
+//     storageBucket: "comemosya.appspot.com",
+//     messagingSenderId: "713407117701",
+//     appId: "1:713407117701:web:e77c535235529bab",
+//     measurementId: "G-S0WTBZJF4E"
 //  };
   export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
@@ -199,6 +207,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     PayTACheckoutPage,
     ModalbookorderPage,
     ChatDetailPage,
+    RegistercontPage,
     ChatsPage,
     ResetpasswordPage,
     FiltersPage,
@@ -216,9 +225,11 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     ItemPage,
     LoginPage,
     LoginWithMailPage,
+    LogincontPage,
     OfferPage,
     RegisterPage,
     ReviewStorePage,
+    RegisterphonecontPage,
     SettingPage,
     ShareAppPage,
     ShareTablePage,
@@ -230,6 +241,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     ModalReceiptDetailsPage,
     OrdersPage,
     NewsmodalPage,
+    NumberVerificationPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalGuestsPage,
@@ -262,6 +274,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     HttpClientModule,
     IonicImageViewerModule,
     FormsModule,
+    IonicSelectableModule,
     BrowserModule,
     IonicModule.forRoot(MyApp, {
       backButtonText: '',
@@ -302,12 +315,14 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
+    NumberVerificationPage,
     NewsmodalPage,
     BookingCreationPage,
     BookingCreationLandingPage,
     PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
+    RegisterphonecontPage,
     PayTACheckoutPage,
     FiltersPage,
     CloseTablePage,
@@ -317,11 +332,13 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     MapPage,
     HelpPage,
     HelpTakeAwayPage,
+    RegistercontPage,
     HomePage,
     HomeSelectorPage,
     ItemPage,
     LoginPage,
     LoginWithMailPage,
+    LogincontPage,
     OfferPage,
     RegisterPage,
     ReviewStorePage,
@@ -426,6 +443,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     ApprateProvider,
     QRScanner,
     LaunchNavigator,
+    CountryProvider
     DeliSoftProvider,
     /* import services */
   ]

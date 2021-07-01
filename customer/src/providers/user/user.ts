@@ -16,7 +16,7 @@ import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
-import { Events, Platform } from 'ionic-angular';
+import { Events, Platform, AlertController } from 'ionic-angular';
 import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
@@ -31,7 +31,7 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
-import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
+import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER, ERROR_EMAIL_ALREADY_USED, ERROR_PHONE, ERROR_PHONE_NOT_FOUND } from '../../providers/errors';
 import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { OfferCuponUser } from '../../models/offerCuponUser';
@@ -89,7 +89,8 @@ export class UserProvider {
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
     public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
-    public itemProvider: ItemProvider, public nativeGeocoder: NativeGeocoder
+    public alertCtrl: AlertController, public itemProvider: ItemProvider,
+    public nativeGeocoder: NativeGeocoder
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -174,6 +175,24 @@ export class UserProvider {
       });
     });
   }
+
+  loginWithPhone(email, phone, appVerifier){
+     return new Promise<any>((resolve,reject)=>{
+      this.phoneAuthenticateInDotNet(email, phone).then(token=>{
+        resolve(this.afAuth.auth.signInWithPhoneNumber(phone,appVerifier));
+     }).catch(e=>{
+       if(e.statusText == 'Unknown Error'){
+         this.hideLoader();
+         this.swalProvider.showInfo(ERROR_PHONE, 'error');
+         return;
+       }
+       this.storage.remove('token');
+       this.swalProvider.showInfo(ERROR_PHONE_NOT_FOUND, 'error');
+       this.hideLoader();
+     });
+    });
+  }
+
   isLoggedIn() {
     return this.loggedIn;
   }
@@ -680,6 +699,10 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + id).valueChanges();
   }
 
+  getUserByPhone(phone){
+    return this.afs.collection<User>('customers', ref => ref.where('phone', '==', phone)).valueChanges().take(1);
+  }
+
   getCurrentTakeAway() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges().subscribe(snapshot => {
       this.events.publish('takea', snapshot.didTakeAway);
@@ -720,6 +743,20 @@ export class UserProvider {
         return reject(error);
       });
     });
+  }
+
+  phoneAuthenticateInDotNet(email: string, phone: string){
+    return new Promise<string>((resolve, reject)=>{
+      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      const url = API_URL + 'api/Login/CreateCustomer';
+      const body = { PhoneNumber: phone, Email: email}
+      this.http.post<JsonWebToken>(url, body, options).subscribe(async response=>{
+        await this.storage.set('token', JSON.stringify(response));
+        return resolve(response.AccessToken)
+      }, error=>{
+        return reject(error);
+      })
+    })
   }
 
   oAuthAuthenticateInDotNet(user: any, source: number) {
@@ -767,6 +804,12 @@ export class UserProvider {
     });
   }
 
+  updateUserName(userName){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      name: userName
+    });
+  }
+  
   updateUserPhoneNumber(phone) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       phone: phone,

@@ -1,0 +1,58 @@
+page-registerphonecont {
+  .main-title {
+    margin: 2.7vh 0 0.5vh 0;
+    /* 16px 0 3px 0 (325x593) */
+  }
+
+  .otp-box {
+    margin-top: 10%;
+    ion-input {
+      text-align: center;
+      border-bottom: 1px solid #e1e5e8;
+      border-radius: 3px;
+      width: 120%;
+      font-size: 20px;
+    }
+  }
+
+  .register-form {
+    flex-grow: 1;
+    margin-bottom: 0px;
+  }
+
+  .registered {
+    margin-bottom: 3.37vh;
+    /* 20px (325x593) */
+    font-size: 1.6rem;
+    text-decoration: underline;
+  }
+
+  .nextBtn {
+    height: 17%;
+    width: 89%;
+    margin-left: 6%;
+    margin-top: 40%;
+  }
+  .resendBtn{
+    height: 10%;
+    width: 89%;
+    margin-left: 6%;
+  }
+  .nextBtnRegister{
+    height: 10%;
+    width: 89%;
+    margin-left: 6%;
+  }
+
+  .recaptcha {
+    margin-top: 10%;
+  }
+
+
+  #gridConfirm{
+      margin-top: -130%;
+    .text-input {
+        background: transparent !important;
+      }
+  }
+}

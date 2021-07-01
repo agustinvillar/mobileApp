@@ -3,6 +3,8 @@ import { NavController, MenuController, Platform, NavParams } from 'ionic-angula
 import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { RegisterPage } from '../register/register';
+import { LogincontPage } from '../logincont/logincont';
 
 @Component({
   selector: 'page-login',
@@ -14,15 +16,12 @@ export class LoginPage {
   loginNeeded: boolean = false;
   showAppleLogin: boolean;
 
-  constructor(
-    public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController, 
-    private platform: Platform, protected navParams: NavParams
-  ) {
+  constructor(public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController, 
+    private platform: Platform, protected navParams: NavParams) {
     this.loginNeeded = this.navParams.get('loginNeeded');
     this.menuCtrl.swipeEnable(false);    
     this.showAppleLogin = this.platform.is('ios');    
   }
-
 
   ionViewDidEnter(){
     this.platform.registerBackButtonAction(()=>{
@@ -34,8 +33,16 @@ export class LoginPage {
     this.nav.push(LoginWithMailPage);
   }
 
+  register(){
+    this.nav.push(RegisterPage);
+  }
+
   goBack() {
     this.nav.pop();
+  }
+
+  login(){
+    this.nav.push(LogincontPage);
   }
 
   guestAccess() {
