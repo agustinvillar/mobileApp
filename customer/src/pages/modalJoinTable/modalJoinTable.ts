@@ -264,6 +264,7 @@ export class ModalJoinTablePage {
           case QR_ACTION_OPEN_TABLE: {
             codeDecoded = atob(codeAction[1]);
             codeDecodedTables = codeDecoded.split("_");
+            this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT)
             this.storeProvider.getStoreById(codeDecodedTables[0]).then(s => {
               if (this.validateStore(s)) {
                 this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
@@ -281,6 +282,7 @@ export class ModalJoinTablePage {
           case QR_ACTION_JOIN_TABLE: {
             codeDecoded = atob(codeAction[1]);
             codeDecodedTables = codeDecoded.split("_");
+            this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT)
             this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]).then(res => { resolve(null); }, err => { reject(err); });
             break;
           }

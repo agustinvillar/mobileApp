@@ -10,6 +10,7 @@ export class OfferCupon {
   readonly discountPercent?:number;
   readonly discountNumber?:number;
   readonly type?: any;
+  readonly genericCoupon?: boolean;
   used: number;
   usedInStore?: number;
 

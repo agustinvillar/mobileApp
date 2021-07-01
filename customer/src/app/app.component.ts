@@ -390,6 +390,9 @@ export class MyApp {
               this.userProvider.registerCurrentSession();
   
               if (await this.commonCodeProvider.isLocationAuthorized()) {
+                if(!user.currentCity || !user.currentDepartment){
+                  await this.setUserLocationData(user);
+                }
                 await this.settingsProvider.getHomeLists({
                   city: user.currentCity,
                   department: user.currentDepartment
@@ -515,19 +518,23 @@ export class MyApp {
   async getCurrentCity(user: User) {
     let time = 1000 * 60 * 5;
     if (this.cityRepeat == 1) {
-      this.cityRepeat++;
       time = 100;
+      this.cityRepeat++;
     }
     setTimeout(async () => {
       try {
-        await this.userProvider.updateUserPosition();
-        const { lat, long } = this.userProvider.getCurrentUser();
-        const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
-        user.currentCity = result[0].locality;
-        user.currentDepartment = result[0].administrativeArea;
-        this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
+        await this.setUserLocationData(user);
       } catch (error) { }
     }, time);
+  }
+
+  async setUserLocationData(user: User){
+    await this.userProvider.updateUserPosition();
+    const { lat, long } = this.userProvider.getCurrentUser();
+    const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+    user.currentCity = result[0].locality;
+    user.currentDepartment = result[0].administrativeArea;
+    this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
   }
 
   async checkVersionCompatibility() {

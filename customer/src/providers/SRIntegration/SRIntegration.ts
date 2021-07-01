@@ -573,7 +573,7 @@ export class SRIntegrationProvider {
           itemId: item.id || '',
           orderId: order.id,
           name: item.name,
-          price: item.price,
+          price: item.itemIsTA ? item.priceWithDiscountTA : item.priceWithDiscount,
           quantity: item.quantity,
           variations: srItemOptions,
           notes: item.guestComment || ''

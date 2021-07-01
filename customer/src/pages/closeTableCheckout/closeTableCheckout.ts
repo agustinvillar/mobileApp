@@ -222,7 +222,6 @@ export class CloseTableCheckoutPage {
           }
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-
           this.paymentProvider.getCards(this.store).then(cards => {
             let cardStillExists;
             if (this.selectedCard) {
@@ -231,7 +230,9 @@ export class CloseTableCheckoutPage {
               });
             }
             if (!cardStillExists) this.cards = cards;
-          });
+          }).catch(err=>{
+            this.cards = [];
+          })
         }
       }
     });
@@ -338,8 +339,8 @@ export class CloseTableCheckoutPage {
 
   async zeroPayment() {
     try {
-      await this.paymentFlowStart();
       await this.loadingProvider.present();
+      await this.paymentFlowStart();
       let paymentId;
       if (this.tableOpening.offerCupon && this.tableOpening.discountAmmount > 0) {
         paymentId = await this.paymentProvider.payWithCoupon({
@@ -737,6 +738,8 @@ export class CloseTableCheckoutPage {
 
   callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
+    if(this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.analyticsProvider.logButtonClicked('mn_addCardGP', 'CLOSE_TABLE_CHECKOUT');
     modal.onDidDismiss(data => {
       if (data && data.cards) {
         this.cards = data.cards;
