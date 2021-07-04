@@ -16,6 +16,8 @@ export let PROMO_BANNER_IMG = 'assets/img/promo-banner-2.png';
 export let PROMO_TEXT_IMG = 'assets/img/promo-txt.svg';
 export let PROMO_BUTTON_IMG = 'assets/img/promo-button.svg';
 export let EMPTY_LIST_IMG = 'assets/img/unavailabe_image.svg';
+export let PAYMENT_ACCEPTED_IMG = 'assets/img/payments/payment_accepted.svg';
+export let PAYMENT_REJECTED_IMG = 'assets/img/payments/payment_rejected.svg';
 
 export let RESIZED_IMG_FOLDER = 'resized';
 export let ITEM_DESCRIPTION_LENGTH = 45;

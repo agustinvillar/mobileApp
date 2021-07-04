@@ -1,0 +1,35 @@
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid [ngClass]="paymentAccepted ? 'green-background' : 'red-background'">
+    <ion-row class="img-container">
+      <img [src]="imgUrl" />
+    </ion-row>
+  </ion-grid>
+
+  <ion-row class="footer-fixed footer-border" text-center>
+    <ion-col class="info-container">
+      <ng-container *ngIf="paymentAccepted; else paymentRejected">
+        <p class="main-text" text-center>
+          Tu pago fue realizado <br />con éxito.
+        </p>
+        <p class="secondary-text" text-center>
+          Menoo te notificará cuando <br />esté pronto tu pedido.
+        </p>
+        <button (click)="dismiss()" ion-button block color="primary">
+          volver al inicio
+        </button>
+      </ng-container>
+
+      <ng-template #paymentRejected>
+        <p class="main-text" text-center>
+          ¡Uy, que lástima! <br />Tu pago fue denegado.
+        </p>
+        <p class="secondary-text" text-center>
+          El banco asociado a su tarjeta <br />lo ha rechazado.
+        </p>
+        <button (click)="dismiss()" ion-button block color="primary">
+          probar con otro método
+        </button>
+      </ng-template>
+    </ion-col>
+  </ion-row>
+</ion-content>
