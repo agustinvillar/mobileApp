@@ -9,4 +9,4 @@ customer/.sourcemaps/main.js.map
 customer/.sourcemaps/main.js.map
 customer/.sourcemaps/main.js.map
 *.jks
-.vscode
+.vscode/launch.json
