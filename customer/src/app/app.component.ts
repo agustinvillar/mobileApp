@@ -67,7 +67,6 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
-import { PaymentResultModalPage } from '../pages/paymentResultModal/paymentResultModal';
 
 // end import pages
 
@@ -934,7 +933,6 @@ export class MyApp {
       if (redirectToLanding) { this.nav.setRoot(LandingPage); }
     } else {
       this.nav.setRoot(HomeSelectorPage);
-      this.modalCtrl.create(PaymentResultModalPage).present();
     }
   }
 
