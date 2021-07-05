@@ -1,7 +1,9 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid [ngClass]="paymentAccepted ? 'green-background' : 'red-background'">
+  <ion-grid
+    [ngClass]="paymentAccepted ? 'payment-accepted' : 'payment-rejected'"
+  >
     <ion-row class="img-container">
-      <img [src]="imgUrl" class="slide-in-elliptic-top-fwd" />
+      <img [src]="imgUrl" class="animate-payment-img" />
     </ion-row>
   </ion-grid>
 

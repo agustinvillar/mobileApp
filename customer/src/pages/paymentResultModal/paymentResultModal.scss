@@ -1,11 +1,4 @@
 page-paymentresultmodal {
-  .green-background {
-    background-color: color($colors, light-green);
-  }
-  .red-background {
-    background-color: color($colors, light-red);
-  }
-
   ion-grid {
     .img-container {
       height: 100%;
@@ -22,7 +15,8 @@ page-paymentresultmodal {
   }
   .footer-fixed {
     font-family: 'Poppins-Regular';
-    padding-top: 0;
+    padding-top: 1.6rem;
+    padding-bottom: 2.4rem;
 
     .info-container {
       p {
@@ -30,11 +24,11 @@ page-paymentresultmodal {
         margin: 1.4rem 0;
       }
       .main-text {
-        font-size: 1.8rem;
-        font-weight: 600;
+        font-family: 'Poppins-SemiBold';
+        font-size: 2rem;
       }
       .secondary-text {
-        font-size: 1.4rem;
+        font-size: 1.6rem;
       }
       button {
         margin-top: 2rem;
@@ -42,47 +36,121 @@ page-paymentresultmodal {
     }
   }
 
-  /**
- * ----------------------------------------
- * animation slide-in-elliptic-top-fwd
- * ----------------------------------------
- */
-  .slide-in-elliptic-top-fwd {
-    -webkit-animation: slide-in-elliptic-top-fwd 0.7s
-      cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-    animation: slide-in-elliptic-top-fwd 0.7s
-      cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  .payment-accepted {
+    background-image: linear-gradient(
+      0deg,
+      color($colors, light-yellow),
+      color($colors, light-green)
+    );
+    background-size: 100% 600%;
+
+    -webkit-animation: bg-pan-top 1.5s both;
+    animation: bg-pan-top 1.5s both;
+
+    .animate-payment-img {
+      -webkit-animation: scale-in-center 1s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+        both;
+      animation: scale-in-center 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    }
   }
 
-  @-webkit-keyframes slide-in-elliptic-top-fwd {
+  .payment-rejected {
+    background-color: color($colors, light-red);
+
+    .animate-payment-img {
+      -webkit-animation: swing-in-top-fwd 1.5s
+        cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+      animation: swing-in-top-fwd 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+        both;
+    }
+  }
+
+  /**
+ * ----------------------------------------
+ * animation bg-pan-top
+ * ----------------------------------------
+ */
+  @-webkit-keyframes bg-pan-top {
     0% {
-      -webkit-transform: translateY(-600px) rotateX(-30deg) scale(0);
-      transform: translateY(-600px) rotateX(-30deg) scale(0);
-      -webkit-transform-origin: 50% 100%;
-      transform-origin: 50% 100%;
-      opacity: 0;
+      background-position: 50% 100%;
     }
     100% {
-      -webkit-transform: translateY(0) rotateX(0) scale(1);
-      transform: translateY(0) rotateX(0) scale(1);
-      -webkit-transform-origin: 50% 1400px;
-      transform-origin: 50% 1400px;
+      background-position: 50% 0%;
+    }
+  }
+  @keyframes bg-pan-top {
+    0% {
+      background-position: 50% 100%;
+    }
+    100% {
+      background-position: 50% 0%;
+    }
+  }
+
+  /**
+ * ----------------------------------------
+ * animation scale-in-center
+ * ----------------------------------------
+ */
+  @-webkit-keyframes scale-in-center {
+    0% {
+      -webkit-transform: scale(0);
+      transform: scale(0);
+      opacity: 1;
+    }
+    100% {
+      -webkit-transform: scale(1);
+      transform: scale(1);
       opacity: 1;
     }
   }
-  @keyframes slide-in-elliptic-top-fwd {
+  @keyframes scale-in-center {
     0% {
-      -webkit-transform: translateY(-600px) rotateX(-30deg) scale(0);
-      transform: translateY(-600px) rotateX(-30deg) scale(0);
-      -webkit-transform-origin: 50% 100%;
-      transform-origin: 50% 100%;
+      -webkit-transform: scale(0);
+      transform: scale(0);
+      opacity: 1;
+    }
+    100% {
+      -webkit-transform: scale(1);
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /**
+ * ----------------------------------------
+ * animation swing-in-top-fwd
+ * ----------------------------------------
+ */
+  @-webkit-keyframes swing-in-top-fwd {
+    0% {
+      -webkit-transform: rotateX(-100deg);
+      transform: rotateX(-100deg);
+      -webkit-transform-origin: top;
+      transform-origin: top;
       opacity: 0;
     }
     100% {
-      -webkit-transform: translateY(0) rotateX(0) scale(1);
-      transform: translateY(0) rotateX(0) scale(1);
-      -webkit-transform-origin: 50% 1400px;
-      transform-origin: 50% 1400px;
+      -webkit-transform: rotateX(0deg);
+      transform: rotateX(0deg);
+      -webkit-transform-origin: top;
+      transform-origin: top;
+      opacity: 1;
+    }
+  }
+  @keyframes swing-in-top-fwd {
+    0% {
+      -webkit-transform: rotateX(-100deg);
+      transform: rotateX(-100deg);
+      -webkit-transform-origin: top;
+      transform-origin: top;
+      opacity: 0;
+    }
+    100% {
+      -webkit-transform: rotateX(0deg);
+      transform: rotateX(0deg);
+      -webkit-transform-origin: top;
+      transform-origin: top;
       opacity: 1;
     }
   }
