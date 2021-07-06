@@ -43,19 +43,19 @@ export class CardsPage {
         this.nav.setRoot(LandingPage)
       }
     });
-    this.subscription = this.userProvider.getCurrent().subscribe(user => {
+    this.subscription = this.userProvider.getCurrent().subscribe(async user => {
       this.user = user;
-      this.mercadoPagoProvider.getCards().then(cards => {
-        this.cards = cards;
+      try{
+        this.cards = await this.mercadoPagoProvider.getCards();
         this.cardsId = '';
         for (const card of this.cards) {
           this.cardsId += card.Id + ',';
         }
         this.cardsId = this.cardsId.substr(0, this.cardsId.length - 1);
-        this.customerId = cards[0].CustomerId;
-
+        this.customerId = this.cards[0].CustomerId;
         this.loadingProvider.dismiss();
-      }).catch(e => {
+      }
+      catch(e){
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
@@ -67,7 +67,7 @@ export class CardsPage {
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
-      });
+      }
     });
   }
 

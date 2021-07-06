@@ -45,7 +45,7 @@ export class SettingsProvider {
     department: string
   }) {
     try {
-      let lists = await this.generalProvider.getHomeLists(data) as HomeList[];
+      const lists = await this.generalProvider.getHomeLists(data) as HomeList[];
       for(const list of lists) {
         list.listItems = this.commonCodeProvider.getRandomItems(list.listItems, list.listItems.length);
       }
@@ -123,16 +123,14 @@ export class SettingsProvider {
     const documentReference = this.afs.doc<settings>('settings/' + 'order');
     // running the transaction
     return new Promise((resolve, reject) => {
-      return firebase.firestore().runTransaction(t => {
-        return t.get(documentReference.ref)
-          .then(doc => {
+      return firebase.firestore().runTransaction(async t => {
+        const doc = await t.get(documentReference.ref);
             let order = doc.data();
             let orderNumber = order.orderNumber;
             resolve(orderNumber);
             t.update(documentReference.ref, {
               orderNumber: order.orderNumber + 1,
             });
-          });
       });
     });
   }
@@ -176,9 +174,8 @@ export class SettingsProvider {
   removeShareNum(code) {
     const documentReference = this.afs.doc<settings>('settings/' + 'shareTableNumber');
     // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
+    return firebase.firestore().runTransaction(async t => {
+      const doc = await t.get(documentReference.ref);
           let shareTable = doc.data();
           if (!shareTable.numbers || !shareTable.numbers.length) {
             shareTable.numbers = [];
@@ -190,16 +187,14 @@ export class SettingsProvider {
           t.update(documentReference.ref, {
             numbers: shareTable.numbers,
           });
-        });
     });
   }
 
   addShareNums(num) {
     const documentReference = this.afs.doc<settings>('settings/' + 'shareTableNumber');
     // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
+    return firebase.firestore().runTransaction(async t => {
+      const doc = await t.get(documentReference.ref);
           let shareTable = doc.data();
           if (!shareTable.numbers || !shareTable.numbers.length) {
             shareTable.numbers = [];
@@ -209,12 +204,6 @@ export class SettingsProvider {
             numbers: shareTable.numbers,
           });
         });
-    }).then(res => {
-
-    },
-      err => {
-        throw err;
-      });
   }
 
   getServicesProvided() {

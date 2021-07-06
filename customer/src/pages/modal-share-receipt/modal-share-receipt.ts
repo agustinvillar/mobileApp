@@ -25,50 +25,58 @@ export class ModalShareReceiptPage {
     this.viewCtrl.dismiss();
   }
 
-  shareViaWhatsapp() {
-    this.socialSharing.shareViaWhatsApp('¡Mi recibo en Menoo!', this.photo.URI).then(() => {
-    }).catch((err) => {
+  async shareViaWhatsapp() {
+    try {
+      await this.socialSharing.shareViaWhatsApp('¡Mi recibo en Menoo!', this.photo.URI);
+    } catch (err) {
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
       console.log('error', err);
-    });;
+    }
   }
 
-  shareViaFacebook() {
-    this.socialSharing.shareViaFacebook('¡Mi recibo en Menoo!', this.photo.URI).then(() => {
-    }).catch((err) => {
+  async shareViaFacebook() {
+    try {
+      await this.socialSharing.shareViaFacebook('¡Mi recibo en Menoo!', this.photo.URI)
+    } catch (err) {
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
       console.log('error', err);
-    });
+    }
   }
 
-  shareViaInstagram() {
-    this.socialSharing.shareViaInstagram('¡Mi recibo en Menoo!', this.photo.URI).then(() => {
-    }).catch((err) => {
+  async shareViaInstagram() {
+    try {
+      await this.socialSharing.shareViaInstagram('¡Mi recibo en Menoo!', this.photo.URI)
+    } catch (err) {
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
       console.log('error', err);
-    });;
+    }
   }
 
   shareViaTwitter() {
-    this.socialSharing.shareViaTwitter('¡Mi recibo en Menoo!', this.photo.URI).then(() => {
-    }).catch((err) => {
+    try {
+      this.socialSharing.shareViaTwitter('¡Mi recibo en Menoo!', this.photo.URI)
+    } catch (err) {
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
       console.log('error', err);
-    });
+    }
   }
 
-  shareViaEmail() {
-    this.socialSharing.canShareViaEmail().then(() => {
+  async shareViaEmail() {
+    try{
+      await this.socialSharing.canShareViaEmail()
       this.sendToEmail = [];
       this.sendToEmail.push(this.sendTo)
-      this.socialSharing.shareViaEmail('Éste es mi recibo en Menoo!', '¡Mi recibo en Menoo!', this.sendToEmail, undefined, undefined, this.photo.URI).then(() => {
-      }).catch((err) => {
+      try{
+        this.socialSharing.shareViaEmail('Éste es mi recibo en Menoo!', '¡Mi recibo en Menoo!', this.sendToEmail, undefined, undefined, this.photo.URI)
+      }
+      catch(err){
         this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
         console.log('error', err);
-      });
-    }).catch((err) => {
+      }
+    }
+    catch(err){
       this.swalProvider.showInfo('No es posible compartir por email en éste dispositivo, intenta más tarde!', 'error', undefined, true);
       console.log('error', err);
-    })
+    }
   }
 }

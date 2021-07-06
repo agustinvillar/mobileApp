@@ -23,7 +23,7 @@ export class FcmProvider {
   
     if (this.platform.is('ios')) {
       token = await this.firebaseNative.getToken();
-      let permission = await this.firebaseNative.hasPermission();          
+      const permission = await this.firebaseNative.hasPermission();          
       if (!permission) {
         await this.firebaseNative.grantPermission();
       }
@@ -32,7 +32,7 @@ export class FcmProvider {
     return this.saveTokenToFirestore(token, userId)
   }
 
-  private saveTokenToFirestore(token, userId) {
+  private async saveTokenToFirestore(token, userId) {
     if (!token) return; 
     
     const docData = { 
@@ -42,12 +42,11 @@ export class FcmProvider {
   
     const db = firebase.firestore();
     const devicesRef = db.collection('devices');
-    return devicesRef.where('userId', '==', userId).get().then(snapshot => {
+    const snapshot = await devicesRef.where('userId', '==', userId).get();
       snapshot.forEach(doc => {
         db.collection('devices').doc(doc.id).delete();
       });
       return devicesRef.doc(token).set(docData);
-    });
   }
 
 }

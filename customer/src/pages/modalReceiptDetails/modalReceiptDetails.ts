@@ -66,8 +66,8 @@ export class ModalReceiptDetailsPage {
     return this.datePayment.format("HH:mm");
   }
 
-  shareReceipt() {
-    this.screenshot.URI(80).then(photo => {
+  async shareReceipt() {
+    const photo = await this.screenshot.URI(80);
       let modal = this.modalCtrl.create(
         ModalShareReceiptPage,
         { photoShare: photo },
@@ -77,7 +77,6 @@ export class ModalReceiptDetailsPage {
         this.platformOnDismiss();
       })
       modal.present();
-    })
   }
 
   platformOnDismiss(){

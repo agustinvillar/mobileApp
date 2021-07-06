@@ -59,8 +59,11 @@ export class BookingCreationPage {
     private generalProvider: GeneralProvider, private swalProvider: SwalProvider, public settingsProvider: SettingsProvider,
     public userProvider: UserProvider, private analyticsProvider: AnalyticsProvider
   ) {
+    this.init();
+  }
 
-    this.currentUser = userProvider.getCurrentUser();
+  async init(){
+    this.currentUser = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -80,7 +83,7 @@ export class BookingCreationPage {
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-    this.generalProvider.getServerTime().then(time => {
+    const time = await this.generalProvider.getServerTime();
       let today = moment(time, 'YYYY-MM-DD HH:mm');
       let currentYear = today.year();
       let currentMonth = today.month() + 1;
@@ -88,7 +91,6 @@ export class BookingCreationPage {
       let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
       this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
       this.storeChecks();
-    });
   }
   initAvailableCustomers() {
     let customers = [];
@@ -98,16 +100,16 @@ export class BookingCreationPage {
     }
     this.availableCustomers.push({ name: 'customers', options: customers });
   }
-  storeChecks() {
+
+  async storeChecks() {
     this.checkIfItsEditing(this.store);
-    this.generalProvider.getServerTime().then(time => {
+    const time = await this.generalProvider.getServerTime();
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
       this.isOpen = result.status != false;
       this.openText = result.text;
-    });
   }
 
   checkIfItsEditing(store) {
@@ -174,11 +176,17 @@ export class BookingCreationPage {
     });
   }
 
-  openCalendar() {
+  async openCalendar() {
     this.loadingProvider.present('Cargando...');
 
     this.selectedHour = '';
-    this.calculateOpenDays(this.store).then(res => {
+    try{
+
+    }
+    catch(e){
+      this.loadingProvider.dismiss(); 
+    }
+    await this.calculateOpenDays(this.store);
       moment.locale('es-ES', {
         monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
       });
@@ -209,12 +217,11 @@ export class BookingCreationPage {
           this.displayedDate = "";
         }
       });
-    }).catch(() => { this.loadingProvider.dismiss(); });
   }
 
   calculateOpenDays(store: Store) {
-    return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(time => {
+    return new Promise<any>(async (resolve, reject) => {
+      const time = await this.generalProvider.getServerTime();
         let today = moment(time, 'YYYY-MM-DD HH:mm');
         let todayNum = today.date();
         let daysLength = today.daysInMonth();
@@ -240,7 +247,6 @@ export class BookingCreationPage {
           let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
           resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time));
         }
-      });
     });
   }
 
@@ -284,11 +290,11 @@ export class BookingCreationPage {
 
   }
 
-  getHoursFromDataBase() {
+  async getHoursFromDataBase() {
     this.bookingHours = [];
     this.loadingProvider.present('cargando horarios');
     if (this.selectedDate) {
-      this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
+      const intervals = await this.storeProvider.getIntervalsOnce(this.store.id);
         let intervalsArray: any = intervals;
         let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
         let today = moment().format('YYYY-MM-DD');
@@ -325,7 +331,6 @@ export class BookingCreationPage {
             'error'
           );
         }
-      });
     }
   }
 
@@ -365,31 +370,33 @@ export class BookingCreationPage {
   }
 
   createBooking(guestQuantity, store) {
-    this.commonCodeProvider.clickButtonCall(() => {
+    this.commonCodeProvider.clickButtonCall(async () => {
       this.loadingProvider.present('Creando reserva...');
       let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
-
-      this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
-        this.generalProvider.getServerTime().then(t => {
-          this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-            this.bookingObservations, t, this.currentUser.name, this.currentUser.email, this.currentUser.phone).then((x) => {
-              this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
-              this.loadingProvider.dismiss();
-              this.userProvider.addBooking();
-              this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
-              this.commonCodeProvider.buttonClickedFalse();
-            }, () => {
-              this.loadingProvider.dismiss();
-              this.commonCodeProvider.buttonClickedFalse();
-              this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
-            });
-        });
-      }, () => {
+      try{
+        await this.storeProvider.createBookingTransaction(date, guestQuantity, store);
+      }
+      catch(e){
         this.loadingProvider.dismiss();
         this.commonCodeProvider.buttonClickedFalse();
         this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');
+      }
+      try{
+        const t = await this.generalProvider.getServerTime();
+        const x = await this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
+          this.bookingObservations, t, this.currentUser.name, this.currentUser.email, this.currentUser.phone);
+          this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
+          this.loadingProvider.dismiss();
+          this.userProvider.addBooking();
+          this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
+          this.commonCodeProvider.buttonClickedFalse();
+      }
+      catch(e){
+        this.loadingProvider.dismiss();
+        this.commonCodeProvider.buttonClickedFalse();
+        this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
+      }
       });
-    });
   }
 
   setOpenHours(open, close) {

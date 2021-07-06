@@ -18,18 +18,18 @@ export class GeneralProvider {
     private storage: Storage,
     private commonProvider: CommonCodeProvider
   ) {
-    try{
-      this.getServerTime().then(time => {
-        this.serverTime = time;
-        this.commonProvider.setInterval(() => {
-          this.getServerTime().then(time => {
-            this.serverTime = time;
-          });
-        }, 1000 * 60);
-      });
-    }catch(err){
+    this.init();
+  }
 
-    }
+  async init(){
+    try{
+      const time = await this.getServerTime()
+        this.serverTime = time;
+        this.commonProvider.setInterval(async () => {
+          const time2 = await this.getServerTime();
+          this.serverTime = time2;
+        }, 1000 * 60);
+    }catch(err){}
   }
 
   getCalculatedTime() {
@@ -50,18 +50,17 @@ export class GeneralProvider {
     }
   }
 
-  getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
-    return this.getServerTime().then(time => {
+  async getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
+    const time = await this.getServerTime();
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       return moment(now.format(), moment.ISO_8601).format(dateFormat);
-    });
   }
 
   getJsonWebToken(proccedence?) {
     if(!proccedence) proccedence = 'not specified';
-    return new Promise<string>((resolve, reject) => {
-      this.storage.ready().then(() => {
-        this.storage.get("token").then(token => {
+    return new Promise<string>(async (resolve, reject) => {
+      await this.storage.ready();
+      const token = await this.storage.get("token");
           if (!token) return reject(this.events.publish("LogoutDotNet", proccedence+' line 66'));
 
           const jwt = JSON.parse(token) as JsonWebToken;
@@ -92,13 +91,11 @@ export class GeneralProvider {
           } else {
             return resolve(jwt.AccessToken);
           }
-        });
-      });
     });
   }
 
-  getServerIncremental(): Promise<any> {
-    return this.getJsonWebToken('getServerIncremental').then(token => {
+  async getServerIncremental(): Promise<any> {
+    const token = await this.getJsonWebToken('getServerIncremental');
       const options = {
         headers: new HttpHeaders()
           .append("Content-Type", "application/json")
@@ -107,11 +104,10 @@ export class GeneralProvider {
       const url = API_URL + "api/Utils/Incremental";
       const body = {};
       return this.http.post(url, body, options).toPromise();
-    });
   }
 
-  getServerIncrementalAndDate(): Promise<any> {
-    return this.getJsonWebToken('getServerIncrementalAndDate').then(token => {
+  async getServerIncrementalAndDate(): Promise<any> {
+    const token = await this.getJsonWebToken('getServerIncrementalAndDate')
       const options = {
         headers: new HttpHeaders()
           .append("Content-Type", "application/json")
@@ -120,7 +116,6 @@ export class GeneralProvider {
       const url = API_URL + "api/Utils/CreateId";
       const body = {};
       return this.http.post(url, body, options).toPromise();
-    });
   }
 
   resetPassword(email, password) {
@@ -132,8 +127,8 @@ export class GeneralProvider {
     return this.http.post(url, body, options).toPromise();
   }
 
-  resetNewPassword(currentpassword, newpassword) {
-    return this.getJsonWebToken('resetNewPassword').then(token => {
+  async resetNewPassword(currentpassword, newpassword) {
+    const token = await this.getJsonWebToken('resetNewPassword');
       const url = API_URL + "api/Login/ChangePassword";
       const options = {
         headers: new HttpHeaders().append("Content-Type", "application/json")
@@ -141,11 +136,10 @@ export class GeneralProvider {
       };
       const body = { CurrentPassword: currentpassword, NewPassword: newpassword };
       return this.http.post(url, body, options).toPromise();
-    });
   }
 
-  sendCodeNumber(phoneNumber, email) {
-    return this.getJsonWebToken('sendCodeNumber').then(token => {
+  async sendCodeNumber(phoneNumber, email) {
+    const token = await this.getJsonWebToken('sendCodeNumber');
       const body = {
         Phone: phoneNumber,
         Email: email,
@@ -153,7 +147,6 @@ export class GeneralProvider {
       };
       return this.http.post( API_URL + "api/Login/SendPhoneAuthentication", body,
         { headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json') }).toPromise();
-    });
   }
 
   getHomeLists(data: {

@@ -26,10 +26,11 @@ export class GeoPayAddCardPage extends AddCardPage {
     this.show();
   }
 
-  show() {
+  async show() {
     this.loadingProvider.present();
-    this.geopay.clientCards(this.store.merchantId).then(response => {
-      this.geopay.createGeopayAddCardReference().then(code => {
+    try{
+      const response = await this.geopay.clientCards(this.store.merchantId);
+      const code = await this.geopay.createGeopayAddCardReference();
         const url = API_URL + `GeoPayUI/AddCard?` +
           `sessionToken=${response.SessionToken}` +
           `&netId=${response.NetId}` +
@@ -54,25 +55,25 @@ export class GeoPayAddCardPage extends AddCardPage {
             this.finish();
           }
         });
-      });
-
-
-    }).catch(() => {
+    }
+    catch(e){
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
       this.dispose();
-    });
+    }
   }
 
   getCards(): Promise<Card[]> {
     this.loadingProvider.present();
-    return new Promise((resolve, reject) => {
-      this.geopay.getCards(this.store).then(cards => {
+    return new Promise(async (resolve, reject) => {
+      try{
+        const cards = await this.geopay.getCards(this.store);
         this.loadingProvider.dismiss();
         return resolve(cards);
-      }).catch(e => {
+      }
+      catch(e){
         this.loadingProvider.dismiss();
         return reject(e);
-      });
+      }
     });
   }
 

@@ -42,25 +42,28 @@ export class SettingPage {
     public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider,
     public commonCodeProvider: CommonCodeProvider
   ) {
-    events.subscribe('menu:closed', () => {
+    this.init();
+  }
+
+  async init(){
+    this.events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
-    events.subscribe('menu:opened', () => {
+    this.events.subscribe('menu:opened', () => {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
 
     this.loadingProvider.present();
 
-    this.subscription = userProvider.getCurrent().subscribe(user => {
+    this.subscription = this.userProvider.getCurrent().subscribe(async user => {
       this.user = user;
       this.user.photoIsLoaded = false;
-
-      this.paymentProvider.getCards().then(cards => {
-        this.cards = cards;
+      try {
+        this.cards = await this.paymentProvider.getCards();
         this.loadingProvider.dismiss();
-      }).catch(e => {
+      } catch (e) {
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
@@ -72,14 +75,14 @@ export class SettingPage {
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
-      });
+      }
 
       //Regular Expressions
       let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
       let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 
-      this.settingsForm = formBuilder.group({
+      this.settingsForm = this.formBuilder.group({
         email: new FormControl(this.user.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
         name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
         currentPassword: new FormControl(''),
@@ -89,7 +92,7 @@ export class SettingPage {
         mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
       });
     });
-    this.settingsForm = formBuilder.group({});
+    this.settingsForm = this.formBuilder.group({});
   }
 
   ionViewDidEnter() {

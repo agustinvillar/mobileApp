@@ -253,7 +253,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     document.getElementById('addcard').setAttribute('src', url);
   }
 
-  callback(msg: MessageEvent) {
+  async callback(msg: MessageEvent) {
 
     const response_ = JSON.parse(msg.data);
     const status = response_.status;
@@ -264,10 +264,11 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     window.removeEventListener('message', this.eventListener);
 
     if (status == 200) {
-      this.mercadoPagoProvider.saveCard(response.id).then(response => {
+      try {
+        await this.mercadoPagoProvider.saveCard(response.id);
         this.finish();
         this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
-      }).catch(e => {
+      } catch (e) {
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
@@ -280,7 +281,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.logProvider.sendErrorViaEmail(error);
         this.dispose();
         this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
-      });
+      }
     } else {
       this.dispose();
       this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');

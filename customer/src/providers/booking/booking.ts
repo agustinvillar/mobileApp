@@ -56,10 +56,9 @@ export class BookingProvider {
   }
 
   // mark order as reviewed
-  cancelBooking(bookingId) {
-    this.generalProvider.getServerTime().then(time => {
-      return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString() });
-    });
+  async cancelBooking(bookingId) {
+    const time = await this.generalProvider.getServerTime();
+    return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString() });
   }
 
   caduceBooking(bookingId) {
@@ -75,16 +74,15 @@ export class BookingProvider {
     });
   }
 
-  getNewBookingNumber() {
+  async getNewBookingNumber() {
     let orderSettingDocRef = this.afs.collection('settings').doc('order');
-    orderSettingDocRef.ref.get().then(doc => {
+    const doc = await orderSettingDocRef.ref.get();
       if (doc.exists) {
         return doc.data().orderNumber + 1;
       }
       else {
         return this.randomise(10000, 99999);
       }
-    });
   }
 
   addBookinShareCode(id, code) {
@@ -98,8 +96,8 @@ export class BookingProvider {
     const db = firebase.firestore();
     const collection = db.collection('bookings');
     let query = collection.where('shareCode', '==', code)
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         if (snapshot && !snapshot.empty) {
           snapshot.forEach(doc => {
             book = doc.data();
@@ -109,13 +107,12 @@ export class BookingProvider {
         } else {
           reject(BOOKING_CODE_NOT_EXISTS);
         }
-      });
     });
   }
 
-  replaceUserShareCode(code, userId, userName, userEmail) {
-    return this.findShareBookingCode(code.trim()).then(aux => {
-      let book: any = aux;
+  async replaceUserShareCode(code, userId, userName, userEmail) {
+    try {
+      const book: any = await this.findShareBookingCode(code.trim());
       if (book.userId != userId) {
         return this.afs.doc('bookings/' + book.id).update({
           userId: userId,
@@ -126,9 +123,9 @@ export class BookingProvider {
       } else {
         throw BOOKING_ALREADY_IN_BOOKING
       }
-    }, err => {
+    } catch (err) {
       throw err;
-    });
+    }
   }
 
   //create new booking
@@ -138,12 +135,10 @@ export class BookingProvider {
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let status = Enums.bookingStatus.Aceptada;
-    return new Promise<any>((resolve, reject) => {
-      return this.generalProvider.getServerIncremental().then(incremental => {
-        this.generalProvider.getServerTime().then(time => {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage, userName, userEmail, userPhone));
-        });
-      });
+    return new Promise<any>(async (resolve, reject) => {
+      const incremental = await this.generalProvider.getServerIncremental();
+      const time = await this.generalProvider.getServerTime();
+      resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage, userName, userEmail, userPhone));
     });
   }
 
@@ -190,7 +185,7 @@ export class BookingProvider {
   }
 
   async getStoreAsync(id: string) {
-    let store = await this.afs.collection("stores")
+    const store = await this.afs.collection("stores")
       .doc(id).ref.get()
     return store;
   }
@@ -199,13 +194,13 @@ export class BookingProvider {
   }
 
   async getBooking(bookingRef: string) {
-    let booking = await this.afs.collection("bookings")
+    const booking = await this.afs.collection("bookings")
       .doc(bookingRef).ref.get()
     return booking.data();
   }
 
   async addOrderToBooking(cart: Cart, bookingRef: string) {
-    let booking = await this.getBooking(bookingRef);
+    const booking = await this.getBooking(bookingRef);
     booking.orders.push({
       userId: this.userId,
       address: 'Null',
@@ -236,15 +231,14 @@ export class BookingProvider {
     const db = firebase.firestore();
     const collection = db.collection('bookings');
     let query = collection.where('userId', '==', userId).where('bookingState', '==', 'aceptada');
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         snapshot.forEach(doc => {
           book = doc.data();
           book.id = doc.id;
           books.push(book);
         });
         resolve(this.sortUpcomingBookings(books));
-      });
     });
   }
 

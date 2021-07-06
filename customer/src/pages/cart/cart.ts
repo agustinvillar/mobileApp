@@ -199,9 +199,9 @@ export class CartPage {
     }
   }  
 
-  confirmTA() {
+  async confirmTA() {
     this.loadingProvider.present('Creando el pedido...');
-    this.generalProvider.getServerTime().then(() => {
+    await this.generalProvider.getServerTime();
       let takeAwayOpening = new TakeAwayOpening();
       takeAwayOpening.userId = this.user.id;
       takeAwayOpening.storeId = this.store.id;
@@ -236,7 +236,6 @@ export class CartPage {
         });
       }
       this.hideLoader();
-    });
   }
 
   updateCartTotal() {
@@ -252,9 +251,8 @@ export class CartPage {
     this.cartProvider.emptyCart();
   }
 
-  checkActiveItems() {
-    this.itemProvider.findByStoreId(this.store.id, 'name', 'asc').then(res => {
-      let listItems: any = res;
+  async checkActiveItems() {
+    let listItems: any = await this.itemProvider.findByStoreId(this.store.id, 'name', 'asc');
       let item;
       this.cart.items.forEach(cartItem => {
         item = listItems.find(i => {
@@ -263,7 +261,6 @@ export class CartPage {
         if (item && !item.isActive)
           this.forcedRemoveItem(cartItem);
       });
-    })
   }
 
 

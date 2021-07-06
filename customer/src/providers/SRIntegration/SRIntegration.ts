@@ -63,7 +63,7 @@ export class SRIntegrationProvider {
   }
 
   async sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, discount? : number, paymentId? : Number) {
-    let createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
+    const createdTableNumber = await this.openTakeAwayTable(store, takeAwayOpening.id);
 
     await this.sendOrdersToSoftRestaurant({
       store: store, 
@@ -84,7 +84,7 @@ export class SRIntegrationProvider {
       }
       const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening);
       await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, tableOpening.capacity);
-      let createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      const createdAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       
       this.externalTableOpeningCollection.doc(tableOpening.tableFamilyId).set({
         storeId: store.id,
@@ -115,7 +115,7 @@ export class SRIntegrationProvider {
 
   async closeTable(store: Store, tableOpeningFamily: TableOpeningFamily, consumption: boolean) { 
     try {      
-      let doc = await this.getExternalTableOpening(tableOpeningFamily.id);
+      const doc = await this.getExternalTableOpening(tableOpeningFamily.id);
   
       //check si ya no se habia cerrado la mesa para no duplicar envio a SR
       if (doc.exists && !doc.data().closed) {
@@ -124,7 +124,7 @@ export class SRIntegrationProvider {
         const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpeningFamily);
         await this.apiStoreProvider.sendTableClosedSR(store, tableNumber, tableOpeningFamily.id)
         
-        let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+        const closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
         this.externalTableOpeningCollection.doc(tableOpeningFamily.id).update({
           closed: true,
           closedAt: closedAt
@@ -235,7 +235,7 @@ export class SRIntegrationProvider {
     try {
       this.apiStoreProvider.sendTableClosedSR(store, tableNumber, takeAwayOpeningId);
 
-      let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+      const closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
       this.externalOrderCollection.doc(takeAwayOpeningId).update({
         closed: true,
         closedAt: closedAt
@@ -459,7 +459,7 @@ export class SRIntegrationProvider {
     orderId?: string
   }) {
     try {
-      let doc = await this.getExternalTableOpening(data.tableFamilyId);
+      const doc = await this.getExternalTableOpening(data.tableFamilyId);
       let tableData;
   
       if (data.type === UpdateType.ADD) {
@@ -491,7 +491,7 @@ export class SRIntegrationProvider {
     observations?: string
   }) {
     try {
-      let doc = await this.getExternalTakeAwayOpening(data.takeAwayOpeningId);
+      const doc = await this.getExternalTakeAwayOpening(data.takeAwayOpeningId);
       let takeAwayData;
   
       if (data.type === UpdateType.ADD) {
@@ -533,7 +533,7 @@ export class SRIntegrationProvider {
     };
 
     if (data.tableFamilyId) {
-      let doc = await this.getExternalTableOpening(data.tableFamilyId);
+      const doc = await this.getExternalTableOpening(data.tableFamilyId);
       let payments = doc.data().payment ? doc.data().payment : [];
       payments.push(paymentSR);
 

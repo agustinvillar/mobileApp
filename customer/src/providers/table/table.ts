@@ -52,17 +52,16 @@ export class TableProvider {
   }
 
   InitializeSubscriptionToTableOpeningFamily(id) {
-    this.subscriptionCurrentTableFamily = this.getTableFamilyFromId(id).subscribe(res => {
-      this.currentTableFamily = res;
+    this.subscriptionCurrentTableFamily = this.getTableFamilyFromId(id).subscribe(async ct => {
+      this.currentTableFamily = ct;
       this.currentTableOpening = this.getTableOpeningFromFamily();
-      this.storeProvider.getStoreById(this.currentTableFamily.storeId).then(res => {
+      const res = await this.storeProvider.getStoreById(this.currentTableFamily.storeId)
         let aux: any = res;
         if (aux.cutlery && aux.culteryPrice) {
           this.currentTableFamily.culteryPricePerHead = Number(aux.culteryPrice);
         } else {
           this.currentTableFamily.culteryPricePerHead = 0;
         }
-      })
       this.tableOpeningFamilySubject.next(res);
     });
   }
@@ -435,8 +434,8 @@ export class TableProvider {
     let tf;
     const db = firebase.firestore();
     const document = db.doc('tableOpeningFamily/' + id);
-    return new Promise((resolve, reject) => {
-      document.get().then(doc => {
+    return new Promise(async (resolve, reject) => {
+      const doc = await document.get();
         tf = doc.data();
         if (tf) {
           tf.id = doc.id;
@@ -444,7 +443,6 @@ export class TableProvider {
         } else {
           reject(ERROR_TABLE_NOT_EXISTS);
         }
-      });
     });
   }
 
@@ -454,8 +452,8 @@ export class TableProvider {
     const db = firebase.firestore();
     const collection = db.collection('tableOpeningFamily');
     let query = collection.where('id', 'in', ids);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         if (snapshot.empty) {
           reject();
         } else {
@@ -466,7 +464,6 @@ export class TableProvider {
           });
           resolve(tfs);
         }
-      })
     })
   }
 
@@ -483,47 +480,49 @@ export class TableProvider {
   }
 
   findTableByCode(numberId: number, storeId: string) {
-    return new Promise<any>((resolve, reject) => {
-      this.storeProvider.getStoreById(storeId).then(store => {
+    return new Promise<any>(async (resolve, reject) => {
+      try {
+        const store = await this.storeProvider.getStoreById(storeId);
         this.storeProvider.setCurrentStore(store);
         this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
         resolve(null);
-      }, err => {
+      } catch (err) {
         reject(err);
-      });
+      }
     });
   }
 
   getTableByQRCode(code: string, storeId) {
-    return new Promise<any>((resolve, reject) => {
-      this.findTableByCode(Number(code), storeId).then(res => {
+    return new Promise<any>(async(resolve, reject) => {
+      try {
+        await this.findTableByCode(Number(code), storeId);
         resolve(null);
-      }, err => {
+      } catch (err) {
         reject(err);
-      })
+      }
     });
   }
 
   getJoinTableByCode(tableFamilyCode, tableCode) {
-    return new Promise<any>((resolve, reject) => {
-      this.getTableFamilyFromIdQuery(tableFamilyCode).then(res => {
-        let fam: any = res;
+    return new Promise<any>(async (resolve, reject) => {
+      try{
+        const fam: any = await this.getTableFamilyFromIdQuery(tableFamilyCode)
         this.currentTableFamily = fam;
-        this.findTableByCode(Number(tableCode), fam.storeId).then(res => {
-          resolve(null);
-        }, err => {
+        try {
+          await this.findTableByCode(Number(tableCode), fam.storeId);
+        } catch (err) {
           reject(err);
-        });
-      }, err => {
+        }
+      }
+      catch(err){
         reject(err);
-      }).catch(err => {
-        reject(err);
-      })
+      }
     });
   }
 
-  getTableByShortCode(code: string) {
-    return this.returnTableFamilyByCode(code).then(tFamilies => {
+  async getTableByShortCode(code: string) {
+    try {
+      const tFamilies = await this.returnTableFamilyByCode(code);
       let tableFamily: any = tFamilies[0];
       if (tableFamily) {
         this.currentTableFamily = tableFamily;
@@ -531,9 +530,9 @@ export class TableProvider {
       } else {
         this.events.publish('foundTableToOpenQR', null);
       }
-    }).catch(err => {
+    } catch (err) {
       throw err;
-    })
+    }
   }
 
   getTableOpeningFromFamily() {
@@ -565,29 +564,25 @@ export class TableProvider {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando;
   }
 
-  registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, openingObservations?, waiter?) {
+  async registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, openingObservations?, waiter?) {
     //If Family exists update it, if not create it
     if (tableOpeningFamily) {
-      return this.generalProvider.getServerTime().then(time => {
-        return this.generalProvider.getServerIncremental().then(incremental => {
-          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null).then(() => {
-            this.initializeAndAddNotification();
-          });
-        });
-      });
+      const time = await this.generalProvider.getServerTime();
+      const incremental = await this.generalProvider.getServerIncremental();
+      await this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null);
+      this.initializeAndAddNotification();
     } else {
       if (bookId) {
-        return this.orderProvider.getBookingOrders(bookId).then(res => {
-          return this.registerNewFamily(tableOpening, bookId, openingObservations, res ? this.checkIfActiveBookingOrders(res) : false, waiter ? waiter : null);
-        });
+        const res = await this.orderProvider.getBookingOrders(bookId);
+        return this.registerNewFamily(tableOpening, bookId, openingObservations, res ? this.checkIfActiveBookingOrders(res) : false, waiter ? waiter : null);
       } else {
         return this.registerNewFamily(tableOpening, bookId, openingObservations, false, waiter ? waiter : null);
       }
     }
   }
 
-  registerNewFamily(tableOpening, bookId, openingObservations, hasActiveBookOrders, waiter?) {
-    return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null, hasActiveBookOrders, waiter ? waiter : null).then(res => {
+  async registerNewFamily(tableOpening, bookId, openingObservations, hasActiveBookOrders, waiter?) {
+    await this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null, hasActiveBookOrders, waiter ? waiter : null);
       this.initializeAndAddNotification();
       this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumberToShow ? tableOpening.tableNumberToShow : tableOpening.tableNumber);
       try {
@@ -595,7 +590,6 @@ export class TableProvider {
       } catch (err) {
         throw err;
       }
-    })
   }
 
   initializeAndAddNotification() {
@@ -603,12 +597,13 @@ export class TableProvider {
     this.InitializeSubscriptionToTableOpeningFamily(this.currentTableFamily.id);
   }
 
-  checkSoft(tableOpening) {
-    this.storeProvider.getStoreById(tableOpening.storeId).then((store: Store) => {
+  async checkSoft(tableOpening) {
+    try {
+      const store: Store = await this.storeProvider.getStoreById(tableOpening.storeId);
       this.srIntegrationProvider.openTable(store, tableOpening);
-    }, err => {
+    } catch (err) {
       throw err;
-    });
+    }
   }
 
   private returnTableFamilyByCode(code) {
@@ -617,8 +612,8 @@ export class TableProvider {
     const db = firebase.firestore();
     const collection = db.collection('tableOpeningFamily');
     let query = collection.where('closed', '==', false).where('shortCode', '==', code);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         if (snapshot && !snapshot.empty) {
           snapshot.forEach(doc => {
             tf = doc.data();
@@ -629,7 +624,6 @@ export class TableProvider {
         } else {
           reject(ERROR_INVALID_CODE_NOT_EXISTS)
         }
-      });
     });
   }
 
@@ -643,10 +637,9 @@ export class TableProvider {
   //TRANSACTIONS
 
   transactionPayAll(tableOpening, paid) {
-    return firebase.firestore().runTransaction(t => {
+    return firebase.firestore().runTransaction(async t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
-      return t.get(documentReference.ref)
-        .then(doc => {
+      const doc = await t.get(documentReference.ref);
           let family = doc.data();
           family.tableOpenings.forEach(to => {
             if (to.id != tableOpening.id && to.payingForAll) {
@@ -658,12 +651,11 @@ export class TableProvider {
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,
           })
-        });
     });
   }
 
   transactionIsOnPayPage(tableOpening, paying, fam?) {
-    return firebase.firestore().runTransaction(t => {
+    return firebase.firestore().runTransaction(async t => {
       let id;
       if (this.currentTableFamily) {
         id = this.currentTableFamily.id;
@@ -671,8 +663,7 @@ export class TableProvider {
         id = fam.id;
       }
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id);
-      return t.get(documentReference.ref)
-        .then(async doc => {
+      const doc = await t.get(documentReference.ref);
           let family = doc.data();
           let someonePayingForAll = false;
           let tToChange;
@@ -694,7 +685,6 @@ export class TableProvider {
             discountAmmount: family.discountAmmount || tableOpening.discountAmmount || 0,
             tableOpenings: family.tableOpenings
           })
-        });
     });
   }
 
@@ -830,14 +820,13 @@ export class TableProvider {
     return closed;
   }
 
-  transactionUpdateTableOpeningTotalAndMessage(tableOpening: TableOpening, totalToPay, itemMessage: string, orders) {
+  async transactionUpdateTableOpeningTotalAndMessage(tableOpening: TableOpening, totalToPay, itemMessage: string, orders) {
     // running the transaction
-    return this.generalProvider.getServerIncremental().then(incre => {
+    const incre = await this.generalProvider.getServerIncremental();
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
-      return this.generalProvider.getServerTime().then(time => {
-        return firebase.firestore().runTransaction(t => {
-          return t.get(documentReference.ref)
-            .then(async doc => {
+      const time = await this.generalProvider.getServerTime();
+        return firebase.firestore().runTransaction(async t => {
+          const doc = await t.get(documentReference.ref);
               let family = doc.data();
               let mom = moment(time, 'YYYY-MM-DD HH:mm');
               let name;
@@ -859,10 +848,7 @@ export class TableProvider {
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));
               return t.update(documentReference.ref, data);
-            })
         });
-      });
-    });
   }
 
   closedTablePush(tableOpening: TableOpening, noOrders?: boolean, paymentId?: string) {
@@ -944,12 +930,11 @@ export class TableProvider {
   // sets the booking to assisted if necessary
   transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, openingObservations?: string, hasActiveBookOrders?, waiter?) {
     tableOpening.totalToPay = 0;
-    return firebase.firestore().runTransaction(t => {
+    return firebase.firestore().runTransaction(async t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
       let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
-      return t.get(documentReference.ref)
-        .then(async doc => {
+      const doc =  await t.get(documentReference.ref);
           let store = doc.data();
           let table = store.tables.find(t => {
             return t.numberId == tableOpening.tableNumber;
@@ -1017,16 +1002,14 @@ export class TableProvider {
           } else {
             return t;
           }
-        })
     });
   }
 
 
   askForWaiter() {
-    return firebase.firestore().runTransaction(t => {
+    return firebase.firestore().runTransaction(async t => {
       const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + this.currentTableFamily.id);
-      return t.get(documentReference.ref)
-        .then(doc => {
+      const doc = await t.get(documentReference.ref);
           this.currentTableFamily = doc.data();
           if (!this.currentTableFamily.waiterNeeded) {
             let mom = moment(this.generalProvider.getCalculatedTime(), 'YYYY-MM-DD HH:mm');
@@ -1040,7 +1023,6 @@ export class TableProvider {
               activityLog: this.currentTableFamily.activityLog,
             })
           }
-        });
     }).then(() => {
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
       if (!this.currentTableFamily.waiterNeeded) this.notificationProvider.addSoundNotification(this.currentTableFamily.storeId, Enums.SoundNotificationType.WAITER_CALLED, null, this.currentTableFamily.tableNumberToShow ? this.currentTableFamily.tableNumberToShow : this.currentTableFamily.tableNumberId);

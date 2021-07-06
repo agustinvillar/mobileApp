@@ -206,7 +206,7 @@ export class CloseTableCheckoutPage {
         }
       }
     });
-    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+    this.storeSubscription = this.storeProvider.storesSubject.subscribe(async res => {
       if (this.listenToSubscription) {
         let restoExist = res.find(sto => {
           return sto.id == storeId;
@@ -219,7 +219,8 @@ export class CloseTableCheckoutPage {
           }
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-          this.paymentProvider.getCards(this.store).then(cards => {
+          try{
+            const cards = await this.paymentProvider.getCards(this.store);
             let cardStillExists;
             if (this.selectedCard) {
               cardStillExists = cards.filter(card => {
@@ -227,9 +228,10 @@ export class CloseTableCheckoutPage {
               });
             }
             if (!cardStillExists) this.cards = cards;
-          }).catch(err=>{
+          }
+          catch(err){
             this.cards = [];
-          })
+          }
         }
       }
     });
@@ -389,10 +391,10 @@ export class CloseTableCheckoutPage {
     if (!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
   }
 
-  executeCloseTableTransaction(paymentId) {
+  async transactionInit(paymentId){
     this.orderProvider.batchSendPendingToServed(this.tableOpening.payingForAll ? this.payAllOrders : this.tableOpening.orders);
+    const tableFamily = await this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.famOrders, this.tableOpening.payingForAll)
     this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, this.famOrders, this.tableOpening.payingForAll)
-      .then(tableFamily => {
         if (this.tableOpening.payingForAll) this.tableOpening.orders = this.payAllOrders;
         if (this.store) {
           this.tableOpening.storeLogoImage = this.store.logoImage;
@@ -412,23 +414,26 @@ export class CloseTableCheckoutPage {
           paymentId: paymentId
         });
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
-      })
-      .then(() => {
-        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(() => {
-          if (!this.user.didPromptRate) {
-            this.appRateProvider.promptRate();
-          }
-        });
-        this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
-        this.hideLoader();
-        this.dismiss();
-      })
-      .catch((e) => {
+  }
+
+  async executeCloseTableTransaction(paymentId) {
+    try{
+      await this.transactionInit(paymentId);
+      this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }).then(() => {
+        if (!this.user.didPromptRate) {
+          this.appRateProvider.promptRate();
+        }
+      });
+      this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
+      this.hideLoader();
+      this.dismiss();
+    }
+    catch(e){
         this.logError(e, 'executeCloseTableTransaction L186', paymentId);
         this.resumeListeningToSubscription();
         this.dismiss();
         this.hideLoader();
-      });
+    }
   }
 
   toggleDetail() {
@@ -654,13 +659,12 @@ export class CloseTableCheckoutPage {
       modal.present();
     } else {
       await this.loadingProvider.present();
-      this.tableProvider.transactionPayAll(this.tableOpening, false).then(async () => {
+      await this.tableProvider.transactionPayAll(this.tableOpening, false);
         this.payMethod = null;
         this.selectedCard = null;
         this.tableOpening.payingForAll = false;
         this.calculateTotalToPay();
         await this.loadingProvider.dismiss();
-      });
     }
   }
 

@@ -13,14 +13,16 @@ export abstract class AddCardPage {
         this.viewCtrl.dismiss();
     }
 
-    finish() {
-        this.getCards().then(cards => {
+    async finish() {
+        try{
+            const cards = await this.getCards(); 
             this.loading.dismiss();
             this.viewCtrl.dismiss({ cards: cards });
-        }).catch(e => {
+        }
+        catch(e){
             this.loading.dismiss();
             this.viewCtrl.dismiss();
-        });
+        }
     }
 
 }

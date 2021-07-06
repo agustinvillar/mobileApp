@@ -36,17 +36,17 @@ export class PayMercadoPagoPage extends PayPage {
   async checkout() {
     await this.loadingProvider.dismiss();
     await this.loadingProvider.present();
-    this.mercadoPagoProvider.getCards().then(cards => {
-      this.cards = cards;
+    try {
+      this.cards = await this.mercadoPagoProvider.getCards();
       this.cardsId = '';
       for (const card of this.cards) {
         this.cardsId += card.Id + ',';
       }
       this.cardsId = this.cardsId.substr(0, this.cardsId.length - 1);
-      this.customerId = cards[0].CustomerId;
-
-      this.mercadoPagoProvider.createPaymentReference().then(reference => {
-        this.generalProvider.getJsonWebToken().then(token => {
+      this.customerId = this.cards[0].CustomerId;
+      try {
+        const reference = await this.mercadoPagoProvider.createPaymentReference();
+        const token = await this.generalProvider.getJsonWebToken();
           const offerCuponIds = this.offerCuponIds ? '&offerCupons='+this.offerCuponIds.join(',') : '';
 
           const url = API_URL + `MercadoPago/NewPayment?cards=${this.cardsId}&` +
@@ -84,9 +84,7 @@ export class PayMercadoPagoPage extends PayPage {
               this.rejected();
             }
           });
-        });
-
-      }).catch(e => {
+      } catch (e) {
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "PayPage",
@@ -97,8 +95,8 @@ export class PayMercadoPagoPage extends PayPage {
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error)
         this.rejected();
-      });
-    }).catch(e => {
+      }
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "PayPage",
@@ -109,6 +107,6 @@ export class PayMercadoPagoPage extends PayPage {
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
       this.rejected();
-    });
+    }
   }
 }

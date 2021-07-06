@@ -78,24 +78,27 @@ export class ReviewStorePage {
     private swalProvider: SwalProvider, public userProvider:UserProvider, public orderProvider: OrderProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
+    this.init();
+  }
+
+  async init(){
     this.store = this.navParams.get('store');
-    this.generalProvider.getServerTime().then(time => {
+    const time = await this.generalProvider.getServerTime();
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
-    });
     let tableOpening = this.navParams.get("tableOpening");
     let takeAwayOpening = this.navParams.get("takeAwayOpening");
     
     if(this.navParams.get("takeAwayOpening")){
-      this.userId = takeAwayProvider.getUserId();
+      this.userId = this.takeAwayProvider.getUserId();
       let date: string[];
       date = takeAwayOpening.orderDate.split(" ");
       this.openingDate = date[0];
       this.openingHour = date[1];
     }
     else if(this.navParams.get("tableOpening")){
-      this.userId = tableProvider.getUserId();
+      this.userId = this.tableProvider.getUserId();
       let date: string[];
       date = tableOpening.openedAt.split(" ");
       this.openingDate = date[0];

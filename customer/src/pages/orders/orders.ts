@@ -243,10 +243,9 @@ export class OrdersPage {
       } else {
         newArray = this.commonCodeProvider.cloneArray(this.filteredTableOrders).slice(filterOrderLength, tableOrdersLength > (filterOrderLength + 10) ? (filterOrderLength + 10) : tableOrdersLength);
       }
-      this.loadTableFamilyData(newArray).then(res => {
+      await this.loadTableFamilyData(newArray)
         this.filteredOrders = this.commonCodeProvider.concatArray(this.filteredOrders, newArray);
         infiniteScroll.complete();
-      });
     }, 500);
   }
 
@@ -399,9 +398,9 @@ export class OrdersPage {
     }
   }
 
-  takeAwayCancelOrder(order) {
-    this.storeProvider.getStoreById(order.store.id).then(res => {
-      this.store = res;
+  async takeAwayCancelOrder(order) {
+    try {
+      this.store = await this.storeProvider.getStoreById(order.store.id);
       let today = this.generalProvider.getCalculatedTime();
       let todayday = this.commonCodeProvider.getYesterday(today.day());
       let now = moment(moment(), 'YYYY-MM-DD HH:mm');
@@ -423,9 +422,9 @@ export class OrdersPage {
         this.swalProvider.showInfo('El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ', 'error', null);
         this.hideLoader();
       }
-    }, err => {
+    } catch (err) {
       this.swalProvider.showInfo(err, 'error');
-    });
+    }
   }
 
 
@@ -445,8 +444,8 @@ export class OrdersPage {
     }
   }
 
-  cancel(order: Order) {
-    return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(async () => {
+  async cancel(order: Order) {
+    await this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer)
       this.store = await this.storeProvider.getStoreById(order.store.id);
       if (order.orderType !== Enums.orderType.Reserva) {
         if (order.orderType === Enums.orderType.Mesa) {
@@ -469,7 +468,6 @@ export class OrdersPage {
         }
       }
       this.hideLoader();
-    });
   }
 
   canDeleteOrder() {

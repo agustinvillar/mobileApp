@@ -14,8 +14,8 @@ export class GeoPayProvider implements IPaymentProvider {
 
   }
 
-  deleteCard(card: Card, store?: Store): Promise<Card[]> {
-    return this.generalProvider.getJsonWebToken().then(token => {
+  async deleteCard(card: Card, store?: Store): Promise<Card[]> {
+    const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + 'api/GeoPay/Cards';
       const options = {
         headers: new HttpHeaders().append('Authorization', token),
@@ -23,44 +23,43 @@ export class GeoPayProvider implements IPaymentProvider {
           .append('cardToken', card.Token)
           .append('merchantId', store.merchantId)
       };
-      return new Promise<Card[]>((resolve, reject) => {
-        this.http.delete<{ SessionToken: string, NetId: string, CardsCode: string, Cards: Card[] }>(url, options)
-          .toPromise()
-          .then(response => {
-            if (response && response.Cards && response.Cards.length > 0) {
-              response.Cards.forEach(c => {
-                c.SessionToken = response.SessionToken;
-              });
-            }
-            return resolve(response.Cards);
-          }).catch(e => {
-            return reject(e);
-          });
-      });
-    });
-  }
-
-  getCards(store: Store): Promise<Card[]> {
-    return new Promise<Card[]>((resolve, reject) => {
-      if (store && store.merchantId) {
-        return this.clientCards(store.merchantId).then(response => {
+      return new Promise<Card[]>(async (resolve, reject) => {
+        try {
+          const response = await this.http.delete<{ SessionToken: string, NetId: string, CardsCode: string, Cards: Card[] }>(url, options).toPromise()
           if (response && response.Cards && response.Cards.length > 0) {
             response.Cards.forEach(c => {
               c.SessionToken = response.SessionToken;
             });
           }
           return resolve(response.Cards);
-        }).catch(e => {
+        } catch (e) {
           return reject(e);
-        });
+        }
+      });
+  }
+
+  getCards(store: Store): Promise<Card[]> {
+    return new Promise<Card[]>(async (resolve, reject) => {
+      if (store && store.merchantId) {
+        try {
+          const response = await this.clientCards(store.merchantId);
+          if (response && response.Cards && response.Cards.length > 0) {
+            response.Cards.forEach(c => {
+              c.SessionToken = response.SessionToken;
+            });
+          }
+          return resolve(response.Cards);
+        } catch (e) {
+          return reject(e);
+        }
       } else {
         return reject('Se nesecita especificar un restorán para obtener las tarjetas.')
       }
     });
   }
 
-  clientCards(merchantId: string) {
-    return this.generalProvider.getJsonWebToken().then(token => {
+  async clientCards(merchantId: string) {
+    const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + 'api/GeoPay/Cards';
       const options = {
         headers: new HttpHeaders().append('Authorization', token),
@@ -68,14 +67,12 @@ export class GeoPayProvider implements IPaymentProvider {
       };
       return this.http.get<{ SessionToken: string, NetId: string, CardsCode: string, Cards: Card[], Email: string, CallbackUrl: string }>(url, options)
         .toPromise();
-    });
   }
 
-  pay(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
+  async pay(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
     storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
     fingerPrint?: string, offerCuponIds?: string[], discountAmount?: number) {
-
-    return this.generalProvider.getJsonWebToken().then(token => {
+      const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + 'api/GeoPay/Payment';
       const options = {
         headers: new HttpHeaders().append('Authorization', token),
@@ -97,14 +94,12 @@ export class GeoPayProvider implements IPaymentProvider {
         "DiscountAmount": discountAmount
       };
       return this.http.post<number>(url, body, options).toPromise();
-    });
   }
 
-  authorizePayment(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
+  async authorizePayment(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
     storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
     fingerPrint?: string, offerCuponIds?: string[], discountAmount?: number) {
-
-    return this.generalProvider.getJsonWebToken().then(token => {
+      const token = await this.generalProvider.getJsonWebToken()
       const url = API_URL + 'api/GeoPay/AuthorizePayment';
       const options = {
         headers: new HttpHeaders().append('Authorization', token),
@@ -126,16 +121,16 @@ export class GeoPayProvider implements IPaymentProvider {
         "DiscountAmount": discountAmount
       };
       return this.http.post<number>(url, body, options).toPromise();
-    });
   }
 
   createGeopayAddCardReference() {
-    return new Promise<string>((resolve, reject) => {
-      this.afs.collection('geopayCards').add({ created: Date.now() }).then(ref => {
+    return new Promise<string>(async (resolve, reject) => {
+      try {
+        const ref = await this.afs.collection('geopayCards').add({ created: Date.now() });
         return resolve(ref.id);
-      }).catch(e => {
+      } catch (e) {
         return reject(e)
-      });
+      }
     });
   }
 

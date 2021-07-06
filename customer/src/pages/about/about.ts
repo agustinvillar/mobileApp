@@ -343,7 +343,7 @@ export class AboutPage {
   async loadTraditionalMenu() {
     this.menu = [];
     let canCollapse = this.store.collapseCategories;
-    let categories = await this.categoryProvider.returnAllCats(this.store.id);
+    const categories = await this.categoryProvider.returnAllCats(this.store.id);
     let foundCat;
     let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
     let promotions;

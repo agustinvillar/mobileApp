@@ -78,16 +78,14 @@ export class ItemProvider {
     }
   }
 
-  getPreLoadedMenus() {
-    this.storeProvider.getAllPreLoadedMenusOnce().then((res: PreLoadedMenu[]) => {
-      if (res && res.length > 0) this.allPreloadedMenus = res;
-    })
+  async getPreLoadedMenus() {
+    const res: PreLoadedMenu[] = await this.storeProvider.getAllPreLoadedMenusOnce();
+    if (res && res.length > 0) this.allPreloadedMenus = res;
   }
 
-  getRestoMenus() {
-    this.storeProvider.getAllRestoMenus().then((res: RestoMenu[]) => {
-      if (res && res.length > 0) this.allMenus = res;
-    })
+  async getRestoMenus() {
+    const res: RestoMenu[] = await this.storeProvider.getAllRestoMenus();
+    if (res && res.length > 0) this.allMenus = res;
   }
 
   getAllMemory() {
@@ -108,15 +106,14 @@ export class ItemProvider {
     let items: Item[] = [];
     const db = firebase.firestore();
     const collection = db.collection('items').where('isActive', '==', true);
-    return new Promise((resolve, reject) => {
-      collection.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await collection.get();
         snapshot.forEach(doc => {
           item = doc.data() as Item;
           item.id = doc.id;
           items.push(item);
         });
         resolve(items);
-      });
     });
   }
 
@@ -140,8 +137,8 @@ export class ItemProvider {
       .where('storeId', '==', storeId)
       .where('isActive', '==', true)
       .orderBy(orderBy, orderDirection)
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         snapshot.forEach(doc => {
           if (doc.data()) {
             item = doc.data();
@@ -152,7 +149,6 @@ export class ItemProvider {
           }
         });
         resolve(items);
-      });
     });
   }
 
@@ -164,8 +160,8 @@ export class ItemProvider {
     let query = collection.where('storeId', '==', storeId)
       .where('isActive', '==', true)
       .orderBy(orderBy, orderDirection)
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         snapshot.forEach(doc => {
           item = doc.data();
           item.id = doc.id;
@@ -174,7 +170,6 @@ export class ItemProvider {
           };
         });
         resolve(items);
-      });
     });
   }
 
@@ -289,7 +284,7 @@ export class ItemProvider {
   async getByMostSold(store: Store, quantity: number, currentItem: Item, view) {
     if (!store) return null;
     let categories = store.categoryStore;
-    let items = await this.getFilteredItemList(store, view);
+    const items = await this.getFilteredItemList(store, view);
     if (items && items.length > 0) {
       let mostSoldItems = items.filter(item => {
         let filterItem = currentItem ? (currentItem.id != item.id) : true;

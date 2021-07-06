@@ -84,41 +84,41 @@ export class RegisterPage {
   }
 
   // register and go to home page
-  register() {
+  async register() {
     try {
       this.validateForm();
-    } catch (error) {
-      this.swalProvider.showInfo(error, 'error');
-      return;
-    }
-
-    this.loadingProvider.present('Cargando...');
-    this.userProvider.isRegistering = true;
-    this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
-      this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
-        this.loadingProvider.dismiss();
-        // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
-        // authData.sendEmailVerification();
-        this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
-        let sub = this.userProvider.getUserById(authData.user.uid).subscribe(user => {
-          sub.unsubscribe();
-          this.generalProvider.getServerTime().then(time => {
-            user.id = authData.user.uid;
-            user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
-            this.userProvider.updateFromId(user);
-          })
-        });
-        this.nav.push(LoginPage);
-      }).catch(error => {
+      try {
+        this.loadingProvider.present('Cargando...');
+        this.userProvider.isRegistering = true;
+        await this.userProvider.registerDotNet(this.name, this.email, this.password);
+        try{
+          const authData = await this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password);
+          this.loadingProvider.dismiss();
+          // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
+          // authData.sendEmailVerification();
+          this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
+          let sub = this.userProvider.getUserById(authData.user.uid).subscribe(async user => {
+            sub.unsubscribe();
+            const time = await this.generalProvider.getServerTime();
+              user.id = authData.user.uid;
+              user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
+              this.userProvider.updateFromId(user);
+          });
+          this.nav.push(LoginPage);
+        }
+        catch(error){
+          this.userProvider.isRegistering = false;
+          this.loadingProvider.dismiss();
+          this.swalProvider.showInfo(error.error.Message, 'error');
+        }
+      } catch (error) {
         this.userProvider.isRegistering = false;
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error.error.Message, 'error');
-      });
-    }).catch(error => {
-      this.userProvider.isRegistering = false;
-      this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error.error.Message, 'error');
-    });
+      }
+    } catch (error) {
+      this.swalProvider.showInfo(error, 'error');
+    }
   }
 
   // go to login page

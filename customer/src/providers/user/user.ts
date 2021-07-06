@@ -98,8 +98,8 @@ export class UserProvider {
     this.calculateDistanceEveryFiveMinutes();
   }
 
-  verifyNumber(phoneNumber: string, code: string) {
-    return this.generalProvider.getJsonWebToken('verifyNumber').then(token => {
+  async verifyNumber(phoneNumber: string, code: string) {
+    const token = await this.generalProvider.getJsonWebToken('verifyNumber');
       return this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
         Phone: phoneNumber,
         Code: code,
@@ -107,7 +107,6 @@ export class UserProvider {
       }, {
         headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
       }).toPromise();
-    });
   }
 
   setNavigation(ViewTypes) {

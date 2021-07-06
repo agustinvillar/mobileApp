@@ -37,23 +37,22 @@ export class StoreMapPage {
     if(this.subscription) this.subscription.unsubscribe();
   }
 
-  getPosition():any{
-    this.geolocation.getCurrentPosition()
-    .then(response => {
+  async getPosition(){
+    try {
+      const response = await this.geolocation.getCurrentPosition();
       this.loadMap(response);
-    })
-      .catch(e => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "StoreMapPage",
-          function: "getPosition L32",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      })
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "StoreMapPage",
+        function: "getPosition L32",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
   }
 
   loadMap(position: Geoposition){

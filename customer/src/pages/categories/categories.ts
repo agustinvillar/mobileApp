@@ -131,7 +131,7 @@ export class CategoriesPage {
           let foundCat;
           let promotions;
           menu = this.evaluateRestoMenu();
-          let categories = await this.categoryProvider.returnAllCats(this.store.id);
+          const categories = await this.categoryProvider.returnAllCats(this.store.id);
           this.menu = [];
           this.menuCategories = menu.categories;
           for (let cat of menu.categories) {
@@ -189,7 +189,7 @@ export class CategoriesPage {
     let catego;
     let existsInPreMenu;
     let canCollapse = this.store.collapseCategories;
-    let categories = await this.categoryProvider.returnAllCats(this.store.id);
+    const categories = await this.categoryProvider.returnAllCats(this.store.id);
     let foundCat;
     let categoryStoreArray = this.commonCodeProvider.cloneArray(this.store.categoryStore);
     let promotions;

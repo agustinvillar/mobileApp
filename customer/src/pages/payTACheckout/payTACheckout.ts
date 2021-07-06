@@ -101,16 +101,20 @@ export class PayTACheckoutPage {
     private analyticsProvider: AnalyticsProvider, private appRateProvider: ApprateProvider,
     public offerCuponProvider: OfferCuponProvider, public deliSoftProvider: DeliSoftProvider
   ) {
+
+  }
+
+  async init(){
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
-    this.cart = navParams.get('cart');
+    this.cart = this.navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
     this.immediateTA = this.navParams.get('immediateTA');
     this.guestComment = this.navParams.get('guestComment');
-    this.tableOpening = navParams.get('tableOpening');
+    this.tableOpening = this.navParams.get('tableOpening');
     this.marketPlace = this.navParams.get('market');
-    this.user = userProvider.getCurrentUser();
+    this.user = this.userProvider.getCurrentUser();
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');
@@ -119,15 +123,16 @@ export class PayTACheckoutPage {
     }
     this.payMethod = Enums.PaymentType.TARJETA;
     this.entityId = this.takeAwayProvider.generateId();
-    this.paymentProvider.getCards(this.store).then(cards => {
-      this.cards = cards;
+    try{
+      this.cards = await this.paymentProvider.getCards(this.store);
       if (this.cards && this.cards.length == 0)
         this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
-    }).catch(err=>{
+    }
+    catch(err){
       this.cards = [];
-    })
+    }
     if (this.isBooking) {
-      this.bookingProvider.getBooking(this.bookingRef).then(booking => {
+      const booking = await this.bookingProvider.getBooking(this.bookingRef);
         this.orderHour = booking.bookingHour;
         this.bookingDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
         this.generateHourValues(this.orderHour);
@@ -142,7 +147,6 @@ export class PayTACheckoutPage {
             this.nav.popToRoot();
           }
         });
-      });
     } else {
       if (this.immediateTA) {
         this.orderHour = moment().add(1, 'minutes').format('HH:mm');
@@ -536,8 +540,8 @@ export class PayTACheckoutPage {
   }
 
   checkTime() {
-    return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(async time => {
+    return new Promise<any>(async (resolve, reject) => {
+      const time = await this.generalProvider.getServerTime();
         if (this.isBooking) {
           resolve(true);
         }
@@ -548,7 +552,6 @@ export class PayTACheckoutPage {
           this.errorText = res.message;
         }
         resolve(res.result);
-      });
     });
   }
 

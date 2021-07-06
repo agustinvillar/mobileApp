@@ -117,7 +117,7 @@ export class PageDebtCheckoutPage {
       this.dismiss();
       this.debtSwal();
     }
-    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+    this.storeSubscription = this.storeProvider.storesSubject.subscribe(async res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
       })
@@ -129,7 +129,7 @@ export class PageDebtCheckoutPage {
         this.calculateTotalToPay();
         this.loadingProvider.dismiss();
         this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-        this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
+        this.cards = await this.paymentProvider.getCards(this.store)
       }
     });
 
@@ -170,41 +170,42 @@ export class PageDebtCheckoutPage {
     this.executeCloseTableTransaction(paymentId)
   }
 
-  executeCloseTableTransaction(paymentId) {
-    this.orderProvider.getAllFamilyOrdersQuery(this.tableFamily.id).then(res => {
-      let orders: any = res;
+  async initTransaction(paymentId, orders){
+    await this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, orders);
+    this.paymentProvider.add({
+      user: this.user, 
+      tableOpening: this.tableOpening, 
+      tableOpeningFamily: this.tableFamily, 
+      paymentId: paymentId
+    });
+    this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
+  }
+
+  async executeCloseTableTransaction(paymentId) {
+    const orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableFamily.id);
       this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
+      await 
       this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, orders)
-        .then(() => {
-          this.paymentProvider.add({
-            user: this.user, 
-            tableOpening: this.tableOpening, 
-            tableOpeningFamily: this.tableFamily, 
-            paymentId: paymentId
-          });
-          this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
-        })
-        .then(() => {
-          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-          this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
-          this.hideLoader();
-          this.dismiss();
-        })
-        .catch((e) => {
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "CloseTableCheckoutPage",
-            function: "closeTableAndGoHome L186",
-            module: "mobileApp"
-          }
-          this.dismiss();
-          this.logProvider.addError(error)
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-          this.hideLoader();
-        });
-    })
+      try {
+        await this.initTransaction(paymentId, orders);
+        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+        this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
+        this.hideLoader();
+        this.dismiss(); 
+      } catch (e) {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CloseTableCheckoutPage",
+          function: "closeTableAndGoHome L186",
+          module: "mobileApp"
+        }
+        this.dismiss();
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+        this.hideLoader();
+      }
   }
 
   toggleDetail() {
@@ -400,16 +401,16 @@ export class PageDebtCheckoutPage {
     modal.present();
   }
 
-  selectCreditCard() {
+  async selectCreditCard() {
     this.payMethod = PaymentType.TARJETA;
     this.discounts = [];
     this.loadingDiscounts = true;
-    this.paymentProvider.getDiscounts(this.tableOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
-      this.discounts = discounts;
+    try {
+      this.discounts = await this.paymentProvider.getDiscounts(this.tableOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id)
       this.loadingDiscounts = false;
-    }).catch(() => {
+    } catch (error) {
       this.loadingDiscounts = false;
-    });
+    }
   }
 
   dismiss() {

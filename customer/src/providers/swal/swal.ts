@@ -228,17 +228,16 @@ export class SwalProvider {
     });
   }
 
-  showCardAddInfo(callback) {
-    return Swal.fire({
+  async showCardAddInfo(callback) {
+    const res = await Swal.fire({
       html: this.getCardWarningHtml('Datos de Tarjeta',
         'Para un futuro pedido puede ser que le pidamos llenar nuevamente los datos.',
         'Toda información ingresada cuenta con la máxima seguridad.',
         'Lamentamos la molestia.'),
       showConfirmButton: true,
       confirmButtonText: 'entendido',
-    }).then(res => {
-      if (res.value) callback();
     })
+    if (res.value) callback();
   }
 
   showStoreInfo(store: Store, openText: string) {

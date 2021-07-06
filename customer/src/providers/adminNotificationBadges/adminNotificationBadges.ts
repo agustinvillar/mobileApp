@@ -16,9 +16,8 @@ export class AdminNotificationBadgesProvider {
   addNotificationBooking(storeId: string, status: string): Promise<void> {
     const documentReference = this.getDocumentReference(storeId);
     
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
+    return firebase.firestore().runTransaction(async t => {
+      const doc = await t.get(documentReference.ref);
           switch (status) {
             case Enums.bookingStatus.Aceptada:
               t.update(documentReference.ref, { 'bookConf' : doc.data().bookConf + 1 });
@@ -29,16 +28,14 @@ export class AdminNotificationBadgesProvider {
             default:
               break;
           }
-        })
     })
     .catch(error => console.log("AddNotificationBooking Transaction failed: ", error));
   }
 
   addNotificationOrder(storeId: string, type: string): Promise<void> {
     const documentReference = this.getDocumentReference(storeId);
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
+    return firebase.firestore().runTransaction(async t => {
+      const doc = await t.get(documentReference.ref)
           let badge = {};
           switch (type) {
             case Enums.orderType.TakeAway:
@@ -52,18 +49,15 @@ export class AdminNotificationBadgesProvider {
               break;
           }
           t.update(documentReference.ref, badge);
-        })
     })
     .catch(error => console.log("AddNotificationOrder Transaction failed: ", error));
   }
 
   addNotificationTableActivity(storeId: string): Promise<void> {
     const documentReference = this.getDocumentReference(storeId);
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          t.update(documentReference.ref, { 'tableActivity' : doc.data().tableActivity + 1 });
-        })
+    return firebase.firestore().runTransaction(async t => {
+      const doc = await t.get(documentReference.ref);
+      t.update(documentReference.ref, { 'tableActivity' : doc.data().tableActivity + 1 });
     })
     .catch(error => console.log("AddNotificationTableActivity Transaction failed: ", error));
   }

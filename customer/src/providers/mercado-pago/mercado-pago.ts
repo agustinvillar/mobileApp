@@ -16,40 +16,38 @@ export class MercadoPagoProvider implements IPaymentProvider{
     public generalProvider: GeneralProvider) {
   }
 
-  saveCard(cardToken) {
-    return this.generalProvider.getJsonWebToken().then(token => {
+  async saveCard(cardToken) {
+    const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + 'api/Mercadopago/Cards';
       const body = { CardToken: cardToken };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
-    })
   }
 
-  getCards() : Promise<Card[]> {
-    return this.generalProvider.getJsonWebToken().then(token => {
+  async getCards() : Promise<Card[]> {
+    const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + 'api/Mercadopago/Cards';
       const options = { headers: new HttpHeaders().append('Authorization', token) };
       return this.http.get<Card[]>(url, options).toPromise();
-    });
   }
 
-  deleteCard(card : Card) : Promise<Card[]> {
-    return this.generalProvider.getJsonWebToken().then(token => {
+  async deleteCard(card : Card) : Promise<Card[]> {
+    const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + 'api/Mercadopago/Cards';
       const options = {
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
         params: { cardId: card.Id.toString() }
       };
       return this.http.delete<Card[]>(url, options).toPromise();
-    });
   }
 
   createPaymentReference() {
-    return new Promise<string>((resolve, reject) => {
+    return new Promise<string>(async (resolve, reject) => {
       const paymentReference: PaymentReference = { status: PaymentStatus.IN_PROCESS, paymentId: 0 };
-      this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
+      try {
+        const docRef = await this.afs.collection('paymentsReference').add(paymentReference);
         return resolve(docRef.id);
-      }).catch(e => {
+      } catch (e) {
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "PaymentProvider",
@@ -60,7 +58,7 @@ export class MercadoPagoProvider implements IPaymentProvider{
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
         return reject(e);
-      });
+      }
     });
   }
 

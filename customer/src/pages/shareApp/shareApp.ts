@@ -31,148 +31,114 @@ export class ShareAppPage {
     })
   }
 
-  shareViaEmail() {
+  async shareViaEmail() {
     this.loadingProvider.present('Compartiendo...');
-    this.platform.ready()
-      .then(() => {
-        SocialSharing.canShareViaEmail()
-          .then(() => {
-            this.loadingProvider.dismiss();
-            SocialSharing.shareViaEmail(this.message, this.subject, this.sendTo)
-              .then((data) => {
-                console.log('Shared via Email');
-              })
-              .catch((e) => {
-                const error: ErrorLog = {
-                  error: JSON.stringify(e),
-                  userId: this.user.email,
-                  page: "ShareAppPage",
-                  function: "shareViaEmail L51",
-                  module: "mobileApp"
-                }
-                this.logProvider.addError(error)
-                this.logProvider.logErrors(error);
-                this.logProvider.sendErrorViaEmail(error);
-              });
-          })
-          .catch(e => {
-            this.loadingProvider.dismiss();
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: "ShareAppPage",
-              function: "payWithCash L100",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(error)
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-          });
-      });
+    await this.platform.ready();
+    try {
+      await SocialSharing.canShareViaEmail();
+      this.loadingProvider.dismiss();
+      try {
+        await SocialSharing.shareViaEmail(this.message, this.subject, this.sendTo);
+        console.log('Shared via Email');
+      } catch (e) {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "ShareAppPage",
+          function: "shareViaEmail L51",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      }
+    } catch (e) {
+      this.loadingProvider.dismiss();
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "ShareAppPage",
+        function: "payWithCash L100",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
   }
 
-  whatsappShare() {
-    SocialSharing.shareViaWhatsApp(this.message, this.image, this.uri)
-      .then(() => {
-        console.log('Shared via whazza´p');
-      },
-        () => {
-          console.log('Shared via whazza´p');
-        })
+  async whatsappShare() {
+    try {
+      await SocialSharing.shareViaWhatsApp(this.message, this.image, this.uri);
+    } catch (error) {
+      console.log("error sharing via whatsapp");
+    }
   }
 
-  shareViaFacebook() {
-    SocialSharing.shareViaFacebook(this.message, this.image, this.uri)
-      .then(() => {
-        console.log('Shared via facebook');
-      },
-        () => {
-          console.log('failed facebook');
-        });
+  async shareViaFacebook() {
+    try {
+      await SocialSharing.shareViaFacebook(this.message, this.image, this.uri);
+    } catch (error) {
+      console.log("error sharing via facebook");
+    }
   }
 
-  shareViaInstagram() {
+  async shareViaInstagram() {
     this.loadingProvider.present('Compartiendo...');
-    this.platform.ready()
-      .then(() => {
-
-        SocialSharing.shareViaInstagram(this.message, this.image)
-          .then((data) => {
-            this.loadingProvider.dismiss();
-          })
-          .catch(e => {
-            this.loadingProvider.dismiss();
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: "ShareAppPage",
-              function: "shareViaInstagram L135",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(error)
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-          });
-      });
+    await this.platform.ready();
+    try {
+      await SocialSharing.shareViaInstagram(this.message, this.image);
+      this.loadingProvider.dismiss();
+    } catch (e) {
+      this.loadingProvider.dismiss();
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "ShareAppPage",
+        function: "shareViaInstagram L135",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
   }
 
 
 
 
-  sharePicker() {
+  async sharePicker() {
     this.loadingProvider.present('Compartiendo...');
-    this.platform.ready()
-      .then(() => {
-
-        SocialSharing.share(this.message, this.subject, this.image, this.uri)
-          .then((data) => {
-            this.loadingProvider.dismiss();
-          })
-          .catch(e => {
-            this.loadingProvider.dismiss();
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: "ShareAppPage",
-              function: "sharePicker L180",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(error)
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-          });
-      });
+    await this.platform.ready();
+    try {
+      await SocialSharing.share(this.message, this.subject, this.image, this.uri);
+      this.loadingProvider.dismiss();
+    } catch (e) {
+      this.loadingProvider.dismiss();
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "ShareAppPage",
+        function: "sharePicker L180",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
   }
 
 
 
 
-  shareViaTwitter() {
-    this.platform.ready()
-      .then(() => {
-
-        SocialSharing.canShareVia('com.apple.social.twitter', this.message, this.image, this.uri)
-          .then((data) => {
-
-            SocialSharing.shareViaTwitter(this.message, this.image, this.uri)
-              .then((data) => {
-                console.log('Shared via Twitter');
-              })
-              .catch(e => {
-                const error: ErrorLog = {
-                  error: JSON.stringify(e),
-                  userId: this.user.email,
-                  page: "ShareAppPage",
-                  function: "shareViaTwitter L225",
-                  module: "mobileApp"
-                }
-                this.logProvider.addError(error)
-                this.logProvider.logErrors(error);
-                this.logProvider.sendErrorViaEmail(error);
-              });
-          });
-      })
-      .catch(e => {
+  async shareViaTwitter() {
+    try {
+      await this.platform.ready();
+      await SocialSharing.canShareVia('com.apple.social.twitter', this.message, this.image, this.uri);
+      try{
+        await SocialSharing.shareViaTwitter(this.message, this.image, this.uri)
+      }
+      catch(e){
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
@@ -183,7 +149,19 @@ export class ShareAppPage {
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
-      });
+      }
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "ShareAppPage",
+        function: "shareViaTwitter L225",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
   }
 
   ionViewWillLeave() {

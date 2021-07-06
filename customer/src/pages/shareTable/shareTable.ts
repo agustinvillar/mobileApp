@@ -27,12 +27,15 @@ export class ShareTablePage {
     public nav: NavController, public tableProvider: TableProvider, public modalCtrl: ModalController, 
     public settingsProvider: SettingsProvider, public platform: Platform
   ) {
+    this.init();
+  }
 
+  async init(){
     this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
     if (this.tableOpeningFamily) {
       this.prevShortCode = this.tableOpeningFamily.shortCode;
       const id = this.tableProvider.getCurrentTableOpeningFamily().id;
-      this.settingsProvider.getShareNums().take(1).subscribe(nums => {
+      this.settingsProvider.getShareNums().take(1).subscribe(async nums => {
         this.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_JOIN_TABLE + "-" + btoa(id + "_" + this.tableOpeningFamily.tableNumberId);
         this.shortCode = (Math.floor(Math.random() * 900) + 100).toString();
         let stillExists = this.getCode(nums, 900, 100);
@@ -40,14 +43,14 @@ export class ShareTablePage {
           this.getCode(nums, 9000, 1000);
         }
         this.settingsProvider.addShareNums(Number(this.shortCode));
-        tableProvider.addCodeToFamily(this.shortCode, this.qrCode).then(res => {
+        try{
+          await this.tableProvider.addCodeToFamily(this.shortCode, this.qrCode);
           if (this.prevShortCode) {
             this.settingsProvider.removeShareNum(this.prevShortCode);
           }
-        }).catch(err=>{
-        });
+        }
+        catch(err){}
       });
-
       this.tableSub = this.tableProvider.getTableFamilyFromId(id).subscribe(tf => {
         this.tableOpeningFamily = tf;
       });

@@ -279,7 +279,7 @@ export class MyApp {
             type: 'loginWithGoogle AuthData'
           }
           this.logProvider.addError(error);
-          let token = await this.generalProvider.getJsonWebToken('tryToAuthenticate');
+          const token = await this.generalProvider.getJsonWebToken('tryToAuthenticate');
           const error2: ErrorLog = {
             error: JSON.stringify(token),
             userId: authData.email || null,
@@ -582,17 +582,15 @@ export class MyApp {
   ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);
   }
-  ionViewDidEnter() {
+  async ionViewDidEnter() {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
-    this.platform.ready().then(() => {
-      Keyboard.disableScroll(false);
-    });
+    await this.platform.ready()
+    Keyboard.disableScroll(false);
   }
-  ionViewWillLeave() {
-    this.platform.ready().then(() => {
-      Keyboard.disableScroll(false);
-    });
+  async ionViewWillLeave() {
+    await this.platform.ready()
+    Keyboard.disableScroll(false);
   }
   startLocationInterval() {
     var locationInterval1 = setInterval(() => {
@@ -619,20 +617,20 @@ export class MyApp {
     this.enteredSwal = true;
     const swal = await this.swalProvider.showActivateLocation();
     if (!swal.value) return this.nav.setRoot(LocationerrorPage);
-
-    Diagnostic.getLocationAuthorizationStatus().then(success => {
-      if (success == DENIED_ALWAYS) {
+    const success = await Diagnostic.getLocationAuthorizationStatus();
+    if (success == DENIED_ALWAYS) {
+        this.nav.setRoot(LocationerrorPage);
+    }
+    else {
+      try{
+        await Diagnostic.requestLocationAuthorization();
+        this.enteredSwal = false;
+        this.startSecondInterval();
+      }
+      catch(err){
         this.nav.setRoot(LocationerrorPage);
       }
-      else {
-        Diagnostic.requestLocationAuthorization().then(() => {
-          this.enteredSwal = false;
-          this.startSecondInterval();
-        }, () => {
-          this.nav.setRoot(LocationerrorPage);
-        });
       }
-    })
   }
 
   async activateLocationSwalIos(navPop = false) {
@@ -648,19 +646,19 @@ export class MyApp {
   async activateGPS() {
     this.enteredSwal = true;
     await this.swalProvider.showActivateLocation(false);
-
-    LocationAccuracy.canRequest().then((canRequest: boolean) => {
+    const canRequest = await LocationAccuracy.canRequest();
       if (canRequest) {
-        LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(() => {
+        try{
+          await LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY);
           this.enteredSwal = false;
           this.activateLocationCheck();
-        }, () => {
+        }
+        catch(err){
           this.nav.setRoot(LocationerrorPage);
-        })
+        }
       } else {
         this.nav.setRoot(LocationerrorPage);
       }
-    });
   }
 
   checkLocationEventSub() {
@@ -678,10 +676,9 @@ export class MyApp {
   checkLocationPermission() {
     if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
       this.activateLocationCheck();
-      this.platform.resume.subscribe(() => {
-        Diagnostic.getLocationAuthorizationStatus().then(status => {
-          this.requestAuthorization(status)
-        })
+      this.platform.resume.subscribe(async () => {
+        const status = await Diagnostic.getLocationAuthorizationStatus();
+        this.requestAuthorization(status)
       });
     }
   }
@@ -724,11 +721,12 @@ export class MyApp {
   }
 
   checkTableOpeningFamily() {
-    this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+    this.tableProvider.tableOpeningFamilySubject.subscribe(async res => {
       if (res) {
         let tableFamily = res;
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
-        this.storeProvider.getStoreById(tableFamily.storeId).then(async st => {
+        try{
+          const st = await this.storeProvider.getStoreById(tableFamily.storeId);
           let store = st;
           if (tableFamily && openedTable) {
             if (tableFamily.pending && !openedTable.paymentId) {
@@ -761,9 +759,10 @@ export class MyApp {
             }
             this.tableProvider.setFirsTimeHeard(false);
           }
-        }, err => {
+        }
+        catch(err){
           this.swalProvider.showInfo(err, 'error');
-        });
+        }
       }
     });
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
@@ -803,35 +802,34 @@ export class MyApp {
     }
   }
 
-  initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => { });
+  async initializeFirebaseAndroid() {
+    await this.firebase.getToken();
     this.firebase.onTokenRefresh().subscribe(token => { })
     this.subscribeToPushNotifications();
   }
 
-  initializeFirebaseIOS() {
-    this.firebase.hasPermission().then(permission => {
+  async initializeFirebaseIOS() {
+    const permission = await this.firebase.hasPermission();
       if (!permission.isEnabled) {
-        this.firebase.grantPermission()
-          .then(() => {
-            this.firebase.getToken().then(token => { });
-            this.firebase.onTokenRefresh().subscribe(token => { })
-            this.subscribeToPushNotifications();
-          })
-          .catch(e => {
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: "App Component",
-              function: "initializeFirebaseIOS",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(error)
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-          });
+        try{
+          await this.firebase.grantPermission()
+          await this.firebase.getToken();
+          this.firebase.onTokenRefresh().subscribe(token => { })
+          this.subscribeToPushNotifications();
+        }
+        catch(e){
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: this.user.email,
+            page: "App Component",
+            function: "initializeFirebaseIOS",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(error)
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+        }
       }
-    });
   }
 
   subscribeToPushNotifications() {

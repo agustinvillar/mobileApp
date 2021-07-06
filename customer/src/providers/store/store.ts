@@ -52,8 +52,8 @@ export class StoreProvider {
     let store;
     const db = firebase.firestore();
     const collection = db.doc('stores/' + id);
-    return new Promise((resolve, reject) => {
-      collection.get().then(doc => {
+    return new Promise(async (resolve, reject) => {
+      const doc = await collection.get();
         if (doc && doc.exists) {
           store = doc.data();
           store.id = doc.id;
@@ -61,7 +61,6 @@ export class StoreProvider {
         } else {
           reject(ERROR_STORE_NOT_EXISTS);
         }
-      });
     });
   }
 
@@ -129,8 +128,8 @@ export class StoreProvider {
     let menus = [];
     const db = firebase.firestore();
     const collection = db.collection('restoMenu');
-    return new Promise((resolve, reject) => {
-      collection.get().then(snapshot => {
+    return new Promise<RestoMenu[]>(async (resolve, reject) => {
+      const snapshot = await collection.get();
         if (snapshot.empty) {
           reject();
         } else {
@@ -144,9 +143,8 @@ export class StoreProvider {
           });
           resolve(menus);
         }
-      });
-    });
-  }
+  });
+}
 
   listenToPreLoadedMenus(){
     return this.afs.collection<RestoMenu>('restoMenu')
@@ -175,8 +173,8 @@ export class StoreProvider {
     let menus = [];
     const db = firebase.firestore();
     const collection = db.collection('preLoadedMenus');
-    return new Promise((resolve, reject) => {
-      collection.get().then(snapshot => {
+    return new Promise<PreLoadedMenu[]>(async (resolve, reject) => {
+      const snapshot = await collection.get();
         if (snapshot.empty) {
           reject();
         } else {
@@ -190,39 +188,36 @@ export class StoreProvider {
           });
           resolve(menus);
         }
-      });
     });
   }
 
   getRestoMenusOnce(storeId) {
     let menus;
     const db = firebase.firestore();
-    const doc = db.collection('restoMenu').doc(storeId);
-    return new Promise<RestoMenu>((resolve, reject) => {
-      doc.get().then(doc => {
+    const collection = db.collection('restoMenu').doc(storeId);
+    return new Promise<RestoMenu>(async(resolve, reject) => {
+      const doc = await collection.get();
         if (doc.data()) {
           menus = doc.data().restoMenu;
           resolve(menus);
         } else {
           resolve(null);
         }
-      });
     });
   }
 
   getPreLoadedMenusOnce(storeId) {
     let menus;
     const db = firebase.firestore();
-    const doc = db.collection('preLoadedMenus').doc(storeId);
-    return new Promise((resolve, reject) => {
-      doc.get().then(doc => {
+    const collection = db.collection('preLoadedMenus').doc(storeId);
+    return new Promise(async(resolve, reject) => {
+      const doc = await collection.get();
         if (doc.data()) {
           menus = doc.data();
           resolve(menus);
         } else {
           resolve(null);
         }
-      });
     });
   }
 
@@ -254,11 +249,9 @@ export class StoreProvider {
   }
 
 
-  getStore(id: string) {
-    this.afs.collection("stores")
-      .doc(id)
-      .ref
-      .get().then((x) => this.storeInUse = x.data());
+  async getStore(id: string) {
+    const x = await this.afs.collection("stores").doc(id).ref.get()
+    this.storeInUse = x.data();
   }
 
   getStoresByMarketQR(code) {
@@ -280,13 +273,12 @@ export class StoreProvider {
   getStoreAsync(id: string) {
     let store;
     const db = firebase.firestore();
-    const doc = db.collection('stores').doc(id);
-    return new Promise((resolve, reject) => {
-      doc.get().then(doc => {
+    const collection = db.collection('stores').doc(id);
+    return new Promise(async (resolve, reject) => {
+      const doc = await collection.get();
         store = doc.data();
         store.id = doc.id;
         resolve(store);
-      });
     });
   }
 
@@ -311,25 +303,17 @@ export class StoreProvider {
   updateTableNotification(store: Store, tableNum: number) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
+    return firebase.firestore().runTransaction(async t => {
+      const doc = await t.get(documentReference.ref);
           let store = doc.data();
           store.tables[tableNum - 1].notification = true;
-          return this.generalProvider.getServerIncremental().then(time => {
+          const time = await this.generalProvider.getServerIncremental();
             t.update(documentReference.ref, {
               updatedAt: time,
               tables: store.tables,
             });
-          });
-        });
-    }).then(res => {
-
-    },
-      err => {
-        throw err;
-      });
-  }
+  });
+}
 
   updateRating(store: Store) {
     return this.afs.doc('stores/' + store.id).update({
@@ -345,21 +329,19 @@ export class StoreProvider {
   getIntervalsOnce(storeId) {
     let interval;
     const db = firebase.firestore();
-    const doc = db.collection('intervals').doc(storeId);
-    return new Promise((resolve, reject) => {
-      doc.get().then(doc => {
+    const collection = db.collection('intervals').doc(storeId);
+    return new Promise(async (resolve, reject) => {
+      const doc = await collection.get();
         interval = doc.data().intervals;
         resolve(interval);
-      });
     });
   }
 
   createBookingTransaction(date, guestQuantity, store) {
     const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
     // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
+    return firebase.firestore().runTransaction(async t => {
+      const doc = await t.get(documentReference.ref);
           let intervalsArray = doc.data().intervals;
           let dateOnly = moment(date).format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
@@ -411,16 +393,14 @@ export class StoreProvider {
           } else {
             throw "booked";
           }
-        });
     })
   }
 
   cancelBookingTransaction(date, guestQuantity, store) {
     const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
     // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
+    return firebase.firestore().runTransaction(async t => {
+      const doc = await t.get(documentReference.ref);
           let intervalsArray = doc.data().intervals;
           let dateOnly = date.format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
@@ -456,7 +436,6 @@ export class StoreProvider {
               intervals: intervalsArray,
             });
           }
-        });
     })
   }
 

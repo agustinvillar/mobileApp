@@ -24,9 +24,10 @@ export class QrScannerPage {
     this.scan();
   }
 
-  scan() {
+  async scan() {
     this.hideBackground();
-    this.qrScanner.prepare().then((status: QRScannerStatus) => {
+    try {
+      let status: QRScannerStatus = await this.qrScanner.prepare();
       if (status.authorized) {
         // start scanning
         let scanSub = this.qrScanner.scan().subscribe((text: string) => {
@@ -37,13 +38,12 @@ export class QrScannerPage {
       } else {
         this.openCameraSettings()
       }
-    }).catch((e) => {
+    } catch (e) {
       console.log('Error: ', JSON.stringify(e));
       e.name === 'CAMERA_ACCESS_DENIED' ?
         this.openCameraSettings() :
         this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
-
-    });
+    }
   }
 
   private hideBackground() {

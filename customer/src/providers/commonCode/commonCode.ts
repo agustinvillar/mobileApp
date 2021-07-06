@@ -405,10 +405,12 @@ export class CommonCodeProvider {
 
   returnCode(length, stack) {
     let code: any = this.randomString(length, ALPHA_NUMERIC_ALPHABET);
-    return new Promise((resolve, reject) => {
-      return this.saveNewAlphaNumericCode(code).then(res => {
+    return new Promise(async (resolve, reject) => {
+      try{
+        await this.saveNewAlphaNumericCode(code);
         resolve(code);
-      }, err => {
+      }
+      catch(err){
         if (stack > 10) {
           length++;
         }
@@ -417,17 +419,16 @@ export class CommonCodeProvider {
         } else {
           resolve(this.returnCode(length, stack + 1));
         }
-      });
+      }
     });
   }
 
   saveNewAlphaNumericCode(code) {
     const documentReference = this.afs.doc('settings/' + 'alphaNumericCodes');
     // running the transaction
-    return firebase.firestore().runTransaction(t => {
+    return firebase.firestore().runTransaction(async t => {
       // returning the transaction function
-      return t.get(documentReference.ref)
-        .then(doc => {
+      const doc = await t.get(documentReference.ref);
           const data: any = doc.data();
           if (this.checkIfCodeExists(code, data.codes)) {
             data.codes.push(code);
@@ -437,7 +438,6 @@ export class CommonCodeProvider {
           } else {
             throw 'exists';
           }
-        });
     });
   }
 

@@ -605,7 +605,7 @@ export class HomePage {
       this.storeProvider.calculateDistance(this.user.lat, this.user.long);
     } else {
       try {
-        let userLocation = await this.geolocation.getCurrentPosition();
+        const userLocation = await this.geolocation.getCurrentPosition();
         this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
       } catch (e) {
         this.loadingProvider.dismiss();
@@ -1282,7 +1282,7 @@ export class HomePage {
       }
     } else {
       try {
-        let userLocation = await this.geolocation.getCurrentPosition();
+        const userLocation = await this.geolocation.getCurrentPosition();
         userDistance = {
           lat: userLocation.coords.latitude,
           long: userLocation.coords.longitude
@@ -1357,12 +1357,10 @@ export class HomePage {
 
   getCurrentOrder() {
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
-    this.currentOrderSubscription = this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
-      this.orderProvider.getCurrentTAList(this.userProvider.getUid()).then(res => {
-        let orders: any = res;
+    this.currentOrderSubscription = this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(async snapshot => {
+      const orders: Order[] = await this.orderProvider.getCurrentTAList(this.userProvider.getUid());
         this.currentTA = orders;
         this.getTimeinHours();
-      });
     });
   }
 

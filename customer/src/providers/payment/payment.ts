@@ -77,14 +77,15 @@ export class PaymentProvider {
     const tableOpeningFamily = data.tableOpening.payingForAll ? data.tableOpeningFamily : null;
 
     this.getPaymentItemsFirebase(data.paymentId).then(res => {
-    }, err => {
-      this.generalProvider.getServerTime().then(time => {
+    }, async err => {
+      const time = await this.generalProvider.getServerTime();
         let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
         let topening = JSON.parse(JSON.stringify(data.tableOpening));
         topening.orders = topening.orders.filter(o => {
           return o.status != Enums.orderStatus.Cancelado;
         });
-        this.getPaymentInfo(data.paymentId).then(pay => {
+        try{
+          const pay = await this.getPaymentInfo(data.paymentId);
           let payment: Payment = {
             userId: this.userId,
             user: data.user,
@@ -116,7 +117,8 @@ export class PaymentProvider {
             payment.lastFourDigits = pay.Card.LastFourDigits
           }
           this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
-        }).catch(e => {
+        }
+        catch(e){
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
@@ -127,8 +129,7 @@ export class PaymentProvider {
           this.logProvider.addError(error);
           this.logProvider.logErrors(error);
           this.logProvider.sendErrorViaEmail(error);
-        });
-      });
+        }
     }).catch(e => {
     });
   }
@@ -136,40 +137,44 @@ export class PaymentProvider {
 
   addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
     this.getPaymentItemsFirebase(paymentId).then(res => {
-    }, err => {
-      this.generalProvider.getServerTime().then(time => {
+    }, async err => {
+      const time = await this.generalProvider.getServerTime();
         let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
         let topening = JSON.parse(JSON.stringify(taOpening));
-        this.getPaymentInfo(paymentId).then(payment => {
-          this.afs.collection<Payment>('payments').add({
-            userId: this.userId,
-            user: user,
-            taOpening: topening,
-            mailSended: false,
-            status: "Confirmed",
-            totalToPay: payment.Amount,
-            paymentDate: createdAt,
-            type: "takeAway",
-            payMethod: payment.CardBrand,
-            paymentType: payment.PaymentMethod,
-            expirationMonth: payment.Card.ExpirationMonth,
-            expirationYear: payment.Card.ExpirationYear,
-            firstSixDigits: payment.Card.FirstSixDigits,
-            lastFourDigits: payment.Card.LastFourDigits,
-            paymentId: paymentId,
-            provider: payment.Provider, 
-            menooPercent: payment.MenooPercent,
-            restoPercent: payment.RestoPercent,
-            restoAmount: payment.RestoAmount,
-            menooAmount: payment.MenooAmount,
-            surcharge: payment.Surcharge,
-            discounts: payment.Discounts.map(d => {
-              return { amount: d.Amount, name: d.Name, type: d.Type }
-            })
-          }).then(()=>{
+        try {
+          const payment = await this.getPaymentInfo(paymentId);
+          try {
+            await this.afs.collection<Payment>('payments').add({
+              userId: this.userId,
+              user: user,
+              taOpening: topening,
+              mailSended: false,
+              status: "Confirmed",
+              totalToPay: payment.Amount,
+              paymentDate: createdAt,
+              type: "takeAway",
+              payMethod: payment.CardBrand,
+              paymentType: payment.PaymentMethod,
+              expirationMonth: payment.Card.ExpirationMonth,
+              expirationYear: payment.Card.ExpirationYear,
+              firstSixDigits: payment.Card.FirstSixDigits,
+              lastFourDigits: payment.Card.LastFourDigits,
+              paymentId: paymentId,
+              provider: payment.Provider, 
+              menooPercent: payment.MenooPercent,
+              restoPercent: payment.RestoPercent,
+              restoAmount: payment.RestoAmount,
+              menooAmount: payment.MenooAmount,
+              surcharge: payment.Surcharge,
+              discounts: payment.Discounts.map(d => {
+                return { amount: d.Amount, name: d.Name, type: d.Type }
+              })
+            });
             this.orderProvider.updateDiscounts(taOpening.id, payment.Discounts, payment.Amount);
-          }).catch(error => { throw error; })
-        }).catch((e) => {
+          } catch (error) {
+            throw error; 
+          }
+        } catch (e) {
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
@@ -180,8 +185,7 @@ export class PaymentProvider {
           this.logProvider.addError(error)
           this.logProvider.logErrors(error);
           this.logProvider.sendErrorViaEmail(error);
-        });
-      });
+        }
     })
   }
 
@@ -190,8 +194,9 @@ export class PaymentProvider {
     const db = firebase.firestore();
     const collection = db.collection('payments');
     const query = collection.where('paymentId', '==', paymentId);
-    return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
-      return query.get().then(snapshot => {
+    return new Promise<{ payment: Payment, entity: any }>(async (resolve, reject) => {
+      try {
+        const snapshot = await query.get();
         snapshot.forEach(doc => {
           payment = doc.data();
           payment.id = doc.id;
@@ -201,10 +206,10 @@ export class PaymentProvider {
             payment: payment,
             entity: payment.type == Enums.PaymentOrderType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
           });
-      }).catch(err => {
+      } catch (err) {
         return reject(err);
-      })
-    })
+      }
+    });
   }
 
   all() {
@@ -230,33 +235,30 @@ export class PaymentProvider {
     }
   }
 
-  getPaymentInfo(paymentId: number) {
-    return this.generalProvider.getJsonWebToken().then(token => {
+  async getPaymentInfo(paymentId: number) {
+    const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + 'api/Payments/GetPaymentInfoForEmail';
       const options = {
         params: new HttpParams().append('paymentId', paymentId + ''),
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
       }
       return this.http.get<PaymentForEmail>(url, options).toPromise();
-    });
   }
 
-  refundByOrder(orderId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
+  async refundByOrder(orderId) {
+    const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + '/api/Payments/RefundCustomer';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       const body = { Id: orderId };
       return this.http.post<any>(url, body, options).toPromise();
-    });
   }
 
-  refundBooking(bookingRef: string) {
-    return this.generalProvider.getJsonWebToken().then(token => {
+  async refundBooking(bookingRef: string) {
+    const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + '/api/Payments/RefundBooking';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       const body = { Id: bookingRef };
       return this.http.post<any>(url, body, options).toPromise();
-    });
   }
 
   async payWithCoupon(data: {
@@ -339,15 +341,14 @@ export class PaymentProvider {
     return this.mercadopago.getCards();
   }
 
-  getDiscounts(total: number, bin: string, storeId: string) {
-    return this.generalProvider.getJsonWebToken().then(token => {
+  async getDiscounts(total: number, bin: string, storeId: string) {
+    const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + '/api/Payments/Discounts';
       const options = {
         headers: new HttpHeaders().append('Authorization', token),
         params: new HttpParams().append('total', total.toString()).append('bin', bin).append('storeId', storeId)
       };
       return this.http.get<Discount[]>(url, options).toPromise();
-    });
   }
 
   getCardNumber(card: Card) {

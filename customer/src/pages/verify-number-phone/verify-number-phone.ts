@@ -23,7 +23,7 @@ export class SendCodePhonePage {
     private loader: LoadingProvider, private swalProvider: SwalProvider
   ) { }
 
-  sendCodeNumber() {
+  async sendCodeNumber() {
     const regular = /^09[0-9]{7}$/;
     const regular1 = /^.+598[0-9]{8}$/;
     if (!regular.test(this.phoneNumber) && !regular1.test(this.phoneNumber)) {
@@ -33,21 +33,22 @@ export class SendCodePhonePage {
     if (regular.test(this.phoneNumber)) {
       this.phoneNumber = "+598" + this.phoneNumber.substring(1, 9);
     }
-
     this.loader.present();
-    this.generalProvider.sendCodeNumber(this.phoneNumber, this.userProvider.currentUser.email).then(() => {
+    try{
+      await this.generalProvider.sendCodeNumber(this.phoneNumber, this.userProvider.currentUser.email);
       this.retrievedNumber = true;
       this.loader.dismiss();
-    }).catch(response => {
+    }
+    catch(response){
       this.phoneNumber = "";
       this.loader.dismiss();
       let errorMsg = response.error ? response.error.Message : ERROR_TRY_AGAIN;
       this.swalProvider.showInfo(errorMsg, 'error');
-    });
+    }
   }
 
   //BORRAR CUANDO SE ARREGLE VERIFICACION TELEFONICA
-  confirmCode() {
+  async confirmCode() {
     const regular = /^09[0-9]{7}$/;
     const regular1 = /^.+598[0-9]{8}$/;
     if (!regular.test(this.phoneNumber) && !regular1.test(this.phoneNumber)) {
@@ -55,24 +56,24 @@ export class SendCodePhonePage {
     }
 
     if (regular.test(this.phoneNumber)) {
-      this.userProvider.updateUserPhoneNumber(this.phoneNumber).then(res => {
-        this.viewCtrl.dismiss({ 'verified': true });
-      })
+      await this.userProvider.updateUserPhoneNumber(this.phoneNumber);
+      this.viewCtrl.dismiss({ 'verified': true });
     }
   }
 
-  verifyCode() {
+  async verifyCode() {
     this.loader.present();
-    this.userProvider.verifyNumber(this.phoneNumber, this.code).then(response => {
+    try {
+      const response = await this.userProvider.verifyNumber(this.phoneNumber, this.code)
       this.loader.dismiss();
       if (response["Message"] !== 'OK') return this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
       this.viewCtrl.dismiss({ 'verified': true });
-    }).catch(response => {
+    } catch (response) {
       this.Authorized = false;
       this.loader.dismiss();
       let errorMsg = response.error ? response.error.Message : ERROR_TRY_AGAIN;
       this.swalProvider.showInfo(errorMsg, 'error');
-    });
+    }
   }
 
   modalClose() {

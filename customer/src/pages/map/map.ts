@@ -46,12 +46,16 @@ export class MapPage {
       this.stores = this.stores.filter(s => s.inProduction && s.inProduction == true);
     }
     
-  ngOnInit() {
-    this.geolocation.getCurrentPosition().then((resp) => {
+  async ngOnInit() {
+    try{
+      const resp = await this.geolocation.getCurrentPosition();
       this.userLat = resp.coords.latitude;
       this.userLong = resp.coords.longitude;
       this.initializeMap();
-    }).catch(() => this.events.publish('checkLocationEvent'));
+    }
+    catch(e){
+      this.events.publish('checkLocationEvent')
+    }
   }
 
   initializeMap() {

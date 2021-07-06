@@ -17,34 +17,31 @@ export class CategoryProvider {
   constructor(public afs: AngularFirestore) {
 
   }
-  init(){
-    this.all().then(res => {
-      let categories: any = res;
-      this.allCategories = categories;
-    })
+  async init(){
+    const categories = await this.all();
+    this.allCategories = categories;
   }
+
   all() {
     let cat;
     let categories = [];
     const db = firebase.firestore();
     const collection = db.collection('category');
-    return new Promise((resolve, reject) => {
-      collection.get().then(snapshot => {
+    return new Promise<Category[]>(async (resolve, reject) => {
+      const snapshot = await collection.get();
         snapshot.forEach(doc => {
           cat = doc.data();
           cat.id = doc.id;
           categories.push(cat)
         });
         resolve(categories);
-      });
     });
   }
 
   async returnAllCats(storeId) {
     let totalCategories = [];
-    await this.getAllCategorys().then(async all => {
-      let allcat: any = all;
-      await this.getAllCustomCategories(storeId).then(allcustom => {
+    const allcat: any = await this.getAllCategorys();
+    const allcustom = await this.getAllCustomCategories(storeId)
         let allcatCustom: any = allcustom
         allcatCustom.map(customCat => {
           customCat.group = MY_CATEGORY_TITLE;
@@ -56,8 +53,6 @@ export class CategoryProvider {
         });
         this.sortCats(allcat);
         totalCategories = [...allcatCustom, ...allcat];
-      });
-    });
     return totalCategories;
   }
 
@@ -79,15 +74,14 @@ export class CategoryProvider {
     const db = firebase.firestore();
     const collection = db.collection('category');
     let query = collection.orderBy('name');
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         snapshot.forEach(doc => {
           cat = doc.data()
           cat.id = doc.id;
           categories.push(cat)
         });
         resolve(categories);
-      })
     })
   }
 
@@ -97,15 +91,14 @@ export class CategoryProvider {
     const db = firebase.firestore();
     const collection = db.collection('customCategories');
     let query = collection.where('storeId', '==', storeId).orderBy('name');
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         snapshot.forEach(doc => {
           ccat = doc.data()
           ccat.id = doc.id;
           customCategories.push(ccat)
         });
         resolve(customCategories);
-      })
     })
   }
 
@@ -113,9 +106,8 @@ export class CategoryProvider {
 
   async getCategoryName(value: string): Promise<string> {
     let name = "";
-    await this.afs.collection("category").doc(value).ref.get().then((docs) => {
-      name = docs.data().name;
-    })
+    const docs = await this.afs.collection("category").doc(value).ref.get()
+    name = docs.data().name;
     return name;
   }
 
@@ -136,15 +128,14 @@ export class CategoryProvider {
     const db = firebase.firestore();
     const collection = db.doc('category/' + id);
 
-    return new Promise((resolve, reject) => {
-      collection.get().then(doc => {
+    return new Promise(async (resolve, reject) => {
+      const doc = await collection.get();
         if (doc.data()) {
           cat = doc.data();
           cat.id = doc.id;
           resolve(cat);
         }
         reject();
-      });
     });
   }
 

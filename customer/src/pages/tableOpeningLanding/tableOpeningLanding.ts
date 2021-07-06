@@ -149,7 +149,7 @@ export class TableOpeningLandingPage {
       let orderSub = this.orderProvider.ordersSubject.subscribe(async () => {
         try {
           if (this.tableOpeningFamily && this.tableOpeningFamily.id) {
-            let orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);
+            const orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);
             this.orderProvider.loadOrdersFamily(this.tableOpeningFamily, orders);
           } else {
             this.tableOpened.orders = this.orderProvider.loadOrdersTable(this.tableOpened.id);
@@ -349,7 +349,7 @@ export class TableOpeningLandingPage {
   }
 
   async checkStoreCoupons() {
-    let couponAsk: boolean = await this.settingsProvider.getCouponAsk();
+    const couponAsk: boolean = await this.settingsProvider.getCouponAsk();
     if(couponAsk){
       if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
       this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);

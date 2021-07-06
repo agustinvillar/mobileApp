@@ -49,6 +49,10 @@ export class ModalJoinTablePage {
     public appCtrl: App, private analyticsProvider: AnalyticsProvider,
     public logProvider: LogProvider
   ) {
+    this.init();
+  }
+
+  async init(){
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
@@ -58,7 +62,7 @@ export class ModalJoinTablePage {
     });
     this.preSelectedStore = this.navParams.get('storeId');
     this.booking = this.navParams.get('booking');
-    this.events.subscribe('foundTableToOpenQR', (table) => {
+    this.events.subscribe('foundTableToOpenQR', async (table) => {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (table.isBusy && this.tableOpeningFamily == null) {
@@ -68,9 +72,8 @@ export class ModalJoinTablePage {
             'warning'
           );
         } else {
-          this.generalProvider.getServerTime().then(time => {
-            this.openTable(table, time);
-          });
+          const time = await this.generalProvider.getServerTime();
+          this.openTable(table, time);
         }
       } else {
         this.hideLoader();
@@ -124,8 +127,9 @@ export class ModalJoinTablePage {
     }
   }
 
-  openTable(table, time) {
-    this.storeProvider.getStoreById(table.storeId).then(async res => {
+  async openTable(table, time) {
+    try {
+      const res = await this.storeProvider.getStoreById(table.storeId);
       let store: any = res;
       if (store.inProduction && !store.isEditing) {
         if (this.getIfOpen(store, time)) {
@@ -147,12 +151,14 @@ export class ModalJoinTablePage {
           tableOpening.capacity = table.capacity;
           let waiter = null;
           if (!this.tableOpeningFamily && store.automaticTableAssignment) waiter = await this.checkWaiterToAssign(tableOpening, store);
-          this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking ? this.booking.id : null, this.booking ? this.booking.bookingObservations : null, waiter).then(suc => {
+          try{
+            await this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking ? this.booking.id : null, this.booking ? this.booking.bookingObservations : null, waiter);
             this.events.unsubscribe('foundTableToOpenQR');
-          }, (err) => {
+          }
+          catch(err){
             this.hideLoader();
             this.swalProvider.showInfo(err, 'error');
-          })
+          }
         } else {
           this.hideLoader();
           this.swalProvider.showInfo(ERROR_STORE_ABOUT_TO_CLOSE, 'error');
@@ -161,16 +167,16 @@ export class ModalJoinTablePage {
         this.hideLoader();
         !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
-    }).catch(err => {
+    } catch (err) {
       this.swalProvider.showInfo(err, 'error');
-    });
+    }
   }
 
   async checkWaiterToAssign(tableOpening, store) {
     let currentTime = this.generalProvider.getCalculatedTime();
     let openingDayOfWeek = currentTime.day();
     let currentTimeFormat = currentTime.format('HH:mm');
-    let waiters: Array<User> = await this.userProvider.getWaitersOnce(store.id);
+    const waiters: Array<User> = await this.userProvider.getWaitersOnce(store.id);
     if (waiters && waiters.length) {
       for (let waiter of waiters) {
         if (waiter.waiterShiftsDays && waiter.waiterShiftsDays.length) {
@@ -226,23 +232,24 @@ export class ModalJoinTablePage {
   }
 
   evaluateQRCode(code) {
-    return new Promise<any>((resolve, reject) => {
+    return new Promise<any>(async (resolve, reject) => {
       let removeLink = code.split("?")
       let codeAction = removeLink[1].split("-");
       let codeDecoded;
       let codeDecodedTables;
-
       if (codeAction.length <= 1) {
         codeDecoded = atob(removeLink[1]);
         codeDecodedTables = codeDecoded.split("_");
-        this.storeProvider.getStoreById(codeDecodedTables[0]).then(s => {
+        try{
+          const s = await this.storeProvider.getStoreById(codeDecodedTables[0]);
           if (this.validateStore(s)) {
             this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
           } else {
             this.hideLoader();
             this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
           }
-        }).catch(err => {
+        }
+        catch(err){
           this.hideLoader();
           this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
           const error: ErrorLog = {
@@ -258,14 +265,15 @@ export class ModalJoinTablePage {
           }
           this.logProvider.addError(error)
           this.logProvider.logErrors(error);
-        });
+        }
       } else {
         switch (Number(codeAction[0])) {
           case QR_ACTION_OPEN_TABLE: {
             codeDecoded = atob(codeAction[1]);
             codeDecodedTables = codeDecoded.split("_");
             this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT)
-            this.storeProvider.getStoreById(codeDecodedTables[0]).then(s => {
+            try{
+              const s = await this.storeProvider.getStoreById(codeDecodedTables[0]);
               if (this.validateStore(s)) {
                 this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
               }
@@ -273,17 +281,23 @@ export class ModalJoinTablePage {
                 this.hideLoader();
                 this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
               }
-            }).catch(err => {
+            }
+            catch(err){
               this.hideLoader();
               this.swalProvider.showInfo(err, 'error');
-            });
+            }
           }
             break;
           case QR_ACTION_JOIN_TABLE: {
             codeDecoded = atob(codeAction[1]);
             codeDecodedTables = codeDecoded.split("_");
             this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT)
-            this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]).then(res => { resolve(null); }, err => { reject(err); });
+            try {
+              await this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]);
+              resolve(null); 
+            } catch (err) {
+              reject(err); 
+            }
             break;
           }
           case QR_ACTION_TAKE_AWAY_ON_DEMAND: {

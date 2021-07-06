@@ -77,15 +77,14 @@ export class OrderProvider {
     let ta;
     let tas = [];
     let query = firebase.firestore().collection('orders').where('tableOpeningFamilyId', '==', famId);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         snapshot.forEach(doc => {
           ta = doc.data();
           ta.id = doc.id;
           tas.push(ta);
         });
         resolve(tas);
-      });
     });
   }
 
@@ -95,15 +94,14 @@ export class OrderProvider {
     const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('userId', '==', this.userId).where('tableOpeningFamilyId', '==', famId);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         snapshot.forEach(doc => {
           ta = doc.data();
           ta.id = doc.id;
           tas.push(ta);
         });
         resolve(tas);
-      });
     });
   }
 
@@ -141,15 +139,14 @@ export class OrderProvider {
     const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('userId', '==', this.userId);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         snapshot.forEach(doc => {
           ta = doc.data();
           ta.id = doc.id;
           tas.push(ta);
         });
         resolve(tas);
-      });
     });
   }
 
@@ -164,15 +161,14 @@ export class OrderProvider {
     const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('userId', '==', userId).where('orderType', '==', 'TakeAway');
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise<Order[]>(async (resolve, reject) => {
+      const snapshot = await query.get();
         snapshot.forEach(doc => {
           ta = doc.data();
           ta.id = doc.id;
           tas.push(ta);
         });
         resolve(tas);
-      });
     });
   }
 
@@ -413,27 +409,26 @@ export class OrderProvider {
   //DO CHANGES HERE
   async updateStatus(orderId: string, status: string, cancelSource?: Enums.cancelSource) {
     if (status === Enums.orderStatus.Cancelado) {
-      return this.generalProvider.getServerIncremental().then(time => {
+      const time = await this.generalProvider.getServerIncremental();
         this.afs.doc<Order>('orders/' + orderId).update({
           status: status,
           updatedAt: time,
           cancelSource: cancelSource
         });
-      });
     }
   }
 
   updateDiscounts(tableOpeningId, discounts, total){
-  return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpeningId)).get().take(1).subscribe((ord)=>{
-      ord.forEach(o=>{
-        return this.generalProvider.getServerIncremental().then(time=>{
-          this.afs.doc<Order>('orders/' + o.id).update({
-            orderDiscounts: discounts,
-            totalWithCardDiscounts: total,
-            updatedAt: time
-          });
+  return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpeningId)).get().take(1).subscribe(async (ord)=>{
+    for (let i = 0; i < ord.size; i++) {
+      const o = ord[i];
+      const time = await this.generalProvider.getServerIncremental();
+        this.afs.doc<Order>('orders/' + o.id).update({
+          orderDiscounts: discounts,
+          totalWithCardDiscounts: total,
+          updatedAt: time
         });
-      });
+    }
     });
   }
 
@@ -461,8 +456,8 @@ export class OrderProvider {
     const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('bookingId', '==', bookId);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+    return new Promise(async (resolve, reject) => {
+      const snapshot = await query.get();
         if(snapshot.empty){
           resolve(null);
         }else{
@@ -473,7 +468,6 @@ export class OrderProvider {
           });
           resolve(orders);
         }
-      });
     });
   }
 

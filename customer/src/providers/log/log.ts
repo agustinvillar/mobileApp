@@ -24,16 +24,15 @@ export class LogProvider {
     }
   }
 
-  logErrors(error: ErrorLog) {
-    this.generalProvider.getJsonWebToken('logErrors').then(token => {
+  async logErrors(error: ErrorLog) {
+    const token = await this.generalProvider.getJsonWebToken('logErrors')
       const body = error;
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       this.http.post(API_URL + 'api/Utils/ErrorLog', body, options).toPromise();
-    });
   }
 
-  sendErrorViaEmail(error : ErrorLog) {
-    this.generalProvider.getJsonWebToken('sendErrorViaEmail').then(token => {
+  async sendErrorViaEmail(error : ErrorLog) {
+    const token = await this.generalProvider.getJsonWebToken('sendErrorViaEmail');
         const body = {
           "To": ["soporte@menoo.com.uy", "avillar@menoo.com.uy"],
           "CC": [],
@@ -45,6 +44,5 @@ export class LogProvider {
         }
         const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
         this.http.post(API_URL + 'api/Messaging/Email', body, options).toPromise();
-    });
   }
 }

@@ -29,43 +29,40 @@ export class MessagingProvider {
     })
   }
 
-  initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => {
-      // this.saveTokenToFirestore(token);
-    });
+  async initializeFirebaseAndroid() {
+    await this.firebase.getToken();
+    // this.saveTokenToFirestore(token);
     this.firebase.onTokenRefresh().subscribe(token => {
       // this.saveTokenToFirestore(token);
     });
     this.subscribeToPushNotifications();
   }
 
-  initializeFirebaseIOS() {    
-    this.firebase.hasPermission().then(permission => {
+  async initializeFirebaseIOS() {    
+    const permission = await this.firebase.hasPermission();
         if (!permission) {            
-          this.firebase.grantPermission()
-            .then(() => {
-              this.firebase.getToken().then(token => {
-                // this.saveTokenToFirestore(token);
-              });
-              this.firebase.onTokenRefresh().subscribe(token => {
-                // this.saveTokenToFirestore(token);
-              });
-              this.subscribeToPushNotifications();
-            })
-            .catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.user.email,
-                page: "MessagingProvider",
-                function: "initializeFirebaseIOS L47",
-                module: "mobileApp"
-              }
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
+          try{
+            await this.firebase.grantPermission();
+            await this.firebase.getToken();
+            // this.saveTokenToFirestore(token);
+            this.firebase.onTokenRefresh().subscribe(token => {
+              // this.saveTokenToFirestore(token);
             });
+            this.subscribeToPushNotifications();
+          }
+          catch(e){
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "MessagingProvider",
+              function: "initializeFirebaseIOS L47",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+          }
         }
-    });
   }
 
   subscribeToPushNotifications() {
