@@ -4,8 +4,14 @@ import { ViewController, NavParams, NavController } from 'ionic-angular';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { PayPage } from '../abstracts/payment';
 import { Card } from '../../models/card';
-import { FormGroup, FormBuilder, FormControl, Validators, ValidatorFn, AbstractControl } from '@angular/forms';
-import { PaymentOrderType } from '../../providers/enums';
+import {
+  FormGroup,
+  FormBuilder,
+  FormControl,
+  Validators,
+  ValidatorFn,
+  AbstractControl,
+} from '@angular/forms';
 import { LogProvider } from '../../providers/log/log';
 
 @Component({
@@ -13,64 +19,69 @@ import { LogProvider } from '../../providers/log/log';
   templateUrl: 'pay-geo-pay.html',
 })
 export class PayGeoPayPage extends PayPage {
-
   card: Card;
   form: FormGroup;
-  procesing: boolean;
+  processing: boolean = false;
   fingerPrint: string;
 
-  constructor(public loadingProvider: LoadingProvider, public viewCtrl: ViewController, private navCtrl: NavController,
-    public navParams: NavParams, private geopay: GeoPayProvider, public formBuilder: FormBuilder,
-    public logProvider: LogProvider) {
-
+  constructor(
+    public loadingProvider: LoadingProvider,
+    public viewCtrl: ViewController,
+    private navCtrl: NavController,
+    public navParams: NavParams,
+    private geopay: GeoPayProvider,
+    public formBuilder: FormBuilder,
+    public logProvider: LogProvider
+  ) {
     super(loadingProvider, viewCtrl, navParams);
 
     this.card = this.navParams.get('card');
     this.fingerPrint = this.navParams.get('fingerPrint');
-    this.form = this.formBuilder.group({ cvv: new FormControl('', Validators.compose([this.cvvValid()])) });
-    if (this.card && !this.card.RequiresCVV)
-      this.checkout();
+    this.form = this.formBuilder.group({
+      cvv: new FormControl('', Validators.compose([this.cvvValid()])),
+    });
+    if (this.card && !this.card.RequiresCVV) this.checkout();
   }
 
   async checkout() {
     try {
-      this.procesing = true;
+      this.processing = true;
       await this.loadingProvider.dismiss();
       await this.loadingProvider.present();
-      if (this.type == PaymentOrderType.TAKE_AWAY.valueOf()) {
-        this.geopay.authorizePayment(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
-          this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint,
-          this.offerCuponIds, this.discountAmount).then(paymentId => {
-            this.approved(paymentId);
-          }).catch(e => {
-            let error = {
-              error: JSON.stringify(e),
-              type: 'geoPay button'
-            }
-            this.logProvider.addError(error);
-            this.logProvider.logErrors(error);
-            this.rejected();
-          });
-      } else {
-        this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
-          this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint,
-          this.offerCuponIds, this.discountAmount).then(paymentId => {
-            this.approved(paymentId);
-          }).catch(e => {
-            let error = {
-              error: JSON.stringify(e),
-              type: 'geoPay button'
-            }
-            this.logProvider.addError(error);
-            this.logProvider.logErrors(error);
-            this.rejected();
-          });
-      }
+      this.geopay
+        .pay(
+          this.card.SessionToken,
+          this.card.Token,
+          this.amount,
+          this.card.PaymentMethod.Name,
+          this.store.id,
+          this.type,
+          this.card,
+          this.entityId,
+          this.service,
+          this.form.controls.cvv.value,
+          this.fingerPrint,
+          this.offerCuponIds,
+          this.discountAmount
+        )
+        .then((paymentId) => {
+          this.approved(paymentId);
+        })
+        .catch((e) => {
+          let error = {
+            error: JSON.stringify(e),
+            type: 'geoPay button',
+          };
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.rejected();
+        });
     } catch (err) {
+      console.log('payment error', err);
       let error = {
         error: JSON.stringify(err),
-        type: 'geoPay button trycatch'
-      }
+        type: 'geoPay button trycatch',
+      };
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
     }
@@ -85,7 +96,7 @@ export class PayGeoPayPage extends PayPage {
       //returns null if is valid
       let ccvPattern: RegExp = /^[0-9]{3,4}$/;
       if (this.card.RequiresCVV)
-        return ccvPattern.test(control.value) ? null : { 'cvv': 'Invalid cvv' }
+        return ccvPattern.test(control.value) ? null : { cvv: 'Invalid cvv' };
       return null;
     };
   }
@@ -93,5 +104,4 @@ export class PayGeoPayPage extends PayPage {
   goBack(): void {
     this.navCtrl.pop();
   }
-
 }
