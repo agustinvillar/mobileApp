@@ -14,7 +14,7 @@
           Tu pago fue realizado <br />con éxito.
         </p>
         <p class="secondary-text" text-center>
-          Menoo te notificará cuando <br />esté pronto tu pedido.
+          Menoo te notificará sobre <br />el estado de tu pedido.
         </p>
         <button (click)="dismiss()" ion-button block color="primary">
           volver al inicio
@@ -23,13 +23,13 @@
 
       <ng-template #paymentRejected>
         <p class="main-text" text-center>
-          ¡Uy, que lástima! <br />Tu pago fue denegado.
+          ¡Pago rechazado! <br />Su pago fue denegado.
         </p>
         <p class="secondary-text" text-center>
-          El banco asociado a su tarjeta <br />lo ha rechazado.
+          El banco asociado a su tarjeta <br />lo ha rechazado por algún motivo.
         </p>
         <button (click)="dismiss()" ion-button block color="primary">
-          probar con otro método
+          probar con otra tarjeta
         </button>
       </ng-template>
     </ion-col>
