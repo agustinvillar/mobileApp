@@ -1,20 +1,20 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import firebase from 'firebase';
 import { Events } from 'ionic-angular';
-import { BehaviorSubject } from 'rxjs';
-import { Constants } from '../../models/constants';
-import { ErrorLog } from '../../models/ErrorLog';
-import { HomeList } from '../../models/homeList';
-import { MoodInPlace } from '../../models/MoodInPlace';
-import { platformstatus } from '../../models/platformstatus';
-import { ServicesProvided } from '../../models/ServicesProvided';
 import { settings } from '../../models/settings';
+import { platformstatus } from '../../models/platformstatus';
 import { ShareTableNumber } from '../../models/shareTableNumber';
+import firebase from 'firebase';
+import { Constants } from '../../models/constants';
+import { ServicesProvided } from '../../models/ServicesProvided';
+import { MoodInPlace } from '../../models/MoodInPlace';
+import { HomeList } from '../../models/homeList';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { PROD_VERSION } from '../constants';
 import { LogProvider } from '../log/log';
+import { PROD_VERSION } from '../constants';
+import { BehaviorSubject } from 'rxjs';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Injectable()
 export class SettingsProvider {

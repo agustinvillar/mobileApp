@@ -1,5 +1,5 @@
-import { Store } from '../../models/store';
 import { Card } from './../../models/card';
+import { Store } from '../../models/store';
 
 export interface IPaymentProvider {
 

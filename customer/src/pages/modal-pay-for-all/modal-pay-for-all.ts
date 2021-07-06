@@ -1,18 +1,18 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
-import { Subscription } from 'rxjs';
-import Swal from 'sweetalert2';
-import { Order } from '../../models/order';
-import { TableOpening } from '../../models/tableOpening';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { UserProvider } from '../../providers/user/user';
+import { OrderProvider } from '../../providers/order/order';
+import { Order } from '../../models/order';
+import { TableProvider } from '../../providers/table/table';
+import Swal from 'sweetalert2'
+import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { TableOpening } from '../../models/tableOpening';
+import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES } from '../../providers/errors';
-import { LoadingProvider } from '../../providers/loading/loading';
 import { PAY_FOR_ALL_CONFIRM } from '../../providers/messages';
-import { OrderProvider } from '../../providers/order/order';
-import { SwalProvider } from '../../providers/swal/swal';
-import { TableProvider } from '../../providers/table/table';
-import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'page-modal-pay-for-all',

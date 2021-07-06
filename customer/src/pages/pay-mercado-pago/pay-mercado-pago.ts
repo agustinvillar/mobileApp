@@ -1,15 +1,15 @@
-import { Component } from '@angular/core';
-import { InAppBrowser, InAppBrowserOptions } from '@ionic-native/in-app-browser';
-import { NavParams, ViewController } from 'ionic-angular';
-import { ErrorLog } from '../../models/ErrorLog';
-import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { API_URL } from '../../providers/constants';
-import { LogProvider } from '../../providers/log/log';
-import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
-import { PayPage } from '../abstracts/payment';
 import { PaymentStatus } from './../../models/paymentReference';
 import { LoadingProvider } from './../../providers/loading/loading';
+import { Component } from '@angular/core';
+import { NavParams, ViewController } from 'ionic-angular';
+import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
+import { API_URL } from '../../providers/constants';
+import { ErrorLog } from '../../models/ErrorLog';
+import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
+import { PayPage } from '../abstracts/payment';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-pay-mercado-pago',

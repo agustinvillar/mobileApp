@@ -1,11 +1,12 @@
+import { Store } from './../../models/store';
+import { Card } from './../../models/card';
+import { IPaymentProvider } from './../interfaces/IPayentProvider';
+import { API_URL } from './../constants';
+import { GeneralProvider } from './../API/general/general';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { Card } from './../../models/card';
-import { Store } from './../../models/store';
-import { GeneralProvider } from './../API/general/general';
-import { API_URL } from './../constants';
-import { IPaymentProvider } from './../interfaces/IPayentProvider';
+import { DateTime } from 'ionic-angular';
 
 @Injectable()
 export class GeoPayProvider implements IPaymentProvider {

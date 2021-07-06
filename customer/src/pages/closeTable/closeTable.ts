@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
-import { MenuController, NavController, NavParams, Platform } from 'ionic-angular';
-import { TableOpening } from "../../models/tableOpening";
+import { NavController, NavParams, MenuController } from 'ionic-angular';
 import { User } from "../../models/user";
-import { PaymentProvider } from '../../providers/payment/payment';
-import { SwalProvider } from '../../providers/swal/swal';
-import { TableProvider } from '../../providers/table/table';
-import { UserProvider } from '../../providers/user/user';
-import { LandingPage } from '../landing/landing';
-import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
+import { TableOpening } from "../../models/tableOpening";
+import { LandingPage } from '../landing/landing';
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider } from '../../providers/user/user';
+import { TableProvider } from '../../providers/table/table';
+import { PaymentProvider } from '../../providers/payment/payment';
+import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { Platform } from 'ionic-angular';
 
 @Component({
   selector: 'page-closeTable',

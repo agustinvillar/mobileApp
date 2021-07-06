@@ -1,14 +1,14 @@
-import { Component, ViewChild } from '@angular/core';
-import { ModalController, NavController, Slides, ViewController } from 'ionic-angular';
-import { User } from "../../models/user";
-import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { SwalProvider } from '../../providers/swal/swal';
-import { UserProvider } from "../../providers/user/user";
-import { PrivacyPolicyPage } from '../privacy-policy/privacy-policy';
-import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { LandingPage } from './../landing/landing';
+import { Component,ViewChild  } from '@angular/core';
+import { NavController,Slides, ViewController, ModalController  } from 'ionic-angular';
+import { UserProvider } from "../../providers/user/user";
+import { User } from "../../models/user";
+import { LoadingProvider } from '../../providers/loading/loading';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
+import { SwalProvider } from '../../providers/swal/swal';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PrivacyPolicyPage } from '../privacy-policy/privacy-policy';
 
 @Component({
   selector: 'page-homeSelector',

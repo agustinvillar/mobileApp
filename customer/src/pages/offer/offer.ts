@@ -1,16 +1,16 @@
 import { Component } from '@angular/core';
-import { MenuController, NavController, NavParams, Platform, ViewController } from 'ionic-angular';
-import { Subscription } from 'rxjs';
-import { OfferCupon } from "../../models/offerCupon";
+import { ViewController, NavParams, MenuController, Platform, NavController } from 'ionic-angular';
 import { User } from "../../models/user";
-import { couponType } from '../../providers/enums';
-import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
-import { LoadingProvider } from '../../providers/loading/loading';
+import { OfferCupon } from "../../models/offerCupon";
+import { UserProvider } from "../../providers/user/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import { SwalProvider } from '../../providers/swal/swal';
-import { UserProvider } from "../../providers/user/user";
-import { AddCouponPage } from '../addCoupon/addCoupon';
 import { HelpPage } from '../help/help';
+import { AddCouponPage } from '../addCoupon/addCoupon';
+import { Subscription } from 'rxjs';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
+import { couponType } from '../../providers/enums';
 
 @Component({
   selector: 'page-offer',

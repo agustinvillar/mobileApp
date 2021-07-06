@@ -1,16 +1,16 @@
-import { CategoryPromotions } from "./categoryPromotions";
 import { CategoryStore } from "./categoryStore";
-import { Cities } from "./cities";
-import { CustomDate } from "./customDate";
-import { DaySchedule } from "./daySchedule";
-import { Extra } from "./extra";
-import { GiftedProduct } from "./giftedProduct";
-import { Locality } from "./locality";
-import { Market } from "./market";
-import { OfferCupon } from "./offerCupon";
-import { Promotions } from "./promotions";
 import { StoreFeedback } from "./storeFeedback";
 import { Table } from "./table";
+import { Extra } from "./extra";
+import { CustomDate } from "./customDate";
+import { DaySchedule } from "./daySchedule";
+import { Promotions } from "./promotions";
+import { Market } from "./market";
+import { OfferCupon } from "./offerCupon";
+import { Cities } from "./cities";
+import { Locality } from "./locality";
+import { GiftedProduct } from "./giftedProduct";
+import { CategoryPromotions } from "./categoryPromotions";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2

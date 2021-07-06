@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
-import { ChatProvider } from "../../providers/chat/chat";
 import { ChatDetailPage } from "../chat-detail/chat-detail";
+import { ChatProvider } from "../../providers/chat/chat";
 
 /*
  Generated class for the LoginPage page.

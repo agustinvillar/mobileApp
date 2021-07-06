@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
-import { Card } from '../../models/card';
-import { PaymentOrderType } from '../../providers/enums';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { LogProvider } from '../../providers/log/log';
-import { PayPage } from '../abstracts/payment';
 import { GeoPayProvider } from './../../providers/geo-pay/geo-pay';
+import { Component } from '@angular/core';
+import { ViewController, NavParams, NavController } from 'ionic-angular';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { PayPage } from '../abstracts/payment';
+import { Card } from '../../models/card';
+import { FormGroup, FormBuilder, FormControl, Validators, ValidatorFn, AbstractControl } from '@angular/forms';
+import { PaymentOrderType } from '../../providers/enums';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-pay-geo-pay',

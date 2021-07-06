@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { EMPTY_LIST_IMG } from '../../providers/constants';
+import { EMPTY_LIST_IMG  } from '../../providers/constants';
 
 @Component({
   selector: 'emptyListImg',

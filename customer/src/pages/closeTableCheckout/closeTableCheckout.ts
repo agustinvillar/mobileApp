@@ -1,45 +1,48 @@
-import { Component, ViewChild } from '@angular/core';
-import { Modal, ModalController, NavController, NavParams, Platform, Select, ToastController } from 'ionic-angular';
-import { Subscription } from 'rxjs';
-import { Bookings } from '../../models/bookings';
-import { Card } from '../../models/card';
-import { ErrorLog } from '../../models/ErrorLog';
-import { OfferCupon } from '../../models/offerCupon';
-import { Order } from '../../models/order';
-import { TableOpening } from "../../models/tableOpening";
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { User } from "../../models/user";
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
-import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { ApprateProvider } from '../../providers/apprate/apprate';
-import { BookingProvider } from '../../providers/booking/booking';
-import { CartProvider } from "../../providers/cart/cart";
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { RUT_LENGTH } from "../../providers/constants";
-import * as Enums from '../../providers/enums';
-import {
-  ERROR_ADD_CARD, ERROR_CARD_REMOVAL, ERROR_PAYMENT_FAILED, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION, ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_SELECT_CARD, ERROR_SELECT_PAYMENT_METHOD, ERROR_TRY_AGAIN, INVALID_TIP, MSG_PAY_FOR_ALL_NEW_TABLE_JOINED
-} from '../../providers/errors';
-import { LogProvider } from '../../providers/log/log';
-import { NotificationProvider } from '../../providers/notification/notification';
-import { NotificationUserProvider } from '../../providers/notificationUser/notificationUser';
-import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
-import { OrderProvider } from '../../providers/order/order';
-import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { StoreProvider } from '../../providers/store/store';
-import { SwalProvider } from '../../providers/swal/swal';
-import { TableProvider } from "../../providers/table/table";
-import { UserProvider } from "../../providers/user/user";
-import { CloseTablePage } from '../closeTable/closeTable';
-import { HomePage } from "../home/home";
-import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
-import { OfferPage } from "../offer/offer";
-import { PAYMENT_PROVIDER, Store } from './../../models/store';
-import { PaymentOrderType, PaymentType } from './../../providers/enums';
-import { LoadingProvider } from './../../providers/loading/loading';
-import { PaymentProvider } from './../../providers/payment/payment';
 import { SettingsProvider } from './../../providers/settings/settings';
+import { PaymentOrderType, PaymentType } from './../../providers/enums';
+import { Store, PAYMENT_PROVIDER } from './../../models/store';
+import { PaymentProvider } from './../../providers/payment/payment';
+import { LoadingProvider } from './../../providers/loading/loading';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, ModalController, Platform, Select, Modal } from 'ionic-angular';
+import { HomePage } from "../home/home";
+import { User } from "../../models/user";
+import { UserProvider } from "../../providers/user/user";
+import { TableProvider } from "../../providers/table/table";
+import { CartProvider } from "../../providers/cart/cart";
+import { CloseTablePage } from '../closeTable/closeTable';
+import { TableOpening } from "../../models/tableOpening";
+import { ToastController } from 'ionic-angular';
+import { OfferPage } from "../offer/offer";
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { StoreProvider } from '../../providers/store/store';
+import { OrderProvider } from '../../providers/order/order';
+import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { RUT_LENGTH } from "../../providers/constants";
+import { Order } from '../../models/order';
+import * as Enums from '../../providers/enums';
+import { ErrorLog } from '../../models/ErrorLog';
+import { SwalProvider } from '../../providers/swal/swal';
+import { Card } from '../../models/card';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { NotificationUserProvider } from '../../providers/notificationUser/notificationUser';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { Bookings } from '../../models/bookings';
+import { BookingProvider } from '../../providers/booking/booking';
+import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
+import {
+  ERROR_PAY_FOR_ALL_NAVIGATION_TITLE, ERROR_PAY_FOR_ALL_NAVIGATION_QUESTION,
+  MSG_PAY_FOR_ALL_NEW_TABLE_JOINED, INVALID_TIP, ERROR_SELECT_PAYMENT_METHOD,
+  ERROR_ADD_CARD, ERROR_SELECT_CARD, ERROR_CARD_REMOVAL, ERROR_PAYMENT_FAILED, ERROR_TRY_AGAIN
+} from '../../providers/errors';
+import { Subscription } from 'rxjs';
+import { ApprateProvider } from '../../providers/apprate/apprate';
+import { NotificationProvider } from '../../providers/notification/notification';
+import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
+import { OfferCupon } from '../../models/offerCupon';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 @Component({
   selector: 'page-closeTableCheckout',
   templateUrl: 'closeTableCheckout.html'

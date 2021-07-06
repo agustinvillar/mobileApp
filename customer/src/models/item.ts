@@ -1,9 +1,9 @@
-import { CategoryPromotions } from "./categoryPromotions";
-import { CategoryStore } from "./categoryStore";
 import { Image } from "./image";
 import { ItemReview } from "./item-review";
-import { ItemVariable } from "./itemVariable";
 import { NewCategory } from "./newCategory";
+import { ItemVariable } from "./itemVariable";
+import { CategoryPromotions } from "./categoryPromotions";
+import { CategoryStore } from "./categoryStore";
 
 export class Item {
   id?: string;

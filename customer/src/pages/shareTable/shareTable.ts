@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
 import { ModalController, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { MENOO_DOWNLOAD_URL, QR_ACTION_JOIN_TABLE, SEMI_BORDER_BOX_IMG } from '../../providers/constants';
-import { SettingsProvider } from '../../providers/settings/settings';
+
+import { QR_ACTION_JOIN_TABLE, MENOO_DOWNLOAD_URL, SEMI_BORDER_BOX_IMG } from '../../providers/constants';
 import { TableProvider } from '../../providers/table/table';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+
 import { LandingPage } from '../landing/landing';
 import { ModalGuestsPage } from '../modalGuests/modalGuests';
-
-
 
 @Component({
   selector: 'page-shareTable',

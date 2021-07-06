@@ -1,27 +1,28 @@
+import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { App, Events, MenuController, ModalCmp, ModalController, NavController, Platform } from 'ionic-angular';
-import { Subscription } from 'rxjs';
-import { HomeList, HomeListItem, HomeListStore, ListAction } from '../../models/homeList';
+import { NavController, Events, MenuController, Platform, ModalController, ModalCmp } from 'ionic-angular';
+import { ViewTypes, UserProvider } from '../../providers/user/user';
+import { User } from '../../models/user';
+import { BookingProvider } from '../../providers/booking/booking';
+import { SelectBookingPage } from '../selectBooking/selectBooking';
+import { SwalProvider } from '../../providers/swal/swal';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
+import { CartProvider } from '../../providers/cart/cart';
+import { LoginPage } from '../login/login';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { TableProvider } from '../../providers/table/table';
+import { QrScannerPage } from '../qrScanner/qrScanner';
+import { App } from 'ionic-angular';
 import { Item } from '../../models/item';
 import { Store } from '../../models/store';
-import { User } from '../../models/user';
-import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { BookingProvider } from '../../providers/booking/booking';
-import { CartProvider } from '../../providers/cart/cart';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { SettingsProvider } from '../../providers/settings/settings';
 import { StoreProvider } from '../../providers/store/store';
-import { SwalProvider } from '../../providers/swal/swal';
-import { TableProvider } from '../../providers/table/table';
-import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { AboutPage } from '../about/about';
-import { LoginPage } from '../login/login';
-import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
-import { QrScannerPage } from '../qrScanner/qrScanner';
-import { SelectBookingPage } from '../selectBooking/selectBooking';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
+import { Subscription } from 'rxjs';
 import { SelectLocationPage } from '../selectLocation/selectLocation';
-import { HomePage } from './../home/home';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',

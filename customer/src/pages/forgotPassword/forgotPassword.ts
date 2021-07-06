@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { NavController } from 'ionic-angular';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { passRegex } from '../../providers/constants';
-import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from '../../providers/user/user';
 import { LoginPage } from '../login/login';
 import { RegisterPage } from '../register/register';
+import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { passRegex } from '../../providers/constants';
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({
   selector: 'page-forgotPassword',

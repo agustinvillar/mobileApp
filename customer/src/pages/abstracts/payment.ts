@@ -1,6 +1,6 @@
-import { NavParams, ViewController } from 'ionic-angular';
-import { Store } from '../../models/store';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ViewController, NavParams } from 'ionic-angular';
+import { Store } from '../../models/store';
 
 export abstract class PayPage {
 

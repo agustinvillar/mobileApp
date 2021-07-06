@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { PROMO_BANNER_IMG, PROMO_BUTTON_IMG, PROMO_TEXT_IMG } from '../../providers/constants';
+import { PROMO_BANNER_IMG, PROMO_TEXT_IMG, PROMO_BUTTON_IMG  } from '../../providers/constants';
 
 @Component({
   selector: 'promosBanner',

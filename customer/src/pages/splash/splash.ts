@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { SplashScreen } from '@ionic-native/splash-screen';
 import { Events, ViewController } from 'ionic-angular';
+import { SplashScreen } from '@ionic-native/splash-screen';
 
 @Component({
   selector: 'page-splash',

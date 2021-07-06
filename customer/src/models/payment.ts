@@ -1,7 +1,7 @@
-import { TableOpening } from "./tableOpening";
-import { TableOpeningFamily } from "./tableOpeningFamily";
-import { TakeAwayOpening } from "./takeAwayOpening";
 import { User } from "./user";
+import { TableOpening } from "./tableOpening";
+import { TakeAwayOpening } from "./takeAwayOpening";
+import { TableOpeningFamily } from "./tableOpeningFamily";
 
 export class Payment {
   id?: string;

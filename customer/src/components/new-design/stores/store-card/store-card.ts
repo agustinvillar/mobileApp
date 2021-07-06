@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { HomeListStore } from '../../../../models/homeList';
-import { DEFAULT_IMG_PLACEHOLDER } from '../../../../providers/constants';
 
+import { DEFAULT_IMG_PLACEHOLDER } from '../../../../providers/constants';
+import { HomeListStore } from '../../../../models/homeList';
 
 @Component({
   selector: 'store-card',

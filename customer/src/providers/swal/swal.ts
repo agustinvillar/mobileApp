@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Platform } from 'ionic-angular';
-import moment from 'moment';
-import Swal, { SweetAlertType } from 'sweetalert2';
-import { OfferCupon } from '../../models/offerCupon';
+import Swal, { SweetAlertType } from 'sweetalert2'
 import { Store } from '../../models/store';
+import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
+import moment from 'moment';
 import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION } from '../messages';
+import { Platform } from 'ionic-angular';
 
 @Injectable()
 export class SwalProvider {

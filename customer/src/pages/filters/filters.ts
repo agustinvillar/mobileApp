@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform, ViewController } from 'ionic-angular';
-import { Subscription } from 'rxjs';
-import { User } from '../../models/user';
+import { NavParams, ViewController, Platform, NavController } from 'ionic-angular';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { UserProvider } from '../../providers/user/user';
+import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
+import { UserProvider } from '../../providers/user/user';
+import { User } from '../../models/user';
 
 
 @Component({

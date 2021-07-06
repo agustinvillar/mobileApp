@@ -1,11 +1,11 @@
 
+import { API_URL } from '../constants'
+import { GeneralProvider } from '../API/general/general'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { orderType, StoreIntegration } from '../enums'
 import { Store } from '../../models/store';
-import { GeneralProvider } from '../API/general/general';
-import { API_URL } from '../constants';
-import { orderType, StoreIntegration } from '../enums';
 
 @Injectable()
 export class DeliSoftProvider {

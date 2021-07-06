@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { Screenshot } from '@ionic-native/screenshot';
-import { ModalController, NavParams, Platform, ViewController } from 'ionic-angular';
-import * as moment from 'moment';
-import { OfferCupon } from '../../models/offerCupon';
+import { NavParams, ModalController, Platform, ViewController } from 'ionic-angular';
 import { Payment } from "../../models/payment";
+import * as moment from 'moment';
 import * as Enums from '../../providers/enums';
-import { TableProvider } from '../../providers/table/table';
 import { ModalShareReceiptPage } from '../modal-share-receipt/modal-share-receipt';
+import { Screenshot } from '@ionic-native/screenshot';
+import { OfferCupon } from '../../models/offerCupon';
+import { TableProvider } from '../../providers/table/table';
 
 
 @Component({

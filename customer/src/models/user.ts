@@ -1,5 +1,5 @@
-import { BookingDebt } from "./bookingDebt";
 import { MoroseDebt } from "./moroseDebt";
+import { BookingDebt } from "./bookingDebt";
 import { OfferCuponUser } from "./offerCuponUser";
 import { WaiterDayOfWeek } from "./waiterDayOfWeek";
 

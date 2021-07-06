@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
-import { NavController, Platform, ViewController } from 'ionic-angular';
-import * as moment from 'moment';
-import { Subscription } from 'rxjs';
-import { Payment } from "../../models/payment";
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { LoadingProvider } from '../../providers/loading/loading';
+import { NavController, ViewController, Platform } from 'ionic-angular';
 import { PaymentProvider } from "../../providers/payment/payment";
-import { LandingPage } from '../landing/landing';
+import { Payment } from "../../models/payment";
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import * as moment from 'moment';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { Subscription } from 'rxjs';
+import { LandingPage } from '../landing/landing';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
 @Component({

@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
-import { PromoCards } from '../../providers/enums';
 import { UserProvider } from '../../providers/user/user';
+import { PromoCards } from '../../providers/enums';
 
 @Component({
   selector: 'storesList',

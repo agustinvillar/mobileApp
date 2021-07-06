@@ -1,17 +1,17 @@
+import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import firebase from 'firebase';
-import moment from 'moment';
-import { BehaviorSubject } from 'rxjs';
 import { Bookings } from "../../models/bookings";
-import { Cart } from '../../models/cart';
 import { Store } from '../../models/store';
+import moment from 'moment';
+import firebase from 'firebase';
 import { Table } from '../../models/table';
-import { DEFAULT_STORE_LOGO } from '../constants';
 import * as Enums from '../enums';
-import { BOOKING_ALREADY_IN_BOOKING, BOOKING_CODE_NOT_EXISTS } from '../errors';
+import { DEFAULT_STORE_LOGO } from '../constants';
+import { BehaviorSubject } from 'rxjs';
+import { Cart } from '../../models/cart';
 import { NotificationProvider } from '../notification/notification';
-import { GeneralProvider } from './../API/general/general';
+import { BOOKING_ALREADY_IN_BOOKING, BOOKING_CODE_NOT_EXISTS } from '../errors';
 
 /*
  Generated class for the OrderProvider provider.

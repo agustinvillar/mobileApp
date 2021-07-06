@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { NavController, NavParams } from 'ionic-angular';
+import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { SwalProvider } from '../../providers/swal/swal';
 import { LoginPage } from '../login/login';
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({
   selector: 'page-resetpassword',

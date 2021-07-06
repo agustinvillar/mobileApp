@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform, ViewController } from 'ionic-angular';
-import { Subscription } from 'rxjs';
-import { NewCategory } from "../../models/newCategory";
-import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
-import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
+import { NavController, ViewController, NavParams, Platform } from 'ionic-angular';
 import { HomePage } from "../home/home";
+import { NewCategory } from "../../models/newCategory";
+import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
+import { Subscription } from 'rxjs';
+import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 
 @Component({
   selector: 'page-filterByCategory',

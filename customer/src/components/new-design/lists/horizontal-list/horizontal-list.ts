@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { HomeListItem, HomeListStore, ListType } from '../../../../models/homeList';
+import { ListType, HomeListItem, HomeListStore } from '../../../../models/homeList';
 
 @Component({
   selector: 'horizontal-list',

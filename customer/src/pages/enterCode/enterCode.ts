@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { MenuController, NavController, Platform } from 'ionic-angular';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { MenuController, Platform, NavController } from 'ionic-angular';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { SwalProvider } from '../../providers/swal/swal';
 import { TableProvider } from '../../providers/table/table';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({
