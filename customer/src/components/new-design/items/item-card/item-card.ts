@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { DEFAULT_IMG_PLACEHOLDER } from '../../../../providers/constants';
 import { HomeListItem } from '../../../../models/homeList';
+import { DEFAULT_IMG_PLACEHOLDER } from '../../../../providers/constants';
 
 @Component({
   selector: 'item-card',

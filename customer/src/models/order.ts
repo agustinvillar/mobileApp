@@ -1,5 +1,5 @@
-import { CartItem } from "./cart-item";
 import * as Enums from '../providers/enums';
+import { CartItem } from "./cart-item";
 import { Extra } from "./extra";
 import { Discount } from "./payment";
 

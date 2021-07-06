@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController, Nav } from 'ionic-angular';
+import { Nav, NavParams, ViewController } from 'ionic-angular';
 import { NewsMessage } from '../../models/news';
-import { NewsProvider } from '../../providers/news/news';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { CartProvider } from '../../providers/cart/cart';
-import { SwalProvider } from '../../providers/swal/swal';
-import { AboutPage } from '../about/about';
 import { User } from '../../models/user';
-import { UserProvider } from '../../providers/user/user';
+import { CartProvider } from '../../providers/cart/cart';
 import { restoPushType } from '../../providers/enums';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { NewsProvider } from '../../providers/news/news';
 import { StoreProvider } from '../../providers/store/store';
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider } from '../../providers/user/user';
+import { AboutPage } from '../about/about';
 
 
 @Component({

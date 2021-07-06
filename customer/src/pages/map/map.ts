@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform, MenuController, Events } from 'ionic-angular';
 import { Geolocation } from '@ionic-native/geolocation';
-declare var google: any;
+import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator';
+import { Events, MenuController, NavController, NavParams, Platform } from 'ionic-angular';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
 import { AboutPage } from '../about/about';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator';
+declare var google: any;
 
 @Component({
   selector: 'page-map',

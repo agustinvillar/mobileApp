@@ -1,6 +1,6 @@
 
-import { Extra } from "./extra";
 import { CartItem } from "./cart-item";
+import { Extra } from "./extra";
 
 export class OrderFamily {
   id?: string;

@@ -1,13 +1,13 @@
-import { IPaymentProvider } from './../interfaces/IPayentProvider';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { GeneralProvider } from '../API/general/general';
-import { LogProvider } from '../log/log';
-import { API_URL } from '../constants';
-import { PaymentReference, PaymentStatus } from '../../models/paymentReference';
-import { ErrorLog } from '../../models/ErrorLog';
 import { Card } from '../../models/card';
+import { ErrorLog } from '../../models/ErrorLog';
+import { PaymentReference, PaymentStatus } from '../../models/paymentReference';
+import { GeneralProvider } from '../API/general/general';
+import { API_URL } from '../constants';
+import { LogProvider } from '../log/log';
+import { IPaymentProvider } from './../interfaces/IPayentProvider';
 
 @Injectable()
 export class MercadoPagoProvider implements IPaymentProvider{

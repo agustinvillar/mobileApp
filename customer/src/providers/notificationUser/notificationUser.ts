@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
-import { NotificationUser } from "../../models/notificationUser";
 import { map } from 'rxjs/operators/map';
+import { NotificationUser } from "../../models/notificationUser";
 
 /*
  Generated class for the NotificationProvider provider.

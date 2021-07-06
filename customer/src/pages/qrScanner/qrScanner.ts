@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { ViewController } from 'ionic-angular';
 import { QRScanner, QRScannerStatus } from '@ionic-native/qr-scanner';
-import { SwalProvider } from '../../providers/swal/swal';
+import { ViewController } from 'ionic-angular';
+import { Platform } from 'ionic-angular/platform/platform';
 import { SEMI_BORDER_BOX_IMG } from '../../providers/constants';
 import { ERROR_ALLOW_CAMERA, ERROR_TRY_AGAIN } from '../../providers/errors';
-import { Platform } from 'ionic-angular/platform/platform';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({

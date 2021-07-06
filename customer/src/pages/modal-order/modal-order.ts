@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
-import { OrderProvider } from '../../providers/order/order';
+import { NavParams, ViewController } from 'ionic-angular';
 import { Order } from '../../models/order';
 
 /**

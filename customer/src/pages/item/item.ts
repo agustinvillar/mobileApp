@@ -1,26 +1,22 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Platform, Events } from 'ionic-angular';
-import { Item } from "../../models/item";
-import { Store } from "../../models/store";
-import { CartProvider } from "../../providers/cart/cart";
-import { ItemProvider } from "../../providers/item/item";
-import { SwalProvider } from '../../providers/swal/swal';
-import { ItemVariable } from '../../models/itemVariable';
-import { Subscription } from 'rxjs';
-import { StoreProvider } from '../../providers/store/store';
-import { ERROR_CART_ADD_ITEM_STORE, ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
-import { BookingProvider } from '../../providers/booking/booking';
-import * as Enums from '../../providers/enums';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { PhotoViewer } from '@ionic-native/photo-viewer';
-import { CartPage } from '../cart/cart';
-import { RestoMenu } from '../../models/restoMenu';
-import { CategoryProvider } from '../../providers/category/category';
-import { RestoMenuByType } from '../../models/restoMenuByType';
-import { PreLoadedMenu } from '../../models/preLoadedMenu';
+import { AlertController, Events, NavController, NavParams, Platform } from 'ionic-angular';
+import { Subscription } from 'rxjs';
+import { Item } from "../../models/item";
+import { ItemVariable } from '../../models/itemVariable';
 import { Market } from '../../models/market';
+import { Store } from "../../models/store";
+import { BookingProvider } from '../../providers/booking/booking';
+import { CartProvider } from "../../providers/cart/cart";
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import * as Enums from '../../providers/enums';
+import { ERROR_BOOKING_WAS_CANCELED, ERROR_CART_ADD_ITEM_STORE } from '../../providers/errors';
+import { ItemProvider } from "../../providers/item/item";
+import { LoadingProvider } from '../../providers/loading/loading';
+import { StoreProvider } from '../../providers/store/store';
+import { SwalProvider } from '../../providers/swal/swal';
+import { CartPage } from '../cart/cart';
 
 
 @Component({

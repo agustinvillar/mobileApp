@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-
-import { DEFAULT_STORE_LOGO } from '../constants';
 import { Cart } from '../../models/cart';
 import { CartItem } from "../../models/cart-item";
 import { ErrorLog } from '../../models/ErrorLog';
@@ -13,11 +11,11 @@ import { Order } from '../../models/order';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-
 import * as Enums from '../../providers/enums';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
-import { CommonCodeProvider } from '../commonCode/commonCode';
 import { GeneralProvider } from '../API/general/general';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { DEFAULT_STORE_LOGO } from '../constants';
 import { ItemProvider } from '../item/item';
 import { LoadingProvider } from '../loading/loading';
 import { LogProvider } from '../log/log';
@@ -27,6 +25,8 @@ import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { StoreProvider } from '../store/store';
 import { SwalProvider } from '../swal/swal';
 import { TableProvider } from '../table/table';
+
+
 
 @Injectable()
 export class CartProvider {

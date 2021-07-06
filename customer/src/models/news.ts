@@ -1,4 +1,3 @@
-import { Store } from "./store";
 
 export class NewsMessage{
     title: string;

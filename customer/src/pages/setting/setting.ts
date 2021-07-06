@@ -1,23 +1,23 @@
-import { Card } from './../../models/card';
-import { PaymentProvider } from './../../providers/payment/payment';
-import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import * as firebase from 'firebase';
+import { AlertController, Events, MenuController, ModalController, NavController, Platform } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 import { User } from "../../models/user";
+import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { DEFAULT_AVATAR } from "../../providers/constants";
+import { ERROR_CARD_REMOVAL, ERROR_IMG_UPLOAD, INVALID_IMG_FORMAT } from "../../providers/errors";
+import { LoadingProvider } from '../../providers/loading/loading';
+import { LogProvider } from '../../providers/log/log';
+import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from "../../providers/user/user";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
-import * as firebase from 'firebase';
-import { LogProvider } from '../../providers/log/log';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { ErrorLog } from './../../models/ErrorLog';
-import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { Subscription } from 'rxjs';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
-import { DEFAULT_AVATAR } from "../../providers/constants";
-import { INVALID_IMG_FORMAT, ERROR_IMG_UPLOAD, ERROR_CARD_REMOVAL, ERROR_TRY_AGAIN } from "../../providers/errors";
+import { Card } from './../../models/card';
+import { ErrorLog } from './../../models/ErrorLog';
+import { PaymentProvider } from './../../providers/payment/payment';
 
 @Component({
   selector: 'page-setting',

@@ -1,18 +1,18 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
-import { CategoriesPage } from "../categories/categories";
-import { CloseTablePage } from "../closeTable/closeTable";
-import { Cart } from "../../models/cart";
-import { CartProvider } from "../../providers/cart/cart";
 import { DocumentReference } from '@firebase/firestore-types';
-import { LandingPage } from '../landing/landing';
-import { SelectBookingPage } from '../selectBooking/selectBooking';
-import { SwalProvider } from '../../providers/swal/swal';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { AlertController, NavController, NavParams, Platform } from 'ionic-angular';
+import { Cart } from "../../models/cart";
+import { User } from '../../models/user';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ApprateProvider } from '../../providers/apprate/apprate';
-import { User } from '../../models/user';
+import { CartProvider } from "../../providers/cart/cart";
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from '../../providers/user/user';
+import { CategoriesPage } from "../categories/categories";
+import { CloseTablePage } from "../closeTable/closeTable";
+import { LandingPage } from '../landing/landing';
+import { SelectBookingPage } from '../selectBooking/selectBooking';
 
 
 @Component({

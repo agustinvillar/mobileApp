@@ -1,25 +1,24 @@
-import { Discount } from './../../models/payment';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { ApiStoreProvider } from '../API/apiStoreProvider';
-import { GeneralProvider } from '../API/general/general';
-import { PaymentProvider } from '../payment/payment';
-import { SettingsProvider } from '../settings/settings';
-import { LogProvider } from '../log/log';
+import { CartItem } from '../../models/cart-item';
+import { ErrorLog } from '../../models/ErrorLog';
+import { ExternalOrder } from '../../models/ExternalOrder';
 import { ExternalTableOpening } from "../../models/ExternalTableOpening";
-import { Store } from '../../models/store';
-import { TableOpening } from '../../models/tableOpening';
+import { Extra } from '../../models/extra';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { ExternalOrder } from '../../models/ExternalOrder';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { ErrorLog } from '../../models/ErrorLog';
-import { CommonCodeProvider } from '../commonCode/commonCode';
-import { CartItem } from '../../models/cart-item';
 import { Order } from '../../models/order';
-import { Extra } from '../../models/extra';
-import { orderType, UpdateType, StoreIntegration } from '../enums';
+import { Store } from '../../models/store';
+import { TableOpening } from '../../models/tableOpening';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { ApiStoreProvider } from '../API/apiStoreProvider';
+import { GeneralProvider } from '../API/general/general';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { orderType, StoreIntegration, UpdateType } from '../enums';
+import { LogProvider } from '../log/log';
+import { PaymentProvider } from '../payment/payment';
+import { SettingsProvider } from '../settings/settings';
 
 @Injectable()
 export class SRIntegrationProvider {

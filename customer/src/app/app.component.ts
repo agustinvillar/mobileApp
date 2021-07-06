@@ -1,72 +1,71 @@
-import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController, Events, ModalController, Nav, NavController } from 'ionic-angular';
-import { FcmProvider } from '../providers/fcm/fcm';
-import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
-import { ViewChild } from '@angular/core';
-import { StatusBar } from '@ionic-native/status-bar';
+import { Component, ViewChild } from '@angular/core';
+import { Device } from '@ionic-native/device';
 import { Firebase } from '@ionic-native/firebase';
-import { NativeGeocoder, NativeGeocoderReverseResult } from '@ionic-native/native-geocoder';
-import Swal, { SweetAlertResult } from 'sweetalert2';
-
-// import provider
-import { UserProvider } from "../providers/user/user";
-import { Subscription } from "rxjs";
-import { MessagingProvider } from "../providers/messagingProvider";
-
-// import pages
-import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
-import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
-import { OfferPage } from '../pages/offer/offer';
-import { HelpPage } from '../pages/help/help';
-import { SettingPage } from '../pages/setting/setting';
-import { LoginPage } from '../pages/login/login';
-import { OrdersPage } from '../pages/orders/orders';
-import { Push, PushObject, PushOptions } from '@ionic-native/push';
-import { SettingsProvider } from '../providers/settings/settings';
-
-import { AngularFireAuth } from 'angularfire2/auth';
-import { TableProvider } from '../providers/table/table';
-import { StoreProvider } from '../providers/store/store';
-import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
-import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
-import { CloseTablePage } from '../pages/closeTable/closeTable';
-import { SplashPage } from '../pages/splash/splash';
-import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { Market } from '@ionic-native/market';
-import { LogProvider } from '../providers/log/log';
-import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
-import { GeneralProvider } from '../providers/API/general/general';
-import { ErrorLog } from '../models/ErrorLog';
-import { SwalProvider } from '../providers/swal/swal';
-import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
-import { CartProvider } from '../providers/cart/cart';
-import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED, NOT_DETERMINED, RETRY_ACCOUNT_VERIFICATION, MOBILE_PAGE_TITLES } from '../providers/constants';
-import { CommonCodeProvider } from '../providers/commonCode/commonCode';
-import { CategoryProvider } from '../providers/category/category';
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
+import { NativeGeocoder, NativeGeocoderReverseResult } from '@ionic-native/native-geocoder';
+import { Push, PushObject, PushOptions } from '@ionic-native/push';
+import { StatusBar } from '@ionic-native/status-bar';
+import { AngularFireAuth } from 'angularfire2/auth';
+import { Events, MenuController, ModalController, Nav, NavController, Platform, ToastController } from 'ionic-angular';
+import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
 import moment from 'moment';
-import { IntervalsProvider } from '../providers/intervals/intervals';
-import { BookingProvider } from '../providers/booking/booking';
-import { NetworkProvider } from '../providers/network/network';
-import {
-  ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE, ERROR_NEW_VERSION_AVAILABLE,
-  ERROR_TRY_AGAIN, ERROR_ANOTHER_DEVICE_LOGIN, ERROR_USER_NOT_VERIFIED
-} from '../providers/errors';
-import { NewCategoryProvider } from '../providers/newCategory/newCategory';
-import { LandingPage } from '../pages/landing/landing';
-import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
-import { RegisterPage } from '../pages/register/register';
-import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
-import { NewsProvider } from '../providers/news/news';
-import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
+import { Subscription } from "rxjs";
 import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
-import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
-import { AnalyticsProvider } from '../providers/analytics/analytics';
+import Swal, { SweetAlertResult } from 'sweetalert2';
+import { ErrorLog } from '../models/ErrorLog';
 import { User } from '../models/user';
-import { Device } from '@ionic-native/device';
+import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
+import { HelpPage } from '../pages/help/help';
+// import pages
+import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
+import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
+import { LandingPage } from '../pages/landing/landing';
+import { LocationerrorPage } from '../pages/locationerror/locationerror';
+import { LoginPage } from '../pages/login/login';
+import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
+import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
+import { OfferPage } from '../pages/offer/offer';
+import { OrdersPage } from '../pages/orders/orders';
+import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
+import { RegisterPage } from '../pages/register/register';
+import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
+import { SettingPage } from '../pages/setting/setting';
+import { SplashPage } from '../pages/splash/splash';
+import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
+import { AnalyticsProvider } from '../providers/analytics/analytics';
+import { GeneralProvider } from '../providers/API/general/general';
+import { BookingProvider } from '../providers/booking/booking';
+import { CartProvider } from '../providers/cart/cart';
+import { CategoryProvider } from '../providers/category/category';
+import { CommonCodeProvider } from '../providers/commonCode/commonCode';
+import { DENIED, DENIED_ALWAYS, DENIED_ONCE, MOBILE_PAGE_TITLES, NOT_DETERMINED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
+import {
+  ERROR_ANOTHER_DEVICE_LOGIN, ERROR_APP_UNAVAILABLE, ERROR_CHECK_NETWORK, ERROR_NEW_VERSION_AVAILABLE,
+  ERROR_TRY_AGAIN, ERROR_USER_NOT_VERIFIED
+} from '../providers/errors';
+import { FcmProvider } from '../providers/fcm/fcm';
+import { IntervalsProvider } from '../providers/intervals/intervals';
 import { ItemProvider } from '../providers/item/item';
+import { LoadingProvider } from '../providers/loading/loading';
+import { LogProvider } from '../providers/log/log';
+import { MessagingProvider } from "../providers/messagingProvider";
+import { NetworkProvider } from '../providers/network/network';
+import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { NewsProvider } from '../providers/news/news';
+import { SettingsProvider } from '../providers/settings/settings';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
+import { StoreProvider } from '../providers/store/store';
+import { SwalProvider } from '../providers/swal/swal';
+import { TableProvider } from '../providers/table/table';
+// import provider
+import { UserProvider } from "../providers/user/user";
+
+
+
 
 // end import pages
 

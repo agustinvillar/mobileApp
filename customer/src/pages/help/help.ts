@@ -1,18 +1,18 @@
 import { Component } from '@angular/core';
-import { NavController, MenuController, Platform, NavParams, ModalController } from 'ionic-angular';
-import { ShareAppPage } from "../shareApp/shareApp";
+import { MenuController, ModalController, NavController, NavParams, Platform } from 'ionic-angular';
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
-import { HelpTakeAwayPage } from '../helpTakeAway/helpTakeAway';
-import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
-import { HelpBooking } from '../helpBooking/helpBooking';
-import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
+import { PROD_VERSION } from '../../providers/constants';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { DEPLOY_VERSION, PROD_VERSION} from '../../providers/constants';
-import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
+import { HelpBooking } from '../helpBooking/helpBooking';
+import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
+import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
+import { HelpTakeAwayPage } from '../helpTakeAway/helpTakeAway';
+import { ShareAppPage } from "../shareApp/shareApp";
+import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 
 @Component({
   selector: 'page-help',

@@ -1,5 +1,5 @@
-import { NewCategory } from "./NewCategory";
 import { CategoryPromotions } from "./categoryPromotions";
+import { NewCategory } from "./NewCategory";
 
 export class CategoryStore {
   id?:string;

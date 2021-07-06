@@ -1,16 +1,16 @@
-import { MercadoPagoAddCardPage } from './../mpCardAdd/mpCardAdd';
-import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
+import { Component } from '@angular/core';
+import { AlertController, ModalController, NavController, Platform, ViewController } from 'ionic-angular';
+import { Subscription } from 'rxjs';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { ERROR_CARD_REMOVAL } from '../../providers/errors';
+import { LogProvider } from '../../providers/log/log';
+import { SwalProvider } from '../../providers/swal/swal';
+import { LandingPage } from '../landing/landing';
 import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
+import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { UserProvider } from './../../providers/user/user';
-import { Component } from '@angular/core';
-import { NavController, ViewController, ModalController, AlertController, Platform } from 'ionic-angular';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { LogProvider } from '../../providers/log/log';
-import { Subscription } from 'rxjs';
-import { LandingPage } from '../landing/landing';
-import { SwalProvider } from '../../providers/swal/swal';
-import { ERROR_CARD_REMOVAL } from '../../providers/errors';
+import { MercadoPagoAddCardPage } from './../mpCardAdd/mpCardAdd';
 
 @Component({
   selector: 'page-cards',

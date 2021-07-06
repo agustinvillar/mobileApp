@@ -2,11 +2,11 @@ import { Component, Input } from '@angular/core';
 import { Events } from 'ionic-angular';
 import { Item } from '../../models/item';
 import { Store } from '../../models/store';
+import { CategoryProvider } from '../../providers/category/category';
 import { DEFAULT_IMG_PLACEHOLDER } from '../../providers/constants';
 import { ItemProvider } from '../../providers/item/item';
-import { UserProvider } from '../../providers/user/user';
 import { StoreProvider } from '../../providers/store/store';
-import { CategoryProvider } from '../../providers/category/category';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'recommendedItems',

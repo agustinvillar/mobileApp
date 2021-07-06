@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { NavController, MenuController, Platform, NavParams } from 'ionic-angular';
-import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
+import { MenuController, NavController, NavParams, Platform } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 
 @Component({
   selector: 'page-login',

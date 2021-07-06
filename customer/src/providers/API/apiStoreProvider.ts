@@ -1,12 +1,11 @@
-import { Discount } from './../../models/payment';
-import { GeneralProvider } from './general/general';
-import { API_URL } from './../constants';
-import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Store } from '../../models/store';
-import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
+import { Injectable } from '@angular/core';
 import { ErrorLog } from '../../models/ErrorLog';
+import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
+import { Store } from '../../models/store';
 import { LogProvider } from '../log/log';
+import { API_URL } from './../constants';
+import { GeneralProvider } from './general/general';
 
 @Injectable()
 export class ApiStoreProvider {

@@ -1,21 +1,21 @@
-import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { BehaviorSubject, Subscription } from 'rxjs';
-
-import { GeneralProvider } from '../API/general/general';
-import { LogProvider } from '../log/log';
-
 import { ErrorLog } from '../../models/ErrorLog';
 import { OfferCupon } from "../../models/offerCupon";
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
-
 import { UpdateType } from '../../providers/enums';
-import { ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_WRONG_STORE_COUPON, ERROR_INVALID_CODE_TYPE } from '../errors';
+import { GeneralProvider } from '../API/general/general';
 import { API_URL } from '../constants';
+import { ERROR_INVALID_CODE_NOT_EXISTS, ERROR_INVALID_CODE_TYPE, ERROR_USED_COUPON, ERROR_WRONG_STORE_COUPON } from '../errors';
+import { LogProvider } from '../log/log';
+
+
+
 
 @Injectable()
 export class OfferCuponProvider {

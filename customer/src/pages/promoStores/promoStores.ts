@@ -1,16 +1,16 @@
 import { Component } from '@angular/core';
-import { NavParams, NavController } from 'ionic-angular';
-
+import { NavController, NavParams } from 'ionic-angular';
 import { Market } from '../../models/market';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
-
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { CartProvider } from '../../providers/cart/cart';
 import { LoadingProvider } from '../../providers/loading/loading';
-
 import { AboutPage } from '../about/about';
 import { MapPage } from '../map/map';
+
+
+
 
 @Component({
   selector: 'page-promoStores',

@@ -1,16 +1,16 @@
 import { Component } from '@angular/core';
-import { MenuController, Platform, NavController, NavParams } from 'ionic-angular';
-import { User } from "../../models/user";
+import { MenuController, NavController, NavParams, Platform } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 import { OfferCupon } from "../../models/offerCupon";
 import { OfferCuponUser } from '../../models/offerCuponUser';
-import { UserProvider } from "../../providers/user/user";
-import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
-import { SwalProvider } from '../../providers/swal/swal';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { Subscription } from 'rxjs';
-import { LandingPage } from '../landing/landing';
+import { User } from "../../models/user";
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider } from "../../providers/user/user";
+import { LandingPage } from '../landing/landing';
 
 @Component({
   selector: 'page-addCoupon',

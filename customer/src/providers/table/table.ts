@@ -1,34 +1,30 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
-import { TableOpening } from "../../models/tableOpening";
-import { PAYMENT_PROVIDER, Store } from '../../models/store';
-import { StoreProvider } from "../store/store";
+import * as firebase from 'firebase/app';
 import { Events } from 'ionic-angular';
 import moment from 'moment';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { OrderProvider } from '../order/order';
-import { ActivityLog } from '../../models/activityLog';
-import { CommonCodeProvider } from '../commonCode/commonCode';
-import { User } from '../../models/user';
-import * as firebase from 'firebase/app';
-import { GeneralProvider } from '../API/general/general';
-import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
-import { LogProvider } from '../log/log';
-import * as Enums from '../../providers/enums';
-import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { BehaviorSubject, Subscription } from 'rxjs';
-import { Order } from '../../models/order';
-import {
-  ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY,
-  ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_TABLE_NOT_EXISTS
-} from '../errors';
-import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
-import { NotificationProvider } from '../notification/notification';
+import { ActivityLog } from '../../models/activityLog';
 import { Card } from '../../models/card';
-import { PaymentProvider } from '../payment/payment';
+import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 import { ErrorLog } from '../../models/ErrorLog';
 import { OfferCupon } from '../../models/offerCupon';
-import { WaiterShift } from '../../models/waiterShift';
+import { Order } from '../../models/order';
+import { PAYMENT_PROVIDER, Store } from '../../models/store';
+import { TableOpening } from "../../models/tableOpening";
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { User } from '../../models/user';
+import * as Enums from '../../providers/enums';
+import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
+import { GeneralProvider } from '../API/general/general';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { ERROR_INVALID_CODE_NOT_EXISTS, ERROR_PAY_FOR_ALL_ALREADY_PAYING, ERROR_TABLE_NOT_EXISTS, ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY } from '../errors';
+import { LogProvider } from '../log/log';
+import { NotificationProvider } from '../notification/notification';
+import { OrderProvider } from '../order/order';
+import { PaymentProvider } from '../payment/payment';
+import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
+import { StoreProvider } from "../store/store";
 
 @Injectable()
 export class TableProvider {

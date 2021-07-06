@@ -1,6 +1,6 @@
+import { CategoryPromotions } from "./categoryPromotions";
 import { ItemReview } from "./item-review";
 import { ItemVariableDetail } from "./itemVariableDetail";
-import { CategoryPromotions } from "./categoryPromotions";
 
 export class CartItem {
   id?: string;

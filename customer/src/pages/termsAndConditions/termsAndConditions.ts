@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
-import { TERMS_AND_CONDITIONS_URL } from '../../providers/constants';
+import { InAppBrowser, InAppBrowserOptions } from '@ionic-native/in-app-browser';
 import { ViewController } from 'ionic-angular';
+import { TERMS_AND_CONDITIONS_URL } from '../../providers/constants';
 import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({

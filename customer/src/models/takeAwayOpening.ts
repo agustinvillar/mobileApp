@@ -1,6 +1,6 @@
-import { Order } from "./order";
-import { OfferCupon } from "./offerCupon";
 import { Extra } from "./extra";
+import { OfferCupon } from "./offerCupon";
+import { Order } from "./order";
 
 export class TakeAwayOpening {
   id?: string;

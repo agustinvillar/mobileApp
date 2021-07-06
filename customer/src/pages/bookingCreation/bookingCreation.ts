@@ -1,29 +1,27 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform, Modal } from 'ionic-angular';
-import { BookingProvider } from "../../providers/booking/booking";
-import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
-import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
+import { CalendarModal, CalendarModalOptions, CalendarResult, DayConfig } from "ion2-calendar";
+import { Modal, ModalController, NavController, NavParams, Platform } from 'ionic-angular';
 import moment from 'moment';
-import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
-import { ModalController } from 'ionic-angular';
-import { Store } from '../../models/store';
-import { StoreProvider } from '../../providers/store/store';
-import { HomePage } from '../home/home';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { SettingsProvider } from '../../providers/settings/settings';
-import { UserProvider } from '../../providers/user/user';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
-import * as Enums from '../../providers/enums';
 import { Subscription } from 'rxjs';
-import { HoursModalPage } from '../hoursModal/hoursModal';
-import { SwalProvider } from '../../providers/swal/swal';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { INTERVAL_MINUTES } from '../../providers/constants';
+import { Store } from '../../models/store';
 import { User } from '../../models/user';
-import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
-import { LandingPage } from '../landing/landing';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { BookingProvider } from "../../providers/booking/booking";
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
+import { INTERVAL_MINUTES } from '../../providers/constants';
+import * as Enums from '../../providers/enums';
 import { ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS } from '../../providers/errors';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { StoreProvider } from '../../providers/store/store';
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider } from '../../providers/user/user';
+import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
+import { HomePage } from '../home/home';
+import { HoursModalPage } from '../hoursModal/hoursModal';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({

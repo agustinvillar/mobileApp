@@ -1,14 +1,14 @@
-import { API_URL } from './../../providers/constants';
-import { SwalProvider } from './../../providers/swal/swal';
-import { GeoPayProvider } from './../../providers/geo-pay/geo-pay';
-import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
+import { InAppBrowser, InAppBrowserOptions } from '@ionic-native/in-app-browser';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
-import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
 import { Store } from '../../models/store';
-import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
-import { ERROR_TRY_AGAIN, ERROR_CARD_ADD } from '../../providers/errors';
+import { ERROR_CARD_ADD, ERROR_TRY_AGAIN } from '../../providers/errors';
+import { AddCardPage } from '../abstracts/addCard';
+import { API_URL } from './../../providers/constants';
+import { GeoPayProvider } from './../../providers/geo-pay/geo-pay';
+import { LoadingProvider } from './../../providers/loading/loading';
+import { SwalProvider } from './../../providers/swal/swal';
 
 @Component({
   selector: 'page-geo-pay-add-card',

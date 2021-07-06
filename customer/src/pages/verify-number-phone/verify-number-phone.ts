@@ -1,11 +1,11 @@
+import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
-import { HttpClient } from '@angular/common/http';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { ERROR_INVALID_CODE, ERROR_INVALID_PHONE, ERROR_TRY_AGAIN } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { UserProvider } from '../../providers/user/user';
 import { SwalProvider } from '../../providers/swal/swal';
-import { ERROR_INVALID_PHONE, ERROR_TRY_AGAIN, ERROR_INVALID_CODE } from '../../providers/errors';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'page-verify-number-phone',

@@ -1,13 +1,13 @@
-import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, MenuController, ModalController, Platform } from 'ionic-angular';
-import { UserProvider } from "../../providers/user/user";
-import { LoadingProvider } from "../../providers/loading/loading";
-import { RegisterPage } from "../register/register";
-import { SettingsProvider } from '../../providers/settings/settings';
-import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
-import { SwalProvider } from '../../providers/swal/swal';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { MenuController, ModalController, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
+import { LoadingProvider } from "../../providers/loading/loading";
+import { SettingsProvider } from '../../providers/settings/settings';
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider } from "../../providers/user/user";
+import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
+import { RegisterPage } from "../register/register";
 
 
 @Component({

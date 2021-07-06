@@ -1,21 +1,20 @@
-import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
-import { MERCADOPAGO_PUBLICKEY, API_URL } from '../../providers/constants';
-import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
-import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Platform } from 'ionic-angular';
-import { User } from "../../models/user";
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { UserProvider } from '../../providers/user/user';
-import { HomePage } from '../home/home';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { LogProvider } from '../../providers/log/log';
-import { ErrorLog } from '../../models/ErrorLog';
-import { SwalProvider } from '../../providers/swal/swal';
+import { Component, Injectable } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { NavController, NavParams, Platform, ViewController } from 'ionic-angular';
 import moment from 'moment';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
+import { ErrorLog } from '../../models/ErrorLog';
+import { User } from "../../models/user";
+import { GeneralProvider } from '../../providers/API/general/general';
+import { API_URL, MERCADOPAGO_PUBLICKEY } from '../../providers/constants';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { LogProvider } from '../../providers/log/log';
+import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
+import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider } from '../../providers/user/user';
+import { AddCardPage } from '../abstracts/addCard';
+import { HomePage } from '../home/home';
 declare var Mercadopago: any;
 
 @Component({

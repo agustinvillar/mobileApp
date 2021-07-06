@@ -1,6 +1,6 @@
-import { LoadingProvider } from './../../providers/loading/loading';
 import { ViewController } from "ionic-angular";
 import { Card } from '../../models/card';
+import { LoadingProvider } from './../../providers/loading/loading';
 
 export abstract class AddCardPage {
 

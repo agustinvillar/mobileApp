@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { ViewController } from 'ionic-angular';
-
 import { ErrorLog } from '../../models/ErrorLog';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -8,6 +7,7 @@ import { LogProvider } from '../../providers/log/log';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from '../../providers/user/user';
+
 
 type LocationInput = {
   id: number,

@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
-import { Diagnostic } from 'ionic-native';
-import { Platform } from 'ionic-angular';
-import moment from 'moment';
-import { Store } from '../../models/store';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, ALPHA_NUMERIC_ALPHABET, KOMMUNICATE_APP_ID } from './../../providers/constants';
-import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
-import firebase from 'firebase';
-import { firebaseConfig } from '../../app/app.module';
 import { AngularFirestore } from 'angularfire2/firestore';
+import firebase from 'firebase';
+import { Platform } from 'ionic-angular';
+import { Diagnostic } from 'ionic-native';
+import moment from 'moment';
+import { firebaseConfig } from '../../app/app.module';
+import { Store } from '../../models/store';
+import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 import { LoadingProvider } from '../loading/loading';
+import { ALPHA_NUMERIC_ALPHABET, INTERVAL_MINUTES, KOMMUNICATE_APP_ID, RESIZED_IMG_FOLDER, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, ZERO_HOURS } from './../../providers/constants';
 declare var kommunicate: any;
 
 @Injectable()

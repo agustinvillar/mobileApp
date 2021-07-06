@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { Platform } from 'ionic-angular';
 import { SocialSharing } from 'ionic-native';
+import { Subscription } from 'rxjs';
+import { ErrorLog } from '../../models/ErrorLog';
+import { User } from '../../models/user';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { User } from '../../models/user';
-import { ErrorLog } from '../../models/ErrorLog';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { Subscription } from 'rxjs';
 
 
 @Component({

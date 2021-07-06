@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import firebase from 'firebase';
 import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
+import firebase from 'firebase';
 import { AdminNotificationBadges } from '../../models/adminNotificationBadges';
 import * as Enums from '../enums';
 
