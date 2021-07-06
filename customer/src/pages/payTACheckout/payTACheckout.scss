@@ -1,4 +1,9 @@
 page-payTACheckout {
+  h2 {
+    font-family: Poppins-Regular;
+    font-size: 1.6rem;
+  }
+
   ion-datetime {
     margin: 0.4rem 0;
     width: 100% !important;
@@ -40,11 +45,11 @@ page-payTACheckout {
 
   .details-div {
     font-size: 1.6rem;
-    .text-price {   
+    .text-price {
       white-space: nowrap;
     }
     .text-options {
-      font-size: 1.4rem;      
+      font-size: 1.4rem;
     }
   }
 

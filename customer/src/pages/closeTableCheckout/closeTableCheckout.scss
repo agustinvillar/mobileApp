@@ -1,5 +1,10 @@
 page-closeTableCheckout,
 .checkout {
+  h2 {
+    font-family: Poppins-Regular;
+    font-size: 1.6rem;
+  }
+
   .payment-method-container {
     h3 {
       margin-bottom: 0;
@@ -53,21 +58,21 @@ page-closeTableCheckout,
       }
       .money-icon {
         text-align: end;
-        align-self: center;    
+        align-self: center;
         color: color($colors, primary);
         font-size: 2rem;
         font-weight: 600;
       }
     }
   }
-  
+
   .details-div {
     font-size: 1.6rem;
-    .text-price {   
+    .text-price {
       white-space: nowrap;
     }
     .text-options {
-      font-size: 1.4rem;      
+      font-size: 1.4rem;
     }
   }
 

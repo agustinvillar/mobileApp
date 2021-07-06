@@ -71,10 +71,16 @@ export class OfferCuponProvider {
       now <= coupon.validUntil;
   }
 
+  isGeneric(coupon: OfferCupon){
+    return coupon && 
+           coupon.genericCoupon;
+  }
+
+
   hasActiveCoupons(store: Store) {
     if (store.offerCupons) {
       for (let i = 0; i < store.offerCupons.length; i++) {
-        if (this.isActive(store.offerCupons[i])) return true;
+        if (this.isActive(store.offerCupons[i]) && !this.isGeneric(store.offerCupons[i])) return true;
       }
     }
     return false;

@@ -32,6 +32,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
 import { ERROR_CARD_REMOVAL } from '../../providers/errors';
+import { PaymentResultModalPage } from '../paymentResultModal/paymentResultModal';
 
 
 @Component({
@@ -115,7 +116,7 @@ export class PageDebtCheckoutPage {
         this.tableFamily.culteryPricePerHead = Number(this.store.culteryPrice);
       }
       this.calculateTotalToPay();
-      this.dismiss();
+      this.hideLoader();
       this.debtSwal();
     }
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -187,9 +188,8 @@ export class PageDebtCheckoutPage {
         })
         .then(() => {
           this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-          this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
+          this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);          
           this.hideLoader();
-          this.dismiss();
         })
         .catch((e) => {
           const error: ErrorLog = {
@@ -199,11 +199,10 @@ export class PageDebtCheckoutPage {
             function: "closeTableAndGoHome L186",
             module: "mobileApp"
           }
-          this.dismiss();
+          this.hideLoader();
           this.logProvider.addError(error)
           this.logProvider.logErrors(error);
           this.logProvider.sendErrorViaEmail(error);
-          this.hideLoader();
         });
     })
   }
@@ -282,13 +281,12 @@ export class PageDebtCheckoutPage {
         store: { id: this.user.debt.tableOp.storeId },
         fingerPrint: this.fingerPrintSessionId,
         card: this.selectedCard
-      }, paymentId => {
-        this.swalPaymentApproved();
-        this.solveDebt();
       }, () => {
-        this.dismiss();
+        this.showPaymentResult(true);
+        this.solveDebt();
+      }, () => {        
         this.hideLoader();
-        this.swalPaymentDeclined();
+        this.showPaymentResult(false);
       });
       modal.present();
     }
@@ -296,20 +294,19 @@ export class PageDebtCheckoutPage {
 
   solveDebt() {
     this.userProvider.solveDebt(this.user);
-    this.swalDebtCleared();
+    this.swalDebtCleared();    
     this.hideLoader();
-    this.dismiss();
     this.nav.setRoot(LandingPage);
   }
 
   checkPaymentMethod() {
     if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
-      this.dismiss();
+      this.hideLoader();
       this.swalAddCard();
       return false;
     }
     if (this.payMethod == undefined) {
-      this.dismiss();
+      this.hideLoader();
       this.swalSelectPaymentMethod();
       this.hideLoader();
       return false;
@@ -367,15 +364,16 @@ export class PageDebtCheckoutPage {
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
     }
-    this.dismiss();
+    this.hideLoader();
   }
 
-  swalPaymentDeclined() {
-    this.swalProvider.showInfo('No se ha podido realizar el pago', 'error');
+  showPaymentResult(result: boolean) {
+    this.loadingProvider.dismiss();
+    this.modalCtrl
+        .create(PaymentResultModalPage, { paymentAccepted: result })
+        .present({ animate: false });
   }
-  swalPaymentApproved() {
-    this.swalProvider.showInfo('¡Tu pago ha sido confirmado!', 'success', 2000, false);
-  }
+
   swalAddCard() {
     this.swalProvider.showInfo('Para continuar con el pago debe agregar una tarjeta', 'error');
   }
@@ -411,9 +409,5 @@ export class PageDebtCheckoutPage {
     }).catch(() => {
       this.loadingDiscounts = false;
     });
-  }
-
-  dismiss() {
-    this.hideLoader();
   }
 }
