@@ -94,6 +94,7 @@ export class AboutPage {
   prevMenu: any;
   itemSubscription: Subscription;
   marker: any;
+  auxSubscription: Subscription;
 
 
   readonly filters = {
@@ -170,7 +171,13 @@ export class AboutPage {
         this.nav.pop();
       }
     }
-    this.events.subscribe('recommendedItemClick', item => this.viewItem(item));
+    this.events.subscribe('recommendedItemClick', item =>{
+      this.auxSubscription = this.itemProvider.get(item.itemId).subscribe((it)=>{
+        it.price = item.price;
+        it.discountCalculated = true;
+        this.viewItem(it);
+      })
+    });
   }
 
   ionViewWillLeave() {
@@ -547,6 +554,8 @@ export class AboutPage {
       this.user = this.userProvider.getCurrentUser();
       if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
       this.loadingProvider.present();
+      if(this.auxSubscription)
+        this.auxSubscription.unsubscribe();
       this.nav.push(ItemPage, {
         item: item,
         store: this.store,

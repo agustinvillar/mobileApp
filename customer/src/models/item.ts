@@ -9,6 +9,7 @@ export class Item {
   id?: string;
   storeId: string;
   storeName?: string;
+  discountCalculated?: boolean;
   categoryId: string;
   category: string;
   categoryFilters?: Array<NewCategory>;

@@ -650,7 +650,7 @@ export class StoreProvider {
   getActiveCoupon(store: Store): OfferCupon {
     if (store.offerCupons) {
       for (const coupon of store.offerCupons) {
-        if (this.offerCuponProvider.isActive(coupon)) return coupon;
+        if (this.offerCuponProvider.isActive(coupon) && !coupon.genericCoupon) return coupon;
       }
     }
     return null;

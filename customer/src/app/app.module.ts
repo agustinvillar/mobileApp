@@ -23,31 +23,31 @@ import { HttpClientModule } from '@angular/common/http';
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
 import { AngularFireAuthModule } from 'angularfire2/auth';
-import { AngularFirestoreModule } from "angularfire2/firestore"
+import { AngularFirestoreModule } from 'angularfire2/firestore';
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
-import { CalendarModule } from "ion2-calendar";
+import { CalendarModule } from 'ion2-calendar';
 import { QRScanner } from '@ionic-native/qr-scanner';
 import { newDesignModule } from './new-design/new-design.module';
 
 // import providers
-import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
-import { PaymentProvider } from "../providers/payment/payment";
+import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
+import { PaymentProvider } from '../providers/payment/payment';
 import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
 import { ItemProvider } from '../providers/item/item';
 import { TakeAwayOpeningProvider } from '../providers/takeAway/takeAway';
 import { OrderProvider } from '../providers/order/order';
 import { BookingProvider } from '../providers/booking/booking';
-import { TableProvider } from "../providers/table/table";
-import { MessagingProvider } from "../providers/messagingProvider";
+import { TableProvider } from '../providers/table/table';
+import { MessagingProvider } from '../providers/messagingProvider';
 import { StoreProvider } from '../providers/store/store';
 import { CartProvider } from '../providers/cart/cart';
 import { UserProvider } from '../providers/user/user';
 import { OfferCuponProvider } from '../providers/offerCupon/offerCupon';
 import { LoadingProvider } from '../providers/loading/loading';
-import { NotificationProvider } from "../providers/notification/notification";
+import { NotificationProvider } from '../providers/notification/notification';
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
@@ -116,6 +116,7 @@ import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
 import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
+import { PaymentResultModalPage } from '../pages/paymentResultModal/paymentResultModal';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -226,7 +227,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     ShareTablePage,
     SplashPage,
     HelpBooking,
-    PhotosmodalPage,    
+    PhotosmodalPage,
     HelpOpenTable,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
@@ -257,7 +258,8 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     StoresListComponent,
     SkeletonBoxComponent,
     PromoStoresPage,
-    SelectLocationPage
+    SelectLocationPage,
+    PaymentResultModalPage,
   ],
   imports: [
     HttpModule,
@@ -272,7 +274,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
       swipeBackEnabled: false,
       scrollAssist: false,
       autoFocusAssist: false,
-      navExitApp: false
+      navExitApp: false,
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
@@ -286,9 +288,9 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     // CardModule,
     IonicStorageModule.forRoot({
       name: '__menoo',
-      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
+      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage'],
     }),
-    newDesignModule
+    newDesignModule,
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
@@ -329,7 +331,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     RegisterPage,
     ReviewStorePage,
     SettingPage,
-    PhotosmodalPage,    
+    PhotosmodalPage,
     ModalShareReceiptPage,
     PrivacyPolicyPage,
     ShareAppPage,
@@ -367,7 +369,8 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     StoresListComponent,
     SkeletonBoxComponent,
     PromoStoresPage,
-    SelectLocationPage
+    SelectLocationPage,
+    PaymentResultModalPage,
   ],
   providers: [
     LocationAccuracy,
@@ -432,7 +435,6 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     LaunchNavigator,
     DeliSoftProvider,
     /* import services */
-  ]
+  ],
 })
-export class AppModule {
-}
+export class AppModule {}

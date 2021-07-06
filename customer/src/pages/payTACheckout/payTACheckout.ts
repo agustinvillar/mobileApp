@@ -41,6 +41,7 @@ import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { DeliSoftProvider } from '../../providers/deliSoft/delisoft';
+import { PaymentResultModalPage } from '../paymentResultModal/paymentResultModal';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -60,6 +61,7 @@ export class PayTACheckoutPage {
   totalToPay: number = 0;
   hideDetail: boolean = true;
   payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
+  payMethods = Enums.PaymentType;
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
   isBooking: boolean;
@@ -67,7 +69,7 @@ export class PayTACheckoutPage {
   hourTakeAway: string;
   bookingRef: any;
   guestComment: any;
-  cards: Card[] = [];
+  cards: Card[];
   showCards: boolean;
   subscription: Subscription;
   bookingSubscription: Subscription;
@@ -122,6 +124,8 @@ export class PayTACheckoutPage {
       this.cards = cards;
       if (this.cards && this.cards.length == 0)
         this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
+    }).catch(err=>{
+      this.cards = [];
     })
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then(booking => {
@@ -158,7 +162,7 @@ export class PayTACheckoutPage {
       })
       if (restoExist) {
         this.store = restoExist;
-        if (!this.store.paymentProvider || this.store.paymentProvider == 0) {
+        if (!this.store.paymentProvider || this.store.paymentProvider as any == 0) {
           this.swalProvider.showGeneric({
             title: error.ERROR_NO_PAYMENT_PROVIDER,
             type: 'error',
@@ -252,13 +256,15 @@ export class PayTACheckoutPage {
     this.calculateTotalToPay();
     this.commonCodeProvider.buttonClickedFalse();
     this.loadingProvider.dismiss();
-    this.swalProvider.showInfo(error.ERROR_PAYMENT_FAILED, 'error');
+    await this.modalCtrl
+        .create(PaymentResultModalPage, { paymentAccepted: false })
+        .present({ animate: false });
   }
 
   ionViewDidLoad() {
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
     if (selectTable) {
-      selectTable.addEventListener('click', (ev) => {
+      selectTable.addEventListener('click', () => {
         this.platform.registerBackButtonAction(() => {
           this.select.close();
         });
@@ -350,11 +356,16 @@ export class PayTACheckoutPage {
       if (coupons) { this.user.offerCupons = coupons; }
       this.userProvider.update(this.user);
       this.commonCodeProvider.buttonClickedFalse();
-      this.backToStart();
-      await this.swalProvider.showInfo(this.isBooking ? msg.ORDER_CONFIRMED_BOOKING : msg.ORDER_CONFIRMED_TA, 'success', 2000, false);
       this.loadingProvider.dismiss();
+      await this.modalCtrl
+        .create(PaymentResultModalPage, { paymentAccepted: true })
+        .present({ animate: false });
+      this.backToStart();
     } catch (e) {
       await this.revertUsedCoupon();
+      await this.modalCtrl
+        .create(PaymentResultModalPage, { paymentAccepted: false })
+        .present({ animate: false });
       this.logError('completeTakeAway', e);
     }
   }
@@ -439,7 +450,6 @@ export class PayTACheckoutPage {
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
         this.calculateTotalToPay();
         this.takeAwayOpening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
-        this.loadingProvider.dismiss();
       } else {
         if (!this.orderHour || this.orderHour == "")
           this.errorText = error.ERROR_MUST_INDICATE_TIME;
@@ -450,12 +460,11 @@ export class PayTACheckoutPage {
     })
   }
 
-  backToStart() {
-    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market: this.marketPlace }).then(() => {
-      if (!this.user.didPromptRate) {
-        this.appRateProvider.promptRate();
-      }
-    });
+  async backToStart() {
+    await this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market: this.marketPlace });
+    if (!this.user.didPromptRate) {
+      this.appRateProvider.promptRate();
+    }
   }
 
   public handleRefusalToSetEmail(dismissMethod: string): void {
@@ -643,6 +652,7 @@ export class PayTACheckoutPage {
         takeAwayOpening: this.takeAwayOpening
       });
     } catch (e) {
+      this.swalProvider.showInfo(e, 'error');
       this.logError('checkCouponUse', e);
       this.takeAwayOpening.offerCupon = null;
       return this.calculateTotalToPay();
@@ -658,12 +668,12 @@ export class PayTACheckoutPage {
         takeAwayOpening: this.takeAwayOpening
       });
     } catch (e) {
+      this.swalProvider.showInfo(e, 'error');
       this.logError('revertUsedCoupon', e);
     }
   }
 
-  logError(method: string, e: string) {
-    this.swalProvider.showInfo(e, 'error');
+  logError(method: string, e: string) {    
     this.commonCodeProvider.buttonClickedFalse();
     const error: ErrorLog = {
       error: JSON.stringify(e),

@@ -161,6 +161,14 @@ export class SettingsProvider {
     })
   }
 
+  getCouponAsk() : Promise<boolean>{
+    return new Promise((resolve)=>{
+      this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res=>{
+        resolve(res.couponAsk);
+      })
+    })
+  }
+
   getShareNums() {
     return this.afs.collection('settings').doc<ShareTableNumber>('shareTableNumber').valueChanges();
   }
