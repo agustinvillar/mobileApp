@@ -1,191 +1,276 @@
-<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>
-    <div *ngIf="!hasImage">
-      <ion-row margin-top>
-        <ion-col class="item-close-button">
-          <img src="assets/icon/close_icon.svg" (click)="goBack($event)" />
-        </ion-col>
-      </ion-row>
-    </div>
+<ion-header no-border>
+  <ion-navbar #navbar color="white" mode="ios">
+    <ion-title>añadir plato</ion-title>
+  </ion-navbar>
+</ion-header>
 
-    <div *ngIf="hasImage" class="main-img-container"
+<ion-content
+  no-bounce
+  has-bouncing="false"
+  forceOverscroll="false"
+  class="new-design-content"
+>
+  <div class="main-div">
+    <div
+      *ngIf="hasImage"
       (click)="viewItemPhoto(item.resizedThumbnail)"
-      [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-      <ion-row class="img-row" 
-        [ngStyle]="{'background-image': 
-        'url(' + item.resizedThumbnail + ')'}"
+      [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }"
+      class="main-img-container"
+    >
+      <ion-row
+        [ngStyle]="{'background-image': 'url(' + item.resizedThumbnail + ')'}"
+        class="img-row"
       >
-        <ion-col class="img-content">
-          <ion-row>
-            <ion-col class="item-photo-title">{{ item.name }}</ion-col>
-            <ion-col class="item-close-button">
-              <img src="assets/icon/close_icon_white.svg" (click)="goBack($event)" />
-            </ion-col>
-          </ion-row>
-        </ion-col>
       </ion-row>
     </div>
 
-    <div class="info-container">
-      <ion-row *ngIf="!hasImage">
-        <ion-col>
-          <h1>{{ item.name }}</h1>
-        </ion-col>
-        <ion-col *ngIf="!item.discountCalculated" class="item-price unset-grow">
-          <span *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)">
-            ${{ item.price | roundNumberPipe:2 }}
-          </span>
-          <span *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price > item.priceWithDiscount)">
-            ${{ item.priceWithDiscount | roundNumberPipe:2 }}
-          </span>
-          <span *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA == item.priceWithDiscountTA)">
-            ${{ item.priceTA | roundNumberPipe:2 }}
-          </span>
-          <span *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA > item.priceWithDiscountTA)">
-            ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}
-          </span>
-          <span *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA == item.priceWithDiscountMarket)">
-            ${{ item.priceTA }}
-          </span>
-          <span *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA > item.priceWithDiscountMarket)">
-            ${{ item.priceWithDiscountMarket }}
-          </span>
-        </ion-col>
-        <ion-col *ngIf="item.discountCalculated">
-          <span>
-            ${{ item.price | roundNumberPipe:2 }}
-          </span>
-        </ion-col>
-      </ion-row>
-      <ion-row *ngIf="hasImage">
-        <ion-col *ngIf="!item.discountCalculated" class="item-price">
-          <span *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)">
-            ${{ item.price | roundNumberPipe:2 }}
-          </span>
-          <span *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price > item.priceWithDiscount)">
-            ${{ item.priceWithDiscount | roundNumberPipe:2 }}
-          </span>
-          <span *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA == item.priceWithDiscountTA)">
-            ${{ item.priceTA | roundNumberPipe:2 }}
-          </span>
-          <span *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA > item.priceWithDiscountTA)">
-            ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}
-          </span>
-          <span *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA == item.priceWithDiscountMarket)">
-            ${{ item.priceTA }}
-          </span>
-          <span *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA > item.priceWithDiscountMarket)">
-            ${{ item.priceWithDiscountMarket }}
-          </span>
-        </ion-col>
-        <ion-col *ngIf="item.discountCalculated">
-          <span>
-            ${{ item.price | roundNumberPipe:2 }}
-          </span>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col>
-          <p class="item-description">{{ item.description }}</p>
-        </ion-col>
-      </ion-row>
-    </div>
+    <ion-card class="container-card no-margin-top narrow">
+      <!-- main info -->
+      <div class="info-container">
+        <ion-row>
+          <ion-col>
+            <h1>{{ item.name }}</h1>
+          </ion-col>
+          <ion-col
+            *ngIf="!item.discountCalculated"
+            class="item-price unset-grow"
+          >
+            <span
+              *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)"
+            >
+              ${{ item.price | roundNumberPipe:2 }}
+            </span>
+            <span
+              *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price > item.priceWithDiscount)"
+            >
+              ${{ item.priceWithDiscount | roundNumberPipe:2 }}
+            </span>
+            <span
+              *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA == item.priceWithDiscountTA)"
+            >
+              ${{ item.priceTA | roundNumberPipe:2 }}
+            </span>
+            <span
+              *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA > item.priceWithDiscountTA)"
+            >
+              ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}
+            </span>
+            <span
+              *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA == item.priceWithDiscountMarket)"
+            >
+              ${{ item.priceTA }}
+            </span>
+            <span
+              *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA > item.priceWithDiscountMarket)"
+            >
+              ${{ item.priceWithDiscountMarket }}
+            </span>
+          </ion-col>
+          <ion-col
+            *ngIf="item.discountCalculated"
+            class="item-price unset-grow"
+          >
+            <span> ${{ item.price | roundNumberPipe:2 }} </span>
+          </ion-col>
+        </ion-row>
 
-    <div class="selections-container">
-      <ion-row>
-        <ion-col>
-          <h3>Cantidad:</h3>
-        </ion-col>
-      </ion-row>
-      <ion-row class="quantity-container" text-center>
-        <ion-col>
-          <img (click)="substractQuantity()" src="assets/icon/substract_icon.svg" tappable>
-          <span>{{ quantity }}</span>
-          <img (click)="addQuantity()" src="assets/icon/add_icon.svg" tappable>
-        </ion-col>
-      </ion-row>
-
-      <div *ngIf="itemOptions && itemOptions.length > 0 && hasActiveOptions">
-        <ion-row *ngFor="let option of itemOptions, let i = index" class="options-container">
-          <ion-item *ngIf="option.active || option.active == undefined">
-            <ion-label class="options-text">
-              <ion-row>
-                <h1>{{ option.title }} </h1>
-              </ion-row>
-              <ion-row *ngIf="option.description && option.description!=''">
-                <p style="padding-left: 5px; white-space: pre-wrap;">{{ option.description }}</p>
-              </ion-row>
-              <div *ngFor="let opt of option.options, let j = index">
-                <div *ngIf="(opt.active || opt.active == undefined)">
-                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.selectedUnique" radio-group
-                    class="option-row">
-                    <ion-label>
-                      <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price | roundNumberPipe:2 }})</span></h3>
-                      <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
-                    </ion-label>
-                    <ion-radio [value]="{ name:opt.name, price:opt.price, softId:opt.softId }" (ionSelect)="updatePriceTotal()">
-                    </ion-radio>
-                  </ion-item>
-                  <div *ngIf="option.selectMultiple && option.allowsRepetition" class="option-container">
-                    <div class="option-col-left">
-                      <ion-label>
-                        <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price | roundNumberPipe:2 }})</span></h3>
-                        <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
-                      </ion-label>
-                    </div>
-                    <div class="option-col-right">
-                      <img (click)="removeOption(opt, option)" src="assets/icon/substract_icon.svg" tappable>
-                      <span>{{ opt.qty }}</span>
-                      <img (click)="addOption(opt, option)" src="assets/icon/add_icon.svg" tappable>
-                    </div>
-                  </div>
-                  <div *ngIf="option.selectMultiple && !option.allowsRepetition" class="option-container">
-                    <div class="option-col-left">
-                      <ion-label>
-                        <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price | roundNumberPipe:2 }})</span></h3>
-                        <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
-                      </ion-label>
-                    </div>
-                    <div class="option-col-right" *ngIf="!option.allowsRepetition">
-                      <ion-item no-lines>
-                        <ion-checkbox color="white" [(ngModel)]="opt.checked" (click)="addRemoveToList(opt, option)" item-right>
-                        </ion-checkbox>
-                      </ion-item>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </ion-label>
-          </ion-item>
+        <ion-row>
+          <ion-col>
+            <p class="item-description">{{ item.description }}</p>
+          </ion-col>
         </ion-row>
       </div>
+    </ion-card>
 
+    <!-- item quantity -->
+    <ion-card class="container-card narrow" *ngIf="quantityButtonType">
       <ion-row>
-        <ion-col>
-          <h3>Comentarios:</h3>
+        <ion-col align-self-center>
+          <h3>Cantidad</h3>
+        </ion-col>
+        <ion-col text-end>
+          <quantity-button
+            [type]="quantityButtonType.minus"
+            [(value)]="quantity"
+            [disabled]="quantity === 1"
+            (click)="updatePriceTotal()"
+          ></quantity-button>
+          <span class="quantity">{{ quantity }}</span>
+          <quantity-button
+            [type]="quantityButtonType.plus"
+            [(value)]="quantity"
+            [disabled]="quantity === 100"
+            (click)="updatePriceTotal()"
+          ></quantity-button>
         </ion-col>
       </ion-row>
-      <ion-row class="comments-container" text-center margin-bottom>
+    </ion-card>
+
+    <ion-card
+      class="container-card narrow"
+      *ngIf="itemOptions && itemOptions.length && hasActiveOptions"
+    >
+      <div
+        *ngFor="let option of itemOptions, let i = index"
+        class="options-container"
+      >
+        <ng-container *ngIf="option.active || option.active == undefined">
+          <ion-row>
+            <ion-col>
+              <h3>{{ option.title | upperCaseFirstPipe }}</h3>
+            </ion-col>
+          </ion-row>
+          <ion-row *ngIf="option.description && option.description!=''">
+            <ion-col>
+              <p>{{ option.description }}</p>
+            </ion-col>
+          </ion-row>
+
+          <div class="bordered-list">
+            <ng-container *ngFor="let opt of option.options, let j = index">
+              <ng-container *ngIf="(opt.active || opt.active == undefined)">
+                <!-- options radio -->
+                <ion-item
+                  *ngIf="!option.selectMultiple"
+                  [(ngModel)]="option.selectedUnique"
+                  radio-group
+                >
+                  <ion-label>
+                    <ion-row>
+                      <ion-col class="main-info">
+                        {{opt.name}}
+                        <p
+                          *ngIf="opt.description && opt.description !=''"
+                          class="description-text"
+                        >
+                          {{opt.description}}
+                        </p>
+                      </ion-col>
+                      <ion-col *ngIf="opt.price != 0" class="secondary-info">
+                        ${{ opt.price | roundNumberPipe:2 }}
+                      </ion-col>
+                    </ion-row>
+                  </ion-label>
+                  <ion-radio
+                    [value]="{ name:opt.name, price:opt.price, softId:opt.softId }"
+                    (ionSelect)="updatePriceTotal()"
+                  >
+                  </ion-radio>
+                </ion-item>
+
+                <!-- options quantity -->
+                <ion-row
+                  *ngIf="option.selectMultiple && option.allowsRepetition"
+                  class="bordered-row"
+                >
+                  <ion-col align-self-center>
+                    <p class="main-info">{{opt.name}}</p>
+                    <p
+                      *ngIf="opt.description && opt.description !=''"
+                      class="description-text"
+                    >
+                      {{opt.description}}
+                    </p>
+                  </ion-col>
+
+                  <ion-col class="secondary-info">
+                    <p *ngIf="opt.price != 0">
+                      ${{ opt.price | roundNumberPipe:2 }}
+                    </p>
+                  </ion-col>
+
+                  <ion-col *ngIf="quantityButtonType" class="option-quantity">
+                    <quantity-button
+                      [type]="quantityButtonType.minus"
+                      [disabled]="opt.qty === 0"
+                      (click)="removeOption(opt, option)"
+                    ></quantity-button>
+                    <span
+                      class="quantity"
+                      [ngClass]="opt.qty > 0 ? 'color-primary' : ''"
+                    >
+                      {{ opt.qty }}
+                    </span>
+                    <quantity-button
+                      [type]="quantityButtonType.plus"
+                      [disabled]="!canAddOption(opt, option)"
+                      (click)="addOption(opt, option)"
+                    ></quantity-button>
+                  </ion-col>
+                </ion-row>
+
+                <!-- options checkbox -->
+                <ion-item
+                  *ngIf="option.selectMultiple && !option.allowsRepetition"
+                >
+                  <ion-label>
+                    <ion-row>
+                      <ion-col class="main-info">
+                        {{opt.name}}
+                        <p
+                          *ngIf="opt.description && opt.description !=''"
+                          class="description-text"
+                        >
+                          {{opt.description}}
+                        </p>
+                      </ion-col>
+                      <ion-col *ngIf="opt.price != 0" class="secondary-info">
+                        ${{ opt.price | roundNumberPipe:2 }}
+                      </ion-col>
+                    </ion-row>
+                  </ion-label>
+                  <ion-checkbox
+                    color="white"
+                    [(ngModel)]="opt.checked"
+                    (click)="addRemoveToList(opt, option)"
+                    item-right
+                  >
+                  </ion-checkbox>
+                </ion-item>
+              </ng-container>
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+    </ion-card>
+
+    <!-- comments -->
+    <ion-card class="container-card narrow">
+      <ion-row>
         <ion-col>
-          <ion-textarea [(ngModel)]="guestComment" placeholder="Podés agregar alguna aclaración sobre tu plato">
+          <h3>Comentarios</h3>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col>
+          <ion-textarea
+            [(ngModel)]="guestComment"
+            placeholder="Podés agregar alguna aclaración sobre tu plato"
+          >
           </ion-textarea>
         </ion-col>
       </ion-row>
-    </div>
+    </ion-card>
 
-    <recommendedItems
-      *ngIf="!hasImage"
-      [stores]="[store]"
-      [item]="item"
-      [options]="recommendedOptions"
-    >
-    </recommendedItems>
-  </ion-grid>
+    <ion-card class="container-card" *ngIf="!hasImage narrow">
+      <ion-row>
+        <ion-col>
+          <h3>Sugerencias del restaurante</h3>
+        </ion-col>
+      </ion-row>
+      <recommendedItems
+        [stores]="[store]"
+        [item]="item"
+        [options]="recommendedOptions"
+      >
+      </recommendedItems>
+    </ion-card>
+  </div>
 </ion-content>
 
 <ion-footer>
   <button (click)="addCart()" ion-button block>
     añadir plato
-    <span margin-left>($ {{ priceTotal  | roundNumberPipe:2}} )</span>
+    <span class="button-total">(${{ priceTotal | roundNumberPipe:2}})</span>
   </button>
 </ion-footer>

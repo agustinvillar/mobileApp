@@ -1,9 +1,11 @@
 @import 'new-design-utilities';
 
+$ionic-padding: 5px;
+
 .new-design-content {
   background-color: color($colors, background-alt);
   font-family: Poppins-Regular;
-  
+
   .main-div {
     ion-card:first-child {
       margin-top: 0;
@@ -13,23 +15,102 @@
     }
 
     p {
-      padding: 5px;
+      padding: $ionic-padding;
       color: color($colors, black);
       font-weight: 500;
-    }  
-  
+    }
+
+    .bordered-list {
+      .item-block {
+        border-bottom: 1px solid color($colors, border-color);
+      }
+      .item-block:last-child {
+        border-bottom: none;
+      }
+      .bordered-row {
+        padding: 1rem 0;
+        border-bottom: 1px solid color($colors, border-color);
+      }
+      .bordered-row:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .item {
+      padding: $ionic-padding;
+      .item-inner {
+        padding: 0;
+
+        .label {
+          margin: 0;
+        }
+
+        .radio {
+          margin: 0 0 0 0.4rem;
+          .radio-icon {
+            border: 1px solid color($colors, light-gray);
+            &.radio-checked {
+              border: 2px solid color($colors, primary);
+            }
+          }
+        }
+
+        .checkbox {
+          margin: 0 0 0 1rem;
+          .checkbox-icon {
+            border: 1px solid color($colors, light-gray);
+            border-radius: 3px;
+            &.checkbox-checked {
+              border: 2px solid color($colors, primary);
+            }
+          }
+        }
+      }
+
+      &.item-checkbox-checked {
+        .label {
+          color: color($colors, primary);
+        }
+      }
+    }
+
     .container-card {
       background: color($colors, white);
       border-radius: 0;
       width: 100%;
       margin: 0.6rem 0;
-      padding: 1.25rem 3.5vw;  
-      
+      padding: 1.25rem 3.5vw;
+
       h1 {
-        font-weight: 600; 
+        font-family: Poppins-Regular;
+        font-weight: 600;
         font-size: 1.6rem;
-      }    
+      }
+
+      textarea {
+        margin: 0;
+        width: 100%;
+        height: 16vh;
+        border: none;
+        border-radius: 12px;
+        padding: 1rem;
+        background: color($colors, lighter-gray);
+        font-family: Poppins;
+        font-size: 1.6rem;
+      }
+
+      &.no-margin-top {
+        margin-top: 0;
+      }
+
+      &.narrow {
+        padding-left: 10%;
+        padding-right: 10%;
+        @media (max-width: 375px) {
+          padding-left: 7.5%;
+          padding-right: 7.5%;
+        }
+      }
     }
   }
-
 }
