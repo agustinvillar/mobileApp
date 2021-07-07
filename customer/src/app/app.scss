@@ -16,7 +16,10 @@ body {
 }
 
 .color-primary {
-  color: color($colors, primary);
+  color: color($colors, primary) !important;
+}
+.color-dark-gray {
+  color: color($colors, dark-gray) !important;
 }
 
 .justify-center {

@@ -95,7 +95,12 @@
             [disabled]="quantity === 1"
             (click)="updatePriceTotal()"
           ></quantity-button>
-          <span class="quantity">{{ quantity }}</span>
+          <span
+            class="quantity"
+            [ngClass]="quantity > 0 ? 'color-primary' : 'color-dark-gray'"
+          >
+            {{ quantity }}
+          </span>
           <quantity-button
             [type]="quantityButtonType.plus"
             [(value)]="quantity"
@@ -106,133 +111,133 @@
       </ion-row>
     </ion-card>
 
-    <ion-card
-      class="container-card narrow"
-      *ngIf="itemOptions && itemOptions.length && hasActiveOptions"
-    >
-      <div
+    <ng-container *ngIf="itemOptions && itemOptions.length && hasActiveOptions">
+      <ion-card
+        class="container-card narrow"
         *ngFor="let option of itemOptions, let i = index"
-        class="options-container"
       >
-        <ng-container *ngIf="option.active || option.active == undefined">
-          <ion-row>
-            <ion-col>
-              <h3>{{ option.title | upperCaseFirstPipe }}</h3>
-            </ion-col>
-          </ion-row>
-          <ion-row *ngIf="option.description && option.description!=''">
-            <ion-col>
-              <p>{{ option.description }}</p>
-            </ion-col>
-          </ion-row>
+        <div class="options-container">
+          <ng-container *ngIf="option.active || option.active == undefined">
+            <ion-row>
+              <ion-col>
+                <h3>{{ option.title | upperCaseFirstPipe }}</h3>
+              </ion-col>
+            </ion-row>
+            <ion-row *ngIf="option.description && option.description!=''">
+              <ion-col>
+                <p>{{ option.description }}</p>
+              </ion-col>
+            </ion-row>
 
-          <div class="bordered-list">
-            <ng-container *ngFor="let opt of option.options, let j = index">
-              <ng-container *ngIf="(opt.active || opt.active == undefined)">
-                <!-- options radio -->
-                <ion-item
-                  *ngIf="!option.selectMultiple"
-                  [(ngModel)]="option.selectedUnique"
-                  radio-group
-                >
-                  <ion-label>
-                    <ion-row>
-                      <ion-col class="main-info">
-                        {{opt.name}}
-                        <p
-                          *ngIf="opt.description && opt.description !=''"
-                          class="description-text"
-                        >
-                          {{opt.description}}
-                        </p>
-                      </ion-col>
-                      <ion-col *ngIf="opt.price != 0" class="secondary-info">
-                        ${{ opt.price | roundNumberPipe:2 }}
-                      </ion-col>
-                    </ion-row>
-                  </ion-label>
-                  <ion-radio
-                    [value]="{ name:opt.name, price:opt.price, softId:opt.softId }"
-                    (ionSelect)="updatePriceTotal()"
+            <div class="bordered-list">
+              <ng-container *ngFor="let opt of option.options, let j = index">
+                <ng-container *ngIf="(opt.active || opt.active == undefined)">
+                  <!-- options radio -->
+                  <ion-item
+                    *ngIf="!option.selectMultiple"
+                    [(ngModel)]="option.selectedUnique"
+                    radio-group
                   >
-                  </ion-radio>
-                </ion-item>
-
-                <!-- options quantity -->
-                <ion-row
-                  *ngIf="option.selectMultiple && option.allowsRepetition"
-                  class="bordered-row"
-                >
-                  <ion-col align-self-center>
-                    <p class="main-info">{{opt.name}}</p>
-                    <p
-                      *ngIf="opt.description && opt.description !=''"
-                      class="description-text"
+                    <ion-label>
+                      <ion-row>
+                        <ion-col class="main-info">
+                          {{opt.name}}
+                          <p
+                            *ngIf="opt.description && opt.description !=''"
+                            class="description-text"
+                          >
+                            {{opt.description}}
+                          </p>
+                        </ion-col>
+                        <ion-col *ngIf="opt.price != 0" class="secondary-info">
+                          ${{ opt.price | roundNumberPipe:2 }}
+                        </ion-col>
+                      </ion-row>
+                    </ion-label>
+                    <ion-radio
+                      [value]="{ name:opt.name, price:opt.price, softId:opt.softId }"
+                      (ionSelect)="updatePriceTotal()"
                     >
-                      {{opt.description}}
-                    </p>
-                  </ion-col>
+                    </ion-radio>
+                  </ion-item>
 
-                  <ion-col class="secondary-info">
-                    <p *ngIf="opt.price != 0">
-                      ${{ opt.price | roundNumberPipe:2 }}
-                    </p>
-                  </ion-col>
-
-                  <ion-col *ngIf="quantityButtonType" class="option-quantity">
-                    <quantity-button
-                      [type]="quantityButtonType.minus"
-                      [disabled]="opt.qty === 0"
-                      (click)="removeOption(opt, option)"
-                    ></quantity-button>
-                    <span
-                      class="quantity"
-                      [ngClass]="opt.qty > 0 ? 'color-primary' : ''"
-                    >
-                      {{ opt.qty }}
-                    </span>
-                    <quantity-button
-                      [type]="quantityButtonType.plus"
-                      [disabled]="!canAddOption(opt, option)"
-                      (click)="addOption(opt, option)"
-                    ></quantity-button>
-                  </ion-col>
-                </ion-row>
-
-                <!-- options checkbox -->
-                <ion-item
-                  *ngIf="option.selectMultiple && !option.allowsRepetition"
-                >
-                  <ion-label>
-                    <ion-row>
-                      <ion-col class="main-info">
-                        {{opt.name}}
-                        <p
-                          *ngIf="opt.description && opt.description !=''"
-                          class="description-text"
-                        >
-                          {{opt.description}}
-                        </p>
-                      </ion-col>
-                      <ion-col *ngIf="opt.price != 0" class="secondary-info">
-                        ${{ opt.price | roundNumberPipe:2 }}
-                      </ion-col>
-                    </ion-row>
-                  </ion-label>
-                  <ion-checkbox
-                    color="white"
-                    [(ngModel)]="opt.checked"
-                    (click)="addRemoveToList(opt, option)"
-                    item-right
+                  <!-- options quantity -->
+                  <ion-row
+                    *ngIf="option.selectMultiple && option.allowsRepetition"
+                    class="bordered-row"
+                    [ngClass]="opt.qty > 0 ? 'color-primary' : ''"
                   >
-                  </ion-checkbox>
-                </ion-item>
+                    <ion-col align-self-center>
+                      <p class="main-info">{{opt.name}}</p>
+                      <p
+                        *ngIf="opt.description && opt.description !=''"
+                        class="description-text"
+                      >
+                        {{opt.description}}
+                      </p>
+                    </ion-col>
+
+                    <ion-col class="secondary-info">
+                      <p *ngIf="opt.price != 0">
+                        ${{ opt.price | roundNumberPipe:2 }}
+                      </p>
+                    </ion-col>
+
+                    <ion-col *ngIf="quantityButtonType" class="option-quantity">
+                      <quantity-button
+                        [type]="quantityButtonType.minus"
+                        [disabled]="opt.qty === 0"
+                        (click)="removeOption(opt, option)"
+                      ></quantity-button>
+                      <span
+                        class="quantity"
+                        [ngClass]="opt.qty > 0 ? 'color-primary' : 'color-dark-gray'"
+                      >
+                        {{ opt.qty }}
+                      </span>
+                      <quantity-button
+                        [type]="quantityButtonType.plus"
+                        [disabled]="!canAddOption(opt, option)"
+                        (click)="addOption(opt, option)"
+                      ></quantity-button>
+                    </ion-col>
+                  </ion-row>
+
+                  <!-- options checkbox -->
+                  <ion-item
+                    *ngIf="option.selectMultiple && !option.allowsRepetition"
+                  >
+                    <ion-label>
+                      <ion-row>
+                        <ion-col class="main-info">
+                          {{opt.name}}
+                          <p
+                            *ngIf="opt.description && opt.description !=''"
+                            class="description-text"
+                          >
+                            {{opt.description}}
+                          </p>
+                        </ion-col>
+                        <ion-col *ngIf="opt.price != 0" class="secondary-info">
+                          ${{ opt.price | roundNumberPipe:2 }}
+                        </ion-col>
+                      </ion-row>
+                    </ion-label>
+                    <ion-checkbox
+                      color="white"
+                      [(ngModel)]="opt.checked"
+                      (click)="addRemoveToList(opt, option)"
+                      item-right
+                    >
+                    </ion-checkbox>
+                  </ion-item>
+                </ng-container>
               </ng-container>
-            </ng-container>
-          </div>
-        </ng-container>
-      </div>
-    </ion-card>
+            </div>
+          </ng-container>
+        </div>
+      </ion-card>
+    </ng-container>
 
     <!-- comments -->
     <ion-card class="container-card narrow">

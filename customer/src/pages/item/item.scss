@@ -27,6 +27,7 @@ page-item {
           font-weight: 600;
         }
         p {
+          color: inherit;
           font-size: 1.4rem;
           margin: 0;
           padding: 0;
@@ -53,14 +54,18 @@ page-item {
         }
 
         .option-quantity {
-          flex-grow: 0.5;
+          flex-grow: 0.55;
           text-align: end;
           align-self: center;
+          @media (max-width: 360px) {
+            flex-grow: 0.7;
+          }
         }
 
         .main-info {
           flex: 1;
           white-space: normal;
+          margin-right: 2rem;
           padding-left: 0;
         }
         .secondary-info {
