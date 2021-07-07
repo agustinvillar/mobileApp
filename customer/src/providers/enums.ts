@@ -95,7 +95,7 @@ export enum StoreIntegration {
     DELISOFT_1 = "Delisoft 1",
     DELISOFT_2 = "Delisoft 2",
     ICG = "ICG",
-} 
+}
 
 
 export enum PrintEvents {
@@ -106,4 +106,9 @@ export enum PrintEvents {
     NEW_TAKE_AWAY = "NEW_TAKE_AWAY",
     ORDER_CANCELLED = "ORDER_CANCELLED",
     REQUEST_PAYMENT = "REQUEST_PAYMENT",
+}
+export enum PromoCards {
+    MASTER_CARD = "MASTER CARD",
+    VISA = "VISA",
+    OCA = "OCA",
 }

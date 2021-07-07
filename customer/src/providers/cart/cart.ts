@@ -70,11 +70,17 @@ export class CartProvider {
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string, itemIsTA: boolean, fromMarket: any) {
     this.takeAway = itemIsTA; 
     this.market = Boolean(fromMarket);    
+    if(!item.discountCalculated){
+      item.priceWithDiscount = item.priceWithDiscount || item.price;
+      item.priceWithDiscountTA = item.priceWithDiscountTA || item.priceTA || item.price;
+      item.priceWithDiscountMarket = item.priceWithDiscountMarket || item.priceTA || item.price;
+    }
+    else{
+      item.priceWithDiscount = item.price;
+      item.priceWithDiscountTA = item.price;
+      item.priceWithDiscountMarket = item.price;
+    }
 
-    item.priceWithDiscount = item.priceWithDiscount || item.price;
-    item.priceWithDiscountTA = item.priceWithDiscountTA || item.priceTA || item.price;
-    item.priceWithDiscountMarket = item.priceWithDiscountMarket || item.priceTA || item.price;
-    
     options = (options && options.length) ? options : null;
     if (this.cart.items && this.cart.items.length > 0 && this.cart.store && this.cart.store.id != store.id) {
       throw 'ErrorCart';
@@ -119,7 +125,9 @@ export class CartProvider {
           logoImage: store.logoImage
         };
       }
-      const price = this.hasTakeAwayPrice(item) ? Number(item.priceTA) : Number(item.price);
+      let price = item.price;
+      if(!item.discountCalculated)
+        price = this.hasTakeAwayPrice(item) ? Number(item.priceTA) : Number(item.price);
       this.cart.items.push(
         {
           id: item.id,

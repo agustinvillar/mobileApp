@@ -42,6 +42,7 @@ import { ApprateProvider } from '../../providers/apprate/apprate';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 @Component({
   selector: 'page-closeTableCheckout',
   templateUrl: 'closeTableCheckout.html'
@@ -106,7 +107,8 @@ export class CloseTableCheckoutPage {
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider, private settingsProvider: SettingsProvider,
-    private appRateProvider: ApprateProvider, public notificationProvider: NotificationProvider, public offerCuponProvider: OfferCuponProvider
+    private appRateProvider: ApprateProvider, public notificationProvider: NotificationProvider, public offerCuponProvider: OfferCuponProvider,
+    public analyticsProvider: AnalyticsProvider
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -220,7 +222,6 @@ export class CloseTableCheckoutPage {
           }
           this.calculateTotalToPay();
           this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-
           this.paymentProvider.getCards(this.store).then(cards => {
             let cardStillExists;
             if (this.selectedCard) {
@@ -229,7 +230,9 @@ export class CloseTableCheckoutPage {
               });
             }
             if (!cardStillExists) this.cards = cards;
-          });
+          }).catch(err=>{
+            this.cards = [];
+          })
         }
       }
     });
@@ -336,8 +339,8 @@ export class CloseTableCheckoutPage {
 
   async zeroPayment() {
     try {
-      await this.paymentFlowStart();
       await this.loadingProvider.present();
+      await this.paymentFlowStart();
       let paymentId;
       if (this.tableOpening.offerCupon && this.tableOpening.discountAmmount > 0) {
         paymentId = await this.paymentProvider.payWithCoupon({
@@ -419,7 +422,7 @@ export class CloseTableCheckoutPage {
             this.appRateProvider.promptRate();
           }
         });
-        this.tableProvider.closedTablePush(this.tableOpening);
+        this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
         this.hideLoader();
         this.dismiss();
       })
@@ -478,8 +481,8 @@ export class CloseTableCheckoutPage {
   async closeTable() {
     this.commonCodeProvider.clickButtonCall(async () => {
       try {
+        this.analyticsProvider.logButtonClicked('mn_closeTablePay', 'CLOSE_TABLE_CHECKOUT');
         if (!this.validate()) throw ('VALIDATION_FAILED');
-
         this.cartProvider.clearCart();
         if (this.totalToPay === 0) return this.zeroPayment();
 
@@ -733,8 +736,10 @@ export class CloseTableCheckoutPage {
     }).join(", ");
   }
 
-  addCard() {
+  callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
+    if(this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.analyticsProvider.logButtonClicked('mn_addCardGP', 'CLOSE_TABLE_CHECKOUT');
     modal.onDidDismiss(data => {
       if (data && data.cards) {
         this.cards = data.cards;
@@ -743,6 +748,17 @@ export class CloseTableCheckoutPage {
       this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
+  }
+
+  async addCard() {
+    if (!this.cards.length) {
+      setTimeout(() => {
+        this.swalProvider.showCardAddInfo(() => {
+          this.callAddCardModal()
+        });
+      }, 100);
+    
+    } else this.callAddCardModal();
   }
 
   async onChangePaymentMethod() {

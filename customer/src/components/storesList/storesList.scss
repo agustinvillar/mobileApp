@@ -1,7 +1,7 @@
 storeslist {
   display: flex;
   flex: 1;
-  
+
   .cards-container {
     margin-top: 0;
     width: 100%;
@@ -15,31 +15,34 @@ storeslist {
     .card-col:last-of-type {
       margin-bottom: 1rem;
     }
-    
-    ion-card {      
+
+    ion-card {
       margin-top: 0.6rem;
       margin-bottom: 0;
       min-width: 80vw;
 
       ion-item {
+        .badge {
+          border-radius: 4px;
+          padding: 0.4rem 0.6rem;
+          text-transform: uppercase;
+          font-family: Poppins-Regular;
+          font-size: 1.1rem;
+          letter-spacing: 0.05rem;
+        }
+
         ion-thumbnail {
           align-self: flex-start;
           padding-top: 0.5rem;
-          
-          .card-badge-container {
-            ion-badge {
-              width: 100%;
-              border-radius: 4px;
-              padding: 0.4rem 0;
-              text-transform: uppercase;
-              font-family: Poppins-Regular;
-              font-size: 1.2rem;
-              margin: 0.8rem 0;
-            }
+
+          .badge {
+            font-size: 1.2rem;
+            width: 100%;
+            margin: 0.8rem 0;
           }
         }
 
-        ion-label {          
+        ion-label {
           .store-title-container {
             padding-left: 1.25vw;
             font-size: 1.6rem;
@@ -48,10 +51,10 @@ storeslist {
             .store-rating-container {
               flex-grow: 0.1;
               white-space: nowrap;
-              font-family: Poppins;              
+              font-family: Poppins;
               font-size: 1.3rem;
               font-weight: 600;
-              color: color($colors, servido);              
+              color: color($colors, servido);
               align-self: center;
               img {
                 display: inline;
@@ -62,13 +65,15 @@ storeslist {
             }
           }
 
-          .store-description {  
-            font-family: Poppins-Regular;          
+          .store-description {
+            font-family: Poppins-Regular;
             font-size: 1.3rem;
             font-weight: normal;
+
             .store-discount {
               padding-left: 1.25vw;
               font-weight: 600;
+              letter-spacing: 0.05rem;
             }
             .row {
               margin-bottom: 0.3rem;
@@ -76,6 +81,29 @@ storeslist {
                 flex-grow: 0.1;
                 img {
                   margin: auto;
+                }
+              }
+            }
+
+            .cards-promos-row {
+              flex-wrap: wrap;
+              margin-left: 1.25vw;
+
+              .bank-promo-col {
+                flex-grow: unset;
+                margin-top: 0.4rem;
+              }
+
+              .cards-col {
+                margin-top: 0.4rem;
+                padding: 0;
+
+                img {
+                  display: inline-block;
+                  margin-left: 0.3rem;
+                  width: auto;
+                  height: 1rem;
+                  vertical-align: middle;
                 }
               }
             }

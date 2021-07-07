@@ -51,6 +51,7 @@ export class ItemPage {
   subscription: Subscription;
   itemSubscription: Subscription;
   bookingSubscription: Subscription;
+  auxSubscription: Subscription;
   hasImage: boolean;
   priceTotal: number;
   dishesQuantity: Array<{ show: boolean }> = [{ show: true }];
@@ -124,7 +125,13 @@ export class ItemPage {
         this.item.thumbnail, this.ITEM_PHOTO_SIZE
       );
     }
-    this.events.subscribe('recommendedItemClick', item => this.viewRecommended(item));
+    this.events.subscribe('recommendedItemClick', item =>{
+      this.auxSubscription = this.itemProvider.get(item.itemId).subscribe((it)=>{
+        it.price = item.price;
+        it.discountCalculated = true;
+        this.viewRecommended(it);
+      });
+    });
   }
 
   ionViewWillLeave() {
@@ -178,24 +185,28 @@ export class ItemPage {
   }
 
   updatePriceTotal() {
-    if (this.isTakeAway && !this.isBooking && !this.marketPlace && this.item.priceTA && this.item.priceTA > 0) {
-      if(this.item.priceTA == this.item.priceWithDiscountTA)
-        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
-      else if(this.item.priceTA > this.item.priceWithDiscountTA)
-        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
+    this.priceTotal = this.item.price;
+    if(!this.item.discountCalculated){
+      if (this.isTakeAway && !this.isBooking && !this.marketPlace && this.item.priceTA && this.item.priceTA > 0) {
+        if(this.item.priceTA == this.item.priceWithDiscountTA)
+          this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+        else if(this.item.priceTA > this.item.priceWithDiscountTA)
+          this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
+      }
+      else if ((!this.isTakeAway && !this.marketPlace)|| this.isBooking || this.isTable || !this.item.priceTA || this.item.priceTA <= 0) {
+        if(this.item.price == this.item.priceWithDiscount)
+          this.priceTotal = Number(Number(this.item.price).toFixed(2));
+        else if(this.item.price > this.item.priceWithDiscount)
+          this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
+      }
+      else if(this.marketPlace){
+        if(this.item.priceTA == this.item.priceWithDiscountMarket)
+          this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+        else if(this.item.priceTA > this.item.priceWithDiscountMarket)
+          this.priceTotal = Number(Number(this.item.priceWithDiscountMarket).toFixed(2));
+      }
     }
-    else if ((!this.isTakeAway && !this.marketPlace)|| this.isBooking || this.isTable || !this.item.priceTA || this.item.priceTA <= 0) {
-      if(this.item.price == this.item.priceWithDiscount)
-        this.priceTotal = Number(Number(this.item.price).toFixed(2));
-      else if(this.item.price > this.item.priceWithDiscount)
-        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-    }
-    else if(this.marketPlace){
-      if(this.item.priceTA == this.item.priceWithDiscountMarket)
-        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
-      else if(this.item.priceTA > this.item.priceWithDiscountMarket)
-        this.priceTotal = Number(Number(this.item.priceWithDiscountMarket).toFixed(2));
-    }
+
     this.priceTotal = Number(this.priceTotal);
     for (let i = 0; i < this.itemOptions.length; i++) {
       const options = this.itemOptions[i];
@@ -288,29 +299,34 @@ export class ItemPage {
   }
 
   loadPriceTotal() {
-    if(this.isTakeAway && !this.marketPlace && !this.isBooking && this.item.priceTA && this.item.priceTA > 0){
-      if(this.item.priceTA > this.item.priceWithDiscountTA)
-        this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
-      else
-        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
-    }
-    else if(!this.isTakeAway && (this.isBooking || this.isTable)){
-      if(this.item.price > this.item.priceWithDiscount)
-        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-      else
-        this.priceTotal = Number(Number(this.item.price).toFixed(2));
-    }
-    else if(this.marketPlace){
-      if(this.item.priceTA > this.item.priceWithDiscountMarket)
-        this.priceTotal = Number(Number(this.item.priceWithDiscountMarket).toFixed(2));
-      else
-        this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+    if(!this.item.discountCalculated){
+      if(this.isTakeAway && !this.marketPlace && !this.isBooking && this.item.priceTA && this.item.priceTA > 0){
+        if(this.item.priceTA > this.item.priceWithDiscountTA)
+          this.priceTotal = Number(Number(this.item.priceWithDiscountTA).toFixed(2));
+        else
+          this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+      }
+      else if(!this.isTakeAway && (this.isBooking || this.isTable)){
+        if(this.item.price > this.item.priceWithDiscount)
+          this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
+        else
+          this.priceTotal = Number(Number(this.item.price).toFixed(2));
+      }
+      else if(this.marketPlace){
+        if(this.item.priceTA > this.item.priceWithDiscountMarket)
+          this.priceTotal = Number(Number(this.item.priceWithDiscountMarket).toFixed(2));
+        else
+          this.priceTotal = Number(Number(this.item.priceTA).toFixed(2));
+      }
+      else{
+        if(this.item.price > this.item.priceWithDiscount)
+          this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
+        else 
+          this.priceTotal = Number(Number(this.item.price).toFixed(2))
+      }
     }
     else{
-      if(this.item.price > this.item.priceWithDiscount)
-        this.priceTotal = Number(Number(this.item.priceWithDiscount).toFixed(2));
-      else 
-        this.priceTotal = Number(Number(this.item.price).toFixed(2))
+      this.priceTotal = this.item.price;
     }
   }
 
@@ -357,9 +373,11 @@ export class ItemPage {
   }
 
 
-  viewRecommended(recommended) {
+  async viewRecommended(recommended) {
+    if(this.auxSubscription)
+      this.auxSubscription.unsubscribe();
     this.loadingProvider.present();
-    this.nav.pop();
+    await this.nav.pop();
     this.nav.push(ItemPage, {
       item: recommended,
       store: this.store,

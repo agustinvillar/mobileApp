@@ -351,8 +351,8 @@ export class BookingCreationPage {
       this.analyticsProvider.logButtonClicked('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION');
       // fix temporal para no controlar teléfono en Reservas
       this.createBooking(this.customerNumber, this.store);
-      
-      // if (this.currentUser.phoneVerified) {      
+
+      // if (this.currentUser.phoneVerified) {
       //   this.createBooking(this.customerNumber, this.store);
       // } else {
       //   const modal = this.modalCtrl.create(SendCodePhonePage);
@@ -374,7 +374,7 @@ export class BookingCreationPage {
       this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
         this.generalProvider.getServerTime().then(t => {
           this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-            this.bookingObservations, t, this.currentUser.name, this.currentUser.email).then((x) => {
+            this.bookingObservations, t, this.currentUser.name, this.currentUser.email, this.currentUser.phone).then((x) => {
               this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
               this.loadingProvider.dismiss();
               this.userProvider.addBooking();

@@ -32,6 +32,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -71,7 +72,8 @@ export class TableOpeningLandingPage {
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider,
-    public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider
+    public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider,
+    public settingsProvider: SettingsProvider
   ) { }
 
   ionViewWillEnter() {
@@ -97,9 +99,9 @@ export class TableOpeningLandingPage {
           });
           if (restoExist) {
             this.store = restoExist;
-            this.checkStoreCoupons();
-            if(this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
-            
+            // this.checkStoreCoupons();
+            if (this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
+
             if (this.store.extras) {
               this.extrasAvailable = this.store.extras.filter(extra => extra.type === Enums.extraType.Mesa);
             }
@@ -126,7 +128,7 @@ export class TableOpeningLandingPage {
                 this.swalProvider.cancelPaidByOtherSwal();
               } else if (this.tableOpened.paidByOther && !this.tableOpened.closed) {
                 this.swalProvider.showBlockingPaidByOtherSwal();
-              }else{
+              } else {
                 this.swalProvider.cancelPaidByOtherSwal();
               }
               this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
@@ -163,6 +165,7 @@ export class TableOpeningLandingPage {
         }
       });
       this.subscriptions.push(orderSub);
+      this.checkStoreCoupons();
     } catch (err) {
       console.log('error', err);
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
@@ -189,7 +192,7 @@ export class TableOpeningLandingPage {
   }
 
   addExtra() {
-    this.nav.push(ExtrasPage, { 
+    this.nav.push(ExtrasPage, {
       extras: this.extrasAvailable,
       tableOpening: this.tableOpened,
       tableFamily: this.tableOpeningFamily
@@ -241,9 +244,9 @@ export class TableOpeningLandingPage {
       if (!swal.value) return;
     }
 
-    await this.tableProvider.hasConsumption(this.tableOpened) ? 
-        this.presentCloseTableQuestionSwal() :
-        this.presentNoConsumptionSwal();
+    await this.tableProvider.hasConsumption(this.tableOpened) ?
+      this.presentCloseTableQuestionSwal() :
+      this.presentNoConsumptionSwal();
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
@@ -302,7 +305,7 @@ export class TableOpeningLandingPage {
   async closeTableWithOutOrders() {
     try {
       await this.loadingProvider.present();
-      this.cartProvider.clearCart();      
+      this.cartProvider.clearCart();
       if (this.tableOpened.offerCupon) {
         await this.offerCuponProvider.transactionCouponUpdate({
           'coupon': this.tableOpened.offerCupon,
@@ -310,19 +313,24 @@ export class TableOpeningLandingPage {
           'tableOpening': this.tableOpened
         });
       }
+      this.tableOpened.totalToPay = 0;
       await this.executeCloseTableTransaction();
-    } catch(e) {
+    } catch (e) {
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
     this.loadingProvider.dismiss();
   }
 
   async executeCloseTableTransaction() {
-    const orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);    
+    const orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);
+    await this.tableProvider.calculateTableTotal({
+      tableFamily: this.tableOpeningFamily,
+      tableOpening: this.tableOpened,
+    })
     await this.tableProvider.transactionCloseTableOpening('', this.tableOpened, orders);
     await this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
     this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
-    this.tableProvider.closedTablePush(this.tableOpened);
+    this.tableProvider.closedTablePush(this.tableOpened, true);
     if (this.srIntegrationProvider.isSRStore(this.store)) {
       this.srIntegrationProvider.closeTable(this.store, this.tableOpeningFamily, false);
     }
@@ -341,21 +349,24 @@ export class TableOpeningLandingPage {
     }
   }
 
-  checkStoreCoupons() {
-    if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
-    this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
-    if (this.storeActiveCoupon) {
-      this.showCouponSwal = false;
-      this.getCouponSwal();
+  async checkStoreCoupons() {
+    let couponAsk: boolean = await this.settingsProvider.getCouponAsk();
+    if(couponAsk){
+      if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
+      this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
+      if (this.storeActiveCoupon) {
+        this.showCouponSwal = false;
+        this.getCouponSwal();
+      }
     }
   }
 
   getCouponSwal() {
     this.user = this.userProvider.getCurrentUser();
     const userCoupon = this.user.offerCupons && this.user.offerCupons.find(
-      userCoupon => 
+      userCoupon =>
         userCoupon.couponId === this.storeActiveCoupon.id &&
-        userCoupon.type && 
+        userCoupon.type &&
         userCoupon.type.includes(Enums.couponType.TABLE)
     );
     if (userCoupon && userCoupon.applied) return this.storeCouponUsed = true;

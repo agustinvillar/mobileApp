@@ -60,6 +60,7 @@ export class PayTACheckoutPage {
   totalToPay: number = 0;
   hideDetail: boolean = true;
   payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
+  payMethods = Enums.PaymentType;
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
   isBooking: boolean;
@@ -122,6 +123,8 @@ export class PayTACheckoutPage {
       this.cards = cards;
       if (this.cards && this.cards.length == 0)
         this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
+    }).catch(err=>{
+      this.cards = [];
     })
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then(booking => {
@@ -286,7 +289,6 @@ export class PayTACheckoutPage {
 
   async completeTakeAway(paymentId: number) {
     try {
-      await this.loadingProvider.present();
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
@@ -429,7 +431,8 @@ export class PayTACheckoutPage {
       const checkTime = await this.checkTime();
       this.isBooking ?
         this.analyticsProvider.logButtonClicked('mn_confirmPreOrderBooking', 'PAY_TA_CHECKOUT') :
-        this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT');
+        (this.marketPlace ? this.analyticsProvider.logButtonClicked('mn_confirmPaymentMarket', 'PAY_TA_CHECKOUT') :
+         this.analyticsProvider.logButtonClicked('mn_confirmPaymentTA', 'PAY_TA_CHECKOUT'));
 
       if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != "" && checkTime)) {
         this.takeAwayOpening.takeAwayHour = this.orderHour;
@@ -438,7 +441,6 @@ export class PayTACheckoutPage {
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
         this.calculateTotalToPay();
         this.takeAwayOpening.paySurcharge ? this.payWithCard() : this.payWithCoupon();
-        this.loadingProvider.dismiss();
       } else {
         if (!this.orderHour || this.orderHour == "")
           this.errorText = error.ERROR_MUST_INDICATE_TIME;
@@ -503,8 +505,10 @@ export class PayTACheckoutPage {
     }
   }
 
-  addCard() {
+  callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
+    if(this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.analyticsProvider.logButtonClicked('mn_addCardGP', 'PAY_TA_CHECKOUT');
     modal.onDidDismiss(data => {
       if (data && data.cards) {
         this.cards = data.cards;
@@ -513,6 +517,17 @@ export class PayTACheckoutPage {
       this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
+  }
+
+  addCard() {
+    if (!this.cards.length) {
+      setTimeout(() => {
+        this.swalProvider.showCardAddInfo(() => {
+          this.callAddCardModal()
+        });
+      }, 100);
+    
+    } else this.callAddCardModal();
   }
 
   calculateTotalToPay() {

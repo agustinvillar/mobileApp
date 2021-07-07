@@ -7,8 +7,9 @@ import { SplashScreen } from '@ionic-native/splash-screen';
   templateUrl: 'splash.html',
 })
 export class SplashPage {
-  readonly ANIMATION_MIN_TIME = 1500;
+  readonly ANIMATION_MIN_TIME = 2300;
   readonly ANIMATION_MAX_TIME = 30000;
+  readonly ANIMATION_FADE_OUT_TIME = 1000;
 
   animationPlayed: boolean = false;
   appLoaded: boolean = false;
@@ -26,7 +27,7 @@ export class SplashPage {
   ionViewDidEnter() {
     this.splashScreen.hide();
     this.$target = document.getElementById('iso-animation');
-    this.$target.classList.add('animate');
+    this.$target.classList.add('animate', 'scale-down');    
 
     setTimeout(() => {
       this.animationPlayed = true;
@@ -41,9 +42,12 @@ export class SplashPage {
   }
 
   hideAnimation() {    
-    if (this.appLoaded && this.animationPlayed) {
-      if (this.$target) this.$target.classList.add('scale-out');      
-      this.viewCtrl.dismiss();      
+    if (this.appLoaded && this.animationPlayed) {      
+      setTimeout(() => {
+        this.viewCtrl.dismiss(null, null, { animate: false });  
+      }, this.ANIMATION_FADE_OUT_TIME);
+
+      if (this.$target) this.$target.classList.add('fade-out');
     }
   }
 }

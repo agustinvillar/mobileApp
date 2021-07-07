@@ -16,10 +16,11 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-  }
-
-  .viewport {
     position: relative;
+    background: color($colors, primary);
+  }
+  .viewport.animate {
+    background: transparent;
   }
 
   .holder {
@@ -57,9 +58,13 @@
   }
 
   .logo-scale {
-    -webkit-transition: -webkit-transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 250ms ease-out 100ms;
-    -o-transition: -o-transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 250ms ease-out 100ms;
-    transition: transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 250ms ease-out 100ms;
+    -webkit-transition: -webkit-transform 250ms
+        cubic-bezier(0.55, 0.06, 0.68, 0.19),
+      opacity 250ms ease-out 100ms;
+    -o-transition: -o-transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19),
+      opacity 250ms ease-out 100ms;
+    transition: transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19),
+      opacity 250ms ease-out 100ms;
     opacity: 1;
     -webkit-transform: scale(1);
     -ms-transform: scale(1);
@@ -78,19 +83,18 @@
   }
 
   .letter {
-    background-image: url('../assets/img/letter.svg');
+    background-image: url("../assets/img/letter.svg");
   }
 
   .tools {
-    background-image: url('../assets/img/tools.svg');
+    background-image: url("../assets/img/tools.svg");
   }
 
   .animated {
     visibility: hidden;
   }
 
-  .letter,
-  .tools-holder {
+  .letter {
     opacity: 0;
     -webkit-transition: opacity 400ms 100ms;
     -o-transition: opacity 400ms 100ms;
@@ -99,19 +103,13 @@
 
   .tools-holder {
     opacity: 1;
-    -webkit-transition-delay: 300ms;
-    -o-transition-delay: 300ms;
-    transition-delay: 300ms;
+    -webkit-transition-delay: 750ms;
+    -o-transition-delay: 750ms;
+    transition-delay: 750ms;
   }
 
   .animate .animated {
     visibility: visible;
-  }
-
-  .animate .logo {
-    -webkit-animation: bounceIn 750ms;
-    -o-animation: bounceIn 750ms;
-    animation: bounceIn 750ms;
   }
 
   .animate .letter {
@@ -121,10 +119,16 @@
     animation: turn 1200ms 2400ms;
   }
 
-  .animate .tools-holder {
-    -webkit-animation: bounceIn 750ms 50ms;
-    -o-animation: bounceIn 750ms 50ms;
-    animation: bounceIn 750ms 50ms;
+  .scale-down .logo {
+    -webkit-animation: scaleDown 750ms;
+    -o-animation: scaleDown 750ms;
+    animation: scaleDown 750ms;
+  }
+
+  .scale-down .tools-holder {
+    -webkit-animation: scaleDown 750ms 50ms;
+    -o-animation: scaleDown 750ms 50ms;
+    animation: scaleDown 750ms 50ms;
   }
 
   .animate .tools {
@@ -134,79 +138,21 @@
     animation: rotate 1600ms ease-in-out infinite;
   }
 
-  .scale-out .logo-scale {
+  .fade-out .logo-scale,
+  .fade-out .letter,
+  .fade-out .tools-holder {
     opacity: 0;
-    -webkit-transform: scale(10);
-    -ms-transform: scale(10);
-    -o-transform: scale(10);
-    transform: scale(10);
+    -webkit-transition-duration: 1250ms;
+    -o-transition-duration: 1250ms;
+    transition-duration: 1250ms;
   }
 
-  .scale-out .letter,
-  .scale-out .tools-holder {
-    opacity: 0;
-    -webkit-transition-delay: 0;
-    -o-transition-delay: 0;
-    transition-delay: 0;
-    -webkit-transition-duration: 250ms;
-    -o-transition-duration: 250ms;
-    transition-duration: 250ms;
-  }
-
-  @keyframes bounceIn {
-
-    0%,
-    20%,
-    40%,
-    60%,
-    80%,
-    100% {
-      transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
-    }
-
+  @keyframes scaleDown {
     0% {
-      opacity: 0;
-      -webkit-transform: scale3d(0.3, 0.3, 0.3);
-      -ms-transform: scale3d(0.3, 0.3, 0.3);
-      -o-transform: scale3d(0.3, 0.3, 0.3);
-      transform: scale3d(0.3, 0.3, 0.3);
+      transform: scale(10);
     }
-
-    20% {
-      -webkit-transform: scale3d(1.1, 1.1, 1.1);
-      -ms-transform: scale3d(1.1, 1.1, 1.1);
-      -o-transform: scale3d(1.1, 1.1, 1.1);
-      transform: scale3d(1.1, 1.1, 1.1);
-    }
-
-    40% {
-      -webkit-transform: scale3d(0.9, 0.9, 0.9);
-      -ms-transform: scale3d(0.9, 0.9, 0.9);
-      -o-transform: scale3d(0.9, 0.9, 0.9);
-      transform: scale3d(0.9, 0.9, 0.9);
-    }
-
-    60% {
-      opacity: 1;
-      -webkit-transform: scale3d(1.03, 1.03, 1.03);
-      -ms-transform: scale3d(1.03, 1.03, 1.03);
-      -o-transform: scale3d(1.03, 1.03, 1.03);
-      transform: scale3d(1.03, 1.03, 1.03);
-    }
-
-    80% {
-      -webkit-transform: scale3d(0.97, 0.97, 0.97);
-      -ms-transform: scale3d(0.97, 0.97, 0.97);
-      -o-transform: scale3d(0.97, 0.97, 0.97);
-      transform: scale3d(0.97, 0.97, 0.97);
-    }
-
     100% {
-      opacity: 1;
-      -webkit-transform: scale3d(1, 1, 1);
-      -ms-transform: scale3d(1, 1, 1);
-      -o-transform: scale3d(1, 1, 1);
-      transform: scale3d(1, 1, 1);
+      transform: scale(1);
     }
   }
 

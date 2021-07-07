@@ -29,6 +29,7 @@ import { PaymentProvider } from '../payment/payment';
 import { ErrorLog } from '../../models/ErrorLog';
 import { OfferCupon } from '../../models/offerCupon';
 import { PrintProvider } from '../print/print';
+import { WaiterShift } from '../../models/waiterShift';
 
 @Injectable()
 export class TableProvider {
@@ -570,7 +571,7 @@ export class TableProvider {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando;
   }
 
-  registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, openingObservations?) {
+  registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, openingObservations?, waiter?) {
     //If Family exists update it, if not create it
     if (tableOpeningFamily) {
       return this.generalProvider.getServerTime().then(time => {
@@ -583,16 +584,16 @@ export class TableProvider {
     } else {
       if (bookId) {
         return this.orderProvider.getBookingOrders(bookId).then(res => {
-          return this.registerNewFamily(tableOpening, bookId, openingObservations, res ? this.checkIfActiveBookingOrders(res) : false);
+          return this.registerNewFamily(tableOpening, bookId, openingObservations, res ? this.checkIfActiveBookingOrders(res) : false, waiter ? waiter : null);
         });
       } else {
-        return this.registerNewFamily(tableOpening, bookId, openingObservations, false);
+        return this.registerNewFamily(tableOpening, bookId, openingObservations, false, waiter ? waiter : null);
       }
     }
   }
 
-  registerNewFamily(tableOpening, bookId, openingObservations, hasActiveBookOrders) {
-    return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null, hasActiveBookOrders).then(res => {
+  registerNewFamily(tableOpening, bookId, openingObservations, hasActiveBookOrders, waiter?) {
+    return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null, hasActiveBookOrders, waiter ? waiter : null).then(res => {
       this.initializeAndAddNotification();
       this.notificationProvider.addSoundNotification(tableOpening.storeId, Enums.SoundNotificationType.TABLE_OPENED, null, tableOpening.tableNumberToShow ? tableOpening.tableNumberToShow : tableOpening.tableNumber);
       try {
@@ -881,7 +882,7 @@ export class TableProvider {
     });
   }
 
-  closedTablePush(tableOpening: TableOpening) {
+  closedTablePush(tableOpening: TableOpening, noOrders?: boolean, paymentId?: string) {
     this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
       tableId: tableOpening.id,
       tableNumber: tableOpening.tableNumber,
@@ -889,6 +890,8 @@ export class TableProvider {
       closedAt: tableOpening.closedAt,
       userName: tableOpening.userName,
       dismissed: false,
+      paymentId: paymentId ? paymentId : null,
+      noOrders: noOrders ? noOrders : false,
       storeId: tableOpening.storeId
     });
   }
@@ -956,7 +959,7 @@ export class TableProvider {
   // adds tableFamily reference to the user
   // ocuppies table in the store
   // sets the booking to assisted if necessary
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, openingObservations?: string, hasActiveBookOrders?) {
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, openingObservations?: string, hasActiveBookOrders?, waiter?) {
     tableOpening.totalToPay = 0;
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
@@ -974,7 +977,7 @@ export class TableProvider {
           }
           table.isBusy = true;
           table.hasMovement = true;
-          table.hasWaiter = table.assignedWaiter ? true : false;
+          table.hasWaiter = waiter ? true : false;
           await t.update(documentReference.ref, {
             tables: store.tables,
           })
@@ -1015,7 +1018,7 @@ export class TableProvider {
           tableOpeningFamily.activeGuestQuantity = 1;
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
-          tableOpeningFamily.waiter = table.assignedWaiter ? table.assignedWaiter : null;
+          tableOpeningFamily.waiter = waiter ? waiter: null;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
           await t.set(docRef, data2);

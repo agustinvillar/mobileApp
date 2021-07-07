@@ -170,9 +170,8 @@ export class CartPage {
       if (!swal.value) return;
 
       if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
-        this.isBooking ?
-          this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
-          this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART');
+        this.isBooking ? this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
+        (this.marketPlace ? this.analyticsProvider.logButtonClicked('mn_payOrderMarket', 'CART') : this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART'));
         this.confirmTA();        
       } else {
         await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);

@@ -200,7 +200,7 @@ export class StoreProvider {
     let menus;
     const db = firebase.firestore();
     const doc = db.collection('restoMenu').doc(storeId);
-    return new Promise((resolve, reject) => {
+    return new Promise<RestoMenu>((resolve, reject) => {
       doc.get().then(doc => {
         if (doc.data()) {
           menus = doc.data().restoMenu;
@@ -650,7 +650,7 @@ export class StoreProvider {
   getActiveCoupon(store: Store): OfferCupon {
     if (store.offerCupons) {
       for (const coupon of store.offerCupons) {
-        if (this.offerCuponProvider.isActive(coupon)) return coupon;
+        if (this.offerCuponProvider.isActive(coupon) && !coupon.genericCoupon) return coupon;
       }
     }
     return null;

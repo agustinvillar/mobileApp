@@ -23,63 +23,63 @@ export class RegisterPage {
   password: any;
   confirmPassword: any;
   name: any;
-  registerForm : FormGroup;
+  registerForm: FormGroup;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
-    public afAuth: AngularFireAuth, private platform: Platform, public formBuilder : FormBuilder, 
+    public afAuth: AngularFireAuth, private platform: Platform, public formBuilder: FormBuilder,
     private swalProvider: SwalProvider, private generalProvider: GeneralProvider, private analyticsProvider: AnalyticsProvider
   ) {
     this.registerForm = formBuilder.group({
-      'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-      'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
-      'confirmPassword' : new FormControl('', Validators.required),
-      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(namePattern)]))
+      'email': new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
+      'password': new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
+      'confirmPassword': new FormControl('', Validators.required),
+      'name': new FormControl('', Validators.compose([Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(namePattern)]))
     });
   }
 
-  isControlOk(name : string, typeError : string){
+  isControlOk(name: string, typeError: string) {
     let frmControl: AbstractControl = this.registerForm.get(name);
     return !frmControl.hasError(typeError);
   }
-  wasTouched(name : string){
+  wasTouched(name: string) {
     let frmControl: AbstractControl = this.registerForm.get(name);
     return frmControl.touched;
   }
-  ionViewDidEnter(){
-    this.platform.registerBackButtonAction(()=>{
+  ionViewDidEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
   }
 
-  validateForm(){
-    let controls : any  = this.registerForm.controls;
+  validateForm() {
+    let controls: any = this.registerForm.controls;
 
-    if(this.registerForm.valid){
+    if (this.registerForm.valid) {
       this.name = controls.name.value;
       this.password = controls.password.value;
       this.confirmPassword = controls.confirmPassword.value;
       this.email = controls.email.value;
 
-      if (this.password != this.confirmPassword){
+      if (this.password != this.confirmPassword) {
         throw "Las contraseñas no coinciden";
       }
     }
-    else if(!controls.name.valid){
-      if(controls.name.errors.required) throw "El nombre no puede ser vacío";
+    else if (!controls.name.valid) {
+      if (controls.name.errors.required) throw "El nombre no puede ser vacío";
       else throw "El nombre no es válido";
-    } 
+    }
     else if (!controls.email.valid) {
-      if(controls.email.errors.required) throw "El email no puede ser vacío";
+      if (controls.email.errors.required) throw "El email no puede ser vacío";
       else throw "El correo electrónico no es válido";
     }
-    else if(!controls.password.valid) {
-      if(controls.password.errors.pattern)
+    else if (!controls.password.valid) {
+      if (controls.password.errors.pattern)
         throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
-      if(controls.password.errors.required)
+      if (controls.password.errors.required)
         throw "Ingrese una contraseña";
     }
-    else if(!controls.confirmPassword.valid){
+    else if (!controls.confirmPassword.valid) {
       throw 'Ingrese su constraseña nuevamente';
     }
   }
@@ -92,7 +92,7 @@ export class RegisterPage {
       this.swalProvider.showInfo(error, 'error');
       return;
     }
-    
+
     this.loadingProvider.present('Cargando...');
     this.userProvider.isRegistering = true;
     this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
@@ -100,9 +100,10 @@ export class RegisterPage {
         this.loadingProvider.dismiss();
         // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
         // authData.sendEmailVerification();
-         this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
-        this.userProvider.getUserById(authData.user.uid).subscribe(user =>{
-          this.generalProvider.getServerTime().then(time =>{
+        this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
+        let sub = this.userProvider.getUserById(authData.user.uid).subscribe(user => {
+          sub.unsubscribe();
+          this.generalProvider.getServerTime().then(time => {
             user.id = authData.user.uid;
             user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
             this.userProvider.updateFromId(user);

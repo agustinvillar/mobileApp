@@ -116,6 +116,7 @@ import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
+import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -153,6 +154,7 @@ import { RecommendedItemsComponent } from '../components/recommendedItems/recomm
 import { PromosBannerComponent } from '../components/promosBanner/promosBanner';
 import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
+import { SkeletonBoxComponent } from '../components/skeleton/skeletonBox';
 import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 import { PrintProvider } from '../providers/print/print';
 
@@ -252,7 +254,9 @@ import { PrintProvider } from '../providers/print/print';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
-    PromoStoresPage
+    SkeletonBoxComponent,
+    PromoStoresPage,
+    SelectLocationPage
   ],
   imports: [
     HttpModule,
@@ -359,7 +363,9 @@ import { PrintProvider } from '../providers/print/print';
     PromosBannerComponent,
     EmptyListImgComponent,
     StoresListComponent,
-    PromoStoresPage
+    SkeletonBoxComponent,
+    PromoStoresPage,
+    SelectLocationPage
   ],
   providers: [
     LocationAccuracy,

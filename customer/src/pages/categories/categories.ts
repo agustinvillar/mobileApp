@@ -64,6 +64,7 @@ export class CategoriesPage {
   prevMenu: any;
   itemSubscription: Subscription;
   allItems: Array<Item>;
+  auxSubscription: Subscription;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -269,6 +270,8 @@ export class CategoriesPage {
 
   viewItem(item) {
     this.loadingProvider.present();
+    if(this.auxSubscription)
+      this.auxSubscription.unsubscribe();
     this.nav.push(ItemPage, {
       item: item,
       store: this.store,
@@ -294,7 +297,13 @@ export class CategoriesPage {
         }
       }
     });
-    this.events.subscribe('recommendedItemClick', item => this.viewItem(item));
+    this.events.subscribe('recommendedItemClick', item =>{
+      this.auxSubscription = this.itemProvider.get(item.itemId).subscribe((it)=>{
+        it.price = item.price;
+        it.discountCalculated = true;
+        this.viewItem(it);
+      })
+    });
     this.loadingProvider.present();
     this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
       let restoExist = res.find(sto => {

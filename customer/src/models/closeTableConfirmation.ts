@@ -6,4 +6,6 @@ export class CloseTableConfirmation{
     userName?: string;
     dismissed?: boolean;
     storeId?: string;
+    paymentId?: string;
+    noOrders?: boolean;
 }
