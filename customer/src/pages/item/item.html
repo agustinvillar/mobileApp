@@ -95,7 +95,12 @@
             [disabled]="quantity === 1"
             (click)="updatePriceTotal()"
           ></quantity-button>
-          <span class="quantity">{{ quantity }}</span>
+          <span
+            class="quantity"
+            [ngClass]="quantity > 0 ? 'color-primary' : 'color-dark-gray'"
+          >
+            {{ quantity }}
+          </span>
           <quantity-button
             [type]="quantityButtonType.plus"
             [(value)]="quantity"
@@ -162,6 +167,7 @@
                 <ion-row
                   *ngIf="option.selectMultiple && option.allowsRepetition"
                   class="bordered-row"
+                  [ngClass]="opt.qty > 0 ? 'color-primary' : ''"
                 >
                   <ion-col align-self-center>
                     <p class="main-info">{{opt.name}}</p>
@@ -187,7 +193,7 @@
                     ></quantity-button>
                     <span
                       class="quantity"
-                      [ngClass]="opt.qty > 0 ? 'color-primary' : ''"
+                      [ngClass]="opt.qty > 0 ? 'color-primary' : 'color-dark-gray'"
                     >
                       {{ opt.qty }}
                     </span>
