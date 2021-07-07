@@ -50,6 +50,7 @@ export class ItemPage {
   hasImage: boolean;
   priceTotal: number;
   isTable: boolean;
+  showRecommended: boolean = false;
   quantityButtonType = QuantityButtonType;
 
   constructor(
@@ -145,11 +146,6 @@ export class ItemPage {
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     this.events.unsubscribe('recommendedItemClick');
-  }
-
-  getPromotionsForItemCategory(categoryId) {
-    let cat = this.store.categoryStore.find((c) => c.id == categoryId);
-    return cat;
   }
 
   addCart() {
@@ -270,10 +266,6 @@ export class ItemPage {
       }
     }
     Number((this.priceTotal *= Number(this.quantity)).toFixed(2)).toFixed(2);
-  }
-
-  returnPriceTotal() {
-    return Number(this.priceTotal).toFixed(2);
   }
 
   // check si el plato sigue activo
@@ -401,7 +393,6 @@ export class ItemPage {
 
   checkOptionsRestrictions(option: ItemVariable) {
     let num;
-    let itemStr;
     option.selectMultiple
       ? option.fixedQty
         ? (num = option.fixedQty)
@@ -409,7 +400,7 @@ export class ItemPage {
         ? (num = option.selectMinQty)
         : (num = 1)
       : (num = 1);
-    itemStr = num > 1 ? 'items' : 'ítem';
+    const itemStr = num > 1 ? 'items' : 'ítem';
     let aux;
     if (
       (option.active == undefined || option.active) &&
