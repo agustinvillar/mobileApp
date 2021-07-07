@@ -210,6 +210,10 @@ export class PayTACheckoutPage {
   async payWithCoupon() {
     await this.checkCouponUse();
     try {
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingFinishPaymentCoupon', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TAFinishPaymentCoupon', 'PAY_TA_CHECKOUT');
       const paymentId: number = await this.paymentProvider.payWithCoupon({
         storeId: this.store.id,
         type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
@@ -218,8 +222,16 @@ export class PayTACheckoutPage {
         discountAmount: this.takeAwayOpening.discountAmmount
       });
       this.completeTakeAway(paymentId);
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingSuccessPayCoupon', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TASuccessPayCoupon', 'PAY_TA_CHECKOUT');
     } catch (e) {
       this.revertPayment();
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingDeclinedPayCoupon', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TADeclinedPayCoupon', 'PAY_TA_CHECKOUT');
     }
   }
 
@@ -232,7 +244,10 @@ export class PayTACheckoutPage {
       : this.takeAwayOpening.totalToPay + this.surcharge;
 
     total = this.takeAwayOpening.paySurcharge ? total : 0;
-
+    this.isBooking ? 
+    this.analyticsProvider.logButtonClicked('mn_bookingFinishPaymentCard', 'PAY_TA_CHECKOUT')
+    : 
+    this.analyticsProvider.logButtonClicked('mn_TAFinishPaymentCard', 'PAY_TA_CHECKOUT');
     const modal = this.paymentProvider.getPaymentModal({
       amount: total,
       type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
@@ -243,8 +258,16 @@ export class PayTACheckoutPage {
       offerCupons: [this.takeAwayOpening.offerCupon || null],
       discountAmount: this.takeAwayOpening.discountAmmount
     }, paymentId => {
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingSuccessPayCard', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TASuccessPayCard', 'PAY_TA_CHECKOUT');
       this.completeTakeAway(paymentId);
     }, () => {
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingDeclinedPayCard', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TADeclinedPayCard', 'PAY_TA_CHECKOUT');
       this.revertPayment();
     });
     modal.present();
