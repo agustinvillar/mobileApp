@@ -72,20 +72,22 @@ export class ItemPage {
         this.nav.pop();
       }
     });
-    this.loadingProvider.dismiss();
+
     this.store = this.navParams.get('store');
-    this.item = navParams.get('item');
+    this.item = this.navParams.get('item');
+    this.isBooking = this.navParams.get('isBooking');
+    this.bookingRef = this.navParams.get('bookingRef');
+    this.immediateTA = this.navParams.get('immediateTA');
+    this.marketPlace = this.navParams.get('market');
+    this.isTable = this.navParams.get('tableOpeningFamily');
+    this.isTakeAway = this.navParams.get('isTakeAway');
+
+    this.recommendedOptions['isTA'] = this.isTakeAway;
     this.hasImage = this.itemProvider.hasImage(this.item);
     this.itemOptions = this.commonCodeProvider.cloneArray(this.item.options);
     this.loadActiveOptionsAndQty();
-    this.isTakeAway = this.navParams.get('isTakeAway');
-    this.recommendedOptions['isTA'] = this.isTakeAway;
-    this.isBooking = navParams.get('isBooking');
-    this.bookingRef = navParams.get('bookingRef');
-    this.immediateTA = navParams.get('immediateTA');
-    this.marketPlace = navParams.get('market');
-    this.isTable = navParams.get('tableOpeningFamily');
     this.checkAvailableItem();
+
     this.subscription = this.storeProvider.storesSubject.subscribe((res) => {
       let restoExist = res.find((sto) => {
         return sto.id == this.store.id;
@@ -95,6 +97,7 @@ export class ItemPage {
         this.checkIfItsEditing(restoExist);
       }
     });
+
     if (this.bookingRef) {
       this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(
         (res) => {
@@ -109,6 +112,8 @@ export class ItemPage {
         }
       );
     }
+
+    this.loadingProvider.dismiss();
   }
 
   checkIfItsEditing(store) {
