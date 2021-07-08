@@ -18,6 +18,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { DEFAULT_AVATAR } from "../../providers/constants";
 import { INVALID_IMG_FORMAT, ERROR_IMG_UPLOAD, ERROR_CARD_REMOVAL, ERROR_TRY_AGAIN } from "../../providers/errors";
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-setting',
@@ -40,7 +41,7 @@ export class SettingPage {
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public logProvider: LogProvider, private loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, private analyticsProvider: AnalyticsProvider
   ) {
     events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu')
@@ -237,6 +238,7 @@ export class SettingPage {
   }
 
   addCard() {
+    this.analyticsProvider.logButtonClicked('mn_addCardSettings', 'SETTINGS');
     if (!this.cards || !this.cards.length) {
       setTimeout(() => {
         this.swalProvider.showCardAddInfo(() => {
