@@ -201,11 +201,17 @@ export class CloseTableCheckoutPage {
       let notis: any = res;
       for (let noti of notis) {
         if (noti.from === "cash") {
-          await this.swalProvider.showNotification(
-            noti.msg,
-            noti.type || 'info',
-            { confirmButtonText: 'volver' }
-          );
+          if(noti.msg == 'REC'){
+            await this.calculateTotalToPay();
+            this.payWithCash();
+          }
+          else{
+            await this.swalProvider.showNotification(
+              noti.msg,
+              noti.type || 'info',
+              { confirmButtonText: 'volver' }
+            );
+          }
           this.notificationUserProvider.deleteNotification(noti);
         }
       }
