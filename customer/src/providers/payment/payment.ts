@@ -28,6 +28,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OrderProvider } from '../order/order';
 import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class PaymentProvider {
@@ -45,7 +46,7 @@ export class PaymentProvider {
     public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
     private modalCtrl: ModalController, private orderProvider: OrderProvider, public swalProvider: SwalProvider,
-    public loadingProvider: LoadingProvider
+    public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider
     ) {
   }
 
@@ -115,8 +116,12 @@ export class PaymentProvider {
             payment.firstSixDigits = pay.Card.FirstSixDigits
             payment.lastFourDigits = pay.Card.LastFourDigits
           }
-          this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
+          this.afs.collection<Payment>('payments').add(payment).catch(err => { 
+            this.analyticsProvider.logButtonClicked('err_addPayment', 'PAYMENT_PROVIDER');
+            throw err; 
+          });
         }).catch(e => {
+          this.analyticsProvider.logButtonClicked('err_getPaymentInfo', 'PAYMENT_PROVIDER');
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
@@ -130,6 +135,7 @@ export class PaymentProvider {
         });
       });
     }).catch(e => {
+      this.analyticsProvider.logButtonClicked('err_getPaymentsFirebase', 'PAYMENT_PROVIDER');
     });
   }
 
@@ -168,7 +174,10 @@ export class PaymentProvider {
             })
           }).then(()=>{
             this.orderProvider.updateDiscounts(taOpening.id, payment.Discounts, payment.Amount);
-          }).catch(error => { throw error; })
+          }).catch(error => { 
+            this.analyticsProvider.logButtonClicked('err_addPayment', 'PAYMENT_PROVIDER');
+            throw error; 
+          })
         }).catch((e) => {
           const error: ErrorLog = {
             error: JSON.stringify(e),
@@ -202,6 +211,7 @@ export class PaymentProvider {
             entity: payment.type == Enums.PaymentOrderType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
           });
       }).catch(err => {
+        this.analyticsProvider.logButtonClicked('err_getPaymentItems', 'PAYMENT_PROVIDER');
         return reject(err);
       })
     })

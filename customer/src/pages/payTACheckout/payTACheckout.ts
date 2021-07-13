@@ -125,6 +125,7 @@ export class PayTACheckoutPage {
       if (this.cards && this.cards.length == 0)
         this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
     }).catch(err=>{
+      this.analyticsProvider.logButtonClicked('err_getCardsTACheckout', 'PAY_TA_CHECKOUT');
       this.cards = [];
     })
     if (this.isBooking) {
@@ -219,6 +220,7 @@ export class PayTACheckoutPage {
       });
       this.completeTakeAway(paymentId);
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_payWithCouponTA', 'PAY_TA_CHECKOUT');
       this.revertPayment();
     }
   }
@@ -362,6 +364,7 @@ export class PayTACheckoutPage {
         .present({ animate: false });
       this.backToStart();
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_completeTA', 'PAY_TA_CHECKOUT');
       await this.revertUsedCoupon();
       await this.modalCtrl
         .create(PaymentResultModalPage, { paymentAccepted: false })
@@ -491,6 +494,7 @@ export class PayTACheckoutPage {
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);
     } catch (error) {
+      this.analyticsProvider.logButtonClicked('err_setPromoCodeTA', 'PAY_TA_CHECKOUT');
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error, 'error');
     }
@@ -508,6 +512,7 @@ export class PayTACheckoutPage {
         this.selectCreditCard();
       this.loadingProvider.dismiss();
     } catch (error) {
+      this.analyticsProvider.logButtonClicked('err_unsetPromoCodeTA', 'PAY_TA_CHECKOUT');
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error, 'error');
     }
@@ -590,6 +595,7 @@ export class PayTACheckoutPage {
       const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
       if (cards !== false) this.cards = cards;
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_deleteCardTA', 'PAY_TA_CHECKOUT');
       this.swalProvider.showInfo(error.ERROR_CARD_REMOVAL, 'error');
       const errorLog: ErrorLog = {
         error: JSON.stringify(e),
@@ -612,6 +618,7 @@ export class PayTACheckoutPage {
       this.loadingDiscounts = true;
       this.discounts = await this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id);
     } catch(error) {
+      this.analyticsProvider.logButtonClicked('err_getDiscounts', 'PAY_TA_CHECKOUT');
       const errorLog: ErrorLog = {
         error: JSON.stringify(error),
         userId: this.user.email,
@@ -652,6 +659,7 @@ export class PayTACheckoutPage {
         takeAwayOpening: this.takeAwayOpening
       });
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_checkCouponUse', 'PAY_TA_CHECKOUT');
       this.swalProvider.showInfo(e, 'error');
       this.logError('checkCouponUse', e);
       this.takeAwayOpening.offerCupon = null;
@@ -668,6 +676,7 @@ export class PayTACheckoutPage {
         takeAwayOpening: this.takeAwayOpening
       });
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_revertUsedCoupon', 'PAY_TA_CHECKOUT');
       this.swalProvider.showInfo(e, 'error');
       this.logError('revertUsedCoupon', e);
     }

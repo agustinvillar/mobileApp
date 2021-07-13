@@ -182,8 +182,8 @@ export class CartPage {
           );    
         }
       }
-
     } catch(e) {
+      this.analyticsProvider.logButtonClicked('err_buy', 'CART') 
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e,

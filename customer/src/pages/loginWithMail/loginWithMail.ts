@@ -8,6 +8,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
 import { SwalProvider } from '../../providers/swal/swal';
 import { Subscription } from 'rxjs';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -24,7 +25,8 @@ export class LoginWithMailPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
     public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-    public settingsProvider: SettingsProvider, public modalCtrl: ModalController, private platform: Platform   
+    public settingsProvider: SettingsProvider, public modalCtrl: ModalController, private platform: Platform,
+    private analyticsProvider: AnalyticsProvider  
   ) {
       this.menuCtrl.swipeEnable(false);
       platform.registerBackButtonAction(()=>{
@@ -79,6 +81,7 @@ export class LoginWithMailPage {
       });
     }
     catch (error) {
+      this.analyticsProvider.logButtonClicked('err_loginWithEmail', 'LOGIN_WITH_EMAIL');
       this.swalProvider.showInfo(error, 'error');
     }
   }

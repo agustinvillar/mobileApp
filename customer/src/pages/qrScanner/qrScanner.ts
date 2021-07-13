@@ -5,6 +5,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { SEMI_BORDER_BOX_IMG } from '../../providers/constants';
 import { ERROR_ALLOW_CAMERA, ERROR_TRY_AGAIN } from '../../providers/errors';
 import { Platform } from 'ionic-angular/platform/platform';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -16,7 +17,7 @@ export class QrScannerPage {
 
   constructor(
     public viewCtrl: ViewController, private qrScanner: QRScanner, public swalProvider: SwalProvider,
-    public platform:Platform
+    public platform:Platform, private analyticsProvider: AnalyticsProvider
   ) {
     this.platform.registerBackButtonAction(() => {
        this.goBack();
@@ -38,6 +39,7 @@ export class QrScannerPage {
         this.openCameraSettings()
       }
     }).catch((e) => {
+      this.analyticsProvider.logButtonClicked('err_QRCameraScan', 'QR_SCANNER');
       console.log('Error: ', JSON.stringify(e));
       e.name === 'CAMERA_ACCESS_DENIED' ?
         this.openCameraSettings() :

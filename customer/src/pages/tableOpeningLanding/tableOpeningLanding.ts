@@ -33,6 +33,7 @@ import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -73,7 +74,7 @@ export class TableOpeningLandingPage {
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider,
     public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider,
-    public settingsProvider: SettingsProvider
+    public settingsProvider: SettingsProvider, private analyticsProvider: AnalyticsProvider
   ) { }
 
   ionViewWillEnter() {
@@ -107,6 +108,7 @@ export class TableOpeningLandingPage {
             }
           }
         } catch (err) {
+          this.analyticsProvider.logButtonClicked('err_enteringTableOpening', 'TABLE_OPENING_LANDING');
           console.log('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
@@ -141,6 +143,7 @@ export class TableOpeningLandingPage {
             this.nav.setRoot(LandingPage);
           }
         } catch (err) {
+          this.analyticsProvider.logButtonClicked('err_enteringTableOpening', 'TABLE_OPENING_LANDING');
           console.log('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
@@ -160,6 +163,7 @@ export class TableOpeningLandingPage {
             this.initializeCountItems();
           }
         } catch (err) {
+          this.analyticsProvider.logButtonClicked('err_enteringTableOpening', 'TABLE_OPENING_LANDING');
           console.log('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
@@ -167,6 +171,7 @@ export class TableOpeningLandingPage {
       this.subscriptions.push(orderSub);
       this.checkStoreCoupons();
     } catch (err) {
+      this.analyticsProvider.logButtonClicked('err_enteringTableOpening', 'TABLE_OPENING_LANDING');
       console.log('error', err);
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
     }
@@ -316,6 +321,7 @@ export class TableOpeningLandingPage {
       this.tableOpened.totalToPay = 0;
       await this.executeCloseTableTransaction();
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_closeTableWithoutOrders', 'TABLE_OPENING_LANDING');
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
     this.loadingProvider.dismiss();
@@ -392,6 +398,7 @@ export class TableOpeningLandingPage {
         this.loadingProvider.present();
         await this.addCouponToTable(this.storeActiveCoupon);
       } catch (error) {
+        this.analyticsProvider.logButtonClicked('err_addTableCoupon', 'TABLE_OPENING_LANDING');
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error, 'error');
       }
@@ -425,6 +432,7 @@ export class TableOpeningLandingPage {
         });
         await this.addCouponToTable(validCoupon);
       } catch (error) {
+        this.analyticsProvider.logButtonClicked('err_addTableCoupon', 'TABLE_OPENING_LANDING');
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error, 'error');
       }

@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ERROR_CARD_REMOVAL } from '../../providers/errors';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-cards',
@@ -29,7 +30,7 @@ export class CardsPage {
     public nav: NavController, public viewCtrl: ViewController, public mercadoPagoProvider: MercadoPagoProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
     private alertCtrl: AlertController, public generalProvider: GeneralProvider, public logProvider: LogProvider, 
-    public platform: Platform, public swalProvider: SwalProvider
+    public platform: Platform, public swalProvider: SwalProvider, private analyticsProvider: AnalyticsProvider
     ) {
     this.init();
   }
@@ -56,6 +57,7 @@ export class CardsPage {
 
         this.loadingProvider.dismiss();
       }).catch(e => {
+        this.analyticsProvider.logButtonClicked('err_MPGetCards', 'CARDS') 
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
@@ -89,6 +91,7 @@ export class CardsPage {
             this.loadingProvider.dismiss();
           }).catch(e => {
             this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
+            this.analyticsProvider.logButtonClicked('err_deleteCard', 'CARDS') 
             this.loadingProvider.dismiss();
             const error: ErrorLog = {
               error: JSON.stringify(e),

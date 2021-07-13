@@ -232,6 +232,7 @@ export class CloseTableCheckoutPage {
             }
             if (!cardStillExists) this.cards = cards;
           }).catch(err=>{
+            this.analyticsProvider.logButtonClicked('err_getCardsCloseTable', 'CLOSE_TABLE_CHECKOUT') 
             this.cards = [];
           })
         }
@@ -360,6 +361,7 @@ export class CloseTableCheckoutPage {
       this.paymentApproved(paymentId);
 
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_zeroPaymentErrorCloseTable', 'CLOSE_TABLE_CHECKOUT') 
       if (e === 'ZERO_PAYMENT_ERROR') throw (e);
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
@@ -410,7 +412,7 @@ export class CloseTableCheckoutPage {
         tableOpeningFamily: tableFamily,
         rut: this.rut,
         paymentId: paymentId
-      });
+      }); 
       this.srIntegrationProvider.checkSoftRestCCPayment({
         store: this.store,
         tableOpening: this.tableOpening,
@@ -425,6 +427,7 @@ export class CloseTableCheckoutPage {
       }
       this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);   
     } catch(e) {
+      this.analyticsProvider.logButtonClicked('err_closeTableTransaction', 'CLOSE_TABLE_CHECKOUT');
       this.logError(e, 'executeCloseTableTransaction L186', paymentId);
       this.resumeListeningToSubscription();      
     }
@@ -503,8 +506,14 @@ export class CloseTableCheckoutPage {
       } catch (e) {
         this.loadingProvider.dismiss();
         this.commonCodeProvider.buttonClickedFalse();
-        if (e != 'VALIDATION_FAILED') this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
-        if (e) this.logError(e, 'closeTable CT493', this.tableOpening);
+        if (e != 'VALIDATION_FAILED'){
+          this.analyticsProvider.logButtonClicked('err_closeTableValidation', 'CLOSE_TABLE_CHECKOUT');
+          this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+        } 
+        if (e){
+          this.logError(e, 'closeTable CT493', this.tableOpening);
+          this.analyticsProvider.logButtonClicked('err_closeTable', 'CLOSE_TABLE_CHECKOUT');
+        } 
       }
     })
   }
@@ -566,6 +575,7 @@ export class CloseTableCheckoutPage {
       await this.loadingProvider.dismiss();
       this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_setPromoCode', 'CLOSE_TABLE_CHECKOUT');
       await this.loadingProvider.dismiss();
       e.error && e.error.Message ?
         this.swalProvider.showInfo(e.error.Message, 'error') :
@@ -608,6 +618,7 @@ export class CloseTableCheckoutPage {
 
       this.calculatingTotal = false;
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_calculateTotalToPay', 'CLOSE_TABLE_CHECKOUT');
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
       if (e) this.logError(e, 'calculateTotalToPay CTP124', this.tableOpening);
       await this.nav.pop();
@@ -629,6 +640,7 @@ export class CloseTableCheckoutPage {
       await this.calculateTotalToPay();
       await this.loadingProvider.dismiss();
     } catch (error) {
+      this.analyticsProvider.logButtonClicked('err_unsetPromoCode', 'CLOSE_TABLE_CHECKOUT');
       await this.loadingProvider.dismiss();
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
@@ -683,6 +695,7 @@ export class CloseTableCheckoutPage {
       const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
       if (cards !== false) this.cards = cards;
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_deleteCardCloseTable', 'CLOSE_TABLE_CHECKOUT');
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       this.logError(e, 'deleteCard L97', null);
     }

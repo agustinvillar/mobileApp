@@ -16,7 +16,4 @@ export class AnalyticsProvider {
       this.firebaseAnalytics.logEvent(action, {page: pageName})
     }
   }
-
-
-
 }

@@ -610,6 +610,7 @@ export class HomePage {
         let userLocation = await this.geolocation.getCurrentPosition();
         this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
       } catch (e) {
+        this.analyticsProvider.logButtonClicked('err_calculateDistance', 'HOME');
         this.loadingProvider.dismiss();
         this.events.publish('checkLocationEvent');
       }
@@ -1290,6 +1291,7 @@ export class HomePage {
           long: userLocation.coords.longitude
         }
       } catch (e) {
+        this.analyticsProvider.logButtonClicked('err_getUserCurrentPosition', 'HOME');
         this.loadingProvider.dismiss();
         this.events.publish('checkLocationEvent');
       }
@@ -1446,6 +1448,7 @@ export class HomePage {
       const store: Store = await this.storeProvider.getStoreById(item.storeId);
       this.seeDetails(store);
     } catch (err) {
+      this.analyticsProvider.logButtonClicked('err_goToRecommendedStore', 'HOME');
       this.swalProvider.showInfo(err, 'error');
     }
   }

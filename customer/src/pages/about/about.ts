@@ -332,6 +332,7 @@ export class AboutPage {
           this.menu.length == 0 ? await this.loadTraditionalMenu() : this.loadingProvider.dismiss();
           this.prevMenu = this.filteredMenu;
         } catch (err) {
+          this.analyticsProvider.logButtonClicked('err_loadCustomMenuAbout', 'ABOUT') 
           await this.loadTraditionalMenu();
         }
       } else {

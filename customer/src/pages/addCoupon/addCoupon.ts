@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-addCoupon',
@@ -29,7 +30,7 @@ export class AddCouponPage {
     public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform,
     public offerCuponProvider: OfferCuponProvider, public menuCtrl: MenuController, public nav: NavController,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public navParams: NavParams
+    public navParams: NavParams, private analyticsProvider: AnalyticsProvider
   ) {
     let sub = this.offerCuponProvider.getCouponsSubject().subscribe(coupons => this.offerCupons = coupons);
     this.subscriptions.push(sub);
@@ -58,6 +59,7 @@ export class AddCouponPage {
       this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);
       this.nav.pop();
     } catch (error) {
+      this.analyticsProvider.logButtonClicked('err_addCoupon', 'ADD_COUPON') 
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error, 'error');
     }

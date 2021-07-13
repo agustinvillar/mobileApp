@@ -16,6 +16,7 @@ import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { UpdateType } from '../../providers/enums';
 import { ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_WRONG_STORE_COUPON, ERROR_INVALID_CODE_TYPE } from '../errors';
 import { API_URL } from '../constants';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class OfferCuponProvider {
@@ -26,7 +27,7 @@ export class OfferCuponProvider {
 
   constructor(
     public afs: AngularFirestore, public generalProvider: GeneralProvider, public http: HttpClient,
-    public logProvider: LogProvider
+    public logProvider: LogProvider, private analyticsProvider: AnalyticsProvider
   ) {
     this.offerCuponsCollection = this.afs.collection<OfferCupon>(
       'offerCupons',
@@ -164,6 +165,7 @@ export class OfferCuponProvider {
       return this.http.post<any>(url, body, options).toPromise();
       
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_APIupdateCoupon', 'OFFER_COUPON_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e.toString(),

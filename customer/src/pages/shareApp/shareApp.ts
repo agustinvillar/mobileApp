@@ -8,6 +8,7 @@ import { User } from '../../models/user';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -24,7 +25,8 @@ export class ShareAppPage {
   public uri: string = 'https://comemosya.firebaseapp.com.';
   constructor(
     public loadingProvider: LoadingProvider, public platform: Platform, public logProvider: LogProvider,
-    public userProvider: UserProvider, public generalProvider: GeneralProvider
+    public userProvider: UserProvider, public generalProvider: GeneralProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.subscription = userProvider.getCurrent().subscribe(user => {
       this.user = user;
@@ -43,6 +45,7 @@ export class ShareAppPage {
                 console.log('Shared via Email');
               })
               .catch((e) => {
+                this.analyticsProvider.logButtonClicked('err_shareAppViaEmail', 'SHARE_APP');
                 const error: ErrorLog = {
                   error: JSON.stringify(e),
                   userId: this.user.email,
@@ -56,6 +59,7 @@ export class ShareAppPage {
               });
           })
           .catch(e => {
+            this.analyticsProvider.logButtonClicked('err_shareAppViaEmail', 'SHARE_APP');
             this.loadingProvider.dismiss();
             const error: ErrorLog = {
               error: JSON.stringify(e),
@@ -101,6 +105,7 @@ export class ShareAppPage {
             this.loadingProvider.dismiss();
           })
           .catch(e => {
+            this.analyticsProvider.logButtonClicked('err_shareAppViaInstragram', 'SHARE_APP');
             this.loadingProvider.dismiss();
             const error: ErrorLog = {
               error: JSON.stringify(e),
@@ -129,6 +134,7 @@ export class ShareAppPage {
             this.loadingProvider.dismiss();
           })
           .catch(e => {
+            this.analyticsProvider.logButtonClicked('err_shareAppViaPicker', 'SHARE_APP');
             this.loadingProvider.dismiss();
             const error: ErrorLog = {
               error: JSON.stringify(e),
@@ -159,6 +165,7 @@ export class ShareAppPage {
                 console.log('Shared via Twitter');
               })
               .catch(e => {
+                this.analyticsProvider.logButtonClicked('err_shareAppViaTwitter', 'SHARE_APP');
                 const error: ErrorLog = {
                   error: JSON.stringify(e),
                   userId: this.user.email,
@@ -173,6 +180,7 @@ export class ShareAppPage {
           });
       })
       .catch(e => {
+        this.analyticsProvider.logButtonClicked('err_shareAppViaTwitter', 'SHARE_APP');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
