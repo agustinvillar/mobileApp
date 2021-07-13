@@ -112,5 +112,18 @@ $ionic-padding: 5px;
         }
       }
     }
+
+    &.flex-div {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+
+      .container-card {
+        margin-bottom: 0;
+        &.full-height {
+          flex: 1;
+        }
+      }
+    }
   }
 }

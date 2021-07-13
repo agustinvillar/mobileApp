@@ -10,7 +10,7 @@
   forceOverscroll="false"
   class="new-design-content"
 >
-  <div class="main-div">
+  <div class="main-div flex-div">
     <div
       *ngIf="hasImage"
       (click)="viewItemPhoto(item.resizedThumbnail)"
@@ -240,7 +240,7 @@
     </ng-container>
 
     <!-- comments -->
-    <ion-card class="container-card narrow">
+    <ion-card class="container-card narrow full-height">
       <ion-row>
         <ion-col>
           <h3>Comentarios</h3>
