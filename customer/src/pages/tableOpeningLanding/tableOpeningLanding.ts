@@ -340,7 +340,7 @@ export class TableOpeningLandingPage {
     this.countItems = 0;
     if (this.tableOpened.orders) {
       this.tableOpened.orders.forEach(order => {
-        if (order.items && order.status != Enums.orderStatus.Cancelado) {
+        if (order.items && order.status != Enums.orderStatus.Cancelado && order.status != Enums.orderStatus.Reembolsado) {
           order.items.forEach(item => {
             this.countItems += item.quantity;
           });

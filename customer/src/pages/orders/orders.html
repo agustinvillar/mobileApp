@@ -45,7 +45,7 @@
     <div *ngFor="let order of filteredOrders" class="order-cards">
       <ion-card>
         <ion-card-header
-          *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && order.status != orderStatus.Servido && order.status != orderStatus.Servido && !isBooking && !isTable "
+          *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && order.status != orderStatus.Reembolsado && order.status != orderStatus.Servido && order.status != orderStatus.Servido && !isBooking && !isTable "
           text-center color="white" class="background-primary">
           <ion-item>
             retirar pedido a las {{ order.takeAwayHour }}
@@ -61,7 +61,7 @@
           </ion-item>
         </ion-card-header>
         <ion-card-header
-          *ngIf="orderFilter == filters.restaurant && order.status != orderStatus.Cancelado && order.orderType == orderTypes.Reserva && !isBooking"
+          *ngIf="orderFilter == filters.restaurant && order.status != orderStatus.Cancelado && order.status != orderStatus.Reembolsado && order.orderType == orderTypes.Reserva && !isBooking"
           text-center color="white" class="background-primary">
           <ion-item>
             Reserva para el {{ order.orderDate | datePipe: 'DD-MM-YYYY HH:mm' }}
@@ -72,6 +72,13 @@
           class="background-cancelada">
           <ion-item>
             orden cancelada
+            <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right (click)="deleteOrder(order)">
+          </ion-item>
+        </ion-card-header>
+        <ion-card-header *ngIf="order.status == orderStatus.Reembolsado" text-center color="white"
+          class="background-reembolsada">
+          <ion-item>
+            orden reembolsada
             <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right (click)="deleteOrder(order)">
           </ion-item>
         </ion-card-header>
