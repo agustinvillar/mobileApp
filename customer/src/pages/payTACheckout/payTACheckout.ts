@@ -211,6 +211,10 @@ export class PayTACheckoutPage {
   async payWithCoupon() {
     await this.checkCouponUse();
     try {
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingFinishPaymentCoupon', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TAFinishPaymentCoupon', 'PAY_TA_CHECKOUT');
       const paymentId: number = await this.paymentProvider.payWithCoupon({
         storeId: this.store.id,
         type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
@@ -219,9 +223,17 @@ export class PayTACheckoutPage {
         discountAmount: this.takeAwayOpening.discountAmmount
       });
       this.completeTakeAway(paymentId);
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingSuccessPayCoupon', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TASuccessPayCoupon', 'PAY_TA_CHECKOUT');
     } catch (e) {
       this.analyticsProvider.logButtonClicked('err_payWithCouponTA', 'PAY_TA_CHECKOUT');
       this.revertPayment();
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingDeclinedPayCoupon', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TADeclinedPayCoupon', 'PAY_TA_CHECKOUT');
     }
   }
 
@@ -234,7 +246,10 @@ export class PayTACheckoutPage {
       : this.takeAwayOpening.totalToPay + this.surcharge;
 
     total = this.takeAwayOpening.paySurcharge ? total : 0;
-
+    this.isBooking ? 
+    this.analyticsProvider.logButtonClicked('mn_bookingFinishPaymentCard', 'PAY_TA_CHECKOUT')
+    : 
+    this.analyticsProvider.logButtonClicked('mn_TAFinishPaymentCard', 'PAY_TA_CHECKOUT');
     const modal = this.paymentProvider.getPaymentModal({
       amount: total,
       type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
@@ -245,8 +260,16 @@ export class PayTACheckoutPage {
       offerCupons: [this.takeAwayOpening.offerCupon || null],
       discountAmount: this.takeAwayOpening.discountAmmount
     }, paymentId => {
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingSuccessPayCard', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TASuccessPayCard', 'PAY_TA_CHECKOUT');
       this.completeTakeAway(paymentId);
     }, () => {
+      this.isBooking ? 
+      this.analyticsProvider.logButtonClicked('mn_bookingDeclinedPayCard', 'PAY_TA_CHECKOUT')
+      : 
+      this.analyticsProvider.logButtonClicked('mn_TADeclinedPayCard', 'PAY_TA_CHECKOUT');
       this.revertPayment();
     });
     modal.present();
@@ -522,6 +545,8 @@ export class PayTACheckoutPage {
     const modal = this.paymentProvider.getAddCardModal(this.store);
     if(this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
       this.analyticsProvider.logButtonClicked('mn_addCardGP', 'PAY_TA_CHECKOUT');
+    else 
+      this.analyticsProvider.logButtonClicked('mn_addCardMP', 'PAY_TA_CHECKOUT');
     modal.onDidDismiss(data => {
       if (data && data.cards) {
         this.cards = data.cards;

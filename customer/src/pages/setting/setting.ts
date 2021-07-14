@@ -242,6 +242,7 @@ export class SettingPage {
   }
 
   addCard() {
+    this.analyticsProvider.logButtonClicked('mn_addCardSettings', 'SETTINGS');
     if (!this.cards || !this.cards.length) {
       setTimeout(() => {
         this.swalProvider.showCardAddInfo(() => {

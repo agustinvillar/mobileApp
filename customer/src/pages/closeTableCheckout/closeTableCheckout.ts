@@ -369,7 +369,7 @@ export class CloseTableCheckoutPage {
 
   async payWithCreditCard() {
     await this.paymentFlowStart();
-
+    this.analyticsProvider.logButtonClicked('mn_tableFinishPaymentCard', 'CLOSE_TABLE_CHECKOUT');
     const modal = this.paymentProvider.getPaymentModal({
       amount: this.payAmount(),
       type: PaymentOrderType.TABLE_OPENING,
@@ -381,8 +381,10 @@ export class CloseTableCheckoutPage {
       offerCupons: this.paymentCoupons,
       discountAmount: this.getofferCouponDiscount()
     }, paymentId => {
+      this.analyticsProvider.logButtonClicked('mn_tableSuccessPayCard', 'CLOSE_TABLE_CHECKOUT');
       this.paymentApproved(paymentId);
     }, () => {
+      this.analyticsProvider.logButtonClicked('mn_tableDeclinedPayCard', 'CLOSE_TABLE_CHECKOUT');
       this.paymentDeclined();
     });
     modal.present();
@@ -391,9 +393,15 @@ export class CloseTableCheckoutPage {
   async payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
     this.stopListeningToSubscription();
+    this.analyticsProvider.logButtonClicked('mn_tableFinishPaymentCash', 'CLOSE_TABLE_CHECKOUT');
     await this.tableProvider.transactionConfirmationCash(this.tableOpening, this.famOrders, isPOS);
     this.commonCodeProvider.buttonClickedFalse();
-    if (!this.tableOpening.confirmationCash) this.resumeListeningToSubscription();
+    if (!this.tableOpening.confirmationCash){
+      this.resumeListeningToSubscription();
+      this.analyticsProvider.logButtonClicked('mn_tableDeclinedPayCash', 'CLOSE_TABLE_CHECKOUT');
+    }
+    else
+      this.analyticsProvider.logButtonClicked('mn_tableSuccessPayCash', 'CLOSE_TABLE_CHECKOUT');
   }
 
   async executeCloseTableTransaction(paymentId) {
@@ -748,6 +756,8 @@ export class CloseTableCheckoutPage {
     const modal = this.paymentProvider.getAddCardModal(this.store);
     if(this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
       this.analyticsProvider.logButtonClicked('mn_addCardGP', 'CLOSE_TABLE_CHECKOUT');
+    else 
+      this.analyticsProvider.logButtonClicked('mn_addCardMP', 'PAY_TA_CHECKOUT');
     modal.onDidDismiss(data => {
       if (data && data.cards) {
         this.cards = data.cards;
