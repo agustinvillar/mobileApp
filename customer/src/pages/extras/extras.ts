@@ -12,6 +12,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LogProvider } from '../../providers/log/log';
 import { SwalProvider } from '../../providers/swal/swal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-extras',
@@ -31,7 +32,8 @@ export class ExtrasPage {
   constructor(
     private nav: NavController, private navParams: NavParams, private viewCtrl: ViewController,
     private swalProvider: SwalProvider, private cartProvider: CartProvider, 
-    private commonCodeProvider: CommonCodeProvider, private logProvider: LogProvider
+    private commonCodeProvider: CommonCodeProvider, private logProvider: LogProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.extras = this.navParams.get('extras');
     this.tableOpening = this.navParams.get('tableOpening');
@@ -77,6 +79,7 @@ export class ExtrasPage {
       }
 
     } catch(e) {
+      this.analyticsProvider.logButtonClicked('err_addExtraOnTable', 'EXTRAS');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.tableOpening ? this.tableOpening.userId : null,

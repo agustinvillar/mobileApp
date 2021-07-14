@@ -292,6 +292,7 @@ export class MyApp {
           this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
+          this.analyticsProvider.logButtonClicked('err_tryToAuthenticate', 'APP_COMPONENTS') 
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: authData && authData.email ? authData.email : null,
@@ -381,6 +382,7 @@ export class MyApp {
           try {
             this.msgService.initializeFirebase(user.id);
           } catch (e) {
+            this.analyticsProvider.logButtonClicked('err_initializeFirebase', 'APP_COMPONENTS') 
           }
 
           if (this.firstLoad) {
@@ -417,6 +419,7 @@ export class MyApp {
                 })
               });
             } catch (e) {
+              this.analyticsProvider.logButtonClicked('err_firstLoad', 'APP_COMPONENTS') 
               const error: ErrorLog = {
                 error: JSON.stringify(user),
                 page: "app.component",
@@ -524,7 +527,7 @@ export class MyApp {
     setTimeout(async () => {
       try {
         await this.setUserLocationData(user);
-      } catch (error) { }
+      } catch (error) { this.analyticsProvider.logButtonClicked('err_setUserLocation', 'APP_COMPONENTS')  }
     }, time);
   }
 
@@ -820,6 +823,7 @@ export class MyApp {
             this.subscribeToPushNotifications();
           })
           .catch(e => {
+            this.analyticsProvider.logButtonClicked('err_initializeFirebaseIOS', 'APP_COMPONENTS') 
             const error: ErrorLog = {
               error: JSON.stringify(e),
               userId: this.user.email,

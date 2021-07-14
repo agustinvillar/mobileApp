@@ -25,6 +25,7 @@ import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { RestoMenuByType } from '../../models/restoMenuByType';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -72,7 +73,8 @@ export class CategoriesPage {
     public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider, private swalProvider: SwalProvider,
     public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider,
-    public bookingProvider: BookingProvider, public events: Events, private modalCtrl: ModalController
+    public bookingProvider: BookingProvider, public events: Events, private modalCtrl: ModalController,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
@@ -174,6 +176,7 @@ export class CategoriesPage {
           this.menu.length == 0 ? await this.loadTraditionalMenu() : this.hideLoader();
           this.prevMenu = this.menu;
         } catch (err) {
+          this.analyticsProvider.logButtonClicked('err_loadCustomMenu', 'CATEGORIES') 
           await this.loadTraditionalMenu();
         }
       } else {

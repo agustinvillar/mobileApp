@@ -13,6 +13,7 @@ import {
   AbstractControl,
 } from '@angular/forms';
 import { LogProvider } from '../../providers/log/log';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-pay-geo-pay',
@@ -31,7 +32,8 @@ export class PayGeoPayPage extends PayPage {
     public navParams: NavParams,
     private geopay: GeoPayProvider,
     public formBuilder: FormBuilder,
-    public logProvider: LogProvider
+    public logProvider: LogProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     super(loadingProvider, viewCtrl, navParams);
 
@@ -68,6 +70,7 @@ export class PayGeoPayPage extends PayPage {
           this.approved(paymentId);
         })
         .catch((e) => {
+          this.analyticsProvider.logButtonClicked('err_paymentRejectedGeoPay', 'PAY_GEOPAY');
           let error = {
             error: JSON.stringify(e),
             type: 'geoPay button',
@@ -77,6 +80,7 @@ export class PayGeoPayPage extends PayPage {
           this.rejected();
         });
     } catch (err) {
+      this.analyticsProvider.logButtonClicked('err_paymentErrorGeoPay', 'PAY_GEOPAY');
       console.log('payment error', err);
       let error = {
         error: JSON.stringify(err),
