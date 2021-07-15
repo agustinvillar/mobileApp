@@ -1,0 +1,21 @@
+quantity-button {
+  .button {
+    font-family: Poppins;
+    font-size: 2.6rem;
+    font-weight: normal;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    margin: 0;
+
+    &:disabled {
+      background-color: color($colors, dark-gray);
+    }
+
+    .button-inner {
+      .padding-poppins {
+        padding-left: 12.5%;
+      }
+    }
+  }
+}

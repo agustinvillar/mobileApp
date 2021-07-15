@@ -9,7 +9,6 @@ const IMGS_FOLDER = 'assets/img';
 export let DEFAULT_AVATAR = `${IMGS_FOLDER}/profile_image.svg`;
 export let DEFAULT_STORE_LOGO = `${IMGS_FOLDER}/ionic.png`;
 export let DEFAULT_ITEM_THUMB = `${IMGS_FOLDER}/default-thumbnail.jpg`;
-export let DEFAULT_GALLERY_IMG = `${IMGS_FOLDER}/no_gallery_img.svg`;
 export let DEFAULT_CUSTOM_CAT_IMG = `${IMGS_FOLDER}/categories/plato_cubiertos.png`;
 export let DEFAULT_IMG_PLACEHOLDER = `${IMGS_FOLDER}/categories/imagen_de_carga.png`;
 export let SEMI_BORDER_BOX_IMG = `../${IMGS_FOLDER}/semi_border_box.svg`;
