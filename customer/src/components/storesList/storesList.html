@@ -111,8 +111,22 @@
                   {{ store.speciality }}
                 </ion-col>
               </ion-row>
+              
+              <ion-row *ngIf="store.cardDiscountToShow && store.cardDiscountToShow.discountPercent > 0" class="cards-promos-row">
+                <ion-col class="bank-promo-col">
+                  <ion-badge color="primary-light">
+                    <span *ngIf="store.activePromotion">-</span>{{ store.cardDiscountToShow.discountPercent }}%
+                    &nbsp;{{ store.cardDiscountToShow.issuer }}
+                  </ion-badge>
+                </ion-col>
 
-              <ion-row *ngIf="store.highestDiscount && store.highestDiscount.discountPercent > 0" class="cards-promos-row">
+                <ion-col class="cards-col">
+                    <img 
+                      [src]="'assets/img/' + store.cardDiscountToShow.acquirer.toLowerCase() + '.svg'"
+                    >
+                </ion-col>
+              </ion-row>
+              <ion-row *ngIf="store.highestDiscount && store.highestDiscount.discountPercent > 0 && (!store.cardDiscountToShow || store.cardDiscountToShow.discountPercent < 1)" class="cards-promos-row">
                 <ion-col class="bank-promo-col">
                   <ion-badge color="primary-light">
                     <span *ngIf="store.activePromotion">-</span>{{ store.highestDiscount.discountPercent }}%
