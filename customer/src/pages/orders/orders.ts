@@ -439,7 +439,7 @@ export class OrdersPage {
   async refundAndCancel(order) {
     try {
       await this.paymentProvider.refundByOrder(order.id);
-      await this.cancel(order, true);
+      await this.cancel(order);
       this.hideLoader();
     } catch (e) {
       this.hideLoader();
@@ -447,8 +447,8 @@ export class OrdersPage {
     }
   }
 
-  cancel(order: Order, refund?: boolean) {
-    return this.orderProvider.updateStatus(order.id, refund ? Enums.orderStatus.Reembolsado : Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(async () => {
+  cancel(order: Order) {
+    return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(async () => {
       this.store = await this.storeProvider.getStoreById(order.store.id);
       if (order.orderType !== Enums.orderType.Reserva) {
         if (order.orderType === Enums.orderType.Mesa) {
