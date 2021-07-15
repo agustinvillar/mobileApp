@@ -38,6 +38,7 @@ import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { RestoMenuByType } from '../../models/restoMenuByType';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-categories',
@@ -99,7 +100,8 @@ export class CategoriesPage {
     public categoryProvider: CategoryProvider,
     public bookingProvider: BookingProvider,
     public events: Events,
-    private modalCtrl: ModalController
+    private modalCtrl: ModalController,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
@@ -242,6 +244,10 @@ export class CategoriesPage {
             : this.hideLoader();
           this.prevMenu = this.menu;
         } catch (err) {
+          this.analyticsProvider.logButtonClicked(
+            'err_loadCustomMenu',
+            'CATEGORIES'
+          );
           await this.loadTraditionalMenu();
         }
       } else {

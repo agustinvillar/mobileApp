@@ -6,6 +6,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
 import { ErrorLog } from '../../models/ErrorLog';
 import { Subscription } from 'rxjs';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 declare var google;
@@ -22,7 +23,8 @@ export class StoreMapPage {
   subscription:Subscription;
 
   constructor(
-    private geolocation: Geolocation,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider
+    private geolocation: Geolocation,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.subscription = userProvider.getCurrent().subscribe(user =>{
       this.user = user;
@@ -43,6 +45,7 @@ export class StoreMapPage {
       this.loadMap(response);
     })
       .catch(e => {
+        this.analyticsProvider.logButtonClicked('err_getUserPositionStoreMap', 'STORE_MAP');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,

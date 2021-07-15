@@ -21,6 +21,7 @@ import { PhotoViewer } from '@ionic-native/photo-viewer';
 import { CartPage } from '../cart/cart';
 import { Market } from '../../models/market';
 import { QuantityButtonType } from '../../components/new-design/buttons/quantity-button/quantity-button';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-item',
@@ -65,7 +66,8 @@ export class ItemPage {
     public bookingProvider: BookingProvider,
     public loadingProvider: LoadingProvider,
     private commonCodeProvider: CommonCodeProvider,
-    public photoViewer: PhotoViewer
+    public photoViewer: PhotoViewer,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
@@ -178,6 +180,7 @@ export class ItemPage {
       );
       this.goToCart();
     } catch (error) {
+      this.analyticsProvider.logButtonClicked('err_addItemToCart', 'ITEM');
       let errorText = '';
       error == 'ErrorCart'
         ? (errorText = ERROR_CART_ADD_ITEM_STORE)

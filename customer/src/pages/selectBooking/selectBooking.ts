@@ -29,6 +29,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { BOOKING_JOIN_SUCCESS, REFUND_ERROR, SWAL_GIVE_BOOKING_AWAY, SWAL_BOOKING_JOIN, SWAL_BOOKING_CANCEL_ERROR } from '../../providers/errors';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 declare var cordova: any;
 
@@ -62,7 +63,7 @@ export class SelectBookingPage {
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider,
-    public notificationProvider: NotificationProvider
+    public notificationProvider: NotificationProvider, private analyticsProvider: AnalyticsProvider
   ) {
     this.loadingProvider.present('Cargando reservas...');
   }
@@ -250,6 +251,7 @@ export class SelectBookingPage {
 
             this.modalCtrl.create(ModalCancelledPage, { type: 'booking' }).present();
           } catch (e) {
+            this.analyticsProvider.logButtonClicked('err_cancelBooking', 'SELECT_BOOKING');
             this.swalProvider.showInfo(SWAL_BOOKING_CANCEL_ERROR, 'error');
           }
           this.loadingProvider.dismiss();
@@ -287,6 +289,7 @@ export class SelectBookingPage {
           this.showBookingCode(code);
         }
       } catch (e) {
+        this.analyticsProvider.logButtonClicked('err_shareBooking', 'SELECT_BOOKING');
         this.showCantCanelSwal();
       }
       this.loadingProvider.dismiss();
@@ -346,6 +349,7 @@ export class SelectBookingPage {
       );
       this.swalProvider.showInfo(BOOKING_JOIN_SUCCESS, 'success');
     } catch (err) {
+      this.analyticsProvider.logButtonClicked('err_joinBooking', 'SELECT_BOOKING');
       this.swalProvider.showInfo(err, 'error');
     }
     this.loadingProvider.dismiss();

@@ -7,6 +7,7 @@ import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from
 import { GeneralProvider } from '../../providers/API/general/general';
 import { passRegex } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-forgotPassword',
@@ -19,7 +20,8 @@ export class forgotPasswordPage {
 
   constructor(
     public userProvider: UserProvider, public nav: NavController, public formBuilder: FormBuilder,
-    public generalProvider: GeneralProvider, private swalProvider: SwalProvider
+    public generalProvider: GeneralProvider, private swalProvider: SwalProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
       let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       this.loginForm = formBuilder.group({
@@ -44,13 +46,12 @@ export class forgotPasswordPage {
         }
       });
       if (!swal.value) return;
-      
       try {
         await this.generalProvider.resetPassword(this.email, this.newPassword);
         this.swalProvider.showInfo('Por favor revise su email.', 'success', 1200, false);
         this.nav.setRoot(LoginPage);
-
       } catch(e) {
+        this.analyticsProvider.logButtonClicked('err_resetPassword', 'FORGOT_PASSWORD');
         const swal = await this.swalProvider.showGeneric({
           title: `¿Desea registrarse?`,
           lines: [e.error.Message],
@@ -64,7 +65,6 @@ export class forgotPasswordPage {
         if (!swal.value) return;
         this.nav.setRoot(RegisterPage);
       }
-      
     } catch(error) {
       this.swalProvider.showInfo(error, 'error');
     }

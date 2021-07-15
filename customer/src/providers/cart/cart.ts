@@ -27,6 +27,7 @@ import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { StoreProvider } from '../store/store';
 import { SwalProvider } from '../swal/swal';
 import { TableProvider } from '../table/table';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class CartProvider {
@@ -42,7 +43,8 @@ export class CartProvider {
     private generalProvider: GeneralProvider, private settingsProvider: SettingsProvider,
     private adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     private srIntegrationProvider: SRIntegrationProvider, 
-    private loadingProvider: LoadingProvider, private logProvider: LogProvider
+    private loadingProvider: LoadingProvider, private logProvider: LogProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.clearCart();
   }
@@ -364,6 +366,7 @@ export class CartProvider {
             "success"
           );
         } catch (e) {
+          this.analyticsProvider.logButtonClicked('err_confirmTableOrder', 'CART_PROVIDER');
           const error: ErrorLog = {
             error: JSON.stringify(e),
             extraData: e,
@@ -380,6 +383,7 @@ export class CartProvider {
         }
       }
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_confirmTableOrder', 'CART_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e,

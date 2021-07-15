@@ -211,7 +211,10 @@ export class BookingCreationPage {
           this.displayedDate = "";
         }
       });
-    }).catch(() => { this.loadingProvider.dismiss(); });
+    }).catch(() => { 
+      this.loadingProvider.dismiss(); 
+      this.analyticsProvider.logButtonClicked('err_calculateOpenDays', 'BOOKING_CREATION') 
+    });
   }
 
   calculateOpenDays(store: Store) {

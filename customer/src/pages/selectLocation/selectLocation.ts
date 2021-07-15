@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { ViewController } from 'ionic-angular';
 
 import { ErrorLog } from '../../models/ErrorLog';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
@@ -24,7 +25,8 @@ export class SelectLocationPage {
 
   constructor(
     private viewCtrl: ViewController, private swalProvider: SwalProvider, private loadingProvider: LoadingProvider, 
-    private logProvider: LogProvider, private userProvider: UserProvider, private settingsProvider: SettingsProvider
+    private logProvider: LogProvider, private userProvider: UserProvider, private settingsProvider: SettingsProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.locations = [
       {id: 1, city: 'Montevideo', department: 'Montevideo'},
@@ -50,6 +52,7 @@ export class SelectLocationPage {
       await this.loadingProvider.dismiss();
       this.viewCtrl.dismiss();
     } catch(e) {
+      this.analyticsProvider.logButtonClicked('err_setLocation', 'PAY_TA_CHECKOUT');
       await this.loadingProvider.dismiss();
       const error: ErrorLog = {
         error: JSON.stringify(e),

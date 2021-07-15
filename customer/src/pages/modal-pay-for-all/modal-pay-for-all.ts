@@ -13,6 +13,7 @@ import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES } from '../../providers/errors';
 import { PAY_FOR_ALL_CONFIRM } from '../../providers/messages';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-modal-pay-for-all',
@@ -34,7 +35,7 @@ export class ModalPayForAllPage {
     public userProvider: UserProvider, public viewCtrl: ViewController,
     public orderProvider: OrderProvider, public tableProvider: TableProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, private analyticsProvider: AnalyticsProvider
   ) {
     this.loaded = false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
@@ -120,6 +121,7 @@ export class ModalPayForAllPage {
         await this.tableProvider.transactionPayAll(this.tableOpening, true);
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
       } catch (error) {
+        this.analyticsProvider.logButtonClicked('err_payForAll', 'MODAL_PAY_FOR_ALL');
         this.swalProvider.showInfo(error, 'error');
         this.viewCtrl.dismiss();
         this.loadingProvider.dismiss();

@@ -17,6 +17,7 @@ import { LogProvider } from '../log/log';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { Store } from '../../models/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class OrderProvider {
@@ -32,7 +33,8 @@ export class OrderProvider {
   constructor(
     public afs: AngularFirestore, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, 
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider:CommonCodeProvider, 
-    public notificationProvider: NotificationProvider, public logProvider: LogProvider
+    public notificationProvider: NotificationProvider, public logProvider: LogProvider,
+    private analyticsProvider: AnalyticsProvider
   ) { 
   }
 
@@ -241,6 +243,7 @@ export class OrderProvider {
         }
       });
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_addOrderFamily', 'ORDER_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: data.openingId,

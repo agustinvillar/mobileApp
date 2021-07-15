@@ -7,12 +7,14 @@ import { Store } from '../../models/store';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class ApiStoreProvider {
 
   constructor(
-    private http: HttpClient, private generalProvider: GeneralProvider, public logProvider: LogProvider
+    private http: HttpClient, private generalProvider: GeneralProvider, public logProvider: LogProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {}
 
   async sendTableOpeningSR(store: Store, tableNumber: string | Number, tableCapacity: Number) {
@@ -38,6 +40,7 @@ export class ApiStoreProvider {
         function: "sendTableOpeningSR SRTO46",
         module: "mobileApp"
       }
+      this.analyticsProvider.logButtonClicked('err_APIsendTableOpeningToSR', 'API_STORE_PROVIDER');
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
@@ -60,7 +63,8 @@ export class ApiStoreProvider {
       };
       return this.http.post<any>(url, body, options).toPromise();
 
-    } catch(e) {        
+    } catch(e) {       
+      this.analyticsProvider.logButtonClicked('err_APIsendTableClosedSR', 'API_STORE_PROVIDER'); 
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "ApiStoreProvider",
@@ -101,7 +105,8 @@ export class ApiStoreProvider {
       };
       return this.http.post<any>(url, body, options).toPromise();
 
-    } catch(e) {        
+    } catch(e) {
+      this.analyticsProvider.logButtonClicked('err_APIsendOrderSR', 'API_STORE_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "ApiStoreProvider",
@@ -132,7 +137,8 @@ export class ApiStoreProvider {
       };
       return this.http.delete<any>(url, options).toPromise();
 
-    } catch(e) {        
+    } catch(e) {  
+      this.analyticsProvider.logButtonClicked('err_APIsendCancelOrderSR', 'API_STORE_PROVIDER');      
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "ApiStoreProvider",
@@ -169,7 +175,8 @@ export class ApiStoreProvider {
       };
       return this.http.post<any>(url, body, options).toPromise();
 
-    } catch(e) {        
+    } catch(e) {
+      this.analyticsProvider.logButtonClicked('err_APIsendCCPaymentSR', 'API_STORE_PROVIDER');     
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "ApiStoreProvider",

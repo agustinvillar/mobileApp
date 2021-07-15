@@ -29,6 +29,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { TableOpening } from '../../models/tableOpening';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -73,7 +74,8 @@ export class OrdersPage {
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public notificationProvider: NotificationProvider,
-    public itemProvider: ItemProvider, public srIntegrationProvider: SRIntegrationProvider
+    public itemProvider: ItemProvider, public srIntegrationProvider: SRIntegrationProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -442,6 +444,7 @@ export class OrdersPage {
       await this.cancel(order);
       this.hideLoader();
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_refundOrder', 'ORDERS');
       this.hideLoader();
       this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'error');
     }

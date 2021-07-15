@@ -33,6 +33,7 @@ import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
 import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 import { PaymentResultModalPage } from '../paymentResultModal/paymentResultModal';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -90,7 +91,7 @@ export class PageDebtCheckoutPage {
     public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
-    private settingsProvider: SettingsProvider
+    private settingsProvider: SettingsProvider, private analyticsProvider: AnalyticsProvider
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -192,6 +193,7 @@ export class PageDebtCheckoutPage {
           this.hideLoader();
         })
         .catch((e) => {
+          this.analyticsProvider.logButtonClicked('err_closeTableDebtCheckout', 'PAGE_DEBT_CHECKOUT');
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
@@ -352,6 +354,7 @@ export class PageDebtCheckoutPage {
       const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
       if (cards !== false) this.cards = cards;             
     } catch(e) {
+      this.analyticsProvider.logButtonClicked('err_deleteCardDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -407,6 +410,7 @@ export class PageDebtCheckoutPage {
       this.discounts = discounts;
       this.loadingDiscounts = false;
     }).catch(() => {
+      this.analyticsProvider.logButtonClicked('err_getDiscountsDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.loadingDiscounts = false;
     });
   }

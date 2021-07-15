@@ -440,6 +440,7 @@ export class AboutPage {
             : this.loadingProvider.dismiss();
           this.prevMenu = this.filteredMenu;
         } catch (err) {
+          this.analyticsProvider.logButtonClicked('err_loadCustomMenuAbout', 'ABOUT') 
           await this.loadTraditionalMenu();
         }
       } else {

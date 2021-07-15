@@ -7,11 +7,13 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { DateTime } from 'ionic-angular';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class GeoPayProvider implements IPaymentProvider {
 
-  constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider) {
+  constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider,
+    private analyticsProvider: AnalyticsProvider) {
 
   }
 
@@ -35,6 +37,7 @@ export class GeoPayProvider implements IPaymentProvider {
             }
             return resolve(response.Cards);
           }).catch(e => {
+            this.analyticsProvider.logButtonClicked('err_APIdeleteCardGP', 'GEO_PAY_PROVIDER');
             return reject(e);
           });
       });
@@ -52,6 +55,7 @@ export class GeoPayProvider implements IPaymentProvider {
           }
           return resolve(response.Cards);
         }).catch(e => {
+          this.analyticsProvider.logButtonClicked('err_APIgetCardsGP', 'GEO_PAY_PROVIDER');
           return reject(e);
         });
       } else {

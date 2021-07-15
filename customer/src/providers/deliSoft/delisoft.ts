@@ -6,11 +6,13 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { orderType, StoreIntegration } from '../enums'
 import { Store } from '../../models/store';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class DeliSoftProvider {
 
-    constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider) {
+    constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider,
+        private analyticsProvider: AnalyticsProvider) {
 
     }
 
@@ -35,7 +37,7 @@ export class DeliSoftProvider {
             return this.http.post<any>(url, body, options).toPromise();
 
         } catch (e) {
-
+            this.analyticsProvider.logButtonClicked('err_sendOrderDelisoft', 'DELISOFT_PROVIDER');
         }
     }
 
