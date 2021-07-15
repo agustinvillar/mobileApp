@@ -3,11 +3,12 @@ import firebase from 'firebase';
 import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
 import { AdminNotificationBadges } from '../../models/adminNotificationBadges';
 import * as Enums from '../enums';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 
 @Injectable()
 export class AdminNotificationBadgesProvider {
-  constructor(public afs: AngularFirestore) { }
+  constructor(public afs: AngularFirestore, private analyticsProvider: AnalyticsProvider) { }
 
   getDocumentReference(storeId: string): AngularFirestoreDocument<AdminNotificationBadges> {
     return this.afs.doc<AdminNotificationBadges>('notificationBadges/' + storeId);
@@ -31,7 +32,9 @@ export class AdminNotificationBadgesProvider {
           }
         })
     })
-    .catch(error => console.log("AddNotificationBooking Transaction failed: ", error));
+    .catch(error => {
+      console.log("AddNotificationBooking Transaction failed: ", error);
+    });
   }
 
   addNotificationOrder(storeId: string, type: string): Promise<void> {

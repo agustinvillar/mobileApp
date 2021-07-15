@@ -16,6 +16,7 @@ import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 declare var Mercadopago: any;
 
 @Component({
@@ -47,9 +48,9 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
     public formBuilder: FormBuilder, private swalProvider: SwalProvider, protected viewCtrl: ViewController, public http: HttpClient,
     public mercadoPagoProvider: MercadoPagoProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public platform: Platform
+    public platform: Platform, protected analyticsProvider: AnalyticsProvider
   ) {
-    super(viewCtrl, loadingProvider);
+    super(viewCtrl, loadingProvider, analyticsProvider);
     platform.registerBackButtonAction(() => {
       if(this.nav.canGoBack()){
         this.nav.pop();
@@ -269,6 +270,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.finish();
         this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
       }).catch(e => {
+        this.analyticsProvider.logButtonClicked('err_MPSaveCard', 'MP_CARD_ADD');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,

@@ -79,6 +79,7 @@ export class LandingPage {
           market: false
       });
     } catch (err) {
+      this.analyticsProvider.logButtonClicked('err_goToStoreByRecommended', 'LANDING');
       await this.loadingProvider.dismiss();
       this.swalProvider.showInfo(err, 'error');
     }

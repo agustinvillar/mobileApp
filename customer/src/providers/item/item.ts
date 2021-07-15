@@ -14,6 +14,7 @@ import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class ItemProvider {
@@ -27,7 +28,8 @@ export class ItemProvider {
 
   constructor(
     public afs: AngularFirestore, public storeProvider: StoreProvider,
-    public http: HttpClient, public logProvider: LogProvider
+    public http: HttpClient, public logProvider: LogProvider,
+    private analyticsProvider: AnalyticsProvider
   ) { }
 
   init() {
@@ -252,6 +254,7 @@ export class ItemProvider {
       .set("menooUser", menooUser.toString());
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
     } catch(err) {
+      this.analyticsProvider.logButtonClicked('err_APIgetHomeRecommended', 'ITEM_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(err),
         page: "ItemProvider",
@@ -274,6 +277,7 @@ export class ItemProvider {
       .set("storeId", store.id);
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
     } catch(err) {
+      this.analyticsProvider.logButtonClicked('err_APIgetStoreRecommended', 'ITEM_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(err),
         page: "ItemProvider",

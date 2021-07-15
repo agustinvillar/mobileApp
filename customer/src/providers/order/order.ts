@@ -1,23 +1,24 @@
-import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { Order } from "../../models/order";
-import moment from 'moment';
-import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
-import { OrderFamily } from '../../models/orderFamily';
-import { CartItem } from '../../models/cart-item';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
-import { StoreProvider } from '../store/store';
+import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
-import { CommonCodeProvider } from '../commonCode/commonCode';
-import { NotificationProvider } from '../notification/notification';
+import { CartItem } from '../../models/cart-item';
 import { ErrorLog } from '../../models/ErrorLog';
-import { LogProvider } from '../log/log';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { Order } from "../../models/order";
+import { OrderFamily } from '../../models/orderFamily';
 import { Store } from '../../models/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { AnalyticsProvider } from '../analytics/analytics';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import * as Enums from '../enums';
+import { LogProvider } from '../log/log';
+import { NotificationProvider } from '../notification/notification';
 import { PrintProvider } from '../print/print';
+import { StoreProvider } from '../store/store';
+import { GeneralProvider } from './../API/general/general';
 
 @Injectable()
 export class OrderProvider {
@@ -31,11 +32,13 @@ export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
 
   constructor(
+
     public afs: AngularFirestore, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider,
     public notificationProvider: NotificationProvider, public logProvider: LogProvider,
-    private printProvider: PrintProvider
+    private printProvider: PrintProvider, private analyticsProvider: AnalyticsProvider
   ) {
+
   }
 
   // find orders by userId, sort by created time
@@ -243,6 +246,7 @@ export class OrderProvider {
         }
       });
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_addOrderFamily', 'ORDER_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: data.openingId,

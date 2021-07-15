@@ -137,29 +137,29 @@
                 <span *ngIf="
                 (orderFilter == filters.restaurant || (isTable || isBooking)) && item.price == item.priceWithDiscount
                   ">
-                  ${{ item.price }}
+                  ${{ item.price | roundNumberPipe:2 }}
                 </span>
                 <span *ngIf="
                   (orderFilter == filters.restaurant || (isTable || isBooking)) && item.price > item.priceWithDiscount
                   ">
-                  ${{ item.priceWithDiscount }} 
+                  ${{ item.priceWithDiscount | roundNumberPipe:2 }} 
                 </span>
                 <span *ngIf="
                     (orderFilter == filters.takeAway && (!isTable && !isBooking)) && item.priceTA == item.priceWithDiscountTA
                   ">
-                  ${{ item.priceTA }} 
+                  ${{ item.priceTA | roundNumberPipe:2 }} 
                 </span>
                 <span *ngIf="
                 (orderFilter == filters.takeAway && (!isTable && !isBooking)) && item.priceTA > item.priceWithDiscountTA
                   ">
-                  ${{ item.priceWithDiscountTA }}
+                  ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}
                 </span>
               </ion-col>
             </ion-row>
             <div margin-left>
               <ion-row *ngFor="let option of item.options">
                 <ion-col class="text-bold">{{ option.name }}</ion-col>
-                <ion-col class="unset-grow" *ngIf="option.price != 0">${{ option.price }}</ion-col>
+                <ion-col class="unset-grow" *ngIf="option.price != 0">${{ option.price | roundNumberPipe:2 }}</ion-col>
               </ion-row>
             </div>
           </ion-item>
@@ -167,28 +167,28 @@
           <ion-item *ngFor="let extra of order.extras">
             <ion-row class="text-bold">
               <ion-col>{{ extra.name }}</ion-col>
-              <ion-col class="unset-grow" *ngIf="extra.price > 0">${{ extra.price }}</ion-col>
+              <ion-col class="unset-grow" *ngIf="extra.price > 0">${{ extra.price | roundNumberPipe:2 }}</ion-col>
             </ion-row>
           </ion-item>
 
           <ion-item *ngIf="!isTable && order.surcharge">
             <ion-row class="text-bold">
               <ion-col>Adicional por servicio</ion-col>
-              <ion-col class="unset-grow">${{ order.surcharge }}</ion-col>
+              <ion-col class="unset-grow">${{ order.surcharge | roundNumberPipe:2 }}</ion-col>
             </ion-row>
           </ion-item>
           <ion-item *ngIf="!isTable && order.loadDiscounts && order.loadDiscounts.length > 0">
             <div *ngFor="let discount of order.loadDiscounts">
               <ion-row class="text-bold">
                 <ion-col>{{ discount.name }}</ion-col>
-                <ion-col class="unset-grow">-${{ discount.amount }}</ion-col>
+                <ion-col class="unset-grow">-${{ discount.amount | roundNumberPipe:2 }}</ion-col>
               </ion-row>
             </div>
           </ion-item>
           <ion-item *ngIf="!isTable && order.couponDiscount && !order.paidBy">
             <ion-row class="text-bold">
               <ion-col>Cupón {{ order.couponDiscount.code }}</ion-col>
-              <ion-col class="unset-grow">-${{ order.couponDiscount.amount }}</ion-col>
+              <ion-col class="unset-grow">-${{ order.couponDiscount.amount | roundNumberPipe:2 }}</ion-col>
             </ion-row>
           </ion-item>
         </ion-row>
@@ -197,7 +197,7 @@
             <ion-col class="card-badge-container">
               <ion-badge [color]="order.status">{{ order.status }}</ion-badge>
             </ion-col>
-            <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
+            <ion-col class="item-total">Total: ${{ order.total | roundNumberPipe:2 }}</ion-col>
           </ion-row>
           <ion-row>
               <ion-col *ngIf="order.paidBy">

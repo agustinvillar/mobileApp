@@ -24,31 +24,31 @@ import { HttpClientModule } from '@angular/common/http';
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
 import { AngularFireAuthModule } from 'angularfire2/auth';
-import { AngularFirestoreModule } from "angularfire2/firestore"
+import { AngularFirestoreModule } from 'angularfire2/firestore';
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
-import { CalendarModule } from "ion2-calendar";
+import { CalendarModule } from 'ion2-calendar';
 import { QRScanner } from '@ionic-native/qr-scanner';
 import { newDesignModule } from './new-design/new-design.module';
 
 // import providers
-import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
-import { PaymentProvider } from "../providers/payment/payment";
+import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
+import { PaymentProvider } from '../providers/payment/payment';
 import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
 import { ItemProvider } from '../providers/item/item';
 import { TakeAwayOpeningProvider } from '../providers/takeAway/takeAway';
 import { OrderProvider } from '../providers/order/order';
 import { BookingProvider } from '../providers/booking/booking';
-import { TableProvider } from "../providers/table/table";
-import { MessagingProvider } from "../providers/messagingProvider";
+import { TableProvider } from '../providers/table/table';
+import { MessagingProvider } from '../providers/messagingProvider';
 import { StoreProvider } from '../providers/store/store';
 import { CartProvider } from '../providers/cart/cart';
 import { UserProvider } from '../providers/user/user';
 import { OfferCuponProvider } from '../providers/offerCupon/offerCupon';
 import { LoadingProvider } from '../providers/loading/loading';
-import { NotificationProvider } from "../providers/notification/notification";
+import { NotificationProvider } from '../providers/notification/notification';
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
@@ -117,6 +117,7 @@ import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
 import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
+import { PaymentResultModalPage } from '../pages/paymentResultModal/paymentResultModal';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -161,7 +162,7 @@ import { PrintProvider } from '../providers/print/print';
 // AF2 Settings
 //DEPLOY CHANGES
 //TOGGLE TO TESTING
- 
+
 //   export const firebaseConfig = {
 //    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
 //    authDomain: "comemosya.firebaseapp.com",
@@ -170,15 +171,15 @@ import { PrintProvider } from '../providers/print/print';
 //    storageBucket: "comemosya.appspot.com",
 //    messagingSenderId: "713407117701"
 //  };
-  export const firebaseConfig = {
-  apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
-  authDomain: "menootest-9fa5a.firebaseapp.com",
-  databaseURL: "https://menootest-9fa5a.firebaseio.com",
-  projectId: "menootest-9fa5a",
-  storageBucket: "menootest-9fa5a.appspot.com",
-  messagingSenderId: "152369353977",
-  appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
-}; 
+export const firebaseConfig = {
+  apiKey: 'AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M',
+  authDomain: 'menootest-9fa5a.firebaseapp.com',
+  databaseURL: 'https://menootest-9fa5a.firebaseio.com',
+  projectId: 'menootest-9fa5a',
+  storageBucket: 'menootest-9fa5a.appspot.com',
+  messagingSenderId: '152369353977',
+  appId: '1:152369353977:web:713eecbc2f9db9786d3e28',
+};
 
 @NgModule({
   declarations: [
@@ -225,7 +226,7 @@ import { PrintProvider } from '../providers/print/print';
     ShareTablePage,
     SplashPage,
     HelpBooking,
-    PhotosmodalPage,    
+    PhotosmodalPage,
     HelpOpenTable,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
@@ -256,7 +257,8 @@ import { PrintProvider } from '../providers/print/print';
     StoresListComponent,
     SkeletonBoxComponent,
     PromoStoresPage,
-    SelectLocationPage
+    SelectLocationPage,
+    PaymentResultModalPage,
   ],
   imports: [
     HttpModule,
@@ -271,7 +273,7 @@ import { PrintProvider } from '../providers/print/print';
       swipeBackEnabled: false,
       scrollAssist: false,
       autoFocusAssist: false,
-      navExitApp: false
+      navExitApp: false,
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
@@ -285,9 +287,9 @@ import { PrintProvider } from '../providers/print/print';
     // CardModule,
     IonicStorageModule.forRoot({
       name: '__menoo',
-      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
+      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage'],
     }),
-    newDesignModule
+    newDesignModule,
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
@@ -327,7 +329,7 @@ import { PrintProvider } from '../providers/print/print';
     RegisterPage,
     ReviewStorePage,
     SettingPage,
-    PhotosmodalPage,    
+    PhotosmodalPage,
     ModalShareReceiptPage,
     PrivacyPolicyPage,
     ShareAppPage,
@@ -365,7 +367,8 @@ import { PrintProvider } from '../providers/print/print';
     StoresListComponent,
     SkeletonBoxComponent,
     PromoStoresPage,
-    SelectLocationPage
+    SelectLocationPage,
+    PaymentResultModalPage,
   ],
   providers: [
     LocationAccuracy,
@@ -430,7 +433,6 @@ import { PrintProvider } from '../providers/print/print';
     DeliSoftProvider,
     PrintProvider,
     /* import services */
-  ]
+  ],
 })
-export class AppModule {
-}
+export class AppModule {}

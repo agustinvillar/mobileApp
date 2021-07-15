@@ -21,6 +21,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { RestoMenuByType } from '../../models/restoMenuByType';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { Market } from '../../models/market';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -63,7 +64,8 @@ export class ItemPage {
     public cartProvider: CartProvider, public platform: Platform, public events: Events,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider,
-    private commonCodeProvider: CommonCodeProvider, public photoViewer: PhotoViewer
+    private commonCodeProvider: CommonCodeProvider, public photoViewer: PhotoViewer,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
@@ -162,6 +164,7 @@ export class ItemPage {
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.goToCart();
     } catch (error) {
+      this.analyticsProvider.logButtonClicked('err_addItemToCart', 'ITEM');
       let errorText = "";
       error == 'ErrorCart' ? errorText = ERROR_CART_ADD_ITEM_STORE : errorText = error;
       this.swalProvider.showInfo(errorText, 'error');

@@ -1,6 +1,6 @@
 // Ionic Variables and Theming. For more info, please see:
 // http://ionicframework.com/docs/v2/theming/
-@import "ionic.globals";
+@import 'ionic.globals';
 
 // Shared Variables
 // --------------------------------------------------
@@ -9,36 +9,36 @@
 // To view all the possible Ionic variables, see:
 // http://ionicframework.com/docs/v2/theming/overriding-ionic-variables/
 
-$font-path: "../assets";
+$font-path: '../assets';
 
 //fonts
 @font-face {
-  font-family: "Isidora";
-  src: url($font-path + "/Isidora-Medium.otf");
+  font-family: 'Isidora';
+  src: url($font-path + '/Isidora-Medium.otf');
 }
 @font-face {
-  font-family: "Isidora-Bold";
-  src: url($font-path + "/Isidora-Bold.otf");
+  font-family: 'Isidora-Bold';
+  src: url($font-path + '/Isidora-Bold.otf');
 }
 @font-face {
-  font-family: "Isidora-SemiBold";
-  src: url($font-path + "/Isidora-SemiBold.otf");
+  font-family: 'Isidora-SemiBold';
+  src: url($font-path + '/Isidora-SemiBold.otf');
 }
 @font-face {
-  font-family: "Poppins";
-  src: url($font-path + "/Poppins-Light.ttf");
+  font-family: 'Poppins';
+  src: url($font-path + '/Poppins-Light.ttf');
 }
 @font-face {
-  font-family: "Poppins-Regular";
-  src: url($font-path + "/Poppins-Regular.ttf");
+  font-family: 'Poppins-Regular';
+  src: url($font-path + '/Poppins-Regular.ttf');
 }
 @font-face {
-  font-family: "Poppins-SemiBold";
-  src: url($font-path + "/Poppins-SemiBold.ttf");
+  font-family: 'Poppins-SemiBold';
+  src: url($font-path + '/Poppins-SemiBold.ttf');
 }
 @font-face {
-  font-family: "Roboto";
-  src: url($font-path + "/Roboto-Regular.ttf");
+  font-family: 'Roboto';
+  src: url($font-path + '/Roboto-Regular.ttf');
 }
 
 $text-color: #000;
@@ -100,6 +100,7 @@ $colors: (
     contrast: #6a6a6a,
   ),
   border-color-light: #f2f2f2,
+  border-color-light-alt: #eeeeee,
   light-dark: #979797,
   white: (
     base: #ffffff,
@@ -119,6 +120,9 @@ $colors: (
   asistida: #00a650,
   about-icons: #fdb953,
   facebook-blue: #1778f2,
+  light-green: #bdfedd,
+  light-red: #ffd2d2,
+  light-yellow: #fefbbd,
 );
 
 // $fab-md-background-color:(transprent);
@@ -130,12 +134,12 @@ $colors: (
 // so that the above variables are used and Ionic's
 // default are overridden.
 
-@import "ionic.theme.default";
+@import 'ionic.theme.default';
 
 // Ionicons
 // --------------------------------------------------
 // The premium icon font for Ionic. For more info, please see:
 // http://ionicframework.com/docs/v2/ionicons/
 
-$ionicons-font-path: "../assets/fonts";
-@import "ionic.ionicons";
+$ionicons-font-path: '../assets/fonts';
+@import 'ionic.ionicons';

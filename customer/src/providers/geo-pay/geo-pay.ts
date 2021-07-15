@@ -7,11 +7,13 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { DateTime } from 'ionic-angular';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class GeoPayProvider implements IPaymentProvider {
 
-  constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider) {
+  constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider,
+    private analyticsProvider: AnalyticsProvider) {
 
   }
 
@@ -35,6 +37,7 @@ export class GeoPayProvider implements IPaymentProvider {
             }
             return resolve(response.Cards);
           }).catch(e => {
+            this.analyticsProvider.logButtonClicked('err_APIdeleteCardGP', 'GEO_PAY_PROVIDER');
             return reject(e);
           });
       });
@@ -52,6 +55,7 @@ export class GeoPayProvider implements IPaymentProvider {
           }
           return resolve(response.Cards);
         }).catch(e => {
+          this.analyticsProvider.logButtonClicked('err_APIgetCardsGP', 'GEO_PAY_PROVIDER');
           return reject(e);
         });
       } else {
@@ -78,35 +82,6 @@ export class GeoPayProvider implements IPaymentProvider {
 
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/Payment';
-      const options = {
-        headers: new HttpHeaders().append('Authorization', token),
-        params: new HttpParams().append('Content-Type', 'application/json')
-      };
-      const body = {
-        "SessionToken": sessionToken,
-        "CardToken": cardToken,
-        "Amount": amount - (tip ? tip : 0),
-        "CardCVV": cardCVV,
-        "TipAmount": tip,
-        "CardBrand": cardBrand,
-        "StoreId": storeId,
-        "Card": card,
-        "Type": type,
-        "EntityId": entityId,
-        "FingerPrint": fingerPrint,
-        "OfferCupons": JSON.stringify(offerCuponIds),
-        "DiscountAmount": discountAmount
-      };
-      return this.http.post<number>(url, body, options).toPromise();
-    });
-  }
-
-  authorizePayment(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
-    storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
-    fingerPrint?: string, offerCuponIds?: string[], discountAmount?: number) {
-
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/GeoPay/AuthorizePayment';
       const options = {
         headers: new HttpHeaders().append('Authorization', token),
         params: new HttpParams().append('Content-Type', 'application/json')
