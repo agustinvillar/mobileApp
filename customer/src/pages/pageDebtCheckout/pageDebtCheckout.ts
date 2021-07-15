@@ -9,7 +9,6 @@ import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
-import { CloseTablePage } from '../closeTable/closeTable';
 import { TableOpening } from "../../models/tableOpening";
 import { ToastController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -188,7 +187,7 @@ export class PageDebtCheckoutPage {
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
         })
         .then(() => {
-          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+          this.nav.setRoot(LandingPage);
           this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);          
           this.hideLoader();
         })

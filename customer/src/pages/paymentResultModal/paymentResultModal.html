@@ -13,24 +13,51 @@
         <p class="main-text" text-center>
           Tu pago fue realizado <br />con éxito.
         </p>
-        <p class="secondary-text" text-center>
-          Menoo te notificará sobre <br />el estado de tu pedido.
-        </p>
-        <button (click)="dismiss()" ion-button block color="primary">
-          volver al inicio
-        </button>
+
+        <ng-container *ngIf="table; else takeAway">
+          <p class="secondary-text" text-center>
+            Has cerrado la mesa <br />¡Gracias por usar Menoo!
+          </p>
+          <button (click)="feedback()" ion-button block color="primary">
+            calificar la experiencia
+          </button>
+          <p class="link" (click)="dismiss()">volver al inicio</p>
+        </ng-container>
+
+        <ng-template #takeAway>
+          <p class="secondary-text" text-center>
+            Menoo te notificará sobre <br />el estado de tu pedido.
+          </p>
+          <button (click)="dismiss()" ion-button block color="primary">
+            volver al inicio
+          </button>
+        </ng-template>
       </ng-container>
 
       <ng-template #paymentRejected>
         <p class="main-text" text-center>
           ¡Pago rechazado! <br />Su pago fue denegado.
         </p>
-        <p class="secondary-text" text-center>
-          El banco asociado a su tarjeta <br />lo ha rechazado por algún motivo.
-        </p>
-        <button (click)="dismiss()" ion-button block color="primary">
-          probar con otra tarjeta
-        </button>
+
+        <ng-container *ngIf="cashPayment; else cardPayment">
+          <p class="secondary-text" text-center>
+            Intenta nuevamente o pide ayuda <br />a los funcionarios del
+            restaurante.
+          </p>
+          <button (click)="dismiss()" ion-button block color="primary">
+            probar nuevamente
+          </button>
+        </ng-container>
+
+        <ng-template #cardPayment>
+          <p class="secondary-text" text-center>
+            El banco asociado a su tarjeta <br />lo ha rechazado por algún
+            motivo.
+          </p>
+          <button (click)="dismiss()" ion-button block color="primary">
+            probar con otra tarjeta
+          </button>
+        </ng-template>
       </ng-template>
     </ion-col>
   </ion-row>
