@@ -16,7 +16,10 @@ body {
 }
 
 .color-primary {
-  color: color($colors, primary);
+  color: color($colors, primary) !important;
+}
+.color-dark-gray {
+  color: color($colors, dark-gray) !important;
 }
 
 .justify-center {
@@ -331,7 +334,7 @@ p {
 }
 
 textarea {
-  background: color($colors, white) !important;
+  background: color($colors, white);
   margin: 0 !important;
   width: 100% !important;
   height: 16vh;

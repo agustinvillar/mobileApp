@@ -1,7 +1,7 @@
 page-about {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
-  .in-line{
+  .in-line {
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
@@ -10,7 +10,7 @@ page-about {
     height: 35vh;
     background-position: center;
     background-repeat: no-repeat;
-    background-size: auto;
+    background-size: cover;
 
     .swiper-container {
       overflow-x: hidden;
@@ -28,7 +28,11 @@ page-about {
         text-align: start;
         padding: 0.3rem 0 0 0.5rem;
         color: color($colors, white);
-        background: linear-gradient(0deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.6797093837535014) 100%);
+        background: linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0) 55%,
+          rgba(0, 0, 0, 0.6797093837535014) 100%
+        );
 
         .slide-header {
           flex-grow: unset;
@@ -51,7 +55,7 @@ page-about {
             font-size: 2.2rem;
           }
         }
-        .slide-pre-footer{
+        .slide-pre-footer {
           flex-grow: unset;
           margin-bottom: 2.5%;
 
@@ -90,7 +94,7 @@ page-about {
     height: 35vh;
     background-position: center;
     background-repeat: no-repeat;
-    background-size: auto;
+    background-size: cover;
     padding: 0 1.4rem;
   }
 
@@ -145,7 +149,6 @@ page-about {
       .mapCanvas {
         height: 34vh;
       }
-
     }
   }
 
@@ -154,23 +157,22 @@ page-about {
     font-size: 1.6rem;
 
     .category-container {
-
-      .categoryExtended{
-        border: 1px #E0E0E0 solid;
-        background-color:none;
-        color:#575757!important;
+      .categoryExtended {
+        border: 1px #e0e0e0 solid;
+        background-color: none;
+        color: #575757 !important;
       }
 
-      .categoryCollapsed{
-        border: 1px #FFE7DC solid;
-        background-color:#FFEEE7;
-        color:#FF580A;
+      .categoryCollapsed {
+        border: 1px #ffe7dc solid;
+        background-color: #ffeee7;
+        color: #ff580a;
       }
 
-      .itemTitleSimplemenu{
-        border: 1px #E0E0E0 solid;
-        background-color:none;
-        color:#FF580A;
+      .itemTitleSimplemenu {
+        border: 1px #e0e0e0 solid;
+        background-color: none;
+        color: #ff580a;
       }
 
       .genericTitle {
@@ -178,54 +180,54 @@ page-about {
         margin-bottom: 4px;
         min-height: 7rem !important;
         vertical-align: middle;
-       
-        ion-row{
+
+        ion-row {
           min-height: inherit !important;
           vertical-align: middle;
         }
 
-        .category-arrow{
+        .category-arrow {
           max-width: 7%;
           margin-left: 5%;
-          padding-top:7%;
-          padding-bottom:5%;
+          padding-top: 7%;
+          padding-bottom: 5%;
         }
 
-        .categoryArrowResize{
-          padding-top:6%!important;
+        .categoryArrowResize {
+          padding-top: 6% !important;
         }
 
         .category-name {
           max-width: 66%;
           overflow-wrap: break-word;
           max-height: 88%;
-          padding-top:7%;
-          padding-bottom:5%;
+          padding-top: 7%;
+          padding-bottom: 5%;
           font-family: Isidora;
           font-size: 2rem;
           font-weight: 500;
           padding-left: 5%;
         }
 
-        .categoryFirstResize{
+        .categoryFirstResize {
           font-size: 1.6rem;
         }
 
-        .categorySecondResize{
+        .categorySecondResize {
           font-size: 1.4rem;
         }
 
-        .categoryThirdResize{
+        .categoryThirdResize {
           font-size: 1.2rem;
         }
 
-        .categoryNameFullWidth{
-          max-width: 100%!important;
+        .categoryNameFullWidth {
+          max-width: 100% !important;
         }
 
         .background-category {
           border-radius: 10px;
-          background-size: 145%!important;
+          background-size: 145% !important;
           background-repeat: no-repeat;
           background-position-x: 10%;
           background-position-y: 90%;
@@ -233,17 +235,16 @@ page-about {
           min-width: 27%;
           max-width: 25%;
         }
-
       }
 
       .item-div {
         margin-left: 0;
-        
+
         ion-row {
           border-bottom: 1px solid color($colors, border-color-light);
           margin: 1rem 0;
           padding: 0.4rem 0;
-  
+
           .item-data {
             p {
               margin: 0 0 0.4rem 0;
@@ -298,21 +299,20 @@ page-about {
           }
 
           .store-description {
-            font-size: 1.2rem;            
+            font-size: 1.2rem;
           }
         }
       }
     }
-
   }
   .scroll {
     max-height: 200px; // for example
     overflow-y: scroll; // show vertical scroll
-}
+  }
 
   .info-icon {
     color: color($colors, light-gray);
-    font-size: 1.3rem; 
+    font-size: 1.3rem;
     font-weight: 600;
   }
 
@@ -342,12 +342,11 @@ page-about {
       background-image: url('../assets/icon/close_icon.svg') !important;
       background-size: 1.5vh !important;
     }
-
   }
-  .resto-hours{
+  .resto-hours {
     font-size: 1.4rem;
   }
-  
+
   .item-price {
     flex-grow: unset;
     font-weight: 600;
