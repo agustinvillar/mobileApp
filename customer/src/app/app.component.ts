@@ -676,7 +676,7 @@ export class MyApp {
   }
 
   goToLiveService() {
-    this.commonCodeProvider.goToLiveService();
+    this.commonCodeProvider.goToLiveService(this.user);
   }
 
   checkLocationPermission() {
