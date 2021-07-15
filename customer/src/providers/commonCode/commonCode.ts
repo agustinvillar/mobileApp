@@ -468,7 +468,7 @@ export class CommonCodeProvider {
     };
       const body = { 
         "metadata":{
-          "Phone": user.phone,
+          "Phone": user.phone ? user.phone : "",
           "FirebaseId": user.id,
           "CurrentCity": user.currentCity,
           "CurrentDepartment": user.currentDepartment,
@@ -485,9 +485,9 @@ export class CommonCodeProvider {
     let kmUser = {
       'applicationId': KOMMUNICATE_APP_ID,
       'userId': user.id,
-      'email': user.email,
+      'email': user.email ? user.email : "",
       'phone': user.phone ? user.phone : "",
-      'displayName': user.name,
+      'displayName': user.name ? user.name : "cliente",
       'authenticationTypeId': 1,
       'deviceApnsType': type
     }
