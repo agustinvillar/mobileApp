@@ -11,7 +11,6 @@ import { Cities } from "./cities";
 import { Locality } from "./locality";
 import { GiftedProduct } from "./giftedProduct";
 import { CategoryPromotions } from "./categoryPromotions";
-import { CardDiscount } from "./cardDiscount";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -25,8 +24,8 @@ export class Store {
   maxUsQty?: number;
   canIopen?: boolean;
   cardDiscounts?: any;
-  cardDiscountToShow?: CardDiscount;
   categoryStore?: Array<CategoryStore>;
+  changedCardDiscountPercent?: string;
   city?: Cities;
   closedDay?: string;
   closedDays?: Array<CustomDate>;
@@ -77,6 +76,7 @@ export class Store {
   activePromotion?: CategoryPromotions;
   publicInPlace?: string;
   rating?: any;
+  showDifferentCardDiscount?: boolean;
   softIntegrated?: boolean;
   softName?: string;
   softId?: string;
