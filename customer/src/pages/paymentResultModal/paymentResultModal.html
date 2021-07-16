@@ -16,9 +16,15 @@
 
         <ng-container *ngIf="table; else takeAway">
           <p class="secondary-text" text-center>
-            Has cerrado la mesa <br />¡Gracias por usar Menoo!
+            Has cerrado la mesa.<br />¡Gracias por usar Menoo!
           </p>
-          <button (click)="feedback()" ion-button block color="primary">
+          <button
+            *ngIf="table.totalToPay > 0 || table.discountAmmount > 0"
+            (click)="feedback()"
+            ion-button
+            block
+            color="primary"
+          >
             calificar la experiencia
           </button>
           <p class="link" (click)="dismiss()">volver al inicio</p>
