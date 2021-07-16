@@ -4,7 +4,7 @@ import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
 import moment from 'moment';
-import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION } from '../messages';
+import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION1, WAITING_STORE_PAYMENT_CONFIRMATION2 } from '../messages';
 import { Platform } from 'ionic-angular';
 
 @Injectable()
@@ -34,7 +34,7 @@ export class SwalProvider {
       this.cashSwal = true;
       this.paidByOtherSwal = false;
       return this.showBlockingSwal({
-        content: WAITING_STORE_PAYMENT_CONFIRMATION,
+        content: WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1),
         type: 'warning'
       });
     }
