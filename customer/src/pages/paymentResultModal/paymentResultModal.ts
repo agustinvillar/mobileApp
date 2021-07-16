@@ -60,14 +60,17 @@ export class PaymentResultModalPage {
   }
 
   setClosedTableQuestion() {
-    if (!this.table) return;
     this.tableProvider.stopSubscriptionToTableFamily();
     this.userProvider.removeCurrentFamilyFromUser();
     this.tableProvider.setFirsTimeHeard(true);
   }
 
-  dismiss() {
+  closeTable() {
     this.setClosedTableQuestion();
+    this.dismiss();
+  }
+
+  dismiss() {
     this.viewCtrl.dismiss();
   }
 }
