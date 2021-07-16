@@ -89,6 +89,7 @@ import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
 import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
+import { TableOpening } from '../models/tableOpening';
 
 // end import pages
 
@@ -860,7 +861,8 @@ export class MyApp {
     this.tableProvider.tableOpeningFamilySubject.subscribe((res) => {
       if (res) {
         let tableFamily = res;
-        let openedTable = this.tableProvider.getTableOpeningFromFamily();
+        let openedTable: TableOpening =
+          this.tableProvider.getTableOpeningFromFamily();
         this.storeProvider.getStoreById(tableFamily.storeId).then(
           async (st) => {
             let store = st;
@@ -899,8 +901,14 @@ export class MyApp {
                   !this.navCtrl.getActive() ||
                   this.navCtrl.getActive().component !== PaymentResultPage
                 ) {
+                  const consumption =
+                    openedTable &&
+                    (openedTable.discountAmmount > 0 ||
+                      openedTable.totalToPay > 0);
+
                   this.nav.setRoot(PaymentResultPage, {
                     store: store,
+                    noConsumption: !consumption,
                     paymentAccepted: true,
                     cash: openedTable.cashPaymentConfirmed,
                   });

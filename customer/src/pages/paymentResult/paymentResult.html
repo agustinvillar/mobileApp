@@ -1,11 +1,14 @@
-<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid
-    [ngClass]="
-      noConsumption ? 'payment-empty' : 
-      paymentAccepted ? 'payment-accepted' : 
-        'payment-rejected'
+<ion-content
+  no-bounce
+  has-bouncing="false"
+  forceOverscroll="false"
+  [ngClass]="
+    noConsumption ? 'payment-empty' : 
+    paymentAccepted ? 'payment-accepted' : 
+      'payment-rejected'
     "
-  >
+>
+  <ion-grid>
     <ion-row class="img-container">
       <img [src]="imgUrl" class="animate-payment-img" />
     </ion-row>
@@ -92,7 +95,7 @@
           Se cerró la mesa <br />correctamente.
         </p>
         <p class="secondary-text" text-center>
-          No tienes ningún pedido pendiente <br />¡Te esperamos la próxima!
+          No tienes ningún pedido pendiente.<br />¡Te esperamos la próxima!
         </p>
         <p class="link" (click)="goHome()">volver al inicio</p>
       </ng-template>
