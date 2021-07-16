@@ -10,6 +10,7 @@ import {
   PAYMENT_REJECTED_CASH_IMG,
 } from '../../providers/constants';
 import { TableProvider } from '../../providers/table/table';
+import { UserProvider } from '../../providers/user/user';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 
 @Component({
@@ -27,12 +28,17 @@ export class PaymentResultModalPage {
     private nav: NavController,
     private navParams: NavParams,
     private viewCtrl: ViewController,
-    private tableProvider: TableProvider
+    private tableProvider: TableProvider,
+    public userProvider: UserProvider
   ) {
+    this.table = this.tableProvider.getCurrentTableOpening();
     this.cashPayment = this.navParams.get('cash');
     this.paymentAccepted = this.navParams.get('paymentAccepted');
     this.store = this.navParams.get('store');
-    this.table = this.tableProvider.getCurrentTableOpening();
+
+    if (!this.store && this.nav.getPrevious() && this.nav.getPrevious().data) {
+      this.store = this.nav.getPrevious().data.store;
+    }
 
     if (this.cashPayment) {
       this.imgUrl = this.paymentAccepted
@@ -45,14 +51,23 @@ export class PaymentResultModalPage {
     }
   }
 
-  feedback() {
-    this.nav.push(ReviewStorePage, {
+  async feedback() {
+    await this.nav.push(ReviewStorePage, {
       store: this.store,
       tableOpening: JSON.parse(JSON.stringify(this.table)),
     });
+    this.setClosedTableQuestion();
+  }
+
+  setClosedTableQuestion() {
+    if (!this.table) return;    
+    this.tableProvider.stopSubscriptionToTableFamily();
+    this.userProvider.removeCurrentFamilyFromUser();
+    this.tableProvider.setFirsTimeHeard(true);
   }
 
   dismiss() {
+    this.setClosedTableQuestion();
     this.viewCtrl.dismiss();
   }
 }

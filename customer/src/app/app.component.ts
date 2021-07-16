@@ -900,19 +900,22 @@ export class MyApp {
                   !this.navCtrl.getActive() ||
                   this.navCtrl.getActive().component !== CloseTablePage
                 ) {
-                  openedTable.cashPaymentConfirmed
-                    ? this.modalCtrl
-                        .create(PaymentResultModalPage, {
-                          paymentAccepted: true,
-                          cash: true,
-                        })
-                        .present({ animate: false })
-                    : this.nav.setRoot(CloseTablePage, {
+                  if (openedTable.cashPaymentConfirmed) {
+                    this.nav.setRoot(LandingPage);
+                    this.modalCtrl
+                      .create(PaymentResultModalPage, {
+                        paymentAccepted: true,
+                        cash: true,
                         store: store,
-                        tableOpening: openedTable,
-                        consumption: false,
-                      });
-
+                      })
+                      .present({ animate: false });
+                  } else {
+                    this.nav.setRoot(CloseTablePage, {
+                      store: store,
+                      tableOpening: openedTable,
+                      consumption: false,
+                    });
+                  }
                   this.loadingProvider.dismiss();
                 }
               } else if (this.tableProvider.getFirstTimeHeard()) {

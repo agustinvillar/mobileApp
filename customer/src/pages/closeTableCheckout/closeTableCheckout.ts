@@ -191,8 +191,9 @@ export class CloseTableCheckoutPage {
             if (
               this.tableOpening.payingForAll &&
               !this.tableOpening.paidByOther
-            )
+            ) {
               await this.loadingProvider.dismiss();
+            }
             this.hideLoader();
             this.checkIfIcanStillPay();
             this.rut = '';
@@ -263,11 +264,7 @@ export class CloseTableCheckoutPage {
         let notis: any = res;
         for (let noti of notis) {
           if (noti.from === 'cash') {
-            await this.swalProvider.showNotification(
-              noti.msg,
-              noti.type || 'info',
-              { confirmButtonText: 'volver' }
-            );
+            this.showPaymentResult(false);
             this.notificationUserProvider.deleteNotification(noti);
           }
         }
@@ -430,6 +427,7 @@ export class CloseTableCheckoutPage {
     this.tableProvider.transactionIsOnPayPage(this.tableOpening, false);
     this.commonCodeProvider.buttonClickedFalse();
     this.hideLoader();
+    console.log('FEDE');
     this.showPaymentResult(false);
   }
 
