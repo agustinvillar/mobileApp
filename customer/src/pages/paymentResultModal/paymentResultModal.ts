@@ -51,23 +51,21 @@ export class PaymentResultModalPage {
     }
   }
 
-  async feedback() {
-    await this.nav.push(ReviewStorePage, {
+  feedback() {
+    this.nav.push(ReviewStorePage, {
       store: this.store,
       tableOpening: JSON.parse(JSON.stringify(this.table)),
     });
-    this.setClosedTableQuestion();
   }
 
-  setClosedTableQuestion() {
-    if (!this.table) return;
+  closeTable() {
     this.tableProvider.stopSubscriptionToTableFamily();
     this.userProvider.removeCurrentFamilyFromUser();
     this.tableProvider.setFirsTimeHeard(true);
+    this.dismiss();
   }
 
   dismiss() {
-    this.setClosedTableQuestion();
     this.viewCtrl.dismiss();
   }
 }
