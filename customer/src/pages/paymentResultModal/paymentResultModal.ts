@@ -60,7 +60,7 @@ export class PaymentResultModalPage {
   }
 
   setClosedTableQuestion() {
-    if (!this.table) return;    
+    if (!this.table) return;
     this.tableProvider.stopSubscriptionToTableFamily();
     this.userProvider.removeCurrentFamilyFromUser();
     this.tableProvider.setFirsTimeHeard(true);
