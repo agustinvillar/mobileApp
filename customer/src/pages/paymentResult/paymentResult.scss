@@ -1,4 +1,4 @@
-page-paymentresultmodal {
+page-paymentresult {
   ion-grid {
     .img-container {
       height: 100%;
@@ -55,6 +55,10 @@ page-paymentresultmodal {
         both;
       animation: scale-in-center 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
     }
+  }
+
+  .payment-empty {
+    background-color: color($colors, light-yellow);
   }
 
   .payment-rejected {

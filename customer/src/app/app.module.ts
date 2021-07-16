@@ -68,7 +68,6 @@ import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
 import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
 import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
-import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
@@ -117,7 +116,7 @@ import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
 import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
-import { PaymentResultModalPage } from '../pages/paymentResultModal/paymentResultModal';
+import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
@@ -193,7 +192,6 @@ export const firebaseConfig = {
     NetworkunavailablePage,
     BookingCreationPage,
     BookingCreationLandingPage,
-    CloseTablePage,
     CloseTableCheckoutPage,
     StoreMapPage,
     CategoriesPage,
@@ -257,7 +255,7 @@ export const firebaseConfig = {
     SkeletonBoxComponent,
     PromoStoresPage,
     SelectLocationPage,
-    PaymentResultModalPage,
+    PaymentResultPage,
   ],
   imports: [
     HttpModule,
@@ -312,7 +310,6 @@ export const firebaseConfig = {
     CategoriesPage,
     PayTACheckoutPage,
     FiltersPage,
-    CloseTablePage,
     CloseTableCheckoutPage,
     ChatDetailPage,
     ChatsPage,
@@ -367,7 +364,7 @@ export const firebaseConfig = {
     SkeletonBoxComponent,
     PromoStoresPage,
     SelectLocationPage,
-    PaymentResultModalPage,
+    PaymentResultPage,
   ],
   providers: [
     LocationAccuracy,

@@ -1,6 +1,10 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid
-    [ngClass]="paymentAccepted ? 'payment-accepted' : 'payment-rejected'"
+    [ngClass]="
+      noConsumption ? 'payment-empty' : 
+      paymentAccepted ? 'payment-accepted' : 
+        'payment-rejected'
+    "
   >
     <ion-row class="img-container">
       <img [src]="imgUrl" class="animate-payment-img" />
@@ -9,12 +13,21 @@
 
   <ion-row class="footer-fixed footer-border" text-center>
     <ion-col class="info-container">
-      <ng-container *ngIf="paymentAccepted; else paymentRejected">
+      <ng-container
+        [ngTemplateOutlet]="noConsumption ? emptyTable : paymentAccepted ? accepted : rejected"
+      ></ng-container>
+
+      <!-- payment accepted -->
+      <ng-template #accepted>
         <p class="main-text" text-center>
           Tu pago fue realizado <br />con éxito.
         </p>
 
-        <ng-container *ngIf="table; else takeAway">
+        <ng-container
+          [ngTemplateOutlet]="table ? fromTable : fromTA"
+        ></ng-container>
+
+        <ng-template #fromTable>
           <p class="secondary-text" text-center>
             Has cerrado la mesa.<br />¡Gracias por usar Menoo!
           </p>
@@ -27,25 +40,31 @@
           >
             calificar la experiencia
           </button>
-          <p class="link" (click)="closeTable()">volver al inicio</p>
-        </ng-container>
+          <p class="link" (click)="goHome()">volver al inicio</p>
+        </ng-template>
 
-        <ng-template #takeAway>
+        <ng-template #fromTA>
           <p class="secondary-text" text-center>
             Menoo te notificará sobre <br />el estado de tu pedido.
           </p>
-          <button (click)="dismiss()" ion-button block color="primary">
+          <button (click)="goHome()" ion-button block color="primary">
             volver al inicio
           </button>
         </ng-template>
-      </ng-container>
+      </ng-template>
+      <!-- payment accepted -->
 
-      <ng-template #paymentRejected>
+      <!-- payment rejected -->
+      <ng-template #rejected>
         <p class="main-text" text-center>
           ¡Pago rechazado! <br />Su pago fue denegado.
         </p>
 
-        <ng-container *ngIf="cashPayment; else cardPayment">
+        <ng-container
+          [ngTemplateOutlet]="cashPayment ? cash : card"
+        ></ng-container>
+
+        <ng-template #cash>
           <p class="secondary-text" text-center>
             Intenta nuevamente o pide ayuda <br />a los funcionarios del
             restaurante.
@@ -53,9 +72,9 @@
           <button (click)="dismiss()" ion-button block color="primary">
             probar nuevamente
           </button>
-        </ng-container>
+        </ng-template>
 
-        <ng-template #cardPayment>
+        <ng-template #card>
           <p class="secondary-text" text-center>
             El banco asociado a su tarjeta <br />lo ha rechazado por algún
             motivo.
@@ -65,6 +84,19 @@
           </button>
         </ng-template>
       </ng-template>
+      <!-- payment rejected -->
+
+      <!-- empty table -->
+      <ng-template #emptyTable>
+        <p class="main-text" text-center>
+          Se cerró la mesa <br />correctamente.
+        </p>
+        <p class="secondary-text" text-center>
+          No tienes ningún pedido pendiente <br />¡Te esperamos la próxima!
+        </p>
+        <p class="link" (click)="goHome()">volver al inicio</p>
+      </ng-template>
+      <!-- empty table -->
     </ion-col>
   </ion-row>
 </ion-content>

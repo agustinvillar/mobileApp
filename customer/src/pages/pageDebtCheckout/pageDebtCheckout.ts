@@ -31,7 +31,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
 import { ERROR_CARD_REMOVAL } from '../../providers/errors';
-import { PaymentResultModalPage } from '../paymentResultModal/paymentResultModal';
+import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
@@ -187,7 +187,11 @@ export class PageDebtCheckoutPage {
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
         })
         .then(() => {
-          this.nav.setRoot(LandingPage);
+          this.nav.setRoot(PaymentResultPage, {
+            paymentAccepted: true,
+            cash: false,
+            store: this.store,
+          });
           this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);          
           this.hideLoader();
         })
@@ -283,11 +287,10 @@ export class PageDebtCheckoutPage {
         fingerPrint: this.fingerPrintSessionId,
         card: this.selectedCard
       }, () => {
-        this.showPaymentResult(true);
         this.solveDebt();
       }, () => {        
         this.hideLoader();
-        this.showPaymentResult(false);
+        this.showPaymentError();
       });
       modal.present();
     }
@@ -369,11 +372,15 @@ export class PageDebtCheckoutPage {
     this.hideLoader();
   }
 
-  showPaymentResult(result: boolean) {
+  showPaymentError() {
     this.loadingProvider.dismiss();
     this.modalCtrl
-        .create(PaymentResultModalPage, { paymentAccepted: result })
-        .present({ animate: false });
+      .create(PaymentResultPage, {
+        paymentAccepted: false,
+        cash: this.payMethod !== this.payMethods.TARJETA,
+        store: this.store,
+      })
+      .present({ animate: false });
   }
 
   swalAddCard() {

@@ -21,6 +21,7 @@ export let PAYMENT_ACCEPTED_IMG = `${IMGS_FOLDER}/payments/payment_accepted.svg`
 export let PAYMENT_REJECTED_IMG = `${IMGS_FOLDER}/payments/payment_rejected.svg`;
 export let PAYMENT_ACCEPTED_CASH_IMG = `${IMGS_FOLDER}/payments/payment_accepted_cash.svg`;
 export let PAYMENT_REJECTED_CASH_IMG = `${IMGS_FOLDER}/payments/payment_rejected_cash.svg`;
+export let PAYMENT_ACCEPTED_EMPTY_IMG = `${IMGS_FOLDER}/payments/payment_accepted_empty.svg`;
 export const CATEGORY_ROUTE = `../${IMGS_FOLDER}/categories/`;
 
 export let RESIZED_IMG_FOLDER = 'resized';

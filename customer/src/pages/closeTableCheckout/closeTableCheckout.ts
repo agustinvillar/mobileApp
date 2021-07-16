@@ -55,8 +55,8 @@ import { NotificationProvider } from '../../providers/notification/notification'
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { PaymentResultModalPage } from '../paymentResultModal/paymentResultModal';
-import { LandingPage } from '../landing/landing';
+import { PaymentResultPage } from '../paymentResult/paymentResult';
+
 @Component({
   selector: 'page-closeTableCheckout',
   templateUrl: 'closeTableCheckout.html',
@@ -208,11 +208,7 @@ export class CloseTableCheckoutPage {
           }
           if (this.tableOpening.cashPaymentConfirmed) {
             this.hideLoader();
-            this.showPaymentResult(true);
-            await this.nav.setRoot(LandingPage);
-            if (!this.user.didPromptRate) {
-              this.appRateProvider.promptRate();
-            }
+            this.showPaymentSuccess();
           }
         }
         if (this.tableOpening.confirmationCash) {
@@ -264,7 +260,7 @@ export class CloseTableCheckoutPage {
         let notis: any = res;
         for (let noti of notis) {
           if (noti.from === 'cash') {
-            this.showPaymentResult(false);
+            this.showPaymentError();
             this.notificationUserProvider.deleteNotification(noti);
           }
         }
@@ -426,9 +422,8 @@ export class CloseTableCheckoutPage {
     this.resumeListeningToSubscription();
     this.tableProvider.transactionIsOnPayPage(this.tableOpening, false);
     this.commonCodeProvider.buttonClickedFalse();
+    this.showPaymentError();
     this.hideLoader();
-    console.log('FEDE');
-    this.showPaymentResult(false);
   }
 
   async paymentApproved(paymentId: number) {
@@ -442,7 +437,6 @@ export class CloseTableCheckoutPage {
     );
     await this.executeCloseTableTransaction(paymentId);
     this.hideLoader();
-    this.showPaymentResult(true);
   }
 
   async zeroPayment() {
@@ -585,10 +579,7 @@ export class CloseTableCheckoutPage {
         this.tableFamily.storeId
       );
 
-      await this.nav.setRoot(LandingPage);
-      if (!this.user.didPromptRate) {
-        this.appRateProvider.promptRate();
-      }
+      this.showPaymentSuccess();
       this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
@@ -938,11 +929,23 @@ export class CloseTableCheckoutPage {
     this.loadingProvider.dismiss();
   }
 
-  showPaymentResult(result: boolean) {
+  showPaymentSuccess() {
+    this.nav.setRoot(PaymentResultPage, {
+      paymentAccepted: true,
+      cash: this.payMethod !== this.payMethods.TARJETA,
+      store: this.store,
+    });
+
+    if (!this.user.didPromptRate) {
+      this.appRateProvider.promptRate();
+    }
+  }
+
+  showPaymentError() {
     this.loadingProvider.dismiss();
     this.modalCtrl
-      .create(PaymentResultModalPage, {
-        paymentAccepted: result,
+      .create(PaymentResultPage, {
+        paymentAccepted: false,
         cash: this.payMethod !== this.payMethods.TARJETA,
         store: this.store,
       })

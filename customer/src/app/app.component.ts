@@ -40,7 +40,6 @@ import { TableProvider } from '../providers/table/table';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
-import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
@@ -89,7 +88,7 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
-import { PaymentResultModalPage } from '../pages/paymentResultModal/paymentResultModal';
+import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
 
 // end import pages
 
@@ -898,24 +897,13 @@ export class MyApp {
               ) {
                 if (
                   !this.navCtrl.getActive() ||
-                  this.navCtrl.getActive().component !== CloseTablePage
+                  this.navCtrl.getActive().component !== PaymentResultPage
                 ) {
-                  if (openedTable.cashPaymentConfirmed) {
-                    this.nav.setRoot(LandingPage);
-                    this.modalCtrl
-                      .create(PaymentResultModalPage, {
-                        paymentAccepted: true,
-                        cash: true,
-                        store: store,
-                      })
-                      .present({ animate: false });
-                  } else {
-                    this.nav.setRoot(CloseTablePage, {
-                      store: store,
-                      tableOpening: openedTable,
-                      consumption: false,
-                    });
-                  }
+                  this.nav.setRoot(PaymentResultPage, {
+                    store: store,
+                    paymentAccepted: true,
+                    cash: openedTable.cashPaymentConfirmed,
+                  });
                   this.loadingProvider.dismiss();
                 }
               } else if (this.tableProvider.getFirstTimeHeard()) {

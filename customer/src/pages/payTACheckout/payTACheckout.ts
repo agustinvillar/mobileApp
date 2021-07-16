@@ -47,7 +47,7 @@ import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { DeliSoftProvider } from '../../providers/deliSoft/delisoft';
-import { PaymentResultModalPage } from '../paymentResultModal/paymentResultModal';
+import { PaymentResultPage } from '../paymentResult/paymentResult';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -376,12 +376,7 @@ export class PayTACheckoutPage {
     this.calculateTotalToPay();
     this.commonCodeProvider.buttonClickedFalse();
     this.loadingProvider.dismiss();
-    await this.modalCtrl
-      .create(PaymentResultModalPage, {
-        paymentAccepted: false,
-        cash: !this.takeAwayOpening.paySurcharge,
-      })
-      .present({ animate: false });
+    this.showPaymentError();
   }
 
   ionViewDidLoad() {
@@ -505,9 +500,6 @@ export class PayTACheckoutPage {
       this.userProvider.update(this.user);
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
-      await this.modalCtrl
-        .create(PaymentResultModalPage, { paymentAccepted: true })
-        .present({ animate: false });
       this.backToStart();
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
@@ -515,9 +507,7 @@ export class PayTACheckoutPage {
         'PAY_TA_CHECKOUT'
       );
       await this.revertUsedCoupon();
-      await this.modalCtrl
-        .create(PaymentResultModalPage, { paymentAccepted: false })
-        .present({ animate: false });
+      this.showPaymentError();
       this.logError('completeTakeAway', e);
     }
   }
@@ -640,9 +630,10 @@ export class PayTACheckoutPage {
   }
 
   async backToStart() {
-    await this.nav.setRoot(HomePage, {
-      viewType: ViewTypes.TAKE_AWAY,
-      market: this.marketPlace,
+    await this.nav.setRoot(PaymentResultPage, {
+      paymentAccepted: true,
+      cash: this.payMethod !== this.payMethods.TARJETA,
+      store: this.store,
     });
     if (!this.user.didPromptRate) {
       this.appRateProvider.promptRate();
@@ -918,6 +909,15 @@ export class PayTACheckoutPage {
       this.swalProvider.showInfo(e, 'error');
       this.logError('revertUsedCoupon', e);
     }
+  }
+
+  showPaymentError() {
+    this.modalCtrl
+      .create(PaymentResultPage, {
+        paymentAccepted: false,
+        cash: !this.takeAwayOpening.paySurcharge,
+      })
+      .present({ animate: false });
   }
 
   logError(method: string, e: string) {
