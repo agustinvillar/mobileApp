@@ -93,7 +93,7 @@ export class TableProvider {
 
   checkIfActiveBookingOrders(bookOrders) {
     for (let order of bookOrders) {
-      if (order.status != Enums.orderStatus.Cancelado) return true;
+      if (order.status != Enums.orderStatus.Cancelado && order.status != Enums.orderStatus.Reembolsado) return true;
     }
     return false;
   }
@@ -1090,7 +1090,7 @@ export class TableProvider {
     for (const tableOpening of tables) {
       if (this.getItemsAmount(tableOpening) > 0) return false;
       for (const order of tableOpening.orders) {
-        if (order.status !== Enums.orderStatus.Cancelado) return true;
+        if (order.status !== Enums.orderStatus.Cancelado && order.status !== Enums.orderStatus.Reembolsado) return true;
       }
     }
     return false;
