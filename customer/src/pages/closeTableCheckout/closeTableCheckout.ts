@@ -44,6 +44,7 @@ import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentResultModalPage } from '../paymentResultModal/paymentResultModal';
+import Swal from 'sweetalert2';
 @Component({
   selector: 'page-closeTableCheckout',
   templateUrl: 'closeTableCheckout.html'
@@ -163,7 +164,12 @@ export class CloseTableCheckoutPage {
       }
       if (this.tableOpening.confirmationCash) {
         this.disableBackButton = true;
-        this.swalProvider.showBlockingCashSwal();
+        let cancelSwal = await this.swalProvider.showCashSwal();
+        if(cancelSwal.dismiss == Swal.DismissReason.cancel){
+          this.swalProvider.cancelCash();
+          let cashConfirmation = await this.storeProvider.getCashConfirmation(storeId, this.tableFamily.id);
+          await this.tableProvider.transactionRejectCash(this.tableOpening, this.tableFamily, cashConfirmation);
+        }
         // await this.loading.dismiss();
       } else {
         this.swalProvider.cancelCash();
@@ -495,7 +501,7 @@ export class CloseTableCheckoutPage {
 
         switch (this.payMethod) {
           case Enums.PaymentType.EFECTIVO:
-            this.swalProvider.showBlockingCashSwal();
+            this.swalProvider.showCashSwal();
             this.payWithCash(false);
             break;
           case Enums.PaymentType.TARJETA:
@@ -505,7 +511,7 @@ export class CloseTableCheckoutPage {
             this.payWithCreditCard();
             break;
           case Enums.PaymentType.POS:
-            this.swalProvider.showBlockingCashSwal();
+            this.swalProvider.showCashSwal();
             this.payWithCash(true);
             break;
           default:

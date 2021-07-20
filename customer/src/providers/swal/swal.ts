@@ -34,8 +34,9 @@ export class SwalProvider {
       this.cashSwal = true;
       this.paidByOtherSwal = false;
       return this.showBlockingSwal({
-        content: WAITING_STORE_PAYMENT_CONFIRMATION,
-        type: 'warning'
+        content: WAITING_STORE_PAYMENT_CONFIRMATION + '<br><br>',
+        type: 'warning',
+        cancelButtonText: 'Cancelar'
       });
     }
     return null;
@@ -77,10 +78,35 @@ export class SwalProvider {
     });
   }
 
+  async showCashSwal(){
+    return await Swal.fire({
+      html: `<div class='swal-container'>
+              <ion-row class='swal-img'>
+                <ion-col><img src='assets/img/${this.getTypeImg('warning')}'></ion-col>
+              </ion-row>
+              <ion-row class='swal-header'>
+                <ion-col>${WAITING_STORE_PAYMENT_CONFIRMATION}</ion-col>
+              </ion-row>
+            </div>`,
+      showCancelButton: true,
+      cancelButtonText: 'cancelar',
+      showConfirmButton: false,
+      allowOutsideClick: false,
+      allowEnterKey: false,
+      allowEscapeKey: false,
+      focusConfirm: false,
+      focusCancel: false,
+      onClose: (()=>{
+        this.swalInProgress = false;
+      })
+    })
+  }
+
   showBlockingSwal(data: {
     content: string,
     type: string,
     confirmButtonText?: string,
+    cancelButtonText?: string,
     timer?: number,
     customClass?: string
   }) {
@@ -88,7 +114,8 @@ export class SwalProvider {
     let options = {
       showConfirmButton: data.confirmButtonText ? true : false,
       confirmButtonText: data.confirmButtonText,
-      showCancelButton: false,
+      showCancelButton: data.cancelButtonText ? true : false,
+      cancelButtonText: data.cancelButtonText,
       showCloseButton: false,
       allowOutsideClick: false,
       allowEnterKey: false,
