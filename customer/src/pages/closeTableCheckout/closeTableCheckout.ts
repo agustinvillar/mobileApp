@@ -166,11 +166,8 @@ export class CloseTableCheckoutPage {
         this.disableBackButton = true;
         let cancelSwal = await this.swalProvider.showCashSwal();
         if(cancelSwal.dismiss == Swal.DismissReason.cancel){
-          this.swalProvider.cancelCash();
-          let cashConfirmation = await this.storeProvider.getCashConfirmation(storeId, this.tableFamily.id);
-          await this.tableProvider.transactionRejectCash(this.tableOpening, this.tableFamily, cashConfirmation);
+          this.cancelCash();
         }
-        // await this.loading.dismiss();
       } else {
         this.swalProvider.cancelCash();
       }
@@ -498,11 +495,13 @@ export class CloseTableCheckoutPage {
         if (!this.validate()) throw ('VALIDATION_FAILED');
         this.cartProvider.clearCart();
         if (this.totalToPay === 0) return this.zeroPayment();
-
         switch (this.payMethod) {
           case Enums.PaymentType.EFECTIVO:
-            this.swalProvider.showCashSwal();
             this.payWithCash(false);
+            let cancelSwalCash = await this.swalProvider.showCashSwal();
+            if(cancelSwalCash.dismiss == Swal.DismissReason.cancel){
+              this.cancelCash();
+            }
             break;
           case Enums.PaymentType.TARJETA:
             await this.loading.present();
@@ -511,8 +510,11 @@ export class CloseTableCheckoutPage {
             this.payWithCreditCard();
             break;
           case Enums.PaymentType.POS:
-            this.swalProvider.showCashSwal();
             this.payWithCash(true);
+            let cancelSwalPos = await this.swalProvider.showCashSwal();
+            if(cancelSwalPos.dismiss == Swal.DismissReason.cancel){
+              this.cancelCash();
+            }
             break;
           default:
             break;
@@ -530,6 +532,12 @@ export class CloseTableCheckoutPage {
         } 
       }
     })
+  }
+
+  async cancelCash(){
+    this.swalProvider.cancelCash();
+    let cashConfirmation = await this.storeProvider.getCashConfirmation(this.store.id, this.tableFamily.id);
+    await this.tableProvider.transactionRejectCash(this.tableOpening, this.tableFamily, cashConfirmation);
   }
 
   validate(): boolean {
