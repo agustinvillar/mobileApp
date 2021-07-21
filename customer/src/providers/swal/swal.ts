@@ -93,6 +93,10 @@ export class SwalProvider {
               </div>`,
         showCancelButton: true,
         cancelButtonText: 'cancelar',
+        customClass: {
+          cancelButton: 'primary-cancel-button'
+        },
+        buttonsStyling: false,
         showConfirmButton: false,
         allowOutsideClick: false,
         allowEnterKey: false,
