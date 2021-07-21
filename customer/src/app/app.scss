@@ -1336,6 +1336,11 @@ ion-segment {
   color: color($colors, light-dark);
 }
 
+.small-text{
+  font-size: 0.8rem;
+  margin: 0.4rem 0;
+} 
+
 .text-small {
   font-size: 1.2rem !important;
 }
