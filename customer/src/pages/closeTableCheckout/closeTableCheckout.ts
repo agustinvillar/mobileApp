@@ -164,10 +164,7 @@ export class CloseTableCheckoutPage {
       }
       if (this.tableOpening.confirmationCash) {
         this.disableBackButton = true;
-        let cancelSwal = await this.swalProvider.showCashSwal();
-        if(cancelSwal.dismiss == Swal.DismissReason.cancel){
-          this.cancelCash();
-        }
+        await this.cancelCash();
       } else {
         this.swalProvider.cancelCash();
       }
@@ -498,10 +495,7 @@ export class CloseTableCheckoutPage {
         switch (this.payMethod) {
           case Enums.PaymentType.EFECTIVO:
             this.payWithCash(false);
-            let cancelSwalCash = await this.swalProvider.showCashSwal();
-            if(cancelSwalCash.dismiss == Swal.DismissReason.cancel){
-              this.cancelCash();
-            }
+            await this.cancelCash();
             break;
           case Enums.PaymentType.TARJETA:
             await this.loading.present();
@@ -511,10 +505,7 @@ export class CloseTableCheckoutPage {
             break;
           case Enums.PaymentType.POS:
             this.payWithCash(true);
-            let cancelSwalPos = await this.swalProvider.showCashSwal();
-            if(cancelSwalPos.dismiss == Swal.DismissReason.cancel){
-              this.cancelCash();
-            }
+            await this.cancelCash();
             break;
           default:
             break;
@@ -535,9 +526,12 @@ export class CloseTableCheckoutPage {
   }
 
   async cancelCash(){
-    this.swalProvider.cancelCash();
-    let cashConfirmation = await this.storeProvider.getCashConfirmation(this.store.id, this.tableFamily.id);
-    await this.tableProvider.transactionRejectCash(this.tableOpening, this.tableFamily, cashConfirmation);
+    const cancelSwalCash = await this.swalProvider.showCashSwal();
+    if(cancelSwalCash.dismiss == Swal.DismissReason.cancel){
+      this.swalProvider.cancelCash();
+      const cashConfirmation = await this.storeProvider.getCashConfirmation(this.store.id, this.tableFamily.id);
+      await this.tableProvider.transactionRejectCash(this.tableOpening, this.tableFamily, cashConfirmation);
+    }
   }
 
   validate(): boolean {

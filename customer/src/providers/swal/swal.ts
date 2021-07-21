@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import Swal, { SweetAlertType } from 'sweetalert2'
+import Swal, { SweetAlertResult, SweetAlertType } from 'sweetalert2'
 import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
@@ -78,36 +78,40 @@ export class SwalProvider {
   }
 
   async showCashSwal(){
-    this.swalInProgress = true;
-    if(!this.cashSwal){
-      this.cashSwal = true;
-      this.paidByOtherSwal = false;
-      return await Swal.fire({
-        html: `<div class='swal-container'>
-                <ion-row class='swal-img'>
-                  <ion-col><img src='assets/img/${this.getTypeImg('warning')}'></ion-col>
-                </ion-row>
-                <ion-row class='swal-header'>
-                  <ion-col>${WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1)}</ion-col>
-                </ion-row>
-              </div>`,
-        showCancelButton: true,
-        cancelButtonText: 'cancelar',
-        customClass: {
-          cancelButton: 'primary-cancel-button'
-        },
-        buttonsStyling: false,
-        showConfirmButton: false,
-        allowOutsideClick: false,
-        allowEnterKey: false,
-        allowEscapeKey: false,
-        focusConfirm: false,
-        focusCancel: false,
-        onClose: (()=>{
-          this.swalInProgress = false;
-        })
-      });
-    }
+    return new Promise<SweetAlertResult>((resolve)=>{
+      this.swalInProgress = true;
+      if(!this.cashSwal){
+        this.cashSwal = true;
+        this.paidByOtherSwal = false;
+        return Swal.fire({
+          html: `<div class='swal-container'>
+                  <ion-row class='swal-img'>
+                    <ion-col><img src='assets/img/${this.getTypeImg('warning')}'></ion-col>
+                  </ion-row>
+                  <ion-row class='swal-header'>
+                    <ion-col>${WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1)}</ion-col>
+                  </ion-row>
+                </div>`,
+          showCancelButton: true,
+          cancelButtonText: 'cancelar',
+          customClass: {
+            cancelButton: 'primary-cancel-button'
+          },
+          buttonsStyling: false,
+          showConfirmButton: false,
+          allowOutsideClick: false,
+          allowEnterKey: false,
+          allowEscapeKey: false,
+          focusConfirm: false,
+          focusCancel: false,
+          onClose: (()=>{
+            this.swalInProgress = false;
+          })
+        }).then((result)=>{
+          resolve(result);
+        });
+      }
+    })
   }
 
   showBlockingSwal(data: {

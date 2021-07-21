@@ -782,7 +782,7 @@ export class TableProvider {
             tableOpenings: family.tableOpenings,
           })
         }).then(t => {
-          let confirmReference = this.afs.collection('cashConfirmations/' + tableOpeningFamily.storeId + '/cashConfirmations/').doc(confirmationCash.id);
+          const confirmReference = this.afs.collection('cashConfirmations/' + tableOpeningFamily.storeId + '/cashConfirmations/').doc(confirmationCash.id);
           return t.delete(confirmReference.ref);
         })
     });
