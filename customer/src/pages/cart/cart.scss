@@ -1,10 +1,10 @@
 page-cart,
-.cart {  
+.cart {
   .info-container {
     flex: 1;
 
     .cards-container {
-      border-bottom: 0.1rem dashed color($colors, 'light-dark');
+      border-bottom: 0.1rem dashed $tunned-gray;
 
       ion-card {
         ion-item {
@@ -13,7 +13,7 @@ page-cart,
             font-size: 1.6rem;
             font-weight: 600;
             white-space: normal;
-            
+
             .item-name-col {
               max-width: 86%;
             }
@@ -26,7 +26,7 @@ page-cart,
             .item-price {
               flex-grow: unset;
               align-self: flex-end;
-              font-size: 1.6rem;          
+              font-size: 1.6rem;
             }
             .link-lg {
               margin-top: 1rem;
@@ -46,8 +46,7 @@ page-cart,
   }
 
   textarea {
-    border: solid 1px color($colors, light-dark) !important;
+    border: solid 1px $tunned-gray !important;
     height: 12vh;
   }
-
 }

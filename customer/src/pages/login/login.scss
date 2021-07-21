@@ -1,5 +1,5 @@
 page-login,
-.login {    
+.login {
   ion-header {
     ion-navbar {
       ion-title {
@@ -14,7 +14,7 @@ page-login,
     background-color: color($colors, white) !important;
 
     ion-grid {
-      .img-row{
+      .img-row {
         flex: 1;
         padding: 10% 2% 5%;
         height: 100%;
@@ -39,8 +39,8 @@ page-login,
 
       .login-button {
         text-transform: none;
-        color: black;
-        border-color: black;
+        color: color($colors, black);
+        border-color: color($colors, black);
         background-color: white;
         .button-inner {
           justify-content: start;
@@ -64,7 +64,7 @@ page-login,
           margin: 0 0.6rem;
           color: color($colors, 'primary');
         }
-        .link {        
+        .link {
           margin-top: 1.4rem;
           margin-bottom: 1.2rem;
           span {
@@ -74,12 +74,12 @@ page-login,
         }
       }
 
-      @media (max-height: 568px) {      
+      @media (max-height: 568px) {
         padding: 0 6vw 2vh 6vw;
         .bottom-links {
           margin: 2rem 0 1rem;
         }
       }
     }
-  }    
+  }
 }

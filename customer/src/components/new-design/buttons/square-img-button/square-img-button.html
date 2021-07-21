@@ -1,8 +1,8 @@
 <div>
-  <button ion-button block color="{{ color }}">
+  <button ion-button block [ngClass]="color">
     <ion-row>
       <ion-col>
-        <img src="{{ imgRoute }}">
+        <img src="{{ imgRoute }}" />
       </ion-col>
     </ion-row>
   </button>

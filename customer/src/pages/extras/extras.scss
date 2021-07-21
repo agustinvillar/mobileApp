@@ -34,7 +34,7 @@ page-extras {
           white-space: normal;
           font-size: 1.6rem !important;
           margin: 0 0.8rem 0 0;
-    
+
           .price-col {
             flex-grow: unset;
             padding-right: 2.2rem;
@@ -43,19 +43,17 @@ page-extras {
           .option-description {
             padding-top: 0;
             font-size: 1.2rem;
-            color: color($colors, 'light-dark')
+            color: $tunned-gray;
           }
-        }  
+        }
 
         .total-row {
           font-size: 1.5rem;
           .total-col {
             text-align: end;
-          }          
-        }      
+          }
+        }
       }
     }
-
   }
-
 }

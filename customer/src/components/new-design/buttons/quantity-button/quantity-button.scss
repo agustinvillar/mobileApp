@@ -9,7 +9,7 @@ quantity-button {
     margin: 0;
 
     &:disabled {
-      background-color: color($colors, dark-gray);
+      background-color: $dark-gray;
     }
 
     .button-inner {

@@ -61,7 +61,6 @@ import { LaunchNavigator } from '@ionic-native/launch-navigator';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
-import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { CartPage } from '../pages/cart/cart';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
@@ -121,7 +120,6 @@ import { PaymentResultModalPage } from '../pages/paymentResultModal/paymentResul
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
-import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
@@ -188,7 +186,6 @@ export const firebaseConfig = {
     forgotPasswordPage,
     QrScannerPage,
     CartPage,
-    ModalOrderPage,
     SelectBookingPage,
     NetworkunavailablePage,
     BookingCreationPage,
@@ -198,7 +195,6 @@ export const firebaseConfig = {
     StoreMapPage,
     CategoriesPage,
     PayTACheckoutPage,
-    ModalbookorderPage,
     ChatDetailPage,
     ChatsPage,
     ResetpasswordPage,
@@ -296,8 +292,6 @@ export const firebaseConfig = {
     SendCodePhonePage,
     MyApp,
     AboutPage,
-    ModalOrderPage,
-    ModalbookorderPage,
     QrScannerPage,
     NetworkunavailablePage,
     CartPage,

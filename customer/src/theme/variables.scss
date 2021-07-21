@@ -41,92 +41,61 @@ $font-path: '../assets';
   src: url($font-path + '/Roboto-Regular.ttf');
 }
 
-$text-color: #000;
-$background-color: #ffffff;
-$small-screen: 476px;
-$grey: #111;
-$blue: #5db6e8;
-$darkBlue: #282c37;
-$red: #e53a40;
-$green: #8cd790;
-$white: #fff;
-$radius: 4px;
-$bouncy: cubic-bezier(0.2, 1.3, 0.7, 1);
-// Named Color Variables
-// --------------------------------------------------
-// Named colors makes it easy to reuse colors on various components.
-// It's highly recommended to change the default colors
-// to match your app's branding. Ionic uses a Sass map of
-// colors so you can add, rename and remove colors as needed.
-// The "primary" color is the only required color in the map.
+// colors
+$primary-dark: #eb5109;
+$primary-light: #f9e3d9;
+$primary-light-contrast: #ff580a;
+$secondary-light: #fbf8f4;
 
+$background-color: #ffffff;
+$background-alt: rgba(246, 246, 246, 1);
+
+$blue: #371fdd;
+$yellow: #ffd500;
+$green: #4abdac;
+$light-green: #bdfedd;
+$light-red: #ffd2d2;
+$light-yellow: #fefbbd;
+
+$border-color: #ddd;
+$border-color-light: #f2f2f2;
+$border-color-light-alt: #eeeeee;
+
+$lighter-gray: #f3f3f3;
+$light-gray: #c4c4c4;
+$tunned-gray: #979797;
+$dark-gray: #6a6a6a;
+
+// order status
+$pendiente: #ffcdb6;
+$pendiente-contrast: #ff580a;
+$preparando: #0099c5;
+$servido: #00a650;
+$cancelado: #ff0000;
+$aceptado: #00a650;
+$caducada: #5c1f36;
+$asistida: #00a650;
+$reembolsado: #666666;
+
+// social media colors
+$fb-color: #3b5999;
+$tw-color: #00acee;
+$it-color: #8a3ab9;
+$wa-color: #25d366;
+
+// PERFORMANCE: NO DEFINIR NUEVOS COLORES EN $colors, definir como vars de sass arriba
 $colors: (
   primary: #ff580a,
-  primary-light: (
-    base: #f9e3d9,
-    contrast: #ff580a,
-  ),
-  primary-dark: #eb5109,
-  background-color: #ffffff,
-  background-alt: rgba(246, 246, 246, 1),
   secondary: #f8f8f8,
-  secondary-light: #fbf8f4,
-  secondary-alternative: (
-    base: #f8f8f8,
-    contrast: #ff580a,
-  ),
-  blue: #371fdd,
-  blue-dark: #2713b0,
+  dark: #222,
   black: #000000,
-  red: #d7305f,
-  green: #4abdac,
-  yellow: #ffd500,
   danger: #ff0000,
   light: #efefef,
-  lighter-gray: #f3f3f3,
-  light-gray: #c4c4c4,
-  tunned-gray: #8f8f8f,
-  dark-gray: #747477,
-  dark: #222,
-  favorite: #4abdac,
-  fb-color: #3b5999,
-  gg-color: #e8222d,
-  tw-color: #00acee,
-  it-color: #8a3ab9,
-  wa-color: #25d366,
-  gray: #f8f8f8,
-  border-color: (
-    base: #ddd,
-    contrast: #6a6a6a,
-  ),
-  border-color-light: #f2f2f2,
-  border-color-light-alt: #eeeeee,
-  light-dark: #979797,
   white: (
     base: #ffffff,
     contrast: #ff580a,
   ),
-  pendiente: (
-    base: #ffcdb6,
-    contrast: #ff580a,
-  ),
-  preparando: #0099c5,
-  servido: #00a650,
-  bgColor: #ffffff,
-  cancelado: #ff0000,
-  cancelada: #ff0000,
-  aceptada: #00a650,
-  caducada: #5c1f36,
-  asistida: #00a650,
-  reembolsado: #666666,
-  about-icons: #fdb953,
-  facebook-blue: #1778f2,
-  light-green: #bdfedd,
-  light-red: #ffd2d2,
-  light-yellow: #fefbbd,
 );
-
-// $fab-md-background-color:(transprent);
 
 // App Theme
 // --------------------------------------------------
