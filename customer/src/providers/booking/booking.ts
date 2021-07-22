@@ -60,13 +60,13 @@ export class BookingProvider {
   // mark order as reviewed
   cancelBooking(bookingId) {
     this.generalProvider.getServerTime().then(time => {
-      this.printProvider.addPrintingEvent(Enums.PrintEvents.NEW_BOOKING, bookingId);
+      this.printProvider.addPrintingEvent(Enums.PrintEvents.CANCELED_BOOKING, bookingId);
       return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString() });
      });
   }
 
   caduceBooking(bookingId) {
-    this.printProvider.addPrintingEvent(Enums.PrintEvents.NEW_BOOKING, bookingId);
+    this.printProvider.addPrintingEvent(Enums.PrintEvents.CANCELED_BOOKING, bookingId);
     return this.afs.doc('bookings/' + bookingId).update({ 'bookingState': 'caducada' });
   }
 
