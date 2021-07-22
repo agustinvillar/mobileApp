@@ -60,14 +60,14 @@ export class BookingProvider {
   // mark order as reviewed
   cancelBooking(bookingId) {
     this.generalProvider.getServerTime().then(time => {
+      this.printProvider.addPrintingEvent(Enums.PrintEvents.NEW_BOOKING, bookingId);
       return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString() });
-      return this.printProvider.addPrintingEvent(Enums.PrintEvents.NEW_BOOKING, bookingId);
-    });
+     });
   }
 
   caduceBooking(bookingId) {
+    this.printProvider.addPrintingEvent(Enums.PrintEvents.NEW_BOOKING, bookingId);
     return this.afs.doc('bookings/' + bookingId).update({ 'bookingState': 'caducada' });
-    return this.printProvider.addPrintingEvent(Enums.PrintEvents.NEW_BOOKING, bookingId);
   }
 
   //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
