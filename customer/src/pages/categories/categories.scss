@@ -12,7 +12,7 @@ page-categories {
     height: 35vh;
     background-position: center;
     background-repeat: no-repeat;
-    background-size: auto;
+    background-size: cover;
 
     .swiper-container {
       border-radius: 12px 12px 0 0;
@@ -31,7 +31,11 @@ page-categories {
         text-align: start;
         padding: 0.3rem 0 0 0.5rem;
         color: color($colors, white);
-        background: linear-gradient(0deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.6797093837535014) 100%);
+        background: linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0) 55%,
+          rgba(0, 0, 0, 0.6797093837535014) 100%
+        );
 
         .slide-header {
           flex-grow: unset;
@@ -88,7 +92,7 @@ page-categories {
     height: 35vh;
     background-position: center;
     background-repeat: no-repeat;
-    background-size: auto;
+    background-size: cover;
     padding: 0 1.4rem;
   }
 
@@ -98,23 +102,22 @@ page-categories {
     font-size: 1.6rem;
 
     .category-container {
-
       .categoryExtended {
-        border: 1px #E0E0E0 solid;
+        border: 1px #e0e0e0 solid;
         background-color: none;
         color: #575757 !important;
       }
 
       .categoryCollapsed {
-        border: 1px #FFE7DC solid;
-        background-color: #FFEEE7;
-        color: #FF580A;
+        border: 1px #ffe7dc solid;
+        background-color: #ffeee7;
+        color: #ff580a;
       }
 
       .itemTitleSimplemenu {
-        border: 1px #E0E0E0 solid;
+        border: 1px #e0e0e0 solid;
         background-color: none;
-        color: #FF580A;
+        color: #ff580a;
       }
 
       .genericTitle {
@@ -175,11 +178,9 @@ page-categories {
           background-position-y: 90%;
           max-height: 100%;
           min-width: 27%;
-          max-width: 25%;          
+          max-width: 25%;
         }
-
       }
-
 
       ion-card {
         ion-item {
@@ -228,7 +229,7 @@ page-categories {
             }
             .item-original-price {
               flex-grow: unset;
-              color: color($colors, tunned-gray);
+              color: $tunned-gray;
               font-weight: normal;
               font-size: 1.2rem;
               text-decoration: line-through;

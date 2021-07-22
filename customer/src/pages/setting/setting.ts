@@ -18,6 +18,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { DEFAULT_AVATAR } from "../../providers/constants";
 import { INVALID_IMG_FORMAT, ERROR_IMG_UPLOAD, ERROR_CARD_REMOVAL, ERROR_TRY_AGAIN } from "../../providers/errors";
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-setting',
@@ -40,7 +41,7 @@ export class SettingPage {
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public logProvider: LogProvider, private loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, private analyticsProvider: AnalyticsProvider
   ) {
     events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu')
@@ -61,6 +62,7 @@ export class SettingPage {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
+        this.analyticsProvider.logButtonClicked('err_getCardsSettings', 'SETTINGS');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
@@ -168,6 +170,7 @@ export class SettingPage {
       }
       await this.swalProvider.showInfo('¡Cambios guardados!', 'success');
     } catch (error) {
+      this.analyticsProvider.logButtonClicked('err_saveChanges', 'SETTINGS');
       this.updatePassword = false;
       return this.swalProvider.showInfo(error, 'error');
     }
@@ -204,6 +207,7 @@ export class SettingPage {
         this.loadingProvider.dismiss();
       }
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_uploadUserPhoto', 'SETTINGS');
       console.log('ERROR: ', e)
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(ERROR_IMG_UPLOAD, 'error');
@@ -215,6 +219,7 @@ export class SettingPage {
       const cards = await this.paymentProvider.deleteCardConfirm(card);
       if (cards !== false) this.cards = cards;
     } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_deleteCardSettings', 'SETTINGS');
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -237,6 +242,7 @@ export class SettingPage {
   }
 
   addCard() {
+    this.analyticsProvider.logButtonClicked('mn_addCardSettings', 'SETTINGS');
     if (!this.cards || !this.cards.length) {
       setTimeout(() => {
         this.swalProvider.showCardAddInfo(() => {

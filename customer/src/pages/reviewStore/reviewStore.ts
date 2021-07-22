@@ -1,26 +1,21 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, Platform } from 'ionic-angular';
-import { TableProvider } from "../../providers/table/table";
-import { StoreProvider } from "../../providers/store/store";
-import { TableOpening } from "../../models/tableOpening";
-import { StoreFeedback } from "../../models/storeFeedback";
-import { HomePage } from "../home/home";
+import { TableProvider } from '../../providers/table/table';
+import { StoreProvider } from '../../providers/store/store';
+import { TableOpening } from '../../models/tableOpening';
+import { StoreFeedback } from '../../models/storeFeedback';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { SwalProvider } from '../../providers/swal/swal';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import { LandingPage } from '../landing/landing';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
-
 @Component({
   selector: 'page-reviewStore',
-  templateUrl: 'reviewStore.html'
-
+  templateUrl: 'reviewStore.html',
 })
 export class ReviewStorePage {
   userId: string;
@@ -34,7 +29,7 @@ export class ReviewStorePage {
   price: number = 5;
   storeHygiene: number = 5;
   storeScore: number = 5;
-  customberObservations: string = "";
+  customberObservations: string = '';
   tableOpening: TableOpening;
   tableOpeningFamily: TableOpeningFamily;
   openingDate: string;
@@ -46,75 +41,85 @@ export class ReviewStorePage {
       textM: 'Pésimo',
       textF: 'Pésima',
       value: 1,
-      isSelected: false
+      isSelected: false,
     },
     {
       textM: 'Malo',
       textF: 'Mala',
       value: 2,
-      isSelected: false
+      isSelected: false,
     },
     {
       textM: 'Regular',
       textF: 'Regular',
       value: 3,
-      isSelected: false
+      isSelected: false,
     },
     {
       textM: 'Bueno',
       textF: 'Buena',
       value: 4,
-      isSelected: false
+      isSelected: false,
     },
     {
       textM: 'Excelente',
       textF: 'Excelente',
       value: 5,
-      isSelected: true
-    }
+      isSelected: true,
+    },
   ];
 
   constructor(
-    public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider, public takeAwayProvider: TakeAwayOpeningProvider,
-    public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
-    private swalProvider: SwalProvider, public userProvider:UserProvider, public orderProvider: OrderProvider,
+    public nav: NavController,
+    public navParams: NavParams,
+    public tableProvider: TableProvider,
+    public takeAwayProvider: TakeAwayOpeningProvider,
+    public storeProvider: StoreProvider,
+    private generalProvider: GeneralProvider,
+    public platform: Platform,
+    public userProvider: UserProvider,
+    public orderProvider: OrderProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
     this.store = this.navParams.get('store');
-    this.generalProvider.getServerTime().then(time => {
+    this.generalProvider.getServerTime().then((time) => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      let currentTime = moment(now.format(), moment.ISO_8601).format('HH:mm');
       this.myDate = currentTime;
     });
-    let tableOpening = this.navParams.get("tableOpening");
-    let takeAwayOpening = this.navParams.get("takeAwayOpening");
-    
-    if(this.navParams.get("takeAwayOpening")){
+    let tableOpening = this.navParams.get('tableOpening');
+    let takeAwayOpening = this.navParams.get('takeAwayOpening');
+
+    if (this.navParams.get('takeAwayOpening')) {
       this.userId = takeAwayProvider.getUserId();
       let date: string[];
-      date = takeAwayOpening.orderDate.split(" ");
+      date = takeAwayOpening.orderDate.split(' ');
       this.openingDate = date[0];
       this.openingHour = date[1];
-    }
-    else if(this.navParams.get("tableOpening")){
+    } else if (this.navParams.get('tableOpening')) {
       this.userId = tableProvider.getUserId();
       let date: string[];
-      date = tableOpening.openedAt.split(" ");
+      date = tableOpening.openedAt.split(' ');
       this.openingDate = date[0];
       this.openingHour = date[1];
     }
-    this.analyticsProvider.logButtonClicked('mn_displayRatingPage', 'REVIEWSTORE');
+    this.analyticsProvider.logButtonClicked(
+      'mn_displayRatingPage',
+      'REVIEWSTORE'
+    );
   }
 
   calculateStoreScore() {
-    this.storeScore = (this.foodQuality + this.serviceSpeed + this.storeHygiene + this.price) / 4;
+    this.storeScore =
+      (this.foodQuality + this.serviceSpeed + this.storeHygiene + this.price) /
+      4;
   }
 
   // shows resto details
   submit() {
     //guardar el puntaje
-    let order = this.navParams.get("order");
-    if(order) this.orderProvider.review(order.id);
+    let order = this.navParams.get('order');
+    if (order) this.orderProvider.review(order.id);
     let newFeedback: StoreFeedback = {
       storeId: this.store.id,
       userId: this.userId,
@@ -124,11 +129,11 @@ export class ReviewStorePage {
       storeHygiene: this.storeHygiene,
       storeScore: this.storeScore,
       customberObservations: this.customberObservations,
-      date: moment(new Date()).format("DD/MM/YYYY HH:mm")
+      date: moment(new Date()).format('DD/MM/YYYY HH:mm'),
     };
     this.store.storeFeedbacks.push(newFeedback);
     this.store.feedbackCount++;
-    if (this.customberObservations != "") {
+    if (this.customberObservations != '') {
       this.store.commentNumber++;
     }
     this.store.rating = this.calculateTotalStoreScore();
@@ -136,9 +141,7 @@ export class ReviewStorePage {
     this.setClosedTableQuestion();
     this.storeProvider.updateReviewRating(this.store);
     this.analyticsProvider.logButtonClicked('mn_rateStay', 'REVIEWSTORE');
-    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
     this.nav.setRoot(LandingPage);
-    
   }
 
   calculateTotalStoreScore() {
@@ -165,10 +168,10 @@ export class ReviewStorePage {
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      if(this.nav.canGoBack()){
+      if (this.nav.canGoBack()) {
         this.nav.pop();
       }
-    })
+    });
   }
 
   setClosedTableQuestion() {
@@ -176,5 +179,4 @@ export class ReviewStorePage {
     this.userProvider.removeCurrentFamilyFromUser();
     this.tableProvider.setFirsTimeHeard(true);
   }
-
 }

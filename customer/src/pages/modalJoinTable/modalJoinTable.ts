@@ -105,6 +105,7 @@ export class ModalJoinTablePage {
     if (!data.closed) {
       this.showOpenLoader();
       this.evaluateQRCode(data).catch(err => {
+        this.analyticsProvider.logButtonClicked('err_badQRCode', 'MODAL_JOIN_TABLE');
         this.swalProvider.showInfo(ERROR_INVALID_CODE_NOT_EXISTS, 'error');
         const error: ErrorLog = {
           error: JSON.stringify(err),
@@ -162,6 +163,7 @@ export class ModalJoinTablePage {
         !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
     }).catch(err => {
+      this.analyticsProvider.logButtonClicked('err_getStoreJoinTable', 'MODAL_JOIN_TABLE');
       this.swalProvider.showInfo(err, 'error');
     });
   }
@@ -243,6 +245,7 @@ export class ModalJoinTablePage {
             this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
           }
         }).catch(err => {
+          this.analyticsProvider.logButtonClicked('err_getStoreByQRCode', 'MODAL_JOIN_TABLE');
           this.hideLoader();
           this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
           const error: ErrorLog = {
@@ -274,6 +277,7 @@ export class ModalJoinTablePage {
                 this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
               }
             }).catch(err => {
+              this.analyticsProvider.logButtonClicked('err_errorOpenTableByQRCode', 'MODAL_JOIN_TABLE');
               this.hideLoader();
               this.swalProvider.showInfo(err, 'error');
             });

@@ -48,7 +48,7 @@
           </ion-item>
         </ion-card-header>
         <ion-card-header *ngIf="booking.bookingState == 'aceptada'" text-center color="white"
-          class="background-aceptada">
+          class="background-aceptado">
 
           <ion-item>
             <img src="assets/icon/giveAway_icon.svg" (click)="shareBooking(booking)" item-right>
@@ -58,7 +58,7 @@
         <ion-card-header *ngIf="booking.bookingState == 'asistida'" text-center color="white"
           class="background-asistida">
           <ion-item>
-            reserva asitida
+            reserva asistida
             <img src="assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
           </ion-item>
         </ion-card-header>
@@ -116,7 +116,7 @@
           </div>
         </ion-item>
         <div class="card-badge-container">
-          <ion-badge [color]="booking.bookingState">{{ booking.bookingState }}</ion-badge>
+          <ion-badge [ngClass]="'background-'+booking.bookingState">{{ booking.bookingState }}</ion-badge>
         </div>
 
         <div *ngIf="booking.bookingState == 'aceptada'" class="card-action-container">

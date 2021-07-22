@@ -1,20 +1,25 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, MenuController, Platform } from 'ionic-angular';
-import { CartPage } from "../cart/cart";
-import { CategoriesPage } from "../categories/categories";
-import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
-import { OrderProvider } from "../../providers/order/order";
-import { StoreProvider } from "../../providers/store/store";
-import { TableProvider } from "../../providers/table/table";
-import { UserProvider } from "../../providers/user/user";
-import { User } from "../../models/user";
-import { Cart } from "../../models/cart";
-import { TableOpening } from "../../models/tableOpening";
-import { Order } from "../../models/order";
+import {
+  NavController,
+  NavParams,
+  Events,
+  MenuController,
+  Platform,
+} from 'ionic-angular';
+import { CartPage } from '../cart/cart';
+import { CategoriesPage } from '../categories/categories';
+import { CloseTableCheckoutPage } from '../closeTableCheckout/closeTableCheckout';
+import { OrderProvider } from '../../providers/order/order';
+import { StoreProvider } from '../../providers/store/store';
+import { TableProvider } from '../../providers/table/table';
+import { UserProvider } from '../../providers/user/user';
+import { User } from '../../models/user';
+import { Cart } from '../../models/cart';
+import { TableOpening } from '../../models/tableOpening';
+import { Order } from '../../models/order';
 import { ToastController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
-import { CloseTablePage } from '../closeTable/closeTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -25,7 +30,10 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { ERROR_REDIRECTION_FAILED, ERROR_TRY_AGAIN } from '../../providers/errors';
+import {
+  ERROR_REDIRECTION_FAILED,
+  ERROR_TRY_AGAIN,
+} from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { OfferCupon } from '../../models/offerCupon';
@@ -33,10 +41,12 @@ import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PaymentResultPage } from '../paymentResult/paymentResult';
 
 @Component({
   selector: 'page-tableOpeningLanding',
-  templateUrl: 'tableOpeningLanding.html'
+  templateUrl: 'tableOpeningLanding.html',
 })
 export class TableOpeningLandingPage {
   cart: Cart;
@@ -66,15 +76,28 @@ export class TableOpeningLandingPage {
   extrasAvailable: Array<Extra> = [];
 
   constructor(
-    public nav: NavController, public navParams: NavParams, public platform: Platform, public menuCtrl: MenuController,
-    public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
-    public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
-    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public commonCodeProvider: CommonCodeProvider,
-    public srIntegrationProvider: SRIntegrationProvider, public offerCuponProvider: OfferCuponProvider,
-    public settingsProvider: SettingsProvider
-  ) { }
+    public nav: NavController,
+    public navParams: NavParams,
+    public platform: Platform,
+    public menuCtrl: MenuController,
+    public orderProvider: OrderProvider,
+    public cartProvider: CartProvider,
+    public userProvider: UserProvider,
+    public tableProvider: TableProvider,
+    public events: Events,
+    private swalProvider: SwalProvider,
+    public storeProvider: StoreProvider,
+    public toastCtrl: ToastController,
+    public logProvider: LogProvider,
+    public loadingProvider: LoadingProvider,
+    public generalProvider: GeneralProvider,
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    public srIntegrationProvider: SRIntegrationProvider,
+    public offerCuponProvider: OfferCuponProvider,
+    public settingsProvider: SettingsProvider,
+    private analyticsProvider: AnalyticsProvider
+  ) {}
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
@@ -87,79 +110,124 @@ export class TableOpeningLandingPage {
       this.user = this.userProvider.getCurrentUser();
       this.host = false;
 
-      let storeSub = this.storeProvider.storesSubject.subscribe(res => {
+      let storeSub = this.storeProvider.storesSubject.subscribe((res) => {
         try {
-          let storeId = this.navParams.get("storeId");
-          this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+          let storeId = this.navParams.get('storeId');
+          this.tableOpeningFamily =
+            this.tableProvider.getCurrentTableOpeningFamily();
           if (this.tableOpeningFamily) {
             storeId = this.tableOpeningFamily.storeId;
           }
-          let restoExist = res.find(sto => {
+          let restoExist = res.find((sto) => {
             return sto.id == storeId;
           });
           if (restoExist) {
             this.store = restoExist;
             // this.checkStoreCoupons();
-            if (this.tableOpeningFamily) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
+            if (this.tableOpeningFamily)
+              this.tableOpeningFamily.culteryPricePerHead =
+                this.store.culteryPrice;
 
             if (this.store.extras) {
-              this.extrasAvailable = this.store.extras.filter(extra => extra.type === Enums.extraType.Mesa);
+              this.extrasAvailable = this.store.extras.filter(
+                (extra) => extra.type === Enums.extraType.Mesa
+              );
             }
           }
         } catch (err) {
+          this.analyticsProvider.logButtonClicked(
+            'err_enteringTableOpening',
+            'TABLE_OPENING_LANDING'
+          );
           console.log('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
       this.subscriptions.push(storeSub);
 
-      let tableSub = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
-        try {
-          this.tableOpeningFamily = res;
-          if (this.store) this.tableOpeningFamily.culteryPricePerHead = this.store.culteryPrice;
-          if (this.tableOpeningFamily) {
-            this.tableOpened = this.tableProvider.getCurrentTableOpening();
-            if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
-              this.tableOpened.orders = this.orderProvider.loadOrdersTable(this.tableOpened.id);
-              this.events.publish('dismissJoinTable');
-              if (!this.tableOpened.paidByOther && !this.tableOpened.confirmationCash) {
-                this.hideLoader();
-                this.disableContent = false;
-                this.swalProvider.cancelPaidByOtherSwal();
-              } else if (this.tableOpened.paidByOther && !this.tableOpened.closed) {
-                this.swalProvider.showBlockingPaidByOtherSwal();
-              } else {
-                this.swalProvider.cancelPaidByOtherSwal();
+      let tableSub = this.tableProvider.tableOpeningFamilySubject.subscribe(
+        (res) => {
+          try {
+            this.tableOpeningFamily = res;
+            if (this.store)
+              this.tableOpeningFamily.culteryPricePerHead =
+                this.store.culteryPrice;
+            if (this.tableOpeningFamily) {
+              this.tableOpened = this.tableProvider.getCurrentTableOpening();
+              if (
+                this.tableOpeningFamily &&
+                this.tableOpeningFamily != null &&
+                this.tableOpened &&
+                this.tableOpened != null
+              ) {
+                this.tableOpened.orders = this.orderProvider.loadOrdersTable(
+                  this.tableOpened.id
+                );
+                this.events.publish('dismissJoinTable');
+                if (
+                  !this.tableOpened.paidByOther &&
+                  !this.tableOpened.confirmationCash
+                ) {
+                  this.hideLoader();
+                  this.disableContent = false;
+                  this.swalProvider.cancelPaidByOtherSwal();
+                } else if (
+                  this.tableOpened.paidByOther &&
+                  !this.tableOpened.closed
+                ) {
+                  this.swalProvider.showBlockingPaidByOtherSwal();
+                } else {
+                  this.swalProvider.cancelPaidByOtherSwal();
+                }
+                this.host =
+                  this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
+                if (this.host && this.tableOpeningFamily.newUser) {
+                  this.swalProvider.showInfo(
+                    '¡Nuevo invitado en tu mesa!',
+                    'info'
+                  );
+                  this.tableProvider.updateTableOpeningFamilyNoNewUser();
+                }
               }
-              this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
-              if (this.host && this.tableOpeningFamily.newUser) {
-                this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
-                this.tableProvider.updateTableOpeningFamilyNoNewUser();
-              }
+            } else {
+              this.nav.setRoot(LandingPage);
             }
-          } else {
-            this.nav.setRoot(LandingPage);
+          } catch (err) {
+            this.analyticsProvider.logButtonClicked(
+              'err_enteringTableOpening',
+              'TABLE_OPENING_LANDING'
+            );
+            console.log('error', err);
+            this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
           }
-        } catch (err) {
-          console.log('error', err);
-          this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
+          this.subscriptions.push(tableSub);
         }
-        this.subscriptions.push(tableSub);
-      });
+      );
 
       let orderSub = this.orderProvider.ordersSubject.subscribe(async () => {
         try {
           if (this.tableOpeningFamily && this.tableOpeningFamily.id) {
-            let orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);
-            this.orderProvider.loadOrdersFamily(this.tableOpeningFamily, orders);
+            let orders = await this.orderProvider.getAllFamilyOrdersQuery(
+              this.tableOpeningFamily.id
+            );
+            this.orderProvider.loadOrdersFamily(
+              this.tableOpeningFamily,
+              orders
+            );
           } else {
-            this.tableOpened.orders = this.orderProvider.loadOrdersTable(this.tableOpened.id);
+            this.tableOpened.orders = this.orderProvider.loadOrdersTable(
+              this.tableOpened.id
+            );
           }
 
           if (this.tableOpened && this.tableOpened.orders) {
             this.initializeCountItems();
           }
         } catch (err) {
+          this.analyticsProvider.logButtonClicked(
+            'err_enteringTableOpening',
+            'TABLE_OPENING_LANDING'
+          );
           console.log('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
@@ -167,13 +235,19 @@ export class TableOpeningLandingPage {
       this.subscriptions.push(orderSub);
       this.checkStoreCoupons();
     } catch (err) {
+      this.analyticsProvider.logButtonClicked(
+        'err_enteringTableOpening',
+        'TABLE_OPENING_LANDING'
+      );
       console.log('error', err);
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
     }
   }
 
   ionViewWillLeave() {
-    this.subscriptions.forEach(sub => { if (sub) sub.unsubscribe() });
+    this.subscriptions.forEach((sub) => {
+      if (sub) sub.unsubscribe();
+    });
   }
 
   hideLoader() {
@@ -181,7 +255,10 @@ export class TableOpeningLandingPage {
   }
 
   shareTableQR() {
-    this.nav.push(ShareTablePage, { store: this.store, tableOpeningFamily: this.tableOpeningFamily });
+    this.nav.push(ShareTablePage, {
+      store: this.store,
+      tableOpeningFamily: this.tableOpeningFamily,
+    });
   }
 
   goToCart() {
@@ -195,7 +272,7 @@ export class TableOpeningLandingPage {
     this.nav.push(ExtrasPage, {
       extras: this.extrasAvailable,
       tableOpening: this.tableOpened,
-      tableFamily: this.tableOpeningFamily
+      tableFamily: this.tableOpeningFamily,
     });
   }
 
@@ -203,26 +280,35 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(CategoriesPage, { store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily });
+    this.nav.push(CategoriesPage, {
+      store: this.store,
+      isTakeAway: false,
+      tableOpeningFamily: this.tableOpeningFamily,
+    });
   }
 
   viewTableOrders() {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(OrdersPage, { store: this.store, tableOpening: this.tableOpened });
+    this.nav.push(OrdersPage, {
+      store: this.store,
+      tableOpening: this.tableOpened,
+    });
   }
 
   async closeTable() {
     this.loadingProvider.present();
     this.countPreparing = 0;
-    this.countsPending = 0
+    this.countsPending = 0;
     this.countTotalOrders = 0;
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.tableOpened.orders = this.orderProvider.loadOrdersTable(this.tableOpened.id);
-    (this.tableOpened.id);
+    this.tableOpened.orders = this.orderProvider.loadOrdersTable(
+      this.tableOpened.id
+    );
+    this.tableOpened.id;
     this.checkIfPendingOrders(this.tableOpened);
     this.tableProvider.calculateFamilyCutlery(this.tableOpeningFamily);
     this.hideLoader();
@@ -232,21 +318,21 @@ export class TableOpeningLandingPage {
         title: `¡Algunos de sus pedidos están siendo preparados aún!`,
         lines: [
           `Si continuas los pedidos se`,
-          `cancelarán y serán facturados.`
+          `cancelarán y serán facturados.`,
         ],
         type: 'warning',
         options: {
           showCancelButton: true,
           confirmButtonText: 'pagar mesa',
-          cancelButtonText: 'volver'
-        }
+          cancelButtonText: 'volver',
+        },
       });
       if (!swal.value) return;
     }
 
-    await this.tableProvider.hasConsumption(this.tableOpened) ?
-      this.presentCloseTableQuestionSwal() :
-      this.presentNoConsumptionSwal();
+    (await this.tableProvider.hasConsumption(this.tableOpened))
+      ? this.presentCloseTableQuestionSwal()
+      : this.presentNoConsumptionSwal();
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
@@ -269,12 +355,16 @@ export class TableOpeningLandingPage {
       options: {
         showCancelButton: true,
         confirmButtonText: 'pagar mesa',
-        cancelButtonText: 'volver'
-      }
+        cancelButtonText: 'volver',
+      },
     });
     if (!swal.value) return;
 
-    this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
+    this.nav.push(CloseTableCheckoutPage, {
+      store: this.store,
+      tableOpening: this.tableOpened,
+      tableFamily: this.tableOpeningFamily,
+    });
   }
 
   async presentNoConsumptionSwal() {
@@ -285,8 +375,8 @@ export class TableOpeningLandingPage {
       options: {
         showCancelButton: true,
         confirmButtonText: 'pagar mesa',
-        cancelButtonText: 'volver'
-      }
+        cancelButtonText: 'volver',
+      },
     });
     if (!swal.value) return;
 
@@ -295,9 +385,9 @@ export class TableOpeningLandingPage {
 
   presentCloseTableConfirmation() {
     let toast = this.toastCtrl.create({
-      message: "¡La mesa ha sido cerrada!",
+      message: '¡La mesa ha sido cerrada!',
       duration: 2000,
-      closeButtonText: "X"
+      closeButtonText: 'X',
     });
     toast.present();
   }
@@ -308,40 +398,60 @@ export class TableOpeningLandingPage {
       this.cartProvider.clearCart();
       if (this.tableOpened.offerCupon) {
         await this.offerCuponProvider.transactionCouponUpdate({
-          'coupon': this.tableOpened.offerCupon,
-          'action': Enums.UpdateType.REMOVE,
-          'tableOpening': this.tableOpened
+          coupon: this.tableOpened.offerCupon,
+          action: Enums.UpdateType.REMOVE,
+          tableOpening: this.tableOpened,
         });
       }
       this.tableOpened.totalToPay = 0;
       await this.executeCloseTableTransaction();
     } catch (e) {
+      this.analyticsProvider.logButtonClicked(
+        'err_closeTableWithoutOrders',
+        'TABLE_OPENING_LANDING'
+      );
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
     this.loadingProvider.dismiss();
   }
 
   async executeCloseTableTransaction() {
-    const orders = await this.orderProvider.getAllFamilyOrdersQuery(this.tableOpeningFamily.id);
+    const orders = await this.orderProvider.getAllFamilyOrdersQuery(
+      this.tableOpeningFamily.id
+    );
     await this.tableProvider.calculateTableTotal({
       tableFamily: this.tableOpeningFamily,
       tableOpening: this.tableOpened,
-    })
-    await this.tableProvider.transactionCloseTableOpening('', this.tableOpened, orders);
-    await this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
-    this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
+    });
+    await this.tableProvider.transactionCloseTableOpening(
+      '',
+      this.tableOpened,
+      orders
+    );
+    await this.nav.setRoot(PaymentResultPage, { noConsumption: true });
+    this.adminNotificationBadgesProvider.addNotificationTableActivity(
+      this.tableOpeningFamily.storeId
+    );
     this.tableProvider.closedTablePush(this.tableOpened, true);
     if (this.srIntegrationProvider.isSRStore(this.store)) {
-      this.srIntegrationProvider.closeTable(this.store, this.tableOpeningFamily, false);
+      this.srIntegrationProvider.closeTable(
+        this.store,
+        this.tableOpeningFamily,
+        false
+      );
     }
   }
 
   initializeCountItems() {
     this.countItems = 0;
     if (this.tableOpened.orders) {
-      this.tableOpened.orders.forEach(order => {
-        if (order.items && order.status != Enums.orderStatus.Cancelado) {
-          order.items.forEach(item => {
+      this.tableOpened.orders.forEach((order) => {
+        if (
+          order.items &&
+          order.status != Enums.orderStatus.Cancelado &&
+          order.status != Enums.orderStatus.Reembolsado
+        ) {
+          order.items.forEach((item) => {
             this.countItems += item.quantity;
           });
         }
@@ -351,8 +461,13 @@ export class TableOpeningLandingPage {
 
   async checkStoreCoupons() {
     let couponAsk: boolean = await this.settingsProvider.getCouponAsk();
-    if(couponAsk){
-      if (this.tableOpeningFamily.offerCupon || !this.showCouponSwal || this.tableProvider.isSomeonePaying()) return;
+    if (couponAsk) {
+      if (
+        this.tableOpeningFamily.offerCupon ||
+        !this.showCouponSwal ||
+        this.tableProvider.isSomeonePaying()
+      )
+        return;
       this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
       if (this.storeActiveCoupon) {
         this.showCouponSwal = false;
@@ -363,13 +478,15 @@ export class TableOpeningLandingPage {
 
   getCouponSwal() {
     this.user = this.userProvider.getCurrentUser();
-    const userCoupon = this.user.offerCupons && this.user.offerCupons.find(
-      userCoupon =>
-        userCoupon.couponId === this.storeActiveCoupon.id &&
-        userCoupon.type &&
-        userCoupon.type.includes(Enums.couponType.TABLE)
-    );
-    if (userCoupon && userCoupon.applied) return this.storeCouponUsed = true;
+    const userCoupon =
+      this.user.offerCupons &&
+      this.user.offerCupons.find(
+        (userCoupon) =>
+          userCoupon.couponId === this.storeActiveCoupon.id &&
+          userCoupon.type &&
+          userCoupon.type.includes(Enums.couponType.TABLE)
+      );
+    if (userCoupon && userCoupon.applied) return (this.storeCouponUsed = true);
 
     userCoupon ? this.showUseCouponSwal() : this.showAddCouponSwal();
   }
@@ -383,8 +500,8 @@ export class TableOpeningLandingPage {
         confirmButtonText: 'usar cupón',
         cancelButtonText: 'volver',
         allowOutsideClick: false,
-        allowEscapeKey: false
-      }
+        allowEscapeKey: false,
+      },
     });
 
     if (swal.value) {
@@ -392,6 +509,10 @@ export class TableOpeningLandingPage {
         this.loadingProvider.present();
         await this.addCouponToTable(this.storeActiveCoupon);
       } catch (error) {
+        this.analyticsProvider.logButtonClicked(
+          'err_addTableCoupon',
+          'TABLE_OPENING_LANDING'
+        );
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error, 'error');
       }
@@ -409,22 +530,33 @@ export class TableOpeningLandingPage {
         confirmButtonText: 'usar cupón',
         cancelButtonText: 'volver',
         allowOutsideClick: false,
-        allowEscapeKey: false
-      }
+        allowEscapeKey: false,
+      },
     });
 
     if (swal.value) {
       try {
         this.loadingProvider.present();
-        let validCoupon = this.offerCuponProvider.checkCoupon(swal.value, this.user.offerCupons, this.store.id, Enums.couponType.TABLE);
-        if (!validCoupon) { throw ERROR_TRY_AGAIN; }
+        let validCoupon = this.offerCuponProvider.checkCoupon(
+          swal.value,
+          this.user.offerCupons,
+          this.store.id,
+          Enums.couponType.TABLE
+        );
+        if (!validCoupon) {
+          throw ERROR_TRY_AGAIN;
+        }
 
         await this.userProvider.addOfferCupon({
           couponId: validCoupon.id,
-          applied: false
+          applied: false,
         });
         await this.addCouponToTable(validCoupon);
       } catch (error) {
+        this.analyticsProvider.logButtonClicked(
+          'err_addTableCoupon',
+          'TABLE_OPENING_LANDING'
+        );
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error, 'error');
       }
@@ -433,15 +565,20 @@ export class TableOpeningLandingPage {
 
   async addCouponToTable(coupon: OfferCupon) {
     await this.offerCuponProvider.transactionCouponUpdate({
-      'coupon': coupon,
-      'action': Enums.UpdateType.ADD,
-      'tableOpening': this.tableOpened
+      coupon: coupon,
+      action: Enums.UpdateType.ADD,
+      tableOpening: this.tableOpened,
     });
     this.loadingProvider.dismiss();
-    this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000, false);
+    this.swalProvider.showInfo(
+      '¡Disfruta tu descuento!',
+      'success',
+      2000,
+      false
+    );
   }
 
   goToLiveService() {
-    this.commonCodeProvider.goToLiveService();
+    this.commonCodeProvider.goToLiveService(this.user);
   }
 }

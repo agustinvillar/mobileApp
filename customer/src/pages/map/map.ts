@@ -7,6 +7,7 @@ import { AboutPage } from '../about/about';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-map',
@@ -27,7 +28,8 @@ export class MapPage {
   constructor(
     public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
     private platform: Platform, private swalProvider: SwalProvider, public commonCodeProvider: CommonCodeProvider,
-    private generalProvider: GeneralProvider, public menuCtrl: MenuController, public events: Events, private launchNavigator: LaunchNavigator
+    private generalProvider: GeneralProvider, public menuCtrl: MenuController, public events: Events, private launchNavigator: LaunchNavigator,
+    private analyticsProvider: AnalyticsProvider
   ) {
       this.platform.registerBackButtonAction(() =>{
         nav.pop();
@@ -51,7 +53,10 @@ export class MapPage {
       this.userLat = resp.coords.latitude;
       this.userLong = resp.coords.longitude;
       this.initializeMap();
-    }).catch(() => this.events.publish('checkLocationEvent'));
+    }).catch(() =>{
+      this.analyticsProvider.logButtonClicked('err_getCurrentPositionMap', 'MAP');
+      this.events.publish('checkLocationEvent')
+  });
   }
 
   initializeMap() {

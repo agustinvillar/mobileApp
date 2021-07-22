@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
 import { CategoriesPage } from "../categories/categories";
-import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { DocumentReference } from '@firebase/firestore-types';
@@ -71,28 +70,5 @@ export class BookingCreationLandingPage {
   editOrder() {
     this.analyitcsProvider.logButtonClicked('bookingStepPreOrder', 'BOOKING_CREATION_LANDING');
     this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
-  }
-
-  closeTable() {
-    let alert = this.alertController.create({
-      title: 'Cierre de Mesa',
-      subTitle: '¿Seguro de cerrar tu mesa?',
-      buttons: [
-        {
-          text: 'Cancelar',
-          handler: data => {
-          }
-        },
-        {
-          text: 'Cerrar',
-          handler: data => {
-            this.cartProvider.emptyCart();
-            this.nav.setRoot(CloseTablePage);
-          }
-        }
-      ]
-    });
-
-    alert.present();
   }
 }

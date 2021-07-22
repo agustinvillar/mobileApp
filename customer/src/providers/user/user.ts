@@ -38,6 +38,7 @@ import { OfferCuponUser } from '../../models/offerCuponUser';
 import { OfferCuponProvider } from '../offerCupon/offerCupon';
 import { ItemProvider } from '../item/item';
 import { ErrorLog } from '../../models/ErrorLog';
+import { AnalyticsProvider } from '../analytics/analytics';
 
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
@@ -89,7 +90,8 @@ export class UserProvider {
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
     public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
-    public itemProvider: ItemProvider, public nativeGeocoder: NativeGeocoder
+    public itemProvider: ItemProvider, public nativeGeocoder: NativeGeocoder, 
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -155,6 +157,7 @@ export class UserProvider {
           observer.next();
         }).catch(e => {
           if (e.statusText == 'Unknown Error') {
+            this.analyticsProvider.logButtonClicked('err_Login', 'USER_PROVIDER');
             this.swalProvider.showInfo(ERROR_LOGIN, 'error');
             this.hideLoader()
             return;
@@ -164,6 +167,7 @@ export class UserProvider {
         });
       }).catch(e => {
         if (e.statusText == 'Unknown Error') {
+          this.analyticsProvider.logButtonClicked('err_APILogin', 'USER_PROVIDER');
           this.hideLoader();
           this.swalProvider.showInfo(ERROR_LOGIN, 'error');
           return;
@@ -197,9 +201,16 @@ export class UserProvider {
     this.loggedIn = false;
     await this.afAuth.auth.signOut();
 
-    this.googlePlus.logout().catch(e => console.log('Error logout from Google', e));
+    this.googlePlus.logout().catch(e => {
+      console.log('Error logout from Google', e);
+      this.analyticsProvider.logButtonClicked('err_googleLogout', 'USER_PROVIDER');
+  });
     const fbStatus = await this.facebook.getLoginStatus();
-    if (fbStatus.status === 'connected') { this.facebook.logout().catch(e => console.log('Error logout from Facebook', e)); }
+    if (fbStatus.status === 'connected') { this.facebook.logout().catch(e => {
+      console.log('Error logout from Facebook', e)
+      this.analyticsProvider.logButtonClicked('err_FacebookLogout', 'USER_PROVIDER');
+      });
+    } 
   }
 
   getCurrentUser() {
@@ -522,6 +533,7 @@ export class UserProvider {
 
       this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
     } catch (error) {
+      this.analyticsProvider.logButtonClicked('err_LoginFacebook', 'USER_PROVIDER');
       if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
         return this.linkFbToExistingAccount(error.email);
       }
@@ -538,6 +550,7 @@ export class UserProvider {
       const result = await firebase.auth().signInWithCredential(googleCredential);
       return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
     } catch (error) {
+      this.analyticsProvider.logButtonClicked('err_LoginGoogle', 'USER_PROVIDER');
       const err: ErrorLog = {
         error: JSON.stringify(error),
         userId: null,

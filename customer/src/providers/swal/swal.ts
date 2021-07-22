@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import Swal, { SweetAlertType } from 'sweetalert2'
+import Swal, { SweetAlertResult, SweetAlertType } from 'sweetalert2'
 import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
 import moment from 'moment';
-import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION } from '../messages';
+import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION1, WAITING_STORE_PAYMENT_CONFIRMATION2 } from '../messages';
 import { Platform } from 'ionic-angular';
 
 @Injectable()
@@ -13,7 +13,7 @@ export class SwalProvider {
   private cashSwal: boolean = false;
   private paidByOtherSwal: boolean = false;
 
-  constructor(public platform: Platform) { }
+  constructor(public platform: Platform) {}
 
   cancelCash() {
     if (this.cashSwal && !this.paidByOtherSwal) {
@@ -34,7 +34,7 @@ export class SwalProvider {
       this.cashSwal = true;
       this.paidByOtherSwal = false;
       return this.showBlockingSwal({
-        content: WAITING_STORE_PAYMENT_CONFIRMATION,
+        content: WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1),
         type: 'warning'
       });
     }
@@ -47,17 +47,17 @@ export class SwalProvider {
       this.paidByOtherSwal = true;
       return this.showBlockingSwal({
         content: USER_IS_PAYING_FOR_YOU,
-        type: 'warning'
+        icon: 'waiting_icon.svg',
       });
     }
     return null;
   }
 
   showGeneric(data: {
-    title: string,
-    lines?: string[],
-    type: string,
-    options: any
+    title: string;
+    lines?: string[];
+    type: string;
+    options: any;
   }) {
     if (this.swalInProgress) return;
 
@@ -65,7 +65,7 @@ export class SwalProvider {
     if (data.lines) {
       if (data.title) text = `<b>${data.title}</b>`;
       if (data.lines) {
-        data.lines.forEach(line => {
+        data.lines.forEach((line) => {
           text += `<p class="text-medium">${line}</p>`;
         });
       }
@@ -73,16 +73,54 @@ export class SwalProvider {
 
     return Swal.fire({
       html: this.getInfoHtml(text, data.type),
-      ...data.options
+      ...data.options,
     });
   }
 
+  async showCashSwal(){
+    return new Promise<SweetAlertResult>((resolve)=>{
+      this.swalInProgress = true;
+      if(!this.cashSwal){
+        this.cashSwal = true;
+        this.paidByOtherSwal = false;
+        return Swal.fire({
+          html: `<div class='swal-container'>
+                  <ion-row class='swal-img'>
+                    <ion-col><img src='assets/img/${this.getTypeImg('warning')}'></ion-col>
+                  </ion-row>
+                  <ion-row class='swal-header'>
+                    <ion-col>${WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1)}</ion-col>
+                  </ion-row>
+                </div>`,
+          showCancelButton: true,
+          cancelButtonText: 'cancelar',
+          customClass: {
+            cancelButton: 'primary-cancel-button'
+          },
+          buttonsStyling: false,
+          showConfirmButton: false,
+          allowOutsideClick: false,
+          allowEnterKey: false,
+          allowEscapeKey: false,
+          focusConfirm: false,
+          focusCancel: false,
+          onClose: (()=>{
+            this.swalInProgress = false;
+          })
+        }).then((result)=>{
+          resolve(result);
+        });
+      }
+    })
+  }
+
   showBlockingSwal(data: {
-    content: string,
-    type: string,
-    confirmButtonText?: string,
-    timer?: number,
-    customClass?: string
+    content: string;
+    type?: string;
+    icon?: string;
+    confirmButtonText?: string;
+    timer?: number;
+    customClass?: string;
   }) {
     this.swalInProgress = true;
     let options = {
@@ -95,39 +133,45 @@ export class SwalProvider {
       allowEscapeKey: false,
       focusConfirm: false,
       focusCancel: false,
-      onClose: (() => {
+      onClose: () => {
         this.swalInProgress = false;
-      })
+      },
     };
-    if (data.timer) { options["timer"] = data.timer; }
-    if (data.customClass) { options["customClass"] = data.customClass; }
+    if (data.timer) {
+      options['timer'] = data.timer;
+    }
+    if (data.customClass) {
+      options['customClass'] = data.customClass;
+    }
 
     return Swal.fire({
-      html: this.getInfoHtml(data.content, data.type),
-      ...options
+      html: this.getInfoHtml(data.content, data.type, data.icon),
+      ...options,
     });
   }
 
   show(
     content: string,
     options?: {
-      timer?: any,
-      title?: string,
-      showCancelButton?: any,
-      showConfirmButton?: any,
-      cancelButtonText?: string,
-      confirmButtonText?: string,
-      allowOutsideClick?: boolean,
-      allowEscapeKey?: boolean,
-      allowEnterKey?: boolean,
-      showCloseButton?: boolean,
-      customClass?: string,
-      type?: SweetAlertType
+      timer?: any;
+      title?: string;
+      showCancelButton?: any;
+      showConfirmButton?: any;
+      cancelButtonText?: string;
+      confirmButtonText?: string;
+      allowOutsideClick?: boolean;
+      allowEscapeKey?: boolean;
+      allowEnterKey?: boolean;
+      showCloseButton?: boolean;
+      customClass?: string;
+      type?: SweetAlertType;
     }
   ) {
     if (this.swalInProgress) return;
 
-    if (!options) { options = {}; }
+    if (!options) {
+      options = {};
+    }
     return Swal.fire({
       html: content,
       timer: options.timer,
@@ -141,10 +185,10 @@ export class SwalProvider {
       allowEnterKey: options.allowEnterKey,
       showCloseButton: options.showCloseButton,
       customClass: {
-        container: options.customClass
+        container: options.customClass,
       },
       focusConfirm: false,
-      focusCancel: false
+      focusCancel: false,
     });
   }
 
@@ -155,39 +199,30 @@ export class SwalProvider {
     confirmButton: boolean = true,
     customClass: string = ''
   ) {
-    return this.show(
-      this.getInfoHtml(content, type),
-      {
-        timer: timer,
-        showConfirmButton: confirmButton,
-        confirmButtonText: 'volver',
-        customClass: customClass,
-        allowOutsideClick: false,
-        allowEnterKey: false,
-        allowEscapeKey: false
-      }
-    );
+    return this.show(this.getInfoHtml(content, type), {
+      timer: timer,
+      showConfirmButton: confirmButton,
+      confirmButtonText: 'volver',
+      customClass: customClass,
+      allowOutsideClick: false,
+      allowEnterKey: false,
+      allowEscapeKey: false,
+    });
   }
 
   showNotification(msg: string, type: string, options: any) {
     options.showConfirmButton = true;
-    return this.show(
-      this.getNotificationHtml(msg, type),
-      ...options
-    );
+    return this.show(this.getNotificationHtml(msg, type), ...options);
   }
 
-  showCopyPaste(
-    title: string,
-    content: string,
-  ) {
+  showCopyPaste(title: string, content: string) {
     if (this.swalInProgress) return;
 
     return Swal.fire({
       html: this.getCopyPasteHtml(title, content),
       showConfirmButton: false,
       showCancelButton: true,
-      cancelButtonText: 'volver'
+      cancelButtonText: 'volver',
     });
   }
 
@@ -199,8 +234,8 @@ export class SwalProvider {
       options: {
         showCancelButton: true,
         confirmButtonText: 'eliminar pedidos',
-        cancelButtonText: 'volver'
-      }
+        cancelButtonText: 'volver',
+      },
     });
   }
 
@@ -212,17 +247,19 @@ export class SwalProvider {
       options: {
         showCancelButton: true,
         confirmButtonText: 'eliminar pedidos',
-        cancelButtonText: 'volver'
-      }
+        cancelButtonText: 'volver',
+      },
     });
   }
 
   showActivateLocation(showCancelButton = true) {
     if (this.platform.is('ios')) return; //hotfix: dont show on ios
     return Swal.fire({
-      html: this.getLocationHtml('Activar localización',
+      html: this.getLocationHtml(
+        'Activar localización',
         'Para usar menoo correctamente, necesitamos que nos des acceso a tu ubicación.',
-        'De esta manera podemos mostrarte restaurantes cercanos a tí!'),
+        'De esta manera podemos mostrarte restaurantes cercanos a tí!'
+      ),
       showCancelButton: showCancelButton,
       confirmButtonText: 'Activar',
     });
@@ -230,40 +267,43 @@ export class SwalProvider {
 
   showCardAddInfo(callback) {
     return Swal.fire({
-      html: this.getCardWarningHtml('Datos de Tarjeta',
+      html: this.getCardWarningHtml(
+        'Datos de Tarjeta',
         'Para un futuro pedido puede ser que le pidamos llenar nuevamente los datos.',
         'Toda información ingresada cuenta con la máxima seguridad.',
-        'Lamentamos la molestia.'),
+        'Lamentamos la molestia.'
+      ),
       showConfirmButton: true,
       confirmButtonText: 'entendido',
-    }).then(res => {
+    }).then((res) => {
       if (res.value) callback();
-    })
+    });
   }
 
   showStoreInfo(store: Store, openText: string) {
-    return this.show(
-      this.getStoreInfoHtml(store, openText),
-      {
-        customClass: "swal-bottom",
-        showConfirmButton: true,
-        confirmButtonText: 'Ir al perfil',
-        showCloseButton: true,
-        showCancelButton: true,
-        cancelButtonText: 'Cómo llegar',
-        allowOutsideClick: true
-      }
-    );
+    return this.show(this.getStoreInfoHtml(store, openText), {
+      customClass: 'swal-bottom',
+      showConfirmButton: true,
+      confirmButtonText: 'Ir al perfil',
+      showCloseButton: true,
+      showCancelButton: true,
+      cancelButtonText: 'Cómo llegar',
+      allowOutsideClick: true,
+    });
   }
 
-  showBookingConfirm(displayedDate: string, selectedHour: string, customerNumber: number) {
+  showBookingConfirm(
+    displayedDate: string,
+    selectedHour: string,
+    customerNumber: number
+  ) {
     return this.show(
       this.getBookingConfirmHtml(displayedDate, selectedHour, customerNumber),
       {
         showConfirmButton: true,
         showCancelButton: true,
         confirmButtonText: 'crear reserva',
-        cancelButtonText: 'cancelar'
+        cancelButtonText: 'cancelar',
       }
     );
   }
@@ -275,29 +315,28 @@ export class SwalProvider {
       options: {
         showCancelButton: true,
         confirmButtonText: 'quitar cupón',
-        cancelButtonText: 'cancelar'
-      }
+        cancelButtonText: 'cancelar',
+      },
     });
   }
 
   showCouponDescription(cupon: OfferCupon) {
-    return this.show(
-      this.getCouponDescriptionHtml(cupon),
-      {
-        showConfirmButton: true,
-        confirmButtonText: 'volver'
-      }
-    );
+    return this.show(this.getCouponDescriptionHtml(cupon), {
+      showConfirmButton: true,
+      confirmButtonText: 'volver',
+    });
   }
 
   showIsEditingError() {
     return this.showInfo(ERROR_STORE_IS_EDITING, 'error');
   }
 
-  private getInfoHtml(content: string, type: string) {
+  private getInfoHtml(content: string, type: string, icon?: string) {
+    const file = type ? `img/${this.getTypeImg(type)}` : `icon/${icon}`;
+
     return `<div class='swal-container'>
               <ion-row class='swal-img'>
-                <ion-col><img src='assets/img/${this.getTypeImg(type)}'></ion-col>
+                <ion-col><img src='assets/${file}'></ion-col>
               </ion-row>
               <ion-row class='swal-header'>
                 <ion-col>${content}</ion-col>
@@ -308,7 +347,9 @@ export class SwalProvider {
   private getNotificationHtml(msg: string, type: string) {
     return `<div class='swal-container'>
               <ion-row class='swal-img'>
-                <ion-col><img src='assets/img/${this.getTypeImg(type)}'></ion-col>
+                <ion-col><img src='assets/img/${this.getTypeImg(
+                  type
+                )}'></ion-col>
               </ion-row>
               <div class='main-content main-content-wide'>
                 <ion-row>
@@ -381,13 +422,16 @@ export class SwalProvider {
   }
 
   getCouponDescriptionHtml(coupon: OfferCupon) {
-    const discount = coupon.discountNumber > 0 ?
-      '$' + coupon.discountNumber :
-      coupon.discountPercent + '%';
+    const discount =
+      coupon.discountNumber > 0
+        ? '$' + coupon.discountNumber
+        : coupon.discountPercent + '%';
 
     return `<div class='swal-container'>
               <ion-row class='swal-img'>
-                <ion-col><img src='assets/img/${this.getTypeImg('info')}'></ion-col>
+                <ion-col><img src='assets/img/${this.getTypeImg(
+                  'info'
+                )}'></ion-col>
               </ion-row>
               <div class='main-content main-content-start'>
                 <ion-row>
@@ -395,14 +439,18 @@ export class SwalProvider {
                 </ion-row>
                 ${this.getCouponInfoDiv(coupon.code, 'Código: ')}
                 ${this.getCouponInfoDiv(discount, 'Descuento: ')}
-                ${this.getCouponInfoDiv(moment(coupon.validUntil).format('DD/MM/YYYY'), 'Válido hasta: ')}
+                ${this.getCouponInfoDiv(
+                  moment(coupon.validUntil).format('DD/MM/YYYY'),
+                  'Válido hasta: '
+                )}
               </div>
             </div>`;
   }
 
   getCouponInfoDiv(value, title) {
-    return !value ? '' :
-      `<ion-row>
+    return !value
+      ? ''
+      : `<ion-row>
         <ion-col class='title-end nowrap'>${title}</ion-col>
         <ion-col>${value}</ion-col>
       </ion-row>`;
@@ -445,7 +493,11 @@ export class SwalProvider {
             </div>`;
   }
 
-  private getBookingConfirmHtml(displayedDate: string, selectedHour: string, customerNumber: number) {
+  private getBookingConfirmHtml(
+    displayedDate: string,
+    selectedHour: string,
+    customerNumber: number
+  ) {
     return `<div class='swal-container'>
               <ion-row class='swal-img'>
                 <ion-col><img src='assets/img/question_img.svg'></ion-col>
@@ -472,11 +524,16 @@ export class SwalProvider {
 
   private getTypeImg(type: string) {
     switch (type) {
-      case 'info': return 'info_img.svg';
-      case 'success': return 'success_img.svg';
-      case 'error': return 'error_img.svg';
-      case 'warning': return 'warning_img.svg';
-      case 'question': return 'question_img.svg';
+      case 'info':
+        return 'info_img.svg';
+      case 'success':
+        return 'success_img.svg';
+      case 'error':
+        return 'error_img.svg';
+      case 'warning':
+        return 'warning_img.svg';
+      case 'question':
+        return 'question_img.svg';
     }
   }
 
@@ -488,9 +545,9 @@ export class SwalProvider {
 
   private getStoreDistanceText(store: Store) {
     if (store.distanceFromUser < 1) {
-      return "a " + store.distanceFromUser * 1000 + " m";
+      return 'a ' + store.distanceFromUser * 1000 + ' m';
     }
-    return "a " + parseFloat(store.distanceFromUser).toFixed(1) + " km";
+    return 'a ' + parseFloat(store.distanceFromUser).toFixed(1) + ' km';
   }
 
   private getStoreRatingHtml(store: Store) {

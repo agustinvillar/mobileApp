@@ -9,7 +9,6 @@ import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
-import { CloseTablePage } from '../closeTable/closeTable';
 import { TableOpening } from "../../models/tableOpening";
 import { ToastController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -32,7 +31,8 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
 import { ERROR_CARD_REMOVAL } from '../../providers/errors';
-import { PaymentResultModalPage } from '../paymentResultModal/paymentResultModal';
+import { PaymentResultPage } from '../paymentResult/paymentResult';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -90,7 +90,7 @@ export class PageDebtCheckoutPage {
     public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
-    private settingsProvider: SettingsProvider
+    private settingsProvider: SettingsProvider, private analyticsProvider: AnalyticsProvider
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -187,11 +187,16 @@ export class PageDebtCheckoutPage {
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
         })
         .then(() => {
-          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+          this.nav.setRoot(PaymentResultPage, {
+            paymentAccepted: true,
+            cash: false,
+            store: this.store,
+          });
           this.tableProvider.closedTablePush(this.tableOpening, false, paymentId);          
           this.hideLoader();
         })
         .catch((e) => {
+          this.analyticsProvider.logButtonClicked('err_closeTableDebtCheckout', 'PAGE_DEBT_CHECKOUT');
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
@@ -282,11 +287,10 @@ export class PageDebtCheckoutPage {
         fingerPrint: this.fingerPrintSessionId,
         card: this.selectedCard
       }, () => {
-        this.showPaymentResult(true);
         this.solveDebt();
       }, () => {        
         this.hideLoader();
-        this.showPaymentResult(false);
+        this.showPaymentError();
       });
       modal.present();
     }
@@ -329,7 +333,7 @@ export class PageDebtCheckoutPage {
   }
 
   goToLiveService() {
-    this.commonCodeProvider.goToLiveService();
+    this.commonCodeProvider.goToLiveService(this.user);
   }
 
   ionViewDidLeave() {
@@ -352,6 +356,7 @@ export class PageDebtCheckoutPage {
       const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
       if (cards !== false) this.cards = cards;             
     } catch(e) {
+      this.analyticsProvider.logButtonClicked('err_deleteCardDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -367,11 +372,15 @@ export class PageDebtCheckoutPage {
     this.hideLoader();
   }
 
-  showPaymentResult(result: boolean) {
+  showPaymentError() {
     this.loadingProvider.dismiss();
     this.modalCtrl
-        .create(PaymentResultModalPage, { paymentAccepted: result })
-        .present({ animate: false });
+      .create(PaymentResultPage, {
+        paymentAccepted: false,
+        cash: this.payMethod !== this.payMethods.TARJETA,
+        store: this.store,
+      })
+      .present({ animate: false });
   }
 
   swalAddCard() {
@@ -407,6 +416,7 @@ export class PageDebtCheckoutPage {
       this.discounts = discounts;
       this.loadingDiscounts = false;
     }).catch(() => {
+      this.analyticsProvider.logButtonClicked('err_getDiscountsDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.loadingDiscounts = false;
     });
   }

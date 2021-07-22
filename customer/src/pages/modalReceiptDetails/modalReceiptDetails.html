@@ -44,7 +44,7 @@
       </div>
       <div padding-left>
         <div *ngFor="let order of opening.orders">
-          <div *ngIf="!isTableOpening || order.status!='cancelado'">
+          <div *ngIf="!isTableOpening || (order.status!='cancelado' && order.status != 'reembolsado')">
             <div *ngFor="let item of order.items" class="item-container">
               <ion-row>
                 <ion-col>
@@ -53,10 +53,10 @@
                     ({{ joinOptions(item.options) }})
                   </span>
                 </ion-col>
-                <ion-col class="unset-grow">${{ returnItemTotal(item.total) }}</ion-col>
+                <ion-col class="unset-grow">${{ returnItemTotal(item.total) | roundNumberPipe:2 }}</ion-col>
               </ion-row>
               <ion-row *ngIf="item.quantity > 1">
-                <ion-col>{{ item.quantity }} unidades x ${{ item.subTotal }}</ion-col>
+                <ion-col>{{ item.quantity }} unidades x ${{ item.subTotal | roundNumberPipe:2 }}</ion-col>
               </ion-row>
             </div>
           </div>
@@ -66,7 +66,7 @@
           <div *ngFor="let extra of opening.extras">
             <ion-row>
               <ion-col>{{ extra.name }}</ion-col>
-              <ion-col class="unset-grow">${{ extra.price }}</ion-col>
+              <ion-col class="unset-grow">${{ extra.price | roundNumberPipe:2 }}</ion-col>
             </ion-row>
           </div>
         </div>
@@ -77,28 +77,28 @@
       <div padding-left>
         <ion-row *ngIf="opening.subTotal">
           <ion-col>Subtotal:</ion-col>
-          <ion-col class="unset-grow">${{ opening.subTotal }}</ion-col>
+          <ion-col class="unset-grow">${{ opening.subTotal | roundNumberPipe:2 }}</ion-col>
         </ion-row>
         
         <ion-row *ngIf="opening.cutleryPriceTotal && opening.cutleryPriceTotal > 0">
           <ion-col>Costo de cubierto x{{opening.culteryPriceAmount}}:</ion-col>
           <ion-col class="unset-grow nowrap">
-            ${{ opening.cutleryPriceTotal }}
+            ${{ opening.cutleryPriceTotal | roundNumberPipe:2 }}
           </ion-col>
         </ion-row>
         <ion-row *ngIf="opening.artisticCutleryNumber && opening.artisticCutleryNumber > 0">
           <ion-col>Costo de cubierto artístico x{{opening.artisticCutleryNumber}}:</ion-col>
           <ion-col class="unset-grow nowrap">
-            ${{ opening.artisticCutleryTotal }}
+            ${{ opening.artisticCutleryTotal | roundNumberPipe:2 }}
           </ion-col>
         </ion-row>
         <ion-row *ngIf="opening.propina > 0">
           <ion-col>Propina:</ion-col>
-          <ion-col class="unset-grow">${{ opening.propina }}</ion-col>
+          <ion-col class="unset-grow">${{ opening.propina | roundNumberPipe:2 }}</ion-col>
         </ion-row>
         <ion-row *ngIf="myPayment.surcharge > 0">
           <ion-col>Adicional por servicio:</ion-col>
-          <ion-col class="unset-grow">${{ myPayment.surcharge }}</ion-col>
+          <ion-col class="unset-grow">${{ myPayment.surcharge | roundNumberPipe:2 }}</ion-col>
         </ion-row> 
         <ion-row *ngIf="offerCoupon || opening.discountAmmount">
           <ion-col>
@@ -107,16 +107,16 @@
             <span *ngIf="offerCoupon && offerCoupon.discountPercent"> {{ offerCoupon.discountPercent }}%</span>:
           </ion-col>
           <ion-col class="unset-grow nowrap">
-            -${{ opening.discountAmmount }}
+            -${{ opening.discountAmmount | roundNumberPipe:2 }}
           </ion-col>
         </ion-row>
         <ion-row *ngFor="let discount of myPayment.discounts">
           <ion-col>{{ discount.name }}:</ion-col>
-          <ion-col class="unset-grow">-${{ discount.amount }}</ion-col>
+          <ion-col class="unset-grow">-${{ discount.amount | roundNumberPipe:2 }}</ion-col>
         </ion-row>       
         <ion-row class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ total }}</ion-col>
+          <ion-col class="unset-grow">${{ total | roundNumberPipe:2 }}</ion-col>
         </ion-row>
       </div>
     </div>

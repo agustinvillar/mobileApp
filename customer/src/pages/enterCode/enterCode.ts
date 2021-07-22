@@ -4,6 +4,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { SwalProvider } from '../../providers/swal/swal';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -18,7 +19,7 @@ export class EnterCodePage {
   constructor(
     public platform: Platform, public menuCtrl: MenuController, public nav: NavController,
     public loadingProvider: LoadingProvider, public tableProvider: TableProvider,
-    public swalProvider: SwalProvider
+    public swalProvider: SwalProvider, private analyticsProvider: AnalyticsProvider
   ) {
 
   }
@@ -33,6 +34,7 @@ export class EnterCodePage {
 
   enterCode() {
     this.tableProvider.getTableByShortCode(this.code).catch(err => {
+      this.analyticsProvider.logButtonClicked('err_getTableByCode', 'CLOSE_TABLE_CHECKOUT');
       this.swalProvider.showInfo(err, 'error');
       this.loadingProvider.dismiss();
     })

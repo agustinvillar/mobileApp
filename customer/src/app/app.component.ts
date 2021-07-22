@@ -1,17 +1,28 @@
 import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController, Events, ModalController, Nav, NavController } from 'ionic-angular';
+import {
+  Platform,
+  ToastController,
+  MenuController,
+  Events,
+  ModalController,
+  Nav,
+  NavController,
+} from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
-import { NativeGeocoder, NativeGeocoderReverseResult } from '@ionic-native/native-geocoder';
+import {
+  NativeGeocoder,
+  NativeGeocoderReverseResult,
+} from '@ionic-native/native-geocoder';
 import Swal, { SweetAlertResult } from 'sweetalert2';
 
 // import provider
-import { UserProvider } from "../providers/user/user";
-import { Subscription } from "rxjs";
-import { MessagingProvider } from "../providers/messagingProvider";
+import { UserProvider } from '../providers/user/user';
+import { Subscription } from 'rxjs';
+import { MessagingProvider } from '../providers/messagingProvider';
 
 // import pages
 import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
@@ -29,7 +40,6 @@ import { TableProvider } from '../providers/table/table';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
-import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
@@ -42,7 +52,14 @@ import { SwalProvider } from '../providers/swal/swal';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED, NOT_DETERMINED, RETRY_ACCOUNT_VERIFICATION, MOBILE_PAGE_TITLES } from '../providers/constants';
+import {
+  DENIED_ONCE,
+  DENIED_ALWAYS,
+  DENIED,
+  NOT_DETERMINED,
+  RETRY_ACCOUNT_VERIFICATION,
+  MOBILE_PAGE_TITLES,
+} from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
 import moment from 'moment';
@@ -50,8 +67,12 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { BookingProvider } from '../providers/booking/booking';
 import { NetworkProvider } from '../providers/network/network';
 import {
-  ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE, ERROR_NEW_VERSION_AVAILABLE,
-  ERROR_TRY_AGAIN, ERROR_ANOTHER_DEVICE_LOGIN, ERROR_USER_NOT_VERIFIED
+  ERROR_CHECK_NETWORK,
+  ERROR_APP_UNAVAILABLE,
+  ERROR_NEW_VERSION_AVAILABLE,
+  ERROR_TRY_AGAIN,
+  ERROR_ANOTHER_DEVICE_LOGIN,
+  ERROR_USER_NOT_VERIFIED,
 } from '../providers/errors';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
@@ -67,6 +88,8 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
+import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
+import { TableOpening } from '../models/tableOpening';
 
 // end import pages
 
@@ -74,8 +97,8 @@ import { ItemProvider } from '../providers/item/item';
   templateUrl: './app.html',
   queries: {
     nav: new ViewChild('content'),
-    navCtrl: new ViewChild(Nav)
-  }
+    navCtrl: new ViewChild(Nav),
+  },
 })
 export class MyApp {
   rootPage: any;
@@ -105,65 +128,88 @@ export class MyApp {
       count: 0,
       component: HomeSelectorPage,
       role: 'title',
-      noAuth: true
+      noAuth: true,
     },
     {
       title: MOBILE_PAGE_TITLES.SETTING_TITLE,
       icon: 'profile_icon.svg',
       count: 0,
       component: SettingPage,
-      role: 'end-group'
+      role: 'end-group',
     },
     {
       title: MOBILE_PAGE_TITLES.SELECT_BOOKING_TITLE,
       icon: 'bookings_icon.svg',
       count: 0,
-      component: SelectBookingPage
+      component: SelectBookingPage,
     },
     {
       title: MOBILE_PAGE_TITLES.ORDERS_TITLE,
       icon: 'history_icon.svg',
       count: 0,
       component: OrdersPage,
-      role: 'end-group'
+      role: 'end-group',
     },
     {
       title: MOBILE_PAGE_TITLES.OFFER_TITLE,
       icon: 'coupons_icon.svg',
       count: 0,
-      component: OfferPage
+      component: OfferPage,
     },
     {
       title: MOBILE_PAGE_TITLES.HELP_TITLE,
       icon: 'info_icon.svg',
       count: 0,
       component: HelpPage,
-      noAuth: true
+      noAuth: true,
     },
     {
       title: MOBILE_PAGE_TITLES.CONTACT_TITLE,
       icon: 'contact_us_icon.svg',
       count: 0,
       role: 'end-group',
-      noAuth: true
-    }
+      noAuth: true,
+    },
   ];
 
   readonly locationDeniedStatus = [DENIED, DENIED_ONCE, DENIED_ALWAYS];
 
-
   constructor(
-    public platform: Platform, private statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
-    public push: Push, public firebase: Firebase, public toastCtrl: ToastController, public nativeGeocoder: NativeGeocoder,
-    public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
-    public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public newsProvider: NewsProvider,
-    public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider, public firebaseAnalytics: FirebaseAnalytics,
-    public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility, private analyticsProvider: AnalyticsProvider,
-    public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public newCategoryProvider: NewCategoryProvider, public market: Market, public srIntegrationProvider: SRIntegrationProvider,
-    public device: Device, public itemProvider: ItemProvider
+    public platform: Platform,
+    private statusBar: StatusBar,
+    public afAuth: AngularFireAuth,
+    public userProvider: UserProvider,
+    public push: Push,
+    public firebase: Firebase,
+    public toastCtrl: ToastController,
+    public nativeGeocoder: NativeGeocoder,
+    public msgService: MessagingProvider,
+    private menuCtrl: MenuController,
+    public events: Events,
+    public fcm: FcmProvider,
+    public settingsProvider: SettingsProvider,
+    private tableProvider: TableProvider,
+    private swalProvider: SwalProvider,
+    public storeProvider: StoreProvider,
+    public generalProvider: GeneralProvider,
+    public newsProvider: NewsProvider,
+    public modalCtrl: ModalController,
+    public logProvider: LogProvider,
+    public cartProvider: CartProvider,
+    public loadingProvider: LoadingProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    public firebaseAnalytics: FirebaseAnalytics,
+    public categoryProvider: CategoryProvider,
+    private mobileAccessibility: MobileAccessibility,
+    private analyticsProvider: AnalyticsProvider,
+    public intervalProvider: IntervalsProvider,
+    public bookingProvider: BookingProvider,
+    public networkProvider: NetworkProvider,
+    public newCategoryProvider: NewCategoryProvider,
+    public market: Market,
+    public srIntegrationProvider: SRIntegrationProvider,
+    public device: Device,
+    public itemProvider: ItemProvider
   ) {
     this.initApp();
   }
@@ -173,12 +219,14 @@ export class MyApp {
 
     this.firebaseAnalytics.logEvent('mn_app_loaded', { loaded: true });
 
-    if (this.mobileAccessibility) { this.mobileAccessibility.usePreferredTextZoom(false); }
+    if (this.mobileAccessibility) {
+      this.mobileAccessibility.usePreferredTextZoom(false);
+    }
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();
       }
-    })
+    });
     this.checkVersionCompatibility();
     this.networkProvider.initializeNetwork();
     this.checkLocationEventSub();
@@ -195,9 +243,10 @@ export class MyApp {
     this.intervalProvider.init();
 
     this.events.subscribe('network:offline', async () => {
-      this.hideLoader(); await this.swalProvider.showBlockingSwal({
+      this.hideLoader();
+      await this.swalProvider.showBlockingSwal({
         content: ERROR_CHECK_NETWORK,
-        type: 'warning'
+        type: 'warning',
       });
     });
     this.events.subscribe('network:online', () => {
@@ -207,7 +256,7 @@ export class MyApp {
             if (this.nav.canGoBack()) {
               this.nav.pop();
             }
-          })
+          });
         }
         Swal.clickCancel();
       }
@@ -215,7 +264,9 @@ export class MyApp {
     this.events.subscribe('status', (stat) => {
       if (!stat) {
         this.hideLoader();
-        this.databaseStatus = this.swalProvider.show(ERROR_APP_UNAVAILABLE, { title: 'Menoo no disponible' })
+        this.databaseStatus = this.swalProvider.show(ERROR_APP_UNAVAILABLE, {
+          title: 'Menoo no disponible',
+        });
       } else {
         if (this.databaseStatus) {
           if (this.nav.canGoBack()) {
@@ -229,29 +280,31 @@ export class MyApp {
         }
       }
     });
-    this.afAuth.authState.subscribe(authData => {
+    this.afAuth.authState.subscribe((authData) => {
       this.tryToAuthenticate(authData);
     });
 
     this.events.subscribe('photo:Updated', (userphoto) => {
-      this.user = userphoto
+      this.user = userphoto;
     });
     this.events.subscribe('user:logout', () => {
       const error: ErrorLog = {
         userId: this.user ? this.user.name : null,
-        page: "appComponents",
-        function: "mainFlow",
-        module: "mobileApp",
-        type: 'MainFlow user:logout event'
-      }
+        page: 'appComponents',
+        function: 'mainFlow',
+        module: 'mobileApp',
+        type: 'MainFlow user:logout event',
+      };
       this.logProvider.addError(error);
       this.logout();
     });
 
-    this.events.subscribe('user:oAuthLogin', inLoginProcess => {
-      if (inLoginProcess) { return this.isOAuthLogin = true; }
+    this.events.subscribe('user:oAuthLogin', (inLoginProcess) => {
+      if (inLoginProcess) {
+        return (this.isOAuthLogin = true);
+      }
 
-      this.afAuth.authState.pipe(take(1)).subscribe(authData => {
+      this.afAuth.authState.pipe(take(1)).subscribe((authData) => {
         this.isOAuthLogin = false;
         this.tryToAuthenticate(authData);
       });
@@ -263,7 +316,7 @@ export class MyApp {
   hideSplashAnimation() {
     if (this.showingSplash) {
       this.showingSplash = false;
-      this.events.publish("appLoadFinished");
+      this.events.publish('appLoadFinished');
     }
   }
 
@@ -274,32 +327,38 @@ export class MyApp {
           const error: ErrorLog = {
             error: JSON.stringify(authData),
             userId: authData.email || null,
-            page: "appComponents",
-            function: "tryToAuthenticate",
-            module: "mobileApp",
-            type: 'loginWithGoogle AuthData'
-          }
+            page: 'appComponents',
+            function: 'tryToAuthenticate',
+            module: 'mobileApp',
+            type: 'loginWithGoogle AuthData',
+          };
           this.logProvider.addError(error);
-          let token = await this.generalProvider.getJsonWebToken('tryToAuthenticate');
+          let token = await this.generalProvider.getJsonWebToken(
+            'tryToAuthenticate'
+          );
           const error2: ErrorLog = {
             error: JSON.stringify(token),
             userId: authData.email || null,
-            page: "appComponents",
-            function: "tryToAuthenticate",
-            module: "mobileApp",
-            type: 'loginWithGoogle Token'
-          }
+            page: 'appComponents',
+            function: 'tryToAuthenticate',
+            module: 'mobileApp',
+            type: 'loginWithGoogle Token',
+          };
           this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
+          this.analyticsProvider.logButtonClicked(
+            'err_tryToAuthenticate',
+            'APP_COMPONENTS'
+          );
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: authData && authData.email ? authData.email : null,
-            page: "appComponents",
-            function: "tryToAuthenticate",
-            module: "mobileApp",
-            type: 'MainFlow tryToAuthenticate error'
-          }
+            page: 'appComponents',
+            function: 'tryToAuthenticate',
+            module: 'mobileApp',
+            type: 'MainFlow tryToAuthenticate error',
+          };
           this.logProvider.addError(error);
           await this.logout();
           this.hideSplashAnimation();
@@ -313,7 +372,10 @@ export class MyApp {
 
         if (await this.commonCodeProvider.isLocationAuthorized()) {
           const userCityData = await this.userProvider.getGuestCityData();
-          await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
+          await this.settingsProvider.getHomeLists({
+            city: userCityData.city,
+            department: userCityData.department,
+          });
         }
         this.hideSplashAnimation();
       }
@@ -324,154 +386,188 @@ export class MyApp {
   mainFlow(authData) {
     // set provider init data
     this.userProvider.initProviders(authData);
-    this.userSubscription = this.userProvider.getCurrent().subscribe(async user => {
-      if (!user) {
-        if (this.subscription) this.subscription.unsubscribe();
-        const error: ErrorLog = {
-          error: JSON.stringify(authData),
-          userId: authData && authData.email ? authData.email : null,
-          page: "appComponents",
-          function: "mainFlow",
-          module: "mobileApp",
-          type: 'MainFlow authdata error'
-        }
-        this.logProvider.addError(error);
-        this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
-        this.logout();
-        return this.nav.setRoot(LoginPage);
-      }
-
-      if (!this.userProvider.isMailVerified()) {
-        this.verifyUser(authData, user);
-
-      } else {
-        // this.checkDatabase();
-        // set current user
-        const currentUser = this.userProvider.getCurrentUser();
-
-        if (currentUser && user.currentSession && currentUser.currentSession && currentUser.currentSession != user.currentSession) {
+    this.userSubscription = this.userProvider
+      .getCurrent()
+      .subscribe(async (user) => {
+        if (!user) {
+          if (this.subscription) this.subscription.unsubscribe();
           const error: ErrorLog = {
             error: JSON.stringify(authData),
             userId: authData && authData.email ? authData.email : null,
-            page: "appComponents",
-            function: "mainFlow",
-            module: "mobileApp",
-            type: 'MainFlow current session error'
-          }
+            page: 'appComponents',
+            function: 'mainFlow',
+            module: 'mobileApp',
+            type: 'MainFlow authdata error',
+          };
           this.logProvider.addError(error);
-          await this.logout();
-          this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
+          this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+          this.logout();
+          return this.nav.setRoot(LoginPage);
+        }
+
+        if (!this.userProvider.isMailVerified()) {
+          this.verifyUser(authData, user);
         } else {
-          this.fcm.getToken(authData.uid);
-          this.userProvider.setCurrentUser(user);
-          this.getCurrentCity(user);
-          this.userProvider.updateCurrentDevice(this.device.manufacturer, this.device.model);
+          // this.checkDatabase();
+          // set current user
+          const currentUser = this.userProvider.getCurrentUser();
 
-          if (this.firstLoadCheck) {
-            this.subscription = this.storeProvider.storesSubject.subscribe(async res => {
-              if (res && res.length > 0) {
-                if (this.subscription) this.subscription.unsubscribe();
-                await this.userProvider.updateUserPositionWithUser(user);
-                const currentUser = this.userProvider.getCurrentUser();
-                this.storeProvider.calculateDistance(currentUser.lat, currentUser.long);
-              }
-            });
-          }
-          this.menuCtrl.swipeEnable(!user.morose);
-          try {
-            this.msgService.initializeFirebase(user.id);
-          } catch (e) {
-          }
-
-          if (this.firstLoad) {
-            try {
-              this.firstLoad = false;
-              this.categoryProvider.init();
-              this.userProvider.registerCurrentSession();
-  
-              if (await this.commonCodeProvider.isLocationAuthorized()) {
-                if(!user.currentCity || !user.currentDepartment){
-                  await this.setUserLocationData(user);
-                }
-                await this.settingsProvider.getHomeLists({
-                  city: user.currentCity,
-                  department: user.currentDepartment
-                });
-              } else if (this.commonCodeProvider.isBrowser()) { // for browser debugging
-                await this.settingsProvider.getHomeLists({
-                  city: user.currentCity || 'Montevideo',
-                  department: user.currentDepartment  || 'Montevideo'
-                });
-              }
-  
-              let bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
-                let storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
-                  if (res && res.length > 0 && sto && sto.length > 0) {
-                    this.userProvider.bookingChecks(true);
-                    this.events.subscribe('IntervalOneMinute', () => {
-                      this.userProvider.bookingChecks(true);
-                    });
-                    if (bookingSubscription) bookingSubscription.unsubscribe();
-                    if (storeSubscription) storeSubscription.unsubscribe();
-                  }
-                })
-              });
-            } catch (e) {
-              const error: ErrorLog = {
-                error: JSON.stringify(user),
-                page: "app.component",
-                function: "mainFlow",
-                module: "mobileApp",
-                type: 'First Load Error'
-              }
-              this.logProvider.addError(error);
-            } 
-            this.hideSplashAnimation();
+          if (
+            currentUser &&
+            user.currentSession &&
+            currentUser.currentSession &&
+            currentUser.currentSession != user.currentSession
+          ) {
+            const error: ErrorLog = {
+              error: JSON.stringify(authData),
+              userId: authData && authData.email ? authData.email : null,
+              page: 'appComponents',
+              function: 'mainFlow',
+              module: 'mobileApp',
+              type: 'MainFlow current session error',
+            };
+            this.logProvider.addError(error);
+            await this.logout();
+            this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
           } else {
-            if (!this.isMorose(user)) {
-              this.user = user;
-              this.checkNews(authData.uid);
-              user.emailVerified = true;
-              // this.userProvider.update(user);
-              this.userProvider.verifyEmailDotNet();
-              this.userProvider.setLoggedIn();
-              if (this.firstLoadCheck || this.checkMorose) {
-                this.checkTableOpeningFamily();
-              }
-              this.checkMorose = false;
+            this.fcm.getToken(authData.uid);
+            this.userProvider.setCurrentUser(user);
+            this.getCurrentCity(user);
+            this.userProvider.updateCurrentDevice(
+              this.device.manufacturer,
+              this.device.model
+            );
+
+            if (this.firstLoadCheck) {
+              this.subscription = this.storeProvider.storesSubject.subscribe(
+                async (res) => {
+                  if (res && res.length > 0) {
+                    if (this.subscription) this.subscription.unsubscribe();
+                    await this.userProvider.updateUserPositionWithUser(user);
+                    const currentUser = this.userProvider.getCurrentUser();
+                    this.storeProvider.calculateDistance(
+                      currentUser.lat,
+                      currentUser.long
+                    );
+                  }
+                }
+              );
             }
-            this.firstLoadCheck = false;
+            this.menuCtrl.swipeEnable(!user.morose);
+            try {
+              this.msgService.initializeFirebase(user.id);
+            } catch (e) {
+              this.analyticsProvider.logButtonClicked(
+                'err_initializeFirebase',
+                'APP_COMPONENTS'
+              );
+            }
+
+            if (this.firstLoad) {
+              try {
+                this.firstLoad = false;
+                this.categoryProvider.init();
+                this.userProvider.registerCurrentSession();
+
+                if (await this.commonCodeProvider.isLocationAuthorized()) {
+                  if (!user.currentCity || !user.currentDepartment) {
+                    await this.setUserLocationData(user);
+                  }
+                  await this.settingsProvider.getHomeLists({
+                    city: user.currentCity,
+                    department: user.currentDepartment,
+                  });
+                } else if (this.commonCodeProvider.isBrowser()) {
+                  // for browser debugging
+                  await this.settingsProvider.getHomeLists({
+                    city: user.currentCity || 'Montevideo',
+                    department: user.currentDepartment || 'Montevideo',
+                  });
+                }
+
+                let bookingSubscription =
+                  this.bookingProvider.bookingsSubject.subscribe((res) => {
+                    let storeSubscription =
+                      this.storeProvider.storesSubject.subscribe((sto) => {
+                        if (res && res.length > 0 && sto && sto.length > 0) {
+                          this.userProvider.bookingChecks(true);
+                          this.events.subscribe('IntervalOneMinute', () => {
+                            this.userProvider.bookingChecks(true);
+                          });
+                          if (bookingSubscription)
+                            bookingSubscription.unsubscribe();
+                          if (storeSubscription)
+                            storeSubscription.unsubscribe();
+                        }
+                      });
+                  });
+              } catch (e) {
+                this.analyticsProvider.logButtonClicked(
+                  'err_firstLoad',
+                  'APP_COMPONENTS'
+                );
+                const error: ErrorLog = {
+                  error: JSON.stringify(user),
+                  page: 'app.component',
+                  function: 'mainFlow',
+                  module: 'mobileApp',
+                  type: 'First Load Error',
+                };
+                this.logProvider.addError(error);
+              }
+              this.hideSplashAnimation();
+            } else {
+              if (!this.isMorose(user)) {
+                this.user = user;
+                this.checkNews(authData.uid);
+                user.emailVerified = true;
+                // this.userProvider.update(user);
+                this.userProvider.verifyEmailDotNet();
+                this.userProvider.setLoggedIn();
+                if (this.firstLoadCheck || this.checkMorose) {
+                  this.checkTableOpeningFamily();
+                }
+                this.checkMorose = false;
+              }
+              this.firstLoadCheck = false;
+            }
           }
         }
-      }
-    });
+      });
   }
 
   async verifyUser(authData, user: User) {
     const time = await this.generalProvider.getServerTime();
     let now = moment(time, 'YYYY-MM-DD HH:mm');
 
-    if (now.diff(user.lastVerificationMailSended, 'minutes') <= RETRY_ACCOUNT_VERIFICATION) {
+    if (
+      now.diff(user.lastVerificationMailSended, 'minutes') <=
+      RETRY_ACCOUNT_VERIFICATION
+    ) {
       this.swalProvider.showInfo(ERROR_USER_NOT_VERIFIED, 'error');
-
     } else {
-      let sub = this.userProvider.getUserById(authData.uid).subscribe(async user => {
-        sub.unsubscribe();
-        const time = await this.generalProvider.getServerTime();
-        user.id = authData.uid;
-        user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
-        this.userProvider.updateFromId(user);
-      });
+      let sub = this.userProvider
+        .getUserById(authData.uid)
+        .subscribe(async (user) => {
+          sub.unsubscribe();
+          const time = await this.generalProvider.getServerTime();
+          user.id = authData.uid;
+          user.lastVerificationMailSended = moment(
+            time,
+            'YYYY-MM-DD HH:mm'
+          ).toString();
+          this.userProvider.updateFromId(user);
+        });
 
       const swalRes = await this.swalProvider.showGeneric({
         title: 'Usuario sin verificar',
         lines: ['¿Desea volver a verificar?'],
         type: 'warning',
         options: {
-          'showCancelButton': true,
-          'confirmButtonText': 'reenviar email',
-          'cancelButtonText': 'volver'
-        }
+          showCancelButton: true,
+          confirmButtonText: 'reenviar email',
+          cancelButtonText: 'volver',
+        },
       });
       if (swalRes.value) {
         authData.sendEmailVerification();
@@ -486,17 +582,18 @@ export class MyApp {
     const error: ErrorLog = {
       error: JSON.stringify(authData),
       userId: authData && authData.email ? authData.email : null,
-      page: "appComponents",
-      function: "mainFlow",
-      module: "mobileApp",
-      type: 'MainFlow verifyuser logout'
-    }
+      page: 'appComponents',
+      function: 'mainFlow',
+      module: 'mobileApp',
+      type: 'MainFlow verifyuser logout',
+    };
     this.logProvider.addError(error);
     this.logout();
   }
 
   isMorose(user: User) {
-    if (!user.morose && (!user.bookingDebt || user.bookingDebt.length == 0)) return false;
+    if (!user.morose && (!user.bookingDebt || user.bookingDebt.length == 0))
+      return false;
 
     if (!this.checkMorose) {
       this.checkMorose = true;
@@ -524,17 +621,28 @@ export class MyApp {
     setTimeout(async () => {
       try {
         await this.setUserLocationData(user);
-      } catch (error) { }
+      } catch (error) {
+        this.analyticsProvider.logButtonClicked(
+          'err_setUserLocation',
+          'APP_COMPONENTS'
+        );
+      }
     }, time);
   }
 
-  async setUserLocationData(user: User){
+  async setUserLocationData(user: User) {
     await this.userProvider.updateUserPosition();
     const { lat, long } = this.userProvider.getCurrentUser();
-    const result: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(lat, long);
+    const result: NativeGeocoderReverseResult[] =
+      await this.nativeGeocoder.reverseGeocode(lat, long);
     user.currentCity = result[0].locality;
     user.currentDepartment = result[0].administrativeArea;
-    this.userProvider.updateCurrentCity(lat, long, user.currentCity, user.currentDepartment);
+    this.userProvider.updateCurrentCity(
+      lat,
+      long,
+      user.currentCity,
+      user.currentDepartment
+    );
   }
 
   async checkVersionCompatibility() {
@@ -545,28 +653,40 @@ export class MyApp {
       await this.swalProvider.showBlockingSwal({
         content: ERROR_NEW_VERSION_AVAILABLE,
         confirmButtonText: 'actualizar',
-        type: 'warning'
+        type: 'warning',
       });
 
-      this.platform.is('android') ?
-        this.market.open('com.menoouy.menoouy') :
-        this.market.open('1483860480');
+      this.platform.is('android')
+        ? this.market.open('com.menoouy.menoouy')
+        : this.market.open('1483860480');
     }
   }
 
-
   checkNews(userId) {
     if (this.newsSubscription) return;
-    this.newsSubscription = this.newsProvider.getNewsByUser(userId).subscribe(news => {
-      if (news && news.length > 0) this.showNewsModal(news);
-    });
+    this.newsSubscription = this.newsProvider
+      .getNewsByUser(userId)
+      .subscribe((news) => {
+        if (news && news.length > 0) this.showNewsModal(news);
+      });
   }
 
   showNewsModal(news) {
     let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
-    news.forEach(n => {
-      if (moment(now, 'YYYY-MM-DD').isBetween(moment(n.dateFrom, 'YYYY-MM-DD'), moment(n.dateTo, 'YYYY-MM-DD'), null, '[]')) {
-        let newsModal = this.modalCtrl.create(NewsmodalPage, { news: n, nav: this.navCtrl }, { cssClass: 'newsModal' });
+    news.forEach((n) => {
+      if (
+        moment(now, 'YYYY-MM-DD').isBetween(
+          moment(n.dateFrom, 'YYYY-MM-DD'),
+          moment(n.dateTo, 'YYYY-MM-DD'),
+          null,
+          '[]'
+        )
+      ) {
+        let newsModal = this.modalCtrl.create(
+          NewsmodalPage,
+          { news: n, nav: this.navCtrl },
+          { cssClass: 'newsModal' }
+        );
         this.newsProvider.updateSended(n);
         newsModal.present();
       }
@@ -584,7 +704,7 @@ export class MyApp {
     this.menuCtrl.swipeEnable(true);
   }
   ionViewDidEnter() {
-    let menu = this.menuCtrl.get('myMenu')
+    let menu = this.menuCtrl.get('myMenu');
     menu.swipeEnable(true);
     this.platform.ready().then(() => {
       Keyboard.disableScroll(false);
@@ -599,8 +719,7 @@ export class MyApp {
     var locationInterval1 = setInterval(() => {
       if (this.enteredSwal) {
         clearInterval(locationInterval1);
-      }
-      else {
+      } else {
         this.checkLocationPermission();
       }
     }, 5000);
@@ -609,11 +728,10 @@ export class MyApp {
     var locationInterval2 = setInterval(() => {
       if (this.enteredSwal) {
         clearInterval(locationInterval2);
-      }
-      else {
+      } else {
         this.checkLocationPermission();
       }
-    }, 5000)
+    }, 5000);
   }
 
   async activateLocationSwalAndroid() {
@@ -621,19 +739,21 @@ export class MyApp {
     const swal = await this.swalProvider.showActivateLocation();
     if (!swal.value) return this.nav.setRoot(LocationerrorPage);
 
-    Diagnostic.getLocationAuthorizationStatus().then(success => {
+    Diagnostic.getLocationAuthorizationStatus().then((success) => {
       if (success == DENIED_ALWAYS) {
         this.nav.setRoot(LocationerrorPage);
+      } else {
+        Diagnostic.requestLocationAuthorization().then(
+          () => {
+            this.enteredSwal = false;
+            this.startSecondInterval();
+          },
+          () => {
+            this.nav.setRoot(LocationerrorPage);
+          }
+        );
       }
-      else {
-        Diagnostic.requestLocationAuthorization().then(() => {
-          this.enteredSwal = false;
-          this.startSecondInterval();
-        }, () => {
-          this.nav.setRoot(LocationerrorPage);
-        });
-      }
-    })
+    });
   }
 
   async activateLocationSwalIos(navPop = false) {
@@ -642,8 +762,8 @@ export class MyApp {
     if (swal.value) {
       return this.nav.push(IoslocationerrorPage);
     } else if (navPop) {
-      this.nav.pop()
-    };
+      this.nav.pop();
+    }
   }
 
   async activateGPS() {
@@ -652,12 +772,17 @@ export class MyApp {
 
     LocationAccuracy.canRequest().then((canRequest: boolean) => {
       if (canRequest) {
-        LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(() => {
-          this.enteredSwal = false;
-          this.activateLocationCheck();
-        }, () => {
-          this.nav.setRoot(LocationerrorPage);
-        })
+        LocationAccuracy.request(
+          LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY
+        ).then(
+          () => {
+            this.enteredSwal = false;
+            this.activateLocationCheck();
+          },
+          () => {
+            this.nav.setRoot(LocationerrorPage);
+          }
+        );
       } else {
         this.nav.setRoot(LocationerrorPage);
       }
@@ -665,7 +790,9 @@ export class MyApp {
   }
 
   checkLocationEventSub() {
-    this.events.subscribe('checkLocationEvent', () => this.checkLocationPermission());
+    this.events.subscribe('checkLocationEvent', () =>
+      this.checkLocationPermission()
+    );
   }
 
   hideLoader() {
@@ -673,16 +800,19 @@ export class MyApp {
   }
 
   goToLiveService() {
-    this.commonCodeProvider.goToLiveService();
+    this.commonCodeProvider.goToLiveService(this.user);
   }
 
   checkLocationPermission() {
-    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+    if (
+      this.platform.is('cordova') &&
+      (this.platform.is('android') || this.platform.is('ios'))
+    ) {
       this.activateLocationCheck();
       this.platform.resume.subscribe(() => {
-        Diagnostic.getLocationAuthorizationStatus().then(status => {
-          this.requestAuthorization(status)
-        })
+        Diagnostic.getLocationAuthorizationStatus().then((status) => {
+          this.requestAuthorization(status);
+        });
       });
     }
   }
@@ -690,12 +820,15 @@ export class MyApp {
   async activateLocationCheck() {
     try {
       const success = await Diagnostic.isLocationEnabled();
-      if (!success) { this.activateGPS(); }
+      if (!success) {
+        this.activateGPS();
+      }
 
       const auth = await Diagnostic.isLocationAuthorized();
       if (!auth) {
         if (this.platform.is('ios')) {
-          const locationAuthStatus = await Diagnostic.getLocationAuthorizationStatus();
+          const locationAuthStatus =
+            await Diagnostic.getLocationAuthorizationStatus();
           if (locationAuthStatus.toUpperCase() !== NOT_DETERMINED) {
             return this.activateLocationSwalIos();
           }
@@ -725,50 +858,106 @@ export class MyApp {
   }
 
   checkTableOpeningFamily() {
-    this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+    this.tableProvider.tableOpeningFamilySubject.subscribe((res) => {
       if (res) {
         let tableFamily = res;
-        let openedTable = this.tableProvider.getTableOpeningFromFamily();
-        this.storeProvider.getStoreById(tableFamily.storeId).then(async st => {
-          let store = st;
-          if (tableFamily && openedTable) {
-            if (tableFamily.pending && !openedTable.paymentId) {
-              this.tableProvider.stopSubscriptionToTableFamily();
-              this.nav.setRoot(HomeSelectorPage);
-              this.swalProvider.cancelCash();
-              this.loadingProvider.dismiss();
-              return;
-            } else if (openedTable.payingForAll && !openedTable.closed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
-              this.loadingProvider.present();
-              this.nav.insertPages(0, [{ page: TableOpeningLandingPage, params: { storeId: tableFamily.storeId } }, { page: CloseTableCheckoutPage, params: { store: store } }]);
-            } else if (openedTable.paidByOther && !openedTable.closed) {
-              await this.loadingProvider.dismiss();
-              this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
-            } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
-              if (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTablePage) {
-                let consumption = openedTable.cashPaymentConfirmed ? true : false;
-                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
+        let openedTable: TableOpening =
+          this.tableProvider.getTableOpeningFromFamily();
+        this.storeProvider.getStoreById(tableFamily.storeId).then(
+          async (st) => {
+            let store = st;
+            if (tableFamily && openedTable) {
+              if (tableFamily.pending && !openedTable.paymentId) {
+                this.tableProvider.stopSubscriptionToTableFamily();
+                this.nav.setRoot(HomeSelectorPage);
+                this.swalProvider.cancelCash();
                 this.loadingProvider.dismiss();
-              }
-            } else if (this.tableProvider.getFirstTimeHeard()) {
-              if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().component !== CloseTableCheckoutPage)) {
-                this.nav.insertPages(0, [{ page: TableOpeningLandingPage, params: { storeId: tableFamily.storeId } }, { page: CloseTableCheckoutPage, params: { store: store } }]);
-              } else {
-                if (openedTable.isPayingFlow) {
-                  this.tableProvider.transactionIsOnPayPage(openedTable, false);
+                return;
+              } else if (
+                openedTable.payingForAll &&
+                !openedTable.closed &&
+                (!this.navCtrl.getActive() ||
+                  this.navCtrl.getActive().component !== CloseTableCheckoutPage)
+              ) {
+                this.loadingProvider.present();
+                this.nav.insertPages(0, [
+                  {
+                    page: TableOpeningLandingPage,
+                    params: { storeId: tableFamily.storeId },
+                  },
+                  { page: CloseTableCheckoutPage, params: { store: store } },
+                ]);
+              } else if (openedTable.paidByOther && !openedTable.closed) {
+                await this.loadingProvider.dismiss();
+                this.nav.setRoot(TableOpeningLandingPage, {
+                  storeId: tableFamily.storeId,
+                });
+              } else if (
+                openedTable.cashPaymentConfirmed ||
+                tableFamily.closed ||
+                openedTable.closed
+              ) {
+                if (
+                  !this.navCtrl.getActive() ||
+                  this.navCtrl.getActive().component !== PaymentResultPage
+                ) {
+                  const consumption =
+                    openedTable &&
+                    (openedTable.discountAmmount > 0 ||
+                      openedTable.totalToPay > 0);
+
+                  this.nav.setRoot(PaymentResultPage, {
+                    store: store,
+                    noConsumption: !consumption,
+                    paymentAccepted: true,
+                    cash: openedTable.cashPaymentConfirmed,
+                  });
+                  this.loadingProvider.dismiss();
                 }
-                this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
+              } else if (this.tableProvider.getFirstTimeHeard()) {
+                if (
+                  openedTable.confirmationCash &&
+                  !openedTable.cashPaymentConfirmed &&
+                  (!this.navCtrl.getActive() ||
+                    this.navCtrl.getActive().component !==
+                      CloseTableCheckoutPage)
+                ) {
+                  this.nav.insertPages(0, [
+                    {
+                      page: TableOpeningLandingPage,
+                      params: { storeId: tableFamily.storeId },
+                    },
+                    { page: CloseTableCheckoutPage, params: { store: store } },
+                  ]);
+                } else {
+                  if (openedTable.isPayingFlow) {
+                    this.tableProvider.transactionIsOnPayPage(
+                      openedTable,
+                      false
+                    );
+                  }
+                  this.nav.setRoot(TableOpeningLandingPage, {
+                    storeId: tableFamily.storeId,
+                  });
+                }
               }
+              this.tableProvider.setFirsTimeHeard(false);
             }
-            this.tableProvider.setFirsTimeHeard(false);
+          },
+          (err) => {
+            this.swalProvider.showInfo(err, 'error');
           }
-        }, err => {
-          this.swalProvider.showInfo(err, 'error');
-        });
+        );
       }
     });
-    if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
-      this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
+    if (
+      this.user &&
+      this.user.currentFamilyOpened &&
+      this.user.currentFamilyOpened != ''
+    ) {
+      this.tableProvider.InitializeSubscriptionToTableOpeningFamily(
+        this.user.currentFamilyOpened
+      );
     } else {
       this.tableProvider.stopSubscriptionToTableFamily();
       this.redirectAfterLogin();
@@ -789,45 +978,55 @@ export class MyApp {
   }
 
   public setSubscriptions() {
-    if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
+    if (!this.subscribedToNetworkStatus && this.platform.is('cordova')) {
       this.subscribedToNetworkStatus = true;
     }
   }
 
   databaseError() {
-    this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente más tarde.', 'error');
+    this.swalProvider.showInfo(
+      'Error al conectarse con la base de datos. Intente más tarde.',
+      'error'
+    );
   }
   initializeFirebase() {
-    if (!this.platform.is("core")) {
-      this.firebase.subscribe("all");
-      this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
+    if (!this.platform.is('core')) {
+      this.firebase.subscribe('all');
+      this.platform.is('android')
+        ? this.initializeFirebaseAndroid()
+        : this.initializeFirebaseIOS();
     }
   }
 
   initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => { });
-    this.firebase.onTokenRefresh().subscribe(token => { })
+    this.firebase.getToken().then((token) => {});
+    this.firebase.onTokenRefresh().subscribe((token) => {});
     this.subscribeToPushNotifications();
   }
 
   initializeFirebaseIOS() {
-    this.firebase.hasPermission().then(permission => {
+    this.firebase.hasPermission().then((permission) => {
       if (!permission.isEnabled) {
-        this.firebase.grantPermission()
+        this.firebase
+          .grantPermission()
           .then(() => {
-            this.firebase.getToken().then(token => { });
-            this.firebase.onTokenRefresh().subscribe(token => { })
+            this.firebase.getToken().then((token) => {});
+            this.firebase.onTokenRefresh().subscribe((token) => {});
             this.subscribeToPushNotifications();
           })
-          .catch(e => {
+          .catch((e) => {
+            this.analyticsProvider.logButtonClicked(
+              'err_initializeFirebaseIOS',
+              'APP_COMPONENTS'
+            );
             const error: ErrorLog = {
               error: JSON.stringify(e),
               userId: this.user.email,
-              page: "App Component",
-              function: "initializeFirebaseIOS",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(error)
+              page: 'App Component',
+              function: 'initializeFirebaseIOS',
+              module: 'mobileApp',
+            };
+            this.logProvider.addError(error);
             this.logProvider.logErrors(error);
             this.logProvider.sendErrorViaEmail(error);
           });
@@ -844,7 +1043,7 @@ export class MyApp {
         //received while app in foreground (show a toast)
         let toast = this.toastCtrl.create({
           message: response.body,
-          duration: 3000
+          duration: 3000,
         });
         toast.present();
       }
@@ -854,14 +1053,14 @@ export class MyApp {
   pushsetup() {
     const options: PushOptions = {
       android: {
-        senderID: 'here you SENDER IR from FCM'
+        senderID: 'here you SENDER IR from FCM',
       },
       ios: {
         alert: 'true',
         badge: true,
-        sound: 'false'
+        sound: 'false',
       },
-      windows: {}
+      windows: {},
     };
 
     const pushObject: PushObject = this.push.init(options);
@@ -876,9 +1075,10 @@ export class MyApp {
       //do whatever you want with the registration ID
     });
 
-    pushObject.on('error').subscribe(error => alert('Error with Push plugin' + error));
+    pushObject
+      .on('error')
+      .subscribe((error) => alert('Error with Push plugin' + error));
   }
-
 
   async openPage(page) {
     // Reset the content nav to have just this page
@@ -896,14 +1096,22 @@ export class MyApp {
   }
 
   proceedOpenPage(page) {
-    let pageTitle = page.title.replace(/\s/g, "");
-    this.analyticsProvider.logButtonClicked('mn_menuOption_' + pageTitle, 'MENU');
+    let pageTitle = page.title.replace(/\s/g, '');
+    this.analyticsProvider.logButtonClicked(
+      'mn_menuOption_' + pageTitle,
+      'MENU'
+    );
     if (page.title === MOBILE_PAGE_TITLES.HELP_TITLE) {
-      this.nav.push(page.component, { 'fromHome': true });
+      this.nav.push(page.component, { fromHome: true });
     } else if (page.title === MOBILE_PAGE_TITLES.CONTACT_TITLE) {
       this.goToLiveService();
     } else {
-      if (!(page.title == MOBILE_PAGE_TITLES.HOME_SELECTOR_TITLE && this.tableProvider.getCurrentTableOpeningFamily())) {
+      if (
+        !(
+          page.title == MOBILE_PAGE_TITLES.HOME_SELECTOR_TITLE &&
+          this.tableProvider.getCurrentTableOpeningFamily()
+        )
+      ) {
         this.nav.push(page.component);
       } else {
         this.checkTableOpeningFamily();
@@ -923,14 +1131,16 @@ export class MyApp {
       //redirect to previous page to login/register
       let redirectToLanding = true;
       const loginViews = [LoginPage, LoginWithMailPage, RegisterPage];
-      this.nav.getViews().forEach(view => {
+      this.nav.getViews().forEach((view) => {
         if (loginViews.indexOf(view.component) !== -1) {
           this.nav.removeView(view);
         } else if (view.component != LandingPage) {
           redirectToLanding = false;
         }
       });
-      if (redirectToLanding) { this.nav.setRoot(LandingPage); }
+      if (redirectToLanding) {
+        this.nav.setRoot(LandingPage);
+      }
     } else {
       this.nav.setRoot(HomeSelectorPage);
     }

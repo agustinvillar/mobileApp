@@ -40,6 +40,10 @@ storeslist {
             width: 100%;
             margin: 0.8rem 0;
           }
+          .closed-badge {
+            color: $dark-gray;
+            background-color: $border-color;
+          }
         }
 
         ion-label {
@@ -54,7 +58,7 @@ storeslist {
               font-family: Poppins;
               font-size: 1.3rem;
               font-weight: 600;
-              color: color($colors, servido);
+              color: $servido;
               align-self: center;
               img {
                 display: inline;

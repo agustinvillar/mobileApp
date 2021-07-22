@@ -87,6 +87,7 @@ export class PayMercadoPagoPage extends PayPage {
         });
 
       }).catch(e => {
+        this.analyticsProvider.logButtonClicked('err_paymentRejectedMP', 'PAY_MERCADO_PAGO');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "PayPage",
@@ -99,6 +100,7 @@ export class PayMercadoPagoPage extends PayPage {
         this.rejected();
       });
     }).catch(e => {
+      this.analyticsProvider.logButtonClicked('mn_paymentErrorMP', 'PAY_MERCADO_PAGO');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "PayPage",

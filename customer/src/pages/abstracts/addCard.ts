@@ -1,10 +1,12 @@
 import { LoadingProvider } from './../../providers/loading/loading';
 import { ViewController } from "ionic-angular";
 import { Card } from '../../models/card';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 export abstract class AddCardPage {
 
-    constructor(protected viewCtrl: ViewController, protected loading: LoadingProvider) { }
+    constructor(protected viewCtrl: ViewController, protected loading: LoadingProvider,
+        protected analyticsProvider: AnalyticsProvider) { }
 
     abstract getCards(): Promise<Card[]>;
 
@@ -18,6 +20,7 @@ export abstract class AddCardPage {
             this.loading.dismiss();
             this.viewCtrl.dismiss({ cards: cards });
         }).catch(e => {
+            this.analyticsProvider.logButtonClicked('err_getCards', 'ADD_CARD');
             this.loading.dismiss();
             this.viewCtrl.dismiss();
         });
