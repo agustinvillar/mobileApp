@@ -331,7 +331,7 @@ export class PageDebtCheckoutPage {
   }
 
   goToLiveService() {
-    this.commonCodeProvider.goToLiveService();
+    this.commonCodeProvider.goToLiveService(this.user);
   }
 
   ionViewDidLeave() {

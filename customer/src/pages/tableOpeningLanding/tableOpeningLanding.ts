@@ -450,6 +450,6 @@ export class TableOpeningLandingPage {
   }
 
   goToLiveService() {
-    this.commonCodeProvider.goToLiveService();
+    this.commonCodeProvider.goToLiveService(this.user);
   }
 }
