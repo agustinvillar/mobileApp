@@ -759,6 +759,35 @@ export class TableProvider {
     });
   }
 
+  transactionRejectCash(tableOpening, tableOpeningFamily, confirmationCash) {
+    return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id);
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let family = doc.data();
+          let toToModify;
+          let addPaidByOther;
+          family.tableOpenings.forEach(to => {
+            if (to.id == tableOpening.id) {
+              to.confirmationCash = false;
+              to.cashPaymentConfirmed = false;
+              if (to.payWithPOS) to.payWithPOS = false;
+              toToModify = to;
+            } else if (to.payingForAll) {
+              addPaidByOther = true;
+            }
+          });
+          if (addPaidByOther) toToModify.paidByOther = true;
+          return t.update(documentReference.ref, {
+            tableOpenings: family.tableOpenings,
+          })
+        }).then(t => {
+          const confirmReference = this.afs.collection('cashConfirmations/' + tableOpeningFamily.storeId + '/cashConfirmations/').doc(confirmationCash.id);
+          return t.delete(confirmReference.ref);
+        })
+    });
+  }
+
   async transactionCloseTableOpening(paymentId, tableOpening, orders, allPaid?) {
     // running the transaction
     const incre = await this.generalProvider.getServerIncremental();

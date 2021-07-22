@@ -55,6 +55,7 @@ import { NotificationProvider } from '../../providers/notification/notification'
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { OfferCupon } from '../../models/offerCupon';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import Swal from 'sweetalert2';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 
 @Component({
@@ -211,14 +212,13 @@ export class CloseTableCheckoutPage {
             this.showPaymentSuccess();
           }
         }
-        if (this.tableOpening.confirmationCash) {
-          this.disableBackButton = true;
-          this.swalProvider.showBlockingCashSwal();
-          // await this.loading.dismiss();
-        } else {
-          this.swalProvider.cancelCash();
-        }
       });
+      if (this.tableOpening.confirmationCash) {
+        this.disableBackButton = true;
+        await this.cancelCash();
+      } else {
+        this.swalProvider.cancelCash();
+      }
 
     if (this.subscribeAllOrders) this.subscribeAllOrders.unsubscribe();
 
@@ -655,11 +655,10 @@ export class CloseTableCheckoutPage {
         if (!this.validate()) throw 'VALIDATION_FAILED';
         this.cartProvider.clearCart();
         if (this.totalToPay === 0) return this.zeroPayment();
-
         switch (this.payMethod) {
           case Enums.PaymentType.EFECTIVO:
-            this.swalProvider.showBlockingCashSwal();
             this.payWithCash(false);
+            await this.cancelCash();
             break;
           case Enums.PaymentType.TARJETA:
             await this.loading.present();
@@ -668,8 +667,8 @@ export class CloseTableCheckoutPage {
             this.payWithCreditCard();
             break;
           case Enums.PaymentType.POS:
-            this.swalProvider.showBlockingCashSwal();
             this.payWithCash(true);
+            await this.cancelCash();
             break;
           default:
             break;
@@ -693,6 +692,15 @@ export class CloseTableCheckoutPage {
         }
       }
     });
+  }
+
+  async cancelCash(){
+    const cancelSwalCash = await this.swalProvider.showCashSwal();
+    if(cancelSwalCash.dismiss == Swal.DismissReason.cancel){
+      this.swalProvider.cancelCash();
+      const cashConfirmation = await this.storeProvider.getCashConfirmation(this.store.id, this.tableFamily.id);
+      await this.tableProvider.transactionRejectCash(this.tableOpening, this.tableFamily, cashConfirmation);
+    }
   }
 
   validate(): boolean {
