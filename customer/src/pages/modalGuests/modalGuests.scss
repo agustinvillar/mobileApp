@@ -9,10 +9,10 @@ page-modalguests {
   }
 
   .guests-list {
-    margin-bottom: 2rem;        
+    margin-bottom: 2rem;
     .item {
       padding: 0 2.6rem;
-      font-size: 1.6rem;    
+      font-size: 1.6rem;
       .item-inner {
         padding: 0;
         ion-label {
@@ -21,12 +21,12 @@ page-modalguests {
         }
       }
       .guest-status {
-        color: color($colors, light-dark);
+        color: $tunned-gray;
         text-align: end;
       }
     }
   }
-  .footer-fixed {   
+  .footer-fixed {
     .white-button {
       background-color: white;
     }

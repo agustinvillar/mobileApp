@@ -1,6 +1,8 @@
 page-map {
   ion-header {
-    .toolbar-title, .back-button, .bar-button {
+    .toolbar-title,
+    .back-button,
+    .bar-button {
       color: color($colors, black);
     }
   }
@@ -23,8 +25,8 @@ page-map {
         border-radius: 12px;
       }
     }
-    
-    .icon-col { 
+
+    .icon-col {
       flex-grow: unset;
       white-space: nowrap;
       font-weight: 600;
@@ -34,7 +36,7 @@ page-map {
       border-radius: 12px;
       padding: 0.4rem 0.8rem;
       color: color($colors, primary);
-      background-color: color($colors, primary-light);
+      background-color: $primary-light;
       font-size: 1.4rem !important;
       align-self: center;
     }
