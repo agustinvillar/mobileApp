@@ -3,12 +3,14 @@ import { Diagnostic } from 'ionic-native';
 import { Platform } from 'ionic-angular';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, ALPHA_NUMERIC_ALPHABET, KOMMUNICATE_APP_ID } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, ALPHA_NUMERIC_ALPHABET, KOMMUNICATE_APP_ID, BUILD_TYPE, KOMMUNICATE_API_KEY } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 import firebase from 'firebase';
 import { firebaseConfig } from '../../app/app.module';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { LoadingProvider } from '../loading/loading';
+import { User } from '../../models/user';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 declare var kommunicate: any;
 
 @Injectable()
@@ -25,7 +27,8 @@ export class CommonCodeProvider {
   showTutorial: boolean = true;
 
   constructor(
-    public loadingProvider: LoadingProvider, public afs: AngularFirestore, public platform: Platform
+    public loadingProvider: LoadingProvider, public afs: AngularFirestore, public platform: Platform,
+    public http: HttpClient,
   ) { }
 
   capitalize(string) {
@@ -454,17 +457,63 @@ export class CommonCodeProvider {
     return true;
 
   }
-  goToLiveService() {
+
+  updateKommunicateUserInfo(user: User){
+    const url = "https://services.kommunicate.io/rest/ws/user/update";
+    const options = {
+      headers: new HttpHeaders()
+      .append("Api-Key", KOMMUNICATE_API_KEY)
+      .append("Of-User-Id", user.id)
+      .append("Content-Type", "application/json")
+    };
+      const body = { 
+        "metadata":{
+          "Phone": user.phone ? user.phone : "",
+          "FirebaseId": user.id,
+          "CurrentCity": user.currentCity,
+          "CurrentDepartment": user.currentDepartment,
+          "PhoneManufacturer": user.currentManufacturer,
+          "PhoneModel": user.currentModel,
+        }
+      }
+      return this.http.post(url, body, options).toPromise();
+  }
+
+  goToLiveService(user: User) {
     this.loadingProvider.present();
+    let type = BUILD_TYPE == 'TESTING' ? 0 : 1
+    let kmUser = {
+      'applicationId': KOMMUNICATE_APP_ID,
+      'userId': user.id,
+      'email': user.email ? user.email : "",
+      'phone': user.phone ? user.phone : "",
+      'displayName': user.name ? user.name : "cliente",
+      'authenticationTypeId': 1,
+      'deviceApnsType': type
+    }
     let conversationObject = {
       appId: KOMMUNICATE_APP_ID,
+      kmUser: JSON.stringify(kmUser),
       isUnique: true,
       withPreChat: true,
     };
-    kommunicate.conversationBuilder(conversationObject, () => {
-    }, () => {
+    kommunicate.login(kmUser, ()=>{
+      kommunicate.isLoggedIn(()=>{
+        kommunicate.conversationBuilder(conversationObject, () => {
+            this.updateKommunicateUserInfo(user).then(()=>{
+              this.loadingProvider.dismiss();
+            }).catch((err)=>{
+              this.loadingProvider.dismiss();
+            })
+        }, () => {
+          this.loadingProvider.dismiss();
+        });
+      }, ()=>{
+        this.loadingProvider.dismiss();
+      });
+    }, ()=>{
+      this.loadingProvider.dismiss();
     });
-    this.loadingProvider.dismiss();
   }
 
   getTableNumberToShow(table) {

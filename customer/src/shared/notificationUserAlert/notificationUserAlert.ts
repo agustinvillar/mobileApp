@@ -1,72 +1,81 @@
 import { Component } from '@angular/core';
 import { App } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { NotificationUserProvider } from "../../providers/notificationUser/notificationUser";
-import { NotificationUser } from "../../models/notificationUser";
+import { NotificationUserProvider } from '../../providers/notificationUser/notificationUser';
+import { NotificationUser } from '../../models/notificationUser';
 import { NotificationConfirmButton } from '../../models/notificationConfirmButton';
 import { OrdersPage } from '../../pages/orders/orders';
 import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
-@Component({ 
+@Component({
   selector: 'notificationUserAlert',
-  template: ''
+  template: '',
 })
-
 export class NotificationUserAlert {
   notSubscription: Subscription;
 
   constructor(
-    private notificationUserProvider: NotificationUserProvider, 
-    public appCtrl: App, 
+    private notificationUserProvider: NotificationUserProvider,
+    public appCtrl: App,
     public swalProvider: SwalProvider,
-    public commonCodeProvider:CommonCodeProvider
-    ) { }
+    public commonCodeProvider: CommonCodeProvider
+  ) {}
 
   ngOnInit() {
-    this.notSubscription = this.notificationUserProvider.getUserNotifications().subscribe(notifications => {      
-      notifications.forEach(notification => {
-        this.displayNotification(notification);
+    this.notSubscription = this.notificationUserProvider
+      .getUserNotifications()
+      .subscribe((notifications) => {
+        notifications.forEach((notification) => {
+          if (notification.from !== 'cash') {
+            this.displayNotification(notification);
+          }
+        });
       });
-    });
   }
 
   displayNotification(notification: NotificationUser) {
-    if (notification.redirectTo != "") {
+    if (notification.redirectTo != '') {
       let confirmButton = this.getConfirmButton(notification);
-      this.alert(notification, confirmButton);     
+      this.alert(notification, confirmButton);
     } else {
       this.alertSimple(notification);
     }
   }
 
   getConfirmButton(notification: NotificationUser) {
-    let btn : NotificationConfirmButton = { btnLabel: 'OK', btnAction: (() => {})};
+    let btn: NotificationConfirmButton = {
+      btnLabel: 'OK',
+      btnAction: () => {},
+    };
     switch (notification.redirectTo) {
       case 'orders': {
-        btn = { 
-          btnLabel: 'Ver mis ordenes', 
-          btnAction: (() => this.appCtrl.getRootNav().push(OrdersPage)) 
+        btn = {
+          btnLabel: 'Ver mis ordenes',
+          btnAction: () => this.appCtrl.getRootNav().push(OrdersPage),
         };
-        break;        
+        break;
       }
       case 'bookings': {
-        btn = { 
-          btnLabel: 'Ver mis reservas', 
-          btnAction: (() => this.appCtrl.getRootNav().push(SelectBookingPage)) 
+        btn = {
+          btnLabel: 'Ver mis reservas',
+          btnAction: () => this.appCtrl.getRootNav().push(SelectBookingPage),
         };
-        break;        
+        break;
       }
-    }    
+    }
     return btn;
   }
 
-  async alert(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
+  async alert(
+    notification: NotificationUser,
+    confirmButton: NotificationConfirmButton
+  ) {
     const swal = await this.swalProvider.showNotification(
-      notification.msg, 
-      notification.type || 'info', 
-      { 
+      notification.msg,
+      notification.type || 'info',
+      {
         confirmButtonText: confirmButton.btnLabel,
         showCancelButton: true,
         cancelButtonText: 'volver',
@@ -78,13 +87,13 @@ export class NotificationUserAlert {
 
   async alertSimple(notification: NotificationUser) {
     await this.swalProvider.showNotification(
-      notification.msg, 
-      notification.type || 'info', 
+      notification.msg,
+      notification.type || 'info',
       { confirmButtonText: 'volver' }
     );
     this.removeNotification(notification);
   }
-  
+
   removeNotification(notification: NotificationUser) {
     return this.notificationUserProvider.deleteNotification(notification);
   }
