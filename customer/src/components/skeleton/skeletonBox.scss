@@ -5,7 +5,7 @@ skeletonBox {
     display: block;
     position: relative;
     overflow: hidden;
-    background-color: color($colors, lighter-gray);
+    background-color: $lighter-gray;
 
     &::after {
       position: absolute;
@@ -22,7 +22,7 @@ skeletonBox {
         rgba(color($colors, white), 0)
       );
       animation: shimmer 2s infinite;
-      content: "";
+      content: '';
     }
   }
 

@@ -44,7 +44,7 @@
       </div>
       <div padding-left>
         <div *ngFor="let order of opening.orders">
-          <div *ngIf="!isTableOpening || order.status!='cancelado'">
+          <div *ngIf="!isTableOpening || (order.status!='cancelado' && order.status != 'reembolsado')">
             <div *ngFor="let item of order.items" class="item-container">
               <ion-row>
                 <ion-col>

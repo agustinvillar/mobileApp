@@ -10,19 +10,19 @@ page-help {
     height: 100%;
 
     .questions-container {
-      background-color: #FF580A;
+      background-color: color($colors, primary);
       margin: 76% -6.15vw 0 -6.15vw;
       padding: 0 6.15vw;
-  
+
       .question-row {
         margin-bottom: 1.2rem;
-  
+
         h2 {
           margin: 0;
           font-family: Isidora;
           font-size: 2rem;
           font-weight: 600;
-          color: color($colors, white);      
+          color: color($colors, white);
         }
         ion-icon {
           font-size: 2.2rem;
@@ -38,7 +38,7 @@ page-help {
         font-family: Poppins;
         font-size: 1.5rem;
         font-weight: 300;
-        color: color($colors, white);   
+        color: color($colors, white);
       }
     }
   }
@@ -58,7 +58,7 @@ page-help {
       }
     }
   }
-  .questDesc{
+  .questDesc {
     color: white;
     white-space: break-spaces;
   }

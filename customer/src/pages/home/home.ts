@@ -21,12 +21,10 @@ import { FiltersPage } from '../filters/filters';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
-import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
 import { Item } from '../../models/item';
 import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
@@ -45,7 +43,6 @@ import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
 import { Diagnostic } from 'ionic-native';
-import { LocationerrorPage } from '../locationerror/locationerror';
 
 @Component({
   selector: 'page-home',
@@ -1413,14 +1410,6 @@ export class HomePage {
         }
       }
     }
-  }
-  viewOrder(order) {
-    let modal = this.modalCtrl.create(ModalOrderPage, { order: order }, { cssClass: 'orderModal' });
-    modal.present();
-  }
-  viewBookingOrder(book) {
-    let modal = this.modalCtrl.create(ModalbookorderPage, { booking: book }, { cssClass: 'orderModal' });
-    modal.present();
   }
 
   addOrderBook(book) {

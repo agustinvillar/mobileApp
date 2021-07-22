@@ -1,6 +1,6 @@
 <ion-header no-border>
   <ion-navbar color="white" mode="ios">
-    <ion-title>calificar restaurante</ion-title>   
+    <ion-title>calificar restaurante</ion-title>
   </ion-navbar>
 </ion-header>
 
@@ -11,12 +11,12 @@
         <ion-col class="store-name">{{ store.name}}</ion-col>
         <ion-col class="icon-col" *ngIf="store.rating > 0">
           <span>{{ store.rating | number:'1.1-1' }}</span>
-          <img src="assets/icon/star_icon.svg"/>
+          <img src="assets/icon/star_icon.svg" />
         </ion-col>
         <ion-col class="icon-col" *ngIf="store.rating == 0">
-          <ion-chip color="primary-light">
+          <ion-chip class="color-primary-light">
             <ion-label>Nuevo</ion-label>
-          </ion-chip>  
+          </ion-chip>
         </ion-col>
       </ion-row>
     </div>
@@ -24,16 +24,16 @@
     <div class="store-info">
       <ion-row>
         <ion-col class="img-col">
-          <img src="assets/icon/calendar_icon.svg">
+          <img src="assets/icon/calendar_icon.svg" />
         </ion-col>
-        <ion-col>Fecha: {{openingDate}}</ion-col>        
-      </ion-row> 
+        <ion-col>Fecha: {{openingDate}}</ion-col>
+      </ion-row>
       <ion-row>
         <ion-col class="img-col">
-          <img src="assets/icon/clock_icon.svg">
+          <img src="assets/icon/clock_icon.svg" />
         </ion-col>
-        <ion-col>Hora: {{openingHour}}</ion-col>   
-      </ion-row>  
+        <ion-col>Hora: {{openingHour}}</ion-col>
+      </ion-row>
     </div>
 
     <div class="scores-container">
@@ -42,8 +42,13 @@
           <h3>Calidad de la comida</h3>
         </ion-col>
       </ion-row>
-      <ion-row radio-group [(ngModel)]="foodQuality" (ionChange)="calculateStoreScore()" class="scores-row">
-        <ion-col *ngFor="let score of scores">          
+      <ion-row
+        radio-group
+        [(ngModel)]="foodQuality"
+        (ionChange)="calculateStoreScore()"
+        class="scores-row"
+      >
+        <ion-col *ngFor="let score of scores">
           <ion-radio [value]="score.value" item-right></ion-radio>
           <ion-label>{{ score.textF }}</ion-label>
         </ion-col>
@@ -54,8 +59,13 @@
           <h3>Calidad del Servicio</h3>
         </ion-col>
       </ion-row>
-      <ion-row radio-group [(ngModel)]="serviceSpeed" (ionChange)="calculateStoreScore()" class="scores-row">
-        <ion-col *ngFor="let score of scores">          
+      <ion-row
+        radio-group
+        [(ngModel)]="serviceSpeed"
+        (ionChange)="calculateStoreScore()"
+        class="scores-row"
+      >
+        <ion-col *ngFor="let score of scores">
           <ion-radio [value]="score.value" item-right></ion-radio>
           <ion-label>{{ score.textF }}</ion-label>
         </ion-col>
@@ -66,8 +76,13 @@
           <h3>Precio</h3>
         </ion-col>
       </ion-row>
-      <ion-row radio-group [(ngModel)]="price" (ionChange)="calculateStoreScore()" class="scores-row">
-        <ion-col *ngFor="let score of scores">          
+      <ion-row
+        radio-group
+        [(ngModel)]="price"
+        (ionChange)="calculateStoreScore()"
+        class="scores-row"
+      >
+        <ion-col *ngFor="let score of scores">
           <ion-radio [value]="score.value" item-right></ion-radio>
           <ion-label>{{ score.textM }}</ion-label>
         </ion-col>
@@ -78,8 +93,13 @@
           <h3>Higiene del restaurante</h3>
         </ion-col>
       </ion-row>
-      <ion-row radio-group [(ngModel)]="storeHygiene" (ionChange)="calculateStoreScore()" class="scores-row">
-        <ion-col *ngFor="let score of scores">          
+      <ion-row
+        radio-group
+        [(ngModel)]="storeHygiene"
+        (ionChange)="calculateStoreScore()"
+        class="scores-row"
+      >
+        <ion-col *ngFor="let score of scores">
           <ion-radio [value]="score.value" item-right></ion-radio>
           <ion-label>{{ score.textF }}</ion-label>
         </ion-col>
@@ -92,15 +112,13 @@
       </ion-row>
       <ion-row text-center margin-bottom>
         <ion-col class="textarea-container">
-          <ion-textarea [(ngModel)]= "customberObservations"></ion-textarea>
+          <ion-textarea [(ngModel)]="customberObservations"></ion-textarea>
         </ion-col>
-      </ion-row>  
+      </ion-row>
     </div>
   </ion-grid>
 </ion-content>
 
 <ion-footer>
-  <button (click)="submit()" ion-button block color="primary">
-    calificar
-  </button> 
+  <button (click)="submit()" ion-button block color="primary">calificar</button>
 </ion-footer>

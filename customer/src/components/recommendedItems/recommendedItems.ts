@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Events } from 'ionic-angular';
 import { Item } from '../../models/item';
 import { Store } from '../../models/store';
@@ -10,7 +10,7 @@ import { CategoryProvider } from '../../providers/category/category';
 
 @Component({
   selector: 'recommendedItems',
-  templateUrl: 'recommendedItems.html'
+  templateUrl: 'recommendedItems.html',
 })
 export class RecommendedItemsComponent {
   readonly DEFAULT_RECOMMENDED_QUANTITY: number = 5;
@@ -20,39 +20,52 @@ export class RecommendedItemsComponent {
   @Input('item') item: Item;
   @Input('quantity') quantity: number = this.DEFAULT_RECOMMENDED_QUANTITY;
   @Input('options') options: {
-    mainTitle?: string,
-    showPrice?: boolean,
-    showStore?: boolean,
-    isTA?: boolean,
-    showSkeleton?: boolean
+    mainTitle?: string;
+    showPrice?: boolean;
+    showStore?: boolean;
+    isTA?: boolean;
+    showSkeleton?: boolean;
   } = {
-      mainTitle: '',
-      showPrice: false,
-      showStore: false,
-      isTA: false,
-      showSkeleton: false
-    };
+    mainTitle: '',
+    showPrice: false,
+    showStore: false,
+    isTA: false,
+    showSkeleton: false,
+  };
+  @Output() recommendedLoaded = new EventEmitter<Boolean>(false);
+
   recommendedItems: Array<Item> = [];
 
   constructor(
-    public events: Events, public itemProvider: ItemProvider, public userProvider: UserProvider,
-    public storeProvider: StoreProvider, public categoryProvider: CategoryProvider
-  ) { }
+    public events: Events,
+    public itemProvider: ItemProvider,
+    public userProvider: UserProvider,
+    public storeProvider: StoreProvider,
+    public categoryProvider: CategoryProvider
+  ) {}
 
   ngOnInit() {
     setTimeout(async () => {
-      let user = this.userProvider.getCurrentUser();
-      let isMenooUser:boolean = user.menooUser ? true : false;
+      const user = this.userProvider.getCurrentUser();
       if (!this.stores) return;
-      if (this.stores.length > 1)
-        this.recommendedItems = await this.itemProvider.getHomeRecommended(this.userProvider.getNavigation(), isMenooUser);
-      else
-        this.recommendedItems = await this.itemProvider.getStoreRecommended(this.stores[0], this.userProvider.getNavigation());
+
+      this.recommendedItems =
+        this.stores.length > 1
+          ? await this.itemProvider.getHomeRecommended(
+              this.userProvider.getNavigation(),
+              Boolean(user.menooUser)
+            )
+          : await this.itemProvider.getStoreRecommended(
+              this.stores[0],
+              this.userProvider.getNavigation()
+            );
+
+      if (this.recommendedItems.length) this.recommendedLoaded.emit(true);
     }, 500);
   }
 
   onImageLoad(e) {
-    e.target.className = "background-secondary";
+    e.target.className = 'background-secondary';
   }
 
   clickAction(item: Item) {
