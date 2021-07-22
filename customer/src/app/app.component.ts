@@ -120,6 +120,7 @@ export class MyApp {
   newsSubscription: Subscription;
   isOAuthLogin: boolean = false;
   cityRepeat: number = 1;
+  serverTime: string;
 
   public pages = [
     {
@@ -335,7 +336,7 @@ export class MyApp {
           this.logProvider.addError(error);
           let token = await this.generalProvider.getJsonWebToken(
             'tryToAuthenticate'
-          );
+          );                   
           const error2: ErrorLog = {
             error: JSON.stringify(token),
             userId: authData.email || null,
@@ -468,6 +469,7 @@ export class MyApp {
                 this.firstLoad = false;
                 this.categoryProvider.init();
                 this.userProvider.registerCurrentSession();
+                this.getTime(user);
 
                 if (await this.commonCodeProvider.isLocationAuthorized()) {
                   if (!user.currentCity || !user.currentDepartment) {
@@ -537,8 +539,7 @@ export class MyApp {
   }
 
   async verifyUser(authData, user: User) {
-    const time = await this.generalProvider.getServerTime();
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    const now = moment(this.generalProvider.serverTime, 'YYYY-MM-DD HH:mm');
 
     if (
       now.diff(user.lastVerificationMailSended, 'minutes') <=
@@ -550,10 +551,9 @@ export class MyApp {
         .getUserById(authData.uid)
         .subscribe(async (user) => {
           sub.unsubscribe();
-          const time = await this.generalProvider.getServerTime();
           user.id = authData.uid;
           user.lastVerificationMailSended = moment(
-            time,
+            this.generalProvider.serverTime,
             'YYYY-MM-DD HH:mm'
           ).toString();
           this.userProvider.updateFromId(user);
@@ -1144,6 +1144,11 @@ export class MyApp {
     } else {
       this.nav.setRoot(HomeSelectorPage);
     }
+  }
+
+  getTime(user: User) {
+    if (!user || !user.menooUser) return;
+    this.generalProvider.serverTimeSubject.subscribe(time => this.serverTime = time);
   }
 
   login() {

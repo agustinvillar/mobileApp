@@ -299,88 +299,98 @@ export class CartProvider {
 
   async confirmTableOrder(currentTableOpening: TableOpening, currentTableFamily: TableOpeningFamily) {
     try {
-      this.loadingProvider.present('Creando el pedido...');
-      let totalToPay = 0;
-      const address: any = "" + this.commonCodeProvider.getTableNumberToShow(currentTableOpening);
-      totalToPay += Number(this.cart.total);
-      let items = [];
-      let itemMessage = "";      
+      if (currentTableOpening.closed) throw 'TABLE_CLOSED';      
+      await this.loadingProvider.present('Creando el pedido...');
 
+      const totalToPay = Number(this.cart.total);
+      const address: any = "" + this.commonCodeProvider.getTableNumberToShow(currentTableOpening);
+      
+      let items = [];
       for (let item of this.cart.items) { items.push(item); }
+      
+      let itemMessage = "";
       if (items) {
         itemMessage = items.length > 1 ?
-          items[0].name + " y " + (items.length - 1) + " items más" :
-          itemMessage = items[0].name + "";
-      }
+          `${items[0].name} y ${(items.length - 1)} items más` :
+          itemMessage = items[0].name.toString();
+      }     
 
-      if (!currentTableOpening.closed) {
-        const increDate = await this.generalProvider.getServerIncrementalAndDate();
-        const orderNum: any = await this.settingsProvider.getOrderNumberAndIncrease();
+      const [ increDate, orderNum ] = await Promise.all([
+        this.generalProvider.getServerIncrementalAndDate(), 
+        this.settingsProvider.getOrderNumberAndIncrease()
+      ]);
 
-        try {                
-          const orders: Order[] = await this.orderProvider.add({
-            items: this.cart.items, 
-            address: address, 
-            tableOpeningFamilyId: currentTableFamily.id, 
-            tableOpeningId: currentTableOpening.id,  
-            userName: currentTableOpening.userName, 
-            guestComment: '', 
-            incremental: increDate.Number, 
-            time: increDate.Date, 
-            store: this.cart.store,
-            logoImage: this.cart.store.logoImage, 
-            orderNum: orderNum
+      try {
+        const addOrder = this.orderProvider.add({
+          items: this.cart.items, 
+          address: address, 
+          tableOpeningFamilyId: currentTableFamily.id, 
+          tableOpeningId: currentTableOpening.id,  
+          userName: currentTableOpening.userName, 
+          guestComment: '', 
+          incremental: increDate.Number, 
+          time: increDate.Date, 
+          store: this.cart.store,
+          logoImage: this.cart.store.logoImage, 
+          orderNum: orderNum as string
+        });
+        
+        const addOrderFamily = this.orderProvider.addOrderFamily({
+          items: items, 
+          store: this.cart.store,
+          address: address, 
+          openingId: currentTableFamily.id, 
+          orderType: Enums.orderType.Mesa, 
+          userName: currentTableOpening.userName
+        });
+
+        const [ orders, , store ]: [ Order[], void, Store ] = await Promise.all([
+          addOrder, 
+          addOrderFamily,
+          this.storeProvider.getStoreById(currentTableOpening.storeId)
+        ]);
+        
+        this.storeProvider.updateTableNotification(store, address);
+        this.adminNotificationBadgesProvider.addNotificationTableActivity(currentTableFamily.storeId);
+        this.emptyCart();
+        
+        const familyOrders = await this.orderProvider.getAllFamilyOrdersQuery(currentTableFamily.id);
+        await this.tableProvider.transactionUpdateTableOpeningTotalAndMessage(currentTableOpening, totalToPay, itemMessage, familyOrders);
+
+        if (this.srIntegrationProvider.isSRStore(store)) {
+          this.srIntegrationProvider.sendOrdersToSoftRestaurant({
+            store: store, 
+            orders: orders, 
+            tableNumber: currentTableOpening.tableNumber, 
+            tableOpening: currentTableOpening,
+            paymentId : 0
           });
-          
-          this.emptyCart();          
-
-          await this.orderProvider.addOrderFamily({
-            items: items, 
-            store: this.cart.store,
-            address: address, 
-            openingId: currentTableFamily.id, 
-            orderType: Enums.orderType.Mesa, 
-            userName: currentTableOpening.userName
-          });
-
-          const store: Store = await this.storeProvider.getStoreById(currentTableOpening.storeId);
-          this.storeProvider.updateTableNotification(store, address);
-          this.adminNotificationBadgesProvider.addNotificationTableActivity(currentTableFamily.storeId);
-          const familyOrders = await this.orderProvider.getAllFamilyOrdersQuery(currentTableFamily.id);
-          await this.tableProvider.setTableOpeningAddTotalToPay(currentTableOpening, totalToPay, itemMessage, currentTableFamily.culteryPricePerHead, familyOrders);
-          if (this.srIntegrationProvider.isSRStore(store)) {
-            this.srIntegrationProvider.sendOrdersToSoftRestaurant({
-              store: store, 
-              orders: orders, 
-              tableNumber: currentTableOpening.tableNumber, 
-              tableOpening: currentTableOpening,
-              paymentId : 0
-            });
-          }
-
-          this.loadingProvider.dismiss();
-          await this.swalProvider.showInfo(
-            "<p>¡Tu pedido ha sido creado!</p>" +
-            "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
-            "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
-            "success"
-          );
-        } catch (e) {
-          this.analyticsProvider.logButtonClicked('err_confirmTableOrder', 'CART_PROVIDER');
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            extraData: e,
-            userId: this.cart.userId,
-            page: "CartProvider",
-            function: "confirmTableOrder CTO124",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error);
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-          this.loadingProvider.dismiss();
-          throw(e);
         }
+
+        this.loadingProvider.dismiss();
+        await this.swalProvider.showInfo(
+          `<p>¡Tu pedido ha sido creado!</p>
+          <p>
+            Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. 
+            Te enviaremos notificaciones cuando se actualice el estado.
+          </p>
+          <p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>`,
+          "success"
+        );
+
+      } catch (e) {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          extraData: e,
+          userId: this.cart.userId,
+          page: "CartProvider",
+          function: "confirmTableOrder CTO124",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+        throw(e);
       }
     } catch (e) {
       this.analyticsProvider.logButtonClicked('err_confirmTableOrder', 'CART_PROVIDER');

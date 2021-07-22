@@ -49,8 +49,28 @@ export class CommonCodeProvider {
   }
 
   storeIsOpen(store, time) {
-    time = moment(time, 'YYYY-MM-DD HH:mm');
-    return this.checkIfDateIsValid(store, time);;
+    const date = moment(time, 'YYYY-MM-DD HH:mm');
+    const day = date.day();
+
+    if (
+      !store.availability || 
+      (store.daysSchedule && store.daysSchedule[day] && !store.daysSchedule[day].open)
+    ) {
+      return { text: 'Cerrado hoy', status: false };
+    }
+
+    const checkDate = this.checkCalendar(store, date);
+    if (!checkDate.status) return checkDate;
+
+    if (!store.daysSchedule || !store.daysSchedule[day]) {
+      return { text: 'Sin horarios', status: false };
+    }
+
+    const shift = this.checkShift(store, date, false);
+    return { 
+      text: this.buildTimeText(shift), 
+      status: shift.currentOpen != null 
+    };
   }
 
   checkTaTime(time, store: Store, orderHour) {
@@ -105,23 +125,6 @@ export class CommonCodeProvider {
 
   substractIfMargin(date, margin) {
     return margin = moment(date, "YYYY-MM-DD HH:mm").subtract(margin, 'minutes');
-  }
-
-  checkIfDateIsValid(store, date) {
-    let i = date.day();
-    if (!store.availability || (store.daysSchedule && store.daysSchedule[i] && !store.daysSchedule[i].open)) {
-      return { text: 'Cerrado hoy', status: false };
-    }
-    let checkDate = this.checkCalendar(store, date);
-    if (!checkDate.status) return checkDate;
-
-    if (!store.daysSchedule || !store.daysSchedule[i]) {
-      return { text: 'Sin horarios', status: false };
-    }
-    let result = this.checkShift(store, date, false);
-    let status = result.currentOpen != null;
-    let text = this.buildTimeText(result.open, result.closes, result.secondOpen, result.secondCloses);
-    return { text: text, status: status };
   }
 
   checkCalendar(store, date) {
@@ -272,15 +275,17 @@ export class CommonCodeProvider {
   }
 
 
-  buildTimeText(open, closes, secondOpen, secondCloses) {
+  buildTimeText(shift: {open, closes, secondOpen, secondCloses}) {
     let text = '24 Horas';
-    if (open != this.zeroMoment && closes != this.midnightMoment) {
-      text = this.formatDateHmm(open) + " a " + this.formatDateHmm(closes);
 
-      if (secondOpen) {
-        text += " y de " + this.formatDateHmm(secondOpen) + " a " + this.formatDateHmm(secondCloses);
+    if (shift.open != this.zeroMoment && shift.closes != this.midnightMoment) {
+      text = `${this.formatDateHmm(open)} a ${this.formatDateHmm(shift.closes)}`;
+
+      if (shift.secondOpen) {
+        text += ` y de ${this.formatDateHmm(shift.secondOpen)} a ${this.formatDateHmm(shift.secondCloses)}`;
       }
     }
+
     return text;
   }
 

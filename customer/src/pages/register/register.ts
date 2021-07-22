@@ -104,11 +104,12 @@ export class RegisterPage {
         this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
         let sub = this.userProvider.getUserById(authData.user.uid).subscribe(user => {
           sub.unsubscribe();
-          this.generalProvider.getServerTime().then(time => {
-            user.id = authData.user.uid;
-            user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
-            this.userProvider.updateFromId(user);
-          })
+          user.id = authData.user.uid;
+          user.lastVerificationMailSended = moment(
+            this.generalProvider.serverTime, 
+            'YYYY-MM-DD HH:mm'
+          ).toString();
+          this.userProvider.updateFromId(user);
         });
         this.nav.push(LoginPage);
       }).catch(error => {
