@@ -3,7 +3,7 @@
 $ionic-padding: 5px;
 
 .new-design-content {
-  background-color: color($colors, background-alt);
+  background-color: $background-alt;
   font-family: Poppins-Regular;
 
   .main-div {
@@ -22,14 +22,14 @@ $ionic-padding: 5px;
 
     .bordered-list {
       .item-block {
-        border-bottom: 1px solid color($colors, border-color);
+        border-bottom: 1px solid $border-color;
       }
       .item-block:last-child {
         border-bottom: none;
       }
       .bordered-row {
         padding: 1rem 0;
-        border-bottom: 1px solid color($colors, border-color);
+        border-bottom: 1px solid $border-color;
       }
       .bordered-row:last-child {
         border-bottom: none;
@@ -48,7 +48,7 @@ $ionic-padding: 5px;
         .radio {
           margin: 0;
           .radio-icon {
-            border: 1px solid color($colors, light-gray);
+            border: 1px solid $light-gray;
             &.radio-checked {
               border: 2px solid color($colors, primary);
             }
@@ -58,7 +58,7 @@ $ionic-padding: 5px;
         .checkbox {
           margin: 0;
           .checkbox-icon {
-            border: 1px solid color($colors, light-gray);
+            border: 1px solid $light-gray;
             border-radius: 3px;
             &.checkbox-checked {
               border: 2px solid color($colors, primary);
@@ -94,7 +94,7 @@ $ionic-padding: 5px;
         border: none;
         border-radius: 12px;
         padding: 1rem;
-        background: color($colors, lighter-gray);
+        background: $lighter-gray;
         font-family: Poppins;
         font-size: 1.4rem;
       }

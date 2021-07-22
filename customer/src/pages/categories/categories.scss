@@ -229,7 +229,7 @@ page-categories {
             }
             .item-original-price {
               flex-grow: unset;
-              color: color($colors, tunned-gray);
+              color: $tunned-gray;
               font-weight: normal;
               font-size: 1.2rem;
               text-decoration: line-through;

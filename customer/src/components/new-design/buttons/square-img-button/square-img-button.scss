@@ -1,4 +1,4 @@
-square-img-button {  
+square-img-button {
   .button {
     height: 14vh;
     border-radius: 5px;
@@ -19,17 +19,17 @@ square-img-button {
       }
     }
   }
-  
-  .text-row {    
+
+  .text-row {
     color: color($colors, black);
-    
+
     .col {
       padding: 0;
       text-align: center;
-      p {        
+      p {
         font-family: Poppins-Regular;
         margin: 0;
-        padding: 0;        
+        padding: 0;
         font-size: 1.3rem;
         line-height: 1.7rem;
         b {

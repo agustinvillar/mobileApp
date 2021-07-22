@@ -41,11 +41,7 @@ page-paymentresult {
   }
 
   .payment-accepted {
-    background-image: linear-gradient(
-      0deg,
-      color($colors, light-yellow),
-      color($colors, light-green)
-    );
+    background-image: linear-gradient(0deg, $light-yellow, $light-green);
     background-size: 100% 600%;
 
     -webkit-animation: bg-pan-top 1.5s both;
@@ -59,11 +55,11 @@ page-paymentresult {
   }
 
   .payment-empty {
-    background-color: color($colors, light-yellow);
+    background-color: $light-yellow;
   }
 
   .payment-rejected {
-    background-color: color($colors, light-red);
+    background-color: $light-red;
   }
 
   /**

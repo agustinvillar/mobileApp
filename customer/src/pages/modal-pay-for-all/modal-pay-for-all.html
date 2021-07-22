@@ -75,7 +75,7 @@
               <div class="summary-row">
                 <ion-row class="nowrap">
                   <ion-col class="card-badge-container">
-                    <ion-badge [color]="order.status">{{ order.status }}</ion-badge>
+                    <ion-badge [ngClass]="'background-'+order.status">{{ order.status }}</ion-badge>
                   </ion-col>
                   <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
                 </ion-row>

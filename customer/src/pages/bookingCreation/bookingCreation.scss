@@ -9,7 +9,7 @@ page-bookingCreation {
     font-size: 2.6rem;
     font-weight: 600;
   }
-  .icon-col { 
+  .icon-col {
     flex-grow: 0.2;
     text-align: end;
     white-space: nowrap;
@@ -22,7 +22,7 @@ page-bookingCreation {
   .multi-picker-text {
     font-weight: 600;
   }
-  
+
   .store-info {
     flex: 1;
     font-size: 1.6rem;
@@ -32,12 +32,12 @@ page-bookingCreation {
       img {
         max-width: unset;
       }
-    }   
+    }
   }
 
   .form-list {
     flex: 1;
-    input[type="text"]:disabled {
+    input[type='text']:disabled {
       opacity: inherit;
     }
   }
@@ -55,11 +55,10 @@ page-bookingCreation {
     .textarea-container {
       padding: 0.4rem 0;
       textarea {
-        border: solid 1px color($colors, light-dark) !important;
+        border: solid 1px $tunned-gray !important;
         height: 12vh;
         font-weight: normal;
       }
-    } 
+    }
   }
 }
-

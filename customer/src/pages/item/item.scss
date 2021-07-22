@@ -34,7 +34,7 @@ page-item {
           white-space: normal;
           &.description-text {
             font-size: 1.2rem;
-            color: color($colors, dark-gray);
+            color: $dark-gray;
           }
         }
 

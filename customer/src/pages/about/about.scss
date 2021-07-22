@@ -241,7 +241,7 @@ page-about {
         margin-left: 0;
 
         ion-row {
-          border-bottom: 1px solid color($colors, border-color-light);
+          border-bottom: 1px solid $border-color-light;
           margin: 1rem 0;
           padding: 0.4rem 0;
 
@@ -251,7 +251,7 @@ page-about {
               font-size: 1.4rem;
             }
             .item-description {
-              color: color($colors, dark-gray);
+              color: $dark-gray;
               font-size: 1.2rem;
             }
           }
@@ -311,7 +311,7 @@ page-about {
   }
 
   .info-icon {
-    color: color($colors, light-gray);
+    color: $light-gray;
     font-size: 1.3rem;
     font-weight: 600;
   }
@@ -354,7 +354,7 @@ page-about {
   }
   .item-original-price {
     flex-grow: unset;
-    color: color($colors, tunned-gray);
+    color: $tunned-gray;
     font-weight: normal;
     font-size: 1.3rem;
     text-decoration: line-through;
