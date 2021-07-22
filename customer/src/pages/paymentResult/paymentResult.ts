@@ -1,0 +1,81 @@
+import { Component } from '@angular/core';
+import { NavController, ViewController } from 'ionic-angular';
+import { NavParams } from 'ionic-angular/navigation/nav-params';
+import { Store } from '../../models/store';
+import { TableOpening } from '../../models/tableOpening';
+import {
+  PAYMENT_ACCEPTED_IMG,
+  PAYMENT_REJECTED_IMG,
+  PAYMENT_ACCEPTED_CASH_IMG,
+  PAYMENT_REJECTED_CASH_IMG,
+  PAYMENT_ACCEPTED_EMPTY_IMG,
+} from '../../providers/constants';
+import { TableProvider } from '../../providers/table/table';
+import { UserProvider } from '../../providers/user/user';
+import { LandingPage } from '../landing/landing';
+import { ReviewStorePage } from '../reviewStore/reviewStore';
+
+@Component({
+  selector: 'page-paymentResult',
+  templateUrl: 'paymentResult.html',
+})
+export class PaymentResultPage {
+  public cashPayment: boolean;
+  public noConsumption: boolean;
+  public paymentAccepted: boolean;
+  public imgUrl: string;
+  public store: Store;
+  public table: TableOpening;
+
+  constructor(
+    private nav: NavController,
+    private navParams: NavParams,
+    private viewCtrl: ViewController,
+    private tableProvider: TableProvider,
+    private userProvider: UserProvider
+  ) {
+    this.table = this.tableProvider.getCurrentTableOpening();
+    this.cashPayment = this.navParams.get('cash');
+    this.paymentAccepted = this.navParams.get('paymentAccepted');
+    this.store = this.navParams.get('store');
+    this.noConsumption = this.navParams.get('noConsumption');
+
+    if (!this.store && this.nav.getPrevious() && this.nav.getPrevious().data) {
+      this.store = this.nav.getPrevious().data.store;
+    }
+
+    if (this.noConsumption) {
+      this.imgUrl = PAYMENT_ACCEPTED_EMPTY_IMG;
+    } else if (this.cashPayment) {
+      this.imgUrl = this.paymentAccepted
+        ? PAYMENT_ACCEPTED_CASH_IMG
+        : PAYMENT_REJECTED_CASH_IMG;
+    } else {
+      this.imgUrl = this.paymentAccepted
+        ? PAYMENT_ACCEPTED_IMG
+        : PAYMENT_REJECTED_IMG;
+    }
+  }
+
+  async feedback() {
+    await this.nav.push(ReviewStorePage, {
+      store: this.store,
+      tableOpening: JSON.parse(JSON.stringify(this.table)),
+    });
+  }
+
+  closeTable() {
+    this.tableProvider.stopSubscriptionToTableFamily();
+    this.userProvider.removeCurrentFamilyFromUser();
+    this.tableProvider.setFirsTimeHeard(true);
+  }
+
+  goHome() {
+    if (this.table) this.closeTable();
+    this.nav.setRoot(LandingPage);
+  }
+
+  dismiss() {
+    this.viewCtrl.dismiss();
+  }
+}

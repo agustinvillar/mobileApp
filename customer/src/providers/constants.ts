@@ -4,20 +4,25 @@ export const PROD_VERSION = '1.2.0';
 //RECORDAR CAMBIAR ESTA VARIABLE A PRODUCTION CUANDO SE SUBA UNA NUEVA VERSION DE LA APP (PARA ANALYTICS)
 export let BUILD_TYPE = 'TESTING';
 
-export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
-export let DEFAULT_STORE_LOGO = 'assets/img/ionic.png';
-export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
-export let DEFAULT_CUSTOM_CAT_IMG = 'assets/img/categories/plato_cubiertos.png';
-export let DEFAULT_IMG_PLACEHOLDER =
-  'assets/img/categories/imagen_de_carga.png';
-export let SEMI_BORDER_BOX_IMG = '../assets/img/semi_border_box.svg';
-export let EXTRAS_BREAD_IMG = 'assets/img/bread-img.png';
-export let PROMO_BANNER_IMG = 'assets/img/promo-banner-2.png';
-export let PROMO_TEXT_IMG = 'assets/img/promo-txt.svg';
-export let PROMO_BUTTON_IMG = 'assets/img/promo-button.svg';
-export let EMPTY_LIST_IMG = 'assets/img/unavailabe_image.svg';
-export let PAYMENT_ACCEPTED_IMG = 'assets/img/payments/payment_accepted.svg';
-export let PAYMENT_REJECTED_IMG = 'assets/img/payments/payment_rejected.svg';
+const IMGS_FOLDER = 'assets/img';
+
+export let DEFAULT_AVATAR = `${IMGS_FOLDER}/profile_image.svg`;
+export let DEFAULT_STORE_LOGO = `${IMGS_FOLDER}/ionic.png`;
+export let DEFAULT_ITEM_THUMB = `${IMGS_FOLDER}/default-thumbnail.jpg`;
+export let DEFAULT_CUSTOM_CAT_IMG = `${IMGS_FOLDER}/categories/plato_cubiertos.png`;
+export let DEFAULT_IMG_PLACEHOLDER = `${IMGS_FOLDER}/categories/imagen_de_carga.png`;
+export let SEMI_BORDER_BOX_IMG = `../${IMGS_FOLDER}/semi_border_box.svg`;
+export let EXTRAS_BREAD_IMG = `${IMGS_FOLDER}/bread-img.png`;
+export let PROMO_BANNER_IMG = `${IMGS_FOLDER}/promo-banner-2.png`;
+export let PROMO_TEXT_IMG = `${IMGS_FOLDER}/promo-txt.svg`;
+export let PROMO_BUTTON_IMG = `${IMGS_FOLDER}/promo-button.svg`;
+export let EMPTY_LIST_IMG = `${IMGS_FOLDER}/unavailabe_image.svg`;
+export let PAYMENT_ACCEPTED_IMG = `${IMGS_FOLDER}/payments/payment_accepted.svg`;
+export let PAYMENT_REJECTED_IMG = `${IMGS_FOLDER}/payments/payment_rejected.svg`;
+export let PAYMENT_ACCEPTED_CASH_IMG = `${IMGS_FOLDER}/payments/payment_accepted_cash.svg`;
+export let PAYMENT_REJECTED_CASH_IMG = `${IMGS_FOLDER}/payments/payment_rejected_cash.svg`;
+export let PAYMENT_ACCEPTED_EMPTY_IMG = `${IMGS_FOLDER}/payments/payment_accepted_empty.svg`;
+export const CATEGORY_ROUTE = `../${IMGS_FOLDER}/categories/`;
 
 export let RESIZED_IMG_FOLDER = 'resized';
 export let ITEM_DESCRIPTION_LENGTH = 45;
@@ -39,13 +44,13 @@ export const TWENTY_FOUR = '24:00';
 export const INTERVAL_MINUTES = 15;
 export const SIXTY_MINUTES = 60;
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
+export const KOMMUNICATE_API_KEY = 'Rae2FipEnRki8roNi8Skpvba9l5V3HtT';
 export const NOT_SHOW_STORE_BEYOND = 4; // 4 km
 export const NOT_OPEN_TABLE_BEYOND = 0.1; // 100 mts
 export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
-export const CATEGORY_ROUTE = '../assets/img/categories/';
 export const DISTANCE_ERROR = 0.05;
 export const RETRY_ACCOUNT_VERIFICATION = 10;
 export const QR_ACTION_OPEN_TABLE = 1;
@@ -86,7 +91,6 @@ export let emailPattern: RegExp =
   /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 export let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
 export let phonePattern: RegExp = /^[0-9]+$/;
-
 export let MOBILE_PAGE_TITLES = {
   HOME_SELECTOR_TITLE: 'Inicio',
   SETTING_TITLE: 'Perfil y ajustes',

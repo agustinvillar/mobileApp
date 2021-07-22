@@ -1,4 +1,4 @@
-import { API_URL } from "./../../constants";
+import { API_URL, KOMMUNICATE_APP_ID } from "./../../constants";
 import { Injectable } from "@angular/core";
 import moment from "moment";
 import { Events } from "ionic-angular";
@@ -122,6 +122,7 @@ export class GeneralProvider {
       return this.http.post(url, body, options).toPromise();
     });
   }
+
 
   resetPassword(email, password) {
     const url = API_URL + "api/Login/ResetPasswordFirebaseUser";
