@@ -50,6 +50,20 @@ export class StoreProvider {
     }
   }
 
+  getCashConfirmation(storeId, tableFamilyId){
+    return new Promise((resolve, reject)=>{
+      let cf;
+      const collection = firebase.firestore().collection('cashConfirmations/' + storeId + '/cashConfirmations/').where('pending', '==', true).where('tableOpeningFamilyId', '==', tableFamilyId);
+      collection.get().then((snapshot)=>{
+        snapshot.forEach((c)=>{
+          cf = c.data();
+          cf.id = c.id;
+          resolve(cf);
+        });
+      });
+    })
+  }
+
   getStoreById(id) {
     let store;
     const db = firebase.firestore();
@@ -110,6 +124,7 @@ export class StoreProvider {
     }
     return tables;
   }
+
   getFreeTablesComplete(store: Store) {
     let tables = [];
     for (let i = 0; i < store.tables.length; i++) {
