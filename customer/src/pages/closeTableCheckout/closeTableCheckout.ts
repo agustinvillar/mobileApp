@@ -11,6 +11,7 @@ import {
   Platform,
   Select,
   Modal,
+  Events,
 } from 'ionic-angular';
 import { HomePage } from '../home/home';
 import { User } from '../../models/user';
@@ -143,7 +144,8 @@ export class CloseTableCheckoutPage {
     private appRateProvider: ApprateProvider,
     public notificationProvider: NotificationProvider,
     public offerCuponProvider: OfferCuponProvider,
-    public analyticsProvider: AnalyticsProvider
+    public analyticsProvider: AnalyticsProvider,
+    public events: Events
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -938,6 +940,7 @@ export class CloseTableCheckoutPage {
   }
 
   showPaymentSuccess() {
+    this.events.publish('closeCashSwal');
     this.nav.setRoot(PaymentResultPage, {
       paymentAccepted: true,
       cash: this.payMethod !== this.payMethods.TARJETA,
@@ -950,6 +953,7 @@ export class CloseTableCheckoutPage {
   }
 
   showPaymentError() {
+    this.events.publish('closeCashSwal');
     this.loadingProvider.dismiss();
     this.modalCtrl
       .create(PaymentResultPage, {
