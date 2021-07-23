@@ -5,7 +5,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
 import moment from 'moment';
 import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION1, WAITING_STORE_PAYMENT_CONFIRMATION2 } from '../messages';
-import { Platform } from 'ionic-angular';
+import { Events, Platform } from 'ionic-angular';
 
 @Injectable()
 export class SwalProvider {
@@ -13,7 +13,7 @@ export class SwalProvider {
   private cashSwal: boolean = false;
   private paidByOtherSwal: boolean = false;
 
-  constructor(public platform: Platform) {}
+  constructor(public platform: Platform, public events: Events) {}
 
   cancelCash() {
     if (this.cashSwal && !this.paidByOtherSwal) {
@@ -104,8 +104,16 @@ export class SwalProvider {
           allowEscapeKey: false,
           focusConfirm: false,
           focusCancel: false,
+          onOpen: (()=>{
+            this.events.subscribe('closeCashSwal', ()=>{
+              Swal.close();
+              this.swalInProgress = false;
+              this.cashSwal = false;
+            })
+          }),
           onClose: (()=>{
             this.swalInProgress = false;
+            this.cashSwal = false;
           })
         }).then((result)=>{
           resolve(result);
