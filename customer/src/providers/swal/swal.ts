@@ -86,7 +86,7 @@ export class SwalProvider {
         return Swal.fire({
           html: `<div class='swal-container'>
                   <ion-row class='swal-img'>
-                    <ion-col><img src='assets/img/${this.getTypeImg('warning')}'></ion-col>
+                    <ion-col><img src='assets/icon/waiting_icon.svg'></ion-col>
                   </ion-row>
                   <ion-row class='swal-header'>
                     <ion-col>${WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1)}</ion-col>
