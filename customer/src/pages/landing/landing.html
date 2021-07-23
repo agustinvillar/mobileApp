@@ -2,40 +2,45 @@
   <ion-navbar color="white" mode="ios" hideBackButton>
     <ion-title>menoo</ion-title>
     <button ion-button menuToggle>
-      <img src="assets/icon/menu_icon.svg">
-    </button>    
+      <img src="assets/icon/menu_icon.svg" />
+    </button>
   </ion-navbar>
 </ion-header>
 
-<ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
+<ion-content
+  no-bounce
+  has-bouncing="false"
+  forceOverscroll="false"
+  class="new-design-content"
+>
   <div class="main-div">
     <ion-card class="container-card main-buttons">
       <ion-row>
         <!-- rediseño: cambiar <square-img-button> por <img-button> -->
         <ion-col>
-          <square-img-button 
-            [color]="'lighter-gray'"
+          <square-img-button
+            [color]="'bg-lighter-gray'"
             [title]="'Reservar'"
             [subtitle]="'una mesa'"
-            [imgRoute]="'assets/icon/transition_calendar_icon.svg'" 
+            [imgRoute]="'assets/icon/transition_calendar_icon.svg'"
             (click)="booking()"
           ></square-img-button>
         </ion-col>
         <ion-col class="margin-md-right margin-md-left">
-          <square-img-button 
-            [color]="'lighter-gray'"
+          <square-img-button
+            [color]="'bg-lighter-gray'"
             [title]="'Programar'"
             [subtitle]="'take away'"
-            [imgRoute]="'assets/icon/transition_ta_icon.svg'" 
+            [imgRoute]="'assets/icon/transition_ta_icon.svg'"
             (click)="takeAway()"
           ></square-img-button>
         </ion-col>
-        <ion-col>      
-          <square-img-button 
-            [color]="'lighter-gray'"
+        <ion-col>
+          <square-img-button
+            [color]="'bg-lighter-gray'"
             [title]="'Pedir desde'"
             [subtitle]="'el restaurante'"
-            [imgRoute]="'assets/icon/transition_qr_icon.svg'" 
+            [imgRoute]="'assets/icon/transition_qr_icon.svg'"
             (click)="joinTable()"
           ></square-img-button>
         </ion-col>
@@ -43,11 +48,14 @@
     </ion-card>
 
     <ng-container *ngFor="let list of lists">
-      <ion-card class="container-card" *ngIf="list.listItems && list.listItems.length">
-        <horizontal-list 
-          [title]="list.title" 
-          [type]="list.type" 
-          [listItems]="list.listItems" 
+      <ion-card
+        class="container-card"
+        *ngIf="list.listItems && list.listItems.length"
+      >
+        <horizontal-list
+          [title]="list.title"
+          [type]="list.type"
+          [listItems]="list.listItems"
           (clickAction)="goToStore($event, list.action)"
         ></horizontal-list>
       </ion-card>

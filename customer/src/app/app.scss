@@ -15,8 +15,74 @@ body {
   display: none;
 }
 
+.primary-cancel-button{
+  color: white !important;
+  background: color($colors, primary) !important;
+}
+
+//colors
 .color-primary {
-  color: color($colors, primary);
+  color: color($colors, primary) !important;
+}
+.color-primary-light {
+  color: $primary-light-contrast !important;
+  background-color: $primary-light !important;
+}
+.bg-lighter-gray {
+  background-color: $lighter-gray;
+  &:hover,
+  &:hover:not(.disable-hover),
+  &.activated {
+    background-color: $light-gray;
+  }
+}
+.color-dark-gray {
+  color: $dark-gray !important;
+}
+.color-green {
+  color: $green;
+}
+.bg-fb-color {
+  background-color: $fb-color;
+}
+.bg-tw-color {
+  background-color: $tw-color;
+}
+.bg-it-color {
+  background-color: $it-color;
+}
+.bg-wa-color {
+  background-color: $wa-color;
+}
+.background-primary {
+  background-color: color($colors, primary);
+}
+.background-pendiente {
+  color: $pendiente-contrast !important;
+  background-color: $pendiente !important;
+}
+.background-caducada {
+  background-color: $caducada !important;
+}
+.background-cancelada,
+.background-cancelado {
+  background-color: $cancelado !important;
+}
+.background-reembolsado {
+  background-color: $reembolsado !important;
+}
+.background-asistida {
+  background-color: $asistida !important;
+}
+.background-aceptada,
+.background-aceptado {
+  background-color: $aceptado !important;
+}
+.background-servido {
+  background-color: $servido !important;
+}
+.background-preparando {
+  background-color: $preparando !important;
 }
 
 .justify-center {
@@ -120,7 +186,7 @@ ion-slides[pager] {
 }
 
 .block-footer {
-  border-top: 1px solid color($colors, bgColor);
+  border-top: 1px solid $background-color;
   background: #fdfbfd;
 }
 
@@ -184,7 +250,7 @@ ion-title {
 
 .footer-border {
   box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
-  border-top: 1px solid color($colors, border-color-light-alt);
+  border-top: 1px solid $border-color-light-alt;
 }
 
 .no-footer {
@@ -220,7 +286,7 @@ ion-grid {
     }
 
     input:focus {
-      background: color($colors, secondary-light);
+      background: $secondary-light;
     }
 
     //hide validation lines
@@ -331,7 +397,7 @@ p {
 }
 
 textarea {
-  background: color($colors, white) !important;
+  background: color($colors, white);
   margin: 0 !important;
   width: 100% !important;
   height: 16vh;
@@ -376,7 +442,7 @@ ion-datetime {
 
   .datetime-placeholder {
     font-weight: normal;
-    color: color($colors, light-dark) !important;
+    color: $tunned-gray !important;
   }
 }
 
@@ -486,7 +552,7 @@ ion-datetime {
 }
 
 ion-chip {
-  background-color: color($colors, primary-light) !important;
+  background-color: $primary-light !important;
   line-height: 2.4rem !important;
   height: 2.4rem !important;
 
@@ -525,11 +591,11 @@ ion-menu {
   }
 
   .item-ios.activated {
-    background-color: color($colors, border-color-light);
+    background-color: $border-color-light;
   }
 
   .item-md.activated {
-    background-color: color($colors, border-color-light);
+    background-color: $border-color-light;
   }
 
   .item {
@@ -557,7 +623,7 @@ ion-menu {
     .line-break {
       margin-bottom: 3.8vh;
       padding-bottom: 3.8vh;
-      border-bottom: solid 1px color($colors, border-color-light);
+      border-bottom: solid 1px $border-color-light;
     }
 
     .line-break:last-child {
@@ -570,34 +636,6 @@ ion-menu {
   margin: 1.35vh 0 0.67vh;
 
   ion-card {
-    .background-primary {
-      background-color: color($colors, primary);
-    }
-
-    .background-caducada {
-      background-color: color($colors, 'caducada');
-    }
-
-    .background-cancelada {
-      background-color: color($colors, 'cancelada');
-    }
-
-    .background-asistida {
-      background-color: color($colors, 'asistida');
-    }
-
-    .background-aceptada {
-      background-color: color($colors, 'aceptada');
-    }
-
-    .background-servida {
-      background-color: color($colors, 'servido');
-    }
-
-    .background-preparando {
-      background-color: color($colors, 'preparando');
-    }
-
     ion-card-header {
       padding: 0;
 
@@ -635,7 +673,7 @@ ion-menu {
     }
 
     .items-description {
-      border-bottom: 0.1rem dashed color($colors, 'light-dark');
+      border-bottom: 0.1rem dashed $tunned-gray;
 
       ion-label {
         margin: 0;
@@ -922,7 +960,7 @@ ion-segment {
     // box-shadow: none !important;
 
     .item-inner {
-      border-bottom: solid 1px color($colors, light-dark) !important;
+      border-bottom: solid 1px $tunned-gray !important;
       box-shadow: none !important;
     }
   }
@@ -1029,7 +1067,7 @@ ion-segment {
     .swal-header {
       font-size: 1.6rem;
       font-weight: 600;
-      margin-bottom: 1rem;
+      margin: 0.5rem 0 1rem;
     }
 
     .swal-header-narrow {
@@ -1115,7 +1153,7 @@ ion-segment {
       }
 
       .secondary-button.activated {
-        background: color($colors, primary-dark);
+        background: $primary-dark;
       }
     }
   }
@@ -1214,13 +1252,13 @@ ion-segment {
     }
 
     .swal2-confirm.activated {
-      background: color($colors, primary-dark) !important;
+      background: $primary-dark !important;
     }
 
     .swal2-cancel {
-      color: color($colors, primary) !important;
-      background: color($colors, white) !important;
-      border: solid 1px color($colors, primary) !important;
+      color: color($colors, primary);
+      background: color($colors, white);
+      border: solid 1px color($colors, primary);
     }
 
     .swal2-styled:focus {
@@ -1333,7 +1371,7 @@ ion-segment {
 }
 
 .text-light {
-  color: color($colors, light-dark);
+  color: $tunned-gray;
 }
 
 .small-text{
@@ -1400,7 +1438,7 @@ ion-segment {
 
 ion-header {
   box-shadow: 0px 2px 10px 0px rgba(0, 0, 0, 0.02);
-  border-bottom: 1px solid color($colors, border-color-light-alt);
+  border-bottom: 1px solid $border-color-light-alt;
 
   .toolbar-title,
   .back-button,
@@ -1423,7 +1461,7 @@ ion-header {
 ion-footer {
   background: color($colors, white);
   box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
-  border-top: 1px solid color($colors, border-color-light-alt);
+  border-top: 1px solid $border-color-light-alt;
   padding: 1rem 3rem 1.4rem;
 
   .button {

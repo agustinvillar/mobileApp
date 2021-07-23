@@ -1,5 +1,8 @@
 <!-- NO STORES -->
-<emptyListImg *ngIf="!stores.length" [message]="'todavía no tenemos restaurantes con esas características'">
+<emptyListImg
+  *ngIf="!stores.length"
+  [message]="'todavía no tenemos restaurantes con esas características'"
+>
 </emptyListImg>
 
 <!-- STORES LIST -->
@@ -12,32 +15,30 @@
 
   <ion-row>
     <ion-col *ngFor="let store of stores" class="card-col">
-
       <ion-card (click)="emit(store)">
         <ion-item>
-
           <ion-thumbnail item-start>
             <ion-row *ngIf="store.logoImage">
               <resizableImage [src]="store.logoImage" [size]="200">
               </resizableImage>
             </ion-row>
             <ion-row *ngIf="!store.logoImage">
-              <img src="'assets/img/ionic.png'">
+              <img src="'assets/img/ionic.png'" />
             </ion-row>
 
             <ion-row *ngIf="!store.canIopen">
-              <ion-badge color="border-color">cerrado</ion-badge>
+              <ion-badge class="closed-badge">cerrado</ion-badge>
             </ion-row>
-            <ion-row *ngIf="store.canIopen && store.isNew && (!store.rating || store.rating == 0)">
+            <ion-row
+              *ngIf="store.canIopen && store.isNew && (!store.rating || store.rating == 0)"
+            >
               <ion-badge color="primary">nuevo</ion-badge>
             </ion-row>
           </ion-thumbnail>
 
           <ion-label>
             <ion-row class="store-title-container">
-              <ion-col>
-                {{ store.name }}
-              </ion-col>
+              <ion-col> {{ store.name }} </ion-col>
               <ion-col class="store-rating-container" *ngIf="store.rating">
                 <span>{{ store.rating | number:'1.1-1' }}</span>
                 <img src="assets/icon/star_icon_green.svg" />
@@ -46,7 +47,10 @@
 
             <div class="store-description">
               <div class="store-discount color-primary">
-                <ion-row *ngIf="store.activeCoupon && !store.activePromotion" class="margin-sm-bottom">
+                <ion-row
+                  *ngIf="store.activeCoupon && !store.activePromotion"
+                  class="margin-sm-bottom"
+                >
                   <ion-col *ngIf="store.activeCoupon.discountPercent">
                     Cupón {{ store.activeCoupon.discountPercent }}% descuento
                   </ion-col>
@@ -61,55 +65,60 @@
                 </ion-row>
                 <ion-row
                   *ngIf="navigation && (navigation==0 || navigation==1) && store.activeGift && !store.activePromotion && !store.activeCoupon"
-                  class="margin-sm-bottom">
+                  class="margin-sm-bottom"
+                >
                   <ion-col>Plato de regalo</ion-col>
                 </ion-row>
               </div>
 
               <ion-row>
                 <ion-col class="img-col">
-                  <img src="assets/icon/map_description_icon_dark.svg">
+                  <img src="assets/icon/map_description_icon_dark.svg" />
                 </ion-col>
-                <ion-col>
-                  {{ store.address }}
-                </ion-col>
+                <ion-col> {{ store.address }} </ion-col>
               </ion-row>
               <ion-row>
                 <ion-col class="img-col">
-                  <img src="assets/icon/gps_description_icon_dark.svg">
+                  <img src="assets/icon/gps_description_icon_dark.svg" />
                 </ion-col>
-                <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
+                <ion-col
+                  *ngIf="!(store.distanceFromUser < 1) && !store.city.name"
+                >
                   <span *ngIf="user && user.locationProvided !== false">
                     a {{ store.distanceFromUser | number:'1.1-1'}} km,
                   </span>
-                  {{ store.neighborhood ? store.neighborhood.name : store.city }}
+                  {{ store.neighborhood ? store.neighborhood.name : store.city
+                  }}
                 </ion-col>
-                <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
+                <ion-col
+                  *ngIf="!(store.distanceFromUser < 1) && store.city.name"
+                >
                   <span *ngIf="user && user.locationProvided !== false">
                     a {{ store.distanceFromUser | number:'1.1-1'}} km,
                   </span>
-                  {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
+                  {{ store.neighborhood ? store.neighborhood.name :
+                  store.city.name }}
                 </ion-col>
                 <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
                   <span *ngIf="user && user.locationProvided !== false">
                     a {{store.distanceFromUser * 1000}} m,
                   </span>
-                  , {{ store.neighborhood ? store.neighborhood.name : store.city }}
+                  , {{ store.neighborhood ? store.neighborhood.name : store.city
+                  }}
                 </ion-col>
                 <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
                   <span *ngIf="user && user.locationProvided !== false">
                     a {{store.distanceFromUser * 1000}} m,
                   </span>
-                  {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
+                  {{ store.neighborhood ? store.neighborhood.name :
+                  store.city.name }}
                 </ion-col>
               </ion-row>
               <ion-row *ngIf="store.speciality">
                 <ion-col class="img-col">
-                  <img src="assets/icon/cutlery_icon_dark.svg">
+                  <img src="assets/icon/cutlery_icon_dark.svg" />
                 </ion-col>
-                <ion-col>
-                  {{ store.speciality }}
-                </ion-col>
+                <ion-col> {{ store.speciality }} </ion-col>
               </ion-row>
               
               <ion-row *ngIf="store.highestDiscount && store.highestDiscount.discountPercent > 0" class="cards-promos-row">
@@ -121,11 +130,13 @@
                 </ion-col>
 
                 <ion-col class="cards-col">
-                  <ng-container *ngFor="let acquirer of store.highestDiscount.acquirers">
-                    <img 
+                  <ng-container
+                    *ngFor="let acquirer of store.highestDiscount.acquirers"
+                  >
+                    <img
                       *ngIf="promoCards.indexOf(acquirer) !== -1"
                       [src]="'assets/img/' + acquirer.toLowerCase() + '.svg'"
-                    >
+                    />
                   </ng-container>
                 </ion-col>
               </ion-row>
@@ -133,7 +144,6 @@
           </ion-label>
         </ion-item>
       </ion-card>
-
     </ion-col>
   </ion-row>
 </ion-list>

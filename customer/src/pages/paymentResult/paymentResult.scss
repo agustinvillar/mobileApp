@@ -1,4 +1,4 @@
-page-paymentresultmodal {
+page-paymentresult {
   ion-grid {
     .img-container {
       height: 100%;
@@ -17,6 +17,7 @@ page-paymentresultmodal {
     font-family: 'Poppins-Regular';
     padding-top: 1.6rem;
     padding-bottom: 2.4rem;
+    background-color: color($colors, white);
 
     .info-container {
       p {
@@ -33,15 +34,14 @@ page-paymentresultmodal {
       button {
         margin-top: 2rem;
       }
+      .link {
+        font-size: 2rem;
+      }
     }
   }
 
   .payment-accepted {
-    background-image: linear-gradient(
-      0deg,
-      color($colors, light-yellow),
-      color($colors, light-green)
-    );
+    background-image: linear-gradient(0deg, $light-yellow, $light-green);
     background-size: 100% 600%;
 
     -webkit-animation: bg-pan-top 1.5s both;
@@ -54,8 +54,12 @@ page-paymentresultmodal {
     }
   }
 
+  .payment-empty {
+    background-color: $light-yellow;
+  }
+
   .payment-rejected {
-    background-color: color($colors, light-red);
+    background-color: $light-red;
   }
 
   /**

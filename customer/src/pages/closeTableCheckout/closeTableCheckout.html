@@ -335,7 +335,7 @@
         </div>
         <div *ngIf="tableOpening.payingForAll">
           <div *ngFor="let order of payAllOrders">
-            <div *ngIf="order.status != 'cancelado'">
+            <div *ngIf="order.status != 'cancelado' && order.status != 'reembolsado'">
               <div *ngFor="let item of order.items">
                 <ion-row>
                   <ion-col>{{ item.name }}</ion-col>
@@ -361,7 +361,7 @@
         </div>
         <div *ngIf="!tableOpening.payingForAll">
           <div *ngFor="let order of tableOpening.orders">
-            <div *ngIf="order.status != 'cancelado'">
+            <div *ngIf="order.status != 'cancelado' && order.status != 'reembolsado'">
               <div *ngFor="let item of order.items">
                 <ion-row>
                   <ion-col>{{ item.name }}</ion-col>
