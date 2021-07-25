@@ -120,7 +120,6 @@ export class MyApp {
   newsSubscription: Subscription;
   isOAuthLogin: boolean = false;
   cityRepeat: number = 1;
-  serverTime: string;
 
   public pages = [
     {
@@ -469,7 +468,6 @@ export class MyApp {
                 this.firstLoad = false;
                 this.categoryProvider.init();
                 this.userProvider.registerCurrentSession();
-                this.getTime(user);
 
                 if (await this.commonCodeProvider.isLocationAuthorized()) {
                   if (!user.currentCity || !user.currentDepartment) {
@@ -1144,11 +1142,6 @@ export class MyApp {
     } else {
       this.nav.setRoot(HomeSelectorPage);
     }
-  }
-
-  getTime(user: User) {
-    if (!user || !user.menooUser) return;
-    this.generalProvider.serverTimeSubject.subscribe(time => this.serverTime = time);
   }
 
   login() {

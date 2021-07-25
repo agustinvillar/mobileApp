@@ -1,4 +1,4 @@
-import { API_URL, KOMMUNICATE_APP_ID } from "./../../constants";
+import { API_URL } from "./../../constants";
 import { Injectable } from "@angular/core";
 import moment from "moment";
 import { Events } from "ionic-angular";
@@ -6,14 +6,12 @@ import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
 import { CommonCodeProvider } from "../../commonCode/commonCode";
-import { BehaviorSubject } from "rxjs";
 
 const UPDATE_TIME_INTERVAL_SEC = 30;
 @Injectable()
 export class GeneralProvider {  
   private dontShowServerDate = false;
   public serverTime: string;
-  public serverTimeSubject: BehaviorSubject<string> = new BehaviorSubject<string>('');
 
   constructor(
     public http: HttpClient,
@@ -26,13 +24,11 @@ export class GeneralProvider {
 
   async initServerTimeInterval() {
     this.serverTime = await this.getServerTime();
-    this.serverTimeSubject.next(this.serverTime)
 
     this.commonProvider.setInterval(async () => {
       this.serverTime = moment(this.serverTime)
         .add(UPDATE_TIME_INTERVAL_SEC, 'seconds')
         .format("YYYY-MM-DD HH:mm:ss");
-      this.serverTimeSubject.next(this.serverTime)
     }, UPDATE_TIME_INTERVAL_SEC * 1000);
   }
 
