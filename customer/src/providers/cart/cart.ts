@@ -366,9 +366,8 @@ export class CartProvider {
             paymentId : 0
           });
         }
-
-        this.loadingProvider.dismiss();
-        await this.swalProvider.showInfo(
+        
+        this.swalProvider.showInfo(
           `<p>¡Tu pedido ha sido creado!</p>
           <p>
             Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. 
@@ -377,6 +376,7 @@ export class CartProvider {
           <p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>`,
           "success"
         );
+        this.loadingProvider.dismiss();
 
       } catch (e) {
         const error: ErrorLog = {
