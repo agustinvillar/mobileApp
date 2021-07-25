@@ -27,6 +27,7 @@ export class Store {
   canIopen?: boolean;
   cardDiscounts?: any;
   categoryStore?: Array<CategoryStore>;
+  changedCardDiscountPercent?: string;
   city?: Cities;
   closedDay?: string;
   closedDays?: Array<CustomDate>;
@@ -77,6 +78,7 @@ export class Store {
   activePromotion?: CategoryPromotions;
   publicInPlace?: string;
   rating?: any;
+  showDifferentCardDiscount?: boolean;
   softIntegrated?: boolean;
   softName?: string;
   softId?: string;

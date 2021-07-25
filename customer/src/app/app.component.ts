@@ -905,7 +905,7 @@ export class MyApp {
                     openedTable &&
                     (openedTable.discountAmmount > 0 ||
                       openedTable.totalToPay > 0);
-
+                      this.events.publish('closeCashSwal');
                   this.nav.setRoot(PaymentResultPage, {
                     store: store,
                     noConsumption: !consumption,
