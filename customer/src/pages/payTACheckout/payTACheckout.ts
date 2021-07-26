@@ -141,23 +141,17 @@ export class PayTACheckoutPage {
     }
     this.payMethod = Enums.PaymentType.TARJETA;
     this.entityId = this.takeAwayProvider.generateId();
-    this.paymentProvider
-      .getCards(this.store)
-      .then((cards) => {
-        this.cards = cards;
-        if (this.cards && this.cards.length == 0)
-          this.swalProvider.showInfo(
-            'Para continuar con el pago debe agregar tarjetas',
-            'warning'
-          );
-      })
-      .catch((err) => {
-        this.analyticsProvider.logButtonClicked(
-          'err_getCardsTACheckout',
-          'PAY_TA_CHECKOUT'
+
+    this.paymentProvider.userCardsSubject.subscribe((cards) => {
+      this.cards = cards;
+      if (this.cards && this.cards.length === 0) {
+        this.swalProvider.showInfo(
+          'Para continuar con el pago debe agregar tarjetas',
+          'warning'
         );
-        this.cards = [];
-      });
+      }
+    });
+
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then((booking) => {
         this.orderHour = booking.bookingHour;
