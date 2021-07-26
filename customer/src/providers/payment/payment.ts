@@ -433,12 +433,13 @@ export class PaymentProvider {
       this.currentStoreId = store.id;
     }
 
-    if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
-      const cards = await this.geopay.getCards(store);
-      this.userCardsSubject.next(cards);
-      return cards;
-    }
-    return this.mercadopago.getCards();
+    const cards =
+      store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY
+        ? await this.geopay.getCards(store)
+        : await this.mercadopago.getCards();
+
+    this.userCardsSubject.next(cards);
+    return cards;
   }
 
   getDiscounts(total: number, bin: string, storeId: string) {
