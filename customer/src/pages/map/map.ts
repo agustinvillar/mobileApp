@@ -49,11 +49,13 @@ export class MapPage {
     }
     
   ngOnInit() {
-    this.geolocation.getCurrentPosition().then((resp) => {
+    let options = {timeout: 20000, enableHighAccuracy: true}
+    this.geolocation.getCurrentPosition(options).then((resp) => {
       this.userLat = resp.coords.latitude;
       this.userLong = resp.coords.longitude;
       this.initializeMap();
-    }).catch(() =>{
+    }).catch((err) =>{
+      console.log('map error', JSON.stringify(err));
       this.analyticsProvider.logButtonClicked('err_getCurrentPositionMap', 'MAP');
       this.events.publish('checkLocationEvent')
   });
