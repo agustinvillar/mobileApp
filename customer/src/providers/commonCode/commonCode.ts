@@ -107,7 +107,7 @@ export class CommonCodeProvider {
     return margin = moment(date, "YYYY-MM-DD HH:mm").subtract(margin, 'minutes');
   }
 
-  checkIfDateIsValid(store, date) {
+  checkIfDateIsValid(store:Store, date) {
     let i = date.day();
     if (!store.availability || (store.daysSchedule && store.daysSchedule[i] && !store.daysSchedule[i].open)) {
       return { text: 'Cerrado hoy', status: false };
@@ -120,8 +120,9 @@ export class CommonCodeProvider {
     }
     let result = this.checkShift(store, date, false);
     let status = result.currentOpen != null;
+    console.log(result);
     let text = this.buildTimeText(result.open, result.closes, result.secondOpen, result.secondCloses);
-    return { text: text, status: status };
+    return { text: text, status: status, closes:result.currentCloses };
   }
 
   checkCalendar(store, date) {
@@ -201,13 +202,13 @@ export class CommonCodeProvider {
       requestAnimation = window.requestAnimationFrame,
       start = dateNow(),
       stop,
-      intervalFunc = function() {
+      intervalFunc = function () {
         dateNow() - start < delay || (start += delay, callback());
         stop || requestAnimation(intervalFunc)
       }
     requestAnimation(intervalFunc);
     return {
-      clear: function() { stop = 1 }
+      clear: function () { stop = 1 }
     }
   }
 
@@ -217,12 +218,12 @@ export class CommonCodeProvider {
       requestAnimation = window.requestAnimationFrame,
       start = dateNow(),
       stop,
-      timeoutFunc = function() {
+      timeoutFunc = function () {
         dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
       };
     requestAnimation(timeoutFunc);
     return {
-      clear: function() { stop = 1 }
+      clear: function () { stop = 1 }
     }
   }
 
@@ -265,7 +266,7 @@ export class CommonCodeProvider {
   }
 
   addDayIfNeccesary(date1, date2) {
-    if (date2 < date1) {
+    if (date2.format('HH:mm') < date1.format('HH:mm')) {
       return date2.add(1, 'days');
     }
     return date2;
@@ -284,11 +285,26 @@ export class CommonCodeProvider {
     return text;
   }
 
-  checkShift(store, now, ta) {
+  evaluateIfPreviousDay(store, now) {
+    let yesterday = store.daysSchedule[this.getYesterday(now.day())];
+    let yesterDayCloses;
+    let yesterDayTime = moment(now).subtract(1,'day')
+    if (yesterday && yesterday.open && !yesterday.open24Hours) {
+      if (yesterday.secondCloses)
+        yesterDayCloses = this.addDayIfNeccesary(this.buildDateFromMoment(yesterDayTime, yesterday.secondOpen), this.buildDateFromMoment(yesterDayTime, yesterday.secondCloses));
+      else
+        yesterDayCloses = this.addDayIfNeccesary(this.buildDateFromMoment(yesterDayTime, yesterday.firstOpen), this.buildDateFromMoment(yesterDayTime, yesterday.firstCloses));
+      if (now.isBefore(yesterDayCloses)) {
+        return yesterday;
+      }
+    }
+    return null;
+  }
+
+  checkShift(store:Store, now, ta) {
     let daySchedule = store.daysSchedule[now.day()];
     let tomorrow = store.daysSchedule[this.getTomorrow(now.day())];
-    let open = this.buildDateFromMoment(now, daySchedule.firstOpen);
-    let closes = this.addDayIfNeccesary(open, this.buildDateFromMoment(now, daySchedule.firstCloses));
+    let buildDate = now;
     let secondOpen;
     let secondCloses;
     let auxCloses;
@@ -304,19 +320,25 @@ export class CommonCodeProvider {
         }
         return { open: this.zeroMoment, closes: auxCloses, secondOpen: null, secondCloses: null, currentOpen: moment().subtract(12, 'hours'), currentCloses: moment().add(12, 'hours') }
       }
-      open = this.resetDate(open);
-      closes = this.resetDate(closes);
+      let useYesterday = this.evaluateIfPreviousDay(store, now);
+      if (useYesterday) {
+        tomorrow = daySchedule;
+        daySchedule = useYesterday;
+        buildDate = moment(now).subtract(1, 'day')
+      }
+      let open = this.buildDateFromMoment(buildDate, daySchedule.firstOpen);
+      let closes = this.addDayIfNeccesary(open, this.buildDateFromMoment(buildDate, daySchedule.firstCloses));
       if (daySchedule.secondShift) {
-        secondOpen = this.buildDateFromMoment(now, daySchedule.secondOpen);
-        secondCloses = this.addDayIfNeccesary(secondOpen, this.buildDateFromMoment(now, daySchedule.secondCloses));
+        secondOpen = this.buildDateFromMoment(buildDate, daySchedule.secondOpen);
+        secondCloses = this.addDayIfNeccesary(secondOpen, this.buildDateFromMoment(buildDate, daySchedule.secondCloses));
         if (!ta) {
-          secondCloses = this.checkIfContinuesTomorrow(secondCloses, tomorrow, now);
+          secondCloses = this.checkIfContinuesTomorrow(secondCloses, tomorrow, buildDate);
         }
         if (now < secondCloses && secondOpen < now) {
-          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: secondOpen, currentCloses: secondCloses }
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: secondOpen, currentCloses: store.openTableMargin? moment(secondCloses).subtract(store.openTableMargin, 'minutes'):secondCloses  }
         }
         if (now < closes && now > open) {
-          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: open, currentCloses: closes }
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: open, currentCloses: store.openTableMargin?  moment(closes).subtract(store.openTableMargin, 'minutes'):closes }
         } else {
           return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: null, currentCloses: null }
         }
@@ -325,7 +347,7 @@ export class CommonCodeProvider {
         closes = this.checkIfContinuesTomorrow(closes, tomorrow, now);
       }
       if (now < closes && now > open) {
-        return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: open, currentCloses: closes }
+        return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: open, currentCloses: store.openTableMargin?  moment(closes).subtract(store.openTableMargin, 'minutes'):closes }
       } else {
         return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: null, currentCloses: null }
       }
@@ -458,25 +480,25 @@ export class CommonCodeProvider {
 
   }
 
-  updateKommunicateUserInfo(user: User){
+  updateKommunicateUserInfo(user: User) {
     const url = "https://services.kommunicate.io/rest/ws/user/update";
     const options = {
       headers: new HttpHeaders()
-      .append("Api-Key", KOMMUNICATE_API_KEY)
-      .append("Of-User-Id", user.id)
-      .append("Content-Type", "application/json")
+        .append("Api-Key", KOMMUNICATE_API_KEY)
+        .append("Of-User-Id", user.id)
+        .append("Content-Type", "application/json")
     };
-      const body = { 
-        "metadata":{
-          "Phone": user.phone ? user.phone : "",
-          "FirebaseId": user.id,
-          "CurrentCity": user.currentCity,
-          "CurrentDepartment": user.currentDepartment,
-          "PhoneManufacturer": user.currentManufacturer,
-          "PhoneModel": user.currentModel,
-        }
+    const body = {
+      "metadata": {
+        "Phone": user.phone ? user.phone : "",
+        "FirebaseId": user.id,
+        "CurrentCity": user.currentCity,
+        "CurrentDepartment": user.currentDepartment,
+        "PhoneManufacturer": user.currentManufacturer,
+        "PhoneModel": user.currentModel,
       }
-      return this.http.post(url, body, options).toPromise();
+    }
+    return this.http.post(url, body, options).toPromise();
   }
 
   goToLiveService(user: User) {
@@ -497,21 +519,21 @@ export class CommonCodeProvider {
       isUnique: true,
       withPreChat: true,
     };
-    kommunicate.login(kmUser, ()=>{
-      kommunicate.isLoggedIn(()=>{
+    kommunicate.login(kmUser, () => {
+      kommunicate.isLoggedIn(() => {
         kommunicate.conversationBuilder(conversationObject, () => {
-            this.updateKommunicateUserInfo(user).then(()=>{
-              this.loadingProvider.dismiss();
-            }).catch((err)=>{
-              this.loadingProvider.dismiss();
-            })
+          this.updateKommunicateUserInfo(user).then(() => {
+            this.loadingProvider.dismiss();
+          }).catch((err) => {
+            this.loadingProvider.dismiss();
+          })
         }, () => {
           this.loadingProvider.dismiss();
         });
-      }, ()=>{
+      }, () => {
         this.loadingProvider.dismiss();
       });
-    }, ()=>{
+    }, () => {
       this.loadingProvider.dismiss();
     });
   }

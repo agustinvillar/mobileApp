@@ -194,8 +194,9 @@ export class ModalJoinTablePage {
     return null;
   }
 
-  getIfOpen(store, time) {
-    return this.commonCodeProvider.storeIsOpen(store, time).status != false;;
+  getIfOpen(store: Store, time) {
+    let result = this.commonCodeProvider.storeIsOpen(store, time);
+    return result && result.closes.isAfter(time)
   }
 
   distance(lat1, lon1, lat2, lon2) {
