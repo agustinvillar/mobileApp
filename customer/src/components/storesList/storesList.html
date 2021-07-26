@@ -120,12 +120,18 @@
                 </ion-col>
                 <ion-col> {{ store.speciality }} </ion-col>
               </ion-row>
-              
-              <ion-row *ngIf="store.highestDiscount && store.highestDiscount.discountPercent > 0" class="cards-promos-row">
+
+              <ion-row
+                *ngIf="store.highestDiscount && store.highestDiscount.discountPercent > 0"
+                class="cards-promos-row"
+              >
                 <ion-col class="bank-promo-col">
-                  <ion-badge color="primary-light">
-                    <span *ngIf="store.activePromotion">-</span>{{ store.showDifferentCardDiscount ? store.changedCardDiscountPercent : store.highestDiscount.discountPercent }}%
-                    &nbsp;{{ store.highestDiscount.issuer }}
+                  <ion-badge class="color-primary-light">
+                    <span *ngIf="store.activePromotion">-</span>
+                    {{ store.showDifferentCardDiscount ?
+                    store.changedCardDiscountPercent :
+                    store.highestDiscount.discountPercent }}% &nbsp; {{
+                    store.highestDiscount.issuer }}
                   </ion-badge>
                 </ion-col>
 
