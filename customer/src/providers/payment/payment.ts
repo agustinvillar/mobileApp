@@ -428,18 +428,23 @@ export class PaymentProvider {
   }
 
   async getCards(store?: Store): Promise<Card[]> {
-    if (this.currentStoreId !== store.id) {
+    try {
+      if (this.currentStoreId !== store.id) {
+        this.userCardsSubject.next(null);
+        this.currentStoreId = store.id;
+      }
+
+      const cards =
+        store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY
+          ? await this.geopay.getCards(store)
+          : await this.mercadopago.getCards();
+
+      this.userCardsSubject.next(cards);
+      return cards;
+    } catch (error) {
       this.userCardsSubject.next(null);
-      this.currentStoreId = store.id;
+      return null;
     }
-
-    const cards =
-      store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY
-        ? await this.geopay.getCards(store)
-        : await this.mercadopago.getCards();
-
-    this.userCardsSubject.next(cards);
-    return cards;
   }
 
   getDiscounts(total: number, bin: string, storeId: string) {
