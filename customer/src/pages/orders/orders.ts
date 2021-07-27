@@ -461,14 +461,13 @@ export class OrdersPage {
         this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
         this.notificationProvider.addSoundNotification(order.store.id, Enums.SoundNotificationType.CANCELED_ORDER, null, Number(order.address));
       } else {
-        const time = await this.generalProvider.getServerTime();
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        let day = this.store.daysSchedule[now.day()];
-        let shift = this.storeProvider.getCurrentShift(day);
+        const now = moment(this.generalProvider.serverTime, 'YYYY-MM-DD HH:mm');
+        const day = this.store.daysSchedule[now.day()];
+        const shift = this.storeProvider.getCurrentShift(day);
 
-        let bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
-        let orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
-        let orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+        const bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
+        const orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
+        const orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
         if (orderDate <= shift.closes) {
           this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
         }

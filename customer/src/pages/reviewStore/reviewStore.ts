@@ -82,15 +82,13 @@ export class ReviewStorePage {
     private analyticsProvider: AnalyticsProvider
   ) {
     this.store = this.navParams.get('store');
-    this.generalProvider.getServerTime().then((time) => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTime = moment(now.format(), moment.ISO_8601).format('HH:mm');
-      this.myDate = currentTime;
-    });
+    const now = moment(this.generalProvider.serverTime, 'YYYY-MM-DD HH:mm');
+    this.myDate = moment(now.format(), moment.ISO_8601).format('HH:mm');
+
     let tableOpening = this.navParams.get('tableOpening');
     let takeAwayOpening = this.navParams.get('takeAwayOpening');
-
-    if (this.navParams.get('takeAwayOpening')) {
+    
+    if(this.navParams.get('takeAwayOpening')){
       this.userId = takeAwayProvider.getUserId();
       let date: string[];
       date = takeAwayOpening.orderDate.split(' ');
