@@ -1024,7 +1024,7 @@ export class CloseTableCheckoutPage {
   }
 
   async addCard() {
-    if (!this.cards.length) {
+    if (this.cards && !this.cards.length) {
       setTimeout(() => {
         this.swalProvider.showCardAddInfo(() => {
           this.callAddCardModal();
