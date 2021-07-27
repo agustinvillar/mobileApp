@@ -44,6 +44,8 @@ export class PaymentProvider {
   private user: User;
   private payments: Array<Payment>;
   private currentStoreId: string;
+  private currentProvider: PAYMENT_PROVIDER;
+  private mpCards: Card[] = null;
   public userCardsSubject = new BehaviorSubject<Card[]>(null);
 
   constructor(
@@ -429,22 +431,52 @@ export class PaymentProvider {
 
   async getCards(store?: Store): Promise<Card[]> {
     try {
-      if (this.currentStoreId !== store.id) {
+      // reset cards if store changes
+      if (!this.checkIfCurrentStore(store)) {
         this.userCardsSubject.next(null);
-        this.currentStoreId = store.id;
       }
 
-      const cards =
-        store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY
-          ? await this.geopay.getCards(store)
-          : await this.mercadopago.getCards();
+      let cards;
+      if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
+        this.currentStoreId = store.id;
+        this.currentProvider = PAYMENT_PROVIDER.GEOPAY;
+        cards = await this.geopay.getCards(store);
+      } else {
+        this.currentStoreId = null;
+        this.currentProvider = PAYMENT_PROVIDER.MERCADO_PAGO;
+        // get previously loaded and refresh
+        this.userCardsSubject.next(this.mpCards);
+        cards = await this.mercadopago.getCards();
+        this.mpCards = cards;
+      }
 
-      this.userCardsSubject.next(cards);
+      // prevent race errors
+      if (this.checkIfCurrentStore(store)) {
+        this.userCardsSubject.next(cards);
+      }
+
       return cards;
     } catch (error) {
-      this.userCardsSubject.next(null);
-      return null;
+      // prevent race errors
+      if (this.checkIfCurrentStore(store)) {
+        this.userCardsSubject.next([]);
+      }
+      return [];
     }
+  }
+
+  checkIfCurrentStore(store: Store): boolean {
+    const isMP =
+      (!store || store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO) &&
+      this.currentProvider == PAYMENT_PROVIDER.MERCADO_PAGO;
+
+    const isGeoPay =
+      store &&
+      store.paymentProvider == PAYMENT_PROVIDER.GEOPAY &&
+      this.currentProvider == PAYMENT_PROVIDER.GEOPAY &&
+      this.currentStoreId === store.id;
+
+    return isMP || isGeoPay;
   }
 
   getDiscounts(total: number, bin: string, storeId: string) {
