@@ -455,7 +455,7 @@ export class PaymentProvider {
         this.userCardsSubject.next(cards);
       }
 
-      return cards;
+      return this.userCardsSubject.getValue();
     } catch (error) {
       // prevent race errors
       if (this.checkIfCurrentStore(store)) {
