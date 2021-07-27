@@ -116,6 +116,7 @@ export class CloseTableCheckoutPage {
   offerPageModal: Modal;
   canLeave: boolean = false;
   calculatingTotal: boolean = false;
+  cardsSub: Subscription;
 
   constructor(
     public nav: NavController,
@@ -281,15 +282,17 @@ export class CloseTableCheckoutPage {
             this.calculateTotalToPay();
 
             if (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
-              this.paymentProvider.userCardsSubject.subscribe((cards) => {
-                const cardStillExists = this.selectedCard
-                  ? cards.filter((card) => {
-                      card.Id == this.selectedCard.Id;
-                    })
-                  : false;
+              this.cardsSub = this.paymentProvider.userCardsSubject.subscribe(
+                (cards) => {
+                  const cardStillExists = this.selectedCard
+                    ? cards.filter((card) => {
+                        card.Id == this.selectedCard.Id;
+                      })
+                    : false;
 
-                if (!cardStillExists) this.cards = cards;
-              });
+                  if (!cardStillExists) this.cards = cards;
+                }
+              );
             }
           }
         }
@@ -903,6 +906,7 @@ export class CloseTableCheckoutPage {
     if (this.notificationSubscription)
       this.notificationSubscription.unsubscribe();
     this.notificationSubscription = null;
+    if (this.cardsSub) this.cardsSub.unsubscribe();
     this.hideLoader();
   }
 

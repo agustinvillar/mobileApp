@@ -98,6 +98,7 @@ export class PayTACheckoutPage {
   loadingDiscounts: boolean;
   tableNumber?: string;
   alreadyAskedForNumber?: boolean;
+  cardsSub: Subscription;
 
   constructor(
     public nav: NavController,
@@ -142,7 +143,7 @@ export class PayTACheckoutPage {
     this.payMethod = Enums.PaymentType.TARJETA;
     this.entityId = this.takeAwayProvider.generateId();
 
-    this.paymentProvider.userCardsSubject.subscribe((cards) => {
+    this.cardsSub = this.paymentProvider.userCardsSubject.subscribe((cards) => {
       this.cards = cards;
       if (this.cards && this.cards.length === 0) {
         this.swalProvider.showInfo(
@@ -388,6 +389,7 @@ export class PayTACheckoutPage {
   ionViewWillLeave() {
     if (this.subscription) this.subscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
+    if (this.cardsSub) this.cardsSub.unsubscribe();
   }
 
   toFixed(number) {
@@ -412,17 +414,20 @@ export class PayTACheckoutPage {
       }
       const time = this.generalProvider.serverTime;
 
-      // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.      
-      const [ incremental, orderNum, taOpening  ] = await Promise.all([
-        this.generalProvider.getServerIncremental(), 
-        this.settingsProvider.getOrderNumberAndIncrease(), 
-        this.takeAwayProvider.registerTakeAwayOpening(this.takeAwayOpening, time)
+      // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
+      const [incremental, orderNum, taOpening] = await Promise.all([
+        this.generalProvider.getServerIncremental(),
+        this.settingsProvider.getOrderNumberAndIncrease(),
+        this.takeAwayProvider.registerTakeAwayOpening(
+          this.takeAwayOpening,
+          time
+        ),
       ]);
 
       this.takeAwayOpening.id = taOpening.id;
-      const orderType: Enums.orderType = !this.isBooking ? 
-        Enums.orderType.TakeAway : 
-        Enums.orderType.Reserva;
+      const orderType: Enums.orderType = !this.isBooking
+        ? Enums.orderType.TakeAway
+        : Enums.orderType.Reserva;
 
       this.takeAwayOpening = await this.orderProvider.addOrderTa({
         orderId: this.entityId,
@@ -741,15 +746,15 @@ export class PayTACheckoutPage {
   }
 
   checkTime() {
-    return new Promise<any>(async (resolve, reject) => {      
+    return new Promise<any>(async (resolve, reject) => {
       if (this.isBooking) {
         return resolve(true);
       }
 
       this.errorText = '';
       const time = this.commonCodeProvider.checkTaTime(
-        this.generalProvider.serverTime, 
-        this.store, 
+        this.generalProvider.serverTime,
+        this.store,
         this.orderHour
       );
       if (!time.result) {
