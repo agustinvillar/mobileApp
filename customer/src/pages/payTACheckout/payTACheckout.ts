@@ -410,21 +410,19 @@ export class PayTACheckoutPage {
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
-      const time = await this.generalProvider.getServerTime();
+      const time = this.generalProvider.serverTime;
 
-      // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-      const resp = await this.takeAwayProvider.registerTakeAwayOpening(
-        this.takeAwayOpening,
-        time
-      );
-      this.takeAwayOpening.id = resp.id;
-      const orderType: Enums.orderType = !this.isBooking
-        ? Enums.orderType.TakeAway
-        : Enums.orderType.Reserva;
+      // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.      
+      const [ incremental, orderNum, taOpening  ] = await Promise.all([
+        this.generalProvider.getServerIncremental(), 
+        this.settingsProvider.getOrderNumberAndIncrease(), 
+        this.takeAwayProvider.registerTakeAwayOpening(this.takeAwayOpening, time)
+      ]);
 
-      const incremental = await this.generalProvider.getServerIncremental();
-      const orderNum: any =
-        await this.settingsProvider.getOrderNumberAndIncrease();
+      this.takeAwayOpening.id = taOpening.id;
+      const orderType: Enums.orderType = !this.isBooking ? 
+        Enums.orderType.TakeAway : 
+        Enums.orderType.Reserva;
 
       this.takeAwayOpening = await this.orderProvider.addOrderTa({
         orderId: this.entityId,
@@ -435,12 +433,11 @@ export class PayTACheckoutPage {
         guestComment: this.guestComment,
         incremental: incremental,
         time: time,
-        orderNum: orderNum,
+        orderNum: orderNum as string,
         tableNumber: this.tableNumber,
         isMarket: this.marketPlace,
         discountsTotal: this.getTotalDiscounts(),
       });
-
       await this.orderProvider.addOrderFamily({
         items: this.takeAwayOpening.orders[0].items,
         store: this.takeAwayOpening.orders[0].store,
@@ -474,8 +471,9 @@ export class PayTACheckoutPage {
           paymentId
         );
       }
+
       if (this.deliSoftProvider.isDeliSoft1(this.store)) {
-        await this.deliSoftProvider.sendOrderToDeliSoft1({
+        this.deliSoftProvider.sendOrderToDeliSoft1({
           orderId: this.entityId,
           type: !this.isBooking
             ? this.marketPlace
@@ -492,6 +490,7 @@ export class PayTACheckoutPage {
         this.user.offerCupons = coupons;
       }
       this.userProvider.update(this.user);
+
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
       this.backToStart();
@@ -742,23 +741,22 @@ export class PayTACheckoutPage {
   }
 
   checkTime() {
-    return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(async (time) => {
-        if (this.isBooking) {
-          resolve(true);
-        }
-        this.errorText = '';
-        let res = this.commonCodeProvider.checkTaTime(
-          time,
-          this.store,
-          this.orderHour
-        );
-        if (!res.result) {
-          await this.loadingProvider.dismiss();
-          this.errorText = res.message;
-        }
-        resolve(res.result);
-      });
+    return new Promise<any>(async (resolve, reject) => {      
+      if (this.isBooking) {
+        return resolve(true);
+      }
+
+      this.errorText = '';
+      const time = this.commonCodeProvider.checkTaTime(
+        this.generalProvider.serverTime, 
+        this.store, 
+        this.orderHour
+      );
+      if (!time.result) {
+        await this.loadingProvider.dismiss();
+        this.errorText = time.message;
+      }
+      resolve(time.result);
     });
   }
 
