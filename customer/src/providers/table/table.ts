@@ -336,8 +336,10 @@ export class TableProvider {
 
     for (let tableOpening of tableFamily.tableOpenings) {
       if (this.isBeingPaid(tableOpening, payingTable.id)) {
-        cutleryPriceTotal += tableOpening.cutleryPriceTotal;
-        artisticCutleryTotal += tableOpening.artisticCutleryTotal;
+        if(tableOpening.culteryPriceAmount > 0)
+          cutleryPriceTotal += tableOpening.cutleryPriceTotal;
+        if(tableOpening.artisticCutleryNumber > 0)
+          artisticCutleryTotal += tableOpening.artisticCutleryTotal;
         culteryPriceAmount += tableOpening.culteryPriceAmount;
         artisticCutleryNumber += tableOpening.artisticCutleryNumber;
       }
@@ -397,7 +399,8 @@ export class TableProvider {
       if (!to.closed && !this.tableHasOrders(to)) {
         to.artisticCutleryNumber = 0;
         to.culteryPriceAmount = 0;
-
+        to.cutleryPriceTotal = 0;
+        to.artisticCutleryTotal = 0;
       } else if ((to.id == this.currentTableOpening.id || !this.tablePaidOrPaying(to)) && this.tableHasOrders(to)) {
         // if cutlery remaining to pay
         if ((family.cutlery - cutleryPaid) > 0) {
