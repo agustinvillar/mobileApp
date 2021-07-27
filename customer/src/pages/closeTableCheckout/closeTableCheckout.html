@@ -437,7 +437,7 @@
           </ion-row>
         </div>
       </div>
-      <div class="small-text unset-grow align-center">
+      <div *ngIf="payMethod !== payMethods.EFECTIVO" class="small-text unset-grow align-center">
         **El descuento faltante es realizado por el banco y será reflejado en el estado de cuenta de su tarjeta
       </div>
     </div>
