@@ -66,7 +66,7 @@ export class PaymentProvider {
     this.paymentCollection = null;
   }
 
-  add(
+  async add(
     data: {
       user: User, 
       tableOpening: TableOpening, 
@@ -76,122 +76,131 @@ export class PaymentProvider {
     }
   ) {    
     const tableOpeningFamily = data.tableOpening.payingForAll ? data.tableOpeningFamily : null;
-
-    this.getPaymentItemsFirebase(data.paymentId).then(res => {
-    }, err => {
-      this.generalProvider.getServerTime().then(time => {
-        let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
+    
+    try {
+      await this.getPaymentItemsFirebase(data.paymentId);      
+    } catch(e) {
+      try {
+        const createdAt = moment(
+          this.generalProvider.serverTime, 
+          'YYYY-MM-DD HH:mm'
+        ).toDate().valueOf();
+        
         let topening = JSON.parse(JSON.stringify(data.tableOpening));
         topening.orders = topening.orders.filter(o => {
           return o.status != Enums.orderStatus.Cancelado;
         });
-        this.getPaymentInfo(data.paymentId).then(pay => {
-          let payment: Payment = {
-            userId: this.userId,
-            user: data.user,
-            tableOpening: topening,
-            tableOpeningFamily: tableOpeningFamily,
-            mailSended: false,
-            status: "Confirmed",
-            totalToPay: pay.Amount,
-            paymentDate: createdAt,
-            rut: data.rut || null,
-            type: "tableOpening",
-            payMethod: pay.CardBrand,
-            paymentType: pay.PaymentMethod,
-            paymentId: data.paymentId,
-            provider: pay.Provider,
-            menooPercent: pay.MenooPercent,
-            restoPercent: pay.RestoPercent,
-            restoAmount: pay.RestoAmount,
-            menooAmount: pay.MenooAmount,
-            surcharge: pay.Surcharge,
-            discounts: pay.Discounts.map(d => {
-              return { amount: d.Amount, name: d.Name, type: d.Type}
-            })
-          };
-          if (pay.Card) {
-            payment.expirationMonth = pay.Card.ExpirationMonth
-            payment.expirationYear = pay.Card.ExpirationYear
-            payment.firstSixDigits = pay.Card.FirstSixDigits
-            payment.lastFourDigits = pay.Card.LastFourDigits
-          }
-          this.afs.collection<Payment>('payments').add(payment).catch(err => { 
-            this.analyticsProvider.logButtonClicked('err_addPayment', 'PAYMENT_PROVIDER');
-            throw err; 
-          });
-        }).catch(e => {
-          this.analyticsProvider.logButtonClicked('err_getPaymentInfo', 'PAYMENT_PROVIDER');
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "add L58",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error);
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-        });
-      });
-    }).catch(e => {
-      this.analyticsProvider.logButtonClicked('err_getPaymentsFirebase', 'PAYMENT_PROVIDER');
-    });
+  
+        const pay = await this.getPaymentInfo(data.paymentId);  
+
+        let payment: Payment = {
+          userId: this.userId,
+          user: data.user,
+          tableOpening: topening,
+          tableOpeningFamily: tableOpeningFamily,
+          mailSended: false,
+          status: "Confirmed",
+          totalToPay: pay.Amount,
+          paymentDate: createdAt,
+          rut: data.rut || null,
+          type: "tableOpening",
+          payMethod: pay.CardBrand,
+          paymentType: pay.PaymentMethod,
+          paymentId: data.paymentId,
+          provider: pay.Provider,
+          menooPercent: pay.MenooPercent,
+          restoPercent: pay.RestoPercent,
+          restoAmount: pay.RestoAmount,
+          menooAmount: pay.MenooAmount,
+          surcharge: pay.Surcharge,
+          discounts: pay.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name, type: d.Type}
+          })
+        };
+
+        if (pay.Card) {
+          payment.expirationMonth = pay.Card.ExpirationMonth
+          payment.expirationYear = pay.Card.ExpirationYear
+          payment.firstSixDigits = pay.Card.FirstSixDigits
+          payment.lastFourDigits = pay.Card.LastFourDigits
+        }
+        
+        this.afs.collection<Payment>('payments').add(payment).catch(err => { 
+          this.analyticsProvider.logButtonClicked('err_addPayment', 'PAYMENT_PROVIDER');
+          throw err; 
+        });             
+      } catch (e) {
+        this.analyticsProvider.logButtonClicked('err_getPaymentInfo', 'PAYMENT_PROVIDER');
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "add L58",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      }
+    }
   }
 
 
-  addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
-    this.getPaymentItemsFirebase(paymentId).then(res => {
-    }, err => {
-      this.generalProvider.getServerTime().then(time => {
-        let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
-        let topening = JSON.parse(JSON.stringify(taOpening));
-        this.getPaymentInfo(paymentId).then(payment => {
-          this.afs.collection<Payment>('payments').add({
-            userId: this.userId,
-            user: user,
-            taOpening: topening,
-            mailSended: false,
-            status: "Confirmed",
-            totalToPay: payment.Amount,
-            paymentDate: createdAt,
-            type: "takeAway",
-            payMethod: payment.CardBrand,
-            paymentType: payment.PaymentMethod,
-            expirationMonth: payment.Card.ExpirationMonth,
-            expirationYear: payment.Card.ExpirationYear,
-            firstSixDigits: payment.Card.FirstSixDigits,
-            lastFourDigits: payment.Card.LastFourDigits,
-            paymentId: paymentId,
-            provider: payment.Provider, 
-            menooPercent: payment.MenooPercent,
-            restoPercent: payment.RestoPercent,
-            restoAmount: payment.RestoAmount,
-            menooAmount: payment.MenooAmount,
-            surcharge: payment.Surcharge,
-            discounts: payment.Discounts.map(d => {
-              return { amount: d.Amount, name: d.Name, type: d.Type }
-            })
-          }).then(()=>{
-            this.orderProvider.updateDiscounts(taOpening.id, payment.Discounts, payment.Amount);
-          }).catch(error => { 
-            this.analyticsProvider.logButtonClicked('err_addPayment', 'PAYMENT_PROVIDER');
-            throw error; 
+  async addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
+    try {
+      await this.getPaymentItemsFirebase(paymentId);
+    } catch (err) {      
+      try {
+        const createdAt = moment(
+          this.generalProvider.serverTime, 
+          'YYYY-MM-DD HH:mm'
+        ).toDate().valueOf();
+
+        const payment = await this.getPaymentInfo(paymentId);
+
+        await this.afs.collection<Payment>('payments').add({
+          userId: this.userId,
+          user: user,
+          taOpening: JSON.parse(JSON.stringify(taOpening)),
+          mailSended: false,
+          status: "Confirmed",
+          totalToPay: payment.Amount,
+          paymentDate: createdAt,
+          type: "takeAway",
+          payMethod: payment.CardBrand,
+          paymentType: payment.PaymentMethod,
+          expirationMonth: payment.Card.ExpirationMonth,
+          expirationYear: payment.Card.ExpirationYear,
+          firstSixDigits: payment.Card.FirstSixDigits,
+          lastFourDigits: payment.Card.LastFourDigits,
+          paymentId: paymentId,
+          provider: payment.Provider, 
+          menooPercent: payment.MenooPercent,
+          restoPercent: payment.RestoPercent,
+          restoAmount: payment.RestoAmount,
+          menooAmount: payment.MenooAmount,
+          surcharge: payment.Surcharge,
+          discounts: payment.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name, type: d.Type }
           })
-        }).catch((e) => {
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "addTA L137",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error)
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
         });
-      });
-    })
+        this.orderProvider.updateDiscounts(taOpening.id, payment.Discounts, payment.Amount);
+        
+      } catch(e) {
+        this.analyticsProvider.logButtonClicked('err_addPayment', 'PAYMENT_PROVIDER');
+
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "addTA L137",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      }
+    }
   }
 
   getPaymentItemsFirebase(paymentId) {

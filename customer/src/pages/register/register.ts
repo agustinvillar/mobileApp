@@ -12,6 +12,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import moment from 'moment';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { API_CREATE_USER_ERROR, EMAIL_ALREADY_EXISTS } from '../../providers/errors';
 
 
 @Component({
@@ -104,11 +105,12 @@ export class RegisterPage {
         this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
         let sub = this.userProvider.getUserById(authData.user.uid).subscribe(user => {
           sub.unsubscribe();
-          this.generalProvider.getServerTime().then(time => {
-            user.id = authData.user.uid;
-            user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
-            this.userProvider.updateFromId(user);
-          })
+          user.id = authData.user.uid;
+          user.lastVerificationMailSended = moment(
+            this.generalProvider.serverTime, 
+            'YYYY-MM-DD HH:mm'
+          ).toString();
+          this.userProvider.updateFromId(user);
         });
         this.nav.push(LoginPage);
       }).catch(error => {
@@ -121,7 +123,7 @@ export class RegisterPage {
       this.analyticsProvider.logButtonClicked('err_registerToAPI', 'REGISTER');
       this.userProvider.isRegistering = false;
       this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error.error.Message, 'error');
+      this.swalProvider.showInfo(error.error.Message == API_CREATE_USER_ERROR ? EMAIL_ALREADY_EXISTS : error.error.Message, 'error');
     });
   }
 

@@ -1,4 +1,4 @@
-import { API_URL, KOMMUNICATE_APP_ID } from "./../../constants";
+import { API_URL } from "./../../constants";
 import { Injectable } from "@angular/core";
 import moment from "moment";
 import { Events } from "ionic-angular";
@@ -7,10 +7,11 @@ import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
 import { CommonCodeProvider } from "../../commonCode/commonCode";
 
+const UPDATE_TIME_INTERVAL_SEC = 30;
 @Injectable()
-export class GeneralProvider {
+export class GeneralProvider {  
   private dontShowServerDate = false;
-  private serverTime: string;
+  public serverTime: string;
 
   constructor(
     public http: HttpClient,
@@ -18,22 +19,23 @@ export class GeneralProvider {
     private storage: Storage,
     private commonProvider: CommonCodeProvider
   ) {
-    try{
-      this.getServerTime().then(time => {
-        this.serverTime = time;
-        this.commonProvider.setInterval(() => {
-          this.getServerTime().then(time => {
-            this.serverTime = time;
-          });
-        }, 1000 * 60);
-      });
-    }catch(err){
+    this.initServerTimeInterval();
+  }
 
-    }
+  async initServerTimeInterval() {
+    this.serverTime = await this.getServerTime();
+
+    this.commonProvider.setInterval(async () => {
+      this.serverTime = moment(this.serverTime)
+        .add(UPDATE_TIME_INTERVAL_SEC, 'seconds')
+        .format("YYYY-MM-DD HH:mm:ss");
+    }, UPDATE_TIME_INTERVAL_SEC * 1000);
   }
 
   getCalculatedTime() {
-    return this.serverTime?moment(this.serverTime, "YYYY-MM-DD HH:mm:ss"):null;
+    return this.serverTime ? 
+      moment(this.serverTime, "YYYY-MM-DD HH:mm:ss") : 
+      null;
   }
 
   getServerTime() {
@@ -51,10 +53,8 @@ export class GeneralProvider {
   }
 
   getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
-    return this.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      return moment(now.format(), moment.ISO_8601).format(dateFormat);
-    });
+    const now = moment(this.serverTime, 'YYYY-MM-DD HH:mm');
+    return moment(now.format(), moment.ISO_8601).format(dateFormat);
   }
 
   getJsonWebToken(proccedence?) {
@@ -110,17 +110,17 @@ export class GeneralProvider {
     });
   }
 
-  getServerIncrementalAndDate(): Promise<any> {
-    return this.getJsonWebToken('getServerIncrementalAndDate').then(token => {
-      const options = {
-        headers: new HttpHeaders()
-          .append("Content-Type", "application/json")
-          .append("Authorization", token)
-      };
-      const url = API_URL + "api/Utils/CreateId";
-      const body = {};
-      return this.http.post(url, body, options).toPromise();
-    });
+  async getServerIncrementalAndDate(): Promise<any> {
+    const token = await this.getJsonWebToken('getServerIncrementalAndDate');
+    
+    const options = {
+      headers: new HttpHeaders()
+        .append("Content-Type", "application/json")
+        .append("Authorization", token)
+    };
+    const url = API_URL + "api/Utils/CreateId";
+    const body = {};
+    return this.http.post(url, body, options).toPromise();
   }
 
 
