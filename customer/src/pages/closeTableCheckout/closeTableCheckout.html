@@ -386,13 +386,12 @@
           </div>
         </div>
         <div>
-          <ion-row *ngIf="tableOpening && tableOpening.cutleryPriceTotal >0 ">
+          <ion-row *ngIf="tableOpening && tableOpening.cutleryPriceTotal >0 && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0">
             <ion-col
               >Costo por cubiertos x{{tableOpening.culteryPriceAmount}}
             </ion-col>
             <ion-col class="unset-grow">
               <span
-                *ngIf="tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>0"
               >
                 ${{ tableOpening.cutleryPriceTotal }}
               </span>

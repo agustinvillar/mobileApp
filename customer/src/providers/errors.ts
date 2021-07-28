@@ -9,6 +9,12 @@ export const ERROR_ANOTHER_DEVICE_LOGIN =
 export const ERROR_USER_NOT_VERIFIED =
   'Su usuario no ha sido verificado, por favor revise su mail.';
 
+export const API_CREATE_USER_ERROR =
+  'An error has occurred.';
+
+export const EMAIL_ALREADY_EXISTS = 
+  'El email ingresado ya existe en nuestro sistema';
+
 export const ERROR_LOGIN =
   'No se ha podido iniciar sesión. Intenta nuevamente o con otro método.';
 export const EXPIRED_SESSION = 'La sesión ha expirado';
