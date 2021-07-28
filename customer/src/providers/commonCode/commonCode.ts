@@ -69,6 +69,7 @@ export class CommonCodeProvider {
     const shift = this.checkShift(store, date, false);
     return { 
       text: this.buildTimeText(shift), 
+      closes: shift.currentCloses,
       status: shift.currentOpen != null 
     };
   }
