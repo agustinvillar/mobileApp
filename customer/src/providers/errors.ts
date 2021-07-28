@@ -9,10 +9,9 @@ export const ERROR_ANOTHER_DEVICE_LOGIN =
 export const ERROR_USER_NOT_VERIFIED =
   'Su usuario no ha sido verificado, por favor revise su mail.';
 
-export const API_CREATE_USER_ERROR =
-  'An error has occurred.';
+export const API_CREATE_USER_ERROR = 'An error has occurred.';
 
-export const EMAIL_ALREADY_EXISTS = 
+export const EMAIL_ALREADY_EXISTS =
   'El email ingresado ya existe en nuestro sistema';
 
 export const ERROR_LOGIN =
@@ -121,11 +120,8 @@ export const ERROR_CARD_REMOVAL =
 export const ERROR_INVALID_NUMBER = 'Ingrese un número válido';
 export const ERROR_MISSING_TABLE_NUMBER = 'Ingrese un número de mesa';
 export const ERROR_CARD_ADD = 'La tarjeta no se ha podido agregar';
-export const ERROR_NO_CARDS = 'No tienes tarjetas para pagar.';
 export const ERROR_SELECT_PAYMENT_METHOD =
   'Seleccione método de pago por favor.';
 export const ERROR_SELECT_CARD = 'Seleccione una tarjeta por favor.';
-export const ERROR_ADD_CARD =
-  'Para continuar con el pago debe agregar una tarjeta';
 export const ERROR_NO_PAYMENT_PROVIDER =
   'El restaurante no tiene opciones de pago online configuradas';

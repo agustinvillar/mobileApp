@@ -31,6 +31,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { PaymentProvider } from '../../providers/payment/payment';
 
 @Component({
   selector: 'page-cart',
@@ -66,7 +67,8 @@ export class CartPage {
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
     private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider,
-    private analyticsProvider: AnalyticsProvider, public commonCodeProvider: CommonCodeProvider
+    private analyticsProvider: AnalyticsProvider, public commonCodeProvider: CommonCodeProvider,
+    private paymentProvider: PaymentProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -105,7 +107,10 @@ export class CartPage {
         this.store = restoExist;
         this.checkIfItsEditing(restoExist);
         this.checkActiveItems();
-        if (this.isTakeAway || this.immediateTA || this.marketPlace) this.initExtras();
+        if (this.isTakeAway || this.immediateTA || this.marketPlace) {
+          this.initExtras();
+          this.paymentProvider.getCards(this.store);
+        }
       }
     });
 
