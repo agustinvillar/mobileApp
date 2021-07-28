@@ -15,7 +15,7 @@ import { HomePage } from '../home/home';
 import { User } from '../../models/user';
 import { Cart } from '../../models/cart';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { ViewTypes, UserProvider } from '../../providers/user/user';
+import { UserProvider } from '../../providers/user/user';
 import { OrderProvider } from '../../providers/order/order';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { PaymentProvider } from '../../providers/payment/payment';
@@ -143,15 +143,9 @@ export class PayTACheckoutPage {
     this.payMethod = Enums.PaymentType.TARJETA;
     this.entityId = this.takeAwayProvider.generateId();
 
-    this.cardsSub = this.paymentProvider.userCardsSubject.subscribe((cards) => {
-      this.cards = cards;
-      if (this.cards && this.cards.length === 0) {
-        this.swalProvider.showInfo(
-          'Para continuar con el pago debe agregar tarjetas',
-          'warning'
-        );
-      }
-    });
+    this.cardsSub = this.paymentProvider.userCardsSubject.subscribe(
+      (cards) => (this.cards = cards)
+    );
 
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then((booking) => {
@@ -568,7 +562,8 @@ export class PayTACheckoutPage {
         if (this.cards && this.cards.length == 0) {
           this.commonCodeProvider.buttonClickedFalse();
           this.loadingProvider.dismiss();
-          return this.swalProvider.showInfo(error.ERROR_NO_CARDS, 'error');
+          await this.swalProvider.showCardAddError();
+          return this.callAddCardModal();
         }
         if (this.payMethod == undefined || this.payMethod.length == 0) {
           this.commonCodeProvider.buttonClickedFalse();
@@ -721,14 +716,11 @@ export class PayTACheckoutPage {
     modal.present();
   }
 
-  addCard() {
-    if (this.cards && !this.cards.length) {
-      setTimeout(() => {
-        this.swalProvider.showCardAddInfo(() => {
-          this.callAddCardModal();
-        });
-      }, 100);
-    } else this.callAddCardModal();
+  async addCard() {
+    if (!this.cards || !this.cards.length) {
+      await this.swalProvider.showCardAddInfo();
+    }
+    this.callAddCardModal();
   }
 
   calculateTotalToPay() {

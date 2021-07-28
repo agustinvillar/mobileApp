@@ -302,15 +302,12 @@ export class SettingPage {
     return modal.present();
   }
 
-  addCard() {
+  async addCard() {
     this.analyticsProvider.logButtonClicked('mn_addCardSettings', 'SETTINGS');
     if (!this.cards || !this.cards.length) {
-      setTimeout(() => {
-        this.swalProvider.showCardAddInfo(() => {
-          this.callAddCardModal();
-        });
-      }, 100);
-    } else this.callAddCardModal();
+      await this.swalProvider.showCardAddInfo();
+    }
+    this.callAddCardModal();
   }
 
   removePhoto(user) {

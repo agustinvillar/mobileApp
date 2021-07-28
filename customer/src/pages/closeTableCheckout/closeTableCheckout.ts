@@ -45,7 +45,6 @@ import {
   MSG_PAY_FOR_ALL_NEW_TABLE_JOINED,
   INVALID_TIP,
   ERROR_SELECT_PAYMENT_METHOD,
-  ERROR_ADD_CARD,
   ERROR_SELECT_CARD,
   ERROR_CARD_REMOVAL,
   ERROR_TRY_AGAIN,
@@ -966,8 +965,9 @@ export class CloseTableCheckoutPage {
       .present({ animate: false });
   }
 
-  swalAddCard() {
-    this.swalProvider.showInfo(ERROR_ADD_CARD, 'error');
+  async swalAddCard() {
+    await this.swalProvider.showCardAddError();
+    return this.callAddCardModal();
   }
 
   swalSelectPaymentMethod() {
@@ -1028,13 +1028,10 @@ export class CloseTableCheckoutPage {
   }
 
   async addCard() {
-    if (this.cards && !this.cards.length) {
-      setTimeout(() => {
-        this.swalProvider.showCardAddInfo(() => {
-          this.callAddCardModal();
-        });
-      }, 100);
-    } else this.callAddCardModal();
+    if (!this.cards || !this.cards.length) {
+      await this.swalProvider.showCardAddInfo();
+    }
+    this.callAddCardModal();
   }
 
   async onChangePaymentMethod() {
