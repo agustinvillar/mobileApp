@@ -455,6 +455,12 @@ export class PaymentProvider {
       // prevent race errors
       if (this.checkIfCurrentStore(store)) {
         this.userCardsSubject.next([]);
+        if (
+          !this.mpCards &&
+          (!store || store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO)
+        ) {
+          this.mpCards = [];
+        }
       }
       return [];
     }
