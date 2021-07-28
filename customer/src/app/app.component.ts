@@ -90,7 +90,6 @@ import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
 import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
 import { TableOpening } from '../models/tableOpening';
-
 // end import pages
 
 @Component({
@@ -120,6 +119,7 @@ export class MyApp {
   newsSubscription: Subscription;
   isOAuthLogin: boolean = false;
   cityRepeat: number = 1;
+  firebasePlugin;
 
   public pages = [
     {
@@ -216,7 +216,7 @@ export class MyApp {
 
   async initApp() {
     await this.platform.ready();
-
+    this.firebasePlugin = (<any>window).FirebasePlugin;
     this.firebaseAnalytics.logEvent('mn_app_loaded', { loaded: true });
 
     if (this.mobileAccessibility) {
@@ -430,7 +430,7 @@ export class MyApp {
             await this.logout();
             this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
           } else {
-            this.fcm.getToken(authData.uid);
+            this.firebasePlugin.getToken(authData.uid);
             this.userProvider.setCurrentUser(user);
             this.getCurrentCity(user);
             this.userProvider.updateCurrentDevice(
@@ -997,8 +997,8 @@ export class MyApp {
   }
 
   initializeFirebaseAndroid() {
-    this.firebase.getToken().then((token) => {});
-    this.firebase.onTokenRefresh().subscribe((token) => {});
+    this.firebasePlugin.getToken().then((token) => {});
+    this.firebasePlugin.onTokenRefresh().subscribe((token) => {});
     this.subscribeToPushNotifications();
   }
 
@@ -1033,7 +1033,7 @@ export class MyApp {
   }
 
   subscribeToPushNotifications() {
-    this.firebase.onNotificationOpen().subscribe((response) => {
+    this.firebasePlugin.onMessageReceived().subscribe((response) => {
       if (response.tap) {
         //Received while app in background (this should be the callback when a system notification is tapped)
         //This is empty for our app since we just needed the notification to open the app

@@ -7,21 +7,24 @@ import { UserProvider } from './user/user';
 import { GeneralProvider } from './API/general/general';
 import { User } from '../models/user';
 import { ErrorLog } from '../models/ErrorLog';
+import { AngularFirestore } from 'angularfire2/firestore';
 
 @Injectable()
 export class MessagingProvider {
 
  userUid: any;
  user: User;
+ firebasePlugin;
 
-  constructor(private firebase: Firebase,
+  constructor(private firebase: Firebase, private afs: AngularFirestore,
               public platform: Platform,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider) {
   }
 
   initializeFirebase(userUid) {
+    this.firebasePlugin = (<any>window).FirebasePlugin;
     this.userUid = userUid;
     if (!this.platform.is("core")) {
-      this.firebase.subscribe("all");
+      this.firebasePlugin.subscribe("all");
       this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
     }
     this.userProvider.getCurrent().subscribe(user =>{
@@ -30,11 +33,11 @@ export class MessagingProvider {
   }
 
   initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => {
-      // this.saveTokenToFirestore(token);
+    this.firebasePlugin.getToken().then(token => {
+      this.saveTokenToFirestore(token);
     });
-    this.firebase.onTokenRefresh().subscribe(token => {
-      // this.saveTokenToFirestore(token);
+    this.firebasePlugin.onTokenRefresh().subscribe(token => {
+      this.saveTokenToFirestore(token);
     });
     this.subscribeToPushNotifications();
   }
@@ -42,12 +45,12 @@ export class MessagingProvider {
   initializeFirebaseIOS() {    
     this.firebase.hasPermission().then(permission => {
         if (!permission) {            
-          this.firebase.grantPermission()
+          this.firebasePlugin.grantPermission()
             .then(() => {
-              this.firebase.getToken().then(token => {
-                // this.saveTokenToFirestore(token);
+              this.firebasePlugin.getToken().then(token => {
+                this.saveTokenToFirestore(token);
               });
-              this.firebase.onTokenRefresh().subscribe(token => {
+              this.firebasePlugin.onTokenRefresh().subscribe(token => {
                 // this.saveTokenToFirestore(token);
               });
               this.subscribeToPushNotifications();
@@ -69,7 +72,7 @@ export class MessagingProvider {
   }
 
   subscribeToPushNotifications() {
-    this.firebase.onNotificationOpen().subscribe((response) => {
+    this.firebasePlugin.onMessageReceived().subscribe((response) => {
       if (response.tap) {
         //Received while app in background (this should be the callback when a system notification is tapped)
         //This is empty for our app since we just needed the notification to open the app
@@ -79,16 +82,16 @@ export class MessagingProvider {
     });
   }
 
-  // private saveTokenToFirestore(token) {
-  //   if (!token) return;
-  //
-  //   const devicesRef = this.afs.collection('devices');
-  //
-  //   const docData = {
-  //     token,
-  //     userId: this.userUid,
-  //   };
-  //
-  //   return devicesRef.doc(token).set(docData)
-  // }
+  private saveTokenToFirestore(token) {
+    if (!token) return;
+  
+    const devicesRef = this.afs.collection('devices');
+  
+    const docData = {
+      token,
+      userId: this.userUid,
+    };
+  
+    return devicesRef.doc(token).set(docData)
+  }
 }
