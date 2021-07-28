@@ -1,10 +1,22 @@
 import { Card } from './../../models/card';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  FormControl,
+  Validators,
+} from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
-import { User } from "../../models/user";
-import { UserProvider } from "../../providers/user/user";
+import {
+  NavController,
+  AlertController,
+  MenuController,
+  Platform,
+  ModalController,
+  Events,
+} from 'ionic-angular';
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import * as firebase from 'firebase';
 import { LogProvider } from '../../providers/log/log';
@@ -16,13 +28,18 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
-import { DEFAULT_AVATAR } from "../../providers/constants";
-import { INVALID_IMG_FORMAT, ERROR_IMG_UPLOAD, ERROR_CARD_REMOVAL, ERROR_TRY_AGAIN } from "../../providers/errors";
+import { DEFAULT_AVATAR } from '../../providers/constants';
+import {
+  INVALID_IMG_FORMAT,
+  ERROR_IMG_UPLOAD,
+  ERROR_CARD_REMOVAL,
+  ERROR_TRY_AGAIN,
+} from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-setting',
-  templateUrl: 'setting.html'
+  templateUrl: 'setting.html',
 })
 export class SettingPage {
   user: User;
@@ -34,78 +51,99 @@ export class SettingPage {
   newPassword: string;
   confirmPassword: string;
   updatePassword: boolean = false;
-  subscription: Subscription;
+  userSub: Subscription;
+  cardsSub: Subscription;
 
   constructor(
-    public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
-    public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
-    public logProvider: LogProvider, private loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider,
-    public commonCodeProvider: CommonCodeProvider, private analyticsProvider: AnalyticsProvider
+    public nav: NavController,
+    public userProvider: UserProvider,
+    private modalCtrl: ModalController,
+    public events: Events,
+    public formBuilder: FormBuilder,
+    public alertCtrl: AlertController,
+    public menuCtrl: MenuController,
+    public logProvider: LogProvider,
+    private loadingProvider: LoadingProvider,
+    public generalProvider: GeneralProvider,
+    public platform: Platform,
+    private swalProvider: SwalProvider,
+    public paymentProvider: PaymentProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
-    events.subscribe('menu:closed', () => {
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-    events.subscribe('menu:opened', () => {
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-
     this.loadingProvider.present();
 
-    this.subscription = userProvider.getCurrent().subscribe(user => {
+    this.events.subscribe('menu:closed', () => {
+      let menu = this.menuCtrl.get('myMenu');
+      menu.swipeEnable(true);
+    });
+    this.events.subscribe('menu:opened', () => {
+      let menu = this.menuCtrl.get('myMenu');
+      menu.swipeEnable(true);
+    });
+
+    this.cardsSub = this.paymentProvider.userCardsSubject.subscribe((cards) => {
+      if (cards) {
+        this.cards = cards;
+        this.loadingProvider.dismiss();
+      }
+    });
+
+    this.userSub = this.userProvider.getCurrent().subscribe((user) => {
       this.user = user;
       this.user.photoIsLoaded = false;
 
-      this.paymentProvider.getCards().then(cards => {
-        this.cards = cards;
-        this.loadingProvider.dismiss();
-      }).catch(e => {
-        this.analyticsProvider.logButtonClicked('err_getCardsSettings', 'SETTINGS');
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: user.email,
-          page: "CardsPage",
-          function: "init L47",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error);
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-        this.loadingProvider.dismiss();
-      });
-
       //Regular Expressions
-      let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      let emailPattern: RegExp =
+        /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
       let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 
-      this.settingsForm = formBuilder.group({
-        email: new FormControl(this.user.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-        name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+      this.settingsForm = this.formBuilder.group({
+        email: new FormControl(
+          this.user.email,
+          Validators.compose([
+            Validators.pattern(emailPattern),
+            Validators.required,
+          ])
+        ),
+        name: new FormControl(
+          this.user.name,
+          Validators.compose([
+            Validators.required,
+            Validators.minLength(5),
+            Validators.maxLength(50),
+            Validators.pattern(namePattern),
+          ])
+        ),
         currentPassword: new FormControl(''),
-        newPassword: new FormControl('', Validators.compose([Validators.pattern(passRegex)])),
+        newPassword: new FormControl(
+          '',
+          Validators.compose([Validators.pattern(passRegex)])
+        ),
         confirmPassword: new FormControl(''),
         notificationsEnabled: new FormControl(this.user.notificationsEnabled),
-        mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
+        mailSubscriptionEnabled: new FormControl(
+          this.user.mailSubscriptionEnabled
+        ),
       });
     });
-    this.settingsForm = formBuilder.group({});
+    this.settingsForm = this.formBuilder.group({});
   }
 
   ionViewDidEnter() {
     this.menuCtrl.enable(true);
-    let menu = this.menuCtrl.get('myMenu')
+    let menu = this.menuCtrl.get('myMenu');
     menu.swipeEnable(true);
     this.checkIfUploadedPhoto();
   }
+
   ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if (this.subscription) this.subscription.unsubscribe();
+    if (this.userSub) this.userSub.unsubscribe();
+    if (this.cardsSub) this.cardsSub.unsubscribe();
   }
-
 
   resetPassword() {
     this.nav.push(ResetpasswordPage);
@@ -123,14 +161,21 @@ export class SettingPage {
       this.user.email = controls.email.value;
       this.user.name = controls.name.value;
       this.user.notificationsEnabled = controls.notificationsEnabled.value;
-      this.user.mailSubscriptionEnabled = controls.mailSubscriptionEnabled.value;
+      this.user.mailSubscriptionEnabled =
+        controls.mailSubscriptionEnabled.value;
     } else {
       if (!controls.name.valid) {
-        if (controls.name.hasError('required')) { throw "Nombre es requerido"; }
-        if (controls.name.hasError('pattern')) { throw "Nombre debe tener solo letras"; }
-        throw "Nombre debe tener entre 5 y 30 letras";
+        if (controls.name.hasError('required')) {
+          throw 'Nombre es requerido';
+        }
+        if (controls.name.hasError('pattern')) {
+          throw 'Nombre debe tener solo letras';
+        }
+        throw 'Nombre debe tener entre 5 y 30 letras';
       }
-      if (!controls.email.valid) { throw "El email no es válido"; }
+      if (!controls.email.valid) {
+        throw 'El email no es válido';
+      }
     }
   }
 
@@ -139,19 +184,21 @@ export class SettingPage {
     this.newPassword = controls.newPassword.value;
     this.confirmPassword = controls.confirmPassword.value;
 
-    if (!this.currentPassword) { throw ("Ingrese su contraseña actual") }
+    if (!this.currentPassword) {
+      throw 'Ingrese su contraseña actual';
+    }
 
-    if (!controls.currentPassword.valid || this.currentPassword == "")
-      throw "La contraseña actual debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
+    if (!controls.currentPassword.valid || this.currentPassword == '')
+      throw 'La contraseña actual debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula';
 
     if (!controls.newPassword.valid)
-      throw "La nueva contraseña debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
+      throw 'La nueva contraseña debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula';
 
     if (this.newPassword != this.confirmPassword)
-      throw "Las contraseñas no coinciden";
+      throw 'Las contraseñas no coinciden';
 
     if (this.newPassword == this.currentPassword)
-      throw "La nueva contraseña no puede ser igual a la antigua";
+      throw 'La nueva contraseña no puede ser igual a la antigua';
   }
 
   async save() {
@@ -161,7 +208,10 @@ export class SettingPage {
       await this.userProvider.update(this.user);
       if (this.updatePassword) {
         try {
-          await this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword);
+          await this.generalProvider.resetNewPassword(
+            this.currentPassword,
+            this.newPassword
+          );
         } catch (e) {
           this.swalProvider.showInfo('Contraseña actual incorrecta', 'error');
         }
@@ -188,16 +238,19 @@ export class SettingPage {
 
   async uploadUserPhoto() {
     this.loadingProvider.present();
-    const file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
+    const file: File = (<HTMLInputElement>document.getElementById('avatar'))
+      .files[0];
     const supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
 
-    if (!supported.some(t => t == file.type.trim().toLocaleLowerCase())) {
+    if (!supported.some((t) => t == file.type.trim().toLocaleLowerCase())) {
       this.loadingProvider.dismiss();
       return this.swalProvider.showInfo(INVALID_IMG_FORMAT, 'error');
     }
 
     try {
-      for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
+      for (let selectedFile of [
+        (<HTMLInputElement>document.getElementById('avatar')).files[0],
+      ]) {
         let path = '/images/' + new Date().getTime() + '_' + selectedFile.name;
         let iRef = firebase.storage().ref().child(path);
 
@@ -207,8 +260,11 @@ export class SettingPage {
         this.loadingProvider.dismiss();
       }
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_uploadUserPhoto', 'SETTINGS');
-      console.log('ERROR: ', e)
+      this.analyticsProvider.logButtonClicked(
+        'err_uploadUserPhoto',
+        'SETTINGS'
+      );
+      console.log('ERROR: ', e);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(ERROR_IMG_UPLOAD, 'error');
     }
@@ -219,16 +275,19 @@ export class SettingPage {
       const cards = await this.paymentProvider.deleteCardConfirm(card);
       if (cards !== false) this.cards = cards;
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_deleteCardSettings', 'SETTINGS');
+      this.analyticsProvider.logButtonClicked(
+        'err_deleteCardSettings',
+        'SETTINGS'
+      );
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
-        page: "CardsPage",
-        function: "deleteCard L94",
-        module: "mobileApp"
-      }
-      this.logProvider.addError(error)
+        page: 'CardsPage',
+        function: 'deleteCard L94',
+        module: 'mobileApp',
+      };
+      this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
     }
@@ -237,7 +296,9 @@ export class SettingPage {
 
   callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal();
-    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
+    modal.onDidDismiss((data) => {
+      if (data && data.cards) this.cards = data.cards;
+    });
     return modal.present();
   }
 
@@ -246,10 +307,9 @@ export class SettingPage {
     if (!this.cards || !this.cards.length) {
       setTimeout(() => {
         this.swalProvider.showCardAddInfo(() => {
-          this.callAddCardModal()
+          this.callAddCardModal();
         });
       }, 100);
-
     } else this.callAddCardModal();
   }
 
@@ -268,9 +328,9 @@ export class SettingPage {
 
     let modal = this.modalCtrl.create(SendCodePhonePage);
     modal.present();
-    modal.onDidDismiss(response => {
+    modal.onDidDismiss((response) => {
       if (response && response.verified === true) {
-        this.swalProvider.showInfo("¡Teléfono actualizado!", 'success');
+        this.swalProvider.showInfo('¡Teléfono actualizado!', 'success');
       }
     });
   }
@@ -284,12 +344,12 @@ export class SettingPage {
         confirmButtonText: 'cerrar sesión',
         cancelButtonText: 'volver',
         allowOutsideClick: false,
-        allowEscapeKey: false
-      }
+        allowEscapeKey: false,
+      },
     });
     if (!swal.value) return;
 
     this.loadingProvider.present();
-    this.events.publish("user:logout");
+    this.events.publish('user:logout');
   }
 }
