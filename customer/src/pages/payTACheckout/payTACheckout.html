@@ -249,7 +249,7 @@
         </ion-row>
       </div>
       <br>
-      <div class="small-text unset-grow align-center">
+      <div *ngIf="this.store.cardDiscountToShow.discountPercent > 0" class="small-text unset-grow align-center">
         **El descuento faltante es realizado por el banco y será reflejado en el estado de cuenta de su tarjeta
       </div>
     </div>
