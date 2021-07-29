@@ -15,7 +15,7 @@ import { HomePage } from '../home/home';
 import { User } from '../../models/user';
 import { Cart } from '../../models/cart';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { ViewTypes, UserProvider } from '../../providers/user/user';
+import { UserProvider } from '../../providers/user/user';
 import { OrderProvider } from '../../providers/order/order';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { PaymentProvider } from '../../providers/payment/payment';
@@ -98,6 +98,7 @@ export class PayTACheckoutPage {
   loadingDiscounts: boolean;
   tableNumber?: string;
   alreadyAskedForNumber?: boolean;
+  cardsSub: Subscription;
 
   constructor(
     public nav: NavController,
@@ -141,23 +142,11 @@ export class PayTACheckoutPage {
     }
     this.payMethod = Enums.PaymentType.TARJETA;
     this.entityId = this.takeAwayProvider.generateId();
-    this.paymentProvider
-      .getCards(this.store)
-      .then((cards) => {
-        this.cards = cards;
-        if (this.cards && this.cards.length == 0)
-          this.swalProvider.showInfo(
-            'Para continuar con el pago debe agregar tarjetas',
-            'warning'
-          );
-      })
-      .catch((err) => {
-        this.analyticsProvider.logButtonClicked(
-          'err_getCardsTACheckout',
-          'PAY_TA_CHECKOUT'
-        );
-        this.cards = [];
-      });
+
+    this.cardsSub = this.paymentProvider.userCardsSubject.subscribe(
+      (cards) => (this.cards = cards)
+    );
+
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then((booking) => {
         this.orderHour = booking.bookingHour;
@@ -394,6 +383,7 @@ export class PayTACheckoutPage {
   ionViewWillLeave() {
     if (this.subscription) this.subscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
+    if (this.cardsSub) this.cardsSub.unsubscribe();
   }
 
   toFixed(number) {
@@ -416,21 +406,22 @@ export class PayTACheckoutPage {
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
       }
-      const time = await this.generalProvider.getServerTime();
+      const time = this.generalProvider.serverTime;
 
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-      const resp = await this.takeAwayProvider.registerTakeAwayOpening(
-        this.takeAwayOpening,
-        time
-      );
-      this.takeAwayOpening.id = resp.id;
+      const [incremental, orderNum, taOpening] = await Promise.all([
+        this.generalProvider.getServerIncremental(),
+        this.settingsProvider.getOrderNumberAndIncrease(),
+        this.takeAwayProvider.registerTakeAwayOpening(
+          this.takeAwayOpening,
+          time
+        ),
+      ]);
+
+      this.takeAwayOpening.id = taOpening.id;
       const orderType: Enums.orderType = !this.isBooking
         ? Enums.orderType.TakeAway
         : Enums.orderType.Reserva;
-
-      const incremental = await this.generalProvider.getServerIncremental();
-      const orderNum: any =
-        await this.settingsProvider.getOrderNumberAndIncrease();
 
       this.takeAwayOpening = await this.orderProvider.addOrderTa({
         orderId: this.entityId,
@@ -441,12 +432,11 @@ export class PayTACheckoutPage {
         guestComment: this.guestComment,
         incremental: incremental,
         time: time,
-        orderNum: orderNum,
+        orderNum: orderNum as string,
         tableNumber: this.tableNumber,
         isMarket: this.marketPlace,
         discountsTotal: this.getTotalDiscounts(),
       });
-
       await this.orderProvider.addOrderFamily({
         items: this.takeAwayOpening.orders[0].items,
         store: this.takeAwayOpening.orders[0].store,
@@ -480,8 +470,9 @@ export class PayTACheckoutPage {
           paymentId
         );
       }
+
       if (this.deliSoftProvider.isDeliSoft1(this.store)) {
-        await this.deliSoftProvider.sendOrderToDeliSoft1({
+        this.deliSoftProvider.sendOrderToDeliSoft1({
           orderId: this.entityId,
           type: !this.isBooking
             ? this.marketPlace
@@ -498,6 +489,7 @@ export class PayTACheckoutPage {
         this.user.offerCupons = coupons;
       }
       this.userProvider.update(this.user);
+
       this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
       this.backToStart();
@@ -570,7 +562,8 @@ export class PayTACheckoutPage {
         if (this.cards && this.cards.length == 0) {
           this.commonCodeProvider.buttonClickedFalse();
           this.loadingProvider.dismiss();
-          return this.swalProvider.showInfo(error.ERROR_NO_CARDS, 'error');
+          await this.swalProvider.showCardAddError();
+          return this.callAddCardModal();
         }
         if (this.payMethod == undefined || this.payMethod.length == 0) {
           this.commonCodeProvider.buttonClickedFalse();
@@ -723,14 +716,11 @@ export class PayTACheckoutPage {
     modal.present();
   }
 
-  addCard() {
-    if (!this.cards.length) {
-      setTimeout(() => {
-        this.swalProvider.showCardAddInfo(() => {
-          this.callAddCardModal();
-        });
-      }, 100);
-    } else this.callAddCardModal();
+  async addCard() {
+    if (!this.cards || !this.cards.length) {
+      await this.swalProvider.showCardAddInfo();
+    }
+    this.callAddCardModal();
   }
 
   calculateTotalToPay() {
@@ -748,23 +738,22 @@ export class PayTACheckoutPage {
   }
 
   checkTime() {
-    return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(async (time) => {
-        if (this.isBooking) {
-          resolve(true);
-        }
-        this.errorText = '';
-        let res = this.commonCodeProvider.checkTaTime(
-          time,
-          this.store,
-          this.orderHour
-        );
-        if (!res.result) {
-          await this.loadingProvider.dismiss();
-          this.errorText = res.message;
-        }
-        resolve(res.result);
-      });
+    return new Promise<any>(async (resolve, reject) => {
+      if (this.isBooking) {
+        return resolve(true);
+      }
+
+      this.errorText = '';
+      const time = this.commonCodeProvider.checkTaTime(
+        this.generalProvider.serverTime,
+        this.store,
+        this.orderHour
+      );
+      if (!time.result) {
+        await this.loadingProvider.dismiss();
+        this.errorText = time.message;
+      }
+      resolve(time.result);
     });
   }
 

@@ -31,6 +31,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { PaymentProvider } from '../../providers/payment/payment';
 
 @Component({
   selector: 'page-cart',
@@ -66,7 +67,8 @@ export class CartPage {
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
     private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider,
-    private analyticsProvider: AnalyticsProvider, public commonCodeProvider: CommonCodeProvider
+    private analyticsProvider: AnalyticsProvider, public commonCodeProvider: CommonCodeProvider,
+    private paymentProvider: PaymentProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -105,7 +107,10 @@ export class CartPage {
         this.store = restoExist;
         this.checkIfItsEditing(restoExist);
         this.checkActiveItems();
-        if (this.isTakeAway || this.immediateTA || this.marketPlace) this.initExtras();
+        if (this.isTakeAway || this.immediateTA || this.marketPlace) {
+          this.initExtras();
+          this.paymentProvider.getCards(this.store);
+        }
       }
     });
 
@@ -170,8 +175,12 @@ export class CartPage {
       if (!swal.value) return;
 
       if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
-        this.isBooking ? this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
-        (this.marketPlace ? this.analyticsProvider.logButtonClicked('mn_payOrderMarket', 'CART') : this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART'));
+        this.isBooking ? 
+          this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
+          (this.marketPlace ? 
+            this.analyticsProvider.logButtonClicked('mn_payOrderMarket', 'CART') : 
+            this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART')
+          );
         this.confirmTA();        
       } else {
         await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
@@ -199,44 +208,49 @@ export class CartPage {
     }
   }  
 
-  confirmTA() {
-    this.loadingProvider.present('Creando el pedido...');
-    this.generalProvider.getServerTime().then(() => {
-      let takeAwayOpening = new TakeAwayOpening();
-      takeAwayOpening.userId = this.user.id;
-      takeAwayOpening.storeId = this.store.id;
-      takeAwayOpening.userName = this.user.name;
-      takeAwayOpening.userPhone = this.user.phone || null;
-      takeAwayOpening.observations = this.guestComment;
-      takeAwayOpening.extras = [];
-      for (let extra of this.extrasSeleccionados) {
-        takeAwayOpening.extras.push(extra);
-      }
-      takeAwayOpening.orders = [];
-      
-      this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
-      if (this.isBooking) {
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          isBooking: this.isBooking,
-          bookingRef: this.bookingRef,
-          guestComment: this.guestComment,
-        });
-      } else {
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          bookingRef: this.bookingRef,
-          guestComment: this.guestComment,
-          immediateTA:this.immediateTA,
-          market:this.marketPlace
-        });
-      }
-      this.hideLoader();
-    });
+  async confirmTA() {
+    await this.loadingProvider.present('Creando el pedido...');
+    
+    let takeAwayOpening = new TakeAwayOpening();
+    takeAwayOpening.userId = this.user.id;
+    takeAwayOpening.storeId = this.store.id;
+    takeAwayOpening.userName = this.user.name;
+    takeAwayOpening.userPhone = this.user.phone || null;
+    takeAwayOpening.observations = this.guestComment;
+    takeAwayOpening.extras = [];
+
+    for (let extra of this.extrasSeleccionados) {
+      takeAwayOpening.extras.push(extra);
+    }
+    takeAwayOpening.orders = [];
+    
+    this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(
+      this.cart, 
+      takeAwayOpening, 
+      this.guestComment
+    );
+
+    if (this.isBooking) {
+      this.nav.push(PayTACheckoutPage, {
+        store: this.store,
+        takeAwayOpening: this.takeAwayOpening,
+        cart: this.cart,
+        isBooking: this.isBooking,
+        bookingRef: this.bookingRef,
+        guestComment: this.guestComment,
+      });
+    } else {
+      this.nav.push(PayTACheckoutPage, {
+        store: this.store,
+        takeAwayOpening: this.takeAwayOpening,
+        cart: this.cart,
+        bookingRef: this.bookingRef,
+        guestComment: this.guestComment,
+        immediateTA:this.immediateTA,
+        market:this.marketPlace
+      });
+    }
+    this.hideLoader();
   }
 
   updateCartTotal() {

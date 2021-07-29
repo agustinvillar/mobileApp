@@ -90,6 +90,7 @@ import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
 import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
 import { TableOpening } from '../models/tableOpening';
+import { PaymentProvider } from '../providers/payment/payment';
 
 // end import pages
 
@@ -209,7 +210,8 @@ export class MyApp {
     public market: Market,
     public srIntegrationProvider: SRIntegrationProvider,
     public device: Device,
-    public itemProvider: ItemProvider
+    public itemProvider: ItemProvider,
+    public paymentProvider: PaymentProvider
   ) {
     this.initApp();
   }
@@ -335,7 +337,7 @@ export class MyApp {
           this.logProvider.addError(error);
           let token = await this.generalProvider.getJsonWebToken(
             'tryToAuthenticate'
-          );
+          );                   
           const error2: ErrorLog = {
             error: JSON.stringify(token),
             userId: authData.email || null,
@@ -468,6 +470,7 @@ export class MyApp {
                 this.firstLoad = false;
                 this.categoryProvider.init();
                 this.userProvider.registerCurrentSession();
+                this.paymentProvider.getCards(); // preload MP cards
 
                 if (await this.commonCodeProvider.isLocationAuthorized()) {
                   if (!user.currentCity || !user.currentDepartment) {
@@ -537,8 +540,7 @@ export class MyApp {
   }
 
   async verifyUser(authData, user: User) {
-    const time = await this.generalProvider.getServerTime();
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    const now = moment(this.generalProvider.serverTime, 'YYYY-MM-DD HH:mm');
 
     if (
       now.diff(user.lastVerificationMailSended, 'minutes') <=
@@ -550,10 +552,9 @@ export class MyApp {
         .getUserById(authData.uid)
         .subscribe(async (user) => {
           sub.unsubscribe();
-          const time = await this.generalProvider.getServerTime();
           user.id = authData.uid;
           user.lastVerificationMailSended = moment(
-            time,
+            this.generalProvider.serverTime,
             'YYYY-MM-DD HH:mm'
           ).toString();
           this.userProvider.updateFromId(user);
@@ -905,7 +906,7 @@ export class MyApp {
                     openedTable &&
                     (openedTable.discountAmmount > 0 ||
                       openedTable.totalToPay > 0);
-
+                  this.events.publish('closeCashSwal');
                   this.nav.setRoot(PaymentResultPage, {
                     store: store,
                     noConsumption: !consumption,

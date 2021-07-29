@@ -1,19 +1,25 @@
 import { Injectable } from '@angular/core';
-import Swal, { SweetAlertResult, SweetAlertType } from 'sweetalert2'
+import Swal, { SweetAlertResult, SweetAlertType } from 'sweetalert2';
 import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
 import moment from 'moment';
-import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION1, WAITING_STORE_PAYMENT_CONFIRMATION2 } from '../messages';
-import { Platform } from 'ionic-angular';
+import {
+  USER_IS_PAYING_FOR_YOU,
+  WAITING_STORE_PAYMENT_CONFIRMATION1,
+  WAITING_STORE_PAYMENT_CONFIRMATION2,
+} from '../messages';
+import { Events, Platform } from 'ionic-angular';
 
+type LineStyle = 'normal' | 'bold';
+type TextLine = { text: string; style: LineStyle };
 @Injectable()
 export class SwalProvider {
   private swalInProgress: boolean = false;
   private cashSwal: boolean = false;
   private paidByOtherSwal: boolean = false;
 
-  constructor(public platform: Platform) {}
+  constructor(public platform: Platform, public events: Events) {}
 
   cancelCash() {
     if (this.cashSwal && !this.paidByOtherSwal) {
@@ -34,8 +40,11 @@ export class SwalProvider {
       this.cashSwal = true;
       this.paidByOtherSwal = false;
       return this.showBlockingSwal({
-        content: WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1),
-        type: 'warning'
+        content:
+          WAITING_STORE_PAYMENT_CONFIRMATION1 +
+          '<br><br>' +
+          WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1),
+        type: 'warning',
       });
     }
     return null;
@@ -77,25 +86,29 @@ export class SwalProvider {
     });
   }
 
-  async showCashSwal(){
-    return new Promise<SweetAlertResult>((resolve)=>{
+  async showCashSwal() {
+    return new Promise<SweetAlertResult>((resolve) => {
       this.swalInProgress = true;
-      if(!this.cashSwal){
+      if (!this.cashSwal) {
         this.cashSwal = true;
         this.paidByOtherSwal = false;
         return Swal.fire({
           html: `<div class='swal-container'>
                   <ion-row class='swal-img'>
-                    <ion-col><img src='assets/img/${this.getTypeImg('warning')}'></ion-col>
+                    <ion-col><img src='assets/icon/waiting_icon.svg'></ion-col>
                   </ion-row>
                   <ion-row class='swal-header'>
-                    <ion-col>${WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1)}</ion-col>
+                    <ion-col>${
+                      WAITING_STORE_PAYMENT_CONFIRMATION1 +
+                      '<br><br>' +
+                      WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1)
+                    }</ion-col>
                   </ion-row>
                 </div>`,
           showCancelButton: true,
           cancelButtonText: 'cancelar',
           customClass: {
-            cancelButton: 'primary-cancel-button'
+            cancelButton: 'primary-cancel-button',
           },
           buttonsStyling: false,
           showConfirmButton: false,
@@ -104,14 +117,22 @@ export class SwalProvider {
           allowEscapeKey: false,
           focusConfirm: false,
           focusCancel: false,
-          onClose: (()=>{
+          onOpen: () => {
+            this.events.subscribe('closeCashSwal', () => {
+              Swal.close();
+              this.swalInProgress = false;
+              this.cashSwal = false;
+            });
+          },
+          onClose: () => {
             this.swalInProgress = false;
-          })
-        }).then((result)=>{
+            this.cashSwal = false;
+          },
+        }).then((result) => {
           resolve(result);
         });
       }
-    })
+    });
   }
 
   showBlockingSwal(data: {
@@ -265,18 +286,46 @@ export class SwalProvider {
     });
   }
 
-  showCardAddInfo(callback) {
+  async showCardAddInfo() {
     return Swal.fire({
-      html: this.getCardWarningHtml(
-        'Datos de Tarjeta',
-        'Para un futuro pedido puede ser que le pidamos llenar nuevamente los datos.',
-        'Toda información ingresada cuenta con la máxima seguridad.',
-        'Lamentamos la molestia.'
-      ),
+      html: this.getCardWarningHtml({
+        icon: 'add-card-info',
+        title: 'Datos de tarjeta',
+        lines: [
+          {
+            text: 'Para un futuro pedido puede ser que le pidamos llenar nuevamente los datos.',
+            style: 'normal',
+          },
+          {
+            text: 'Toda información ingresada cuenta con la máxima seguridad.',
+            style: 'bold',
+          },
+          { text: 'Lamentamos la molestia.', style: 'normal' },
+        ],
+      }),
       showConfirmButton: true,
       confirmButtonText: 'entendido',
-    }).then((res) => {
-      if (res.value) callback();
+    });
+  }
+
+  async showCardAddError() {
+    return Swal.fire({
+      html: this.getCardWarningHtml({
+        icon: 'add-card-error',
+        title: 'Falta tarjeta',
+        lines: [
+          {
+            text: 'Aún no tienes tarjetas asociadas a tu cuenta para poder pagar el pedido.',
+            style: 'normal',
+          },
+          {
+            text: 'Agrega una tarjeta.<br>Toda información agregada cuenta con la máxima seguridad',
+            style: 'bold',
+          },
+        ],
+      }),
+      showConfirmButton: true,
+      confirmButtonText: 'agregar tarjeta',
     });
   }
 
@@ -397,25 +446,30 @@ export class SwalProvider {
             </div>`;
   }
 
-  private getCardWarningHtml(title, content, content2, content3) {
+  private getCardWarningHtml(data: {
+    icon: string;
+    title: string;
+    lines: TextLine[];
+  }) {
+    const lines = data.lines
+      .map(
+        (line) =>
+          `<ion-row class='swal-content ${line.style}'>
+            <ion-col>${line.text}</ion-col>
+          </ion-row>`
+      )
+      .reduce((res, line) => res + line, '');
+
     return `<div class='swal-icon-as-title'>
               <div>
                 <ion-row class='swal-icon-header'>
-                <br>
-                ${this.getIconHtml('ico-tarjetadatos')}
+                  ${this.getIconHtml(data.icon)}
                 </ion-row>
                 <div>
-                <br>
                   <ion-row class='title'>
-                  ${title}
+                    ${data.title}
                   </ion-row>
-                  <br> <br>
-                  <ion-row class='swal-content1'>${content}</ion-row>
-                  <br> <br>
-                  <ion-row class='swal-content2'>${content2}</ion-row>
-                  <br> <br>
-                  <ion-row class='swal-content1'>${content3}</ion-row>
-                  <br>  <br>
+                  ${lines}
                 </div>
               </div>
             </div>`;

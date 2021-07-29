@@ -127,8 +127,10 @@
               >
                 <ion-col class="bank-promo-col">
                   <ion-badge class="color-primary-light">
-                    <span *ngIf="store.activePromotion">-</span>{{
-                    store.highestDiscount.discountPercent }}% &nbsp;{{
+                    <span *ngIf="store.activePromotion">-</span>
+                    {{ store.showDifferentCardDiscount ?
+                    store.changedCardDiscountPercent :
+                    store.highestDiscount.discountPercent }}% &nbsp; {{
                     store.highestDiscount.issuer }}
                   </ion-badge>
                 </ion-col>

@@ -68,9 +68,7 @@ export class ModalJoinTablePage {
             'warning'
           );
         } else {
-          this.generalProvider.getServerTime().then(time => {
-            this.openTable(table, time);
-          });
+          this.openTable(table, this.generalProvider.serverTime);
         }
       } else {
         this.hideLoader();
@@ -125,13 +123,15 @@ export class ModalJoinTablePage {
     }
   }
 
-  openTable(table, time) {
-    this.storeProvider.getStoreById(table.storeId).then(async res => {
-      let store: any = res;
+  async openTable(table, time) {
+    try {
+      const store: Store = await this.storeProvider.getStoreById(table.storeId);
+      
       if (store.inProduction && !store.isEditing) {
         if (this.getIfOpen(store, time)) {
-          let now = moment(time, 'YYYY-MM-DD HH:mm');
-          let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+          const now = moment(time, 'YYYY-MM-DD HH:mm');
+          const createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+          
           let tableOpening = new TableOpening();
           tableOpening.id = Date.now().toString();
           tableOpening.userId = this.tableProvider.getUserId();
@@ -146,14 +146,25 @@ export class ModalJoinTablePage {
           tableOpening.totalToPay = 0;
           tableOpening.userEmail = this.user.email;
           tableOpening.capacity = table.capacity;
+
           let waiter = null;
-          if (!this.tableOpeningFamily && store.automaticTableAssignment) waiter = await this.checkWaiterToAssign(tableOpening, store);
-          this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking ? this.booking.id : null, this.booking ? this.booking.bookingObservations : null, waiter).then(suc => {
+          if (!this.tableOpeningFamily && store.automaticTableAssignment) {
+            waiter = await this.checkWaiterToAssign(tableOpening, store);
+          }
+
+          try {
+            await this.tableProvider.registerTableOpeningAndFamily(
+              tableOpening, 
+              this.tableOpeningFamily, 
+              this.booking ? this.booking.id : null, 
+              this.booking ? this.booking.bookingObservations : null, 
+              waiter
+            );
             this.events.unsubscribe('foundTableToOpenQR');
-          }, (err) => {
+          } catch (err) {
             this.hideLoader();
             this.swalProvider.showInfo(err, 'error');
-          })
+          }
         } else {
           this.hideLoader();
           this.swalProvider.showInfo(ERROR_STORE_ABOUT_TO_CLOSE, 'error');
@@ -162,10 +173,10 @@ export class ModalJoinTablePage {
         this.hideLoader();
         !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
-    }).catch(err => {
+    } catch(err) {
       this.analyticsProvider.logButtonClicked('err_getStoreJoinTable', 'MODAL_JOIN_TABLE');
       this.swalProvider.showInfo(err, 'error');
-    });
+    }
   }
 
   async checkWaiterToAssign(tableOpening, store) {
@@ -194,8 +205,9 @@ export class ModalJoinTablePage {
     return null;
   }
 
-  getIfOpen(store, time) {
-    return this.commonCodeProvider.storeIsOpen(store, time).status != false;;
+  getIfOpen(store: Store, time) {
+    let result = this.commonCodeProvider.storeIsOpen(store, time);
+    return result && result.closes.isAfter(time)
   }
 
   distance(lat1, lon1, lat2, lon2) {
