@@ -430,7 +430,10 @@ export class MyApp {
             await this.logout();
             this.swalProvider.showInfo(ERROR_ANOTHER_DEVICE_LOGIN, 'warning');
           } else {
-            this.firebasePlugin.getToken(authData.uid);
+            this.firebasePlugin.getToken((success, err)=>{
+              console.log(success);
+              console.log(err);
+            });
             this.userProvider.setCurrentUser(user);
             this.getCurrentCity(user);
             this.userProvider.updateCurrentDevice(
@@ -997,8 +1000,12 @@ export class MyApp {
   }
 
   initializeFirebaseAndroid() {
-    this.firebasePlugin.getToken().then((token) => {});
-    this.firebasePlugin.onTokenRefresh().subscribe((token) => {});
+    this.firebasePlugin.getToken((token)=>{
+      console.log(token);
+    });
+    this.firebasePlugin.onTokenRefresh((token)=>{
+      console.log(token);
+    });
     this.subscribeToPushNotifications();
   }
 
@@ -1033,7 +1040,7 @@ export class MyApp {
   }
 
   subscribeToPushNotifications() {
-    this.firebasePlugin.onMessageReceived().subscribe((response) => {
+    this.firebasePlugin.onMessageReceived((response)=>{
       if (response.tap) {
         //Received while app in background (this should be the callback when a system notification is tapped)
         //This is empty for our app since we just needed the notification to open the app

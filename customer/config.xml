@@ -182,5 +182,4 @@
     <allow-navigation href="http://localhost:8101" sessionid="d9e1da2b" />
     <allow-navigation href="http://localhost:8100" sessionid="a56d352b" />
     <engine name="browser" spec="6.0.0" />
-    <engine name="android" spec="^8.1.0" />
 </widget>

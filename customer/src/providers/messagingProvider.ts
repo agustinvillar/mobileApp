@@ -33,10 +33,10 @@ export class MessagingProvider {
   }
 
   initializeFirebaseAndroid() {
-    this.firebasePlugin.getToken().then(token => {
+    this.firebasePlugin.getToken((token)=>{
       this.saveTokenToFirestore(token);
     });
-    this.firebasePlugin.onTokenRefresh().subscribe(token => {
+    this.firebasePlugin.onTokenRefresh((token)=>{
       this.saveTokenToFirestore(token);
     });
     this.subscribeToPushNotifications();
@@ -72,7 +72,7 @@ export class MessagingProvider {
   }
 
   subscribeToPushNotifications() {
-    this.firebasePlugin.onMessageReceived().subscribe((response) => {
+    this.firebasePlugin.onMessageReceived((response)=>{
       if (response.tap) {
         //Received while app in background (this should be the callback when a system notification is tapped)
         //This is empty for our app since we just needed the notification to open the app
