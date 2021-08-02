@@ -45,7 +45,7 @@ export class PaymentProvider {
   private payments: Array<Payment>;
   private currentStoreId: string;
   private currentProvider: PAYMENT_PROVIDER;
-  private mpCards: Card[] = null;
+  public mpCards: Card[] = null;
   public userCardsSubject = new BehaviorSubject<Card[]>(null);
 
   constructor(

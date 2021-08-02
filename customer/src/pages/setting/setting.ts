@@ -80,35 +80,11 @@ export class SettingPage {
       menu.swipeEnable(true);
     });
 
+    this.getCards();
+
     this.userSub = this.userProvider.getCurrent().subscribe((user) => {
       this.user = user;
       this.user.photoIsLoaded = false;
-
-      this.paymentProvider
-        .getCards()
-        .then((cards) => {
-          if (cards) {
-            this.cards = cards;
-            this.loadingProvider.dismiss();
-          }
-        })
-        .catch((e) => {
-          this.analyticsProvider.logButtonClicked(
-            'err_getCardsSettings',
-            'SETTINGS'
-          );
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: user.email,
-            page: 'CardsPage',
-            function: 'init L47',
-            module: 'mobileApp',
-          };
-          this.logProvider.addError(error);
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-          this.loadingProvider.dismiss();
-        });
 
       //Regular Expressions
       let emailPattern: RegExp =
@@ -159,6 +135,13 @@ export class SettingPage {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
     if (this.userSub) this.userSub.unsubscribe();
+  }
+
+  async getCards() {
+    this.cards = this.paymentProvider.mpCards
+      ? this.paymentProvider.mpCards
+      : await this.paymentProvider.getCards();
+    this.loadingProvider.dismiss();
   }
 
   resetPassword() {
