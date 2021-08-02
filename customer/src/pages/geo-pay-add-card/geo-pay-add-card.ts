@@ -10,6 +10,7 @@ import { Store } from '../../models/store';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
 import { ERROR_TRY_AGAIN, ERROR_CARD_ADD } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PaymentProvider } from '../../providers/payment/payment';
 
 @Component({
   selector: 'page-geo-pay-add-card',
@@ -19,9 +20,11 @@ export class GeoPayAddCardPage extends AddCardPage {
 
   store: Store;
 
-  constructor(protected navCtrl: NavController, protected navParams: NavParams, protected viewCtrl: ViewController,
+  constructor(
+    protected navCtrl: NavController, protected navParams: NavParams, protected viewCtrl: ViewController,
     protected loadingProvider: LoadingProvider, private geopay: GeoPayProvider, private swalProvider: SwalProvider,
-    private iab: InAppBrowser, protected analyticsProvider: AnalyticsProvider) {
+    private iab: InAppBrowser, protected analyticsProvider: AnalyticsProvider, private paymentProvider: PaymentProvider
+  ) {
     super(viewCtrl, loadingProvider, analyticsProvider);
     this.store = this.navParams.get('store');
     this.show();
@@ -66,7 +69,7 @@ export class GeoPayAddCardPage extends AddCardPage {
   getCards(): Promise<Card[]> {
     this.loadingProvider.present();
     return new Promise((resolve, reject) => {
-      this.geopay.getCards(this.store).then(cards => {
+      this.paymentProvider.getCards(this.store).then(cards => {
         this.loadingProvider.dismiss();
         return resolve(cards);
       }).catch(e => {

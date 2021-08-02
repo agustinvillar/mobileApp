@@ -33,7 +33,6 @@ import {
   INVALID_IMG_FORMAT,
   ERROR_IMG_UPLOAD,
   ERROR_CARD_REMOVAL,
-  ERROR_TRY_AGAIN,
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
@@ -52,7 +51,6 @@ export class SettingPage {
   confirmPassword: string;
   updatePassword: boolean = false;
   userSub: Subscription;
-  cardsSub: Subscription;
 
   constructor(
     public nav: NavController,
@@ -82,16 +80,35 @@ export class SettingPage {
       menu.swipeEnable(true);
     });
 
-    this.cardsSub = this.paymentProvider.userCardsSubject.subscribe((cards) => {
-      if (cards) {
-        this.cards = cards;
-        this.loadingProvider.dismiss();
-      }
-    });
-
     this.userSub = this.userProvider.getCurrent().subscribe((user) => {
       this.user = user;
       this.user.photoIsLoaded = false;
+
+      this.paymentProvider
+        .getCards()
+        .then((cards) => {
+          if (cards) {
+            this.cards = cards;
+            this.loadingProvider.dismiss();
+          }
+        })
+        .catch((e) => {
+          this.analyticsProvider.logButtonClicked(
+            'err_getCardsSettings',
+            'SETTINGS'
+          );
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: user.email,
+            page: 'CardsPage',
+            function: 'init L47',
+            module: 'mobileApp',
+          };
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+          this.loadingProvider.dismiss();
+        });
 
       //Regular Expressions
       let emailPattern: RegExp =
@@ -142,7 +159,6 @@ export class SettingPage {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
     if (this.userSub) this.userSub.unsubscribe();
-    if (this.cardsSub) this.cardsSub.unsubscribe();
   }
 
   resetPassword() {
