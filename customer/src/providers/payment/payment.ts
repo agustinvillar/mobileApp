@@ -33,6 +33,7 @@ import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
 import { AnalyticsProvider } from '../analytics/analytics';
 import { BehaviorSubject } from 'rxjs';
+import { CardsPage } from '../../pages/cards/cards';
 
 @Injectable()
 export class PaymentProvider {
@@ -418,10 +419,14 @@ export class PaymentProvider {
     return this.modalCtrl.create(page, { store: store });
   }
 
-  deleteCard(card: Card, store?: Store): Promise<Card[]> {
-    if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
-      return this.geopay.deleteCard(card, store);
-    return this.mercadopago.deleteCard(card);
+  async deleteCard(card: Card, store?: Store): Promise<Card[]> {
+    const cards =
+      store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY
+        ? await this.geopay.deleteCard(card, store)
+        : await this.mercadopago.deleteCard(card);
+
+    this.getCards();
+    return cards;
   }
 
   async getCards(store?: Store): Promise<Card[]> {
