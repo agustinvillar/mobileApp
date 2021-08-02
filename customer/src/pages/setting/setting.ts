@@ -69,8 +69,6 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
-    this.loadingProvider.present();
-
     this.events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu');
       menu.swipeEnable(true);
@@ -138,10 +136,7 @@ export class SettingPage {
   }
 
   async getCards() {
-    this.cards = this.paymentProvider.mpCards
-      ? this.paymentProvider.mpCards
-      : await this.paymentProvider.getCards();
-    this.loadingProvider.dismiss();
+    this.cards = await this.paymentProvider.getCards();
   }
 
   resetPassword() {

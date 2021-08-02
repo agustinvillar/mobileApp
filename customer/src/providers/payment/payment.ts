@@ -447,15 +447,9 @@ export class PaymentProvider {
         // get previously loaded and refresh
         this.userCardsSubject.next(this.mpCards);
         cards = await this.mercadopago.getCards();
-        this.mpCards = cards;
       }
 
-      // prevent race errors
-      if (this.checkIfCurrentStore(store)) {
-        this.userCardsSubject.next(cards);
-      }
-
-      return this.userCardsSubject.getValue();
+      return this.setCards(cards, store);
     } catch (error) {
       // prevent race errors
       if (this.checkIfCurrentStore(store)) {
@@ -469,6 +463,19 @@ export class PaymentProvider {
       }
       return [];
     }
+  }
+
+  setCards(cards: Card[], store?: Store): Card[] {
+    if (!store || store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO) {
+      this.mpCards = cards;
+    }
+
+    // prevent race errors
+    if (this.checkIfCurrentStore(store)) {
+      this.userCardsSubject.next(cards);
+    }
+
+    return this.userCardsSubject.getValue();
   }
 
   checkIfCurrentStore(store: Store): boolean {
