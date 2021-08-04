@@ -180,5 +180,7 @@
     <plugin name="cordova-plugin-splashscreen" spec="^5.0.3" />
     <plugin name="cordova-plugin-device" spec="^1.1.7" />
     <allow-navigation href="http://localhost:8101" sessionid="d9e1da2b" />
-    <allow-navigation href="http://localhost:8100" sessionid="2bd1c9c2" />
+    <allow-navigation href="http://localhost:8100" sessionid="a56d352b" />
+    <engine name="browser" spec="6.0.0" />
+    <engine name="android" spec="^8.1.0" />
 </widget>

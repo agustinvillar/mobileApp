@@ -1,14 +1,11 @@
 import { Injectable } from '@angular/core';
-import Swal, { SweetAlertType } from 'sweetalert2';
+import Swal, { SweetAlertResult, SweetAlertType } from 'sweetalert2'
 import { Store } from '../../models/store';
 import { OfferCupon } from '../../models/offerCupon';
 import { ERROR_STORE_IS_EDITING } from '../errors';
 import moment from 'moment';
-import {
-  USER_IS_PAYING_FOR_YOU,
-  WAITING_STORE_PAYMENT_CONFIRMATION,
-} from '../messages';
-import { Platform } from 'ionic-angular';
+import { USER_IS_PAYING_FOR_YOU, WAITING_STORE_PAYMENT_CONFIRMATION1, WAITING_STORE_PAYMENT_CONFIRMATION2 } from '../messages';
+import { Events, Platform } from 'ionic-angular';
 
 @Injectable()
 export class SwalProvider {
@@ -16,7 +13,7 @@ export class SwalProvider {
   private cashSwal: boolean = false;
   private paidByOtherSwal: boolean = false;
 
-  constructor(public platform: Platform) {}
+  constructor(public platform: Platform, public events: Events) {}
 
   cancelCash() {
     if (this.cashSwal && !this.paidByOtherSwal) {
@@ -37,8 +34,8 @@ export class SwalProvider {
       this.cashSwal = true;
       this.paidByOtherSwal = false;
       return this.showBlockingSwal({
-        content: WAITING_STORE_PAYMENT_CONFIRMATION,
-        icon: 'waiting_icon.svg',
+        content: WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1),
+        type: 'warning'
       });
     }
     return null;
@@ -78,6 +75,51 @@ export class SwalProvider {
       html: this.getInfoHtml(text, data.type),
       ...data.options,
     });
+  }
+
+  async showCashSwal(){
+    return new Promise<SweetAlertResult>((resolve)=>{
+      this.swalInProgress = true;
+      if(!this.cashSwal){
+        this.cashSwal = true;
+        this.paidByOtherSwal = false;
+        return Swal.fire({
+          html: `<div class='swal-container'>
+                  <ion-row class='swal-img'>
+                    <ion-col><img src='assets/icon/waiting_icon.svg'></ion-col>
+                  </ion-row>
+                  <ion-row class='swal-header'>
+                    <ion-col>${WAITING_STORE_PAYMENT_CONFIRMATION1 + '<br><br>' + WAITING_STORE_PAYMENT_CONFIRMATION2.fontsize(1)}</ion-col>
+                  </ion-row>
+                </div>`,
+          showCancelButton: true,
+          cancelButtonText: 'cancelar',
+          customClass: {
+            cancelButton: 'primary-cancel-button'
+          },
+          buttonsStyling: false,
+          showConfirmButton: false,
+          allowOutsideClick: false,
+          allowEnterKey: false,
+          allowEscapeKey: false,
+          focusConfirm: false,
+          focusCancel: false,
+          onOpen: (()=>{
+            this.events.subscribe('closeCashSwal', ()=>{
+              Swal.close();
+              this.swalInProgress = false;
+              this.cashSwal = false;
+            })
+          }),
+          onClose: (()=>{
+            this.swalInProgress = false;
+            this.cashSwal = false;
+          })
+        }).then((result)=>{
+          resolve(result);
+        });
+      }
+    })
   }
 
   showBlockingSwal(data: {
