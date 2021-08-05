@@ -144,6 +144,10 @@ export class ModalJoinTablePage {
           tableOpening.openedAt = createdAt;
           tableOpening.orders = [];
           tableOpening.totalToPay = 0;
+          tableOpening.totalToPayWithPropina = 0; 
+          tableOpening.totalToPayWithSurcharge = 0;
+          tableOpening.totalPaidByClient = 0;
+          tableOpening.propina = 0;
           tableOpening.userEmail = this.user.email;
           tableOpening.capacity = table.capacity;
 
