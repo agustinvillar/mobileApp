@@ -1,28 +1,28 @@
 import { Injectable } from '@angular/core';
-import { AppRate } from '@ionic-native/app-rate';
 import { UserProvider } from '../user/user';
 
 @Injectable()
 export class ApprateProvider {
 
-  constructor(private appRate: AppRate, private userProvider: UserProvider) {
+  constructor(private userProvider: UserProvider) {
   }
 
   promptRate() {
-    this.appRate.preferences = {
-      storeAppURL: {
-        ios: '1483860480',
-        android: 'market://details?id=com.menoouy.menoouy'
-      },
-      simpleMode: true,
-      callbacks: {
-        onButtonClicked: (buttonIndex) => {
-          if (buttonIndex != 2) {
-            this.userProvider.updateRatingPrompt();
-          }
+    const appRate: any = window['AppRate'];
+    const preferences = appRate.getPreferences();
+    preferences.simpleMode = true;
+    preferences.storeAppURL = {
+      ios: '1483860480',
+      android: 'market://details?id=com.menoouy.menoouy'
+    }
+    preferences.callbacks = {
+      onButtonClicked: (buttonIndex) => {
+        if (buttonIndex != 2) {
+          this.userProvider.updateRatingPrompt();
         }
       }
     }
-    this.appRate.promptForRating(true);
+    appRate.setPreferences(preferences);
+    appRate.promptForRating(true);
+    }
   }
-}
