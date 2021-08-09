@@ -330,6 +330,7 @@ export class PayTACheckoutPage {
         fingerPrint: this.fingerPrintSessionId,
         offerCupons: [this.takeAwayOpening.offerCupon || null],
         discountAmount: this.takeAwayOpening.discountAmmount,
+        userId:this.userProvider.getUid(),
       },
       (paymentId) => {
         this.isBooking

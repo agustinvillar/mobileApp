@@ -388,6 +388,9 @@ export class PaymentProvider {
       fingerPrint?: string;
       offerCupons?: OfferCupon[];
       discountAmount?: number;
+      isTable?:boolean; 
+      familyId?:string;
+      userId?:string;
     },
     successCallback: (paymentId: number) => void,
     failCallback: () => void

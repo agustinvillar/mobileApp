@@ -24,6 +24,9 @@ export class PayGeoPayPage extends PayPage {
   form: FormGroup;
   processing: boolean = false;
   fingerPrint: string;
+  paymentType:string;
+  famId:string;
+  userId:string;
 
   constructor(
     public loadingProvider: LoadingProvider,
@@ -33,16 +36,20 @@ export class PayGeoPayPage extends PayPage {
     private geopay: GeoPayProvider,
     public formBuilder: FormBuilder,
     public logProvider: LogProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider,
   ) {
     super(loadingProvider, viewCtrl, navParams);
 
     this.card = this.navParams.get('card');
     this.fingerPrint = this.navParams.get('fingerPrint');
+    this.paymentType = this.navParams.get('isTable')?'tableOpening':'takeAway';
+    this.famId = this.navParams.get('familyId');
+    this.userId = this.navParams.get('userId');
     this.form = this.formBuilder.group({
       cvv: new FormControl('', Validators.compose([this.cvvValid()])),
     });
     if (this.card && !this.card.RequiresCVV) this.checkout();
+    
   }
 
   async checkout() {
@@ -60,11 +67,14 @@ export class PayGeoPayPage extends PayPage {
           this.type,
           this.card,
           this.entityId,
+          this.userId,
+          this.paymentType,
           this.service,
           this.form.controls.cvv.value,
           this.fingerPrint,
           this.offerCuponIds,
-          this.discountAmount
+          this.discountAmount,
+          this.famId,
         )
         .then((paymentId) => {
           this.approved(paymentId);

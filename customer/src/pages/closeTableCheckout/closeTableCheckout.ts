@@ -490,6 +490,9 @@ export class CloseTableCheckoutPage {
         fingerPrint: this.fingerPrintSessionId,
         offerCupons: this.paymentCoupons,
         discountAmount: this.getofferCouponDiscount(),
+        familyId: this.tableFamily.id, 
+        isTable:true,
+        userId:this.userProvider.getUid(),
       },
       (paymentId) => {
         this.analyticsProvider.logButtonClicked(

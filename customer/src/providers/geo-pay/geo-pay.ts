@@ -77,8 +77,8 @@ export class GeoPayProvider implements IPaymentProvider {
   }
 
   pay(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
-    storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
-    fingerPrint?: string, offerCuponIds?: string[], discountAmount?: number) {
+    storeId: string, type: number, card: Card, entityId: string, userId:string, firebaseType:string, tip?: number, cardCVV?: string,
+    fingerPrint?: string, offerCuponIds?: string[], discountAmount?: number, familyId?:string) {
 
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/Payment';
@@ -86,7 +86,7 @@ export class GeoPayProvider implements IPaymentProvider {
         headers: new HttpHeaders().append('Authorization', token),
         params: new HttpParams().append('Content-Type', 'application/json')
       };
-      const body = {
+      const body:any = {
         "SessionToken": sessionToken,
         "CardToken": cardToken,
         "Amount": amount - (tip ? tip : 0),
@@ -99,8 +99,11 @@ export class GeoPayProvider implements IPaymentProvider {
         "EntityId": entityId,
         "FingerPrint": fingerPrint,
         "OfferCupons": JSON.stringify(offerCuponIds),
-        "DiscountAmount": discountAmount
+        "DiscountAmount": discountAmount,
+        "UserId": userId, 
+        "FirebaseType":firebaseType,
       };
+      if(familyId) body.FamilyId = familyId;
       return this.http.post<number>(url, body, options).toPromise();
     });
   }

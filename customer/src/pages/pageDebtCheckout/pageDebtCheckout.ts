@@ -285,7 +285,10 @@ export class PageDebtCheckoutPage {
         entityId: this.user.debt.tableOp.id,
         store: { id: this.user.debt.tableOp.storeId },
         fingerPrint: this.fingerPrintSessionId,
-        card: this.selectedCard
+        card: this.selectedCard,
+        familyId: this.tableFamily.id, 
+        userId:this.userProvider.getUid(),
+        isTable:true,
       }, () => {
         this.solveDebt();
       }, () => {        
