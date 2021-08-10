@@ -21,15 +21,21 @@ export class PayMercadoPagoPage extends PayPage {
   customerId: string;
   cardsId: string;
   html: any;
+  familyId: string;
+  firebaseType: string;
+  userId:string;
 
   constructor(protected loadingProvider: LoadingProvider, protected viewCtrl: ViewController,
     protected navParams: NavParams, private iab: InAppBrowser, private generalProvider: GeneralProvider,
     private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider, private analyticsProvider: AnalyticsProvider) {
     super(loadingProvider, viewCtrl, navParams);
+    this.userId = this.navParams.get('userId')
+    this.familyId = this.navParams.get('familyId')
+    this.navParams.get('isTable') ? this.firebaseType = 'tableOpening' : 'takeAway';
     this.checkout();
   }
 
-  ionViewDidLoad(){
+  ionViewDidLoad() {
     this.analyticsProvider.logButtonClicked('mn_open_mercadopago', 'PAY_MERCADO_PAGO');
   }
 
@@ -47,13 +53,15 @@ export class PayMercadoPagoPage extends PayPage {
 
       this.mercadoPagoProvider.createPaymentReference().then(reference => {
         this.generalProvider.getJsonWebToken().then(token => {
-          const offerCuponIds = this.offerCuponIds ? '&offerCupons='+this.offerCuponIds.join(',') : '';
+          const offerCuponIds = this.offerCuponIds ? '&offerCupons=' + this.offerCuponIds.join(',') : '';
 
           const url = API_URL + `MercadoPago/NewPayment?cards=${this.cardsId}&` +
             `jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&` +
             `reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&` +
             `service=${this.service}&entityId=${this.entityId}&` +
-            `discountAmount=${this.discountAmount}${offerCuponIds}`;
+            `discountAmount=${this.discountAmount}${offerCuponIds}&` +
+            `userId=${this.userId}&familyId=${this.familyId}&` +
+            `firebaseType=${this.firebaseType}`
 
           const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
           const browser = this.iab.create(url, '_blank', options);
