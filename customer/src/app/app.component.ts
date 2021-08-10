@@ -90,6 +90,7 @@ import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
 import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
 import { TableOpening } from '../models/tableOpening';
+import { PaymentProvider } from '../providers/payment/payment';
 
 // end import pages
 
@@ -209,7 +210,8 @@ export class MyApp {
     public market: Market,
     public srIntegrationProvider: SRIntegrationProvider,
     public device: Device,
-    public itemProvider: ItemProvider
+    public itemProvider: ItemProvider,
+    public paymentProvider: PaymentProvider
   ) {
     this.initApp();
   }
@@ -468,6 +470,7 @@ export class MyApp {
                 this.firstLoad = false;
                 this.categoryProvider.init();
                 this.userProvider.registerCurrentSession();
+                this.paymentProvider.getCards(); // preload MP cards
 
                 if (await this.commonCodeProvider.isLocationAuthorized()) {
                   if (!user.currentCity || !user.currentDepartment) {
@@ -903,7 +906,7 @@ export class MyApp {
                     openedTable &&
                     (openedTable.discountAmmount > 0 ||
                       openedTable.totalToPay > 0);
-                      this.events.publish('closeCashSwal');
+                  this.events.publish('closeCashSwal');
                   this.nav.setRoot(PaymentResultPage, {
                     store: store,
                     noConsumption: !consumption,

@@ -12,6 +12,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import moment from 'moment';
 import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { API_CREATE_USER_ERROR, EMAIL_ALREADY_EXISTS } from '../../providers/errors';
 
 
 @Component({
@@ -122,7 +123,7 @@ export class RegisterPage {
       this.analyticsProvider.logButtonClicked('err_registerToAPI', 'REGISTER');
       this.userProvider.isRegistering = false;
       this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error.error.Message, 'error');
+      this.swalProvider.showInfo(error.error.Message == API_CREATE_USER_ERROR ? EMAIL_ALREADY_EXISTS : error.error.Message, 'error');
     });
   }
 

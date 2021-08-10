@@ -45,7 +45,6 @@ import {
   MSG_PAY_FOR_ALL_NEW_TABLE_JOINED,
   INVALID_TIP,
   ERROR_SELECT_PAYMENT_METHOD,
-  ERROR_ADD_CARD,
   ERROR_SELECT_CARD,
   ERROR_CARD_REMOVAL,
   ERROR_TRY_AGAIN,
@@ -99,7 +98,6 @@ export class CloseTableCheckoutPage {
   tableSubscription: Subscription;
   orderSubscription: Subscription;
   subscribeAllOrders: Subscription;
-  showCards: boolean;
   disableBackButton: boolean = false;
   fingerPrintSessionId: string;
   notificationSubscription: Subscription;
@@ -117,6 +115,7 @@ export class CloseTableCheckoutPage {
   offerPageModal: Modal;
   canLeave: boolean = false;
   calculatingTotal: boolean = false;
+  cardsSub: Subscription;
 
   constructor(
     public nav: NavController,
@@ -215,12 +214,12 @@ export class CloseTableCheckoutPage {
           }
         }
       });
-      if (this.tableOpening.confirmationCash) {
-        this.disableBackButton = true;
-        await this.cancelCash();
-      } else {
-        this.swalProvider.cancelCash();
-      }
+    if (this.tableOpening.confirmationCash) {
+      this.disableBackButton = true;
+      await this.cancelCash();
+    } else {
+      this.swalProvider.cancelCash();
+    }
 
     if (this.subscribeAllOrders) this.subscribeAllOrders.unsubscribe();
 
@@ -280,27 +279,20 @@ export class CloseTableCheckoutPage {
               this.tableFamily.culteryPricePerHead = this.culteryPrice;
             }
             this.calculateTotalToPay();
-            this.showCards =
-              this.store != null &&
-              this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-            this.paymentProvider
-              .getCards(this.store)
-              .then((cards) => {
-                let cardStillExists;
-                if (this.selectedCard) {
-                  cardStillExists = cards.filter((card) => {
-                    card.Id == this.selectedCard.Id;
-                  });
+
+            if (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
+              this.cardsSub = this.paymentProvider.userCardsSubject.subscribe(
+                (cards) => {
+                  const cardStillExists = this.selectedCard
+                    ? cards.filter((card) => {
+                        card.Id == this.selectedCard.Id;
+                      })
+                    : false;
+
+                  if (!cardStillExists) this.cards = cards;
                 }
-                if (!cardStillExists) this.cards = cards;
-              })
-              .catch((err) => {
-                this.analyticsProvider.logButtonClicked(
-                  'err_getCardsCloseTable',
-                  'CLOSE_TABLE_CHECKOUT'
-                );
-                this.cards = [];
-              });
+              );
+            }
           }
         }
       }
@@ -696,12 +688,20 @@ export class CloseTableCheckoutPage {
     });
   }
 
-  async cancelCash(){
+  async cancelCash() {
     const cancelSwalCash = await this.swalProvider.showCashSwal();
-    if(cancelSwalCash.dismiss == Swal.DismissReason.cancel){
+    if (cancelSwalCash.dismiss == Swal.DismissReason.cancel) {
       this.swalProvider.cancelCash();
-      const cashConfirmation = await this.storeProvider.getCashConfirmation(this.store.id, this.tableFamily.id);
-      await this.tableProvider.transactionRejectCash(this.tableOpening, this.tableFamily, cashConfirmation);
+      const cashConfirmation = await this.storeProvider.getCashConfirmation(
+        this.store.id,
+        this.tableFamily.id
+      );
+
+      await this.tableProvider.transactionRejectCash(
+        this.tableOpening,
+        this.tableFamily,
+        cashConfirmation
+      );
     }
   }
 
@@ -905,6 +905,7 @@ export class CloseTableCheckoutPage {
     if (this.notificationSubscription)
       this.notificationSubscription.unsubscribe();
     this.notificationSubscription = null;
+    if (this.cardsSub) this.cardsSub.unsubscribe();
     this.hideLoader();
   }
 
@@ -964,8 +965,9 @@ export class CloseTableCheckoutPage {
       .present({ animate: false });
   }
 
-  swalAddCard() {
-    this.swalProvider.showInfo(ERROR_ADD_CARD, 'error');
+  async swalAddCard() {
+    await this.swalProvider.showCardAddError();
+    return this.callAddCardModal();
   }
 
   swalSelectPaymentMethod() {
@@ -1026,13 +1028,10 @@ export class CloseTableCheckoutPage {
   }
 
   async addCard() {
-    if (!this.cards.length) {
-      setTimeout(() => {
-        this.swalProvider.showCardAddInfo(() => {
-          this.callAddCardModal();
-        });
-      }, 100);
-    } else this.callAddCardModal();
+    if (!this.cards || !this.cards.length) {
+      await this.swalProvider.showCardAddInfo();
+    }
+    this.callAddCardModal();
   }
 
   async onChangePaymentMethod() {

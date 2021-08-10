@@ -43,6 +43,7 @@ import { ExtrasPage } from '../extras/extras';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
+import { PaymentProvider } from '../../providers/payment/payment';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -96,7 +97,8 @@ export class TableOpeningLandingPage {
     public srIntegrationProvider: SRIntegrationProvider,
     public offerCuponProvider: OfferCuponProvider,
     public settingsProvider: SettingsProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider,
+    private paymentProvider: PaymentProvider
   ) {}
 
   ionViewWillEnter() {
@@ -133,6 +135,8 @@ export class TableOpeningLandingPage {
                 (extra) => extra.type === Enums.extraType.Mesa
               );
             }
+
+            this.paymentProvider.getCards(this.store);
           }
         } catch (err) {
           this.analyticsProvider.logButtonClicked(
