@@ -268,6 +268,8 @@ export class PayTACheckoutPage {
         entity: this.entityId,
         offerCupons: [this.takeAwayOpening.offerCupon],
         discountAmount: this.takeAwayOpening.discountAmmount,
+        UserId: this.userProvider.getUid(),
+        FirebaseType: 'takeAway',
       });
       this.completeTakeAway(paymentId);
 

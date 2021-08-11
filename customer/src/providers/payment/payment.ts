@@ -60,7 +60,7 @@ export class PaymentProvider {
     public swalProvider: SwalProvider,
     public loadingProvider: LoadingProvider,
     private analyticsProvider: AnalyticsProvider
-  ) {}
+  ) { }
 
   init(userId) {
     this.userId = userId;
@@ -254,12 +254,12 @@ export class PaymentProvider {
           !payment
             ? reject()
             : resolve({
-                payment: payment,
-                entity:
-                  payment.type == Enums.PaymentOrderType.TABLE_OPENING
-                    ? payment.tableOpening
-                    : payment.taOpening,
-              });
+              payment: payment,
+              entity:
+                payment.type == Enums.PaymentOrderType.TABLE_OPENING
+                  ? payment.tableOpening
+                  : payment.taOpening,
+            });
         })
         .catch((err) => {
           this.analyticsProvider.logButtonClicked(
@@ -339,6 +339,9 @@ export class PaymentProvider {
     entity: string;
     offerCupons: OfferCupon[];
     discountAmount: number;
+    UserId: string,
+    FirebaseType: string,
+    FamilyId?: string,
   }): Promise<number> {
     const token = await this.generalProvider.getJsonWebToken();
     const url = API_URL + '/api/Payments/ZeroPayment';
@@ -353,7 +356,8 @@ export class PaymentProvider {
 
   async payExtraZeroOrder(
     tableFamilyId: string,
-    tableOpeningId: string
+    tableOpeningId: string,
+    UserId:string,
   ): Promise<number> {
     const token = await this.generalProvider.getJsonWebToken();
     const url = API_URL + '/api/Payments/ExtraPayment';
@@ -362,7 +366,7 @@ export class PaymentProvider {
         .append('Content-Type', 'application/json')
         .append('Authorization', token),
     };
-    const body = { tableFamilyId, tableOpeningId };
+    const body = { tableFamilyId, tableOpeningId, UserId };
     return this.http.post<any>(url, body, options).toPromise();
   }
 
@@ -371,8 +375,8 @@ export class PaymentProvider {
       return store.paymentProvider == PAYMENT_PROVIDER.GEOPAY
         ? PayGeoPayPage
         : store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO
-        ? PayMercadoPagoPage
-        : this.DEFAULT_PAYMENT_PAGE;
+          ? PayMercadoPagoPage
+          : this.DEFAULT_PAYMENT_PAGE;
 
     return this.DEFAULT_PAYMENT_PAGE;
   }
@@ -388,9 +392,9 @@ export class PaymentProvider {
       fingerPrint?: string;
       offerCupons?: OfferCupon[];
       discountAmount?: number;
-      isTable?:boolean; 
-      familyId?:string;
-      userId?:string;
+      isTable?: boolean;
+      familyId?: string;
+      userId?: string;
     },
     successCallback: (paymentId: number) => void,
     failCallback: () => void
@@ -410,8 +414,8 @@ export class PaymentProvider {
       return store.paymentProvider == PAYMENT_PROVIDER.GEOPAY
         ? GeoPayAddCardPage
         : store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO
-        ? MercadoPagoAddCardPage
-        : this.DEFAULT_ADDCARD_PAGE;
+          ? MercadoPagoAddCardPage
+          : this.DEFAULT_ADDCARD_PAGE;
 
     return this.DEFAULT_ADDCARD_PAGE;
   }

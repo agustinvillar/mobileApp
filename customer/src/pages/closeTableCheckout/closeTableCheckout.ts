@@ -285,8 +285,8 @@ export class CloseTableCheckoutPage {
                 (cards) => {
                   const cardStillExists = this.selectedCard
                     ? cards.filter((card) => {
-                        card.Id == this.selectedCard.Id;
-                      })
+                      card.Id == this.selectedCard.Id;
+                    })
                     : false;
 
                   if (!cardStillExists) this.cards = cards;
@@ -393,8 +393,8 @@ export class CloseTableCheckoutPage {
   payAmount() {
     return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO
       ? this.tableOpening.totalToPay +
-          this.tableOpening.propina +
-          this.surcharge
+      this.tableOpening.propina +
+      this.surcharge
       : this.tableOpening.totalToPay + this.tableOpening.propina;
   }
 
@@ -448,6 +448,9 @@ export class CloseTableCheckoutPage {
           entity: this.tableOpening.id,
           offerCupons: this.paymentCoupons,
           discountAmount: this.getofferCouponDiscount(),
+          UserId: this.userProvider.getUid(),
+          FirebaseType: 'tableOpening',
+          FamilyId: this.tableFamily.id,
         });
       } else if (
         this.tableProvider.zeroOrdersPayment(
@@ -457,7 +460,8 @@ export class CloseTableCheckoutPage {
       ) {
         paymentId = await this.paymentProvider.payExtraZeroOrder(
           this.tableFamily.id,
-          this.tableOpening.id
+          this.tableOpening.id,
+          this.userProvider.getUid(),
         );
       } else {
         throw 'ZERO_PAYMENT_ERROR';
@@ -490,9 +494,9 @@ export class CloseTableCheckoutPage {
         fingerPrint: this.fingerPrintSessionId,
         offerCupons: this.paymentCoupons,
         discountAmount: this.getofferCouponDiscount(),
-        familyId: this.tableFamily.id, 
-        isTable:true,
-        userId:this.userProvider.getUid(),
+        familyId: this.tableFamily.id,
+        isTable: true,
+        userId: this.userProvider.getUid(),
       },
       (paymentId) => {
         this.analyticsProvider.logButtonClicked(
