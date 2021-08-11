@@ -178,12 +178,6 @@ export class PageDebtCheckoutPage {
       this.orderProvider.batchSendPendingToServed(this.tableOpening.orders);
       this.tableProvider.transactionCloseTableOpening(paymentId, this.tableOpening, orders)
         .then(() => {
-          this.paymentProvider.add({
-            user: this.user, 
-            tableOpening: this.tableOpening, 
-            tableOpeningFamily: this.tableFamily, 
-            paymentId: paymentId
-          });
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
         })
         .then(() => {
@@ -285,7 +279,10 @@ export class PageDebtCheckoutPage {
         entityId: this.user.debt.tableOp.id,
         store: { id: this.user.debt.tableOp.storeId },
         fingerPrint: this.fingerPrintSessionId,
-        card: this.selectedCard
+        card: this.selectedCard,
+        familyId: this.tableFamily.id, 
+        userId:this.userProvider.getUid(),
+        isTable:true,
       }, () => {
         this.solveDebt();
       }, () => {        

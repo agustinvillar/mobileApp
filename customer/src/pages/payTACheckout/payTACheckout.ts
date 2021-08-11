@@ -268,6 +268,8 @@ export class PayTACheckoutPage {
         entity: this.entityId,
         offerCupons: [this.takeAwayOpening.offerCupon],
         discountAmount: this.takeAwayOpening.discountAmmount,
+        UserId: this.userProvider.getUid(),
+        FirebaseType: 'takeAway',
       });
       this.completeTakeAway(paymentId);
 
@@ -330,6 +332,7 @@ export class PayTACheckoutPage {
         fingerPrint: this.fingerPrintSessionId,
         offerCupons: [this.takeAwayOpening.offerCupon || null],
         discountAmount: this.takeAwayOpening.discountAmmount,
+        userId:this.userProvider.getUid(),
       },
       (paymentId) => {
         this.isBooking
