@@ -639,15 +639,13 @@ export class PayTACheckoutPage {
   }
 
   getPromoCodes() {
-    let filterModal = this.modalCtrl.create(OfferPage, {
+    const couponModal = this.modalCtrl.create(OfferPage, {
       fromCheckout: true,
       fromTA: true,
       storeId: this.store.id,
     });
-    filterModal.onDidDismiss((data) => {
-      this.setPromoCode(data);
-    });
-    filterModal.present();
+    couponModal.onDidDismiss((coupon) => this.setPromoCode(coupon));
+    couponModal.present();
   }
 
   async setPromoCode(coupon: OfferCupon) {
@@ -658,12 +656,6 @@ export class PayTACheckoutPage {
       this.calculateTotalToPay();
       if (this.selectedCard) this.selectCreditCard();
       this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(
-        '¡Disfruta tu descuento!',
-        'success',
-        2000,
-        false
-      );
     } catch (error) {
       this.analyticsProvider.logButtonClicked(
         'err_setPromoCodeTA',

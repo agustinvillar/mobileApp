@@ -57,7 +57,7 @@ export class OfferCuponProvider {
     });
   }
 
-  getById(id: string) {
+  getById(id: string): OfferCupon {
     return this.activeCoupons ? 
       this.activeCoupons.find(coupon => { return coupon.id === id; }) : 
       null;    

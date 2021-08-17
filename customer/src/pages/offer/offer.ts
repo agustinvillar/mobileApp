@@ -1,9 +1,16 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, MenuController, Platform, NavController } from 'ionic-angular';
-import { User } from "../../models/user";
-import { OfferCupon } from "../../models/offerCupon";
-import { UserProvider } from "../../providers/user/user";
-import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
+import {
+  ViewController,
+  NavParams,
+  MenuController,
+  Platform,
+  NavController,
+  ModalController,
+} from 'ionic-angular';
+import { User } from '../../models/user';
+import { OfferCupon } from '../../models/offerCupon';
+import { UserProvider } from '../../providers/user/user';
+import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { SwalProvider } from '../../providers/swal/swal';
 import { HelpPage } from '../help/help';
 import { AddCouponPage } from '../addCoupon/addCoupon';
@@ -11,12 +18,12 @@ import { Subscription } from 'rxjs';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
 import { couponType } from '../../providers/enums';
+import { OfferCuponUser } from '../../models/offerCuponUser';
 
 @Component({
   selector: 'page-offer',
-  templateUrl: 'offer.html'
+  templateUrl: 'offer.html',
 })
-
 export class OfferPage {
   user: User;
   storesCoupons: Array<OfferCupon> = [];
@@ -27,10 +34,17 @@ export class OfferPage {
   private subscriptions: Array<Subscription> = [];
 
   constructor(
-    public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform,
-    public offerCuponProvider: OfferCuponProvider, public viewCtrl: ViewController, public navParams: NavParams,
-    public menuCtrl: MenuController, public nav: NavController, public loadingProvider: LoadingProvider
-  ) {    
+    public userProvider: UserProvider,
+    private swalProvider: SwalProvider,
+    public platform: Platform,
+    public offerCuponProvider: OfferCuponProvider,
+    public viewCtrl: ViewController,
+    public navParams: NavParams,
+    public menuCtrl: MenuController,
+    public nav: NavController,
+    public loadingProvider: LoadingProvider,
+    public modalCtrl: ModalController
+  ) {
     this.menuCtrl.enable(false);
   }
 
@@ -38,27 +52,32 @@ export class OfferPage {
     this.fromCheckout = this.navParams.get('fromCheckout');
     this.fromTA = this.navParams.get('fromTA');
     this.storeId = this.navParams.get('storeId');
-    
-    let sub = this.offerCuponProvider.getCouponsSubject().subscribe(coupons => { 
-      this.loadingProvider.present();
-      this.storesCoupons = coupons;
-      this.user = this.userProvider.getCurrentUser();
-      this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(this.user.offerCupons);
-      this.loadingProvider.dismiss();
-    });
-    this.subscriptions.push(sub);
 
     this.platform.registerBackButtonAction(() => {
       this.dismiss();
     });
-    if(this.fromTA){
-     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type && oc.type.includes(couponType.TAKEAWAY)}));
-    }
-    else{
-     this.userCoupons = this.userCoupons.filter((oc=>{return oc.type &&  oc.type.includes(couponType.TABLE)}));
-    }
+
+    const couponsSub = this.offerCuponProvider
+      .getCouponsSubject()
+      .subscribe((coupons) => {
+        this.loadingProvider.present();
+        this.storesCoupons = coupons;
+        this.user = this.userProvider.getCurrentUser();
+        this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(
+          this.user.offerCupons
+        );
+        this.loadingProvider.dismiss();
+      });
+    this.subscriptions.push(couponsSub);
+
+    this.userCoupons = this.fromTA
+      ? this.userCoupons.filter((coupon) => {
+          return coupon.type && coupon.type.includes(couponType.TAKEAWAY);
+        })
+      : this.userCoupons.filter((coupon) => {
+          return coupon.type && coupon.type.includes(couponType.TABLE);
+        });
   }
-  
 
   couponInfo(coupon: OfferCupon) {
     this.swalProvider.showCouponDescription(coupon);
@@ -69,7 +88,13 @@ export class OfferPage {
     if (this.fromCheckout) {
       for (let index = 0; index < coupon.stores.length; index++) {
         if (coupon.stores[index].storeId === this.storeId) {
-          return this.viewCtrl.dismiss(coupon);
+          this.viewCtrl.dismiss(coupon);
+          return this.swalProvider.showInfo(
+            '¡Disfruta tu descuento!',
+            'success',
+            2000,
+            false
+          );
         }
       }
       return this.swalProvider.showInfo(ERROR_WRONG_STORE_COUPON, 'error');
@@ -77,7 +102,17 @@ export class OfferPage {
   }
 
   addCoupon() {
-    this.nav.push(AddCouponPage, {type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE});
+    const modal = this.modalCtrl.create(AddCouponPage, {
+      type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE,
+    });
+    modal.onDidDismiss((userCoupon: OfferCuponUser) => {
+      if (!userCoupon) return;
+
+      const coupon: OfferCupon =
+        this.offerCuponProvider.isUserActive(userCoupon);
+      if (coupon) this.selectCoupon(coupon);
+    });
+    modal.present();
   }
 
   goToFAQ() {
@@ -89,6 +124,8 @@ export class OfferPage {
   }
 
   ionViewDidLeave() {
-    this.subscriptions.forEach(sub => { if(sub) sub.unsubscribe() });
+    this.subscriptions.forEach((sub) => {
+      if (sub) sub.unsubscribe();
+    });
   }
 }

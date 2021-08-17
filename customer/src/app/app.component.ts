@@ -337,7 +337,7 @@ export class MyApp {
           this.logProvider.addError(error);
           let token = await this.generalProvider.getJsonWebToken(
             'tryToAuthenticate'
-          );                   
+          );
           const error2: ErrorLog = {
             error: JSON.stringify(token),
             userId: authData.email || null,
@@ -1097,15 +1097,20 @@ export class MyApp {
   }
 
   proceedOpenPage(page) {
-    let pageTitle = page.title.replace(/\s/g, '');
+    const pageTitle = page.title.replace(/\s/g, '');
     this.analyticsProvider.logButtonClicked(
       'mn_menuOption_' + pageTitle,
       'MENU'
     );
+
     if (page.title === MOBILE_PAGE_TITLES.HELP_TITLE) {
       this.nav.push(page.component, { fromHome: true });
     } else if (page.title === MOBILE_PAGE_TITLES.CONTACT_TITLE) {
       this.goToLiveService();
+    } else if (page.title === MOBILE_PAGE_TITLES.OFFER_TITLE) {
+      const offerModal = this.modalCtrl.create(OfferPage);
+      offerModal.onDidDismiss(() => this.nav.setRoot(LandingPage)); // menuToggle disappearing fix
+      offerModal.present();
     } else {
       if (
         !(
