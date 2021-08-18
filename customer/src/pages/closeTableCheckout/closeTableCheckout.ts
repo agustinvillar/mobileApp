@@ -763,12 +763,6 @@ export class CloseTableCheckoutPage {
       });
       await this.calculateTotalToPay();
       await this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(
-        '¡Disfruta tu descuento!',
-        'success',
-        2000,
-        false
-      );
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
         'err_setPromoCode',
