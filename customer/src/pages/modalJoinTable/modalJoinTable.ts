@@ -144,6 +144,10 @@ export class ModalJoinTablePage {
           tableOpening.openedAt = createdAt;
           tableOpening.orders = [];
           tableOpening.totalToPay = 0;
+          tableOpening.totalToPayWithPropina = 0; 
+          tableOpening.totalToPayWithSurcharge = 0;
+          tableOpening.totalPaidByClient = 0;
+          tableOpening.propina = 0;
           tableOpening.userEmail = this.user.email;
           tableOpening.capacity = table.capacity;
 
@@ -207,7 +211,7 @@ export class ModalJoinTablePage {
 
   getIfOpen(store: Store, time) {
     let result = this.commonCodeProvider.storeIsOpen(store, time);
-    return result && result.closes.isAfter(time)
+    return result && result.closes && result.closes.isAfter(time)
   }
 
   distance(lat1, lon1, lat2, lon2) {

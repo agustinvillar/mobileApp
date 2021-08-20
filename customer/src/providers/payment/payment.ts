@@ -33,6 +33,7 @@ import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
 import { AnalyticsProvider } from '../analytics/analytics';
 import { BehaviorSubject } from 'rxjs';
+import { CardsPage } from '../../pages/cards/cards';
 
 @Injectable()
 export class PaymentProvider {
@@ -45,7 +46,7 @@ export class PaymentProvider {
   private payments: Array<Payment>;
   private currentStoreId: string;
   private currentProvider: PAYMENT_PROVIDER;
-  private mpCards: Card[] = null;
+  public mpCards: Card[] = null;
   public userCardsSubject = new BehaviorSubject<Card[]>(null);
 
   constructor(
@@ -418,10 +419,14 @@ export class PaymentProvider {
     return this.modalCtrl.create(page, { store: store });
   }
 
-  deleteCard(card: Card, store?: Store): Promise<Card[]> {
-    if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
-      return this.geopay.deleteCard(card, store);
-    return this.mercadopago.deleteCard(card);
+  async deleteCard(card: Card, store?: Store): Promise<Card[]> {
+    const cards =
+      store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY
+        ? await this.geopay.deleteCard(card, store)
+        : await this.mercadopago.deleteCard(card);
+
+    this.getCards();
+    return cards;
   }
 
   async getCards(store?: Store): Promise<Card[]> {
@@ -442,15 +447,9 @@ export class PaymentProvider {
         // get previously loaded and refresh
         this.userCardsSubject.next(this.mpCards);
         cards = await this.mercadopago.getCards();
-        this.mpCards = cards;
       }
 
-      // prevent race errors
-      if (this.checkIfCurrentStore(store)) {
-        this.userCardsSubject.next(cards);
-      }
-
-      return this.userCardsSubject.getValue();
+      return this.setCards(cards, store);
     } catch (error) {
       // prevent race errors
       if (this.checkIfCurrentStore(store)) {
@@ -464,6 +463,19 @@ export class PaymentProvider {
       }
       return [];
     }
+  }
+
+  setCards(cards: Card[], store?: Store): Card[] {
+    if (!store || store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO) {
+      this.mpCards = cards;
+    }
+
+    // prevent race errors
+    if (this.checkIfCurrentStore(store)) {
+      this.userCardsSubject.next(cards);
+    }
+
+    return this.userCardsSubject.getValue();
   }
 
   checkIfCurrentStore(store: Store): boolean {

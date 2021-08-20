@@ -226,7 +226,7 @@
                     <ion-checkbox
                       color="white"
                       [(ngModel)]="opt.checked"
-                      (click)="addRemoveToList(opt, option)"
+                      (ionChange)="addRemoveToList($event, opt, option)"
                       item-right
                     >
                     </ion-checkbox>

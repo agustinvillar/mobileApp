@@ -763,12 +763,6 @@ export class CloseTableCheckoutPage {
       });
       await this.calculateTotalToPay();
       await this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(
-        '¡Disfruta tu descuento!',
-        'success',
-        2000,
-        false
-      );
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
         'err_setPromoCode',
@@ -1021,6 +1015,7 @@ export class CloseTableCheckoutPage {
       if (data && data.cards) {
         this.cards = data.cards;
         this.selectedCard = undefined;
+        this.paymentProvider.setCards(this.cards, this.store);
       }
       this.commonCodeProvider.buttonClickedFalse();
     });

@@ -154,6 +154,7 @@ import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
 import { SkeletonBoxComponent } from '../components/skeleton/skeletonBox';
 import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
+import { PrintProvider } from '../providers/print/print';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -421,6 +422,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
     QRScanner,
     LaunchNavigator,
     DeliSoftProvider,
+    PrintProvider,
     /* import services */
   ],
 })
