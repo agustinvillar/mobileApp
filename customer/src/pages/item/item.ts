@@ -444,8 +444,8 @@ export class ItemPage {
           );
         }
       }
-      aux = option.selectMaxQty;
-      if (option.selectMaxQty && aux != '' && qty > option.selectMaxQty) {
+
+      if (option.selectMaxQty && qty > option.selectMaxQty) {
         throw (
           'No puede seleccionar más de ' +
           option.selectMaxQty +
@@ -518,14 +518,23 @@ export class ItemPage {
     }
   }
 
-  addRemoveToList(opt, option) {
-    opt.checked ? this.removeOption(opt, option) : this.addOption(opt, option);
+  addRemoveToList(event, opt, option) {
+    try {
+      event.checked
+        ? this.addOption(opt, option)
+        : this.removeOption(opt, option);
+    } catch (error) {
+      event.checked = false;
+      this.swalProvider.showInfo(error, 'error');
+    }
   }
 
   canAddOption(opt, option) {
-    return (
-      option.selectedSoFar < option.maxNumQty &&
-      (option.allowsRepetition || opt.qty < 1)
-    );
+    if (option.selectedSoFar >= option.maxNumQty) {
+      throw `Selecciona hasta ${option.maxNumQty} opciones.`;
+    } else if (!option.allowsRepetition && opt.qty > 1) {
+      throw `No puedes repetir ésta opción.`;
+    }
+    return true;
   }
 }
