@@ -95,36 +95,49 @@
         <ion-row>
           <ion-col class="data-title">Tus tarjetas</ion-col>
         </ion-row>
-        
-        <ion-list *ngIf="this.cards && this.cards.length > 0" class="list-no-border margin-top">
-          <ion-item *ngFor="let card of this.cards">
-            <ion-avatar item-start>
-              <img [src]="card.PaymentMethod.SecureThumbnail">
-            </ion-avatar>
-            <ion-label>
-              <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
-              <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
-            </ion-label>
-            <ion-icon 
-              name="trash" color="primary" item-end tappable
-              (tap)="deleteCard(card)">
-            </ion-icon>
-          </ion-item>
-        </ion-list>
 
-        <div class="content-margin">
-          <ion-row *ngIf="!this.cards || this.cards.length == 0">
-            <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
-          </ion-row>
-          <ion-row>
-            <ion-col class="link">
-              <span (tap)="addCard()" tappable>agregar tarjeta</span>              
-            </ion-col>
-            <ion-col class="unset-grow" (tap)="addCard()" tappable>
-              <img src="assets/icon/add_icon.svg">
-            </ion-col>
-          </ion-row>
-        </div>
+        <ng-container *ngIf="!this.cards; else showCards">
+          <div class="content-margin">
+            <ion-row>
+              <ion-col class="text-light">
+                cargando tarjetas...
+                <ion-spinner name="crescent" color="primary"></ion-spinner>
+              </ion-col>
+            </ion-row>
+          </div>
+        </ng-container>
+
+        <ng-template #showCards>
+          <ion-list *ngIf="this.cards.length > 0" class="list-no-border margin-top">
+            <ion-item *ngFor="let card of this.cards">
+              <ion-avatar item-start>
+                <img [src]="card.PaymentMethod.SecureThumbnail">
+              </ion-avatar>
+              <ion-label>
+                <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
+                <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+              </ion-label>
+              <ion-icon 
+                name="trash" color="primary" item-end tappable
+                (tap)="deleteCard(card)">
+              </ion-icon>
+            </ion-item>
+          </ion-list>
+  
+          <div class="content-margin">
+            <ion-row *ngIf="this.cards.length == 0">
+              <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
+            </ion-row>
+            <ion-row>
+              <ion-col class="link">
+                <span (tap)="addCard()" tappable>agregar tarjeta</span>              
+              </ion-col>
+              <ion-col class="unset-grow" (tap)="addCard()" tappable>
+                <img src="assets/icon/add_icon.svg">
+              </ion-col>
+            </ion-row>
+          </div>
+        </ng-template>        
       </div>
 
       <div class="data-block">      

@@ -33,7 +33,6 @@ import {
   INVALID_IMG_FORMAT,
   ERROR_IMG_UPLOAD,
   ERROR_CARD_REMOVAL,
-  ERROR_TRY_AGAIN,
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
@@ -52,7 +51,6 @@ export class SettingPage {
   confirmPassword: string;
   updatePassword: boolean = false;
   userSub: Subscription;
-  cardsSub: Subscription;
 
   constructor(
     public nav: NavController,
@@ -71,8 +69,6 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
-    this.loadingProvider.present();
-
     this.events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu');
       menu.swipeEnable(true);
@@ -82,12 +78,7 @@ export class SettingPage {
       menu.swipeEnable(true);
     });
 
-    this.cardsSub = this.paymentProvider.userCardsSubject.subscribe((cards) => {
-      if (cards) {
-        this.cards = cards;
-        this.loadingProvider.dismiss();
-      }
-    });
+    this.getCards();
 
     this.userSub = this.userProvider.getCurrent().subscribe((user) => {
       this.user = user;
@@ -142,7 +133,10 @@ export class SettingPage {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
     if (this.userSub) this.userSub.unsubscribe();
-    if (this.cardsSub) this.cardsSub.unsubscribe();
+  }
+
+  async getCards() {
+    this.cards = await this.paymentProvider.getCards();
   }
 
   resetPassword() {

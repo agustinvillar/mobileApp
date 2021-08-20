@@ -702,6 +702,7 @@ export class PayTACheckoutPage {
       if (data && data.cards) {
         this.cards = data.cards;
         this.selectedCard = undefined;
+        this.paymentProvider.setCards(this.cards, this.store);
       }
       this.commonCodeProvider.buttonClickedFalse();
     });

@@ -17,6 +17,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PaymentProvider } from '../../providers/payment/payment';
 declare var Mercadopago: any;
 
 @Component({
@@ -48,7 +49,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
     public formBuilder: FormBuilder, private swalProvider: SwalProvider, protected viewCtrl: ViewController, public http: HttpClient,
     public mercadoPagoProvider: MercadoPagoProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public platform: Platform, protected analyticsProvider: AnalyticsProvider
+    public platform: Platform, protected analyticsProvider: AnalyticsProvider, private paymentProvider: PaymentProvider
   ) {
     super(viewCtrl, loadingProvider, analyticsProvider);
     platform.registerBackButtonAction(() => {
@@ -316,7 +317,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   }
 
   getCards(): Promise<Card[]> {
-    return this.mercadoPagoProvider.getCards();
+    return this.paymentProvider.getCards();
   }
 
   mapValues() {
