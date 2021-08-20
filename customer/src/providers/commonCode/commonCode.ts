@@ -507,40 +507,57 @@ export class CommonCodeProvider {
 
   goToLiveService(user: User) {
     this.loadingProvider.present();
-    let type = BUILD_TYPE == 'TESTING' ? 0 : 1
-    let kmUser = {
-      'applicationId': KOMMUNICATE_APP_ID,
-      'userId': user.id,
-      'email': user.email ? user.email : "",
-      'phone': user.phone ? user.phone : "",
-      'displayName': user.name ? user.name : "cliente",
-      'authenticationTypeId': 1,
-      'deviceApnsType': type
-    }
-    let conversationObject = {
-      appId: KOMMUNICATE_APP_ID,
-      kmUser: JSON.stringify(kmUser),
-      isUnique: true,
-      withPreChat: true,
-    };
-    kommunicate.login(kmUser, () => {
-      kommunicate.isLoggedIn(() => {
-        kommunicate.conversationBuilder(conversationObject, () => {
-          this.updateKommunicateUserInfo(user).then(() => {
+    if(this.platform.is('android')){
+      let type = BUILD_TYPE == 'TESTING' ? 0 : 1
+      let kmUser = {
+        'applicationId': KOMMUNICATE_APP_ID,
+        'userId': user.id,
+        'email': user.email ? user.email : "",
+        'phone': user.phone ? user.phone : "",
+        'displayName': user.name ? user.name : "cliente",
+        'authenticationTypeId': 1,
+        'deviceApnsType': type
+      }
+
+      let conversationObject = {
+        appId: KOMMUNICATE_APP_ID,
+        kmUser: JSON.stringify(kmUser),
+        isUnique: true,
+        withPreChat: true,
+      };
+  
+      kommunicate.login(kmUser, ()=>{
+        kommunicate.isLoggedIn(()=>{
+          kommunicate.conversationBuilder(conversationObject, () => {
+              this.updateKommunicateUserInfo(user).then(()=>{
+                this.loadingProvider.dismiss();
+              }).catch((err)=>{
+                this.loadingProvider.dismiss();
+              })
+          }, () => {
             this.loadingProvider.dismiss();
-          }).catch((err) => {
-            this.loadingProvider.dismiss();
-          })
-        }, () => {
+          });
+        }, ()=>{
           this.loadingProvider.dismiss();
         });
-      }, () => {
+      }, ()=>{
         this.loadingProvider.dismiss();
       });
-    }, () => {
-      this.loadingProvider.dismiss();
+    }
+    else{
+      let conversationObject = {
+        appId: KOMMUNICATE_APP_ID,
+        isUnique: true,
+        withPreChat: true,
+      };
+      kommunicate.conversationBuilder(conversationObject, () => {
+        this.loadingProvider.dismiss();
+      }, () => {
+        this.loadingProvider.dismiss();
     });
   }
+}
+
 
   getTableNumberToShow(table) {
     if (table.tableNumberToShow) return table.tableNumberToShow;
