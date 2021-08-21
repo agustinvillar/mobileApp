@@ -800,10 +800,6 @@ export class MyApp {
     this.loadingProvider.dismiss();
   }
 
-  goToLiveService() {
-    this.commonCodeProvider.goToLiveService(this.user);
-  }
-
   checkLocationPermission() {
     if (
       this.platform.is('cordova') &&
@@ -1106,7 +1102,7 @@ export class MyApp {
     if (page.title === MOBILE_PAGE_TITLES.HELP_TITLE) {
       this.nav.push(page.component, { fromHome: true });
     } else if (page.title === MOBILE_PAGE_TITLES.CONTACT_TITLE) {
-      this.goToLiveService();
+      this.commonCodeProvider.goToLiveService(this.user);
     } else if (page.title === MOBILE_PAGE_TITLES.OFFER_TITLE) {
       const offerModal = this.modalCtrl.create(OfferPage);
       offerModal.onDidDismiss(() => this.nav.setRoot(LandingPage)); // menuToggle disappearing fix
