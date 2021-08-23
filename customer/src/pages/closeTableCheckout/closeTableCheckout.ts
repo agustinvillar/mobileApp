@@ -280,19 +280,20 @@ export class CloseTableCheckoutPage {
             }
             this.calculateTotalToPay();
 
-            if (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
-              this.cardsSub = this.paymentProvider.userCardsSubject.subscribe(
-                (cards) => {
-                  const cardStillExists = this.selectedCard
+            this.cardsSub = this.paymentProvider.userCardsSubject.subscribe(
+              (cards) => {
+                let cardStillExists;
+                if (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
+                  cardStillExists = this.selectedCard
                     ? cards.filter((card) => {
                         card.Id == this.selectedCard.Id;
                       })
                     : false;
-
-                  if (!cardStillExists) this.cards = cards;
                 }
-              );
-            }
+
+                if (!cardStillExists) this.cards = cards;
+              }
+            );
           }
         }
       }
