@@ -769,7 +769,7 @@ export class TableProvider {
             tableOpId: tableOpening.id,
             entityIdArray: null,
             read: false,
-          })
+          });
         })
     });
   }
@@ -863,21 +863,21 @@ export class TableProvider {
           return t.update(storeReference.ref, {
             tables: storeT.tables,
           });
-        }).then(t => {
+        }).then(async t => {
           family.closedAt = closedAt;
           family.closed = closed;
           t.update(documentReference.ref, JSON.parse(JSON.stringify(family)));
+          let printRef = this.afs.collection('printEvent').ref.doc();
+          await t.set(printRef, {
+            event: Enums.PrintEvents.TABLE_CLOSED,
+            entityId: family.id,
+            entityIdArray: null,
+            read: false,
+          });
           return family;
         })
       } else {
-        await t.update(documentReference.ref, JSON.parse(JSON.stringify(family)));
-        let printRef = this.afs.collection('printEvent').ref.doc();
-        await t.set(printRef, {
-          event: Enums.PrintEvents.TABLE_CLOSED,
-          entityId: family.id,
-          entityIdArray: null,
-          read: false,
-        })
+        await t.update(documentReference.ref, JSON.parse(JSON.stringify(family)));       
         return family;
       }
     });
