@@ -30,6 +30,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { OfferCupon } from '../../models/offerCupon';
 import { WaiterShift } from '../../models/waiterShift';
 import { AnalyticsProvider } from '../analytics/analytics';
+import { PrintProvider } from '../print/print';
 
 @Injectable()
 export class TableProvider {
@@ -48,7 +49,8 @@ export class TableProvider {
     private paymentProvider: PaymentProvider, public generalProvider: GeneralProvider,
     public notificationProvider: NotificationProvider, public srIntegrationProvider: SRIntegrationProvider,
     public logProvider: LogProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider,
+    private printProvider: PrintProvider
   ) { }
 
   //INITIALIZERS
@@ -761,15 +763,17 @@ export class TableProvider {
             tableNumber: this.currentTableFamily.tableNumberId,
             tableNumberToShow: this.currentTableFamily.tableNumberToShow ? this.currentTableFamily.tableNumberToShow : this.currentTableFamily.tableNumberId,
             isPOS: posPay
-          })
-          let printRef = this.afs.collection('printEvent').ref.doc();
+          });
+          this.printProvider.addPrintingEvent(Enums.PrintEvents.REQUEST_PAYMENT, this.currentTableFamily.id, null, tableOpening.id);
+
+          /*let printRef = this.afs.collection('printEvent').ref.doc();
           return t.set(printRef, {
             event: Enums.PrintEvents.REQUEST_PAYMENT,
             entityId: this.currentTableFamily.id,
             tableOpId: tableOpening.id,
             entityIdArray: null,
             read: false,
-          });
+          });*/
         })
     });
   }
@@ -867,13 +871,14 @@ export class TableProvider {
           family.closedAt = closedAt;
           family.closed = closed;
           t.update(documentReference.ref, JSON.parse(JSON.stringify(family)));
-          let printRef = this.afs.collection('printEvent').ref.doc();
+          /*let printRef = this.afs.collection('printEvent').ref.doc();
           await t.set(printRef, {
             event: Enums.PrintEvents.TABLE_CLOSED,
             entityId: family.id,
             entityIdArray: null,
             read: false,
-          });
+          });*/
+          this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_CLOSED, family.id, null, null);
           return family;
         })
       } else {
@@ -1010,7 +1015,7 @@ export class TableProvider {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
       let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
-      let printRef = this.afs.collection('printEvent').ref.doc();
+      //let printRef = this.afs.collection('printEvent').ref.doc();
       return t.get(documentReference.ref)
         .then(async doc => {
           let store = doc.data();
@@ -1070,12 +1075,13 @@ export class TableProvider {
           await t.update(userRef.ref, {
             currentFamilyOpened: docRef.id,
           });
-          await t.set(printRef, {
+          /*await t.set(printRef, {
             event: Enums.PrintEvents.TABLE_OPENED,
             entityId: docRef.id,
             entityIdArray: null,
             read: false,
-          })
+          });*/
+          this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_OPENED, docRef.id, null, tableOpening.id);
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
