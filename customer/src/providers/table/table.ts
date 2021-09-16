@@ -765,15 +765,6 @@ export class TableProvider {
             isPOS: posPay
           });
           this.printProvider.addPrintingEvent(Enums.PrintEvents.REQUEST_PAYMENT, this.currentTableFamily.id, null, tableOpening.id);
-
-          /*let printRef = this.afs.collection('printEvent').ref.doc();
-          return t.set(printRef, {
-            event: Enums.PrintEvents.REQUEST_PAYMENT,
-            entityId: this.currentTableFamily.id,
-            tableOpId: tableOpening.id,
-            entityIdArray: null,
-            read: false,
-          });*/
         })
     });
   }
@@ -871,13 +862,6 @@ export class TableProvider {
           family.closedAt = closedAt;
           family.closed = closed;
           t.update(documentReference.ref, JSON.parse(JSON.stringify(family)));
-          /*let printRef = this.afs.collection('printEvent').ref.doc();
-          await t.set(printRef, {
-            event: Enums.PrintEvents.TABLE_CLOSED,
-            entityId: family.id,
-            entityIdArray: null,
-            read: false,
-          });*/
           this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_CLOSED, family.id, null, null);
           return family;
         })
@@ -1015,7 +999,6 @@ export class TableProvider {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
       let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
-      //let printRef = this.afs.collection('printEvent').ref.doc();
       return t.get(documentReference.ref)
         .then(async doc => {
           let store = doc.data();
@@ -1075,12 +1058,6 @@ export class TableProvider {
           await t.update(userRef.ref, {
             currentFamilyOpened: docRef.id,
           });
-          /*await t.set(printRef, {
-            event: Enums.PrintEvents.TABLE_OPENED,
-            entityId: docRef.id,
-            entityIdArray: null,
-            read: false,
-          });*/
           this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_OPENED, docRef.id, null, tableOpening.id);
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
