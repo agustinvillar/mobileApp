@@ -11,7 +11,6 @@ import { Observable } from "rxjs/Observable";
 */
 @Injectable()
 export class NewCategoryProvider {
-  private storeId: string;
   private categoryCollection: AngularFirestoreCollection<NewCategory>;
   categories: Observable<NewCategory>;
 

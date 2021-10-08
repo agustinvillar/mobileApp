@@ -216,13 +216,6 @@ export class SelectBookingPage {
       } else {
         const time = await this.generalProvider.getServerTime();
         let date = moment(booking.bookingDate);
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        let dateDifference = date.diff(now, 'minutes', true);
-        let potentialDebt = BOOKING_DEBT_AMOUNT;
-        let debt;
-        if (dateDifference < this.hourLengthInMinutes) {
-          debt = potentialDebt;
-        }
 
         const swal = await this.swalProvider.showGeneric({
           title: '¿seguro que deseas cancelar la reserva?',

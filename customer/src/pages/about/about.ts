@@ -145,8 +145,7 @@ export class AboutPage {
     public storeProvider: StoreProvider,
     public settingsProvider: SettingsProvider,
     private analyticsProvider: AnalyticsProvider,
-    public events: Events,
-    private keyboard: Keyboard
+    public events: Events
   ) {
     this.loadingProvider.present();
     this.alertPresented = false;
@@ -345,7 +344,6 @@ export class AboutPage {
           let loadedItems;
           let existsInPreMenu;
           let canCollapse = this.store.collapseCategories;
-          let foundCat;
           let promotions;
           menu = await this.itemProvider.evaluateRestoMenu(
             this.store.id,

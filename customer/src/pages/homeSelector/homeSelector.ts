@@ -48,7 +48,7 @@ export class HomeSelectorPage {
 
   constructor(
     public nav: NavController,public userProvider: UserProvider, public loadingProvider:LoadingProvider, private modalController : ModalController,
-    public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, private swalProvider: SwalProvider,
+    public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, public swalProvider: SwalProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
     this.user = userProvider.getCurrentUser();

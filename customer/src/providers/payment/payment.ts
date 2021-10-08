@@ -33,7 +33,6 @@ import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
 import { AnalyticsProvider } from '../analytics/analytics';
 import { BehaviorSubject } from 'rxjs';
-import { CardsPage } from '../../pages/cards/cards';
 
 @Injectable()
 export class PaymentProvider {

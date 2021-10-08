@@ -9,7 +9,7 @@ import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { DEPLOY_VERSION, PROD_VERSION} from '../../providers/constants';
+import { PROD_VERSION} from '../../providers/constants';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
@@ -30,8 +30,8 @@ export class HelpPage {
   fromHome: boolean = false;
   
   constructor(
-    public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController, private userProvider: UserProvider,
-    public navParams: NavParams, public platform: Platform, private modalController : ModalController, private settingProvider: SettingsProvider
+    public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController, public userProvider: UserProvider,
+    public navParams: NavParams, public platform: Platform, private modalController : ModalController, public settingProvider: SettingsProvider
   ) {
     this.prodVersion = PROD_VERSION;
     if (this.navParams.get('fromHome')) this.fromHome = true;

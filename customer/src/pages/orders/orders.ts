@@ -25,9 +25,7 @@ import { Payment } from '../../models/payment';
 import { ItemProvider } from '../../providers/item/item';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { NotificationProvider } from '../../providers/notification/notification';
-import { TableOpening } from '../../models/tableOpening';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
@@ -87,7 +85,7 @@ export class OrdersPage {
       if (this.booking) {
         this.isBooking = true;
         this.store = await this.storeProvider.getStoreAsync(this.store.id);
-        if (this.store.paymentProvider && this.store.paymentProvider != 0) {
+        if (this.store.paymentProvider) {
           this.canAddCheck = false;
         } else {
           this.swalProvider.showGeneric({

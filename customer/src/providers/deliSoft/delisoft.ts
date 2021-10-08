@@ -11,7 +11,7 @@ import { AnalyticsProvider } from '../analytics/analytics';
 @Injectable()
 export class DeliSoftProvider {
 
-    constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider,
+    constructor(public afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider,
         private analyticsProvider: AnalyticsProvider) {
 
     }

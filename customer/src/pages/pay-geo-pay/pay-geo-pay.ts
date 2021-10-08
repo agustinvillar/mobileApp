@@ -81,7 +81,7 @@ export class PayGeoPayPage extends PayPage {
         });
     } catch (err) {
       this.analyticsProvider.logButtonClicked('err_paymentErrorGeoPay', 'PAY_GEOPAY');
-      console.log('payment error', err);
+      console.error('payment error', err);
       let error = {
         error: JSON.stringify(err),
         type: 'geoPay button trycatch',

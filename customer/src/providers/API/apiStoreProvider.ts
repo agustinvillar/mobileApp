@@ -1,4 +1,3 @@
-import { Discount } from './../../models/payment';
 import { GeneralProvider } from './general/general';
 import { API_URL } from './../constants';
 import { Injectable } from '@angular/core';

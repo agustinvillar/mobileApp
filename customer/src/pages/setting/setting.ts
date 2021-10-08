@@ -258,7 +258,7 @@ export class SettingPage {
         'err_uploadUserPhoto',
         'SETTINGS'
       );
-      console.log('ERROR: ', e);
+      console.error('ERROR: ', e);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(ERROR_IMG_UPLOAD, 'error');
     }

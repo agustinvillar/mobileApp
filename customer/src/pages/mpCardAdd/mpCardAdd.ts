@@ -266,6 +266,9 @@ export class MercadoPagoAddCardPage extends AddCardPage {
 
     window.removeEventListener('message', this.eventListener);
 
+
+    console.error('status'+status);
+
     if (status == 200) {
       this.mercadoPagoProvider.saveCard(response.id).then(response => {
         this.finish();

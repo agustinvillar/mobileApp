@@ -1,4 +1,3 @@
-import { Discount } from './../../models/payment';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { ApiStoreProvider } from '../API/apiStoreProvider';

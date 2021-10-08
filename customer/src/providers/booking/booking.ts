@@ -5,7 +5,6 @@ import { Bookings } from "../../models/bookings";
 import { Store } from '../../models/store';
 import moment from 'moment';
 import firebase from 'firebase';
-import { Table } from '../../models/table';
 import * as Enums from '../enums';
 import { DEFAULT_STORE_LOGO } from '../constants';
 import { BehaviorSubject } from 'rxjs';
@@ -24,7 +23,6 @@ import { PrintProvider } from '../print/print';
 export class BookingProvider {
   private userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
-  private tableBook: Table;
   public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
   private bookings: Array<Bookings>
   public bookingCloseToNow: Bookings;
@@ -137,15 +135,23 @@ export class BookingProvider {
 
   //create new booking
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userEmail, userPhone) {
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let orders = [];
-    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
-    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let status = Enums.bookingStatus.Aceptada;
-    return new Promise<any>((resolve, reject) => {
+    return new Promise<any>((resolve) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
         this.generalProvider.getServerTime().then(time => {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage, userName, userEmail, userPhone));
+          resolve(this.addBook(
+            store,
+            bookingDate,
+            bookingHour,
+            guestQuantity,
+            observations,
+            status,
+            time,
+            incremental,
+            store.logoImage,
+            userName,
+            userEmail,
+            userPhone));
         });
       });
     });

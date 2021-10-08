@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController, Nav } from 'ionic-angular';
+import { NavParams, ViewController, Nav } from 'ionic-angular';
 import { NewsMessage } from '../../models/news';
 import { NewsProvider } from '../../providers/news/news';
 import { LoadingProvider } from '../../providers/loading/loading';

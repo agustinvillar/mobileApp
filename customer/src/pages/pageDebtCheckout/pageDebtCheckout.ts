@@ -80,13 +80,10 @@ export class PageDebtCheckoutPage {
   discounts: Discount[];
   loadingDiscounts: boolean;
 
-
-
-
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
-    private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
+    private storeProvider: StoreProvider, private swalProvider: SwalProvider,
     public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,

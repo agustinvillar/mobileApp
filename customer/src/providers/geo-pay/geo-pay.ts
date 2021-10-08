@@ -6,7 +6,6 @@ import { GeneralProvider } from './../API/general/general';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { DateTime } from 'ionic-angular';
 import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()

@@ -165,7 +165,6 @@ export class CategoriesPage {
           let loadedItems;
           let existsInPreMenu;
           let canCollapse = this.store.collapseCategories;
-          let foundCat;
           let promotions;
           menu = this.evaluateRestoMenu();
           let categories = await this.categoryProvider.returnAllCats(
@@ -260,11 +259,9 @@ export class CategoriesPage {
 
   async loadTraditionalMenu() {
     this.menu = [];
-    let catego;
     let existsInPreMenu;
     let canCollapse = this.store.collapseCategories;
-    let categories = await this.categoryProvider.returnAllCats(this.store.id);
-    let foundCat;
+    await this.categoryProvider.returnAllCats(this.store.id);
     let categoryStoreArray = this.commonCodeProvider.cloneArray(
       this.store.categoryStore
     );
