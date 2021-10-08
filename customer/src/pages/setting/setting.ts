@@ -92,7 +92,7 @@ export class SettingPage {
 
       this.settingsForm = this.formBuilder.group({
         email: new FormControl(
-          this.user.email,
+          {value: this.user.email, disabled: true},
           Validators.compose([
             Validators.pattern(emailPattern),
             Validators.required,
@@ -106,6 +106,9 @@ export class SettingPage {
             Validators.maxLength(50),
             Validators.pattern(namePattern),
           ])
+        ),
+        phone: new FormControl(
+          {value: this.user.phone, disabled: true},
         ),
         currentPassword: new FormControl(''),
         newPassword: new FormControl(
