@@ -51,10 +51,43 @@ page-payTACheckout {
     .text-options {
       font-size: 1.4rem;
     }
+    .price-base {
+      position: absolute;
+      float: right;
+      right: 22vw;
+      .original-price {
+        color: #979797;
+        text-align: right;
+        width: 100%;
+        font-size: 1.5rem;
+        line-height: 2.5rem;
+        float: right;
+        text-decoration: line-through;
+      }
+    }
   }
 
   .item-ios ion-avatar ion-img,
   .item-ios ion-avatar img {
     border-radius: 0px;
+  }
+  .item-md{
+    border-radius: 12px;
+    background-color: #f8f8f8;
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+  .item-md.item-block .item-inner {
+    padding-right: 8px;
+    border-bottom: none;
+}
+  .w-100{
+    width: 100%;
+    .item-md {
+      padding-left: 0px!important;
+    }
+  }
+  .item-price{
+    text-align: right;
   }
 }

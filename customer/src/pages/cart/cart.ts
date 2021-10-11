@@ -32,6 +32,8 @@ import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { PaymentProvider } from '../../providers/payment/payment';
+import { PricesProvider } from '../../providers/prices/prices';
+
 
 @Component({
   selector: 'page-cart',
@@ -56,8 +58,8 @@ export class CartPage {
   subscription: Subscription;
   orderSwal: any;
   bookingSubscription: Subscription;
-  immediateTA?:boolean;
-  marketPlace:Market;
+  immediateTA?: boolean;
+  marketPlace: Market;
 
   constructor(
     public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
@@ -66,9 +68,9 @@ export class CartPage {
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
     private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider,
+    public bookingProvider: BookingProvider, public srIntegrationProvider: SRIntegrationProvider,
     private analyticsProvider: AnalyticsProvider, public commonCodeProvider: CommonCodeProvider,
-    private paymentProvider: PaymentProvider
+    private paymentProvider: PaymentProvider, public priceServ: PricesProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -77,7 +79,7 @@ export class CartPage {
     this.bookingRef = this.navParams.get('bookingRef');
     this.isBooking = this.navParams.get('isBooking');
     this.marketPlace = this.navParams.get('market');
-    
+
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
       if (!this.isTakeAway) {
@@ -87,14 +89,14 @@ export class CartPage {
       }
     });
 
-    if(this.bookingRef){
-      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
-        let books:any = res;
-        let found = books.find(b=>{
+    if (this.bookingRef) {
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+        let books: any = res;
+        let found = books.find(b => {
           return this.bookingRef == b.id;
         })
-        if(found && found.bookingState == Enums.bookingStatus.Cancelada){
-          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+        if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
           this.nav.popToRoot();
         }
       })
@@ -132,7 +134,7 @@ export class CartPage {
   }
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      if(this.nav.canGoBack()){
+      if (this.nav.canGoBack()) {
         this.nav.pop();
       }
     })
@@ -175,24 +177,24 @@ export class CartPage {
       if (!swal.value) return;
 
       if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
-        this.isBooking ? 
+        this.isBooking ?
           this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
-          (this.marketPlace ? 
-            this.analyticsProvider.logButtonClicked('mn_payOrderMarket', 'CART') : 
+          (this.marketPlace ?
+            this.analyticsProvider.logButtonClicked('mn_payOrderMarket', 'CART') :
             this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART')
           );
-        this.confirmTA();        
+        this.confirmTA();
       } else {
         await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
         if (!this.currentTableOpening.closed) {
           this.nav.setRoot(
             TableOpeningLandingPage,
             { store: this.store, tableOpening: this.currentTableFamily }
-          );    
+          );
         }
       }
-    } catch(e) {
-      this.analyticsProvider.logButtonClicked('err_buy', 'CART') 
+    } catch (e) {
+      this.analyticsProvider.logButtonClicked('err_buy', 'CART')
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e,
@@ -206,11 +208,11 @@ export class CartPage {
       this.logProvider.sendErrorViaEmail(error);
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
-  }  
+  }
 
   async confirmTA() {
     await this.loadingProvider.present('Creando el pedido...');
-    
+
     let takeAwayOpening = new TakeAwayOpening();
     takeAwayOpening.userId = this.user.id;
     takeAwayOpening.storeId = this.store.id;
@@ -223,10 +225,10 @@ export class CartPage {
       takeAwayOpening.extras.push(extra);
     }
     takeAwayOpening.orders = [];
-    
+
     this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(
-      this.cart, 
-      takeAwayOpening, 
+      this.cart,
+      takeAwayOpening,
       this.guestComment
     );
 
@@ -246,8 +248,8 @@ export class CartPage {
         cart: this.cart,
         bookingRef: this.bookingRef,
         guestComment: this.guestComment,
-        immediateTA:this.immediateTA,
-        market:this.marketPlace
+        immediateTA: this.immediateTA,
+        market: this.marketPlace
       });
     }
     this.hideLoader();
@@ -329,14 +331,11 @@ export class CartPage {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
-    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
+    if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     this.hideLoader();
   }
   hideLoader() {
     this.loadingProvider.dismiss();
   }
 
-  returnItemTotal(total){
-    return Number(total).toFixed(2);
-  }
 }

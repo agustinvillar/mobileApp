@@ -48,6 +48,8 @@ import * as error from '../../providers/errors';
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { DeliSoftProvider } from '../../providers/deliSoft/delisoft';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
+import { PricesProvider } from '../../providers/prices/prices';
+
 
 @Component({
   selector: 'page-payTACheckout',
@@ -122,7 +124,8 @@ export class PayTACheckoutPage {
     private analyticsProvider: AnalyticsProvider,
     private appRateProvider: ApprateProvider,
     public offerCuponProvider: OfferCuponProvider,
-    public deliSoftProvider: DeliSoftProvider
+    public deliSoftProvider: DeliSoftProvider,
+    public priceServ: PricesProvider
   ) {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -386,9 +389,6 @@ export class PayTACheckoutPage {
     if (this.cardsSub) this.cardsSub.unsubscribe();
   }
 
-  toFixed(number) {
-    return Number(number).toFixed(2);
-  }
 
   blurEvent(ev) {
     if (ev) {
@@ -917,4 +917,5 @@ export class PayTACheckoutPage {
     this.logProvider.sendErrorViaEmail(error);
     this.loadingProvider.dismiss();
   }
+
 }

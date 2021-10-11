@@ -52,9 +52,9 @@
             <ion-col class="link-lg">
               <span (tap)="seeReceipt(payment)">ver recibo</span>
             </ion-col>
-            <ion-col *ngIf="!payment.tableOpening" class="item-total">Total: ${{payment.totalToPay | roundNumberPipe:2 }}</ion-col>
+            <ion-col *ngIf="!payment.tableOpening" class="item-total">Total: ${{payment.totalToPay | number : '1.0-0' }}</ion-col>
             <ion-col *ngIf="payment.tableOpening" class="item-total">Total:
-              ${{(payment.tableOpening.totalPaidByClient ? payment.tableOpening.totalPaidByClient : payment.tableOpening.totalToPay) | roundNumberPipe:2 }}</ion-col>
+              ${{(payment.tableOpening.totalPaidByClient ? payment.tableOpening.totalPaidByClient : payment.tableOpening.totalToPay) | number : '1.0-0' }}</ion-col>
           </ion-row>
         </div>
       </ion-card>

@@ -540,4 +540,8 @@ export class OrdersPage {
     }
   }
 
+  toFixed(number) {
+    return Number(number).toFixed(2);
+  }
+
 }

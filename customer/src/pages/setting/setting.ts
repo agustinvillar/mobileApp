@@ -271,6 +271,7 @@ export class SettingPage {
     try {
       const cards = await this.paymentProvider.deleteCardConfirm(card);
       if (cards !== false) this.cards = cards;
+      this.getCards();
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
         'err_deleteCardSettings',

@@ -34,6 +34,20 @@ page-cart,
           }
         }
       }
+      .price-base {
+        position: absolute;
+        float: right;
+        right: 18vw;
+        .original-price {
+          color: #979797;
+          text-align: right;
+          width: 100%;
+          font-size: 1.5rem;
+          line-height: 2.4rem;
+          float: right;
+          text-decoration: line-through;
+        }
+      }
     }
 
     .extras-link {
@@ -48,5 +62,11 @@ page-cart,
   textarea {
     border: solid 1px $tunned-gray !important;
     height: 12vh;
+  }
+  .w-100{
+    width: 100%;
+    .item-md {
+      padding-left: 0px!important;
+    }
   }
 }

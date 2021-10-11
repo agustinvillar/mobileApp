@@ -33,6 +33,7 @@ import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
 import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PricesProvider } from '../../providers/prices/prices';
 
 
 @Component({
@@ -87,7 +88,8 @@ export class PageDebtCheckoutPage {
     public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
-    private settingsProvider: SettingsProvider, private analyticsProvider: AnalyticsProvider
+    private settingsProvider: SettingsProvider, private analyticsProvider: AnalyticsProvider,
+    public priceServ: PricesProvider
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -417,4 +419,7 @@ export class PageDebtCheckoutPage {
       this.loadingDiscounts = false;
     });
   }
+
+
+
 }

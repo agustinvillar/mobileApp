@@ -113,12 +113,14 @@ export class RegisterPage {
         });
         this.nav.push(LoginPage);
       }).catch(error => {
+        console.error(error);
         this.analyticsProvider.logButtonClicked('err_signInWithEmailAndPassword', 'REGISTER');
         this.userProvider.isRegistering = false;
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error.error.Message || 'Ha ocurrido un error por favor intente más tarde', 'error');
       });
     }).catch(error => {
+      console.error(error);
       this.analyticsProvider.logButtonClicked('err_registerToAPI', 'REGISTER');
       this.userProvider.isRegistering = false;
       this.loadingProvider.dismiss();

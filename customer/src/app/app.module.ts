@@ -155,6 +155,7 @@ import { StoresListComponent } from '../components/storesList/storesList';
 import { SkeletonBoxComponent } from '../components/skeleton/skeletonBox';
 import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 import { PrintProvider } from '../providers/print/print';
+import { PricesProvider } from '../providers/prices/prices';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -423,6 +424,7 @@ export const firebaseConfig = {
     LaunchNavigator,
     DeliSoftProvider,
     PrintProvider,
+    PricesProvider,
     /* import services */
   ],
 })

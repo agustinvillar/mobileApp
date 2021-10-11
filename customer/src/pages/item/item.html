@@ -3,85 +3,66 @@
     <ion-title>añadir plato</ion-title>
   </ion-navbar>
 </ion-header>
-
-<ion-content
-  no-bounce
-  has-bouncing="false"
-  forceOverscroll="false"
-  class="new-design-content"
->
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
   <div class="main-div flex-div">
-    <div
-      *ngIf="hasImage"
-      (click)="viewItemPhoto(item.resizedThumbnail)"
-      [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }"
-      class="main-img-container"
-    >
-      <ion-row
-        [ngStyle]="{'background-image': 'url(' + item.resizedThumbnail + ')'}"
-        class="img-row"
-      >
+    <div *ngIf="hasImage" (click)="viewItemPhoto(item.resizedThumbnail)"
+      [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }" class="main-img-container">
+      <ion-row [ngStyle]="{'background-image': 'url(' + item.resizedThumbnail + ')'}" class="img-row">
       </ion-row>
     </div>
-
     <ion-card class="container-card no-margin-top narrow">
       <!-- main info -->
       <div class="info-container">
         <ion-row>
           <ion-col>
-            <h1>{{ item.name }}</h1>
+            <h1>{{ item.name }}</h1>
           </ion-col>
-          <ion-col
-            *ngIf="!item.discountCalculated"
-            class="item-price unset-grow"
-          >
+          <ion-col *ngIf="!item.discountCalculated" class="item-price unset-grow">
             <span
-              *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)"
-            >
-              ${{ item.price | roundNumberPipe:2 }}
+              *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)">
+              ${{ item.price | number : '1.0-0' }}
             </span>
             <span
-              *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price > item.priceWithDiscount)"
-            >
-              ${{ item.priceWithDiscount | roundNumberPipe:2 }}
+              *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price > item.priceWithDiscount)">
+              <span class="original-price">
+                ${{ item.price | number : '1.0-0' }}
+              </span>
+              ${{ item.priceWithDiscount | number : '1.0-0' }}
             </span>
             <span
-              *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA == item.priceWithDiscountTA)"
-            >
-              ${{ item.priceTA | roundNumberPipe:2 }}
+              *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA == item.priceWithDiscountTA)">
+              ${{ item.priceTA | number : '1.0-0' }}
             </span>
             <span
-              *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA > item.priceWithDiscountTA)"
-            >
-              ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}
+              *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA > item.priceWithDiscountTA)">
+              <span class="original-price">
+                ${{ item.priceTA | number : '1.0-0' }}
+              </span>
+              ${{ item.priceWithDiscountTA | number : '1.0-0' }}
             </span>
             <span
-              *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA == item.priceWithDiscountMarket)"
-            >
-              ${{ item.priceTA }}
+              *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA == item.priceWithDiscountMarket)">
+              ${{ item.priceTA | number : '1.0-0' }}
             </span>
             <span
-              *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA > item.priceWithDiscountMarket)"
-            >
+              *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA > item.priceWithDiscountMarket)">
+              <span class="original-price">
+                ${{ item.priceTA | number : '1.0-0' }}
+              </span>
               ${{ item.priceWithDiscountMarket }}
             </span>
           </ion-col>
-          <ion-col
-            *ngIf="item.discountCalculated"
-            class="item-price unset-grow"
-          >
-            <span> ${{ item.price | roundNumberPipe:2 }} </span>
+          <ion-col *ngIf="item.discountCalculated" class="item-price unset-grow">
+            <span> ${{ item.price | number : '1.0-0' }} </span>
           </ion-col>
         </ion-row>
-
         <ion-row>
           <ion-col>
-            <p class="item-description">{{ item.description }}</p>
+            <p class="item-description">{{ item.description }}</p>
           </ion-col>
         </ion-row>
       </div>
     </ion-card>
-
     <!-- item quantity -->
     <ion-card class="container-card narrow" *ngIf="quantityButtonType">
       <ion-row>
@@ -89,33 +70,18 @@
           <h3>Cantidad</h3>
         </ion-col>
         <ion-col text-end>
-          <quantity-button
-            [type]="quantityButtonType.minus"
-            [(value)]="quantity"
-            [disabled]="quantity === 1"
-            (click)="updatePriceTotal()"
-          ></quantity-button>
-          <span
-            class="quantity"
-            [ngClass]="quantity > 0 ? 'color-primary' : 'color-dark-gray'"
-          >
+          <quantity-button [type]="quantityButtonType.minus" [(value)]="quantity" [disabled]="quantity === 1"
+            (click)="updatePriceTotal()"></quantity-button>
+          <span class="quantity" [ngClass]="quantity > 0 ? 'color-primary' : 'color-dark-gray'">
             {{ quantity }}
           </span>
-          <quantity-button
-            [type]="quantityButtonType.plus"
-            [(value)]="quantity"
-            [disabled]="quantity === 100"
-            (click)="updatePriceTotal()"
-          ></quantity-button>
+          <quantity-button [type]="quantityButtonType.plus" [(value)]="quantity" [disabled]="quantity === 100"
+            (click)="updatePriceTotal()"></quantity-button>
         </ion-col>
       </ion-row>
     </ion-card>
-
     <ng-container *ngIf="itemOptions && itemOptions.length && hasActiveOptions">
-      <ion-card
-        class="container-card narrow"
-        *ngFor="let option of itemOptions, let i = index"
-      >
+      <ion-card class="container-card narrow" *ngFor="let option of itemOptions, let i = index">
         <div class="options-container">
           <ng-container *ngIf="option.active || option.active == undefined">
             <ion-row>
@@ -128,107 +94,69 @@
                 <p>{{ option.description }}</p>
               </ion-col>
             </ion-row>
-
             <div class="bordered-list">
               <ng-container *ngFor="let opt of option.options, let j = index">
                 <ng-container *ngIf="(opt.active || opt.active == undefined)">
                   <!-- options radio -->
-                  <ion-item
-                    *ngIf="!option.selectMultiple"
-                    [(ngModel)]="option.selectedUnique"
-                    radio-group
-                  >
+                  <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.selectedUnique" radio-group>
                     <ion-label>
                       <ion-row>
                         <ion-col class="main-info">
                           {{opt.name}}
-                          <p
-                            *ngIf="opt.description && opt.description !=''"
-                            class="description-text"
-                          >
+                          <p *ngIf="opt.description && opt.description !=''" class="description-text">
                             {{opt.description}}
                           </p>
                         </ion-col>
                         <ion-col *ngIf="opt.price != 0" class="secondary-info">
-                          ${{ opt.price | roundNumberPipe:2 }}
+                          ${{ opt.price | number : '1.0-0' }}
                         </ion-col>
                       </ion-row>
                     </ion-label>
-                    <ion-radio
-                      [value]="{ name:opt.name, price:opt.price, softId:opt.softId }"
-                      (ionSelect)="updatePriceTotal()"
-                    >
+                    <ion-radio [value]="{ name:opt.name, price:opt.price, softId:opt.softId }"
+                      (ionSelect)="updatePriceTotal()">
                     </ion-radio>
                   </ion-item>
-
                   <!-- options quantity -->
-                  <ion-row
-                    *ngIf="option.selectMultiple && option.allowsRepetition"
-                    class="bordered-row"
-                    [ngClass]="opt.qty > 0 ? 'color-primary' : ''"
-                  >
+                  <ion-row *ngIf="option.selectMultiple && option.allowsRepetition" class="bordered-row"
+                    [ngClass]="opt.qty > 0 ? 'color-primary' : ''">
                     <ion-col align-self-center>
                       <p class="main-info">{{opt.name}}</p>
-                      <p
-                        *ngIf="opt.description && opt.description !=''"
-                        class="description-text"
-                      >
+                      <p *ngIf="opt.description && opt.description !=''" class="description-text">
                         {{opt.description}}
                       </p>
                     </ion-col>
-
                     <ion-col class="secondary-info">
                       <p *ngIf="opt.price != 0">
-                        ${{ opt.price | roundNumberPipe:2 }}
+                        ${{ opt.price | number : '1.0-0' }}
                       </p>
                     </ion-col>
-
                     <ion-col *ngIf="quantityButtonType" class="option-quantity">
-                      <quantity-button
-                        [type]="quantityButtonType.minus"
-                        [disabled]="opt.qty === 0"
-                        (click)="removeOption(opt, option)"
-                      ></quantity-button>
-                      <span
-                        class="quantity"
-                        [ngClass]="opt.qty > 0 ? 'color-primary' : 'color-dark-gray'"
-                      >
+                      <quantity-button [type]="quantityButtonType.minus" [disabled]="opt.qty === 0"
+                        (click)="removeOption(opt, option)"></quantity-button>
+                      <span class="quantity" [ngClass]="opt.qty > 0 ? 'color-primary' : 'color-dark-gray'">
                         {{ opt.qty }}
                       </span>
-                      <quantity-button
-                        [type]="quantityButtonType.plus"
-                        [disabled]="!canAddOption(opt, option)"
-                        (click)="addOption(opt, option)"
-                      ></quantity-button>
+                      <quantity-button [type]="quantityButtonType.plus" [disabled]="!canAddOption(opt, option)"
+                        (click)="addOption(opt, option)"></quantity-button>
                     </ion-col>
                   </ion-row>
-
                   <!-- options checkbox -->
-                  <ion-item
-                    *ngIf="option.selectMultiple && !option.allowsRepetition"
-                  >
+                  <ion-item *ngIf="option.selectMultiple && !option.allowsRepetition">
                     <ion-label>
                       <ion-row>
                         <ion-col class="main-info">
                           {{opt.name}}
-                          <p
-                            *ngIf="opt.description && opt.description !=''"
-                            class="description-text"
-                          >
+                          <p *ngIf="opt.description && opt.description !=''" class="description-text">
                             {{opt.description}}
                           </p>
                         </ion-col>
                         <ion-col *ngIf="opt.price != 0" class="secondary-info">
-                          ${{ opt.price | roundNumberPipe:2 }}
+                          ${{ opt.price | number : '1.0-0' }}
                         </ion-col>
                       </ion-row>
                     </ion-label>
-                    <ion-checkbox
-                      color="white"
-                      [(ngModel)]="opt.checked"
-                      (ionChange)="addRemoveToList($event, opt, option)"
-                      item-right
-                    >
+                    <ion-checkbox color="white" [(ngModel)]="opt.checked"
+                      (ionChange)="addRemoveToList($event, opt, option)" item-right>
                     </ion-checkbox>
                   </ion-item>
                 </ng-container>
@@ -238,7 +166,6 @@
         </div>
       </ion-card>
     </ng-container>
-
     <!-- comments -->
     <ion-card class="container-card narrow full-height">
       <ion-row>
@@ -248,39 +175,26 @@
       </ion-row>
       <ion-row>
         <ion-col>
-          <ion-textarea
-            [(ngModel)]="guestComment"
-            placeholder="Podés agregar alguna aclaración sobre tu plato"
-          >
+          <ion-textarea [(ngModel)]="guestComment" placeholder="Podés agregar alguna aclaración sobre tu plato">
           </ion-textarea>
         </ion-col>
       </ion-row>
     </ion-card>
-
-    <ion-card
-      class="container-card"
-      *ngIf="!hasImage"
-      [hidden]="!showRecommended"
-    >
+    <ion-card class="container-card" *ngIf="!hasImage" [hidden]="!showRecommended">
       <ion-row>
         <ion-col>
           <h3>Sugerencias del restaurante</h3>
         </ion-col>
       </ion-row>
-      <recommendedItems
-        [stores]="[store]"
-        [item]="item"
-        [options]="recommendedOptions"
-        (recommendedLoaded)="showRecommended = $event"
-      >
+      <recommendedItems [stores]="[store]" [item]="item" [options]="recommendedOptions"
+        (recommendedLoaded)="showRecommended = $event">
       </recommendedItems>
     </ion-card>
   </div>
 </ion-content>
-
 <ion-footer>
   <button (click)="addCart()" ion-button block>
     añadir plato
-    <span class="button-total">(${{ priceTotal | roundNumberPipe:2}})</span>
+    <span class="button-total">(${{ priceTotal | number : '1.0-0'}})</span>
   </button>
 </ion-footer>
