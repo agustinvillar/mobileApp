@@ -54,12 +54,12 @@
                               <div class="price-base" *ngIf="
                                  (item.priceTA*item.quantity) != priceServ.recalculateSubtotal(item) &&
                                  (item.price*item.quantity) != priceServ.recalculateSubtotal(item)">
-                                 <span *ngIf="item.itemIsTA" class="original-price"> ${{ item.priceTA*item.quantity |
-                                 number : '1.0-0' }}</span>
-                                 <span *ngIf="!item.itemIsTA" class="original-price">${{ item.price*item.quantity |
-                                 number : '1.0-0' }}</span>
+                                 <span *ngIf="item.itemIsTA" class="original-price"> {{ item.priceTA*item.quantity |
+                                 currency:'USD':true:'1.0' }}</span>
+                                 <span *ngIf="!item.itemIsTA" class="original-price">{{ item.price*item.quantity |
+                                 currency:'USD':true:'1.0' }}</span>
                               </div>
-                              ${{ priceServ.recalculateSubtotal(item) | number : '1.0-0'}}
+                              {{ priceServ.recalculateSubtotal(item) | currency:'USD':true:'1.0' }}
                            </ion-col>
                         </ion-row>
                         <ion-row *ngIf="item.options && item.options.length > 0">
@@ -69,7 +69,7 @@
                                     {{option.qty}} x {{ option.name }}
                                  </ion-col>
                                  <ion-col class="item-price">
-                                    ${{ option.price | number : '1.0-0'}}
+                                    {{ option.price | currency:'USD':true:'1.0' }}
                                  </ion-col>
                               </ion-row>
                            </div>
@@ -82,7 +82,7 @@
                <div *ngFor="let extra of opening.extras">
                   <ion-row>
                      <ion-col>{{ extra.name }}</ion-col>
-                     <ion-col class="unset-grow">${{ extra.price | roundNumberPipe:2 }}</ion-col>
+                     <ion-col class="unset-grow">{{ extra.price | currency:'USD':true:'1.0' }}</ion-col>
                   </ion-row>
                </div>
             </div>
@@ -91,27 +91,27 @@
          <div padding-left>
             <ion-row *ngIf="opening.subTotal">
                <ion-col>Subtotal:</ion-col>
-               <ion-col class="unset-grow">${{ opening.subTotal | roundNumberPipe:2 }}</ion-col>
+               <ion-col class="unset-grow">{{ opening.subTotal | currency:'USD':true:'1.0' }}</ion-col>
             </ion-row>
             <ion-row *ngIf="opening.cutleryPriceTotal && opening.cutleryPriceTotal > 0">
-               <ion-col>Costo de cubierto x{{opening.culteryPriceAmount}}:</ion-col>
+               <ion-col>{{opening.culteryPriceAmount}} x Cubierto:</ion-col>
                <ion-col class="unset-grow nowrap">
-                  ${{ opening.cutleryPriceTotal | roundNumberPipe:2 }}
+                  {{ opening.cutleryPriceTotal | currency:'USD':true:'1.0' }}
                </ion-col>
             </ion-row>
             <ion-row *ngIf="opening.artisticCutleryNumber && opening.artisticCutleryNumber > 0">
-               <ion-col>Costo de cubierto artístico x{{opening.artisticCutleryNumber}}:</ion-col>
+               <ion-col>{{opening.artisticCutleryNumber}} x Cubierto artístico </ion-col>
                <ion-col class="unset-grow nowrap">
-                  ${{ opening.artisticCutleryTotal | roundNumberPipe:2 }}
+                  {{ opening.artisticCutleryTotal | currency:'USD':true:'1.0' }}
                </ion-col>
             </ion-row>
             <ion-row *ngIf="opening.propina > 0">
                <ion-col>Propina:</ion-col>
-               <ion-col class="unset-grow">${{ opening.propina | roundNumberPipe:2 }}</ion-col>
+               <ion-col class="unset-grow">{{ opening.propina | currency:'USD':true:'1.0' }}</ion-col>
             </ion-row>
             <ion-row *ngIf="myPayment.surcharge > 0">
                <ion-col>Adicional por servicio:</ion-col>
-               <ion-col class="unset-grow">${{ myPayment.surcharge | roundNumberPipe:2 }}</ion-col>
+               <ion-col class="unset-grow">{{ myPayment.surcharge | currency:'USD':true:'1.0' }}</ion-col>
             </ion-row>
             <ion-row *ngIf="offerCoupon || opening.discountAmmount">
                <ion-col>
@@ -120,16 +120,16 @@
                   <span *ngIf="offerCoupon && offerCoupon.discountPercent"> {{ offerCoupon.discountPercent }}%</span>:
                </ion-col>
                <ion-col class="unset-grow nowrap">
-                  -${{ opening.discountAmmount | roundNumberPipe:2 }}
+                  -{{ opening.discountAmmount | currency:'USD':true:'1.0' }}
                </ion-col>
             </ion-row>
             <ion-row *ngFor="let discount of myPayment.discounts">
                <ion-col>{{ discount.name }}:</ion-col>
-               <ion-col class="unset-grow">-${{ discount.amount | roundNumberPipe:2 }}</ion-col>
+               <ion-col class="unset-grow">-{{ discount.amount | currency:'USD':true:'1.0' }}</ion-col>
             </ion-row>
             <ion-row class="total-row">
                <ion-col class="align-end">TOTAL:</ion-col>
-               <ion-col class="unset-grow">${{ total | roundNumberPipe:2 }}</ion-col>
+               <ion-col class="unset-grow">{{ total | currency:'USD':true:'1.0' }}</ion-col>
             </ion-row>
          </div>
          <div class="small-text unset-grow align-center">

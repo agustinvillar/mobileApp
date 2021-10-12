@@ -156,10 +156,10 @@
                                     (item.priceTA*item.quantity) != priceServ.recalculateSubtotal(item) &&
                                     (item.price*item.quantity) != priceServ.recalculateSubtotal(item)"
                                     >
-                                    <span *ngIf="item.itemIsTA" class="original-price"> ${{ item.priceTA*item.quantity | number : '1.0-0' }}</span>
-                                    <span *ngIf="!item.itemIsTA" class="original-price">${{ item.price*item.quantity | number : '1.0-0' }}</span>
+                                    <span *ngIf="item.itemIsTA" class="original-price"> {{ item.priceTA*item.quantity | currency:'USD':true:'1.0'  }}</span>
+                                    <span *ngIf="!item.itemIsTA" class="original-price">{{ item.price*item.quantity | currency:'USD':true:'1.0'  }}</span>
                                  </div>
-                                 ${{ priceServ.recalculateSubtotal(item) | number : '1.0-0'}}
+                                 {{ priceServ.recalculateSubtotal(item) | currency:'USD':true:'1.0' }}
                               </ion-col>
                            </ion-row>
                            <ion-row *ngIf="item.options && item.options.length > 0">
@@ -169,7 +169,7 @@
                                        {{option.qty}} x {{ option.name }}
                                     </ion-col>
                                     <ion-col class="item-price">
-                                       ${{ option.price | number : '1.0-0'}}
+                                       {{ option.price | currency:'USD':true:'1.0' }}
                                     </ion-col>
                                  </ion-row>
                               </div>
@@ -189,7 +189,7 @@
                   class="align-end"
                   *ngIf="moroseDebt && tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal> 0"
                   >
-                  ${{ tableOpening.cutleryPriceTotal | number : '1.0-0' }}
+                  {{ tableOpening.cutleryPriceTotal | currency:'USD':true:'1.0'  }}
                </ion-col>
                <ion-col
                   *ngIf="moroseDebt && tableOpening.artisticCutleryTotal && tableOpening.artisticCutleryTotal> 0"
@@ -200,7 +200,7 @@
                   class="align-end"
                   *ngIf="moroseDebt && tableOpening.artisticCutleryTotal && tableOpening.artisticCutleryTotal> 0"
                   >
-                  ${{ tableOpening.artisticCutleryTotal | number : '1.0-0' }}
+                  {{ tableOpening.artisticCutleryTotal | currency:'USD':true:'1.0'  }}
                </ion-col>
             </ion-row>
             <div *ngIf="moroseDebt">
@@ -212,7 +212,7 @@
             <div *ngIf="this.surchargeEnabled">
                <ion-row>
                   <ion-col>Adicional por servicio</ion-col>
-                  <ion-col class="unset-grow">${{ this.surcharge | number : '1.0-0' }}</ion-col>
+                  <ion-col class="unset-grow">{{ this.surcharge | currency:'USD':true:'1.0'  }}</ion-col>
                </ion-row>
             </div>
             <div *ngIf="this.loadingDiscounts" class="content-margin">
@@ -230,7 +230,7 @@
             <div *ngIf="this.discounts">
                <ion-row *ngFor="let discount of this.discounts">
                   <ion-col>{{discount.Name}}</ion-col>
-                  <ion-col class="unset-grow">-${{ discount.Amount | number : '1.0-0'}}</ion-col>
+                  <ion-col class="unset-grow">-{{ discount.Amount | currency:'USD':true:'1.0' }}</ion-col>
                </ion-row>
             </div>
          </div>
@@ -245,8 +245,8 @@
    <button *ngIf="moroseDebt" ion-button block (click)="payDebt()">
    pagar deuda
    <span class="button-total"
-      >(${{totalToPay - this.totalDiscounts() + surcharge | number : '1.0-0' }})</span
+      >({{totalToPay - this.totalDiscounts() + surcharge | currency:'USD':true:'1.0'  }})</span
       >
-   <span class="button-total">(${{totalDebt | number : '1.0-0'}})</span>
+   <span class="button-total">({{totalDebt | currency:'USD':true:'1.0' }})</span>
    </button>
 </ion-footer>
