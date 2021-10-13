@@ -219,26 +219,34 @@ export class MyApp {
   async initApp() {
     await this.platform.ready();
 
-    this.firebaseAnalytics.logEvent('mn_app_loaded', { loaded: true });
 
-    if (this.mobileAccessibility) {
-      this.mobileAccessibility.usePreferredTextZoom(false);
-    }
-    this.platform.registerBackButtonAction(() => {
-      if (this.nav.canGoBack()) {
-        this.nav.pop();
+    if (this.platform.is('cordova')) {
+
+      this.firebaseAnalytics.logEvent('mn_app_loaded', { loaded: true });
+
+      if (this.mobileAccessibility) {
+        this.mobileAccessibility.usePreferredTextZoom(false);
       }
-    });
-    this.checkVersionCompatibility();
-    this.networkProvider.initializeNetwork();
-    this.checkLocationEventSub();
-    this.checkLocationPermission();
-    this.startLocationInterval();
-    this.settingsProvider.serverStatus();
-    Keyboard.disableScroll(false);
-    this.nav.swipeBackEnabled = false;
-    this.setSubscriptions();
-    this.statusBar.styleDefault();
+
+      this.platform.registerBackButtonAction(() => {
+        if (this.nav.canGoBack()) {
+          this.nav.pop();
+        }
+      });
+
+      this.checkVersionCompatibility();
+      this.networkProvider.initializeNetwork();
+      this.checkLocationEventSub();
+      this.checkLocationPermission();
+      this.startLocationInterval();
+      this.settingsProvider.serverStatus();
+      Keyboard.disableScroll(false);
+      this.nav.swipeBackEnabled = false;
+      this.setSubscriptions();
+      this.statusBar.styleDefault();
+
+    }
+
     // check for auth status
     this.firstLoad = true;
     this.firstLoadCheck = true;
@@ -435,10 +443,12 @@ export class MyApp {
             this.fcm.getToken(authData.uid);
             this.userProvider.setCurrentUser(user);
             this.getCurrentCity(user);
+            if(this.platform.is('cordova')){
             this.userProvider.updateCurrentDevice(
               this.device.manufacturer,
               this.device.model
             );
+            }
 
             if (this.firstLoadCheck) {
               this.subscription = this.storeProvider.storesSubject.subscribe(
@@ -632,18 +642,20 @@ export class MyApp {
   }
 
   async setUserLocationData(user: User) {
-    await this.userProvider.updateUserPosition();
-    const { lat, long } = this.userProvider.getCurrentUser();
-    const result: NativeGeocoderReverseResult[] =
-      await this.nativeGeocoder.reverseGeocode(lat, long);
-    user.currentCity = result[0].locality;
-    user.currentDepartment = result[0].administrativeArea;
-    this.userProvider.updateCurrentCity(
-      lat,
-      long,
-      user.currentCity,
-      user.currentDepartment
-    );
+    if (this.platform.is('cordova')) {
+      await this.userProvider.updateUserPosition();
+      const { lat, long } = this.userProvider.getCurrentUser();
+      const result: NativeGeocoderReverseResult[] =
+        await this.nativeGeocoder.reverseGeocode(lat, long);
+      user.currentCity = result[0].locality;
+      user.currentDepartment = result[0].administrativeArea;
+      this.userProvider.updateCurrentCity(
+        lat,
+        long,
+        user.currentCity,
+        user.currentDepartment
+      );
+    }
   }
 
   async checkVersionCompatibility() {
@@ -708,12 +720,16 @@ export class MyApp {
     let menu = this.menuCtrl.get('myMenu');
     menu.swipeEnable(true);
     this.platform.ready().then(() => {
-      Keyboard.disableScroll(false);
+      if (this.platform.is('cordova')) {
+        Keyboard.disableScroll(false);
+      }
     });
   }
   ionViewWillLeave() {
     this.platform.ready().then(() => {
-      Keyboard.disableScroll(false);
+      if (this.platform.is('cordova')) {
+        Keyboard.disableScroll(false);
+      }
     });
   }
   startLocationInterval() {
@@ -917,7 +933,7 @@ export class MyApp {
                   !openedTable.cashPaymentConfirmed &&
                   (!this.navCtrl.getActive() ||
                     this.navCtrl.getActive().component !==
-                      CloseTableCheckoutPage)
+                    CloseTableCheckoutPage)
                 ) {
                   this.nav.insertPages(0, [
                     {
@@ -987,7 +1003,7 @@ export class MyApp {
     );
   }
   initializeFirebase() {
-    if (!this.platform.is('core')) {
+    if (this.platform.is('cordova')) {
       this.firebase.subscribe('all');
       this.platform.is('android')
         ? this.initializeFirebaseAndroid()
@@ -996,8 +1012,8 @@ export class MyApp {
   }
 
   initializeFirebaseAndroid() {
-    this.firebase.getToken().then((token) => {});
-    this.firebase.onTokenRefresh().subscribe((token) => {});
+    this.firebase.getToken().then((token) => { });
+    this.firebase.onTokenRefresh().subscribe((token) => { });
     this.subscribeToPushNotifications();
   }
 
@@ -1007,8 +1023,8 @@ export class MyApp {
         this.firebase
           .grantPermission()
           .then(() => {
-            this.firebase.getToken().then((token) => {});
-            this.firebase.onTokenRefresh().subscribe((token) => {});
+            this.firebase.getToken().then((token) => { });
+            this.firebase.onTokenRefresh().subscribe((token) => { });
             this.subscribeToPushNotifications();
           })
           .catch((e) => {

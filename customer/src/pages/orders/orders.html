@@ -228,46 +228,43 @@
         >
           <ion-item *ngFor="let item of order.items">
             <ion-row class="text-bold">
-              <ion-col>{{ item.name }}</ion-col>
-              <ion-col *ngIf="item.quantity>1" class="unset-grow">
-                <span>{{ item.quantity }}x</span>
-              </ion-col>
+              <ion-col>{{ item.quantity }} x {{ item.name }}</ion-col>
               <ion-col class="unset-grow">
                 <span
                   *ngIf="
                 (orderFilter == filters.restaurant || (isTable || isBooking)) && item.price == item.priceWithDiscount
                   "
                 >
-                  {{ item.price | currency:'USD':true:'1.0'  }}
+                  {{ item.price | currency:'USD':'symbol':'1.0'  }}
                 </span>
                 <span
                   *ngIf="
                   (orderFilter == filters.restaurant || (isTable || isBooking)) && item.price > item.priceWithDiscount
                   "
                 >
-                  {{ item.priceWithDiscount | currency:'USD':true:'1.0'  }}
+                  {{ item.priceWithDiscount | currency:'USD':'symbol':'1.0'  }}
                 </span>
                 <span
                   *ngIf="
                     (orderFilter == filters.takeAway && (!isTable && !isBooking)) && item.priceTA == item.priceWithDiscountTA
                   "
                 >
-                  {{ item.priceTA | currency:'USD':true:'1.0'  }}
+                  {{ item.priceTA | currency:'USD':'symbol':'1.0'  }}
                 </span>
                 <span
                   *ngIf="
                 (orderFilter == filters.takeAway && (!isTable && !isBooking)) && item.priceTA > item.priceWithDiscountTA
                   "
                 >
-                  {{ item.priceWithDiscountTA | currency:'USD':true:'1.0'  }}
+                  {{ item.priceWithDiscountTA | currency:'USD':'symbol':'1.0'  }}
                 </span>
               </ion-col>
             </ion-row>
             <div margin-left>
               <ion-row *ngFor="let option of item.options">
-                <ion-col class="text-bold">{{ option.name }}</ion-col>
+                <ion-col class="text-bold">{{ option.quantity }} x {{ option.name }}</ion-col>
                 <ion-col class="unset-grow" *ngIf="option.price != 0"
-                  >{{ option.price | currency:'USD':true:'1.0'  }}</ion-col
+                  >{{ option.price | currency:'USD':'symbol':'1.0'  }}</ion-col
                 >
               </ion-row>
             </div>
@@ -277,7 +274,7 @@
             <ion-row class="text-bold">
               <ion-col>{{ extra.name }}</ion-col>
               <ion-col class="unset-grow" *ngIf="extra.price > 0"
-                >{{ extra.price | currency:'USD':true:'1.0'  }}</ion-col
+                >{{ extra.price | currency:'USD':'symbol':'1.0'  }}</ion-col
               >
             </ion-row>
           </ion-item>
@@ -286,7 +283,7 @@
             <ion-row class="text-bold">
               <ion-col>Adicional por servicio</ion-col>
               <ion-col class="unset-grow"
-                >{{ order.surcharge | currency:'USD':true:'1.0'  }}</ion-col
+                >{{ order.surcharge | currency:'USD':'symbol':'1.0'  }}</ion-col
               >
             </ion-row>
           </ion-item>
@@ -297,7 +294,7 @@
               <ion-row class="text-bold">
                 <ion-col>{{ discount.name }}</ion-col>
                 <ion-col class="unset-grow"
-                  >-{{ discount.amount | currency:'USD':true:'1.0'  }}</ion-col
+                  >-{{ discount.amount | currency:'USD':'symbol':'1.0'  }}</ion-col
                 >
               </ion-row>
             </div>
@@ -306,7 +303,7 @@
             <ion-row class="text-bold">
               <ion-col>Cupón {{ order.couponDiscount.code }}</ion-col>
               <ion-col class="unset-grow"
-                >-{{ order.couponDiscount.amount | currency:'USD':true:'1.0' 
+                >-{{ order.couponDiscount.amount | currency:'USD':'symbol':'1.0' 
                 }}</ion-col
               >
             </ion-row>
@@ -320,7 +317,7 @@
               </ion-badge>
             </ion-col>
             <ion-col class="item-total">
-              Total: {{ order.total | currency:'USD':true:'1.0'  }}
+              Total: {{ order.total | currency:'USD':'symbol':'1.0'  }}
             </ion-col>
           </ion-row>
           <ion-row>

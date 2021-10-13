@@ -32,7 +32,8 @@ page-modalreceiptdetails {
       padding: 0.5rem 0;
       ion-col {
         white-space: normal;
-        padding: 0 5px;
+    padding: 0 5px;
+    font-size: 1.5rem;
       }
     }
     .dashed-divider {
@@ -71,6 +72,7 @@ page-modalreceiptdetails {
     background-color: #f8f8f8;
     margin-top: 0;
     margin-bottom: 10px;
+    padding-left: 0px!important;
   }
   .item-md.item-block .item-inner {
     padding-right: 8px;
@@ -82,7 +84,13 @@ page-modalreceiptdetails {
       padding-left: 0px!important;
     }
   }
-  .item-price{
+  .item-price, .text-price{
     text-align: right;
+    padding: 0px!important;
   }
+
+
+  .label-md {
+    margin: 13px 0 13px 0;
+}
 }

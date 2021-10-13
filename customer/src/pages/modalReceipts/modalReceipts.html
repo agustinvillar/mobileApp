@@ -52,9 +52,9 @@
             <ion-col class="link-lg">
               <span (tap)="seeReceipt(payment)">ver recibo</span>
             </ion-col>
-            <ion-col *ngIf="!payment.tableOpening" class="item-total">Total: {{payment.totalToPay | currency:'USD':true:'1.0'  }}</ion-col>
+            <ion-col *ngIf="!payment.tableOpening" class="item-total">Total: {{payment.totalToPay | currency:'USD':'symbol':'1.0'  }}</ion-col>
             <ion-col *ngIf="payment.tableOpening" class="item-total">Total:
-              {{(payment.tableOpening.totalPaidByClient ? payment.tableOpening.totalPaidByClient : payment.tableOpening.totalToPay) | currency:'USD':true:'1.0'  }}</ion-col>
+              {{(payment.tableOpening.totalPaidByClient ? payment.tableOpening.totalPaidByClient : payment.tableOpening.totalToPay) | currency:'USD':'symbol':'1.0'  }}</ion-col>
           </ion-row>
         </div>
       </ion-card>

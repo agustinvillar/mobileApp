@@ -665,13 +665,13 @@
                   <ion-col
                     [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
                   >
-                    {{item.price | currency:'USD':true:'1.0'  }}
+                    {{item.price | currency:'USD':'symbol':'1.0'  }}
                   </ion-col>
                   <ion-col
                     class="item-price"
                     *ngIf="item.price > item.priceWithDiscount"
                   >
-                    {{item.priceWithDiscount | currency:'USD':true:'1.0'  }}
+                    {{item.priceWithDiscount | currency:'USD':'symbol':'1.0'  }}
                   </ion-col>
                 </ng-container>
                 <ng-container *ngIf="navigation == 0">
@@ -679,13 +679,13 @@
                     *ngIf="!store.notShowPriceBooking"
                     [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
                   >
-                    {{item.price | currency:'USD':true:'1.0'  }}
+                    {{item.price | currency:'USD':'symbol':'1.0'  }}
                   </ion-col>
                   <ion-col
                     class="item-price"
                     *ngIf="!store.notShowPriceBooking && item.price > item.priceWithDiscount"
                   >
-                    {{item.priceWithDiscount | currency:'USD':true:'1.0'  }}
+                    {{item.priceWithDiscount | currency:'USD':'symbol':'1.0'  }}
                   </ion-col>
                 </ng-container>
               </ion-row>
@@ -730,25 +730,25 @@
                             *ngIf="!item.priceTA || item.priceTA<=0"
                             [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
                           >
-                            {{item.price | currency:'USD':true:'1.0' }}
+                            {{item.price | currency:'USD':'symbol':'1.0' }}
                           </ion-col>
                           <ion-col
                             *ngIf="item.priceTA && item.priceTA>0"
                             [ngClass]="item.priceTA > item.priceWithDiscountTA ? 'item-original-price' : 'item-price'"
                           >
-                            {{item.priceTA | currency:'USD':true:'1.0' }}
+                            {{item.priceTA | currency:'USD':'symbol':'1.0' }}
                           </ion-col>
                           <ion-col
                             class="item-price"
                             *ngIf="item.price > item.priceWithDiscount && (!item.priceTA || item.priceTA<=0)"
                           >
-                            {{item.priceWithDiscount | currency:'USD':true:'1.0' }}
+                            {{item.priceWithDiscount | currency:'USD':'symbol':'1.0' }}
                           </ion-col>
                           <ion-col
                             class="item-price"
                             *ngIf="item.priceTA > item.priceWithDiscountTA && (item.priceTA && item.priceTA > 0)"
                           >
-                            {{item.priceWithDiscountTA | currency:'USD':true:'1.0' }}
+                            {{item.priceWithDiscountTA | currency:'USD':'symbol':'1.0' }}
                           </ion-col>
                         </ion-row>
                       </div>
@@ -797,13 +797,13 @@
                             *ngIf="item.priceTA && item.priceTA>0"
                             [ngClass]="item.priceTA > item.priceWithDiscountMarket ? 'item-original-price' : 'item-price'"
                           >
-                            {{item.priceTA | currency:'USD':true:'1.0'  }}
+                            {{item.priceTA | currency:'USD':'symbol':'1.0'  }}
                           </ion-col>
                           <ion-col
                             class="item-price"
                             *ngIf="item.priceTA > item.priceWithDiscountMarket && (item.priceTA && item.priceTA > 0)"
                           >
-                            {{item.priceWithDiscountMarket | currency:'USD':true:'1.0' }}
+                            {{item.priceWithDiscountMarket | currency:'USD':'symbol':'1.0' }}
                           </ion-col>
                         </ion-row>
                       </div>

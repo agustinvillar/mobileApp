@@ -64,13 +64,13 @@
                       {{ item.name }}
                     </ion-col>
                     <ion-col class="unset-grow">
-                      {{ item.price | currency:'USD':true:'1.0' }}
+                      {{ item.price | currency:'USD':'symbol':'1.0' }}
                     </ion-col>
                   </ion-row>
                   <div margin-left>
                     <ion-row *ngFor="let option of item.options">
-                      <ion-col>{{ option.name }}</ion-col>
-                      <ion-col class="unset-grow" *ngIf="option.price != 0">{{ option.price | currency:'USD':true:'1.0' }}</ion-col>
+                      <ion-col>{{option.qty}} x {{ option.name }}</ion-col>
+                      <ion-col class="unset-grow" *ngIf="option.price != 0">{{ option.price | currency:'USD':'symbol':'1.0' }}</ion-col>
                     </ion-row>
                   </div>
                 </ion-item>
@@ -80,7 +80,7 @@
                   <ion-col class="card-badge-container">
                     <ion-badge [ngClass]="'background-'+order.status">{{ order.status }}</ion-badge>
                   </ion-col>
-                  <ion-col class="item-total">Total: {{ order.total | currency:'USD':true:'1.0'  }}</ion-col>
+                  <ion-col class="item-total">Total: {{ order.total | currency:'USD':'symbol':'1.0'  }}</ion-col>
                 </ion-row>
               </div>
             </ion-item>

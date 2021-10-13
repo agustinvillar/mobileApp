@@ -205,7 +205,9 @@ export class AboutPage {
     if (this.infoFilter == this.filters.info) {
       this.initializeMap();
     }
-    Keyboard.disableScroll(false);
+    if(this.platform.is('cordova')){
+      Keyboard.disableScroll(false);
+    }
   }
 
   ionViewDidEnter() {
