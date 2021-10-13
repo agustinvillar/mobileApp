@@ -53,7 +53,7 @@
       <ion-item *ngFor="let card of this.cards">
         <ion-avatar item-start
           ><img
-            [src]="card.PaymentMethod.SecureThumbnail"
+          [src]="getIconCard(card.PaymentMethod.Name)"
             style="border-radius: 0%; height: 100%; margin-top: 10px"
           />
         </ion-avatar>

@@ -16,7 +16,7 @@
       <ion-list no-lines class="form-list">
         <ion-item>
           <ion-avatar item-start>
-            <img [src]="this.card.PaymentMethod.SecureThumbnail" />
+            <img [src]="getIconCard(card.PaymentMethod.Name)">
           </ion-avatar>
           <ion-label>
             <h3>

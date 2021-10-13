@@ -108,4 +108,11 @@ export class PayGeoPayPage extends PayPage {
   goBack(): void {
     this.navCtrl.pop();
   }
+
+  getIconCard(name: string){
+    if(name===''){
+      return `assets/img/cards/unknown.svg`;
+    }
+    return `assets/img/cards/${name.toLocaleLowerCase().replace(/\s+/g, '')}.svg`;
+  }
 }

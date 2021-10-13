@@ -98,7 +98,7 @@
           class="background-primary"
         >
           <ion-item>
-            Reserva para el {{ order.orderDate | datePipe: 'DD-MM-YYYY HH:mm' }}
+            Reserva para el {{ order.orderDate | datePipe: 'DD-MM-YYYY HH:mm:ss' }}
             <img
               *ngIf="order.canDelete"
               src="assets/icon/trash_white_icon.svg"
@@ -260,10 +260,10 @@
                 </span>
               </ion-col>
             </ion-row>
-            <div margin-left>
+            <div>
               <ion-row *ngFor="let option of item.options">
-                <ion-col class="text-bold">{{ option.quantity }} x {{ option.name }}</ion-col>
-                <ion-col class="unset-grow" *ngIf="option.price != 0"
+                <ion-col class="text-bold">{{option.qty}} x {{ option.name }}</ion-col>
+                <ion-col class="unset-grow text-bold" *ngIf="option.price > 0"
                   >{{ option.price | currency:'USD':'symbol':'1.0'  }}</ion-col
                 >
               </ion-row>
@@ -326,10 +326,9 @@
             </ion-col>
             <ion-col
               *ngIf="!order.paidBy && hasReceipt(order)"
-              (tap)="seeReceipt(order)"
               class="link-lg receipt-center"
             >
-              ver recibo
+              <button (click)="seeReceipt(order)">ver recibo</button>
             </ion-col>
             <button
               ion-button

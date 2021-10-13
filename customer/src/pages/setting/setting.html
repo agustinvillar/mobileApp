@@ -111,7 +111,7 @@
           <ion-list *ngIf="this.cards.length > 0" class="list-no-border margin-top">
             <ion-item *ngFor="let card of this.cards">
               <ion-avatar item-start>
-                <img [src]="card.PaymentMethod.SecureThumbnail">
+                <img [src]="getIconCard(card.PaymentMethod.Name)">
               </ion-avatar>
               <ion-label>
                 <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>

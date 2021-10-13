@@ -1079,4 +1079,11 @@ export class CloseTableCheckoutPage {
     this.logProvider.logErrors(error);
     this.logProvider.sendErrorViaEmail(error);
   }
+
+  getIconCard(name: string){
+    if(name===''){
+      return `assets/img/cards/unknown.png`;
+    }
+    return `assets/img/cards/${name.toLocaleLowerCase()}.png`;
+  }
 }
