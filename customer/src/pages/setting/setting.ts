@@ -35,6 +35,7 @@ import {
   ERROR_CARD_REMOVAL,
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 
 @Component({
   selector: 'page-setting',
@@ -67,7 +68,8 @@ export class SettingPage {
     private swalProvider: SwalProvider,
     public paymentProvider: PaymentProvider,
     public commonCodeProvider: CommonCodeProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider,
+    public creditCard: CreditCardProvider
   ) {
     this.events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu');
@@ -348,13 +350,5 @@ export class SettingPage {
     this.events.publish('user:logout');
   }
 
-  getIconCard(name: string){
-    if(name===''){
-      return `assets/img/cards/unknown.svg`;
-    }
-    return `assets/img/cards/${name.toLocaleLowerCase().replace(/\s+/g, '')}.svg`;
-  }
-
-  
 
 }

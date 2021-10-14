@@ -49,6 +49,7 @@ import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { DeliSoftProvider } from '../../providers/deliSoft/delisoft';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { PricesProvider } from '../../providers/prices/prices';
+import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 
 
 @Component({
@@ -125,7 +126,8 @@ export class PayTACheckoutPage {
     private appRateProvider: ApprateProvider,
     public offerCuponProvider: OfferCuponProvider,
     public deliSoftProvider: DeliSoftProvider,
-    public priceServ: PricesProvider
+    public priceServ: PricesProvider,
+    public creditCard: CreditCardProvider
   ) {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -918,10 +920,5 @@ export class PayTACheckoutPage {
     this.loadingProvider.dismiss();
   }
 
-  getIconCard(name: string){
-    if(name===''){
-      return `assets/img/cards/unknown.svg`;
-    }
-    return `assets/img/cards/${name.toLocaleLowerCase().replace(/\s+/g, '')}.svg`;
-  }
+
 }

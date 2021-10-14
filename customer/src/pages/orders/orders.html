@@ -99,6 +99,7 @@
         >
           <ion-item>
             Reserva para el {{ order.orderDate | datePipe: 'DD-MM-YYYY HH:mm:ss' }}
+           
             <img
               *ngIf="order.canDelete"
               src="assets/icon/trash_white_icon.svg"
@@ -205,6 +206,7 @@
               </ion-col>
               <ion-col *ngIf="orderFilter == filters.takeAway"
                 >{{ order.madeAt | datePipe: 'DD-MM-YYYY HH:mm:ss' }}
+                {{order.tableOpeningId}}
               </ion-col>
             </ion-row>
             <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
@@ -326,9 +328,10 @@
             </ion-col>
             <ion-col
               *ngIf="!order.paidBy && hasReceipt(order)"
+              (tap)="seeReceipt(order)"
               class="link-lg receipt-center"
             >
-              <button (click)="seeReceipt(order)">ver recibo</button>
+              ver recibo
             </ion-col>
             <button
               ion-button

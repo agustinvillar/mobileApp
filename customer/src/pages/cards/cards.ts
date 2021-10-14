@@ -117,10 +117,4 @@ export class CardsPage {
     });
   }
 
-  getIconCard(name: string){
-    if(name===''){
-      return `assets/img/cards/unknown.svg`;
-    }
-    return `assets/img/cards/${name.toLocaleLowerCase().replace(/\s+/g, '')}.svg`;
-  }
 }

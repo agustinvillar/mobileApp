@@ -38,7 +38,7 @@
               <div *ngFor="let card of this.cards">
                  <ion-item>
                     <ion-avatar item-start>
-                       <img [src]="getIconCard(card.PaymentMethod.Name)">
+                       <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
                     </ion-avatar>
                     <ion-label>
                        <h3>

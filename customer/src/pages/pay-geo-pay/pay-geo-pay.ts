@@ -4,6 +4,8 @@ import { ViewController, NavParams, NavController } from 'ionic-angular';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { PayPage } from '../abstracts/payment';
 import { Card } from '../../models/card';
+import { CreditCardProvider } from '../../providers/creditCards/creditCards';
+
 import {
   FormGroup,
   FormBuilder,
@@ -33,7 +35,8 @@ export class PayGeoPayPage extends PayPage {
     private geopay: GeoPayProvider,
     public formBuilder: FormBuilder,
     public logProvider: LogProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider,
+    public creditCard: CreditCardProvider
   ) {
     super(loadingProvider, viewCtrl, navParams);
 
@@ -109,10 +112,5 @@ export class PayGeoPayPage extends PayPage {
     this.navCtrl.pop();
   }
 
-  getIconCard(name: string){
-    if(name===''){
-      return `assets/img/cards/unknown.svg`;
-    }
-    return `assets/img/cards/${name.toLocaleLowerCase().replace(/\s+/g, '')}.svg`;
-  }
+
 }
