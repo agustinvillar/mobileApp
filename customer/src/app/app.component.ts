@@ -443,11 +443,11 @@ export class MyApp {
             this.fcm.getToken(authData.uid);
             this.userProvider.setCurrentUser(user);
             this.getCurrentCity(user);
-            if(this.platform.is('cordova')){
-            this.userProvider.updateCurrentDevice(
-              this.device.manufacturer,
-              this.device.model
-            );
+            if (this.platform.is('cordova')) {
+              this.userProvider.updateCurrentDevice(
+                this.device.manufacturer,
+                this.device.model
+              );
             }
 
             if (this.firstLoadCheck) {
@@ -1012,54 +1012,56 @@ export class MyApp {
   }
 
   initializeFirebaseAndroid() {
-    this.firebase.getToken().then((token) => { });
-    this.firebase.onTokenRefresh().subscribe((token) => { });
-    this.subscribeToPushNotifications();
+    this.firebase.getToken().then(() => {
+      this.subscribeToPushNotifications();
+    });
+
+
   }
 
   initializeFirebaseIOS() {
-    this.firebase.hasPermission().then((permission) => {
-      if (!permission.isEnabled) {
-        this.firebase
-          .grantPermission()
-          .then(() => {
-            this.firebase.getToken().then((token) => { });
-            this.firebase.onTokenRefresh().subscribe((token) => { });
-            this.subscribeToPushNotifications();
-          })
-          .catch((e) => {
-            this.analyticsProvider.logButtonClicked(
-              'err_initializeFirebaseIOS',
-              'APP_COMPONENTS'
-            );
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: 'App Component',
-              function: 'initializeFirebaseIOS',
-              module: 'mobileApp',
-            };
-            this.logProvider.addError(error);
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-          });
-      }
-    });
+
+    this.firebase
+      .grantPermission()
+      .then(() => {
+        
+        this.firebase.getToken().then(() => {
+          this.subscribeToPushNotifications();
+        });
+
+      })
+      .catch((e) => {
+        this.analyticsProvider.logButtonClicked(
+          'err_initializeFirebaseIOS',
+          'APP_COMPONENTS'
+        );
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: 'App Component',
+          function: 'initializeFirebaseIOS',
+          module: 'mobileApp',
+        };
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      });
+
   }
 
   subscribeToPushNotifications() {
+
+    this.firebase.onTokenRefresh().subscribe((token) => {
+      console.log(`The new token is ${token}`);
+    });
+
     this.firebase.onNotificationOpen().subscribe((response) => {
-      if (response.tap) {
-        //Received while app in background (this should be the callback when a system notification is tapped)
-        //This is empty for our app since we just needed the notification to open the app
-      } else {
-        //received while app in foreground (show a toast)
-        let toast = this.toastCtrl.create({
-          message: response.body,
-          duration: 3000,
-        });
-        toast.present();
-      }
+      //received while app in foreground (show a toast)
+      let toast = this.toastCtrl.create({
+        message: response.body,
+        duration: 3000,
+      });
+      toast.present();
     });
   }
 
