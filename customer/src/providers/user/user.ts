@@ -32,7 +32,7 @@ import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
-import { Facebook } from '@ionic-native/facebook';
+import { Facebook } from '@ionic-native/facebook/ngx';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { OfferCuponProvider } from '../offerCupon/offerCupon';
