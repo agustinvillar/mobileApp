@@ -29,6 +29,7 @@ export class StoresListComponent {
   }
 
   getStoreHighestDiscount() {
+    console.log(this.stores);
     for (let i = 0; i < this.stores.length; i++) {
       const store = this.stores[i];
       let highestDiscount = {
