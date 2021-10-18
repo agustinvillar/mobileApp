@@ -10,3 +10,7 @@ customer/.sourcemaps/main.js.map
 customer/.sourcemaps/main.js.map
 *.jks
 .vscode
+.vs/ProjectSettings.json
+.vs/slnx.sqlite
+.vs/VSWorkspaceState.json
+.vs/mobileApp/v16/.suo
