@@ -56,15 +56,15 @@ page-modalreceiptdetails {
   .price-base {
     position: absolute;
     float: right;
-    right: 15vw;
+    right: 11vw;
     .original-price {
       color: #979797;
-    text-align: right;
-    width: 100%;
-    font-size: 1.25rem;
-    line-height: 1.9rem;
-    float: right;
-    text-decoration: line-through;
+      text-align: right;
+      width: 100%;
+      font-size: 1.25rem;
+      line-height: 1.7rem;
+      float: right;
+      text-decoration: line-through;
     }
   }
   .item-md{

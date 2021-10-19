@@ -356,6 +356,7 @@ page-about {
     flex-grow: unset;
     color: $tunned-gray;
     font-weight: normal;
+    line-height: 7.3vw;
     font-size: 1.3rem;
     text-decoration: line-through;
   }
@@ -364,7 +365,8 @@ page-about {
       font-size: 1.3rem;
     }
     .item-original-price {
-      font-size: 1.2rem;
+      font-size: 1.4rem;
+      
     }
   }
   simple-chip {
