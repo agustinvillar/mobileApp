@@ -1,5 +1,5 @@
-import {Injectable} from '@angular/core';
-import {Platform, ToastController} from "ionic-angular";
+import { Injectable } from '@angular/core';
+import { Platform, ToastController } from "ionic-angular";
 import { LogProvider } from './log/log';
 import { UserProvider } from './user/user';
 import { GeneralProvider } from './API/general/general';
@@ -8,31 +8,32 @@ import { User } from '../models/user';
 @Injectable()
 export class MessagingProvider {
 
- public user: User;
- public firebase;
+  public user: User;
+  public firebase;
 
   constructor(
     public platform: Platform,
-    public logProvider:LogProvider, 
-    public userProvider:UserProvider, 
+    public logProvider: LogProvider,
+    public userProvider: UserProvider,
     public toastCtrl: ToastController,
     public generalProvider: GeneralProvider) {
 
-      this.platform.ready().then(() => {
-        this.firebase = (<any>window).FirebasePlugin;
-      });
+    this.platform.ready().then(() => {
+      this.firebase = (<any>window).FirebasePlugin;
+    });
   }
 
   initializeFirebase() {
+    if (this.platform.is('cordova')) {
       this.firebase.subscribe("all");
       this.platform.is('android') ? this.getTokenFirebase() : this.initializeFirebaseIOS();
+    }
   }
 
 
-  getTokenFirebase(){
+  getTokenFirebase() {
 
-    this.firebase.getToken((token)=> {
-      console.log(token);
+    this.firebase.getToken(() => {
       this.subscribeToPushNotifications();
     });
 
@@ -47,7 +48,7 @@ export class MessagingProvider {
             this.getTokenFirebase();
           })
           .catch((e) => {
-           console.error(e);
+            console.error(e);
           });
       } else {
         this.getTokenFirebase();
@@ -58,7 +59,6 @@ export class MessagingProvider {
 
   subscribeToPushNotifications() {
     this.firebase.onMessageReceived((response) => {
-      console.log(response);
       //received while app in foreground (show a toast)
       let toast = this.toastCtrl.create({
         message: response.body,
