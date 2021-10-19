@@ -1,94 +1,70 @@
 import {Injectable} from '@angular/core';
-// import {ApiService} from './api.service';
-import {Firebase} from "@ionic-native/firebase";
-import {Platform} from "ionic-angular";
+import {Platform, ToastController} from "ionic-angular";
 import { LogProvider } from './log/log';
 import { UserProvider } from './user/user';
 import { GeneralProvider } from './API/general/general';
 import { User } from '../models/user';
-import { ErrorLog } from '../models/ErrorLog';
 
 @Injectable()
 export class MessagingProvider {
 
- userUid: any;
- user: User;
+ public user: User;
+ public firebase;
 
-  constructor(private firebase: Firebase,
-              public platform: Platform,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider) {
+  constructor(
+    public platform: Platform,
+    public logProvider:LogProvider, 
+    public userProvider:UserProvider, 
+    public toastCtrl: ToastController,
+    public generalProvider: GeneralProvider) {
+
+      this.platform.ready().then(() => {
+        this.firebase = (<any>window).FirebasePlugin;
+      });
   }
 
-  initializeFirebase(userUid) {
-    this.userUid = userUid;
-    if (!this.platform.is("core")) {
+  initializeFirebase() {
       this.firebase.subscribe("all");
-      this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
-    }
-    this.userProvider.getCurrent().subscribe(user =>{
-      this.user = user;
-    })
+      this.platform.is('android') ? this.getTokenFirebase() : this.initializeFirebaseIOS();
   }
 
-  initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => {
-      // this.saveTokenToFirestore(token);
+
+  getTokenFirebase(){
+
+    this.firebase.getToken((token)=> {
+      console.log(token);
+      this.subscribeToPushNotifications();
     });
-    this.firebase.onTokenRefresh().subscribe(token => {
-      // this.saveTokenToFirestore(token);
-    });
-    this.subscribeToPushNotifications();
+
   }
 
-  initializeFirebaseIOS() {    
-    this.firebase.hasPermission().then(permission => {
-        if (!permission) {            
-          this.firebase.grantPermission()
-            .then(() => {
-              this.firebase.getToken().then(token => {
-                // this.saveTokenToFirestore(token);
-              });
-              this.firebase.onTokenRefresh().subscribe(token => {
-                // this.saveTokenToFirestore(token);
-              });
-              this.subscribeToPushNotifications();
-            })
-            .catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.user.email,
-                page: "MessagingProvider",
-                function: "initializeFirebaseIOS L47",
-                module: "mobileApp"
-              }
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-            });
-        }
+  initializeFirebaseIOS() {
+    this.firebase.hasPermission().then((permission) => {
+      if (!permission.isEnabled) {
+        this.firebase
+          .grantPermission()
+          .then(() => {
+            this.getTokenFirebase();
+          })
+          .catch((e) => {
+           console.error(e);
+          });
+      } else {
+        this.getTokenFirebase();
+      }
     });
+
   }
 
   subscribeToPushNotifications() {
-    this.firebase.onNotificationOpen().subscribe((response) => {
-      if (response.tap) {
-        //Received while app in background (this should be the callback when a system notification is tapped)
-        //This is empty for our app since we just needed the notification to open the app
-      } else {
-        //received while app in foreground (show a toast)
-      }
+    this.firebase.onMessageReceived((response) => {
+      console.log(response);
+      //received while app in foreground (show a toast)
+      let toast = this.toastCtrl.create({
+        message: response.body,
+        duration: 3000,
+      });
+      toast.present();
     });
   }
-
-  // private saveTokenToFirestore(token) {
-  //   if (!token) return;
-  //
-  //   const devicesRef = this.afs.collection('devices');
-  //
-  //   const docData = {
-  //     token,
-  //     userId: this.userUid,
-  //   };
-  //
-  //   return devicesRef.doc(token).set(docData)
-  // }
 }
