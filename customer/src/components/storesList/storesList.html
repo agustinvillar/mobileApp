@@ -48,14 +48,14 @@
             <div class="store-description">
               <div class="store-discount color-primary">
                 <ion-row
-                  *ngIf="store.activeCoupon && !store.activePromotion"
+                  *ngIf="store.activeCoupon && store.activeCoupon.showApp && !store.activePromotion"
                   class="margin-sm-bottom"
                 >
                   <ion-col *ngIf="store.activeCoupon.discountPercent">
-                    Cupón {{ store.activeCoupon.discountPercent }}% descuento
+                  Cupón {{ store.activeCoupon.discountPercent }}% descuento
                   </ion-col>
                   <ion-col *ngIf="store.activeCoupon.discountNumber">
-                    Cupón ${{ store.activeCoupon.discountNumber }} descuento
+                  Cupón ${{ store.activeCoupon.discountNumber }} descuento 
                   </ion-col>
                 </ion-row>
                 <ion-row class="margin-sm-bottom">

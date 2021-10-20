@@ -206,7 +206,6 @@
               </ion-col>
               <ion-col *ngIf="orderFilter == filters.takeAway"
                 >{{ order.madeAt | datePipe: 'DD-MM-YYYY HH:mm:ss' }}
-                {{order.tableOpeningId}}
               </ion-col>
             </ion-row>
             <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
