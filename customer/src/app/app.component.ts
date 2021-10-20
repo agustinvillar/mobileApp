@@ -12,7 +12,6 @@ import { FcmProvider } from '../providers/fcm/fcm';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { Firebase } from '@ionic-native/firebase';
 import {
   NativeGeocoder,
   NativeGeocoderReverseResult,
@@ -102,6 +101,7 @@ import { PaymentProvider } from '../providers/payment/payment';
   },
 })
 export class MyApp {
+
   rootPage: any;
   user: any;
   showingSplash = true;
@@ -181,10 +181,8 @@ export class MyApp {
     public afAuth: AngularFireAuth,
     public userProvider: UserProvider,
     public push: Push,
-    public firebase: Firebase,
     public toastCtrl: ToastController,
     public nativeGeocoder: NativeGeocoder,
-    public msgService: MessagingProvider,
     private menuCtrl: MenuController,
     public events: Events,
     public fcm: FcmProvider,
@@ -204,6 +202,7 @@ export class MyApp {
     private mobileAccessibility: MobileAccessibility,
     private analyticsProvider: AnalyticsProvider,
     public intervalProvider: IntervalsProvider,
+    public msgProvider: MessagingProvider,
     public bookingProvider: BookingProvider,
     public networkProvider: NetworkProvider,
     public newCategoryProvider: NewCategoryProvider,
@@ -213,12 +212,16 @@ export class MyApp {
     public itemProvider: ItemProvider,
     public paymentProvider: PaymentProvider
   ) {
+    this.platform.ready().then(() => {
+      this.msgProvider.initializeFirebase();
+    });
     this.initApp();
   }
 
   async initApp() {
+    
+     
     await this.platform.ready();
-
 
     if (this.platform.is('cordova')) {
 
@@ -466,15 +469,7 @@ export class MyApp {
               );
             }
             this.menuCtrl.swipeEnable(!user.morose);
-            try {
-              this.msgService.initializeFirebase(user.id);
-            } catch (e) {
-              this.analyticsProvider.logButtonClicked(
-                'err_initializeFirebase',
-                'APP_COMPONENTS'
-              );
-            }
-
+            
             if (this.firstLoad) {
               try {
                 this.firstLoad = false;
@@ -1002,69 +997,6 @@ export class MyApp {
       'error'
     );
   }
-  initializeFirebase() {
-    if (this.platform.is('cordova')) {
-      this.firebase.subscribe('all');
-      this.platform.is('android')
-        ? this.initializeFirebaseAndroid()
-        : this.initializeFirebaseIOS();
-    }
-  }
-
-  initializeFirebaseAndroid() {
-    this.firebase.getToken().then(() => {
-      this.subscribeToPushNotifications();
-    });
-
-
-  }
-
-  initializeFirebaseIOS() {
-
-    this.firebase
-      .grantPermission()
-      .then(() => {
-        
-        this.firebase.getToken().then(() => {
-          this.subscribeToPushNotifications();
-        });
-
-      })
-      .catch((e) => {
-        this.analyticsProvider.logButtonClicked(
-          'err_initializeFirebaseIOS',
-          'APP_COMPONENTS'
-        );
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: 'App Component',
-          function: 'initializeFirebaseIOS',
-          module: 'mobileApp',
-        };
-        this.logProvider.addError(error);
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-
-  }
-
-  subscribeToPushNotifications() {
-
-    this.firebase.onTokenRefresh().subscribe((token) => {
-      console.log(`The new token is ${token}`);
-    });
-
-    this.firebase.onNotificationOpen().subscribe((response) => {
-      //received while app in foreground (show a toast)
-      let toast = this.toastCtrl.create({
-        message: response.body,
-        duration: 3000,
-      });
-      toast.present();
-    });
-  }
-
   pushsetup() {
     const options: PushOptions = {
       android: {
