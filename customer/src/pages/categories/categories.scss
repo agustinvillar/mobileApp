@@ -228,10 +228,12 @@ page-categories {
               font-size: 1.3rem;
             }
             .item-original-price {
+            
               flex-grow: unset;
-              color: $tunned-gray;
+              color: #979797;
               font-weight: normal;
-              font-size: 1.2rem;
+              font-size: 1.3rem;
+              line-height: 2rem;
               text-decoration: line-through;
             }
           }

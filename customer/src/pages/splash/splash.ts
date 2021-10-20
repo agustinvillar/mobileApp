@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Events, ViewController } from 'ionic-angular';
+import { Events, ViewController, Platform } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
 
 @Component({
@@ -16,18 +16,25 @@ export class SplashPage {
   $target: HTMLElement;
 
   constructor(
-    public splashScreen: SplashScreen, public viewCtrl: ViewController, public events: Events
-  ) { 
-    this.events.subscribe("appLoadFinished", () => {
-      this.appLoaded = true;
-      this.hideAnimation();
-    }); 
+    public splashScreen: SplashScreen,
+    public viewCtrl: ViewController,
+    public events: Events,
+    public platform: Platform,
+  ) {
+    if (this.platform.is('cordova')) {
+      this.events.subscribe("appLoadFinished", () => {
+        this.appLoaded = true;
+        this.hideAnimation();
+      });
+    }
   }
 
   ionViewDidEnter() {
-    this.splashScreen.hide();
+    if (this.platform.is('cordova')) {
+      this.splashScreen.hide();
+    }
     this.$target = document.getElementById('iso-animation');
-    this.$target.classList.add('animate', 'scale-down');    
+    this.$target.classList.add('animate', 'scale-down');
 
     setTimeout(() => {
       this.animationPlayed = true;
@@ -41,10 +48,10 @@ export class SplashPage {
     }, this.ANIMATION_MAX_TIME);
   }
 
-  hideAnimation() {    
-    if (this.appLoaded && this.animationPlayed) {      
+  hideAnimation() {
+    if (this.appLoaded && this.animationPlayed) {
       setTimeout(() => {
-        this.viewCtrl.dismiss(null, null, { animate: false });  
+        this.viewCtrl.dismiss(null, null, { animate: false });
       }, this.ANIMATION_FADE_OUT_TIME);
 
       if (this.$target) this.$target.classList.add('fade-out');

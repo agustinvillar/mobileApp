@@ -35,6 +35,7 @@ import {
   ERROR_CARD_REMOVAL,
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 
 @Component({
   selector: 'page-setting',
@@ -67,7 +68,8 @@ export class SettingPage {
     private swalProvider: SwalProvider,
     public paymentProvider: PaymentProvider,
     public commonCodeProvider: CommonCodeProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider,
+    public creditCard: CreditCardProvider
   ) {
     this.events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu');
@@ -78,7 +80,7 @@ export class SettingPage {
       menu.swipeEnable(true);
     });
 
-    this.getCards();
+    this.getCards();;
 
     this.userSub = this.userProvider.getCurrent().subscribe((user) => {
       this.user = user;
@@ -92,7 +94,7 @@ export class SettingPage {
 
       this.settingsForm = this.formBuilder.group({
         email: new FormControl(
-          this.user.email,
+          {value: this.user.email, disabled: true},
           Validators.compose([
             Validators.pattern(emailPattern),
             Validators.required,
@@ -106,6 +108,9 @@ export class SettingPage {
             Validators.maxLength(50),
             Validators.pattern(namePattern),
           ])
+        ),
+        phone: new FormControl(
+          {value: this.user.phone, disabled: true},
         ),
         currentPassword: new FormControl(''),
         newPassword: new FormControl(
@@ -258,7 +263,7 @@ export class SettingPage {
         'err_uploadUserPhoto',
         'SETTINGS'
       );
-      console.log('ERROR: ', e);
+      console.error('ERROR: ', e);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(ERROR_IMG_UPLOAD, 'error');
     }
@@ -266,8 +271,8 @@ export class SettingPage {
 
   async deleteCard(card: Card) {
     try {
-      const cards = await this.paymentProvider.deleteCardConfirm(card);
-      if (cards !== false) this.cards = cards;
+      await this.paymentProvider.deleteCardConfirm(card);
+      this.getCards();
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
         'err_deleteCardSettings',
@@ -290,8 +295,8 @@ export class SettingPage {
 
   callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal();
-    modal.onDidDismiss((data) => {
-      if (data && data.cards) this.cards = data.cards;
+    modal.onDidDismiss(() => {
+      this.getCards();
     });
     return modal.present();
   }
@@ -343,4 +348,6 @@ export class SettingPage {
     this.loadingProvider.present();
     this.events.publish('user:logout');
   }
+
+
 }

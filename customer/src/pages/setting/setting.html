@@ -40,11 +40,11 @@
           </ion-item>
           <ion-item>
             <ion-label stacked color="primary">correo</ion-label>
-            <ion-input *ngIf="user" type="text" formControlName="email" disabled></ion-input>
+            <ion-input *ngIf="user" type="text" formControlName="email"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked color="primary">teléfono</ion-label>
-            <ion-input *ngIf="user && user.phone" type="text" value="{{ user.phone }}" disabled></ion-input>
+            <ion-input *ngIf="user"  type="text" formControlName="phone"></ion-input>
           </ion-item>
           <ion-row>
             <ion-col class="link">
@@ -111,7 +111,7 @@
           <ion-list *ngIf="this.cards.length > 0" class="list-no-border margin-top">
             <ion-item *ngFor="let card of this.cards">
               <ion-avatar item-start>
-                <img [src]="card.PaymentMethod.SecureThumbnail">
+                <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
               </ion-avatar>
               <ion-label>
                 <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>

@@ -20,7 +20,6 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { INTERVAL_MINUTES } from '../../providers/constants';
 import { User } from '../../models/user';
-import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { LandingPage } from '../landing/landing';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS } from '../../providers/errors';

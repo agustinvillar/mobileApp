@@ -69,7 +69,7 @@ export class GeneralProvider {
 
           let isExpired = true;
           if (jwt && jwt.Expires)
-            isExpired = moment(jwt.DateExpires).diff(moment(), "seconds") <= 10;
+            isExpired = moment(new Date(jwt.DateExpires)).diff(moment(), "seconds") <= 10;
 
           if (isExpired) {
             const url = API_URL + "api/Login/RefreshToken";

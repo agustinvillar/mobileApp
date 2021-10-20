@@ -356,7 +356,8 @@ page-about {
     flex-grow: unset;
     color: $tunned-gray;
     font-weight: normal;
-    font-size: 1.3rem;
+    line-height: 7.1vw;
+    font-size: 1.4rem;
     text-decoration: line-through;
   }
   ion-card {
@@ -364,7 +365,8 @@ page-about {
       font-size: 1.3rem;
     }
     .item-original-price {
-      font-size: 1.2rem;
+      font-size: 1.4rem;
+      
     }
   }
   simple-chip {

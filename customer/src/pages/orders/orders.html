@@ -98,7 +98,8 @@
           class="background-primary"
         >
           <ion-item>
-            Reserva para el {{ order.orderDate | datePipe: 'DD-MM-YYYY HH:mm' }}
+            Reserva para el {{ order.orderDate | datePipe: 'DD-MM-YYYY HH:mm:ss' }}
+           
             <img
               *ngIf="order.canDelete"
               src="assets/icon/trash_white_icon.svg"
@@ -201,10 +202,10 @@
           <div class="store-description">
             <ion-row>
               <ion-col *ngIf="orderFilter != filters.takeAway"
-                >{{ order.orderDate | datePipe: 'DD-MM-YYYY HH:mm' }}
+                >{{ order.orderDate | datePipe: 'DD-MM-YYYY HH:mm:ss' }}
               </ion-col>
               <ion-col *ngIf="orderFilter == filters.takeAway"
-                >{{ order.madeAt | datePipe: 'DD-MM-YYYY HH:mm' }}
+                >{{ order.madeAt | datePipe: 'DD-MM-YYYY HH:mm:ss' }}
               </ion-col>
             </ion-row>
             <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
@@ -228,46 +229,43 @@
         >
           <ion-item *ngFor="let item of order.items">
             <ion-row class="text-bold">
-              <ion-col>{{ item.name }}</ion-col>
-              <ion-col *ngIf="item.quantity>1" class="unset-grow">
-                <span>{{ item.quantity }}x</span>
-              </ion-col>
+              <ion-col>{{ item.quantity }} x {{ item.name }}</ion-col>
               <ion-col class="unset-grow">
                 <span
                   *ngIf="
                 (orderFilter == filters.restaurant || (isTable || isBooking)) && item.price == item.priceWithDiscount
                   "
                 >
-                  ${{ item.price | roundNumberPipe:2 }}
+                  {{ item.price | currency:'USD':'symbol':'1.0'  }}
                 </span>
                 <span
                   *ngIf="
                   (orderFilter == filters.restaurant || (isTable || isBooking)) && item.price > item.priceWithDiscount
                   "
                 >
-                  ${{ item.priceWithDiscount | roundNumberPipe:2 }}
+                  {{ item.priceWithDiscount | currency:'USD':'symbol':'1.0'  }}
                 </span>
                 <span
                   *ngIf="
                     (orderFilter == filters.takeAway && (!isTable && !isBooking)) && item.priceTA == item.priceWithDiscountTA
                   "
                 >
-                  ${{ item.priceTA | roundNumberPipe:2 }}
+                  {{ item.priceTA | currency:'USD':'symbol':'1.0'  }}
                 </span>
                 <span
                   *ngIf="
                 (orderFilter == filters.takeAway && (!isTable && !isBooking)) && item.priceTA > item.priceWithDiscountTA
                   "
                 >
-                  ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}
+                  {{ item.priceWithDiscountTA | currency:'USD':'symbol':'1.0'  }}
                 </span>
               </ion-col>
             </ion-row>
-            <div margin-left>
+            <div>
               <ion-row *ngFor="let option of item.options">
-                <ion-col class="text-bold">{{ option.name }}</ion-col>
-                <ion-col class="unset-grow" *ngIf="option.price != 0"
-                  >${{ option.price | roundNumberPipe:2 }}</ion-col
+                <ion-col class="text-bold">{{option.qty}} x {{ option.name }}</ion-col>
+                <ion-col class="unset-grow text-bold" *ngIf="option.price > 0"
+                  >{{ option.price | currency:'USD':'symbol':'1.0'  }}</ion-col
                 >
               </ion-row>
             </div>
@@ -277,7 +275,7 @@
             <ion-row class="text-bold">
               <ion-col>{{ extra.name }}</ion-col>
               <ion-col class="unset-grow" *ngIf="extra.price > 0"
-                >${{ extra.price | roundNumberPipe:2 }}</ion-col
+                >{{ extra.price | currency:'USD':'symbol':'1.0'  }}</ion-col
               >
             </ion-row>
           </ion-item>
@@ -286,7 +284,7 @@
             <ion-row class="text-bold">
               <ion-col>Adicional por servicio</ion-col>
               <ion-col class="unset-grow"
-                >${{ order.surcharge | roundNumberPipe:2 }}</ion-col
+                >{{ order.surcharge | currency:'USD':'symbol':'1.0'  }}</ion-col
               >
             </ion-row>
           </ion-item>
@@ -297,7 +295,7 @@
               <ion-row class="text-bold">
                 <ion-col>{{ discount.name }}</ion-col>
                 <ion-col class="unset-grow"
-                  >-${{ discount.amount | roundNumberPipe:2 }}</ion-col
+                  >-{{ discount.amount | currency:'USD':'symbol':'1.0'  }}</ion-col
                 >
               </ion-row>
             </div>
@@ -306,7 +304,7 @@
             <ion-row class="text-bold">
               <ion-col>Cupón {{ order.couponDiscount.code }}</ion-col>
               <ion-col class="unset-grow"
-                >-${{ order.couponDiscount.amount | roundNumberPipe:2
+                >-{{ order.couponDiscount.amount | currency:'USD':'symbol':'1.0' 
                 }}</ion-col
               >
             </ion-row>
@@ -320,7 +318,7 @@
               </ion-badge>
             </ion-col>
             <ion-col class="item-total">
-              Total: ${{ order.total | roundNumberPipe:2 }}
+              Total: {{ order.total | currency:'USD':'symbol':'1.0'  }}
             </ion-col>
           </ion-row>
           <ion-row>

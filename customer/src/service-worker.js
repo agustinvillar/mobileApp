@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) = > {
 
       // Otherwise, if there is no entry in the cache for event.request, response will be
       // undefined, and we need to fetch() the resource.
-      console.log(' No response for %s found in cache. ' +
+      console.error(' No response for %s found in cache. ' +
       'About to fetch from network...', event.request.url);
 
 // We call .clone() on the request since we might use it in the call to cache.put() later on.

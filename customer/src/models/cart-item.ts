@@ -5,13 +5,13 @@ import { CategoryPromotions } from "./categoryPromotions";
 export class CartItem {
   id?: string;
   name: string;
-  price: number;
   categoryId?: string;
   storeId?: string;
   quantity: number;
   thumbnail?: string;
   itemIsTA?: boolean;
   options: Array<ItemVariableDetail>;
+  price: number;
   priceTA?: number;
   priceWithDiscount?: number;
   priceWithDiscountTA?: number;

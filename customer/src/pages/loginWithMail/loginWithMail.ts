@@ -25,7 +25,7 @@ export class LoginWithMailPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
     public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-    public settingsProvider: SettingsProvider, public modalCtrl: ModalController, private platform: Platform,
+    public settingsProvider: SettingsProvider, public modalCtrl: ModalController, public platform: Platform,
     private analyticsProvider: AnalyticsProvider  
   ) {
       this.menuCtrl.swipeEnable(false);

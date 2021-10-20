@@ -155,19 +155,22 @@ import { StoresListComponent } from '../components/storesList/storesList';
 import { SkeletonBoxComponent } from '../components/skeleton/skeletonBox';
 import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 import { PrintProvider } from '../providers/print/print';
+import { PricesProvider } from '../providers/prices/prices';
+import { CreditCardProvider } from '../providers/creditCards/creditCards';
 
 // AF2 Settings
 //DEPLOY CHANGES
 //TOGGLE TO TESTING
 
-//   export const firebaseConfig = {
-//    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-//    authDomain: "comemosya.firebaseapp.com",
-//    databaseURL: "https://comemosya.firebaseio.com",
-//    projectId: "comemosya",
-//    storageBucket: "comemosya.appspot.com",
-//    messagingSenderId: "713407117701"
-//  };
+/*export const firebaseConfig = {
+  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+  authDomain: "comemosya.firebaseapp.com",
+  databaseURL: "https://comemosya.firebaseio.com",
+  projectId: "comemosya",
+  storageBucket: "comemosya.appspot.com",
+  messagingSenderId: "713407117701"
+};*/
+
 export const firebaseConfig = {
   apiKey: 'AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M',
   authDomain: 'menootest-9fa5a.firebaseapp.com',
@@ -423,6 +426,8 @@ export const firebaseConfig = {
     LaunchNavigator,
     DeliSoftProvider,
     PrintProvider,
+    PricesProvider,
+    CreditCardProvider,
     /* import services */
   ],
 })

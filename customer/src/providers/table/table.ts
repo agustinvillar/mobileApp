@@ -28,7 +28,6 @@ import { Card } from '../../models/card';
 import { PaymentProvider } from '../payment/payment';
 import { ErrorLog } from '../../models/ErrorLog';
 import { OfferCupon } from '../../models/offerCupon';
-import { WaiterShift } from '../../models/waiterShift';
 import { AnalyticsProvider } from '../analytics/analytics';
 import { PrintProvider } from '../print/print';
 
