@@ -1,7 +1,6 @@
 page-modalreceiptdetails {
-	ion-grid {
-		white-space: nowrap;
-
+  ion-grid {
+    white-space: nowrap;
     .main-title {
       margin-bottom: 0.4rem;
       padding: 0;
@@ -32,8 +31,8 @@ page-modalreceiptdetails {
       padding: 0.5rem 0;
       ion-col {
         white-space: normal;
-    padding: 0 5px;
-    font-size: 1.28rem;
+        padding: 0 5px;
+        font-size: 1.28rem;
       }
     }
     .dashed-divider {
@@ -56,7 +55,9 @@ page-modalreceiptdetails {
   .price-base {
     position: absolute;
     float: right;
-    right: 11vw;
+    right: 14vw;
+    background: transparent;
+    text-align: right;
     .original-price {
       color: #979797;
       text-align: right;
@@ -67,7 +68,7 @@ page-modalreceiptdetails {
       text-decoration: line-through;
     }
   }
-  .item-md{
+  .item-md {
     border-radius: 12px;
     background-color: #f8f8f8;
     margin-top: 0;
@@ -77,20 +78,22 @@ page-modalreceiptdetails {
   .item-md.item-block .item-inner {
     padding-right: 8px;
     border-bottom: none;
-}
-  .w-100{
+  }
+  .w-100 {
     width: 100%;
     .item-md {
       padding-left: 0px!important;
     }
   }
-  .item-price, .text-price{
+  .item-price,
+  .text-price {
     text-align: right;
     padding: 0px!important;
   }
-
-
   .label-md {
     margin: 13px 0 13px 0;
-}
+  }
+  .p-left {
+    padding-left: 15px!important;
+  }
 }

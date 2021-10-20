@@ -80,7 +80,7 @@ export class SettingPage {
       menu.swipeEnable(true);
     });
 
-    this.getCards();
+    this.getCards();;
 
     this.userSub = this.userProvider.getCurrent().subscribe((user) => {
       this.user = user;
@@ -271,8 +271,7 @@ export class SettingPage {
 
   async deleteCard(card: Card) {
     try {
-      const cards = await this.paymentProvider.deleteCardConfirm(card);
-      if (cards !== false) this.cards = cards;
+      await this.paymentProvider.deleteCardConfirm(card);
       this.getCards();
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
@@ -296,8 +295,8 @@ export class SettingPage {
 
   callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal();
-    modal.onDidDismiss((data) => {
-      if (data && data.cards) this.cards = data.cards;
+    modal.onDidDismiss(() => {
+      this.getCards();
     });
     return modal.present();
   }
