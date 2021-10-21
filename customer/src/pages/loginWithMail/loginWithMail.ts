@@ -20,7 +20,9 @@ export class LoginWithMailPage {
   password: any;
   loginForm : FormGroup;
   loginSubscription:Subscription;
-
+  showAppleLogin: boolean;
+  loginChangeStatus: boolean = true;
+  phoneInvalid: boolean = false;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
@@ -29,6 +31,7 @@ export class LoginWithMailPage {
     private analyticsProvider: AnalyticsProvider  
   ) {
       this.menuCtrl.swipeEnable(false);
+      this.showAppleLogin = this.platform.is('ios');  
       platform.registerBackButtonAction(()=>{
         nav.pop();
       })
@@ -86,6 +89,15 @@ export class LoginWithMailPage {
     }
   }
 
+  loginChange(){
+    this.loginChangeStatus = !this.loginChangeStatus;
+  }
+
+  phoneChange(){
+    this.phoneInvalid = !this.phoneInvalid;
+    console.log(this.phoneInvalid)
+  }
+
   disableLogin() {
     try {
       this.validateForm();
@@ -101,5 +113,17 @@ export class LoginWithMailPage {
 
   ionViewWillLeave(){
     if(this.loginSubscription) this.loginSubscription.unsubscribe();
+  }
+
+  loginWithFacebook() {
+    this.userProvider.loginWithFacebook();
+  }
+
+  loginWithGoogle() {
+    this.userProvider.loginWithGoogle();
+  }
+
+  loginWithApple() {
+    this.userProvider.loginWithApple();
   }
 }

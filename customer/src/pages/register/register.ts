@@ -24,12 +24,21 @@ export class RegisterPage {
   confirmPassword: any;
   name: any;
   registerForm: FormGroup;
+  showAppleLogin: boolean;
+  loginChangeStatus: boolean = true;
+  visible: boolean = true;
+  emailView: boolean = true;
+  phoneView: boolean = true;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
     public afAuth: AngularFireAuth, private platform: Platform, public formBuilder: FormBuilder,
     private swalProvider: SwalProvider, private generalProvider: GeneralProvider, private analyticsProvider: AnalyticsProvider
   ) {
+    this.showAppleLogin = this.platform.is('ios');  
+      platform.registerBackButtonAction(()=>{
+        nav.pop();
+      })
     this.registerForm = formBuilder.group({
       'email': new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
       'password': new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
@@ -136,6 +145,34 @@ export class RegisterPage {
     this.nav.push(LoginWithMailPage);
   }
 
+  loginChange(){
+    this.loginChangeStatus = !this.loginChangeStatus;
+  }
 
+  loginWithMail() {
+    this.nav.push(LoginWithMailPage);
+  }
+
+  loginWithFacebook() {
+    this.userProvider.loginWithFacebook();
+  }
+
+  loginWithGoogle() {
+    this.userProvider.loginWithGoogle();
+  }
+
+  loginWithApple() {
+    this.userProvider.loginWithApple();
+  }
+
+  advanceMail(){
+    this.visible = !this.visible;
+    this.emailView = !this.emailView;
+  }
+
+  advancePhone(){
+    this.visible = !this.visible;
+    this.phoneView = !this.phoneView;
+  }
 
 }

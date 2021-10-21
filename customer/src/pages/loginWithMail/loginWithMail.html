@@ -6,71 +6,162 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <p class="main-title">ingresa tus datos para iniciar sesión</p>
+    <!-- <p class="main-title">ingresa tus datos para iniciar sesión</p> -->
 
     <!-- Login form -->
-    <ion-list no-lines class="login-form form-list" [formGroup]="loginForm">
-      <ion-item no-padding>
-        <ion-label stacked>Correo electrónico</ion-label>
-        <ion-input
-          type="email"
-          formControlName="email"
-          placeholder="correo electrónico"
-          text-center
-        ></ion-input>
-      </ion-item>
-      <p
-        class="error-msg"
-        *ngIf="!isControlOk('email', 'required') && wasTouched('email')"
-      >
-        El correo electrónico es requerido
-      </p>
-      <p
-        class="error-msg"
-        *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')"
-      >
-        Ingrese un correo electrónico válido
-      </p>
+    <ion-list no-lines class="login-form form-list form-login-new" [formGroup]="loginForm">
+      <div *ngIf="loginChangeStatus">
+        <ion-item no-padding>
+          <ion-label stacked><img class="img-ico" src="assets/icon/mail-form.svg" alt="">Correo electrónico</ion-label>
+          
+          <ion-input
+            type="email"
+            formControlName="email"
+            placeholder="nombre@ejemplo.com"
+            text-center
+          ></ion-input>
+          
+        </ion-item>
+        <p
+          class="error-msg"
+          *ngIf="!isControlOk('email', 'required') && wasTouched('email')"
+        >
+          El correo electrónico es requerido
+        </p>
+        <p
+          class="error-msg"
+          *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')"
+        >
+          Ingrese un correo electrónico válido
+        </p>
+  
+        <ion-item no-padding>
+          <ion-label stacked><img class="img-ico" src="assets/icon/pass-form.svg" alt="">Contraseña</ion-label>
+          <ion-input
+            type="password"
+            formControlName="password"
+            placeholder="contraseña"
+            text-center
+          ></ion-input>
+        </ion-item>
+        <p
+          class="error-msg"
+          *ngIf="!isControlOk('password', 'required') && wasTouched('password')"
+        >
+          La contraseña es requerida
+        </p>
+        <p text-center
+        margin-bottom>
+          <span
+            ion-text
+            text-center
+            class="forgot-password"
+            (tap)="forgotPassword()"
+            tappable
+          >
+            ¿Olvidaste tu contraseña?
+          </span>
+        </p>
 
-      <ion-item no-padding>
-        <ion-label stacked>Contraseña</ion-label>
-        <ion-input
-          type="password"
-          formControlName="password"
-          placeholder="contraseña"
+        <button (click)="login()" class="login-button signIn-button-form" ion-button block margin-bottom [disabled]="disableLogin()">
+          <div class="full-width">siguiente</div>
+        </button>   
+      </div>
+
+      <div *ngIf="!loginChangeStatus">
+        <ion-item *ngIf="!phoneInvalid" no-padding>
+          <ion-label stacked><img class="img-ico" src="assets/icon/phone-form-orange.svg" alt="">Celular</ion-label>
+          
+          <ion-input
+            type="text"
+            placeholder="099 111 222 333"
+            text-center
+          ></ion-input>         
+        </ion-item>
+        <div *ngIf="!phoneInvalid" class="check-form">
+          <span class="box-check-form"></span>
+          <span class="text-check-form">No soy un robot</span>
+        </div>
+
+        <div *ngIf="phoneInvalid">
+          <p class="main-title">Oops! Este número 
+            no está registrado. </p>
+            <ion-item no-padding>
+              <ion-label stacked><img class="img-ico" src="assets/icon/phone-form-orange.svg" alt="">Registrate con tu celular</ion-label>
+              
+              <ion-input
+                type="text"
+                placeholder="099 111 222 333"
+                text-center
+              ></ion-input>         
+            </ion-item>
+        </div>
+
+        <button (click)="phoneChange()" class="login-button signIn-button-form" ion-button block margin-bottom [disabled]="disableLogin()">
+          <div class="full-width">siguiente</div>
+        </button> 
+      </div> 
+
+      <ion-row class="bottom-links">
+        <ion-col class="links-col">
+          <span class="line-form"></span>
+          <span class="line-text-form">o</span>
+          <span class="line-form"></span>
+        </ion-col>
+      </ion-row>
+
+
+      <p *ngIf="phoneInvalid" class="main-title main-titles">Ya tenés una cuenta?</p>
+      <p *ngIf="phoneInvalid" class="main-subtitle">Probá con otro método:</p>
+      <button *ngIf="loginChangeStatus" class="login-button facebook-button" ion-button icon-left block outline (click)="loginChange()" margin-bottom>
+        <img src="assets/icon/phone-form.svg">
+        <div class="full-width">Iniciar sesión con celular</div>
+      </button> 
+      <button *ngIf="!loginChangeStatus" class="login-button facebook-button" ion-button icon-left block outline (click)="loginChange()" margin-bottom>
+        <img src="assets/icon/mail-form-black.svg">
+        <div class="full-width">Iniciar sesión con correo</div>
+      </button> 
+      <button *ngIf="showAppleLogin" class="login-button" ion-button icon-left block outline (click)="loginWithApple()" margin-bottom>
+        <ion-icon name="logo-apple"></ion-icon>
+        <div class="full-width">Continuar con Apple</div>
+      </button>
+      <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
+        <img src="assets/icon/facebook-ico.svg">
+        <div class="full-width">Continuar con Facebook</div>
+      </button> 
+      <button class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
+        <img src="assets/icon/google-ico.svg">
+        <div class="full-width">Continuar con Google</div>
+      </button>   
+      
+
+
+      <p text-center *ngIf="!phoneInvalid"
+      margin-bottom>
+        <span
+          ion-text
           text-center
-        ></ion-input>
-      </ion-item>
-      <p
-        class="error-msg"
-        *ngIf="!isControlOk('password', 'required') && wasTouched('password')"
-      >
-        La contraseña es requerida
-      </p>
-      <p
-        ion-text
-        text-center
-        class="forgot-password color-dark-gray"
-        (tap)="forgotPassword()"
-        tappable
-      >
-        ¿Olvidaste tu contraseña?
+          class="create-new-account"
+          (tap)="register()" tappable
+        >
+          ¿No tienes una cuenta?
+        </span>
       </p>
     </ion-list>
   </ion-grid>
 </ion-content>
 
-<ion-footer>
+<!-- <ion-footer>
   <button
-    ion-button
-    block
-    (click)="login()"
-    margin-bottom
-    [disabled]="disableLogin()"
-  >
-    iniciar sesión
-  </button>
+  ion-button
+  block
+  (click)="login()"
+  margin-bottom
+  [disabled]="disableLogin()"
+>
+  iniciar sesión
+</button>
   <p ion-text text-center color="primary" (tap)="register()" tappable>
     Crear una cuenta
   </p>
-</ion-footer>
+</ion-footer> -->
