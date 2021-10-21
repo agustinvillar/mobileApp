@@ -51,6 +51,7 @@ export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
+export const HTTP_RESPONSE_401 = 401;
 export const DISTANCE_ERROR = 0.05;
 export const RETRY_ACCOUNT_VERIFICATION = 10;
 export const QR_ACTION_OPEN_TABLE = 1;

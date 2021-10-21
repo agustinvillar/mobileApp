@@ -80,7 +80,7 @@ export class PayTACheckoutPage {
   hourTakeAway: string;
   bookingRef: any;
   guestComment: any;
-  cards: Card[];
+  cards: Card[] =[];
   showCards: boolean;
   subscription: Subscription;
   bookingSubscription: Subscription;
@@ -225,7 +225,7 @@ export class PayTACheckoutPage {
 
 
   async getCards() {
-    this.cards = await this.paymentProvider.getCards();
+    this.cards = await this.paymentProvider.getCards(this.store);
   }
 
   generateFingerPrint() {
@@ -704,9 +704,9 @@ export class PayTACheckoutPage {
         'PAY_TA_CHECKOUT'
       );
     modal.onDidDismiss(() => {
+      this.getCards();
       this.selectedCard = undefined;
       this.paymentProvider.setCards(this.cards, this.store);
-      this.getCards();
       this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
@@ -786,7 +786,11 @@ export class PayTACheckoutPage {
         this.selectedCard,
         this.store
       );
-      this.getCards();
+      this.cards=this.cards.filter((item)=>{
+        if(item.Id != this.selectedCard.Id){
+          return item;
+        }
+      });
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
         'err_deleteCardTA',
