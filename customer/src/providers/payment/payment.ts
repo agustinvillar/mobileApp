@@ -9,6 +9,7 @@ import {
   AngularFirestore,
   AngularFirestoreCollection,
 } from 'angularfire2/firestore';
+import { HTTP_RESPONSE_401 } from '../constants';
 import { Payment } from '../../models/payment';
 import { User } from '../../models/user';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
@@ -442,7 +443,7 @@ export class PaymentProvider {
         this.currentStoreId = store.id;
         this.currentProvider = PAYMENT_PROVIDER.GEOPAY;
         cards = await this.geopay.getCards(store).catch((e)=>{
-          if(e.status==401){
+          if(e.status==HTTP_RESPONSE_401){
             this.events.publish('user:logout');
           };
         });
@@ -452,7 +453,7 @@ export class PaymentProvider {
         // get previously loaded and refresh
         this.userCardsSubject.next(this.mpCards);
         cards = await this.mercadopago.getCards().catch((e)=>{
-         if(e.status==401){
+         if(e.status==HTTP_RESPONSE_401){
           this.events.publish('user:logout');
          }
         });

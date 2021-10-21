@@ -58,6 +58,7 @@ import {
   DENIED,
   NOT_DETERMINED,
   RETRY_ACCOUNT_VERIFICATION,
+  HTTP_RESPONSE_401,
   MOBILE_PAGE_TITLES,
 } from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
@@ -91,6 +92,7 @@ import { ItemProvider } from '../providers/item/item';
 import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
 import { TableOpening } from '../models/tableOpening';
 import { PaymentProvider } from '../providers/payment/payment';
+import { EMAIL_SUBMIT } from '../providers/messages';
 
 // end import pages
 
@@ -536,7 +538,7 @@ export class MyApp {
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet().catch((e)=>{
-                  if(e.status==401){
+                  if(e.status==HTTP_RESPONSE_401){
                     this.events.publish('user:logout');
                   };
                 });
@@ -587,7 +589,7 @@ export class MyApp {
       if (swalRes.value) {
         authData.sendEmailVerification();
         this.swalProvider.showInfo(
-          'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
+          EMAIL_SUBMIT,
           'success',
           2000,
           false
@@ -621,7 +623,7 @@ export class MyApp {
       user.emailVerified = true;
       // this.userProvider.update(user);
       this.userProvider.verifyEmailDotNet().catch((e)=>{
-        if(e.status==401){
+        if(e.status==HTTP_RESPONSE_401){
           this.events.publish('user:logout');
         };
       });

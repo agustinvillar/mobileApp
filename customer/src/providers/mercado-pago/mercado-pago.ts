@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { GeneralProvider } from '../API/general/general';
 import { LogProvider } from '../log/log';
-import { API_URL } from '../constants';
+import { API_URL, HTTP_RESPONSE_401 } from '../constants';
 import { PaymentReference, PaymentStatus } from '../../models/paymentReference';
 import { ErrorLog } from '../../models/ErrorLog';
 import { Card } from '../../models/card';
@@ -23,7 +23,7 @@ export class MercadoPagoProvider implements IPaymentProvider{
       const body = { CardToken: cardToken };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise().catch((e)=>{
-        if(e.status==401){
+        if(e.status==HTTP_RESPONSE_401){
           this.events.publish('user:logout');
         };
       });
