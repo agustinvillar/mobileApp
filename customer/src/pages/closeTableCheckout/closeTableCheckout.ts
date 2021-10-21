@@ -58,6 +58,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import Swal from 'sweetalert2';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
+import { PricesProvider } from '../../providers/prices/prices';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -146,7 +147,8 @@ export class CloseTableCheckoutPage {
     public offerCuponProvider: OfferCuponProvider,
     public analyticsProvider: AnalyticsProvider,
     public events: Events,
-    public creditCard: CreditCardProvider
+    public creditCard: CreditCardProvider,
+    public priceServ: PricesProvider,
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -281,20 +283,7 @@ export class CloseTableCheckoutPage {
               this.tableFamily.culteryPricePerHead = this.culteryPrice;
             }
             this.calculateTotalToPay();
-
-            if (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
-              this.cardsSub = this.paymentProvider.userCardsSubject.subscribe(
-                (cards) => {
-                  const cardStillExists = this.selectedCard
-                    ? cards.filter((card) => {
-                        card.Id == this.selectedCard.Id;
-                      })
-                    : false;
-
-                  if (!cardStillExists) this.cards = cards;
-                }
-              );
-            }
+            this.getCards();
           }
         }
       }
@@ -311,6 +300,11 @@ export class CloseTableCheckoutPage {
       }
     });
   }
+
+  async getCards() {
+      this.cards = await this.paymentProvider.getCards(this.store);
+  }
+
 
   async getOrders() {
     if (this.tableFamily) {
@@ -920,11 +914,15 @@ export class CloseTableCheckoutPage {
 
   async deleteCard() {
     try {
-      const cards = await this.paymentProvider.deleteCardConfirm(
+      await this.paymentProvider.deleteCardConfirm(
         this.selectedCard,
         this.store
       );
-      if (cards !== false) this.cards = cards;
+      this.cards=this.cards.filter((item)=>{
+        if(item.Id != this.selectedCard.Id){
+          return item;
+        }
+      });
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
         'err_deleteCardCloseTable',

@@ -710,7 +710,7 @@ export class UserProvider {
     });
   }
 
-  verifyEmailDotNet() {
+  async verifyEmailDotNet() {
     this.generalProvider.getJsonWebToken('verifyEmailDotNet').then(token => {
       const url = API_URL + 'api/Login/VerifyEmail';
       const body = { Email: this.currentUser.email };

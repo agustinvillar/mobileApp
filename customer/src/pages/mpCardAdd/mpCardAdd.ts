@@ -265,14 +265,13 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     if (response_.type != 'MP') return;
 
     window.removeEventListener('message', this.eventListener);
-
-
-    console.error('status'+status);
-
     if (status == 200) {
       this.mercadoPagoProvider.saveCard(response.id).then(response => {
-        this.finish();
-        this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
+        const timeout = setTimeout(() => {
+          this.finish();
+          this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
+          clearTimeout(timeout);
+        }, 4000);
       }).catch(e => {
         this.analyticsProvider.logButtonClicked('err_MPSaveCard', 'MP_CARD_ADD');
         const error: ErrorLog = {

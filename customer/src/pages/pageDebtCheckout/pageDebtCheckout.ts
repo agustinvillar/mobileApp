@@ -141,6 +141,7 @@ export class PageDebtCheckoutPage {
         }
       }
     });
+
   }
 
   getStoreNames() {
@@ -351,13 +352,17 @@ export class PageDebtCheckoutPage {
   }
 
   async getCards() {
-    this.cards = await this.paymentProvider.getCards();
+      this.cards = await this.paymentProvider.getCards(this.store);
   }
 
   async deleteCard() {
     try {
       await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
-      this.getCards();           
+      this.cards=this.cards.filter((item)=>{
+        if(item.Id != this.selectedCard.Id){
+          return item;
+        }
+      });   
     } catch(e) {
       this.analyticsProvider.logButtonClicked('err_deleteCardDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
@@ -402,11 +407,9 @@ export class PageDebtCheckoutPage {
 
   addCard() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
-    modal.onDidDismiss(data => {
-      if (data && data.cards) {
+    modal.onDidDismiss(()=> {
         this.getCards();
         this.selectedCard = undefined;
-      }
     });
     modal.present();
   }

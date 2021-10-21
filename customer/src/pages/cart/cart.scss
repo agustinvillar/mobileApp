@@ -1,75 +1,133 @@
 page-cart,
 .cart {
-  .info-container {
-    flex: 1;
-    .cards-container {
-      border-bottom: 0.1rem dashed $tunned-gray;
-      ion-card {
-        ion-item {
-          .store-title-container {
-            font-family: Poppins;
-            font-size: 1.6rem;
-            font-weight: 600;
-            white-space: normal;
-            .item-name-col {
-              max-width: 86%;
-            }
-            .extras-title {
-              font-size: 1.6rem;
-            }
-          }
-          .store-description {
-            font-size: 1.4rem;
-            .item-price {
-              flex-grow: unset;
-              align-self: flex-end;
-              font-size: 1.6rem;
-            }
-            .link-lg {
-              margin-top: 1rem;
-            }
-          }
-        }
-      }
-      .price-base {
-        position: absolute;
-        float: right;
-        right: 14vw;
-        background: transparent;
-        text-align: right;
-        .original-price {
-          color: #979797;
-          text-align: right;
-          width: 100%;
-          font-size: 1.3rem;
-          line-height: 2.7rem;
-          float: right;
-          text-decoration: line-through;
-        }
-      }
+    .item-md {
+        padding: 0px!important;
+        background-color: #fff!important;
+        border-radius: 0px!important;
     }
-    .extras-link {
-      margin: -1rem 0 3rem;
-      font-weight: 600;
+    .card {
+        border-radius: 0px !important;
+        margin-bottom: 0px!important;
+    }
+    .link {
+        font-size: 12px;
+        font-weight: 600;
+        color: #FF580A;
+        padding-left: 7vw;
+        background: transparent;
+        padding-bottom: 8px;
+        z-index: 999;
+    }
+    .title-item {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 20px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+        width: 90%;
+        overflow: hidden;
+        height: auto;
+        word-wrap: break-word;
+    }
+    .subtitle-item {
+        font-family: 'Poppins-Regular';
+        font-size: 13px;
+        font-style: normal;
+        line-height: 20px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+        width: 90%;
+        overflow: hidden;
+        height: auto;
+        word-wrap: break-word;
+    }
+    .quantity {
+        font-family: 'Poppins-Regular';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: left;
+        margin-right: 1vw;
+        float: left;
+    }
+    .price {
+        font-family: 'Poppins-Regular';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+    }
+    .original-price {
+        font-family: 'Poppins-Regular';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+        margin-right: 4px;
+        color: #9B9B9B;
+        text-decoration: line-through;
+    }
+    .p-left {
+        padding-left: 7vw;
+    }
+    .container {
+        width: 100%;
+        margin-top: -2.5vw;
+    }
+    .item-ios ion-avatar ion-img,
+    .item-ios ion-avatar img {
+        border-radius: 0px;
+    }
+    .label-md {
+        margin: 0px!important;
+    }
+    .item-inner {
+        padding-right: 0px!important;
+        border-bottom: none!important;
+    }
+    .items {
+        padding-right: 0px!important;
+    }
+    .btop {
+        border-top: 1.5px solid #E3E3E3 !important
+    }
+    .detail ion-icon {
+        display: inline-block;
+        font-size: 1.4em;
+        font-weight: bold;
+    }
+    .divider {
+        width: 99vw;
+        height: 6px;
+        background: #F6F6F6;
+        margin-left: -5vw;
     }
     .total {
-      font-size: 1.6rem;
+        font-family: 'Poppins-SemiBold';
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 24px;
+        letter-spacing: 0px;
+        text-align: right;
     }
-  }
-  textarea {
-    border: solid 1px $tunned-gray !important;
-    height: 12vh;
-  }
-  .w-100 {
-    width: 100%;
-    .item-md {
-      padding-left: 0px!important;
+    .button-outline-md {
+        border-width: 2px !important;
+        padding: 6vw !important;
+        font-family: 'Poppins-SemiBold';
     }
-  }
-  .row-block {
-    display: block!important;
-  }
-  .p-left{
-    padding-left: 15px!important;
-  }
+    .row-total {
+        border-top: 1.5px dashed #979797;
+        padding: 1rem 0;
+    }
 }

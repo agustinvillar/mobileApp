@@ -109,7 +109,7 @@
 
         <ng-template #showCards>
           <ion-list *ngIf="this.cards.length > 0" class="list-no-border margin-top">
-            <ion-item *ngFor="let card of this.cards">
+            <ion-item *ngFor="let card of this.cards" class="np-left">
               <ion-avatar item-start>
                 <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
               </ion-avatar>
@@ -124,16 +124,13 @@
             </ion-item>
           </ion-list>
   
-          <div class="content-margin">
+          <div class="content-margin nm-left">
             <ion-row *ngIf="this.cards.length == 0">
               <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
             </ion-row>
             <ion-row>
               <ion-col class="link">
                 <span (tap)="addCard()" tappable>agregar tarjeta</span>              
-              </ion-col>
-              <ion-col class="unset-grow" (tap)="addCard()" tappable>
-                <img src="assets/icon/add_icon.svg">
               </ion-col>
             </ion-row>
           </div>

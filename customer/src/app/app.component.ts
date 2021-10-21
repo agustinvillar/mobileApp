@@ -535,7 +535,11 @@ export class MyApp {
                 this.checkNews(authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
-                this.userProvider.verifyEmailDotNet();
+                this.userProvider.verifyEmailDotNet().catch((e)=>{
+                  if(e.status==401){
+                    this.events.publish('user:logout');
+                  };
+                });
                 this.userProvider.setLoggedIn();
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
@@ -616,7 +620,11 @@ export class MyApp {
       this.user = user;
       user.emailVerified = true;
       // this.userProvider.update(user);
-      this.userProvider.verifyEmailDotNet();
+      this.userProvider.verifyEmailDotNet().catch((e)=>{
+        if(e.status==401){
+          this.events.publish('user:logout');
+        };
+      });
       this.userProvider.setLoggedIn();
     }
     this.loadingProvider.dismiss();
