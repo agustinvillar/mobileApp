@@ -34,12 +34,12 @@
                   <ion-row *ngIf="item.options && item.options.length > 0">
                      <div *ngFor="let option of item.options" class="container">
                         <ion-row *ngIf="option.price==0">
-                           <ion-col class="p-left" class="npbtom">
+                           <ion-col class="p-left npbtom">
                               <div class="subtitle-item">Opción: {{ option.name }}</div>
                            </ion-col>
                         </ion-row>
                         <ion-row *ngIf="option.price>0">
-                           <ion-col col-8 class="p-left" class="npbtom" >
+                           <ion-col col-8 class="p-left npbtom" >
                               <div class="quantity">{{option.qty}} x </div>
                               <div class="subtitle-item">{{ option.name }} </div>
                            </ion-col>

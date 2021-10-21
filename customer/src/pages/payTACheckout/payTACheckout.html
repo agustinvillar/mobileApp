@@ -36,13 +36,14 @@
                <ion-col>
                   <ion-item no-lines>
                      <ion-label>
-                        <h4><b>Mercado Pago</b></h4>
+                        <h4><b>Tarjeta</b></h4>
                      </ion-label>
                      <ion-radio item-right value="TARJETA" checked></ion-radio>
                   </ion-item>
                </ion-col>
             </ion-row>
          </div>
+         
          <div *ngIf="this.store.paymentProvider == paymentProviderEnum.GEOPAY">
             <ion-row radio-group *ngIf="this.cards && this.cards.length > 0" class="list-no-border"
                [(ngModel)]="this.selectedCard">
