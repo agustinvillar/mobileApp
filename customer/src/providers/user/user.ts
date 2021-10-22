@@ -513,9 +513,6 @@ export class UserProvider {
 
   loginWithFacebook() {
     this.loginWithFacebookNative();
-    /*this.platform.is('ios') ?
-      this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID) :
-      this.loginWithFacebookNative()*/;
   }
 
 
