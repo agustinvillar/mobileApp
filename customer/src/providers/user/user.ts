@@ -512,26 +512,15 @@ export class UserProvider {
   }
 
   loginWithFacebook() {
-    this.loginWithFacebookNative();
-  }
-
-
-  async loginWithFacebookNative() {
-    this.loadingProvider.present();
-    try {
-      this.events.publish("user:oAuthLogin", true);
-      const response = await this.facebook.login(['email']);
-      this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
-      const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
-
-      this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
-    } catch (error) {
-      this.analyticsProvider.logButtonClicked('err_LoginFacebook', 'USER_PROVIDER');
-      if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
-        return this.linkFbToExistingAccount(error.email);
-      }
-      this.showLoginError(error);
-    }
+    this.facebook.login(['public_profile', 'user_friends', 'email'])
+      .then((response: any) => {
+        this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
+        firebase.auth().signInWithCredential(this.currentFbCredential).then((result) => {
+          this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
+          this.events.publish("user:oAuthLogin", true);
+        });
+      })
+      .catch(e => console.error('Error logging into Facebook', e));
   }
 
   async loginWithGoogle(linkAccounts: boolean = false) {
