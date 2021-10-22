@@ -211,7 +211,9 @@ export class MyApp {
     public paymentProvider: PaymentProvider
   ) {
     this.platform.ready().then(() => {
+      if (this.platform.is('cordova')) {
       this.msgProvider.initializeFirebase();
+      }
     });
     this.initApp();
   }
