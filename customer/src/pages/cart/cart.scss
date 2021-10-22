@@ -34,16 +34,16 @@ page-cart,
     }
     .subtitle-item {
         font-family: 'Poppins-Regular';
-        font-size: 13px;
-        font-style: normal;
-        line-height: 20px;
-        letter-spacing: 0px;
-        text-align: left;
-        float: left;
-        width: 90%;
-        overflow: hidden;
-        height: auto;
-        word-wrap: break-word;
+    font-size: 13px;
+    font-style: normal;
+    line-height: 22px;
+    letter-spacing: 0px;
+    text-align: left;
+    float: left;
+    width: 89%;
+    overflow: hidden;
+    height: auto;
+    word-wrap: break-word;
     }
     .quantity {
         font-family: 'Poppins-Regular';
@@ -82,7 +82,7 @@ page-cart,
     }
     .container {
         width: 100%;
-        margin-top: -2.5vw;
+        margin-top: -1.1vw;
     }
     .item-ios ion-avatar ion-img,
     .item-ios ion-avatar img {

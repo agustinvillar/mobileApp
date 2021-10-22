@@ -1,12 +1,13 @@
 page-modalreceiptdetails {
   
-  font-family: 'Poppins-SemiBold';
+  font-family: 'Poppins-Regular';
+  font-size: 14px;
   .grid {
     overflow-x: hidden!important;
 }
   .item-md {
       padding: 0px!important;
-      background-color: #fff!important;
+      background-color: transparent!important;
       border-radius: 0px!important;
   }
   .card {
@@ -38,13 +39,13 @@ page-modalreceiptdetails {
 }
 .subtitle-item {
     font-family: 'Poppins-Regular';
-    font-size: 14px;
+    font-size: 13px;
     font-style: normal;
-    line-height: 20px;
+    line-height: 21px;
     letter-spacing: 0px;
     text-align: left;
     float: left;
-    width: 90%;
+    width: 89%;
     overflow: hidden;
     height: auto;
     word-wrap: break-word;
@@ -82,7 +83,7 @@ page-modalreceiptdetails {
       text-decoration: line-through;
   }
   .p-left {
-      padding-left: 8vw!important;
+      padding-left: 7vw!important;
   }
   .container {
       width: 100%;
@@ -100,9 +101,11 @@ page-modalreceiptdetails {
   }
   .items {
       padding-right: 0px!important;
+      padding-bottom: 6px!important;
   }
   .btop {
-      border-top: 1.5px solid #E3E3E3 !important
+      border-top: 1.5px solid #E3E3E3 !important;
+      padding-top: 8px!important;
   }
   .description {
       font-family: 'Poppins-Regular';
@@ -134,6 +137,10 @@ page-modalreceiptdetails {
       font-size: 14px;
       color: #ff580a;
       font-family: 'Poppins-SemiBold';
+  }
+  .link-lg{
+    color: #ff580a;
+    font-family: 'Poppins-SemiBold'!important;
   }
   .total-row {
       font-size: 16px;
@@ -171,6 +178,7 @@ page-modalreceiptdetails {
   }
   .refunded {
       color: color($colors, 'primary');
+      font-family: 'Poppins-SemiBold'!important;
       text-align: center;
   }
   .divider {
@@ -179,5 +187,16 @@ page-modalreceiptdetails {
     margin-left: -7vw;
     clear: both;
     padding: 4px;
+}
+.details-div{
+    margin-top: -2vw;
+}
+.text{
+    font-family: 'Poppins-Regular';
+    font-size: 14px;
+    font-style: normal;
+    line-height: 21px;
+    letter-spacing: 0px;
+    text-align: left;
 }
 }

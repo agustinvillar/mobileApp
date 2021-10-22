@@ -32,7 +32,7 @@ import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
-import { Facebook } from '@ionic-native/facebook/ngx';
+import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { OfferCuponProvider } from '../offerCupon/offerCupon';
@@ -205,12 +205,6 @@ export class UserProvider {
       console.error('Error logout from Google', e);
       this.analyticsProvider.logButtonClicked('err_googleLogout', 'USER_PROVIDER');
   });
-    const fbStatus = await this.facebook.getLoginStatus();
-    if (fbStatus.status === 'connected') { this.facebook.logout().catch(e => {
-      console.error('Error logout from Facebook', e)
-      this.analyticsProvider.logButtonClicked('err_FacebookLogout', 'USER_PROVIDER');
-      });
-    } 
   }
 
   getCurrentUser() {
@@ -518,20 +512,20 @@ export class UserProvider {
   }
 
   loginWithFacebook() {
-    this.platform.is('ios') ?
-      this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID) :
-      this.loginWithFacebookNative();
+    this.facebook.login(['public_profile', 'user_friends', 'email'])
+    .then((res: any) => console.log('Logged into Facebook!', res))
+    .catch(e => console.log('Error logging into Facebook', e));
   }
 
   async loginWithFacebookNative() {
     this.loadingProvider.present();
     try {
-      this.events.publish("user:oAuthLogin", true);
+      //this.events.publish("user:oAuthLogin", true);
       const response = await this.facebook.login(['email']);
-      this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
-      const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
+      //this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
+      //const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
 
-      this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
+      //this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
     } catch (error) {
       this.analyticsProvider.logButtonClicked('err_LoginFacebook', 'USER_PROVIDER');
       if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {

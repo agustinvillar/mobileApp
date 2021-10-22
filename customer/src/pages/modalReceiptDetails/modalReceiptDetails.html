@@ -48,15 +48,15 @@
                <ion-col>Detalle del consumo</ion-col>
             </ion-row>
          </div>
-         <div>
-            <div *ngFor="let order of opening.orders">
+         <div class="detail-div">
+            <div *ngFor="let order of opening.orders;let e = index">
                <div *ngIf="!isTableOpening || (order.status!='cancelado' && order.status != 'reembolsado')">
-                  <div *ngFor="let item of order.items; let i = index" class=" item-container">
-                     <ion-item [ngClass]="i==0 ? 'items':' items btop'">
+                  <div class="item-container" *ngFor="let item of order.items" >
+                     <ion-item [ngClass]="e==0 ? 'items':' items btop'">
                         <ion-row>
                            <ion-col col-8>
                               <div class="quantity">{{item.quantity}} x</div>
-                              <div class="title-item">{{ item.name}}</div>
+                              <div class="title-item">{{item.name}}</div>
                            </ion-col>
                            <ion-col col-4 text-right>
                               <span
@@ -133,9 +133,9 @@
             </ion-row>
             <ion-row *ngIf="offerCoupon || opening.discountAmmount">
                <ion-col>
-                  <span *ngIf="offerCoupon">Descuento '{{ offerCoupon.code }}'</span>
-                  <span *ngIf="!offerCoupon">Cupón</span>
-                  <span *ngIf="offerCoupon && offerCoupon.discountPercent"> {{ offerCoupon.discountPercent }}%</span>:
+                  <span  class="text" *ngIf="offerCoupon">Descuento '{{ offerCoupon.code }}'</span>
+                  <span class="text" *ngIf="!offerCoupon">Cupón</span>
+                  <span class="text" *ngIf="offerCoupon && offerCoupon.discountPercent"> {{ offerCoupon.discountPercent }}%</span>:
                </ion-col>
                <ion-col class="unset-grow nowrap">
                   -{{ opening.discountAmmount | currency:'USD':'symbol':'1.0' }}
@@ -160,12 +160,12 @@
          <div *ngIf="total" margin-bottom>
             <div class="section-title">
                <ion-row>
-                  <ion-col>comprobante de venta</ion-col>
+                  <ion-col>Medio de Pago</ion-col>
                </ion-row>
             </div>
             <div>
                <ion-row>
-                  <ion-col>{{myPayment.paymentType}}</ion-col>
+                  <ion-col><span class="text">{{myPayment.paymentType}}</span></ion-col>
                </ion-row>
             </div>
          </div>
