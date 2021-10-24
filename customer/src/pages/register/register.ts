@@ -12,6 +12,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import moment from 'moment';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { API_CREATE_USER_ERROR, EMAIL_ALREADY_EXISTS } from '../../providers/errors';
+import { ERROR, SUCCESSFUL_REGISTER } from '../../providers/messages';
 
 
 @Component({
@@ -101,7 +102,7 @@ export class RegisterPage {
         this.loadingProvider.dismiss();
         // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
         // authData.sendEmailVerification();
-        this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
+        this.swalProvider.showInfo(SUCCESSFUL_REGISTER, 'success');
         let sub = this.userProvider.getUserById(authData.user.uid).subscribe(user => {
           sub.unsubscribe();
           user.id = authData.user.uid;
@@ -117,7 +118,7 @@ export class RegisterPage {
         this.analyticsProvider.logButtonClicked('err_signInWithEmailAndPassword', 'REGISTER');
         this.userProvider.isRegistering = false;
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(error.error.Message || 'Ha ocurrido un error por favor intente más tarde', 'error');
+        this.swalProvider.showInfo(error.error.Message || ERROR, 'error');
       });
     }).catch(error => {
       console.error(error);
@@ -126,7 +127,7 @@ export class RegisterPage {
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(
          error.error.Message == API_CREATE_USER_ERROR ? EMAIL_ALREADY_EXISTS : error.error.Message
-         || 'Ha ocurrido un error por favor intente más tarde'
+         || ERROR
          , 'error');
     });
   }

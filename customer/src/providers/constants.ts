@@ -51,6 +51,7 @@ export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
+export const HTTP_RESPONSE_401 = 401;
 export const DISTANCE_ERROR = 0.05;
 export const RETRY_ACCOUNT_VERIFICATION = 10;
 export const QR_ACTION_OPEN_TABLE = 1;
@@ -77,6 +78,7 @@ export const PRIVACY_POLICY_URL =
 //TOGGLE TO TESTING
 export const API_URL = 'https://testing.menooservices.com/';
 export const MERCADOPAGO_PUBLICKEY ='TEST-70478729-a1d9-4f6f-9611-428397399b6d';
+
 
 export const GOOGLE_WEB_CLIENT_ID =
 '713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com';

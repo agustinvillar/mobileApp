@@ -271,9 +271,13 @@ export class SettingPage {
 
   async deleteCard(card: Card) {
     try {
-      const cards = await this.paymentProvider.deleteCardConfirm(card);
-      if (cards !== false) this.cards = cards;
-      this.getCards();
+      await this.paymentProvider.deleteCardConfirm(card);
+      this.cards=this.cards.filter((item)=>{
+        if(item.Id != card.Id){
+          return item;
+        }
+      });
+      
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
         'err_deleteCardSettings',
@@ -296,8 +300,8 @@ export class SettingPage {
 
   callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal();
-    modal.onDidDismiss((data) => {
-      if (data && data.cards) this.cards = data.cards;
+    modal.onDidDismiss(() => {
+        this.getCards();
     });
     return modal.present();
   }

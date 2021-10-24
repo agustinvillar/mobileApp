@@ -130,7 +130,7 @@ export class PageDebtCheckoutPage {
         this.calculateTotalToPay();
         this.loadingProvider.dismiss();
         this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-        this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
+        this.getCards()
       }
     });
 
@@ -141,6 +141,7 @@ export class PageDebtCheckoutPage {
         }
       }
     });
+
   }
 
   getStoreNames() {
@@ -350,10 +351,18 @@ export class PageDebtCheckoutPage {
     };
   }
 
+  async getCards() {
+      this.cards = await this.paymentProvider.getCards(this.store);
+  }
+
   async deleteCard() {
     try {
-      const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
-      if (cards !== false) this.cards = cards;             
+      await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
+      this.cards=this.cards.filter((item)=>{
+        if(item.Id != this.selectedCard.Id){
+          return item;
+        }
+      });   
     } catch(e) {
       this.analyticsProvider.logButtonClicked('err_deleteCardDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
@@ -398,11 +407,9 @@ export class PageDebtCheckoutPage {
 
   addCard() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
-    modal.onDidDismiss(data => {
-      if (data && data.cards) {
-        this.cards = data.cards;
+    modal.onDidDismiss(()=> {
+        this.getCards();
         this.selectedCard = undefined;
-      }
     });
     modal.present();
   }

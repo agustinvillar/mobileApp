@@ -4,7 +4,5 @@ import { enableProdMode } from '@angular/core';
 
 enableProdMode();
 
-console.warn = function () { };
-console.error = function () { };
 
 platformBrowserDynamic().bootstrapModule(AppModule);

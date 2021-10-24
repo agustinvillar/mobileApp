@@ -1,93 +1,198 @@
 page-payTACheckout {
-  h2 {
-    font-family: Poppins-Regular;
-    font-size: 1.6rem;
-  }
-
-  ion-datetime {
-    margin: 0.4rem 0;
-    width: 100% !important;
-    font-weight: 600;
-  }
-
-  .text-error {
-    color: color($colors, danger);
-  }
-
-  .link {
-    font-size: 1.4rem;
-    font-weight: 600;
-  }
-
-  .payment-method-container {
-    h3 {
-      margin-bottom: 0;
+    .grid {
+        overflow-x: hidden!important;
     }
-
-    ion-item {
-      min-height: unset;
-
-      ion-label {
-        margin: 0;
-      }
-
-      .radio {
-        margin-right: 0;
-      }
+    h2 {
+        font-family: 'Poppins-Regular';
+        font-size: 1.6rem;
     }
-
-    ion-spinner {
-      width: 1.6rem;
-      height: 1.6rem;
-      margin-left: 1rem;
+    ion-datetime {
+        margin: 0.4rem 0;
+        width: 100% !important;
+        font-weight: 600;
     }
-  }
-
-  .details-div {
-    font-size: 1.6rem;
-    .text-price {
-      white-space: nowrap;
+    .text-error {
+        color: color($colors, danger);
     }
-    .text-options {
-      font-size: 1.4rem;
+    .link {
+        font-size: 12px;
+        font-weight: 600;
+        color: #FF580A;
     }
-    .price-base {
-      position: absolute;
-      float: right;
-      right: 22vw;
-      .original-price {
-        color: #979797;
-        text-align: right;
-        width: 100%;
-        font-size: 1.5rem;
-        line-height: 2.5rem;
-        float: right;
-        text-decoration: line-through;
-      }
+    .card {
+        border-radius: 0px!important;
     }
-  }
-
-  .item-ios ion-avatar ion-img,
-  .item-ios ion-avatar img {
-    border-radius: 0px;
-  }
-  .item-md{
-    border-radius: 12px;
-    background-color: #f8f8f8;
-    margin-top: 0;
-    margin-bottom: 10px;
-  }
-  .item-md.item-block .item-inner {
-    padding-right: 8px;
-    border-bottom: none;
-}
-  .w-100{
-    width: 100%;
     .item-md {
-      padding-left: 0px!important;
+        padding: 0px !important;
+        background-color: transparent!important;
+        border-radius: 0px !important;
     }
-  }
-  .item-price{
-    text-align: right;
-  }
+    .label-md {
+        margin: 0px;
+    }
+    .payment-method-container {
+        h3 {
+            font-family: 'Poppins-Regular';
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 600;
+            line-height: 20px;
+            letter-spacing: 0px;
+            text-align: left;
+        }
+        h4 {
+            font-family: 'Poppins-Regular';
+            font-size: 14px;
+            font-style: normal;
+            line-height: 20px;
+            letter-spacing: 0px;
+            text-align: left;
+        }
+        h4>b {
+            font-family: 'Poppins-SemiBold';
+            margin-right: 7px;
+        }
+        ion-item {
+            min-height: unset;
+            ion-label {
+                margin: 0;
+            }
+            .radio {
+                margin-right: 0;
+            }
+        }
+        ion-spinner {
+            width: 1.6rem;
+            height: 1.6rem;
+            margin-left: 1rem;
+        }
+    }
+    .title-item {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 20px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+        width: 90%;
+        overflow: hidden;
+        height: auto;
+        word-wrap: break-word;
+    }
+    .subtitle-item {
+        font-family: 'Poppins-Regular';
+        font-size: 13px;
+        font-style: normal;
+        line-height: 20px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+        width: 90%;
+        overflow: hidden;
+        height: auto;
+        word-wrap: break-word;
+    }
+    .quantity {
+        font-family: 'Poppins-Regular';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: left;
+        margin-right: 1vw;
+        float: left;
+    }
+    .price {
+        font-family: 'Poppins-Regular';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+    }
+    .original-price {
+        font-family: 'Poppins-Regular';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+        margin-right: 4px;
+        color: #9B9B9B;
+        text-decoration: line-through;
+    }
+    .p-left {
+        padding-left: 8vw;
+    }
+    .container {
+        width: 100%;
+        margin-top: -2.5vw;
+    }
+    .item-ios ion-avatar ion-img,
+    .item-ios ion-avatar img {
+        border-radius: 0px;
+    }
+    .item-inner {
+        padding-right: 0px!important;
+        border-bottom: none!important;
+    }
+    .items {
+        padding-right: 0px!important;
+        padding-bottom: 6px!important;
+    }
+    .btop {
+        border-top: 1.5px solid #E3E3E3 !important
+    }
+    .detail ion-icon {
+        display: inline-block;
+        font-size: 1.4em;
+        font-weight: bold;
+    }
+    .divider {
+        width: 100vw;
+        height: 6px;
+        background: #F6F6F6;
+        margin-left: -6.1vw;
+    }
+    .button-outline-md {
+        border-width: 2px !important;
+        font-family: 'Poppins-SemiBold';
+    }
+    .container-coupon {
+        width: 100%;
+        margin-top: 4vw;
+    }
+    .icon-coupon {
+        margin-top: 1px;
+        margin-right: 10px;
+        float: left;
+    }
+    .title-coupon {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 20px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+    }
+    .price-coupon {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 20px;
+        letter-spacing: 0px;
+        text-align: left;
+        color: #FF580A;
+    }
+    .details-div {
+        margin-top: -2vw;
+    }
 }

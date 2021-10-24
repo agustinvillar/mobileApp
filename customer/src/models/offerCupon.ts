@@ -6,6 +6,7 @@ export class OfferCupon {
   readonly validUntil: string;
   readonly quantity: number;
   readonly active: boolean = true;
+  readonly showApp: boolean=false;
   readonly stores: Array<{ storeId: string, storeName: string }>;
   readonly discountPercent?:number;
   readonly discountNumber?:number;
