@@ -143,6 +143,7 @@ page-DebtCheckout {
     }
     .items {
         padding-right: 0px!important;
+        padding-bottom: 6px!important;
     }
     .btop {
         border-top: 1.5px solid #E3E3E3 !important
@@ -190,5 +191,8 @@ page-DebtCheckout {
         letter-spacing: 0px;
         text-align: left;
         color: #FF580A;
+    }
+    .details-div {
+        margin-top: -2vw;
     }
 }
