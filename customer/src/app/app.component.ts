@@ -37,8 +37,6 @@ import { SettingsProvider } from '../providers/settings/settings';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { TableProvider } from '../providers/table/table';
 import { StoreProvider } from '../providers/store/store';
-import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
-import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
@@ -87,8 +85,6 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
-import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
-import { TableOpening } from '../models/tableOpening';
 import { PaymentProvider } from '../providers/payment/payment';
 
 // end import pages
