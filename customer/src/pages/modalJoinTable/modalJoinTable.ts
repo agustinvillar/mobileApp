@@ -78,28 +78,27 @@ export class ModalJoinTablePage {
       this.clickedInputCode = false;
     });
   }
-
   ionViewDidEnter() {
     this.menuCtrl.enable(true);
   }
-
   showOpenLoader() {
     this.loadingProvider.present('Procesando código...');
   }
-
-
   scanQR() {
     this.analyticsProvider.logButtonClicked('mn_scanQR', 'MODAL_JOIN_TABLE');
     if (!this.clickedScanCode) {
       this.clickedScanCode = true;
     }
-    let modal = this.modalCtrl.create(QrScannerPage, {}, { cssClass: "display-block" });
+    let modal = this.modalCtrl.create(QrScannerPage, {}, {
+      cssClass: "display-block"
+    });
     modal.onDidDismiss(data => this.processQR(data));
     modal.present();
   }
-
   processQR(data) {
-    if (!data) { return this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error'); }
+    if (!data) {
+      return this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+    }
     if (!data.closed) {
       this.showOpenLoader();
       this.evaluateQRCode(data).catch(err => {
@@ -122,16 +121,13 @@ export class ModalJoinTablePage {
       });
     }
   }
-
   async openTable(table, time) {
     try {
       const store: Store = await this.storeProvider.getStoreById(table.storeId);
-      
       if (store.inProduction && !store.isEditing) {
         if (this.getIfOpen(store, time)) {
           const now = moment(time, 'YYYY-MM-DD HH:mm');
           const createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-          
           let tableOpening = new TableOpening();
           tableOpening.id = Date.now().toString();
           tableOpening.userId = this.tableProvider.getUserId();
@@ -144,27 +140,26 @@ export class ModalJoinTablePage {
           tableOpening.openedAt = createdAt;
           tableOpening.orders = [];
           tableOpening.totalToPay = 0;
-          tableOpening.totalToPayWithPropina = 0; 
+          tableOpening.totalToPayWithPropina = 0;
           tableOpening.totalToPayWithSurcharge = 0;
           tableOpening.totalPaidByClient = 0;
           tableOpening.propina = 0;
           tableOpening.userEmail = this.user.email;
           tableOpening.capacity = table.capacity;
-
           let waiter = null;
           if (!this.tableOpeningFamily && store.automaticTableAssignment) {
             waiter = await this.checkWaiterToAssign(tableOpening, store);
           }
-
           try {
             await this.tableProvider.registerTableOpeningAndFamily(
-              tableOpening, 
-              this.tableOpeningFamily, 
-              this.booking ? this.booking.id : null, 
-              this.booking ? this.booking.bookingObservations : null, 
+              tableOpening,
+              this.tableOpeningFamily,
+              this.booking ? this.booking.id : null,
+              this.booking ? this.booking.bookingObservations : null,
               waiter
             );
             this.events.unsubscribe('foundTableToOpenQR');
+            this.hideLoader();
           } catch (err) {
             this.hideLoader();
             this.swalProvider.showInfo(err, 'error');
@@ -177,12 +172,11 @@ export class ModalJoinTablePage {
         this.hideLoader();
         !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
-    } catch(err) {
+    } catch (err) {
       this.analyticsProvider.logButtonClicked('err_getStoreJoinTable', 'MODAL_JOIN_TABLE');
       this.swalProvider.showInfo(err, 'error');
     }
   }
-
   async checkWaiterToAssign(tableOpening, store) {
     let currentTime = this.generalProvider.getCalculatedTime();
     let openingDayOfWeek = currentTime.day();
@@ -208,48 +202,39 @@ export class ModalJoinTablePage {
     }
     return null;
   }
-
   getIfOpen(store: Store, time) {
     let result = this.commonCodeProvider.storeIsOpen(store, time);
     return result && result.closes && result.closes.isAfter(time)
   }
-
   distance(lat1, lon1, lat2, lon2) {
-    let p = 0.017453292519943295;    // Math.PI / 180
+    let p = 0.017453292519943295; // Math.PI / 180
     let c = Math.cos;
     let a = 0.5 - c((lat2 - lat1) * p) / 2 +
       c(lat1 * p) * c(lat2 * p) *
       (1 - c((lon2 - lon1) * p)) / 2;
-
     return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
   }
-
   enterCode() {
     this.analyticsProvider.logButtonClicked('mn_enterCode', 'MODAL_JOIN_TABLE');
     this.navCtrl.push(EnterCodePage);
   }
-
   goToFAQ() {
     this.navCtrl.push(HelpPage);
   }
-
   hideLoader() {
     this.loadingProvider.dismiss();
   }
-
   dismiss() {
     this.viewCtrl.dismiss();
     this.events.unsubscribe('foundTableToOpenQR');
     this.events.unsubscribe('dismissJoinTable');
   }
-
   evaluateQRCode(code) {
     return new Promise<any>((resolve, reject) => {
       let removeLink = code.split("?")
       let codeAction = removeLink[1].split("-");
       let codeDecoded;
       let codeDecodedTables;
-
       if (codeAction.length <= 1) {
         codeDecoded = atob(removeLink[1]);
         codeDecodedTables = codeDecoded.split("_");
@@ -261,22 +246,7 @@ export class ModalJoinTablePage {
             this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
           }
         }).catch(err => {
-          this.analyticsProvider.logButtonClicked('err_getStoreByQRCode', 'MODAL_JOIN_TABLE');
-          this.hideLoader();
-          this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
-          const error: ErrorLog = {
-            error: JSON.stringify(err),
-            extraData: {
-              qrData: code,
-              error: err.toString()
-            },
-            userId: this.user.email,
-            page: "ModalJoinTablePage",
-            function: "evaluateQRCode ER624",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error)
-          this.logProvider.logErrors(error);
+          console.error(err);
         });
       } else {
         switch (Number(codeAction[0])) {
@@ -287,23 +257,26 @@ export class ModalJoinTablePage {
             this.storeProvider.getStoreById(codeDecodedTables[0]).then(s => {
               if (this.validateStore(s)) {
                 this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-              }
-              else {
-                this.hideLoader();
+              } else {
                 this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
               }
             }).catch(err => {
               this.analyticsProvider.logButtonClicked('err_errorOpenTableByQRCode', 'MODAL_JOIN_TABLE');
-              this.hideLoader();
               this.swalProvider.showInfo(err, 'error');
             });
           }
+            this.hideLoader();
             break;
           case QR_ACTION_JOIN_TABLE: {
             codeDecoded = atob(codeAction[1]);
             codeDecodedTables = codeDecoded.split("_");
             this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT)
-            this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]).then(res => { resolve(null); }, err => { reject(err); });
+            this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]).then(res => {
+              resolve(null);
+            }, err => {
+              reject(err);
+            });
+            this.hideLoader();
             break;
           }
           case QR_ACTION_TAKE_AWAY_ON_DEMAND: {
@@ -313,16 +286,17 @@ export class ModalJoinTablePage {
                 this.dismiss();
                 this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
                 this.appCtrl.getRootNav().push(CategoriesPage, {
-                  isTakeAway: true, store: store, immediateTA: true
+                  isTakeAway: true,
+                  store: store,
+                  immediateTA: true
                 });
               } else {
                 this.swalProvider.showInfo(ERROR_TAKEAWAY_QR_NOT_FOUND, 'error');
               }
-            }
-            else {
+            } else {
               this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
-              this.hideLoader();
             }
+            this.hideLoader();
             break;
           }
           case QR_ACTION_MARKET_PLACE: {
@@ -331,21 +305,23 @@ export class ModalJoinTablePage {
               if (this.validateMarket(result)) {
                 this.userProvider.setNavigation(ViewTypes.MARKET_PLACE);
                 this.dismiss();
-                this.appCtrl.getRootNav().push(HomePage, { market: result[0].market })
-              }
-              else {
+                this.appCtrl.getRootNav().push(HomePage, {
+                  market: result[0].market
+                })
+              } else {
                 this.swalProvider.showInfo(ERROR_MARKET_CLOSED, 'error');
-                this.hideLoader();
               }
             } else {
               this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
-              this.hideLoader();
             }
+            this.hideLoader();
             break;
           }
           case QR_ACTION_BOOKING: {
             //DO SOMETHING HERE
-            resolve(null); break;
+            this.hideLoader();
+            resolve(null);
+            break;
           }
           default: {
             this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
@@ -355,7 +331,6 @@ export class ModalJoinTablePage {
       }
     });
   }
-
   private validateMarket(result: Store[]) {
     for (let i = 0; i < result.length; i++) {
       if (result[i].availability && result[i].categoryStore.find(c => c.isActive || c.isActive == null || c.isActive == undefined))
@@ -363,12 +338,9 @@ export class ModalJoinTablePage {
       return false;
     }
   }
-
-
   validateStore(store: Store) {
     if (!store.availability || !store.categoryStore.find(c => c.isActive || c.isActive == null || c.isActive == undefined))
       return false;
     return true;
   }
-
 }

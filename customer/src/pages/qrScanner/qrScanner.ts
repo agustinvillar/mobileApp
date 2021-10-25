@@ -36,7 +36,7 @@ export class QrScannerPage {
         });
         this.qrScanner.show();
       } else {
-        this.openCameraSettings()
+        this.openCameraSettings();
       }
     }).catch((e) => {
       this.analyticsProvider.logButtonClicked('err_QRCameraScan', 'QR_SCANNER');
