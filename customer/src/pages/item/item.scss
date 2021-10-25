@@ -94,4 +94,12 @@ page-item {
       }
     }
   }
+  .original-price{
+    color: #979797;
+    text-align: right;
+    width: 100%;
+    font-size: 1.2rem;
+    float: right;
+    text-decoration: line-through;
+  }
 }

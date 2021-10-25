@@ -143,7 +143,7 @@ export class TableOpeningLandingPage {
             'err_enteringTableOpening',
             'TABLE_OPENING_LANDING'
           );
-          console.log('error', err);
+          console.error('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
@@ -201,7 +201,7 @@ export class TableOpeningLandingPage {
               'err_enteringTableOpening',
               'TABLE_OPENING_LANDING'
             );
-            console.log('error', err);
+            console.error('error', err);
             this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
           }
           this.subscriptions.push(tableSub);
@@ -232,7 +232,7 @@ export class TableOpeningLandingPage {
             'err_enteringTableOpening',
             'TABLE_OPENING_LANDING'
           );
-          console.log('error', err);
+          console.error('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
@@ -243,7 +243,7 @@ export class TableOpeningLandingPage {
         'err_enteringTableOpening',
         'TABLE_OPENING_LANDING'
       );
-      console.log('error', err);
+      console.error('error', err);
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
     }
   }

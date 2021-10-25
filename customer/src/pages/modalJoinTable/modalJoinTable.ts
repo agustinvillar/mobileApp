@@ -14,7 +14,7 @@ import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_MENU_NOT_AVAILABLE, ERROR_STORE_CLOSED, ERROR_MARKET_CLOSED, ERROR_STORE_UNAVAILABLE, ERROR_TRY_AGAIN, ERROR_INVALID_CODE_NOT_EXISTS } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_MARKET_CLOSED, ERROR_STORE_UNAVAILABLE, ERROR_TRY_AGAIN, ERROR_INVALID_CODE_NOT_EXISTS } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';

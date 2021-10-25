@@ -202,12 +202,12 @@ export class UserProvider {
     await this.afAuth.auth.signOut();
 
     this.googlePlus.logout().catch(e => {
-      console.log('Error logout from Google', e);
+      console.error('Error logout from Google', e);
       this.analyticsProvider.logButtonClicked('err_googleLogout', 'USER_PROVIDER');
   });
     const fbStatus = await this.facebook.getLoginStatus();
     if (fbStatus.status === 'connected') { this.facebook.logout().catch(e => {
-      console.log('Error logout from Facebook', e)
+      console.error('Error logout from Facebook', e)
       this.analyticsProvider.logButtonClicked('err_FacebookLogout', 'USER_PROVIDER');
       });
     } 
@@ -661,9 +661,7 @@ export class UserProvider {
   showLoginError(error) {
     this.events.publish("user:oAuthLogin", false);
     this.hideLoader();
-    console.log("Login error: " + JSON.stringify(error));
     this.swalProvider.showInfo(ERROR_LOGIN, 'error');
-
     const err: ErrorLog = {
       error: error,
       extraData: JSON.stringify(error),

@@ -3,12 +3,10 @@ import firebase from 'firebase';
 import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
 import { AdminNotificationBadges } from '../../models/adminNotificationBadges';
 import * as Enums from '../enums';
-import { AnalyticsProvider } from '../analytics/analytics';
-
 
 @Injectable()
 export class AdminNotificationBadgesProvider {
-  constructor(public afs: AngularFirestore, private analyticsProvider: AnalyticsProvider) { }
+  constructor(public afs: AngularFirestore) { }
 
   getDocumentReference(storeId: string): AngularFirestoreDocument<AdminNotificationBadges> {
     return this.afs.doc<AdminNotificationBadges>('notificationBadges/' + storeId);
@@ -33,7 +31,7 @@ export class AdminNotificationBadgesProvider {
         })
     })
     .catch(error => {
-      console.log("AddNotificationBooking Transaction failed: ", error);
+      console.error("AddNotificationBooking Transaction failed: ", error);
     });
   }
 
@@ -57,7 +55,7 @@ export class AdminNotificationBadgesProvider {
           t.update(documentReference.ref, badge);
         })
     })
-    .catch(error => console.log("AddNotificationOrder Transaction failed: ", error));
+    .catch(error => console.error("AddNotificationOrder Transaction failed: ", error));
   }
 
   addNotificationTableActivity(storeId: string): Promise<void> {
@@ -68,6 +66,6 @@ export class AdminNotificationBadgesProvider {
           t.update(documentReference.ref, { 'tableActivity' : doc.data().tableActivity + 1 });
         })
     })
-    .catch(error => console.log("AddNotificationTableActivity Transaction failed: ", error));
+    .catch(error => console.error("AddNotificationTableActivity Transaction failed: ", error));
   }
 }

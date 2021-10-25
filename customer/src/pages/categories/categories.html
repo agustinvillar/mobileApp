@@ -188,38 +188,37 @@
                           *ngIf="(isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA) "
                           [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
                         >
-                          ${{ item.price | roundNumberPipe:2 }}
+                          {{ item.price | currency:'USD':'symbol':'1.0'  }}
                         </ion-col>
                         <ion-col
                           *ngIf="((!isBooking && !tableOpeningFamily) && (isTakeAway || immediateTA))"
                           [ngClass]="item.priceTA > item.priceWithDiscountTA ? 'item-original-price' : 'item-price'"
                         >
-                          ${{ item.priceTA | roundNumberPipe:2 }}
+                          {{ item.priceTA | currency:'USD':'symbol':'1.0'  }}
                         </ion-col>
                         <ion-col
                           *ngIf="(isBooking && isTakeAway)"
                           [ngClass]="item.price > item.priceWithDiscount ? 'item-original-price' : 'item-price'"
                         >
-                          ${{ item.price | roundNumberPipe:2 }}
+                          {{ item.price | currency:'USD':'symbol':'1.0'  }}
                         </ion-col>
                         <ion-col
                           class="item-price"
                           *ngIf="((isBooking || tableOpeningFamily) && (!isTakeAway && !immediateTA)) && (item.price > item.priceWithDiscount)"
                         >
-                          ${{ item.priceWithDiscount | roundNumberPipe:2
-                          }}</ion-col
+                          {{ item.priceWithDiscount | currency:'USD':'symbol':'1.0' }}</ion-col
                         >
                         <ion-col
                           class="item-price"
                           *ngIf="((!isBooking && !tableOpeningFamily) && (isTakeAway || immediateTA)) && item.priceTA > item.priceWithDiscountTA"
                         >
-                          ${{ item.priceWithDiscountTA | roundNumberPipe:2 }}
+                          {{ item.priceWithDiscountTA | currency:'USD':'symbol':'1.0'  }}
                         </ion-col>
                         <ion-col
                           class="item-price"
                           *ngIf="(isBooking && (isTakeAway || immediateTA)) && item.price > item.priceWithDiscount"
                         >
-                          ${{ item.priceWithDiscount | roundNumberPipe:2 }}
+                          {{ item.priceWithDiscount | currency:'USD':'symbol':'1.0'  }}
                         </ion-col>
                       </ion-row>
                     </div>

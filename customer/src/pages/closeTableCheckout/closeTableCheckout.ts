@@ -57,6 +57,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import Swal from 'sweetalert2';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
+import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -144,7 +145,8 @@ export class CloseTableCheckoutPage {
     public notificationProvider: NotificationProvider,
     public offerCuponProvider: OfferCuponProvider,
     public analyticsProvider: AnalyticsProvider,
-    public events: Events
+    public events: Events,
+    public creditCard: CreditCardProvider
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -1079,4 +1081,5 @@ export class CloseTableCheckoutPage {
     this.logProvider.logErrors(error);
     this.logProvider.sendErrorViaEmail(error);
   }
+
 }

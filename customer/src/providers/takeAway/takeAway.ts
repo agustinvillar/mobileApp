@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
-import { Store } from '../../models/store';
 import moment from 'moment';
 import * as Enums from '../enums';
 import { Cart } from '../../models/cart';

@@ -534,15 +534,9 @@ export class StoreProvider {
   checkIfItFits(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos, amountOfIntervals) {
     let timesLooped = 0;
     let length = intervalsArray.length;
-    let storeBookingGuestQty;
     let momentChecking;
     let momentCheckingNextInInterval;
     let momentCheckingNextInSequence;
-    if (store.daysSchedule[pos].bookingGuestQty) {
-      storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
-    } else {
-      storeBookingGuestQty = Number(store.bookingGuestQty);
-    }
     for (let i = 0; i < length; i++) {
       momentChecking = moment(dateToCheck + " " + intervalsArray[i].hour);
       if (momentChecking >= hourStart || timesLooped > 0) {

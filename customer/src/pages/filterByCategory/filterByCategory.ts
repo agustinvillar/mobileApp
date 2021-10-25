@@ -21,7 +21,7 @@ export class FilterByCategoryPage {
   subscription: Subscription;
 
   constructor(public nav: NavController, public newCategoryProvider: NewCategoryProvider,
-    public viewCtrl: ViewController, public navParams: NavParams, private platform: Platform) {
+    public viewCtrl: ViewController, public navParams: NavParams, public platform: Platform) {
       platform.registerBackButtonAction(() =>{
         viewCtrl.dismiss();
       })

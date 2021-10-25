@@ -887,16 +887,18 @@ ion-segment {
 }
 
 .coupon-button-container {
-  margin: 0 -6.15vw;
+  margin: 0 auto;
+    width: 100%;
+    vertical-align: middle;
+    position: relative;
+    text-align: center;
 
   ion-col {
     padding: 0.5rem 0;
 
     .button {
-      width: 90%;
+      width: 98%;
       height: 100%;
-      margin: 0.4rem 0;
-      border-radius: 1.2rem 0 0 1.2rem;
       border-right: none;
       padding: 0.8rem 2rem;
       text-align: start;

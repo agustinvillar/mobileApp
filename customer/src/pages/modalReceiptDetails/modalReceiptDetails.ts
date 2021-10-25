@@ -7,6 +7,8 @@ import { ModalShareReceiptPage } from '../modal-share-receipt/modal-share-receip
 import { Screenshot } from '@ionic-native/screenshot';
 import { OfferCupon } from '../../models/offerCupon';
 import { TableProvider } from '../../providers/table/table';
+import { PricesProvider } from '../../providers/prices/prices';
+
 
 
 @Component({
@@ -24,7 +26,8 @@ export class ModalReceiptDetailsPage {
 
   constructor(
     public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,
-    public tableProvider: TableProvider, public platform: Platform, public viewCtrl: ViewController
+    public tableProvider: TableProvider, public platform: Platform, public viewCtrl: ViewController,
+    public priceServ: PricesProvider
   ) {
     this.myPayment = this.navParams.get('payment');
     if (this.myPayment.tableOpening) {
@@ -63,7 +66,7 @@ export class ModalReceiptDetailsPage {
     return this.datePayment.format("DD/MM/YYYY");
   }
   getTime() {
-    return this.datePayment.format("HH:mm");
+    return this.datePayment.format("HH:mm:ss");
   }
 
   shareReceipt() {
@@ -86,7 +89,6 @@ export class ModalReceiptDetailsPage {
     });
   }
 
-  returnItemTotal(total){
-   return Number(total).toFixed(2);
-  }
+
+
 }

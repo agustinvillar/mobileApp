@@ -40,7 +40,7 @@ export class QrScannerPage {
       }
     }).catch((e) => {
       this.analyticsProvider.logButtonClicked('err_QRCameraScan', 'QR_SCANNER');
-      console.log('Error: ', JSON.stringify(e));
+      console.error('Error: ', JSON.stringify(e));
       e.name === 'CAMERA_ACCESS_DENIED' ?
         this.openCameraSettings() :
         this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');

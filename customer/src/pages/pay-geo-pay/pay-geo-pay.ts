@@ -4,6 +4,8 @@ import { ViewController, NavParams, NavController } from 'ionic-angular';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { PayPage } from '../abstracts/payment';
 import { Card } from '../../models/card';
+import { CreditCardProvider } from '../../providers/creditCards/creditCards';
+
 import {
   FormGroup,
   FormBuilder,
@@ -33,7 +35,8 @@ export class PayGeoPayPage extends PayPage {
     private geopay: GeoPayProvider,
     public formBuilder: FormBuilder,
     public logProvider: LogProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider,
+    public creditCard: CreditCardProvider
   ) {
     super(loadingProvider, viewCtrl, navParams);
 
@@ -81,7 +84,7 @@ export class PayGeoPayPage extends PayPage {
         });
     } catch (err) {
       this.analyticsProvider.logButtonClicked('err_paymentErrorGeoPay', 'PAY_GEOPAY');
-      console.log('payment error', err);
+      console.error('payment error', err);
       let error = {
         error: JSON.stringify(err),
         type: 'geoPay button trycatch',
@@ -108,4 +111,6 @@ export class PayGeoPayPage extends PayPage {
   goBack(): void {
     this.navCtrl.pop();
   }
+
+
 }

@@ -3,46 +3,37 @@ page-payTACheckout {
     font-family: Poppins-Regular;
     font-size: 1.6rem;
   }
-
   ion-datetime {
     margin: 0.4rem 0;
     width: 100% !important;
     font-weight: 600;
   }
-
   .text-error {
     color: color($colors, danger);
   }
-
   .link {
     font-size: 1.4rem;
     font-weight: 600;
   }
-
   .payment-method-container {
     h3 {
       margin-bottom: 0;
     }
-
     ion-item {
       min-height: unset;
-
       ion-label {
         margin: 0;
       }
-
       .radio {
         margin-right: 0;
       }
     }
-
     ion-spinner {
       width: 1.6rem;
       height: 1.6rem;
       margin-left: 1rem;
     }
   }
-
   .details-div {
     font-size: 1.6rem;
     .text-price {
@@ -51,10 +42,46 @@ page-payTACheckout {
     .text-options {
       font-size: 1.4rem;
     }
+    .price-base {
+      position: absolute;
+      float: right;
+      right: 14vw;
+      background: transparent;
+      text-align: right;
+      .original-price {
+        color: #979797;
+        text-align: right;
+        width: 100%;
+        font-size: 1.5rem;
+        line-height: 2.4rem;
+        text-decoration: line-through;
+      }
+    }
   }
-
   .item-ios ion-avatar ion-img,
   .item-ios ion-avatar img {
     border-radius: 0px;
+  }
+  .item-md {
+    border-radius: 12px;
+    background-color: #f8f8f8;
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+  .item-md.item-block .item-inner {
+    padding-right: 8px;
+    border-bottom: none;
+  }
+  .w-100 {
+    width: 100%;
+    .item-md {
+      padding-left: 0px!important;
+    }
+  }
+  .item-price {
+    text-align: right;
+  }
+  .p-left {
+    padding-left: 15px!important;
   }
 }

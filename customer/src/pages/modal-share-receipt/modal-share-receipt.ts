@@ -31,7 +31,7 @@ export class ModalShareReceiptPage {
     }).catch((err) => {
       this.analyticsProvider.logButtonClicked('err_shareReceiptViaWhatsapp', 'MODAL_SHARE_RECEIPT');
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
-      console.log('error', err);
+      console.error('error', err);
     });;
   }
 
@@ -40,7 +40,7 @@ export class ModalShareReceiptPage {
     }).catch((err) => {
       this.analyticsProvider.logButtonClicked('err_shareReceiptViaFacebook', 'MODAL_SHARE_RECEIPT');
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
-      console.log('error', err);
+      console.error('error', err);
     });
   }
 
@@ -49,7 +49,7 @@ export class ModalShareReceiptPage {
     }).catch((err) => {
       this.analyticsProvider.logButtonClicked('err_shareReceiptViaInstagram', 'MODAL_SHARE_RECEIPT');
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
-      console.log('error', err);
+      console.error('error', err);
     });;
   }
 
@@ -58,7 +58,7 @@ export class ModalShareReceiptPage {
     }).catch((err) => {
       this.analyticsProvider.logButtonClicked('err_shareReceiptViaTwitter', 'MODAL_SHARE_RECEIPT');
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
-      console.log('error', err);
+      console.error('error', err);
     });
   }
 
@@ -70,11 +70,11 @@ export class ModalShareReceiptPage {
       }).catch((err) => {
         this.analyticsProvider.logButtonClicked('err_shareReceiptViaEmail', 'MODAL_SHARE_RECEIPT');
         this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
-        console.log('error', err);
+        console.error('error', err);
       });
     }).catch((err) => {
       this.swalProvider.showInfo('No es posible compartir por email en éste dispositivo, intenta más tarde!', 'error', undefined, true);
-      console.log('error', err);
+      console.error('error', err);
     })
   }
 }

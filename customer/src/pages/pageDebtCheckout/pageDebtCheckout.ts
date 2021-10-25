@@ -33,6 +33,7 @@ import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
 import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PricesProvider } from '../../providers/prices/prices';
 
 
 @Component({
@@ -80,17 +81,15 @@ export class PageDebtCheckoutPage {
   discounts: Discount[];
   loadingDiscounts: boolean;
 
-
-
-
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
-    private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
+    private storeProvider: StoreProvider, private swalProvider: SwalProvider,
     public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
-    private settingsProvider: SettingsProvider, private analyticsProvider: AnalyticsProvider
+    private settingsProvider: SettingsProvider, private analyticsProvider: AnalyticsProvider,
+    public priceServ: PricesProvider
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -131,7 +130,7 @@ export class PageDebtCheckoutPage {
         this.calculateTotalToPay();
         this.loadingProvider.dismiss();
         this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-        this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
+        this.getCards()
       }
     });
 
@@ -351,10 +350,14 @@ export class PageDebtCheckoutPage {
     };
   }
 
+  async getCards() {
+    this.cards = await this.paymentProvider.getCards();
+  }
+
   async deleteCard() {
     try {
-      const cards = await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
-      if (cards !== false) this.cards = cards;             
+      await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
+      this.getCards();           
     } catch(e) {
       this.analyticsProvider.logButtonClicked('err_deleteCardDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
@@ -401,7 +404,7 @@ export class PageDebtCheckoutPage {
     const modal = this.paymentProvider.getAddCardModal(this.store);
     modal.onDidDismiss(data => {
       if (data && data.cards) {
-        this.cards = data.cards;
+        this.getCards();
         this.selectedCard = undefined;
       }
     });
@@ -420,4 +423,7 @@ export class PageDebtCheckoutPage {
       this.loadingDiscounts = false;
     });
   }
+
+
+
 }

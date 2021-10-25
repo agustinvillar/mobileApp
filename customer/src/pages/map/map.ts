@@ -55,7 +55,7 @@ export class MapPage {
       this.userLong = resp.coords.longitude;
       this.initializeMap();
     }).catch((err) =>{
-      console.log('map error', JSON.stringify(err));
+      console.error('map error', JSON.stringify(err));
       this.analyticsProvider.logButtonClicked('err_getCurrentPositionMap', 'MAP');
       this.events.publish('checkLocationEvent')
   });

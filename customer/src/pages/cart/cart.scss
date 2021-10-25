@@ -2,10 +2,8 @@ page-cart,
 .cart {
   .info-container {
     flex: 1;
-
     .cards-container {
       border-bottom: 0.1rem dashed $tunned-gray;
-
       ion-card {
         ion-item {
           .store-title-container {
@@ -13,7 +11,6 @@ page-cart,
             font-size: 1.6rem;
             font-weight: 600;
             white-space: normal;
-
             .item-name-col {
               max-width: 86%;
             }
@@ -34,8 +31,23 @@ page-cart,
           }
         }
       }
+      .price-base {
+        position: absolute;
+        float: right;
+        right: 14vw;
+        background: transparent;
+        text-align: right;
+        .original-price {
+          color: #979797;
+          text-align: right;
+          width: 100%;
+          font-size: 1.3rem;
+          line-height: 2.7rem;
+          float: right;
+          text-decoration: line-through;
+        }
+      }
     }
-
     .extras-link {
       margin: -1rem 0 3rem;
       font-weight: 600;
@@ -44,9 +56,20 @@ page-cart,
       font-size: 1.6rem;
     }
   }
-
   textarea {
     border: solid 1px $tunned-gray !important;
     height: 12vh;
+  }
+  .w-100 {
+    width: 100%;
+    .item-md {
+      padding-left: 0px!important;
+    }
+  }
+  .row-block {
+    display: block!important;
+  }
+  .p-left{
+    padding-left: 15px!important;
   }
 }

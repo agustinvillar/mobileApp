@@ -41,9 +41,6 @@ export class ShareAppPage {
           .then(() => {
             this.loadingProvider.dismiss();
             SocialSharing.shareViaEmail(this.message, this.subject, this.sendTo)
-              .then((data) => {
-                console.log('Shared via Email');
-              })
               .catch((e) => {
                 this.analyticsProvider.logButtonClicked('err_shareAppViaEmail', 'SHARE_APP');
                 const error: ErrorLog = {
@@ -77,22 +74,12 @@ export class ShareAppPage {
 
   whatsappShare() {
     SocialSharing.shareViaWhatsApp(this.message, this.image, this.uri)
-      .then(() => {
-        console.log('Shared via whazza´p');
-      },
-        () => {
-          console.log('Shared via whazza´p');
-        })
+    .catch((e)=>console.error('error', e))
   }
 
   shareViaFacebook() {
     SocialSharing.shareViaFacebook(this.message, this.image, this.uri)
-      .then(() => {
-        console.log('Shared via facebook');
-      },
-        () => {
-          console.log('failed facebook');
-        });
+    .catch((e)=>console.error('error', e))
   }
 
   shareViaInstagram() {
@@ -101,7 +88,7 @@ export class ShareAppPage {
       .then(() => {
 
         SocialSharing.shareViaInstagram(this.message, this.image)
-          .then((data) => {
+          .then(() => {
             this.loadingProvider.dismiss();
           })
           .catch(e => {
@@ -161,9 +148,6 @@ export class ShareAppPage {
           .then((data) => {
 
             SocialSharing.shareViaTwitter(this.message, this.image, this.uri)
-              .then((data) => {
-                console.log('Shared via Twitter');
-              })
               .catch(e => {
                 this.analyticsProvider.logButtonClicked('err_shareAppViaTwitter', 'SHARE_APP');
                 const error: ErrorLog = {
