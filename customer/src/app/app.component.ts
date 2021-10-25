@@ -37,6 +37,8 @@ import { SettingsProvider } from '../providers/settings/settings';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { TableProvider } from '../providers/table/table';
 import { StoreProvider } from '../providers/store/store';
+import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
+import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
@@ -55,7 +57,6 @@ import {
   DENIED,
   NOT_DETERMINED,
   RETRY_ACCOUNT_VERIFICATION,
-  HTTP_RESPONSE_401,
   MOBILE_PAGE_TITLES,
 } from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
@@ -86,8 +87,9 @@ import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
+import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
+import { TableOpening } from '../models/tableOpening';
 import { PaymentProvider } from '../providers/payment/payment';
-import { EMAIL_SUBMIT } from '../providers/messages';
 
 // end import pages
 
@@ -211,9 +213,7 @@ export class MyApp {
     public paymentProvider: PaymentProvider
   ) {
     this.platform.ready().then(() => {
-      if (this.platform.is('cordova')) {
       this.msgProvider.initializeFirebase();
-      }
     });
     this.initApp();
   }
@@ -530,11 +530,7 @@ export class MyApp {
                 this.checkNews(authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
-                this.userProvider.verifyEmailDotNet().catch((e)=>{
-                  if(e.status==HTTP_RESPONSE_401){
-                    this.events.publish('user:logout');
-                  };
-                });
+                this.userProvider.verifyEmailDotNet();
                 this.userProvider.setLoggedIn();
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
@@ -582,7 +578,7 @@ export class MyApp {
       if (swalRes.value) {
         authData.sendEmailVerification();
         this.swalProvider.showInfo(
-          EMAIL_SUBMIT,
+          'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
           'success',
           2000,
           false
@@ -615,11 +611,7 @@ export class MyApp {
       this.user = user;
       user.emailVerified = true;
       // this.userProvider.update(user);
-      this.userProvider.verifyEmailDotNet().catch((e)=>{
-        if(e.status==HTTP_RESPONSE_401){
-          this.events.publish('user:logout');
-        };
-      });
+      this.userProvider.verifyEmailDotNet();
       this.userProvider.setLoggedIn();
     }
     this.loadingProvider.dismiss();
@@ -876,7 +868,94 @@ export class MyApp {
   checkTableOpeningFamily() {
     this.tableProvider.tableOpeningFamilySubject.subscribe((res) => {
       if (res) {
-        this.nav.setRoot(HomeSelectorPage);
+        let tableFamily = res;
+        let openedTable: TableOpening =
+          this.tableProvider.getTableOpeningFromFamily();
+        this.storeProvider.getStoreById(tableFamily.storeId).then(
+          async (st) => {
+            let store = st;
+            if (tableFamily && openedTable) {
+              if (tableFamily.pending && !openedTable.paymentId) {
+                this.tableProvider.stopSubscriptionToTableFamily();
+                this.nav.setRoot(HomeSelectorPage);
+                this.swalProvider.cancelCash();
+                this.loadingProvider.dismiss();
+                return;
+              } else if (
+                openedTable.payingForAll &&
+                !openedTable.closed &&
+                (!this.navCtrl.getActive() ||
+                  this.navCtrl.getActive().component !== CloseTableCheckoutPage)
+              ) {
+                this.loadingProvider.present();
+                this.nav.insertPages(0, [
+                  {
+                    page: TableOpeningLandingPage,
+                    params: { storeId: tableFamily.storeId },
+                  },
+                  { page: CloseTableCheckoutPage, params: { store: store } },
+                ]);
+              } else if (openedTable.paidByOther && !openedTable.closed) {
+                await this.loadingProvider.dismiss();
+                this.nav.setRoot(TableOpeningLandingPage, {
+                  storeId: tableFamily.storeId,
+                });
+              } else if (
+                openedTable.cashPaymentConfirmed ||
+                tableFamily.closed ||
+                openedTable.closed
+              ) {
+                if (
+                  !this.navCtrl.getActive() ||
+                  this.navCtrl.getActive().component !== PaymentResultPage
+                ) {
+                  const consumption =
+                    openedTable &&
+                    (openedTable.discountAmmount > 0 ||
+                      openedTable.totalToPay > 0);
+                  this.events.publish('closeCashSwal');
+                  this.nav.setRoot(PaymentResultPage, {
+                    store: store,
+                    noConsumption: !consumption,
+                    paymentAccepted: true,
+                    cash: openedTable.cashPaymentConfirmed,
+                  });
+                  this.loadingProvider.dismiss();
+                }
+              } else if (this.tableProvider.getFirstTimeHeard()) {
+                if (
+                  openedTable.confirmationCash &&
+                  !openedTable.cashPaymentConfirmed &&
+                  (!this.navCtrl.getActive() ||
+                    this.navCtrl.getActive().component !==
+                    CloseTableCheckoutPage)
+                ) {
+                  this.nav.insertPages(0, [
+                    {
+                      page: TableOpeningLandingPage,
+                      params: { storeId: tableFamily.storeId },
+                    },
+                    { page: CloseTableCheckoutPage, params: { store: store } },
+                  ]);
+                } else {
+                  if (openedTable.isPayingFlow) {
+                    this.tableProvider.transactionIsOnPayPage(
+                      openedTable,
+                      false
+                    );
+                  }
+                  this.nav.setRoot(TableOpeningLandingPage, {
+                    storeId: tableFamily.storeId,
+                  });
+                }
+              }
+              this.tableProvider.setFirsTimeHeard(false);
+            }
+          },
+          (err) => {
+            this.swalProvider.showInfo(err, 'error');
+          }
+        );
       }
     });
     if (
@@ -918,6 +997,8 @@ export class MyApp {
       'error'
     );
   }
+
+
   pushsetup() {
     const options: PushOptions = {
       android: {
