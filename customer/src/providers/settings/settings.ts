@@ -108,8 +108,10 @@ export class SettingsProvider {
 
   serverStatus() {
     this.serverStatus2().subscribe(doc => {
-      this.serverstatus = doc.statusMobileApp;
-      this.events.publish('status', this.serverstatus);
+      if(doc.statusMobileApp){
+        this.serverstatus = doc.statusMobileApp;
+        this.events.publish('status', this.serverstatus);
+      }
     });
   }
   getServerStatus() {
