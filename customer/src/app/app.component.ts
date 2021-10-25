@@ -56,6 +56,7 @@ import {
   NOT_DETERMINED,
   RETRY_ACCOUNT_VERIFICATION,
   MOBILE_PAGE_TITLES,
+  HTTP_RESPONSE_401
 } from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
@@ -526,7 +527,11 @@ export class MyApp {
                 this.checkNews(authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
-                this.userProvider.verifyEmailDotNet();
+                this.userProvider.verifyEmailDotNet().catch((e)=>{
+                  if(e.status==HTTP_RESPONSE_401){
+                    this.events.publish('user:logout');
+                  };
+                });
                 this.userProvider.setLoggedIn();
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
@@ -607,7 +612,11 @@ export class MyApp {
       this.user = user;
       user.emailVerified = true;
       // this.userProvider.update(user);
-      this.userProvider.verifyEmailDotNet();
+      this.userProvider.verifyEmailDotNet().catch((e)=>{
+        if(e.status==HTTP_RESPONSE_401){
+          this.events.publish('user:logout');
+        };
+      });
       this.userProvider.setLoggedIn();
     }
     this.loadingProvider.dismiss();
