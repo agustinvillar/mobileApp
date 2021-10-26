@@ -211,11 +211,6 @@ export class UserProvider {
     this.destroyProviders();
     this.loggedIn = false;
     await this.afAuth.auth.signOut();
-
-    this.googlePlus.logout().catch(e => {
-      console.error('Error logout from Google', e);
-      this.analyticsProvider.logButtonClicked('err_googleLogout', 'USER_PROVIDER');
-    });
   }
 
   getCurrentUser() {
@@ -832,10 +827,12 @@ export class UserProvider {
 
   updateUserPositionWithUser(user) {
     return this.geolocation.getCurrentPosition().then((resp) => {
-      this.currentUser.lat = resp.coords.latitude;
-      this.currentUser.long = resp.coords.longitude;
-      user.lat = this.currentUser.lat;
-      user.long = this.currentUser.long;
+      if(this.currentUser.lat && this.currentUser.long){
+        this.currentUser.lat = resp.coords.latitude;
+        this.currentUser.long = resp.coords.longitude;
+        user.lat = this.currentUser.lat;
+        user.long = this.currentUser.long;
+      }
     });
   }
 
