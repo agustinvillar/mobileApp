@@ -14,7 +14,10 @@ export class TermsAndConditions {
   url = TERMS_AND_CONDITIONS_URL;
 
   constructor(private iab: InAppBrowser, protected viewCtrl: ViewController, protected loadingProvider: LoadingProvider){
+    this.loadingProvider.present();
     const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no', toolbar: 'yes', toolbarposition: 'top' };
-    this.iab.create(this.url, '_blank', options);    
+    const browser = this.iab.create(this.url, '_blank', options);    
+    const subExit = browser.on('exit').subscribe(() => { this.viewCtrl.dismiss(); subExit.unsubscribe() });
+    const loadStop = browser.on('loadstop').subscribe(() => { this.loadingProvider.dismiss(); loadStop.unsubscribe() });
   }
 }

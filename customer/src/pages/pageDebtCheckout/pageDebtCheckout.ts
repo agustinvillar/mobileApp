@@ -172,7 +172,6 @@ export class PageDebtCheckoutPage {
     this.executeCloseTableTransaction(paymentId)
   }
 
-  
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.getAllFamilyOrdersQuery(this.tableFamily.id).then(res => {
       let orders: any = res;

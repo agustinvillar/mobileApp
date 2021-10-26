@@ -367,7 +367,7 @@ export class CartProvider {
           });
         }
         
-        this.swalProvider.showOrder(
+        this.swalProvider.showInfo(
           `<p>¡Tu pedido ha sido creado!</p>
           <p>
             Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. 

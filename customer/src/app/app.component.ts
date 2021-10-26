@@ -534,7 +534,7 @@ export class MyApp {
                 });
                 this.userProvider.setLoggedIn();
                 if (this.firstLoadCheck || this.checkMorose) {
-                  this.nav.setRoot(HomeSelectorPage);
+                  this.checkTableOpeningFamily();
                 }
                 this.checkMorose = false;
               }
@@ -870,6 +870,9 @@ export class MyApp {
     }
   }
 
+  checkTableOpeningFamily() {
+    this.nav.setRoot(HomeSelectorPage);
+  }
 
   checkDatabase() {
     this.events.subscribe('status', (serverstatus) => {
@@ -967,7 +970,7 @@ export class MyApp {
       ) {
         this.nav.push(page.component);
       } else {
-        this.nav.setRoot(HomeSelectorPage);
+        this.checkTableOpeningFamily();
       }
     }
   }

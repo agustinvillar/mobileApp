@@ -231,24 +231,6 @@ export class SwalProvider {
     });
   }
 
-  showOrder(
-    content: string,
-    type: string,
-    timer: any = false,
-    confirmButton: boolean = true,
-    customClass: string = ''
-  ) {
-    return this.show(this.getInfoHtml(content, type), {
-      timer: timer,
-      showConfirmButton: confirmButton,
-      confirmButtonText: 'aceptar',
-      customClass: customClass,
-      allowOutsideClick: false,
-      allowEnterKey: false,
-      allowEscapeKey: false,
-    });
-  }
-
   showNotification(msg: string, type: string, options: any) {
     options.showConfirmButton = true;
     return this.show(this.getNotificationHtml(msg, type), ...options);

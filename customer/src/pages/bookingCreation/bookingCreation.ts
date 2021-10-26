@@ -86,8 +86,8 @@ export class BookingCreationPage {
       let currentYear = today.year();
       let currentMonth = today.month() + 1;
       let nextMonth = currentMonth + 1;
-      let firstDayNextmonth = moment(new Date(currentYear + "-" + nextMonth + "-" + 1));
-      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract(1,'days')).format("YYYY-MM-DD");
+      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
       this.storeChecks();
     });
   }
@@ -203,7 +203,7 @@ export class BookingCreationPage {
       this.calendarModal.onDidDismiss((date: CalendarResult, type: string) => {
         if (date) {
           this.selectedDate = date;
-          this.displayedDate = moment(new Date(this.selectedDate.string)).format("DD [de] MMM");
+          this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
           this.getHoursFromDataBase();
         } else {
           this.selectedDate = null;

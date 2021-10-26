@@ -10,6 +10,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { OrderProvider } from '../../providers/order/order';
+import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
@@ -17,7 +18,6 @@ import { Subscription } from 'rxjs';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
-import { CloseTableCheckoutPage } from '../closeTableCheckout/closeTableCheckout';
 import { SwalProvider } from '../../providers/swal/swal';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -186,13 +186,11 @@ export class CartPage {
         this.confirmTA();
       } else {
         await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
-        
         if (!this.currentTableOpening.closed) {
-
-          this.nav.push(CloseTableCheckoutPage, {
-            store: this.store
-          });
-
+          this.nav.setRoot(
+            TableOpeningLandingPage,
+            { store: this.store, tableOpening: this.currentTableFamily }
+          );
         }
       }
     } catch (e) {
