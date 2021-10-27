@@ -165,6 +165,7 @@ export class CloseTableCheckoutPage {
       this.payMethod=Enums.PaymentType.EFECTIVO;
       }
     }
+    this.getCards();
     this.propina = this.propina || this.DEFAULT_TIP;
     this.onChangePaymentMethod();
     this.user = this.userProvider.getCurrentUser();
@@ -315,6 +316,8 @@ export class CloseTableCheckoutPage {
         }
       }
     });
+
+  
   }
 
   async getCards() {
@@ -434,7 +437,7 @@ export class CloseTableCheckoutPage {
 
   async paymentApproved(paymentId: number) {
     this.commonCodeProvider.buttonClickedFalse();
-    await this.loadingProvider.present();
+    this.loadingProvider.present();
     this.notificationProvider.addSoundNotification(
       this.store.id,
       Enums.SoundNotificationType.PAYMENT_RECIEVED,
@@ -442,7 +445,6 @@ export class CloseTableCheckoutPage {
       null
     );
     await this.executeCloseTableTransaction(paymentId);
-    this.hideLoader();
   }
 
   async zeroPayment() {

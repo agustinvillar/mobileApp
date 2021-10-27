@@ -95,6 +95,7 @@
 </ion-content>
 <ion-footer>
    <button ion-button block [disabled]="store == undefined || cart.total == 0" (click)="buy()">
-      <span>pagar pedido</span>
+      <span *ngIf="this.isTakeAway">pagar pedido</span>
+      <span *ngIf="!this.isTakeAway">pedir</span>
    </button>
 </ion-footer>
