@@ -44,6 +44,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { PaymentProvider } from '../../providers/payment/payment';
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -99,9 +100,12 @@ export class TableOpeningLandingPage {
     public settingsProvider: SettingsProvider,
     private analyticsProvider: AnalyticsProvider,
     private paymentProvider: PaymentProvider
-  ) {}
+  ) {
+
+  }
 
   ionViewWillEnter() {
+    this.loadingProvider.present();
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();
@@ -111,6 +115,14 @@ export class TableOpeningLandingPage {
       this.menuCtrl.enable(false);
       this.user = this.userProvider.getCurrentUser();
       this.host = false;
+
+      const interval = setInterval(() => {
+        let table = this.tableProvider.getCurrentTableOpening();
+        if (table && table.closed) {
+          this.nav.setRoot(HomeSelectorPage);
+        }
+        clearInterval(interval);
+      }, 1000);
 
       let storeSub = this.storeProvider.storesSubject.subscribe((res) => {
         try {
@@ -138,6 +150,7 @@ export class TableOpeningLandingPage {
 
             this.paymentProvider.getCards(this.store);
           }
+          this.loadingProvider.dismiss();
         } catch (err) {
           this.analyticsProvider.logButtonClicked(
             'err_enteringTableOpening',
@@ -172,7 +185,6 @@ export class TableOpeningLandingPage {
                   !this.tableOpened.paidByOther &&
                   !this.tableOpened.confirmationCash
                 ) {
-                  this.hideLoader();
                   this.disableContent = false;
                   this.swalProvider.cancelPaidByOtherSwal();
                 } else if (
@@ -194,15 +206,16 @@ export class TableOpeningLandingPage {
                 }
               }
             } else {
+              this.loadingProvider.dismiss();
               this.nav.setRoot(LandingPage);
             }
+            this.loadingProvider.dismiss();
           } catch (err) {
             this.analyticsProvider.logButtonClicked(
               'err_enteringTableOpening',
               'TABLE_OPENING_LANDING'
             );
             console.error('error', err);
-            this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
           }
           this.subscriptions.push(tableSub);
         }
@@ -233,10 +246,11 @@ export class TableOpeningLandingPage {
             'TABLE_OPENING_LANDING'
           );
           console.error('error', err);
-          this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
+
         }
       });
       this.subscriptions.push(orderSub);
+      this.loadingProvider.dismiss();
       this.checkStoreCoupons();
     } catch (err) {
       this.analyticsProvider.logButtonClicked(

@@ -211,11 +211,6 @@ export class UserProvider {
     this.destroyProviders();
     this.loggedIn = false;
     await this.afAuth.auth.signOut();
-
-    this.googlePlus.logout().catch(e => {
-      console.error('Error logout from Google', e);
-      this.analyticsProvider.logButtonClicked('err_googleLogout', 'USER_PROVIDER');
-    });
   }
 
   getCurrentUser() {
@@ -418,7 +413,7 @@ export class UserProvider {
     let bookings = this.bookingProvider.getBookings();
     this.bookingProvider.bookingCloseToNow = null;
     let store;
-    if (bookings) {
+    if (bookings && this.currentUser) {
       for (let booking of bookings) {
         if (booking.bookingState == Enums.bookingStatus.Aceptada) {
           let distanceCalulated = this.commonCodeProvider.distance(this.currentUser.lat, this.currentUser.long, booking.store.lat, booking.store.long);
@@ -832,10 +827,12 @@ export class UserProvider {
 
   updateUserPositionWithUser(user) {
     return this.geolocation.getCurrentPosition().then((resp) => {
-      this.currentUser.lat = resp.coords.latitude;
-      this.currentUser.long = resp.coords.longitude;
-      user.lat = this.currentUser.lat;
-      user.long = this.currentUser.long;
+      if(this.currentUser){
+        this.currentUser.lat = resp.coords.latitude;
+        this.currentUser.long = resp.coords.longitude;
+        user.lat = this.currentUser.lat;
+        user.long = this.currentUser.long;
+      }
     });
   }
 
