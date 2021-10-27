@@ -217,7 +217,6 @@ export class CloseTableCheckoutPage {
             }
           }
           if (this.tableOpening.cashPaymentConfirmed) {
-            this.hideLoader();
             this.showPaymentSuccess();
           }
         }

@@ -34,8 +34,8 @@ export class PayMercadoPagoPage extends PayPage {
   }
 
   async checkout() {
-    await this.loadingProvider.dismiss();
-    await this.loadingProvider.present();
+   
+    this.loadingProvider.present();
     this.mercadoPagoProvider.getCards().then(cards => {
       this.cards = cards;
       this.cardsId = '';
@@ -47,6 +47,7 @@ export class PayMercadoPagoPage extends PayPage {
 
       this.mercadoPagoProvider.createPaymentReference().then(reference => {
         this.generalProvider.getJsonWebToken().then(token => {
+         this.loadingProvider.dismiss();
           const offerCuponIds = this.offerCuponIds ? '&offerCupons='+this.offerCuponIds.join(',') : '';
 
           const url = API_URL + `MercadoPago/NewPayment?cards=${this.cardsId}&` +
