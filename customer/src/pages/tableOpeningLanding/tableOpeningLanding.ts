@@ -44,7 +44,6 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { PaymentProvider } from '../../providers/payment/payment';
-import { HomeSelectorPage } from '../homeSelector/homeSelector';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -70,7 +69,7 @@ export class TableOpeningLandingPage {
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
-  disableContent = true;
+  disableContent: boolean = true;
   showCouponSwal: boolean = true;
   storeActiveCoupon: OfferCupon;
   storeCouponUsed: boolean = false;
@@ -101,11 +100,13 @@ export class TableOpeningLandingPage {
     private analyticsProvider: AnalyticsProvider,
     private paymentProvider: PaymentProvider
   ) {
-
+ 
   }
 
   ionViewWillEnter() {
+
     this.loadingProvider.present();
+
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();
@@ -117,11 +118,18 @@ export class TableOpeningLandingPage {
       this.host = false;
 
       const interval = setInterval(() => {
-        let table = this.tableProvider.getCurrentTableOpening();
-        if (table && table.closed) {
-          this.nav.setRoot(HomeSelectorPage);
+        if (!this.disableContent) {
+          let table = this.tableProvider.getCurrentTableOpening();
+          if (table && table.closed) {
+            this.nav.setRoot(PaymentResultPage, {
+              store: this.store,
+              noConsumption: false,
+              paymentAccepted: true,
+              cash: true,
+            });
+            clearInterval(interval);
+          }
         }
-        clearInterval(interval);
       }, 1000);
 
       let storeSub = this.storeProvider.storesSubject.subscribe((res) => {

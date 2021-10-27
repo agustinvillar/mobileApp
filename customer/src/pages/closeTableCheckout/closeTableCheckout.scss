@@ -193,5 +193,35 @@ page-closeTableCheckout {
     }
     .w44 {
         width: 104%;
+        margin-top: -4vw;
+    }
+    .btn-tip {
+        border: 1.5px solid #DADADA !important;
+        font-family: "Poppins-Regular" !important;
+        font-size: 12px!important;
+        font-style: normal;
+        margin-right: 8px!important;
+        text-transform: unset!important;
+        border-radius: 3rem!important;
+        min-width: 40px!important;
+        height: 30px!important;
+        line-height: 30px!important;
+        width: 50px!important;
+        text-align: center!important;
+        color: #5A5A5A !important;
+        opacity: 1!important;
+    }
+    .segment-md .segment-button.segment-activated {
+        border: 1.5px solid #ff580a!important;
+        background-color: #ff580a!important;
+        color: #fff!important;
+    }
+    .div-input-tip{
+        margin-top: -8vw;
+        padding-bottom: 0px;
+        margin-bottom: 0px;
+        .text-input {
+            margin-bottom: 0px!important;
+        }
     }
 }

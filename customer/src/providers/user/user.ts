@@ -518,16 +518,16 @@ export class UserProvider {
   }
 
   async loginWithFacebook() {
- 
 
+    this.loadingProvider.present();
     try {
-
-      this.facebook.login(['email'],(response)=>{
+      this.facebook.login(['email'], (response) => {
         this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
         firebase.auth().signInWithCredential(this.currentFbCredential).then((result) => {
           this.events.publish("user:oAuthLogin", true);
           this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
-        }).catch((error)=>{
+        }).catch((error) => {
+          this.loadingProvider.dismiss();
           const err: ErrorLog = {
             error: JSON.stringify(error),
             userId: null,
@@ -540,8 +540,9 @@ export class UserProvider {
           this.showLoginError(error);
         });
       });
-     
+
     } catch (error) {
+      this.loadingProvider.dismiss();
       const err: ErrorLog = {
         error: JSON.stringify(error),
         userId: null,
@@ -556,13 +557,15 @@ export class UserProvider {
   }
 
   async loginWithGoogle(linkAccounts: boolean = false) {
+    this.loadingProvider.present();
     try {
+      this.events.publish("user:oAuthLogin", true);
       const res = await this.googlePlus.login(GOOGLE_LOGIN_OPTIONS);
       const googleCredential = firebase.auth.GoogleAuthProvider.credential(res.idToken);
       const result = await firebase.auth().signInWithCredential(googleCredential);
-      this.events.publish("user:oAuthLogin", true);
       return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
     } catch (error) {
+      this.loadingProvider.dismiss();
       this.analyticsProvider.logButtonClicked('err_LoginGoogle', 'USER_PROVIDER');
       const err: ErrorLog = {
         error: JSON.stringify(error),
