@@ -117,7 +117,7 @@ export class CloseTableCheckoutPage {
   canLeave: boolean = false;
   calculatingTotal: boolean = false;
   cardsSub: Subscription;
-  tipAmount: Number =0;
+  tipAmount = '10';
 
   constructor(
     public nav: NavController,
@@ -623,7 +623,7 @@ export class CloseTableCheckoutPage {
     this.hideRUT = !this.hideRUT;
   }
   showCustomTip() {
-    this.tipAmount=60;
+    this.tipAmount='none';
     this.hideTip = false;
     this.customTip();
   }
