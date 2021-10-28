@@ -117,21 +117,6 @@ export class TableOpeningLandingPage {
       this.user = this.userProvider.getCurrentUser();
       this.host = false;
 
-      const interval = setInterval(() => {
-        if (!this.disableContent) {
-          let table = this.tableProvider.getCurrentTableOpening();
-          if (table && table.closed) {
-            this.nav.setRoot(PaymentResultPage, {
-              store: this.store,
-              noConsumption: false,
-              paymentAccepted: true,
-              cash: true,
-            });
-            clearInterval(interval);
-          }
-        }
-      }, 1000);
-
       let storeSub = this.storeProvider.storesSubject.subscribe((res) => {
         try {
           let storeId = this.navParams.get('storeId');
