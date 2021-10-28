@@ -125,3 +125,5 @@ export const ERROR_SELECT_PAYMENT_METHOD =
 export const ERROR_SELECT_CARD = 'Seleccione una tarjeta por favor.';
 export const ERROR_NO_PAYMENT_PROVIDER =
   'El restaurante no tiene opciones de pago online configuradas';
+
+export const ERROR_DATABASE ='Error al conectarse con la base de datos. Intente más tarde.';

@@ -6,7 +6,7 @@ import { Store } from '../../models/store';
 import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, ALPHA_NUMERIC_ALPHABET, KOMMUNICATE_APP_ID, BUILD_TYPE, KOMMUNICATE_API_KEY } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 import firebase from 'firebase';
-import { firebaseConfig } from '../../app/app.module';
+import { firebaseConfig } from './../constants';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { LoadingProvider } from '../loading/loading';
 import { User } from '../../models/user';

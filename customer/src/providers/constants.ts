@@ -1,10 +1,12 @@
-export const DEPLOY_VERSION = '1.7.1';
-//DEPLOY CHANGES
-export const PROD_VERSION = '1.7.1';
-//RECORDAR CAMBIAR ESTA VARIABLE A PRODUCTION CUANDO SE SUBA UNA NUEVA VERSION DE LA APP (PARA ANALYTICS)
+
+
+//RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
 export let BUILD_TYPE = 'TESTING';
 
-const IMGS_FOLDER = 'assets/img';
+//VERSIONS CHANGES
+export const APP_VERSION = '1.7.1';
+
+export const IMGS_FOLDER = 'assets/img';
 
 export let DEFAULT_AVATAR = `${IMGS_FOLDER}/profile_image.svg`;
 export let DEFAULT_STORE_LOGO = `${IMGS_FOLDER}/ionic.png`;
@@ -59,36 +61,33 @@ export const QR_ACTION_JOIN_TABLE = 2;
 export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
 export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
-export const ALPHA_NUMERIC_ALPHABET =
-  '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+export const ALPHA_NUMERIC_ALPHABET ='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export const BOOKING_PROXIMITY_MIN_LIMIT = 15;
 export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
-export const TERMS_AND_CONDITIONS_URL =
-  'https://help.menoo.com.uy/article/Terminos-y-Condiciones';
-export const PRIVACY_POLICY_URL =
-  'https://help.menoo.com.uy/article/Pol%C3%ADtica-de-Privacidad';
+export const TERMS_AND_CONDITIONS_URL ='https://help.menoo.com.uy/article/Terminos-y-Condiciones';
+export const PRIVACY_POLICY_URL ='https://help.menoo.com.uy/article/Pol%C3%ADtica-de-Privacidad';
 
-//DEPLOY CHANGES
-//TOGGLE TESTING PRODUCTION
-//export const API_URL = 'https://menooservices.com/';
-//export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
-//TOGGLE TO TESTING
-export const API_URL = 'https://testing.menooservices.com/';
-export const MERCADOPAGO_PUBLICKEY ='TEST-70478729-a1d9-4f6f-9611-428397399b6d';
+/**
+ * API url
+ */
+export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
 
-export const GOOGLE_WEB_CLIENT_ID =
-'713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com';
+/**
+ * Mercado pago config
+ */
+export const MERCADOPAGO_PUBLICKEY = BUILD_TYPE =='TESTING' ? 'TEST-70478729-a1d9-4f6f-9611-428397399b6d': 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
+
+export const GOOGLE_WEB_CLIENT_ID ='713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com';
 export const GOOGLE_LOGIN_OPTIONS = {
   webClientId: GOOGLE_WEB_CLIENT_ID,
   offline: false,
 };
 
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{6,18}$/;
-export let emailPattern: RegExp =
-  /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+export let emailPattern: RegExp =/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 export let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
 export let phonePattern: RegExp = /^[0-9]+$/;
 export let MOBILE_PAGE_TITLES = {
@@ -100,3 +99,28 @@ export let MOBILE_PAGE_TITLES = {
   HELP_TITLE: 'Preguntas frecuentes',
   CONTACT_TITLE: 'Contáctanos',
 };
+
+
+/**
+ * Firebase config
+ */
+export const firebaseConfig = BUILD_TYPE =='TESTING' ? {
+  apiKey: 'AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M',
+  authDomain: 'menootest-9fa5a.firebaseapp.com',
+  databaseURL: 'https://menootest-9fa5a.firebaseio.com',
+  projectId: 'menootest-9fa5a',
+  storageBucket: 'menootest-9fa5a.appspot.com',
+  messagingSenderId: '152369353977',
+  appId: '1:152369353977:web:713eecbc2f9db9786d3e28',
+}: {
+  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+  authDomain: "comemosya.firebaseapp.com",
+  databaseURL: "https://comemosya.firebaseio.com",
+  projectId: "comemosya",
+  storageBucket: "comemosya.appspot.com",
+  messagingSenderId: "713407117701"
+};
+
+
+export const ID_MARKET_GOOGLE='com.menoouy.menoouy';
+export const NAME_MARKET_GOOGLE='1483860480';

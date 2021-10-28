@@ -61,7 +61,9 @@ import {
   NOT_DETERMINED,
   RETRY_ACCOUNT_VERIFICATION,
   MOBILE_PAGE_TITLES,
-  HTTP_RESPONSE_401
+  HTTP_RESPONSE_401,
+  NAME_MARKET_GOOGLE,
+  ID_MARKET_GOOGLE
 } from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
@@ -76,6 +78,7 @@ import {
   ERROR_TRY_AGAIN,
   ERROR_ANOTHER_DEVICE_LOGIN,
   ERROR_USER_NOT_VERIFIED,
+  ERROR_DATABASE
 } from '../providers/errors';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
@@ -91,6 +94,7 @@ import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
 import { PaymentProvider } from '../providers/payment/payment';
+import { EMAIL_SUBMIT } from '../providers/messages';
 
 // end import pages
 
@@ -581,12 +585,7 @@ export class MyApp {
       });
       if (swalRes.value) {
         authData.sendEmailVerification();
-        this.swalProvider.showInfo(
-          'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
-          'success',
-          2000,
-          false
-        );
+        this.swalProvider.showInfo(EMAIL_SUBMIT,'success',2000,false);
       }
     }
     const error: ErrorLog = {
@@ -673,8 +672,8 @@ export class MyApp {
       });
 
       this.platform.is('android')
-        ? this.market.open('com.menoouy.menoouy')
-        : this.market.open('1483860480');
+        ? this.market.open(NAME_MARKET_GOOGLE)
+        : this.market.open(ID_MARKET_GOOGLE);
     }
   }
 
@@ -1001,10 +1000,7 @@ export class MyApp {
   }
 
   databaseError() {
-    this.swalProvider.showInfo(
-      'Error al conectarse con la base de datos. Intente más tarde.',
-      'error'
-    );
+    this.swalProvider.showInfo(ERROR_DATABASE,'error');
   }
 
 

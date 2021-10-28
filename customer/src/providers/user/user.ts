@@ -3,7 +3,7 @@ import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
 import {
   GOOGLE_LOGIN_OPTIONS,
-  API_URL, DEPLOY_VERSION,
+  API_URL, APP_VERSION,
   BOOKING_PROXIMITY_MIN_LIMIT,
   BOOKING_PROXIMITY_MAX_LIMIT,
   BOOKING_ORDER_CANCEL_LIMIT,
@@ -30,7 +30,7 @@ import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
 import { SwalProvider } from '../swal/swal';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
-import { firebaseConfig } from '../../app/app.module';
+import { firebaseConfig } from './../constants';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
 import { CommonCodeProvider } from '../commonCode/commonCode';
@@ -472,7 +472,7 @@ export class UserProvider {
       let versions = { records: [] };
       if (doc && doc.versions && doc.versions.records && doc.versions.records.length > 0) {
         let lastInstalled = doc.versions.records[doc.versions.records.length - 1].version;
-        if (DEPLOY_VERSION != lastInstalled) {
+        if (APP_VERSION != lastInstalled) {
           this.addVersion(doc.versions);
           write = true;
         }
@@ -493,7 +493,7 @@ export class UserProvider {
 
   addVersion(versions) {
     versions.records.push({
-      version: DEPLOY_VERSION,
+      version: APP_VERSION,
       date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     })
   }
@@ -511,47 +511,42 @@ export class UserProvider {
         } else {
           resolve(false);
         }
-      }).catch(err => {
+      }).catch(() => {
         resolve(false);
       })
     });
   }
 
+ 
   async loginWithFacebook() {
 
-    this.loadingProvider.present();
+    const loader = this.loadingProvider;
+    loader.present();
+
     try {
       this.facebook.login(['email'], (response) => {
         this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
         firebase.auth().signInWithCredential(this.currentFbCredential).then((result) => {
           this.events.publish("user:oAuthLogin", true);
           this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
-        }).catch((error) => {
-          this.loadingProvider.dismiss();
-          const err: ErrorLog = {
-            error: JSON.stringify(error),
-            userId: null,
-            page: "userProvider",
-            function: "loginWithGoogle",
-            module: "mobileApp",
-            type: 'loginWithGoogle'
-          }
-          this.logProvider.addError(err);
-          this.showLoginError(error);
+        }).catch(() => {
+          loader.dismiss();
         });
+      }, function (e) {
+        console.error(e);
+        loader.dismiss();
       });
-
     } catch (error) {
-      this.loadingProvider.dismiss();
+      loader.dismiss();
       const err: ErrorLog = {
         error: JSON.stringify(error),
         userId: null,
         page: "userProvider",
-        function: "loginWithGoogle",
+        function: "loginWithFacebook",
         module: "mobileApp",
-        type: 'loginWithGoogle'
+        type: 'loginWithFacebook'
       }
-      this.logProvider.addError(err);
+      this.logProvider.addError(error);
       this.showLoginError(error);
     }
   }
