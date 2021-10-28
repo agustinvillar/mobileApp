@@ -546,7 +546,7 @@ export class UserProvider {
         module: "mobileApp",
         type: 'loginWithFacebook'
       }
-      this.logProvider.addError(error);
+      this.logProvider.addError(err);
       this.showLoginError(error);
     }
   }
