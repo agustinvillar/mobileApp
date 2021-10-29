@@ -431,12 +431,10 @@ export class CloseTableCheckoutPage {
     this.tableProvider.transactionIsOnPayPage(this.tableOpening, false);
     this.commonCodeProvider.buttonClickedFalse();
     this.showPaymentError();
-    this.hideLoader();
   }
 
   async paymentApproved(paymentId: number) {
     this.commonCodeProvider.buttonClickedFalse();
-    this.loadingProvider.present();
     this.notificationProvider.addSoundNotification(
       this.store.id,
       Enums.SoundNotificationType.PAYMENT_RECIEVED,
@@ -973,7 +971,6 @@ export class CloseTableCheckoutPage {
 
   showPaymentError() {
     this.events.publish('closeCashSwal');
-    this.loadingProvider.dismiss();
     this.modalCtrl
       .create(PaymentResultPage, {
         paymentAccepted: false,
@@ -1009,7 +1006,6 @@ export class CloseTableCheckoutPage {
       await this.loadingProvider.present();
       await this.tableProvider.transactionPayAll(this.tableOpening, false);
       this.tableOpening.payingForAll = false;
-      this.loadingProvider.dismiss();
       this.canLeave = true;
       this.nav.pop();
     }
