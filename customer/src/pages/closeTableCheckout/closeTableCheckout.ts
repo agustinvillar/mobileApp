@@ -901,7 +901,7 @@ export class CloseTableCheckoutPage {
           this.selectedCard = null;
           this.tableOpening.payingForAll = false;
           this.calculateTotalToPay();
-          await this.loadingProvider.dismiss();
+
         });
     }
   }

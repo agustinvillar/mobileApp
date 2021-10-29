@@ -17,7 +17,7 @@
             <ion-col>
                <ion-item no-lines *ngIf="this.store.paymentProvider !=  paymentProviderEnum.GEOPAY">
                   <ion-label>
-                     <h4><b>Tarjeta</b></h4>
+                     <h4><b>Mercado Pago</b></h4>
                   </ion-label>
                   <ion-radio [value]="payMethods.TARJETA" checked item-right (ionSelect)="selectCashOrPos()">
                   </ion-radio>
@@ -38,6 +38,7 @@
             </ion-row>
          </div>
          <div *ngIf="this.store.paymentProvider == paymentProviderEnum.GEOPAY" class="w44">
+            <h6>PAGO ONLINE CON:</h6>
             <ion-row radio-group *ngIf="this.cards && this.cards.length > 0" class="list-no-border"
             [(ngModel)]="this.selectedCard">
             <ion-col>
@@ -47,7 +48,7 @@
                         <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
                      </ion-avatar>
                      <ion-label>
-                        <h4><b>Crédito ****</b>{{card.LastFourDigits}}</h4>
+                        <h4><b>Crédito </b> ****{{card.LastFourDigits}}</h4>
                      </ion-label>
                      <ion-radio [value]="card" item-right (ionSelect)="selectCreditCard()"></ion-radio>
                   </ion-item>
@@ -162,7 +163,7 @@
             </ion-col>
          </ion-row>
       </div>
-      <div class="divider" *ngIf="totalToPay > 0"></div>
+      
       <ion-row
          *ngIf="tableFamily && tableFamily.tableOpenings.length > 0 && canPayForAll && allOtherOrders && allOtherOrders.length > 0"
          class="payAll-button-container" text-right margin-bottom>
@@ -180,22 +181,7 @@
             </button>
          </ion-col>
       </ion-row>
-      <div margin-bottom [hidden]="true">
-         <ion-row (click)="toggleRUT()" tappable>
-            <ion-col>
-               <h3>Factura con RUT</h3>
-            </ion-col>
-            <ion-col class="unset-grow" align-self-center>
-               <ion-icon *ngIf="hideRUT" name="ios-arrow-down"></ion-icon>
-               <ion-icon *ngIf="!hideRUT" name="ios-arrow-up"></ion-icon>
-            </ion-col>
-         </ion-row>
-         <ion-row *ngIf="!hideRUT">
-            <ion-col>
-               <ion-input [(ngModel)]="rut" type="number" placeholder="RUT" text-center></ion-input>
-            </ion-col>
-         </ion-row>
-      </div>
+     
       <div class="divider" *ngIf="totalToPay > 0"></div>
       <div>
          <ion-row (click)="toggleDetail()" tappable>
