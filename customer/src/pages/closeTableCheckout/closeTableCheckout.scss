@@ -8,14 +8,25 @@ page-closeTableCheckout {
     }
     h6 {
         font-family: 'Poppins-Regular';
-        font-size: 11px;
-        color: #ababab;
+        font-size: 10.5px;
+        color: #AEAEAE;
         font-style: normal;
         font-weight: normal;
-        margin-top: 6vw;
+        margin-top: 4vw;
         margin-bottom: 0px;
         line-height: normal;
         margin-left: 1vw;
+    }
+    h5 {
+        font-family: 'Poppins-Regular';
+        font-size: 11px;
+        color: #AEAEAE;
+        font-style: normal;
+        font-weight: normal;
+        margin-top: 1vw;
+        margin-bottom: 0px;
+        line-height: normal;
+        margin-left: 0px;
     }
     ion-datetime {
         margin: 0.4rem 0;

@@ -84,7 +84,7 @@ export class CloseTableCheckoutPage {
   hideDetail: boolean = true;
   hideRUT: boolean = true;
   hideTip: boolean = true;
-  payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
+  payMethod: Enums.PaymentType = Enums.PaymentType.EFECTIVO;
   payMethods = Enums.PaymentType;
   tiposPropina = Enums.tipType;
   propina: any = this.DEFAULT_TIP;
@@ -161,9 +161,6 @@ export class CloseTableCheckoutPage {
     this.store = this.navParasm.get('store');
     if (this.store) {
       storeId = this.store.id;
-      if(this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY){
-      this.payMethod=Enums.PaymentType.EFECTIVO;
-      }
     }
     this.getCards();
     this.propina = this.propina || this.DEFAULT_TIP;
