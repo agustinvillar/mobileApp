@@ -17,17 +17,17 @@
                      </ion-col>
                      <ion-col col-4 text-right class="npbtom">
                         <span
-                           *ngIf="item.itemIsTA && (item.priceTA*item.quantity) != priceServ.recalculateSubtotal(item) "
+                           *ngIf="item.itemIsTA && (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
                            class="original-price">
                            {{ item.priceTA*item.quantity | currency:'USD':'symbol':'1.0' }}
                         </span>
                         <span
-                           *ngIf="!item.itemIsTA && (item.price*item.quantity) != priceServ.recalculateSubtotal(item)"
+                           *ngIf="!item.itemIsTA && (item.price*item.quantity) != priceServ.recalculateTotal(item)"
                            class="original-price">
                            {{ item.price*item.quantity | currency:'USD':'symbol':'1.0' }}
                         </span>
                         <span class="price">
-                           {{ priceServ.recalculateSubtotal(item) | currency:'USD':'symbol':'1.0' }}
+                           {{ priceServ.recalculateTotal(item) | currency:'USD':'symbol':'1.0' }}
                         </span>
                      </ion-col>
                   </ion-row>
