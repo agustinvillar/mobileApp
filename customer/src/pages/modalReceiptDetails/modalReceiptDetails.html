@@ -107,9 +107,9 @@
          </div>
          <div class="dashed-divider"></div>
          <div>
-            <ion-row *ngIf="opening.subTotal">
+            <ion-row>
                <ion-col>Subtotal:</ion-col>
-               <ion-col class="unset-grow">{{ opening.subTotal | currency:'USD':'symbol':'1.0' }}</ion-col>
+               <ion-col class="unset-grow">{{ subtotal | currency:'USD':'symbol':'1.0' }}</ion-col>
             </ion-row>
             <ion-row *ngIf="opening.cutleryPriceTotal && opening.cutleryPriceTotal > 0">
                <ion-col>{{opening.culteryPriceAmount}} x Cubierto:</ion-col>

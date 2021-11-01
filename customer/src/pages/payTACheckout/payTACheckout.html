@@ -195,6 +195,12 @@
                </ion-item>
             </div>
          </div>
+         <div>
+            <ion-row>
+               <ion-col>Subtotal</ion-col>
+               <ion-col class="unset-grow">{{takeAwayOpening.totalToPay | currency:'USD':'symbol':'1.0' }}</ion-col>
+            </ion-row>
+         </div>
          <div *ngIf="takeAwayOpening.extras">
             <ion-row *ngFor="let extra of takeAwayOpening.extras" padding-left>
                <ion-col>{{ extra.name }}</ion-col>

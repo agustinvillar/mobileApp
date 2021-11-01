@@ -110,6 +110,7 @@ export class CloseTableCheckoutPage {
   canPayForAll: boolean = false;
   prevFamily: TableOpeningFamily;
   totalToPay: number = 0;
+  subtotal: number = 0;
   listenToSubscription: boolean = true;
   famOrders: any;
   paymentCoupons: OfferCupon[];
@@ -825,6 +826,9 @@ export class CloseTableCheckoutPage {
         payMethod: this.payMethod,
         selectedCard: this.selectedCard,
       };
+
+      this.subtotal= this.tableProvider.getItemsAmount(this.tableOpening);
+
       this.totalToPay = this.tableOpening.payingForAll
         ? await this.tableProvider.calculatePayingForAllTotal(data)
         : await this.tableProvider.calculateTableTotal(data);
