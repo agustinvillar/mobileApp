@@ -390,7 +390,7 @@ exports.sendNewPendingItemEmail = functions.firestore.document('pendingItems/{pe
   };
   var footerText = "Éste correo es autogenerado, por favor no responder. Por cualquier consulta, comuníquese a info@menoo.com.uy";
   var line1 = "Por más info, visítanos!";
-  var line2 = "Menoo ® 2020";
+  var line2 = "Menoo ® 2021";
   var line3 = "Pza Independencia 831 of. 306, +598 2904 4928";
   body += `</table></div></td> </tr><tr> <td align="center" bgcolor=${color} style="padding: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"> <p style="margin: 0;">${footerText}</p> </td> </tr> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"><p style="margin: 0;">${line1}<br>${line2}<br>${line3}</p></td> </tr> </table> </td> </tr> </table></body>`;
   mailOptions.subject = 'Item de restuarante pendiente';
@@ -525,7 +525,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     };
     var footerText = "Éste correo es autogenerado, por favor no responder. Por cualquier consulta, comuníquese a info@menoo.com.uy";
     var line1 = "Por más info, visítanos!";
-    var line2 = "Menoo ® 2020";
+    var line2 = "Menoo ® 2021";
     var line3 = "Pza Independencia 831 of. 306, +598 2904 4928";
     body += `</table></div></td> </tr><tr> <td align="center" bgcolor=${color} style="padding: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"> <p style="margin: 0;">${footerText}</p> </td> </tr> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"><p style="margin: 0;">${line1}<br>${line2}<br>${line3}</p></td> </tr> </table> </td> </tr> </table></body>`;
     mailOptions.subject = 'Comprobante de compra por Menoo';
