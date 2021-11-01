@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
-import { Store } from '../../models/store';
+import { PAYMENT_PROVIDER, Store } from '../../models/store';
 import { StoreProvider } from "../store/store";
 import { Events } from 'ionic-angular';
 import moment from 'moment';
@@ -25,6 +25,7 @@ import {
 import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 import { NotificationProvider } from '../notification/notification';
 import { Card } from '../../models/card';
+import { PaymentProvider } from '../payment/payment';
 import { ErrorLog } from '../../models/ErrorLog';
 import { OfferCupon } from '../../models/offerCupon';
 import { AnalyticsProvider } from '../analytics/analytics';
@@ -44,7 +45,7 @@ export class TableProvider {
   constructor(
     public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
     public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
-    public generalProvider: GeneralProvider,
+    private paymentProvider: PaymentProvider, public generalProvider: GeneralProvider,
     public notificationProvider: NotificationProvider, public srIntegrationProvider: SRIntegrationProvider,
     public logProvider: LogProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     private analyticsProvider: AnalyticsProvider,
@@ -306,7 +307,7 @@ export class TableProvider {
     try {
       let [clientDiscount, surchargeDiscount] = [0, 0];
       data.tableOpening.discounts = [];
-      /*if (
+      if (
         data.payMethod === Enums.PaymentType.TARJETA &&
         data.selectedCard &&
         data.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY
@@ -323,7 +324,7 @@ export class TableProvider {
             if (discount.Type == 1) surchargeDiscount += discount.Amount;
           }
         }
-      }*/
+      }
       return { clientDiscount, surchargeDiscount };
     } catch (e) {
       this.analyticsProvider.logButtonClicked('err_getCardDiscountsTable', 'TABLE_PROVIDER');
