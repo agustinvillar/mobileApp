@@ -24,7 +24,6 @@ import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LogProvider } from '../../providers/log/log';
-import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { ErrorLog } from '../../models/ErrorLog';
 
 
@@ -230,61 +229,47 @@ export class ModalJoinTablePage {
     this.events.unsubscribe('dismissJoinTable');
   }
   evaluateQRCode(code) {
-      return new Promise < any > ((resolve, reject) => {
+      return new Promise<any>((resolve, reject) => {
           let removeLink = code.split("?")
           let codeAction = removeLink[1].split("-");
           let codeDecoded;
           let codeDecodedTables;
           if (codeAction.length <= 1) {
-              codeDecoded = window.atob(removeLink[1]);
+              codeDecoded = atob(removeLink[1]);
               codeDecodedTables = codeDecoded.split("_");
               this.storeProvider.getStoreById(codeDecodedTables[0]).then(store => {
                   if (this.validateStore(store)) {
-                      this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-                      
-                      this.navCtrl.setRoot(TableOpeningLandingPage, {
-                        storeId: store,
-                      });
-                      
+                    this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
                   } else {
                       this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
                   }
                   this.viewCtrl.dismiss();
-                  this.hideLoader();
               }).catch(() => {
                   this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
-                  this.viewCtrl.dismiss();
-                  this.hideLoader();
               });
           } else {
               switch (Number(codeAction[0])) {
                   case QR_ACTION_OPEN_TABLE: {
-                      codeDecoded = window.atob(codeAction[1]);
+                      codeDecoded = atob(codeAction[1]);
                       codeDecodedTables = codeDecoded.split("_");
-                      this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT)
+                      this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT);
                       this.storeProvider.getStoreById(codeDecodedTables[0]).then(store => {
-                          if (this.validateStore(store)) {
-                              this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-                              
-                              this.navCtrl.setRoot(TableOpeningLandingPage, {
-                                storeId: store,
-                              });
-                              
-                          } else {
-                              this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
-                          }
-                          this.viewCtrl.dismiss();
+                        if (this.validateStore(store)) {
+                          this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
+                        }
+                        else {
                           this.hideLoader();
-                      }).catch(() => {
                           this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
-                          this.viewCtrl.dismiss();
-                          this.hideLoader();
+                        }
+                      }).catch(err => {
+                        this.analyticsProvider.logButtonClicked('err_errorOpenTableByQRCode', 'MODAL_JOIN_TABLE');
+                        this.hideLoader();
+                        this.swalProvider.showInfo(err, 'error');
                       });
-                      this.hideLoader();
                       break;
                   }
                   case QR_ACTION_JOIN_TABLE: {
-                      codeDecoded = window.atob(codeAction[1]);
+                      codeDecoded = atob(codeAction[1]);
                       codeDecodedTables = codeDecoded.split("_");
                       this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT)
                       this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]).then(res => {

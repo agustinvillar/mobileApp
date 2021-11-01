@@ -112,11 +112,9 @@ export const ERROR_IMG_UPLOAD = 'Error al subir la imagen, vuelve intentarlo.';
 
 export const ERROR_CHOOSE_DAY = 'Elija un día por favor';
 export const ERROR_CHOOSE_HOUR = 'Elija un horario por favor';
-export const ERROR_NO_MORE_BOOKINGS =
-  'Éste restaurante no acepta más reservas de momento.';
+export const ERROR_NO_MORE_BOOKINGS ='Éste restaurante no acepta más reservas de momento.';
 
-export const ERROR_CARD_REMOVAL =
-  'Error al borrar la tarjeta, vuelve intentarlo.';
+export const ERROR_CARD_REMOVAL ='Error al borrar la tarjeta, vuelve intentarlo.';
 export const ERROR_INVALID_NUMBER = 'Ingrese un número válido';
 export const ERROR_MISSING_TABLE_NUMBER = 'Ingrese un número de mesa';
 export const ERROR_CARD_ADD = 'La tarjeta no se ha podido agregar';

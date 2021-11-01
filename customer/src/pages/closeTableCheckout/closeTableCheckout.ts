@@ -533,20 +533,6 @@ export class CloseTableCheckoutPage {
       this.famOrders,
       isPOS
     );
-
-
-    const interval = setInterval(() => {
-        let table = this.tableProvider.getCurrentTableOpening();
-        if (table.closed) {
-
-            this.nav.setRoot(PaymentResultPage, {
-                paymentAccepted: true,
-                cash: this.payMethod,
-                store: this.store,
-            });
-        }
-        clearInterval(interval);
-    }, 1000);
     
     this.commonCodeProvider.buttonClickedFalse();
     if (!this.tableOpening.confirmationCash) {

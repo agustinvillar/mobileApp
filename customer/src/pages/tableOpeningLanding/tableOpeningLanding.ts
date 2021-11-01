@@ -99,14 +99,9 @@ export class TableOpeningLandingPage {
     public settingsProvider: SettingsProvider,
     private analyticsProvider: AnalyticsProvider,
     private paymentProvider: PaymentProvider
-  ) {
- 
-  }
+  ) { }
 
   ionViewWillEnter() {
-
-    this.loadingProvider.present();
-
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();
@@ -116,7 +111,6 @@ export class TableOpeningLandingPage {
       this.menuCtrl.enable(false);
       this.user = this.userProvider.getCurrentUser();
       this.host = false;
-
       let storeSub = this.storeProvider.storesSubject.subscribe((res) => {
         try {
           let storeId = this.navParams.get('storeId');
@@ -134,16 +128,13 @@ export class TableOpeningLandingPage {
             if (this.tableOpeningFamily)
               this.tableOpeningFamily.culteryPricePerHead =
                 this.store.culteryPrice;
-
             if (this.store.extras) {
               this.extrasAvailable = this.store.extras.filter(
                 (extra) => extra.type === Enums.extraType.Mesa
               );
             }
-
             this.paymentProvider.getCards(this.store);
           }
-          this.loadingProvider.dismiss();
         } catch (err) {
           this.analyticsProvider.logButtonClicked(
             'err_enteringTableOpening',
@@ -154,7 +145,6 @@ export class TableOpeningLandingPage {
         }
       });
       this.subscriptions.push(storeSub);
-
       let tableSub = this.tableProvider.tableOpeningFamilySubject.subscribe(
         (res) => {
           try {
@@ -178,6 +168,7 @@ export class TableOpeningLandingPage {
                   !this.tableOpened.paidByOther &&
                   !this.tableOpened.confirmationCash
                 ) {
+                  this.hideLoader();
                   this.disableContent = false;
                   this.swalProvider.cancelPaidByOtherSwal();
                 } else if (
@@ -199,21 +190,19 @@ export class TableOpeningLandingPage {
                 }
               }
             } else {
-              this.loadingProvider.dismiss();
               this.nav.setRoot(LandingPage);
             }
-            this.loadingProvider.dismiss();
           } catch (err) {
             this.analyticsProvider.logButtonClicked(
               'err_enteringTableOpening',
               'TABLE_OPENING_LANDING'
             );
             console.error('error', err);
+            this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
           }
           this.subscriptions.push(tableSub);
         }
       );
-
       let orderSub = this.orderProvider.ordersSubject.subscribe(async () => {
         try {
           if (this.tableOpeningFamily && this.tableOpeningFamily.id) {
@@ -229,7 +218,6 @@ export class TableOpeningLandingPage {
               this.tableOpened.id
             );
           }
-
           if (this.tableOpened && this.tableOpened.orders) {
             this.initializeCountItems();
           }
@@ -239,11 +227,10 @@ export class TableOpeningLandingPage {
             'TABLE_OPENING_LANDING'
           );
           console.error('error', err);
-
+          this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
       });
       this.subscriptions.push(orderSub);
-      this.loadingProvider.dismiss();
       this.checkStoreCoupons();
     } catch (err) {
       this.analyticsProvider.logButtonClicked(

@@ -515,7 +515,7 @@ export class TableProvider {
 
   getTableByQRCode(code: string, storeId) {
     return new Promise<any>((resolve, reject) => {
-      this.findTableByCode(Number(code), storeId).then(res => {
+      this.findTableByCode(Number(code), storeId).then(() => {
         resolve(null);
       }, err => {
         reject(err);
