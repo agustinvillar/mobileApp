@@ -93,7 +93,7 @@ export class CloseTableCheckoutPage {
   rut: string;
   culteryPrice: number = 0;
   booking: Bookings;
-  cards: Card[]=[];
+  cards: Card[] = [];
   selectedCard: Card;
   storeSubscription: Subscription;
   tableSubscription: Subscription;
@@ -118,8 +118,8 @@ export class CloseTableCheckoutPage {
   canLeave: boolean = false;
   calculatingTotal: boolean = false;
   cardsSub: Subscription;
-  tabTip : string = '0';
-  payWithCard: boolean= false;
+  tabTip: string = '0';
+  payWithCard: boolean = false;
 
   constructor(
     public nav: NavController,
@@ -290,8 +290,8 @@ export class CloseTableCheckoutPage {
                 (cards) => {
                   const cardStillExists = this.selectedCard
                     ? cards.filter((card) => {
-                        card.Id == this.selectedCard.Id;
-                      })
+                      card.Id == this.selectedCard.Id;
+                    })
                     : false;
 
                   if (!cardStillExists) this.cards = cards;
@@ -314,7 +314,7 @@ export class CloseTableCheckoutPage {
       }
     });
 
-  
+
   }
 
   async getCards() {
@@ -405,8 +405,8 @@ export class CloseTableCheckoutPage {
   payAmount() {
     return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO
       ? this.tableOpening.totalToPay +
-          this.tableOpening.propina +
-          this.surcharge
+      this.tableOpening.propina +
+      this.surcharge
       : this.tableOpening.totalToPay + this.tableOpening.propina;
   }
 
@@ -533,7 +533,7 @@ export class CloseTableCheckoutPage {
       this.famOrders,
       isPOS
     );
-    
+
     this.commonCodeProvider.buttonClickedFalse();
     if (!this.tableOpening.confirmationCash) {
       this.resumeListeningToSubscription();
@@ -624,10 +624,10 @@ export class CloseTableCheckoutPage {
     if (!tip) {
       tip = 0;
     }
-    if(this.hideTip){
-      this.tabTip=String(tip);
-    }else{
-      this.tabTip='none';
+    if (this.hideTip) {
+      this.tabTip = String(tip);
+    } else {
+      this.tabTip = 'none';
     }
     if (this.propina !== tip || this.tipoPropina !== tipType) {
       this.propina = tip;
@@ -817,7 +817,7 @@ export class CloseTableCheckoutPage {
         selectedCard: this.selectedCard,
       };
 
-      this.subtotal= this.tableProvider.getItemsAmount(this.tableOpening);
+      this.subtotal = this.tableProvider.getItemsAmount(this.tableOpening);
 
       this.totalToPay = this.tableOpening.payingForAll
         ? await this.tableProvider.calculatePayingForAllTotal(data)
@@ -837,8 +837,10 @@ export class CloseTableCheckoutPage {
   }
 
   async unsetPromoCode() {
-    const swal = await this.swalProvider.showRemoveCouponConfirm();
-    if (!swal.value) return;
+    if (this.totalToPay != 0) {
+      const swal = await this.swalProvider.showRemoveCouponConfirm();
+      if (!swal.value) return;
+    }
 
     try {
       await this.loadingProvider.present();
@@ -927,15 +929,15 @@ export class CloseTableCheckoutPage {
 
   async deleteCard() {
     try {
-        await this.paymentProvider.deleteCardConfirm(
-            this.selectedCard,
-            this.store
-        );
-        this.cards = this.cards.filter((item) => {
-            if (item.Id != this.selectedCard.Id) {
-                return item;
-            }
-        });
+      await this.paymentProvider.deleteCardConfirm(
+        this.selectedCard,
+        this.store
+      );
+      this.cards = this.cards.filter((item) => {
+        if (item.Id != this.selectedCard.Id) {
+          return item;
+        }
+      });
     } catch (e) {
       this.analyticsProvider.logButtonClicked(
         'err_deleteCardCloseTable',
@@ -1023,10 +1025,10 @@ export class CloseTableCheckoutPage {
         'PAY_TA_CHECKOUT'
       );
     modal.onDidDismiss((data) => {
-        this.getCards();
-        this.selectedCard = undefined;
-        this.paymentProvider.setCards(this.cards, this.store);
-        this.commonCodeProvider.buttonClickedFalse();
+      this.getCards();
+      this.selectedCard = undefined;
+      this.paymentProvider.setCards(this.cards, this.store);
+      this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
   }
@@ -1039,7 +1041,7 @@ export class CloseTableCheckoutPage {
   }
 
   async onChangePaymentMethod() {
-   
+
     await this.loadingProvider.present();
     if (this.payMethod == PaymentType.TARJETA) {
 
@@ -1048,7 +1050,7 @@ export class CloseTableCheckoutPage {
       } else {
         await this.setTip(this.propina == 0 ? this.DEFAULT_TIP : this.propina, this.tipoPropina);
       }
-      this.payWithCard=true;
+      this.payWithCard = true;
 
     } else {
       await this.fixedTip(0);

@@ -83,9 +83,9 @@
             </ion-row>
          </div>
       </div>
-      <div *ngIf="totalToPay > 0">
-         <div class="divider"></div>
-         <ion-row *ngIf="tableOpening" class="coupon-button-container" margin-bottom>
+      <div>
+         <div class="divider" *ngIf="totalToPay > 0"></div>
+         <ion-row  *ngIf="tableOpening" class="coupon-button-container" margin-bottom>
             <ion-row class="container-coupon" *ngIf="!tableOpening.offerCupon" (tap)="getPromoCodes()" tappable>
                <ion-col col-8 text-left>
                   <img src="assets/icon/ico_cupon.svg" class="icon-coupon">
@@ -97,9 +97,9 @@
                   <span class="link">Seleccionar</span>
                </ion-col>
             </ion-row>
-            <ion-row *ngIf="tableOpening.offerCupon">
+            <ion-row class="container" *ngIf="tableOpening.offerCupon">
                <ion-col col-12 *ngIf="tableOpening.offerCupon.discountNumber">
-                  <ion-row class="container-coupon">
+                  <ion-row class="container-coupon" >
                      <ion-col col-8>
                         <img src="assets/icon/ico_cupon.svg" class="icon-coupon">
                         <span class="title-coupon">
@@ -118,7 +118,7 @@
                   </ion-row>
                </ion-col>
                <ion-col col-12 *ngIf="tableOpening.offerCupon.discountPercent">
-                  <ion-row class="container-coupon">
+                  <ion-row class="container-coupon" >
                      <ion-col col-8>
                         <img src="assets/icon/ico_cupon.svg" class="icon-coupon">
                         <span class="title-coupon">
@@ -190,7 +190,7 @@
             </button>
          </ion-col>
       </ion-row>
-      <div class="divider" *ngIf="totalToPay > 0"></div>
+      <div class="divider"></div>
       <div>
          <ion-row (click)="toggleDetail()" tappable>
             <ion-col>
@@ -217,12 +217,12 @@
                               <span
                                  *ngIf="item.itemIsTA && (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
                                  class="original-price">
-                                 {{ item.priceTA*item.quantity | currency:'USD':'symbol':'1.0' }}
+                                 {{ item.priceTA | currency:'USD':'symbol':'1.0' }}
                               </span>
                               <span
                                  *ngIf="!item.itemIsTA && (item.price*item.quantity) != priceServ.recalculateTotal(item)"
                                  class="original-price">
-                                 {{ item.price*item.quantity | currency:'USD':'symbol':'1.0' }}
+                                 {{ item.price | currency:'USD':'symbol':'1.0' }}
                               </span>
                               <span class="price">
                                  {{ priceServ.recalculateTotal(item) | currency:'USD':'symbol':'1.0' }}

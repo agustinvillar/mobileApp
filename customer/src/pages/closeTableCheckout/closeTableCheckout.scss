@@ -1,4 +1,7 @@
 page-closeTableCheckout {
+    .col {
+        font-size: 13px;
+    }
     .grid {
         overflow-x: hidden!important;
     }
@@ -185,7 +188,7 @@ page-closeTableCheckout {
         font-family: 'Poppins-SemiBold';
     }
     .container-coupon {
-        width: 105%;
+        width: 100%;
         margin-top: 4vw;
     }
     .icon-coupon {

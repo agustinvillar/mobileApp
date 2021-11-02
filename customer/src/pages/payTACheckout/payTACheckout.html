@@ -104,9 +104,9 @@
                </ion-col>
 
             </ion-row>
-            <ion-row *ngIf="takeAwayOpening.offerCupon">
+            <ion-row class="container" *ngIf="takeAwayOpening.offerCupon">
                <ion-col col-12 *ngIf="takeAwayOpening.offerCupon.discountNumber">
-                  <ion-row class="container-coupon">
+                  <ion-row  class="container-coupon">
                      <ion-col col-8>
                         <img src="assets/icon/ico_cupon.svg" class="icon-coupon">
                         <span class="title-coupon">
@@ -125,7 +125,7 @@
                   </ion-row>
                </ion-col>
                <ion-col col-12 *ngIf="takeAwayOpening.offerCupon.discountPercent">
-                  <ion-row class="container-coupon">
+                  <ion-row  class="container-coupon">
                      <ion-col col-8>
                         <img src="assets/icon/ico_cupon.svg" class="icon-coupon">
                         <span class="title-coupon">
@@ -170,11 +170,11 @@
                      <ion-col col-4 text-right>
                         <span *ngIf="item.itemIsTA && (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
                            class="original-price">
-                           {{ item.priceTA*item.quantity | currency:'USD':'symbol':'1.0' }}
+                           {{ item.priceTA | currency:'USD':'symbol':'1.0' }}
                         </span>
                         <span *ngIf="!item.itemIsTA && (item.price*item.quantity) != priceServ.recalculateTotal(item)"
                            class="original-price">
-                           {{ item.price*item.quantity | currency:'USD':'symbol':'1.0' }}
+                           {{ item.price | currency:'USD':'symbol':'1.0' }}
                         </span>
                         <span class="price">
                            {{ priceServ.recalculateTotal(item) | currency:'USD':'symbol':'1.0' }}

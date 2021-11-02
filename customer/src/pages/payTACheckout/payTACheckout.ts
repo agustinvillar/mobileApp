@@ -80,7 +80,7 @@ export class PayTACheckoutPage {
   hourTakeAway: string;
   bookingRef: any;
   guestComment: any;
-  cards: Card[] =[];
+  cards: Card[] = [];
   showCards: boolean;
   subscription: Subscription;
   bookingSubscription: Subscription;
@@ -672,8 +672,10 @@ export class PayTACheckoutPage {
   }
 
   async unsetPromoCode() {
-    const swal = await this.swalProvider.showRemoveCouponConfirm();
-    if (!swal.value) return;
+    if (this.totalToPay != 0) {
+      const swal = await this.swalProvider.showRemoveCouponConfirm();
+      if (!swal.value) return;
+    }
 
     try {
       this.loadingProvider.present();
@@ -786,8 +788,8 @@ export class PayTACheckoutPage {
         this.selectedCard,
         this.store
       );
-      this.cards=this.cards.filter((item)=>{
-        if(item.Id != this.selectedCard.Id){
+      this.cards = this.cards.filter((item) => {
+        if (item.Id != this.selectedCard.Id) {
           return item;
         }
       });

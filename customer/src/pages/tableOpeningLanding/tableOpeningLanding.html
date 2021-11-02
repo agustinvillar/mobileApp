@@ -7,28 +7,18 @@
       </div>
       <div *ngIf="!disableContent">
          <div class="main-info-container">
-            <ion-row class="store-name-row">
-               <ion-col *ngIf="store">
-                  <ion-label>{{ store.name }}</ion-label>
-               </ion-col>
-            </ion-row>
             <ion-row class="table-number-row">
                <ion-col *ngIf="tableOpeningFamily">
-                  <ion-label>
-                     mesa #{{ tableOpeningFamily | tableNumberPipe }}
-                  </ion-label
-                     >
-               </ion-col>
-            </ion-row>
-            <ion-row>
-               <ion-col>
+                  <h3> Mesa #{{ tableOpeningFamily | tableNumberPipe }}</h3>
+                  <h5 *ngIf="store">{{ store.name }}</h5>
                   <p *ngIf="host">
-                     Desde aquí podrás realizar el pedido, compartir la mesa con otros
-                     usuarios Menoo, o cerrar la mesa.
+                     Desde aqui podrás realizar tu pedido y <br>
+                     pagar la cuenta. También podrás compartir la <br> mesa con otros usuarios menoo.
                   </p>
                   <p *ngIf="!host">
-                     ¡Te has unido a una mesa! Desde aquí podrás realizar tu pedido,
-                     pagar por tu cuenta o invitar a todos.
+                     ¡Te has unido a una mesa! Desde aqui podrás realizar tu pedido y <br>
+                     pagar la cuenta. También podrás compartir la <br>
+                     mesa con otros usuarios menoo.
                   </p>
                </ion-col>
             </ion-row>
