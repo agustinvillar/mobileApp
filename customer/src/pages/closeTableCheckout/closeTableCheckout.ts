@@ -87,7 +87,7 @@ export class CloseTableCheckoutPage {
   payMethod: Enums.PaymentType = Enums.PaymentType.EFECTIVO;
   payMethods = Enums.PaymentType;
   tiposPropina = Enums.tipType;
-  propina: any = this.DEFAULT_TIP;
+  propina: any = 0;
   propinaCustom: any = '';
   tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
   rut: string;
@@ -118,7 +118,8 @@ export class CloseTableCheckoutPage {
   canLeave: boolean = false;
   calculatingTotal: boolean = false;
   cardsSub: Subscription;
-  tipAmount = '10';
+  tabTip : string = '0';
+  payWithCard: boolean= false;
 
   constructor(
     public nav: NavController,
@@ -164,7 +165,6 @@ export class CloseTableCheckoutPage {
       storeId = this.store.id;
     }
     this.getCards();
-    this.propina = this.propina || this.DEFAULT_TIP;
     this.onChangePaymentMethod();
     this.user = this.userProvider.getCurrentUser();
     this.tableSubscription =
@@ -605,7 +605,6 @@ export class CloseTableCheckoutPage {
     this.hideRUT = !this.hideRUT;
   }
   showCustomTip() {
-    this.tipAmount='none';
     this.hideTip = false;
     this.customTip();
   }
@@ -624,6 +623,11 @@ export class CloseTableCheckoutPage {
   async setTip(tip: number, tipType: Enums.tipType) {
     if (!tip) {
       tip = 0;
+    }
+    if(this.hideTip){
+      this.tabTip=String(tip);
+    }else{
+      this.tabTip='none';
     }
     if (this.propina !== tip || this.tipoPropina !== tipType) {
       this.propina = tip;
@@ -1035,16 +1039,27 @@ export class CloseTableCheckoutPage {
   }
 
   async onChangePaymentMethod() {
+   
     await this.loadingProvider.present();
-    this.payMethod === PaymentType.TARJETA
-      ? await this.setTip(this.propina || this.DEFAULT_TIP, this.tipoPropina)
-      : await this.fixedTip(0);
+    if (this.payMethod == PaymentType.TARJETA) {
+
+      if (this.payWithCard) {
+        await this.setTip(this.propina, this.tipoPropina);
+      } else {
+        await this.setTip(this.propina == 0 ? this.DEFAULT_TIP : this.propina, this.tipoPropina);
+      }
+      this.payWithCard=true;
+
+    } else {
+      await this.fixedTip(0);
+    }
     await this.calculateTotalToPay();
     await this.hideLoader();
   }
 
   selectCashOrPos() {
     this.selectedCard = null;
+    this.payWithCard = false;
     this.onChangePaymentMethod();
   }
 

@@ -58,8 +58,10 @@
                            <span (tap)="deleteCard()" class="link">Eliminar tarjeta</span>
                         </ion-col>
                      </ion-row>
+                     
                   </div>
                </ion-col>
+               
             </ion-row>
          </div>
          <div class="content-margin" *ngIf="this.cards && this.cards.length == 0 && payMethod == payMethods.TARJETA">
@@ -146,7 +148,7 @@
          </ion-row>
          <ion-row>
             <ion-col>
-               <ion-segment [(ngModel)]="tipAmount">
+               <ion-segment [(ngModel)]="tabTip">
                   <ion-segment-button class="btn-tip" value="0" (click)="fixedTip(0)">
                      Sin Propina
                   </ion-segment-button>
