@@ -50,7 +50,7 @@
                      </div>
                   </ion-row>
 <div class="container">
-                  <button (tap)="remove(item)" class="link">eliminar</button>
+                  <button (tap)="remove(item)" class="link">Eliminar</button>
                </div>
                </ion-item>
             </ion-card>
@@ -85,10 +85,10 @@
             <ion-col class="total">Total: {{ showCurrentTotal| currency:'USD':'symbol':'1.0' }}</ion-col>
          </ion-row>
          <ion-row *ngIf="extrasAvailable.length > 0">
-            <ion-col class="link extras-link" (tap)="selectExtras()" tappable>añadir extras</ion-col>
+            <ion-col class="link extras-link" (tap)="selectExtras()" tappable>Añadir extras</ion-col>
          </ion-row>
          <ion-row margin-bottom>
-            <button ion-button block outline (click)="goBack()">agregar otro plato</button>
+            <button ion-button block outline (click)="goBack()">Agregar otro plato</button>
          </ion-row>
       </div>
    </ion-grid>

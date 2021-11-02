@@ -107,6 +107,19 @@ export class TableOpeningLandingPage {
         this.nav.pop();
       }
     });
+
+    if (!this.disableContent) {
+      let table = this.tableProvider.getCurrentTableOpening();
+      if (table && table.closed) {
+        this.nav.setRoot(PaymentResultPage, {
+          store: this.store,
+          noConsumption: false,
+          paymentAccepted: true,
+          cash: true,
+        });
+      }
+    }
+
     try {
       this.menuCtrl.enable(false);
       this.user = this.userProvider.getCurrentUser();
