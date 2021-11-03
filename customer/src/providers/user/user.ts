@@ -532,11 +532,11 @@ export class UserProvider {
           this.events.publish("user:oAuthLogin", true);
           this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
         }).catch(() => {
-          swallError.showInfo("No se ha podido iniciar sesión. Intenta nuevamente o con otro método.", 'error');
+          swallError.showInfo(ERROR_LOGIN, 'error');
           loader.dismiss();
         });
       }, function (e) {
-        swallError.showInfo("No se ha podido iniciar sesión. Intenta nuevamente o con otro método.", 'error');
+        swallError.showInfo(ERROR_LOGIN, 'error');
         console.error(e);
         loader.dismiss();
       });
@@ -569,12 +569,12 @@ export class UserProvider {
           this.events.publish("user:oAuthLogin", true);
           return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
         }).catch(() => {
-          swallError.showInfo("No se ha podido iniciar sesión. Intenta nuevamente o con otro método.", 'error');
+          swallError.showInfo(ERROR_LOGIN, 'error');
           loader.dismiss();
         });
       },
         function (msg) {
-          swallError.showInfo("No se ha podido iniciar sesión. Intenta nuevamente o con otro método.", 'error');
+          swallError.showInfo(ERROR_LOGIN, 'error');
           console.error('error' + msg);
           loader.dismiss();
         });
