@@ -38,7 +38,6 @@ import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
-import { GooglePlus } from '@ionic-native/google-plus';
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { OfferCuponProvider } from '../offerCupon/offerCupon';
 import { ItemProvider } from '../item/item';
@@ -84,6 +83,7 @@ export class UserProvider {
   currentFbCredential: firebase.auth.OAuthCredential;
   guestLocation: { city: string, department: string };
   locationChecked: boolean;
+  public google: any;
 
   public facebook: any;
 
@@ -96,7 +96,7 @@ export class UserProvider {
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
+    public platform: Platform, public srIntegrationProvider: SRIntegrationProvider,
     public itemProvider: ItemProvider, public nativeGeocoder: NativeGeocoder,
     private analyticsProvider: AnalyticsProvider
   ) {
@@ -108,6 +108,7 @@ export class UserProvider {
 
     this.platform.ready().then(() => {
       this.facebook = (<any>window).facebookConnectPlugin;
+      this.google = (<any>window).window.plugins.googleplus;
     });
   }
 
@@ -517,12 +518,13 @@ export class UserProvider {
     });
   }
 
- 
+  /**
+   * Login Facebook
+   */
   async loginWithFacebook() {
-
     const loader = this.loadingProvider;
+    const swallError = this.swalProvider;
     loader.present();
-
     try {
       this.facebook.login(['email'], (response) => {
         this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
@@ -530,9 +532,11 @@ export class UserProvider {
           this.events.publish("user:oAuthLogin", true);
           this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
         }).catch(() => {
+          swallError.showInfo("No se ha podido iniciar sesión. Intenta nuevamente o con otro método.", 'error');
           loader.dismiss();
         });
       }, function (e) {
+        swallError.showInfo("No se ha podido iniciar sesión. Intenta nuevamente o con otro método.", 'error');
         console.error(e);
         loader.dismiss();
       });
@@ -550,17 +554,31 @@ export class UserProvider {
       this.showLoginError(error);
     }
   }
-
+  /**
+   * Login Google
+   * @param linkAccounts 
+   */
   async loginWithGoogle(linkAccounts: boolean = false) {
-    this.loadingProvider.present();
+    const loader = this.loadingProvider;
+    const swallError = this.swalProvider;
+    loader.present();
     try {
-      this.events.publish("user:oAuthLogin", true);
-      const res = await this.googlePlus.login(GOOGLE_LOGIN_OPTIONS);
-      const googleCredential = firebase.auth.GoogleAuthProvider.credential(res.idToken);
-      const result = await firebase.auth().signInWithCredential(googleCredential);
-      return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
+      this.google.login(GOOGLE_LOGIN_OPTIONS, function (response) {
+        const googleCredential = firebase.auth.GoogleAuthProvider.credential(response.idToken);
+        firebase.auth().signInWithCredential(googleCredential).then((result) => {
+          this.events.publish("user:oAuthLogin", true);
+          return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
+        }).catch(() => {
+          swallError.showInfo("No se ha podido iniciar sesión. Intenta nuevamente o con otro método.", 'error');
+          loader.dismiss();
+        });
+      },
+        function (msg) {
+          swallError.showInfo("No se ha podido iniciar sesión. Intenta nuevamente o con otro método.", 'error');
+          console.error('error' + msg);
+          loader.dismiss();
+        });
     } catch (error) {
-      this.loadingProvider.dismiss();
       this.analyticsProvider.logButtonClicked('err_LoginGoogle', 'USER_PROVIDER');
       const err: ErrorLog = {
         error: JSON.stringify(error),
@@ -825,7 +843,7 @@ export class UserProvider {
 
   updateUserPositionWithUser(user) {
     return this.geolocation.getCurrentPosition().then((resp) => {
-      if(this.currentUser){
+      if (this.currentUser) {
         this.currentUser.lat = resp.coords.latitude;
         this.currentUser.long = resp.coords.longitude;
         user.lat = this.currentUser.lat;
