@@ -522,26 +522,26 @@ export class UserProvider {
    * Login Facebook
    */
   async loginWithFacebook() {
-    const loader = this.loadingProvider;
-    const swallError = this.swalProvider;
-    loader.present();
+    this.loadingProvider.present();
     try {
+
       this.facebook.login(['email'], (response) => {
         this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
         firebase.auth().signInWithCredential(this.currentFbCredential).then((result) => {
           this.events.publish("user:oAuthLogin", true);
           this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
         }).catch(() => {
-          swallError.showInfo(ERROR_LOGIN, 'error');
-          loader.dismiss();
+          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+          this.loadingProvider.dismiss();
         });
-      }, function (e) {
-        swallError.showInfo(ERROR_LOGIN, 'error');
+      }, (e) => {
+        this.swalProvider.showInfo(ERROR_LOGIN, 'error');
         console.error(e);
-        loader.dismiss();
+        this.loadingProvider.dismiss();
       });
+
     } catch (error) {
-      loader.dismiss();
+      this.loadingProvider.dismiss();
       const err: ErrorLog = {
         error: JSON.stringify(error),
         userId: null,
@@ -554,29 +554,30 @@ export class UserProvider {
       this.showLoginError(error);
     }
   }
+
+  async verifyGoogleLogin(response){
+    const googleCredential = firebase.auth.GoogleAuthProvider.credential(response.idToken);
+        firebase.auth().signInWithCredential(googleCredential).then((result) => {
+          this.events.publish("user:oAuthLogin", true);
+          this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
+        }).catch(() => {
+          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+          this.loadingProvider.dismiss();
+        });
+  }
   /**
    * Login Google
    * @param linkAccounts 
    */
-  async loginWithGoogle(linkAccounts: boolean = false) {
-    const loader = this.loadingProvider;
-    const swallError = this.swalProvider;
-    loader.present();
+  async loginWithGoogle() {
+    this.loadingProvider.present();
     try {
-      this.google.login(GOOGLE_LOGIN_OPTIONS, function (response) {
-        const googleCredential = firebase.auth.GoogleAuthProvider.credential(response.idToken);
-        firebase.auth().signInWithCredential(googleCredential).then((result) => {
-          this.events.publish("user:oAuthLogin", true);
-          return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
-        }).catch(() => {
-          swallError.showInfo(ERROR_LOGIN, 'error');
-          loader.dismiss();
-        });
-      },
-        function (msg) {
-          swallError.showInfo(ERROR_LOGIN, 'error');
+      this.google.login(GOOGLE_LOGIN_OPTIONS, (response) =>{
+        this.verifyGoogleLogin(response);
+      },(msg) =>{
+          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
           console.error('error' + msg);
-          loader.dismiss();
+          this.loadingProvider.dismiss();
         });
     } catch (error) {
       this.analyticsProvider.logButtonClicked('err_LoginGoogle', 'USER_PROVIDER');
@@ -652,7 +653,7 @@ export class UserProvider {
 
       let existingAccount;
       if (providers[0] === this.OAUTH_GOOGLE) {
-        existingAccount = await this.loginWithGoogle(true);
+        existingAccount = await this.loginWithGoogle();
       } else if (providers[0] === this.OAUTH_APPLE) {
         existingAccount = await this.loginWithApple(true);
       }

@@ -5,7 +5,7 @@ page-tableopeninglanding {
         background-repeat: no-repeat;
         ion-grid {
             height: 100%;
-            padding-top: 2rem !important;
+            padding-top: 4rem !important;
         }
         .main-info-container {
             flex-grow: 0.4;
@@ -14,7 +14,7 @@ page-tableopeninglanding {
             justify-content: flex-end;
             h3 {
                 font-family: 'Isidora-Bold';
-                font-size: 28px;
+                font-size: 30px;
                 font-style: normal;
                 font-weight: 700;
                 line-height: 25px;
@@ -22,7 +22,7 @@ page-tableopeninglanding {
                 text-align: left;
             }
             h5 {
-                font-family: 'Isidora-SemiBold';
+                font-family: 'Isidora-Bold';
                 font-size: 16px;
                 font-style: normal;
                 font-weight: 700;
@@ -99,8 +99,8 @@ page-tableopeninglanding {
                 }
                 p {
                     margin-bottom: 1rem;
-                    font-size: 1.9rem;
-                    line-height: 2.6rem;
+                    font-size: 12px;
+                    line-height: 20px;
                 }
             }
             .main-actions-container {

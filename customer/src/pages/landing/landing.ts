@@ -21,7 +21,6 @@ import { AboutPage } from '../about/about';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
 import { Subscription } from 'rxjs';
-import { SelectLocationPage } from '../selectLocation/selectLocation';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 @Component({
   selector: 'page-landing',
@@ -169,9 +168,7 @@ export class LandingPage {
       const user = this.userProvider.getCurrentUser();
       if (user) this.userProvider.setLocationProvided(locationAuth);
   
-      if (!locationAuth) {
-        this.modalCtrl.create(SelectLocationPage).present();
-      } else if (!user && !this.lists.length) {
+      if (!user && !this.lists.length) {
         await this.loadingProvider.present();
         const userCityData = await this.userProvider.getGuestCityData();
         await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
