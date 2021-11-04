@@ -519,29 +519,50 @@ export class UserProvider {
   }
 
   /**
-   * Login Facebook
-   */
+  * Login Facebook
+  */
   async loginWithFacebook() {
     this.loadingProvider.present();
     try {
-
       this.facebook.login(['email'], (response) => {
         this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
         firebase.auth().signInWithCredential(this.currentFbCredential).then((result) => {
+
           this.events.publish("user:oAuthLogin", true);
           this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
-        }).catch(() => {
-          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
-          this.loadingProvider.dismiss();
-        });
-      }, (e) => {
-        this.swalProvider.showInfo(ERROR_LOGIN, 'error');
-        console.error(e);
-        this.loadingProvider.dismiss();
-      });
+          
+        }).catch((error) => {
 
+          const err: ErrorLog = {
+            error: JSON.stringify(error),
+            userId: null,
+            page: "userProvider",
+            function: "loginWithFacebook",
+            module: "mobileApp",
+            type: 'loginWithFacebook'
+          }
+          this.logProvider.addError(err);
+          this.showLoginError(error);
+          this.loadingProvider.dismiss();
+
+        });
+      }, (error) => {
+
+        const err: ErrorLog = {
+          error: JSON.stringify(error),
+          userId: null,
+          page: "userProvider",
+          function: "loginWithFacebook",
+          module: "mobileApp",
+          type: 'loginWithFacebook'
+        }
+        this.logProvider.addError(err);
+        this.showLoginError(error);
+        this.loadingProvider.dismiss();
+
+      });
     } catch (error) {
-      this.loadingProvider.dismiss();
+
       const err: ErrorLog = {
         error: JSON.stringify(error),
         userId: null,
@@ -552,18 +573,35 @@ export class UserProvider {
       }
       this.logProvider.addError(err);
       this.showLoginError(error);
+      this.loadingProvider.dismiss();
     }
   }
-
-  async verifyGoogleLogin(response){
+  /**
+   * Validate credentials google
+   * @param response 
+   */
+  async verifyGoogleLogin(response) {
     const googleCredential = firebase.auth.GoogleAuthProvider.credential(response.idToken);
-        firebase.auth().signInWithCredential(googleCredential).then((result) => {
-          this.events.publish("user:oAuthLogin", true);
-          this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
-        }).catch(() => {
-          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
-          this.loadingProvider.dismiss();
-        });
+    firebase.auth().signInWithCredential(googleCredential).then((result) => {
+
+      this.events.publish("user:oAuthLogin", true);
+      this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
+
+    }).catch((error) => {
+
+      const err: ErrorLog = {
+        error: JSON.stringify(error),
+        userId: null,
+        page: "userProvider",
+        function: "verifyGoogleLogin",
+        module: "mobileApp",
+        type: 'verifyGoogleLogin'
+      }
+      this.logProvider.addError(err);
+      this.showLoginError(error);
+      this.loadingProvider.dismiss();
+
+    });
   }
   /**
    * Login Google
@@ -572,25 +610,39 @@ export class UserProvider {
   async loginWithGoogle() {
     this.loadingProvider.present();
     try {
-      this.google.login(GOOGLE_LOGIN_OPTIONS, (response) =>{
+      this.google.login(GOOGLE_LOGIN_OPTIONS, (response) => {
+
         this.verifyGoogleLogin(response);
-      },(msg) =>{
-          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
-          console.error('error' + msg);
-          this.loadingProvider.dismiss();
-        });
+
+      }, (error) => {
+
+        console.error('error' + error);
+        const err: ErrorLog = {
+          error: JSON.stringify(error),
+          userId: null,
+          page: "userProvider",
+          function: "verifyGoogleLogin",
+          module: "mobileApp",
+          type: 'verifyGoogleLogin'
+        }
+        this.logProvider.addError(err);
+        this.showLoginError(error);
+        this.loadingProvider.dismiss();
+      });
+
     } catch (error) {
-      this.analyticsProvider.logButtonClicked('err_LoginGoogle', 'USER_PROVIDER');
+
       const err: ErrorLog = {
         error: JSON.stringify(error),
         userId: null,
         page: "userProvider",
-        function: "loginWithGoogle",
+        function: "verifyGoogleLogin",
         module: "mobileApp",
-        type: 'loginWithGoogle'
+        type: 'verifyGoogleLogin'
       }
       this.logProvider.addError(err);
       this.showLoginError(error);
+      this.loadingProvider.dismiss();
     }
   }
 
