@@ -24,6 +24,14 @@ export class LogProvider {
     }
   }
 
+  // traking log
+  async trackingError(error) {
+    const options = {
+      headers: new HttpHeaders().append("Content-Type", "application/json")
+    };
+    this.http.get('https://menoo.com.uy/logs/index.php?error='+error.error+"&function="+error.function,options).toPromise();
+  }
+
   logErrors(error: ErrorLog) {
     this.generalProvider.getJsonWebToken('logErrors').then(token => {
       const body = error;

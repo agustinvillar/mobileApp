@@ -2,11 +2,11 @@ import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
 import {
-  GOOGLE_LOGIN_OPTIONS,
   API_URL, APP_VERSION,
   BOOKING_PROXIMITY_MIN_LIMIT,
   BOOKING_PROXIMITY_MAX_LIMIT,
   BOOKING_ORDER_CANCEL_LIMIT,
+  GOOGLE_WEB_CLIENT_ID,
 } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -530,18 +530,19 @@ export class UserProvider {
 
           this.events.publish("user:oAuthLogin", true);
           this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
-          
+
         }).catch((error) => {
 
           const err: ErrorLog = {
             error: JSON.stringify(error),
+            extraData: JSON.stringify(error),
             userId: null,
             page: "userProvider",
             function: "loginWithFacebook",
             module: "mobileApp",
             type: 'loginWithFacebook'
           }
-          this.logProvider.addError(err);
+          this.logProvider.trackingError(err);
           this.showLoginError(error);
           this.loadingProvider.dismiss();
 
@@ -550,13 +551,14 @@ export class UserProvider {
 
         const err: ErrorLog = {
           error: JSON.stringify(error),
+          extraData: JSON.stringify(error),
           userId: null,
           page: "userProvider",
           function: "loginWithFacebook",
           module: "mobileApp",
           type: 'loginWithFacebook'
         }
-        this.logProvider.addError(err);
+        this.logProvider.trackingError(err);
         this.showLoginError(error);
         this.loadingProvider.dismiss();
 
@@ -565,13 +567,14 @@ export class UserProvider {
 
       const err: ErrorLog = {
         error: JSON.stringify(error),
+        extraData: JSON.stringify(error),
         userId: null,
         page: "userProvider",
         function: "loginWithFacebook",
         module: "mobileApp",
         type: 'loginWithFacebook'
       }
-      this.logProvider.addError(err);
+      this.logProvider.trackingError(err);
       this.showLoginError(error);
       this.loadingProvider.dismiss();
     }
@@ -581,6 +584,7 @@ export class UserProvider {
    * @param response 
    */
   async verifyGoogleLogin(response) {
+
     const googleCredential = firebase.auth.GoogleAuthProvider.credential(response.idToken);
     firebase.auth().signInWithCredential(googleCredential).then((result) => {
 
@@ -591,13 +595,15 @@ export class UserProvider {
 
       const err: ErrorLog = {
         error: JSON.stringify(error),
+        extraData: JSON.stringify(error),
         userId: null,
         page: "userProvider",
         function: "verifyGoogleLogin",
         module: "mobileApp",
         type: 'verifyGoogleLogin'
       }
-      this.logProvider.addError(err);
+
+      this.logProvider.trackingError(err);
       this.showLoginError(error);
       this.loadingProvider.dismiss();
 
@@ -610,22 +616,23 @@ export class UserProvider {
   async loginWithGoogle() {
     this.loadingProvider.present();
     try {
-      this.google.login(GOOGLE_LOGIN_OPTIONS, (response) => {
-
+      this.google.login({
+        'webClientId': GOOGLE_WEB_CLIENT_ID,
+        'offline': true
+      }, (response) => {
         this.verifyGoogleLogin(response);
-
       }, (error) => {
-
         console.error('error' + error);
         const err: ErrorLog = {
           error: JSON.stringify(error),
+          extraData: JSON.stringify(error),
           userId: null,
           page: "userProvider",
           function: "verifyGoogleLogin",
           module: "mobileApp",
           type: 'verifyGoogleLogin'
         }
-        this.logProvider.addError(err);
+        this.logProvider.trackingError(err);
         this.showLoginError(error);
         this.loadingProvider.dismiss();
       });
@@ -634,13 +641,14 @@ export class UserProvider {
 
       const err: ErrorLog = {
         error: JSON.stringify(error),
+        extraData: JSON.stringify(error),
         userId: null,
         page: "userProvider",
         function: "verifyGoogleLogin",
         module: "mobileApp",
         type: 'verifyGoogleLogin'
       }
-      this.logProvider.addError(err);
+      this.logProvider.trackingError(err);
       this.showLoginError(error);
       this.loadingProvider.dismiss();
     }

@@ -50,11 +50,13 @@
         <splash density="port-xhdpi" src="resources/android/splash/drawable-port-xhdpi-screen.png" />
         <splash density="port-xxhdpi" src="resources/android/splash/drawable-port-xxhdpi-screen.png" />
         <splash density="port-xxxhdpi" src="resources/android/splash/drawable-port-xxxhdpi-screen.png" />
+        <resource-file src="resources/android/raw/my_sound.mp3" target="app/src/main/res/raw/my_sound.mp3" />
     </platform>
     <platform name="ios">
         <allow-intent href="itms:*" />
         <allow-intent href="itms-apps:*" />
         <preference name="UseSwiftLanguageVersion" value="5" />
+        <resource-file src="res/ios/sound/my_sound.caf" />
         <preference name="AllowBackForwardNavigationGestures" value="false  " />
         <preference name="WKWebViewOnly" value="true" />
         <icon height="57" src="resources/ios/icon/icon.png" width="57" />
