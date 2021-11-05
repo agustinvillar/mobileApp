@@ -527,4 +527,16 @@ export class PaymentProvider {
     const cards = await this.deleteCard(card, store);
     return cards;
   }
+
+  getApiMessages(codes: string[]) {
+    return this.generalProvider.getJsonWebToken().then((token) => {
+      const url = API_URL + '/api/Payments/ApiMessages';
+      const options = {
+        headers: new HttpHeaders()
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token),
+      };
+      return this.http.post<any>(url, codes, options).toPromise();
+    });
+  }
 }
