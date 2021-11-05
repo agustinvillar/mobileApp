@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "713407117701-95aj9gj4srh54ri404usqkn7ko4ok6pf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.menoouy.menoouy",
+            "certificate_hash": "c013e1c14f5b68ca329167c786082e8495b40ed1"
+          }
+        },
+        {
           "client_id": "713407117701-h84sm6lv0g0gctr7kkgl6tcrfph2be35.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

@@ -216,8 +216,8 @@
       },
       "cordova-plugin-background-mode": {},
       "cordova-plugin-googleplus": {
-        "REVERSED_CLIENT_ID": "com.googleusercontent.apps.713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b",
-        "WEB_APPLICATION_CLIENT_ID": "713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com"
+        "REVERSED_CLIENT_ID": "com.googleusercontent.apps.713407117701-ncr2vmtngf1g6q8dsb6sdmj92lpojr85",
+        "WEB_APPLICATION_CLIENT_ID": "713407117701-ncr2vmtngf1g6q8dsb6sdmj92lpojr85.apps.googleusercontent.com"
       },
       "cordova-plugin-apprate": {
         "PLAY_CORE_VERSION": "1.+"

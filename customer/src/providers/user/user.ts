@@ -594,8 +594,8 @@ export class UserProvider {
     }).catch((error) => {
 
       const err: ErrorLog = {
-        error: JSON.stringify(error),
-        extraData: JSON.stringify(error),
+        error: JSON.stringify('error ' + error),
+        extraData: JSON.stringify('error ' +  error),
         userId: null,
         page: "userProvider",
         function: "verifyGoogleLogin",
@@ -628,9 +628,9 @@ export class UserProvider {
           extraData: JSON.stringify(error),
           userId: null,
           page: "userProvider",
-          function: "verifyGoogleLogin",
+          function: "loginWithGoogle",
           module: "mobileApp",
-          type: 'verifyGoogleLogin'
+          type: 'loginWithGoogle'
         }
         this.logProvider.trackingError(err);
         this.showLoginError(error);
