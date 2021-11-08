@@ -30,7 +30,6 @@ import { LandingPage } from '../landing/landing';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
-import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PricesProvider } from '../../providers/prices/prices';

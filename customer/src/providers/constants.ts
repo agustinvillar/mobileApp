@@ -7,6 +7,8 @@ export const APP_VERSION = '1.7.2';
 
 export const IMGS_FOLDER = 'assets/img';
 
+export const MENOO_SOUND: string ='/assets/raw/sound.mp3';
+
 export let DEFAULT_AVATAR = `${IMGS_FOLDER}/profile_image.svg`;
 export let DEFAULT_STORE_LOGO = `${IMGS_FOLDER}/ionic.png`;
 export let DEFAULT_ITEM_THUMB = `${IMGS_FOLDER}/default-thumbnail.jpg`;

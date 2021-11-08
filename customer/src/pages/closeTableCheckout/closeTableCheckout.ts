@@ -45,7 +45,6 @@ import {
   INVALID_TIP,
   ERROR_SELECT_PAYMENT_METHOD,
   ERROR_SELECT_CARD,
-  ERROR_CARD_REMOVAL,
   ERROR_TRY_AGAIN,
 } from '../../providers/errors';
 import { Subscription } from 'rxjs';

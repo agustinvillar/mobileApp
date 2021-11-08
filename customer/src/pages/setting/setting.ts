@@ -21,7 +21,6 @@ import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import * as firebase from 'firebase';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ErrorLog } from './../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -32,7 +31,6 @@ import { DEFAULT_AVATAR } from '../../providers/constants';
 import {
   INVALID_IMG_FORMAT,
   ERROR_IMG_UPLOAD,
-  ERROR_CARD_REMOVAL,
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
