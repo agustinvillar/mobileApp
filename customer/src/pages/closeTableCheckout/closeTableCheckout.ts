@@ -941,14 +941,26 @@ export class CloseTableCheckoutPage {
   }
 
   async deleteCard(card: Card) {
+
+    this.analyticsProvider.logEvent(
+      'deleteCardTA',
+      'CLOSE_TABLE_CHECKOUT'
+    );
     this.cards = this.cards.filter((item) => {
       if (item.Id != card.Id) {
         return item;
       }
     });
     try {
-      await this.paymentProvider.deleteCardConfirm(card);
+      await this.paymentProvider.deleteCardConfirm(
+        this.selectedCard,
+        this.store
+      );
     } catch (e) {
+      this.analyticsProvider.logEvent(
+        'err_deleteCardTA',
+        'CLOSE_TABLE_CHECKOUT'
+      );
       console.error(e);
     }
     this.loadingProvider.dismiss();

@@ -270,14 +270,23 @@ export class SettingPage {
   }
 
   async deleteCard(card: Card) {
+    
     this.cards = this.cards.filter((item) => {
       if (item.Id != card.Id) {
         return item;
       }
     });
+    this.analyticsProvider.logEvent(
+      'deleteCardTA',
+      'SETTING'
+    );
     try {
       await this.paymentProvider.deleteCardConfirm(card);
     } catch (e) {
+      this.analyticsProvider.logEvent(
+        'err_deleteCardTA',
+        'SETTING'
+      );
       console.error(e);
     }
     this.loadingProvider.dismiss();

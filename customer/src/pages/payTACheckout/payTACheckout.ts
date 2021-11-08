@@ -786,14 +786,26 @@ export class PayTACheckoutPage {
   }
 
   async deleteCard(card: Card) {
+
+    this.analyticsProvider.logEvent(
+      'deleteCardTA',
+      'PAY_TA_CHECKOUT'
+    );
     this.cards = this.cards.filter((item) => {
       if (item.Id != card.Id) {
         return item;
       }
     });
     try {
-      await this.paymentProvider.deleteCardConfirm(card);
+      await this.paymentProvider.deleteCardConfirm(
+        this.selectedCard,
+        this.store
+      );
     } catch (e) {
+      this.analyticsProvider.logEvent(
+        'err_deleteCardTA',
+        'PAY_TA_CHECKOUT'
+      );
       console.error(e);
     }
     this.loadingProvider.dismiss();
