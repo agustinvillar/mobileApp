@@ -356,29 +356,30 @@ export class PageDebtCheckoutPage {
       this.cards = await this.paymentProvider.getCards(this.store);
   }
 
-  async deleteCard() {
-    try {
-      await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
-      this.cards=this.cards.filter((item)=>{
-        if(item.Id != this.selectedCard.Id){
-          return item;
-        }
-      });   
-    } catch(e) {
-      this.analyticsProvider.logEvent('err_deleteCardDebtCheckout', 'PAGE_DEBT_CHECKOUT');
-      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.user.email,
-        page: "PageDebtCheckoutPage",
-        function: "deleteCard L95",
-        module: "mobileApp"
+  async deleteCard(card: Card) {
+
+    this.analyticsProvider.logEvent(
+      'deleteCard',
+      'PAGE_DBT_CHECKOUT'
+    );
+    this.cards = this.cards.filter((item) => {
+      if (item.Id != card.Id) {
+        return item;
       }
-      this.logProvider.addError(error)
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+    });
+    try {
+      await this.paymentProvider.deleteCardConfirm(
+        this.selectedCard,
+        this.store
+      );
+    } catch (e) {
+      this.analyticsProvider.logEvent(
+        'err_deleteCard',
+        'PAGE_DBT_CHECKOUT'
+      );
+      console.error(e);
     }
-    this.hideLoader();
+    this.loadingProvider.dismiss();
   }
 
   showPaymentError() {

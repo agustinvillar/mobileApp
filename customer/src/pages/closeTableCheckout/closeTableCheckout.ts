@@ -943,7 +943,7 @@ export class CloseTableCheckoutPage {
   async deleteCard(card: Card) {
 
     this.analyticsProvider.logEvent(
-      'deleteCardTA',
+      'deleteCard',
       'CLOSE_TABLE_CHECKOUT'
     );
     this.cards = this.cards.filter((item) => {
@@ -958,7 +958,7 @@ export class CloseTableCheckoutPage {
       );
     } catch (e) {
       this.analyticsProvider.logEvent(
-        'err_deleteCardTA',
+        'err_deleteCard',
         'CLOSE_TABLE_CHECKOUT'
       );
       console.error(e);
