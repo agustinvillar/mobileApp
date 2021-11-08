@@ -78,7 +78,7 @@ export class LandingPage {
           market: false
       });
     } catch (err) {
-      this.analyticsProvider.logButtonClicked('err_goToStoreByRecommended', 'LANDING');
+      this.analyticsProvider.logEvent('err_goToStoreByRecommended', 'LANDING');
       await this.loadingProvider.dismiss();
       this.swalProvider.showInfo(err, 'error');
     }
@@ -179,7 +179,7 @@ export class LandingPage {
 
   async booking() {
     //Reservar mesa
-    this.analyticsProvider.logButtonClicked('mn_bookingSelected', 'LANDING');
+    this.analyticsProvider.logEvent('mn_bookingSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       const swal = await this.swalProvider.showClearCartEnter();
@@ -208,7 +208,7 @@ export class LandingPage {
 
   async eatInRestaurant() {
     //Comer en restaurante
-    this.analyticsProvider.logButtonClicked('mn_eatInRestaurantSelected', 'LANDING');
+    this.analyticsProvider.logEvent('mn_eatInRestaurantSelected', 'LANDING');
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       const swal = await this.swalProvider.showClearCartEnter();
@@ -230,13 +230,13 @@ export class LandingPage {
   }
   takeAway() {
     //Takeaway
-    this.analyticsProvider.logButtonClicked('mn_takeAwaySelected', 'LANDING');
+    this.analyticsProvider.logEvent('mn_takeAwaySelected', 'LANDING');
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   joinTable() {
-    this.analyticsProvider.logButtonClicked('mn_joinTable', 'LANDING');
+    this.analyticsProvider.logEvent('mn_eatInRestaurantSelected', 'LANDING');
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }

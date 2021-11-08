@@ -154,7 +154,7 @@ export class TableProvider {
       tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.surchargeDiscount);
       return tableOpening.totalPaidByClient;
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_calculateTableTotal', 'TABLE_PROVIDER');
+      this.analyticsProvider.logEvent('err_calculateTableTotal', 'TABLE_PROVIDER');
       if (e) this.logError(e, 'calculateTableTotal CTT123', data.tableOpening);
       throw (null);
     }
@@ -217,7 +217,7 @@ export class TableProvider {
       return payingTable.totalPaidByClient;
 
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_calculatePayForAllTableTotal', 'TABLE_PROVIDER');
+      this.analyticsProvider.logEvent('err_calculatePayForAllTableTotal', 'TABLE_PROVIDER');
       if (e) this.logError(e, 'calculatePayingForAllTotal CTF466', data.tableOpening);
       throw (null);
     }
@@ -245,7 +245,7 @@ export class TableProvider {
       family.totalPaidByClient = totalPaidByClient;
       family.totalToPayWithSurcharge = totalToPayWithSurcharge;
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_calculateTableFamilyTotal', 'TABLE_PROVIDER');
+      this.analyticsProvider.logEvent('err_calculateTableFamilyTotal', 'TABLE_PROVIDER');
       if (e) this.logError(e, 'calculateTableFamilyTotal CTF456', family);
       throw (null);
     }
@@ -327,7 +327,7 @@ export class TableProvider {
       }
       return { clientDiscount, surchargeDiscount };
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_getCardDiscountsTable', 'TABLE_PROVIDER');
+      this.analyticsProvider.logEvent('err_getCardDiscountsTable', 'TABLE_PROVIDER');
       this.logError(e, 'getCardDiscounts GCD321', data.tableOpening);
       throw (null);
     }

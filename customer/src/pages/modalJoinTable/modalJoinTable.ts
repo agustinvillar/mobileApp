@@ -84,7 +84,7 @@ export class ModalJoinTablePage {
       this.loadingProvider.present('Procesando código...');
   }
   scanQR() {
-      this.analyticsProvider.logButtonClicked('mn_scanQR', 'MODAL_JOIN_TABLE');
+      this.analyticsProvider.logEvent('mn_scanQR', 'MODAL_JOIN_TABLE');
       if (!this.clickedScanCode) {
           this.clickedScanCode = true;
       }
@@ -101,7 +101,7 @@ export class ModalJoinTablePage {
       if (!data.closed) {
           this.showOpenLoader();
           this.evaluateQRCode(data).catch(err => {
-              this.analyticsProvider.logButtonClicked('err_badQRCode', 'MODAL_JOIN_TABLE');
+              this.analyticsProvider.logEvent('err_badQRCode', 'MODAL_JOIN_TABLE');
               this.swalProvider.showInfo(ERROR_INVALID_CODE_NOT_EXISTS, 'error');
               const error: ErrorLog = {
                   error: JSON.stringify(err),
@@ -172,7 +172,7 @@ export class ModalJoinTablePage {
               !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
           }
       } catch (err) {
-          this.analyticsProvider.logButtonClicked('err_getStoreJoinTable', 'MODAL_JOIN_TABLE');
+          this.analyticsProvider.logEvent('err_getStoreJoinTable', 'MODAL_JOIN_TABLE');
           this.swalProvider.showInfo(err, 'error');
       }
   }
@@ -214,7 +214,7 @@ export class ModalJoinTablePage {
       return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
   }
   enterCode() {
-      this.analyticsProvider.logButtonClicked('mn_enterCode', 'MODAL_JOIN_TABLE');
+      this.analyticsProvider.logEvent('mn_joinTable', 'MODAL_JOIN_TABLE');
       this.navCtrl.push(EnterCodePage);
   }
   goToFAQ() {
@@ -239,6 +239,7 @@ export class ModalJoinTablePage {
               codeDecodedTables = codeDecoded.split("_");
               this.storeProvider.getStoreById(codeDecodedTables[0]).then(store => {
                   if (this.validateStore(store)) {
+                    this.analyticsProvider.logEvent('mn_openTable', 'MODAL_JOIN_TABLE');
                     this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
                   } else {
                       this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
@@ -255,6 +256,7 @@ export class ModalJoinTablePage {
                       this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT);
                       this.storeProvider.getStoreById(codeDecodedTables[0]).then(store => {
                         if (this.validateStore(store)) {
+                          this.analyticsProvider.logEvent('mn_openTable', 'MODAL_JOIN_TABLE');
                           this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
                         }
                         else {
@@ -262,7 +264,7 @@ export class ModalJoinTablePage {
                           this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
                         }
                       }).catch(err => {
-                        this.analyticsProvider.logButtonClicked('err_errorOpenTableByQRCode', 'MODAL_JOIN_TABLE');
+                        this.analyticsProvider.logEvent('err_errorOpenTableByQRCode', 'MODAL_JOIN_TABLE');
                         this.hideLoader();
                         this.swalProvider.showInfo(err, 'error');
                       });

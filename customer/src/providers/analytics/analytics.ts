@@ -4,16 +4,26 @@ import { BUILD_TYPE } from '../constants';
 
 @Injectable()
 export class AnalyticsProvider {
-
-  firebase: any;
-
+  
+  /**
+   * declare firebase
+   */
+  public firebase: any;
+  /**
+   * init provider
+   * @param platform 
+   */
   constructor(public platform: Platform) {
-
     this.platform.ready().then(() => {
       this.firebase = (<any>window).FirebasePlugin;
     });
   }
-  logButtonClicked(action, pageName) {
+  /**
+   * Add event analitics 
+   * @param action 
+   * @param pageName 
+   */
+  logEvent(action, pageName) {
     if (BUILD_TYPE == 'PRODUCTION' && this.platform.is('cordova')) {
       this.firebase.logEvent(action, { page: pageName })
     }

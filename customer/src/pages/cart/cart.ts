@@ -163,6 +163,9 @@ export class CartPage {
 
   async buy() {
     try {
+
+      this.analyticsProvider.logEvent('mn_finishOrder', 'CART');
+
       const swal = await this.swalProvider.showGeneric({
         title: `¿Deseas finalizar el pedido?`,
         type: 'question',
@@ -174,17 +177,18 @@ export class CartPage {
           allowEscapeKey: false
         }
       });
-      if (!swal.value) return;
+      if (!swal.value) {
+        if(this.isTakeAway){
+        this.analyticsProvider.logEvent('mn_TAorderBack', 'CART');
+        }
+        return false;
+      }
 
       if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
-        this.isBooking ?
-          this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
-          (this.marketPlace ?
-            this.analyticsProvider.logButtonClicked('mn_payOrderMarket', 'CART') :
-            this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART')
-          );
         this.confirmTA();
       } else {
+        
+        this.analyticsProvider.logEvent('mn_TAorderConfirm', 'CART');
         await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
         
         if (!this.currentTableOpening.closed) {
@@ -195,7 +199,7 @@ export class CartPage {
         }
       }
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_buy', 'CART')
+      this.analyticsProvider.logEvent('err_buy', 'CART')
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e,

@@ -248,7 +248,7 @@ export class OrderProvider {
         }
       });
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_addOrderFamily', 'ORDER_PROVIDER');
+      this.analyticsProvider.logEvent('err_addOrderFamily', 'ORDER_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: data.openingId,

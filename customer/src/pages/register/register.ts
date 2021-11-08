@@ -90,7 +90,7 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
-      this.analyticsProvider.logButtonClicked('err_register', 'REGISTER');
+      this.analyticsProvider.logEvent('err_register', 'REGISTER');
       this.swalProvider.showInfo(error, 'error');
       return;
     }
@@ -115,14 +115,14 @@ export class RegisterPage {
         this.nav.push(LoginPage);
       }).catch(error => {
         console.error(error);
-        this.analyticsProvider.logButtonClicked('err_signInWithEmailAndPassword', 'REGISTER');
+        this.analyticsProvider.logEvent('err_signInWithEmailAndPassword', 'REGISTER');
         this.userProvider.isRegistering = false;
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error.error.Message || ERROR, 'error');
       });
     }).catch(error => {
       console.error(error);
-      this.analyticsProvider.logButtonClicked('err_registerToAPI', 'REGISTER');
+      this.analyticsProvider.logEvent('err_registerToAPI', 'REGISTER');
       this.userProvider.isRegistering = false;
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(

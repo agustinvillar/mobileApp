@@ -46,7 +46,7 @@ export class ShareTablePage {
             this.settingsProvider.removeShareNum(this.prevShortCode);
           }
         }).catch(err=>{
-          this.analyticsProvider.logButtonClicked('err_addCodeToFamily', 'SHARE_APP');
+          this.analyticsProvider.logEvent('err_addCodeToFamily', 'SHARE_APP');
         });
       });
 

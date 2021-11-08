@@ -244,7 +244,7 @@ export class SelectBookingPage {
 
             this.modalCtrl.create(ModalCancelledPage, { type: 'booking' }).present();
           } catch (e) {
-            this.analyticsProvider.logButtonClicked('err_cancelBooking', 'SELECT_BOOKING');
+            this.analyticsProvider.logEvent('err_cancelBooking', 'SELECT_BOOKING');
             this.swalProvider.showInfo(SWAL_BOOKING_CANCEL_ERROR, 'error');
           }
           this.loadingProvider.dismiss();
@@ -282,7 +282,7 @@ export class SelectBookingPage {
           this.showBookingCode(code);
         }
       } catch (e) {
-        this.analyticsProvider.logButtonClicked('err_shareBooking', 'SELECT_BOOKING');
+        this.analyticsProvider.logEvent('err_shareBooking', 'SELECT_BOOKING');
         this.showCantCanelSwal();
       }
       this.loadingProvider.dismiss();
@@ -303,6 +303,8 @@ export class SelectBookingPage {
   }
 
   async addOrder(bookingId: string, store: any) {
+
+    this.analyticsProvider.logEvent('mn_order', 'QR_SCANNER');
     //Pasar del store guardado en bookings al Store guardado en stores. (El otro no guarda las categories)
     var storeId = store.id;
     store = await this.storeProvider.getStoreAsync(storeId);
@@ -342,7 +344,7 @@ export class SelectBookingPage {
       );
       this.swalProvider.showInfo(BOOKING_JOIN_SUCCESS, 'success');
     } catch (err) {
-      this.analyticsProvider.logButtonClicked('err_joinBooking', 'SELECT_BOOKING');
+      this.analyticsProvider.logEvent('err_joinBooking', 'SELECT_BOOKING');
       this.swalProvider.showInfo(err, 'error');
     }
     this.loadingProvider.dismiss();

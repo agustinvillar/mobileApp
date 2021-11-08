@@ -274,7 +274,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
           clearTimeout(timeout);
         }, 4000);
       }).catch(e => {
-        this.analyticsProvider.logButtonClicked('err_MPSaveCard', 'MP_CARD_ADD');
+        this.analyticsProvider.logEvent('err_MPSaveCard', 'MP_CARD_ADD');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,

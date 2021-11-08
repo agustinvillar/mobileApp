@@ -243,7 +243,7 @@ export class CategoriesPage {
             : this.hideLoader();
           this.prevMenu = this.menu;
         } catch (err) {
-          this.analyticsProvider.logButtonClicked(
+          this.analyticsProvider.logEvent(
             'err_loadCustomMenu',
             'CATEGORIES'
           );
@@ -370,8 +370,10 @@ export class CategoriesPage {
   }
 
   viewItem(item) {
+
     this.loadingProvider.present();
     if (this.auxSubscription) this.auxSubscription.unsubscribe();
+    this.analyticsProvider.logEvent('mn_productSelect', 'CATEGORIES');
     this.nav.push(ItemPage, {
       item: item,
       store: this.store,

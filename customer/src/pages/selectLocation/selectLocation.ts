@@ -52,7 +52,7 @@ export class SelectLocationPage {
       await this.loadingProvider.dismiss();
       this.viewCtrl.dismiss();
     } catch(e) {
-      this.analyticsProvider.logButtonClicked('err_setLocation', 'PAY_TA_CHECKOUT');
+      this.analyticsProvider.logEvent('err_setLocation', 'PAY_TA_CHECKOUT');
       await this.loadingProvider.dismiss();
       const error: ErrorLog = {
         error: JSON.stringify(e),

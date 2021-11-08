@@ -101,7 +101,7 @@ export class ReviewStorePage {
       this.openingDate = date[0];
       this.openingHour = date[1];
     }
-    this.analyticsProvider.logButtonClicked(
+    this.analyticsProvider.logEvent(
       'mn_displayRatingPage',
       'REVIEWSTORE'
     );
@@ -138,7 +138,7 @@ export class ReviewStorePage {
     this.store.price = this.calculateTotalStorePrice();
     this.setClosedTableQuestion();
     this.storeProvider.updateReviewRating(this.store);
-    this.analyticsProvider.logButtonClicked('mn_rateStay', 'REVIEWSTORE');
+    this.analyticsProvider.logEvent('mn_rateStay', 'REVIEWSTORE');
     this.nav.setRoot(LandingPage);
   }
 

@@ -219,7 +219,7 @@ export class SettingPage {
       }
       await this.swalProvider.showInfo('¡Cambios guardados!', 'success');
     } catch (error) {
-      this.analyticsProvider.logButtonClicked('err_saveChanges', 'SETTINGS');
+      this.analyticsProvider.logEvent('err_saveChanges', 'SETTINGS');
       this.updatePassword = false;
       return this.swalProvider.showInfo(error, 'error');
     }
@@ -259,7 +259,7 @@ export class SettingPage {
         this.loadingProvider.dismiss();
       }
     } catch (e) {
-      this.analyticsProvider.logButtonClicked(
+      this.analyticsProvider.logEvent(
         'err_uploadUserPhoto',
         'SETTINGS'
       );
@@ -270,30 +270,15 @@ export class SettingPage {
   }
 
   async deleteCard(card: Card) {
+    this.cards = this.cards.filter((item) => {
+      if (item.Id != card.Id) {
+        return item;
+      }
+    });
     try {
       await this.paymentProvider.deleteCardConfirm(card);
-      this.cards=this.cards.filter((item)=>{
-        if(item.Id != card.Id){
-          return item;
-        }
-      });
-      
     } catch (e) {
-      this.analyticsProvider.logButtonClicked(
-        'err_deleteCardSettings',
-        'SETTINGS'
-      );
-      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.user.email,
-        page: 'CardsPage',
-        function: 'deleteCard L94',
-        module: 'mobileApp',
-      };
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      console.error(e);
     }
     this.loadingProvider.dismiss();
   }
@@ -307,7 +292,7 @@ export class SettingPage {
   }
 
   async addCard() {
-    this.analyticsProvider.logButtonClicked('mn_addCardSettings', 'SETTINGS');
+    this.analyticsProvider.logEvent('mn_addCardSettings', 'SETTINGS');
     if (!this.cards || !this.cards.length) {
       await this.swalProvider.showCardAddInfo();
     }

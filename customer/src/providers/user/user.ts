@@ -108,7 +108,9 @@ export class UserProvider {
 
     this.platform.ready().then(() => {
       this.facebook = (<any>window).facebookConnectPlugin;
+      if(this.platform.is('cordova')){
       this.google = (<any>window).window.plugins.googleplus;
+      }
     });
   }
 
@@ -169,7 +171,7 @@ export class UserProvider {
           observer.next();
         }).catch(e => {
           if (e.statusText == 'Unknown Error') {
-            this.analyticsProvider.logButtonClicked('err_Login', 'USER_PROVIDER');
+            this.analyticsProvider.logEvent('err_Login', 'USER_PROVIDER');
             this.swalProvider.showInfo(ERROR_LOGIN, 'error');
             this.hideLoader()
             return;
@@ -179,7 +181,7 @@ export class UserProvider {
         });
       }).catch(e => {
         if (e.statusText == 'Unknown Error') {
-          this.analyticsProvider.logButtonClicked('err_APILogin', 'USER_PROVIDER');
+          this.analyticsProvider.logEvent('err_APILogin', 'USER_PROVIDER');
           this.hideLoader();
           this.swalProvider.showInfo(ERROR_LOGIN, 'error');
           return;
@@ -644,9 +646,9 @@ export class UserProvider {
         extraData: JSON.stringify(error),
         userId: null,
         page: "userProvider",
-        function: "verifyGoogleLogin",
+        function: "loginWithGoogle",
         module: "mobileApp",
-        type: 'verifyGoogleLogin'
+        type: 'loginWithGoogle'
       }
       this.logProvider.trackingError(err);
       this.showLoginError(error);

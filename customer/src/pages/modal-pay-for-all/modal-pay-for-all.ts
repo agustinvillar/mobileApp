@@ -121,7 +121,7 @@ export class ModalPayForAllPage {
         await this.tableProvider.transactionPayAll(this.tableOpening, true);
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
       } catch (error) {
-        this.analyticsProvider.logButtonClicked('err_payForAll', 'MODAL_PAY_FOR_ALL');
+        this.analyticsProvider.logEvent('err_payForAll', 'MODAL_PAY_FOR_ALL');
         this.swalProvider.showInfo(error, 'error');
         this.viewCtrl.dismiss();
         this.loadingProvider.dismiss();

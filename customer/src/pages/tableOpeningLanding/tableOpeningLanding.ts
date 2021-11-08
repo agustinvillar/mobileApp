@@ -149,7 +149,7 @@ export class TableOpeningLandingPage {
             this.paymentProvider.getCards(this.store);
           }
         } catch (err) {
-          this.analyticsProvider.logButtonClicked(
+          this.analyticsProvider.logEvent(
             'err_enteringTableOpening',
             'TABLE_OPENING_LANDING'
           );
@@ -206,7 +206,7 @@ export class TableOpeningLandingPage {
               this.nav.setRoot(LandingPage);
             }
           } catch (err) {
-            this.analyticsProvider.logButtonClicked(
+            this.analyticsProvider.logEvent(
               'err_enteringTableOpening',
               'TABLE_OPENING_LANDING'
             );
@@ -235,7 +235,7 @@ export class TableOpeningLandingPage {
             this.initializeCountItems();
           }
         } catch (err) {
-          this.analyticsProvider.logButtonClicked(
+          this.analyticsProvider.logEvent(
             'err_enteringTableOpening',
             'TABLE_OPENING_LANDING'
           );
@@ -246,7 +246,7 @@ export class TableOpeningLandingPage {
       this.subscriptions.push(orderSub);
       this.checkStoreCoupons();
     } catch (err) {
-      this.analyticsProvider.logButtonClicked(
+      this.analyticsProvider.logEvent(
         'err_enteringTableOpening',
         'TABLE_OPENING_LANDING'
       );
@@ -288,6 +288,9 @@ export class TableOpeningLandingPage {
   }
 
   editOrder() {
+
+    this.analyticsProvider.logEvent('mn_order','TABLE_OPENING_LANDING');
+
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
@@ -309,6 +312,9 @@ export class TableOpeningLandingPage {
   }
 
   async closeTable() {
+
+    this.analyticsProvider.logEvent('mn_askForPayment','TABLE_OPENING_LANDING');
+
     this.loadingProvider.present();
     this.countPreparing = 0;
     this.countsPending = 0;
@@ -340,6 +346,7 @@ export class TableOpeningLandingPage {
       });
       if (!swal.value) return;
     }
+
 
     (await this.tableProvider.hasConsumption(this.tableOpened))
       ? this.presentCloseTableQuestionSwal()
@@ -417,7 +424,7 @@ export class TableOpeningLandingPage {
       this.tableOpened.totalToPay = 0;
       await this.executeCloseTableTransaction();
     } catch (e) {
-      this.analyticsProvider.logButtonClicked(
+      this.analyticsProvider.logEvent(
         'err_closeTableWithoutOrders',
         'TABLE_OPENING_LANDING'
       );
@@ -520,7 +527,7 @@ export class TableOpeningLandingPage {
         this.loadingProvider.present();
         await this.addCouponToTable(this.storeActiveCoupon);
       } catch (error) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_addTableCoupon',
           'TABLE_OPENING_LANDING'
         );
@@ -564,7 +571,7 @@ export class TableOpeningLandingPage {
         });
         await this.addCouponToTable(validCoupon);
       } catch (error) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_addTableCoupon',
           'TABLE_OPENING_LANDING'
         );

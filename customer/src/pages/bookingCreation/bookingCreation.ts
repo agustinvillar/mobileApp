@@ -212,7 +212,7 @@ export class BookingCreationPage {
       });
     }).catch(() => { 
       this.loadingProvider.dismiss(); 
-      this.analyticsProvider.logButtonClicked('err_calculateOpenDays', 'BOOKING_CREATION') 
+      this.analyticsProvider.logEvent('err_calculateOpenDays', 'BOOKING_CREATION') 
     });
   }
 
@@ -334,7 +334,7 @@ export class BookingCreationPage {
   }
 
   async checkBeforeSaveBooking() {
-    this.analyticsProvider.logButtonClicked('mn_bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION');
+    this.analyticsProvider.logEvent('mn_bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION');
 
     this.customerNumber = Number(this.customerNumber);
     if (Number(this.customerNumber) > Number(this.store.maxUsQty)) {
@@ -348,9 +348,9 @@ export class BookingCreationPage {
     const swal = await this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
 
     if (!swal.value) {
-      this.analyticsProvider.logButtonClicked('mn_cancelConfirmBooking', 'BOOKING_CREATION');
+      this.analyticsProvider.logEvent('mn_cancelConfirmBooking', 'BOOKING_CREATION');
     } else {
-      this.analyticsProvider.logButtonClicked('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION');
+      this.analyticsProvider.logEvent('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION');
       // fix temporal para no controlar teléfono en Reservas
       this.createBooking(this.customerNumber, this.store);
 

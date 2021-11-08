@@ -79,7 +79,7 @@ export class ExtrasPage {
       }
 
     } catch(e) {
-      this.analyticsProvider.logButtonClicked('err_addExtraOnTable', 'EXTRAS');
+      this.analyticsProvider.logEvent('err_addExtraOnTable', 'EXTRAS');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.tableOpening ? this.tableOpening.userId : null,

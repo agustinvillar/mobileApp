@@ -151,14 +151,14 @@ export class PaymentProvider {
           .collection<Payment>('payments')
           .add(payment)
           .catch((err) => {
-            this.analyticsProvider.logButtonClicked(
+            this.analyticsProvider.logEvent(
               'err_addPayment',
               'PAYMENT_PROVIDER'
             );
             throw err;
           });
       } catch (e) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_getPaymentInfo',
           'PAYMENT_PROVIDER'
         );
@@ -222,7 +222,7 @@ export class PaymentProvider {
           payment.Amount
         );
       } catch (e) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_addPayment',
           'PAYMENT_PROVIDER'
         );
@@ -265,7 +265,7 @@ export class PaymentProvider {
               });
         })
         .catch((err) => {
-          this.analyticsProvider.logButtonClicked(
+          this.analyticsProvider.logEvent(
             'err_getPaymentItems',
             'PAYMENT_PROVIDER'
           );

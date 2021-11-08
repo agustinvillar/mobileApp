@@ -3,6 +3,7 @@ import { NavController, ViewController } from 'ionic-angular';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import {
   PAYMENT_ACCEPTED_IMG,
   PAYMENT_REJECTED_IMG,
@@ -32,7 +33,8 @@ export class PaymentResultPage {
     private navParams: NavParams,
     private viewCtrl: ViewController,
     private tableProvider: TableProvider,
-    private userProvider: UserProvider
+    private userProvider: UserProvider,
+    private analyticsProvider: AnalyticsProvider
   ) {
     this.table = this.tableProvider.getCurrentTableOpening();
     this.cashPayment = this.navParams.get('cash');
@@ -71,11 +73,13 @@ export class PaymentResultPage {
   }
 
   goHome() {
+    this.analyticsProvider.logEvent('mn_backToHome', 'PAYMENT_RESULT');
     if (this.table) this.closeTable();
     this.nav.setRoot(LandingPage);
   }
 
   dismiss() {
+    this.analyticsProvider.logEvent('mn_tryAnotherCreditCard', 'PAYMENT_RESULT');
     this.viewCtrl.dismiss();
   }
 }

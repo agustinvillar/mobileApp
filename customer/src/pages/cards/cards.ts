@@ -57,7 +57,7 @@ export class CardsPage {
 
         this.loadingProvider.dismiss();
       }).catch(e => {
-        this.analyticsProvider.logButtonClicked('err_MPGetCards', 'CARDS') 
+        this.analyticsProvider.logEvent('err_MPGetCards', 'CARDS') 
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
@@ -91,7 +91,7 @@ export class CardsPage {
             this.loadingProvider.dismiss();
           }).catch(e => {
             this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
-            this.analyticsProvider.logButtonClicked('err_deleteCard', 'CARDS') 
+            this.analyticsProvider.logEvent('err_deleteCard', 'CARDS') 
             this.loadingProvider.dismiss();
             const error: ErrorLog = {
               error: JSON.stringify(e),

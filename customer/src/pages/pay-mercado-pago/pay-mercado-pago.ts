@@ -30,7 +30,7 @@ export class PayMercadoPagoPage extends PayPage {
   }
 
   ionViewDidLoad(){
-    this.analyticsProvider.logButtonClicked('mn_open_mercadopago', 'PAY_MERCADO_PAGO');
+    this.analyticsProvider.logEvent('mn_open_mercadopago', 'PAY_MERCADO_PAGO');
   }
 
   async checkout() {
@@ -74,7 +74,7 @@ export class PayMercadoPagoPage extends PayPage {
 
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
             if (pay.status == PaymentStatus.APPROVED) {
-              this.analyticsProvider.logButtonClicked('mn_mercadopago_pay', 'PAY_MERCADO_PAGO');
+              this.analyticsProvider.logEvent('mn_mercadopago_pay', 'PAY_MERCADO_PAGO');
               subs.unsubscribe();
               browser.close();
               this.approved(pay.paymentId);
@@ -88,7 +88,7 @@ export class PayMercadoPagoPage extends PayPage {
         });
 
       }).catch(e => {
-        this.analyticsProvider.logButtonClicked('err_paymentRejectedMP', 'PAY_MERCADO_PAGO');
+        this.analyticsProvider.logEvent('err_paymentRejectedMP', 'PAY_MERCADO_PAGO');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "PayPage",
@@ -101,7 +101,7 @@ export class PayMercadoPagoPage extends PayPage {
         this.rejected();
       });
     }).catch(e => {
-      this.analyticsProvider.logButtonClicked('mn_paymentErrorMP', 'PAY_MERCADO_PAGO');
+      this.analyticsProvider.logEvent('mn_paymentErrorMP', 'PAY_MERCADO_PAGO');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "PayPage",

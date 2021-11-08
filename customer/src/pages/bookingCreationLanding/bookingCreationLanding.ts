@@ -68,7 +68,7 @@ export class BookingCreationLandingPage {
   }
 
   editOrder() {
-    this.analyitcsProvider.logButtonClicked('bookingStepPreOrder', 'BOOKING_CREATION_LANDING');
+    this.analyitcsProvider.logEvent('bookingStepPreOrder', 'BOOKING_CREATION_LANDING');
     this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
   }
 }

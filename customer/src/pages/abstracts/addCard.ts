@@ -20,7 +20,7 @@ export abstract class AddCardPage {
             this.loading.dismiss();
             this.viewCtrl.dismiss({ cards: cards });
         }).catch(e => {
-            this.analyticsProvider.logButtonClicked('err_getCards', 'ADD_CARD');
+            this.analyticsProvider.logEvent('err_getCards', 'ADD_CARD');
             this.loading.dismiss();
             this.viewCtrl.dismiss();
         });

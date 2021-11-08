@@ -229,7 +229,7 @@ export class MyApp {
 
     if (this.platform.is('cordova')) {
 
-      this.analyticsProvider.logButtonClicked('mn_app_loaded', { loaded: true });
+      this.analyticsProvider.logEvent('mn_app_loaded', 'APP_COMPONENTS');
 
       if (this.mobileAccessibility) {
         this.mobileAccessibility.usePreferredTextZoom(false);
@@ -364,7 +364,7 @@ export class MyApp {
           this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
-          this.analyticsProvider.logButtonClicked(
+          this.analyticsProvider.logEvent(
             'err_tryToAuthenticate',
             'APP_COMPONENTS'
           );
@@ -514,7 +514,7 @@ export class MyApp {
                       });
                   });
               } catch (e) {
-                this.analyticsProvider.logButtonClicked(
+                this.analyticsProvider.logEvent(
                   'err_firstLoad',
                   'APP_COMPONENTS'
                 );
@@ -635,7 +635,7 @@ export class MyApp {
       try {
         await this.setUserLocationData(user);
       } catch (error) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_setUserLocation',
           'APP_COMPONENTS'
         );
@@ -1051,7 +1051,7 @@ export class MyApp {
 
   proceedOpenPage(page) {
     const pageTitle = page.title.replace(/\s/g, '');
-    this.analyticsProvider.logButtonClicked(
+    this.analyticsProvider.logEvent(
       'mn_menuOption_' + pageTitle,
       'MENU'
     );

@@ -197,7 +197,7 @@ export class PageDebtCheckoutPage {
           this.hideLoader();
         })
         .catch((e) => {
-          this.analyticsProvider.logButtonClicked('err_closeTableDebtCheckout', 'PAGE_DEBT_CHECKOUT');
+          this.analyticsProvider.logEvent('err_closeTableDebtCheckout', 'PAGE_DEBT_CHECKOUT');
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
@@ -365,7 +365,7 @@ export class PageDebtCheckoutPage {
         }
       });   
     } catch(e) {
-      this.analyticsProvider.logButtonClicked('err_deleteCardDebtCheckout', 'PAGE_DEBT_CHECKOUT');
+      this.analyticsProvider.logEvent('err_deleteCardDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -423,7 +423,7 @@ export class PageDebtCheckoutPage {
       this.discounts = discounts;
       this.loadingDiscounts = false;
     }).catch(() => {
-      this.analyticsProvider.logButtonClicked('err_getDiscountsDebtCheckout', 'PAGE_DEBT_CHECKOUT');
+      this.analyticsProvider.logEvent('err_getDiscountsDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.loadingDiscounts = false;
     });
   }
