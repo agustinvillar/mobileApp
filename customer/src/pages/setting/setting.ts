@@ -21,7 +21,6 @@ import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import * as firebase from 'firebase';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ErrorLog } from './../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -32,7 +31,6 @@ import { DEFAULT_AVATAR } from '../../providers/constants';
 import {
   INVALID_IMG_FORMAT,
   ERROR_IMG_UPLOAD,
-  ERROR_CARD_REMOVAL,
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
@@ -80,7 +78,7 @@ export class SettingPage {
       menu.swipeEnable(true);
     });
 
-    this.getCards();;
+    this.getCards();
 
     this.userSub = this.userProvider.getCurrent().subscribe((user) => {
       this.user = user;
@@ -219,7 +217,7 @@ export class SettingPage {
       }
       await this.swalProvider.showInfo('¡Cambios guardados!', 'success');
     } catch (error) {
-      this.analyticsProvider.logButtonClicked('err_saveChanges', 'SETTINGS');
+      this.analyticsProvider.logEvent('err_saveChanges', 'SETTINGS');
       this.updatePassword = false;
       return this.swalProvider.showInfo(error, 'error');
     }
@@ -259,7 +257,7 @@ export class SettingPage {
         this.loadingProvider.dismiss();
       }
     } catch (e) {
-      this.analyticsProvider.logButtonClicked(
+      this.analyticsProvider.logEvent(
         'err_uploadUserPhoto',
         'SETTINGS'
       );
@@ -270,25 +268,24 @@ export class SettingPage {
   }
 
   async deleteCard(card: Card) {
+    
+    this.cards = this.cards.filter((item) => {
+      if (item.Id != card.Id) {
+        return item;
+      }
+    });
+    this.analyticsProvider.logEvent(
+      'deleteCardTA',
+      'SETTING'
+    );
     try {
       await this.paymentProvider.deleteCardConfirm(card);
-      this.getCards();
     } catch (e) {
-      this.analyticsProvider.logButtonClicked(
-        'err_deleteCardSettings',
-        'SETTINGS'
+      this.analyticsProvider.logEvent(
+        'err_deleteCardTA',
+        'SETTING'
       );
-      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.user.email,
-        page: 'CardsPage',
-        function: 'deleteCard L94',
-        module: 'mobileApp',
-      };
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      console.error(e);
     }
     this.loadingProvider.dismiss();
   }
@@ -296,13 +293,13 @@ export class SettingPage {
   callAddCardModal() {
     const modal = this.paymentProvider.getAddCardModal();
     modal.onDidDismiss(() => {
-      this.getCards();
+        this.getCards();
     });
     return modal.present();
   }
 
   async addCard() {
-    this.analyticsProvider.logButtonClicked('mn_addCardSettings', 'SETTINGS');
+    this.analyticsProvider.logEvent('mn_addCardSettings', 'SETTINGS');
     if (!this.cards || !this.cards.length) {
       await this.swalProvider.showCardAddInfo();
     }

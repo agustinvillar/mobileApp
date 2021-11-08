@@ -86,8 +86,8 @@ export class BookingCreationPage {
       let currentYear = today.year();
       let currentMonth = today.month() + 1;
       let nextMonth = currentMonth + 1;
-      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
+      let firstDayNextmonth = moment(new Date(currentYear + "-" + nextMonth + "-" + 1));
+      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract(1,'days')).format("YYYY-MM-DD");
       this.storeChecks();
     });
   }
@@ -203,7 +203,7 @@ export class BookingCreationPage {
       this.calendarModal.onDidDismiss((date: CalendarResult, type: string) => {
         if (date) {
           this.selectedDate = date;
-          this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
+          this.displayedDate = moment(new Date(this.selectedDate.string)).format("DD [de] MMM");
           this.getHoursFromDataBase();
         } else {
           this.selectedDate = null;
@@ -212,7 +212,7 @@ export class BookingCreationPage {
       });
     }).catch(() => { 
       this.loadingProvider.dismiss(); 
-      this.analyticsProvider.logButtonClicked('err_calculateOpenDays', 'BOOKING_CREATION') 
+      this.analyticsProvider.logEvent('err_calculateOpenDays', 'BOOKING_CREATION') 
     });
   }
 
@@ -334,7 +334,7 @@ export class BookingCreationPage {
   }
 
   async checkBeforeSaveBooking() {
-    this.analyticsProvider.logButtonClicked('mn_bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION');
+    this.analyticsProvider.logEvent('mn_bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION');
 
     this.customerNumber = Number(this.customerNumber);
     if (Number(this.customerNumber) > Number(this.store.maxUsQty)) {
@@ -348,9 +348,9 @@ export class BookingCreationPage {
     const swal = await this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
 
     if (!swal.value) {
-      this.analyticsProvider.logButtonClicked('mn_cancelConfirmBooking', 'BOOKING_CREATION');
+      this.analyticsProvider.logEvent('mn_cancelConfirmBooking', 'BOOKING_CREATION');
     } else {
-      this.analyticsProvider.logButtonClicked('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION');
+      this.analyticsProvider.logEvent('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION');
       // fix temporal para no controlar teléfono en Reservas
       this.createBooking(this.customerNumber, this.store);
 

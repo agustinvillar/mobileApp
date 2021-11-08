@@ -1,5 +1,5 @@
 import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
-import { MERCADOPAGO_PUBLICKEY, API_URL } from '../../providers/constants';
+import { MERCADOPAGO_PUBLICKEY, API_URL, HTTP_RESPONSE_200 } from '../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController, Platform } from 'ionic-angular';
@@ -18,6 +18,7 @@ import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentProvider } from '../../providers/payment/payment';
+import { CREDIT_CARD_ERROR, CREDIT_CARD_SAVE } from '../../providers/messages';
 declare var Mercadopago: any;
 
 @Component({
@@ -265,16 +266,15 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     if (response_.type != 'MP') return;
 
     window.removeEventListener('message', this.eventListener);
-
-
-    console.error('status'+status);
-
-    if (status == 200) {
-      this.mercadoPagoProvider.saveCard(response.id).then(response => {
-        this.finish();
-        this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
+    if (status == HTTP_RESPONSE_200) {
+      this.mercadoPagoProvider.saveCard(response.id).then(() => {
+        const timeout = setTimeout(() => {
+          this.finish();
+          this.swalProvider.showInfo(CREDIT_CARD_SAVE, 'success');
+          clearTimeout(timeout);
+        }, 4000);
       }).catch(e => {
-        this.analyticsProvider.logButtonClicked('err_MPSaveCard', 'MP_CARD_ADD');
+        this.analyticsProvider.logEvent('err_MPSaveCard', 'MP_CARD_ADD');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
@@ -286,11 +286,11 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
         this.dispose();
-        this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
+        this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
       });
     } else {
       this.dispose();
-      this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
+      this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
     }
   }
 

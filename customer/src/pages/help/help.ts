@@ -9,7 +9,7 @@ import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { PROD_VERSION} from '../../providers/constants';
+import { APP_VERSION} from '../../providers/constants';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
@@ -33,7 +33,7 @@ export class HelpPage {
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController, public userProvider: UserProvider,
     public navParams: NavParams, public platform: Platform, private modalController : ModalController, public settingProvider: SettingsProvider
   ) {
-    this.prodVersion = PROD_VERSION;
+    this.prodVersion = APP_VERSION;
     if (this.navParams.get('fromHome')) this.fromHome = true;
     else this.fromHome = false;
   }

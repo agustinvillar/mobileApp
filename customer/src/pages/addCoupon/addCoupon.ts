@@ -73,7 +73,7 @@ export class AddCouponPage {
       this.loadingProvider.dismiss();
       this.viewCtrl.dismiss(userCoupon);
     } catch (error) {
-      this.analyticsProvider.logButtonClicked('err_addCoupon', 'ADD_COUPON');
+      this.analyticsProvider.logEvent('err_addCoupon', 'ADD_COUPON');
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error, 'error');
     }

@@ -440,7 +440,7 @@ export class AboutPage {
             : this.loadingProvider.dismiss();
           this.prevMenu = this.filteredMenu;
         } catch (err) {
-          this.analyticsProvider.logButtonClicked('err_loadCustomMenuAbout', 'ABOUT') 
+          this.analyticsProvider.logEvent('err_loadCustomMenuAbout', 'ABOUT') 
           await this.loadTraditionalMenu();
         }
       } else {
@@ -642,7 +642,7 @@ export class AboutPage {
   }
 
   createBooking(store) {
-    this.analyticsProvider.logButtonClicked(
+    this.analyticsProvider.logEvent(
       'mn_bookingStep1_createBooking',
       'ABOUT'
     );
@@ -755,6 +755,7 @@ export class AboutPage {
         return this.navCtrl.push(LoginPage, { loginNeeded: true });
       this.loadingProvider.present();
       if (this.auxSubscription) this.auxSubscription.unsubscribe();
+      this.analyticsProvider.logEvent('mn_productSelect', 'ABOUT');
       this.nav.push(ItemPage, {
         item: item,
         store: this.store,
@@ -824,7 +825,7 @@ export class AboutPage {
   }
 
   logFocus() {
-    this.analyticsProvider.logButtonClicked('mn_searchItemAbout', 'ABOUT');
+    this.analyticsProvider.logEvent('mn_searchItemAbout', 'ABOUT');
   }
 
   closeKeyboard() {

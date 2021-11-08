@@ -30,7 +30,6 @@ import { LandingPage } from '../landing/landing';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 import { DEBT_SWAL_TEXT, DEBT_SWAL_TITLE } from '../../providers/messages';
-import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PricesProvider } from '../../providers/prices/prices';
@@ -141,6 +140,7 @@ export class PageDebtCheckoutPage {
         }
       }
     });
+
   }
 
   getStoreNames() {
@@ -171,6 +171,7 @@ export class PageDebtCheckoutPage {
     this.executeCloseTableTransaction(paymentId)
   }
 
+  
   executeCloseTableTransaction(paymentId) {
     this.orderProvider.getAllFamilyOrdersQuery(this.tableFamily.id).then(res => {
       let orders: any = res;
@@ -195,7 +196,7 @@ export class PageDebtCheckoutPage {
           this.hideLoader();
         })
         .catch((e) => {
-          this.analyticsProvider.logButtonClicked('err_closeTableDebtCheckout', 'PAGE_DEBT_CHECKOUT');
+          this.analyticsProvider.logEvent('err_closeTableDebtCheckout', 'PAGE_DEBT_CHECKOUT');
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
@@ -351,28 +352,33 @@ export class PageDebtCheckoutPage {
   }
 
   async getCards() {
-    this.cards = await this.paymentProvider.getCards();
+      this.cards = await this.paymentProvider.getCards(this.store);
   }
 
-  async deleteCard() {
-    try {
-      await this.paymentProvider.deleteCardConfirm(this.selectedCard, this.store);
-      this.getCards();           
-    } catch(e) {
-      this.analyticsProvider.logButtonClicked('err_deleteCardDebtCheckout', 'PAGE_DEBT_CHECKOUT');
-      this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.user.email,
-        page: "PageDebtCheckoutPage",
-        function: "deleteCard L95",
-        module: "mobileApp"
+  async deleteCard(card: Card) {
+
+    this.analyticsProvider.logEvent(
+      'deleteCard',
+      'PAGE_DBT_CHECKOUT'
+    );
+    this.cards = this.cards.filter((item) => {
+      if (item.Id != card.Id) {
+        return item;
       }
-      this.logProvider.addError(error)
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+    });
+    try {
+      await this.paymentProvider.deleteCardConfirm(
+        this.selectedCard,
+        this.store
+      );
+    } catch (e) {
+      this.analyticsProvider.logEvent(
+        'err_deleteCard',
+        'PAGE_DBT_CHECKOUT'
+      );
+      console.error(e);
     }
-    this.hideLoader();
+    this.loadingProvider.dismiss();
   }
 
   showPaymentError() {
@@ -402,11 +408,9 @@ export class PageDebtCheckoutPage {
 
   addCard() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
-    modal.onDidDismiss(data => {
-      if (data && data.cards) {
+    modal.onDidDismiss(()=> {
         this.getCards();
         this.selectedCard = undefined;
-      }
     });
     modal.present();
   }
@@ -419,7 +423,7 @@ export class PageDebtCheckoutPage {
       this.discounts = discounts;
       this.loadingDiscounts = false;
     }).catch(() => {
-      this.analyticsProvider.logButtonClicked('err_getDiscountsDebtCheckout', 'PAGE_DEBT_CHECKOUT');
+      this.analyticsProvider.logEvent('err_getDiscountsDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.loadingDiscounts = false;
     });
   }

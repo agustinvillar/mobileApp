@@ -116,6 +116,7 @@ export class TableProvider {
 
       //items amounts and cutlery
       let totalToPay: number = this.getItemsAmount(tableOpening);
+
       if (!data.cutleryCalculated) this.calculateFamilyCutlery(tableFamily);
       totalToPay += this.getTableCutleryTotal(tableOpening);
 
@@ -146,11 +147,14 @@ export class TableProvider {
       //fee
       totalToPay += this.getFee(tableOpening);
 
+    
+     
+
       tableOpening.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.clientDiscount);
       tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.surchargeDiscount);
       return tableOpening.totalPaidByClient;
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_calculateTableTotal', 'TABLE_PROVIDER');
+      this.analyticsProvider.logEvent('err_calculateTableTotal', 'TABLE_PROVIDER');
       if (e) this.logError(e, 'calculateTableTotal CTT123', data.tableOpening);
       throw (null);
     }
@@ -205,6 +209,7 @@ export class TableProvider {
       //fee
       totalToPay += this.getFee(payingTable);
 
+
       payingTable.totalPaidByClient = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.clientDiscount);
       payingTable.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.surchargeDiscount);
       this.calculateTableFamilyTotal(family, false);
@@ -212,7 +217,7 @@ export class TableProvider {
       return payingTable.totalPaidByClient;
 
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_calculatePayForAllTableTotal', 'TABLE_PROVIDER');
+      this.analyticsProvider.logEvent('err_calculatePayForAllTableTotal', 'TABLE_PROVIDER');
       if (e) this.logError(e, 'calculatePayingForAllTotal CTF466', data.tableOpening);
       throw (null);
     }
@@ -240,7 +245,7 @@ export class TableProvider {
       family.totalPaidByClient = totalPaidByClient;
       family.totalToPayWithSurcharge = totalToPayWithSurcharge;
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_calculateTableFamilyTotal', 'TABLE_PROVIDER');
+      this.analyticsProvider.logEvent('err_calculateTableFamilyTotal', 'TABLE_PROVIDER');
       if (e) this.logError(e, 'calculateTableFamilyTotal CTF456', family);
       throw (null);
     }
@@ -252,7 +257,7 @@ export class TableProvider {
     let totalToPay = 0;
     tableOpening.orders.forEach((order: Order) => {
       if (order.items.length > 0 && this.orderTaken(order)) {
-        totalToPay += +order.items[0].total;
+        totalToPay = totalToPay + order.items[0].total;
       }
     });
     return totalToPay;
@@ -322,7 +327,7 @@ export class TableProvider {
       }
       return { clientDiscount, surchargeDiscount };
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_getCardDiscountsTable', 'TABLE_PROVIDER');
+      this.analyticsProvider.logEvent('err_getCardDiscountsTable', 'TABLE_PROVIDER');
       this.logError(e, 'getCardDiscounts GCD321', data.tableOpening);
       throw (null);
     }
@@ -510,7 +515,7 @@ export class TableProvider {
 
   getTableByQRCode(code: string, storeId) {
     return new Promise<any>((resolve, reject) => {
-      this.findTableByCode(Number(code), storeId).then(res => {
+      this.findTableByCode(Number(code), storeId).then(() => {
         resolve(null);
       }, err => {
         reject(err);

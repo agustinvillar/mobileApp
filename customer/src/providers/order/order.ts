@@ -113,10 +113,12 @@ export class OrderProvider {
   }
 
   loadOrdersFamily(family: TableOpeningFamily, familyOrders) {
-    for (let to of family.tableOpenings) {
-      to.orders = familyOrders.filter(o => {
-        return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
-      });
+    if(familyOrders){
+      for (let to of family.tableOpenings) {
+        to.orders = familyOrders.filter(o => {
+          return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
+        });
+      }
     }
   }
 
@@ -246,7 +248,7 @@ export class OrderProvider {
         }
       });
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_addOrderFamily', 'ORDER_PROVIDER');
+      this.analyticsProvider.logEvent('err_addOrderFamily', 'ORDER_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: data.openingId,

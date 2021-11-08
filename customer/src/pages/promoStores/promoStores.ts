@@ -34,7 +34,7 @@ export class PromoStoresPage {
   }
 
   async seeDetails(store: Store) {
-    this.analyticsProvider.logButtonClicked('mn_openRestoOnList', 'HOME');
+    this.analyticsProvider.logEvent('mn_openRestoOnList', 'HOME');
     await this.loadingProvider.present();    
     if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
       this.nav.push(AboutPage, { 
@@ -47,7 +47,7 @@ export class PromoStoresPage {
   }
 
   storesMap() {
-    this.analyticsProvider.logButtonClicked('mn_seeRestaurantsMap', 'HOME');
+    this.analyticsProvider.logEvent('mn_seeRestaurantsMap', 'HOME');
     this.nav.push(MapPage, { stores: this.stores });
   }
 }

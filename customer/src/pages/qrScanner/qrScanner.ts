@@ -31,15 +31,16 @@ export class QrScannerPage {
       if (status.authorized) {
         // start scanning
         let scanSub = this.qrScanner.scan().subscribe((text: string) => {
+          this.analyticsProvider.logEvent('mn_QRscan', 'QR_SCANNER');
           scanSub.unsubscribe(); // stop scanning
           this.goBack(text);
         });
         this.qrScanner.show();
       } else {
-        this.openCameraSettings()
+        this.openCameraSettings();
       }
     }).catch((e) => {
-      this.analyticsProvider.logButtonClicked('err_QRCameraScan', 'QR_SCANNER');
+      this.analyticsProvider.logEvent('err_QRCameraScan', 'QR_SCANNER');
       console.error('Error: ', JSON.stringify(e));
       e.name === 'CAMERA_ACCESS_DENIED' ?
         this.openCameraSettings() :

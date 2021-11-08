@@ -22,7 +22,8 @@ export class ModalReceiptDetailsPage {
   isTableOpening: boolean;
   offerCoupon: OfferCupon;
   datePayment: moment.Moment;
-  total: number;
+  subtotal: number =0;
+  total: number=0;
 
   constructor(
     public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,
@@ -31,7 +32,8 @@ export class ModalReceiptDetailsPage {
   ) {
     this.myPayment = this.navParams.get('payment');
     if (this.myPayment.tableOpening) {
-      this.opening = this.myPayment.tableOpening;            
+      this.opening = this.myPayment.tableOpening;     
+      this.subtotal= this.opening.subTotal ? this.opening.subTotal : this.tableProvider.getItemsAmount(this.opening);
       this.isTableOpening = true;
 
       if (!this.opening.payingForAll) {
@@ -45,6 +47,7 @@ export class ModalReceiptDetailsPage {
       this.total = this.opening.totalPaidByClient || this.opening.totalToPay;
     } else {
       this.opening = this.myPayment.taOpening;
+      this.subtotal= this.opening.subTotal ? this.opening.subTotal : this.tableProvider.getItemsAmount(this.opening);
       this.offerCoupon = this.opening.offerCupon;
       this.total = this.myPayment.totalToPay;
       this.isTableOpening = false;

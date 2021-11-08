@@ -37,7 +37,7 @@ export class DeliSoftProvider {
             return this.http.post<any>(url, body, options).toPromise();
 
         } catch (e) {
-            this.analyticsProvider.logButtonClicked('err_sendOrderDelisoft', 'DELISOFT_PROVIDER');
+            this.analyticsProvider.logEvent('err_sendOrderDelisoft', 'DELISOFT_PROVIDER');
         }
     }
 
