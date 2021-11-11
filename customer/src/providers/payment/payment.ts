@@ -9,6 +9,7 @@ import {
   AngularFirestore,
   AngularFirestoreCollection,
 } from 'angularfire2/firestore';
+import { HTTP_RESPONSE_401 } from '../constants';
 import { Payment } from '../../models/payment';
 import { User } from '../../models/user';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
@@ -33,6 +34,7 @@ import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
 import { AnalyticsProvider } from '../analytics/analytics';
 import { BehaviorSubject } from 'rxjs';
+import { Events } from 'ionic-angular';
 
 @Injectable()
 export class PaymentProvider {
@@ -59,7 +61,8 @@ export class PaymentProvider {
     private orderProvider: OrderProvider,
     public swalProvider: SwalProvider,
     public loadingProvider: LoadingProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider,
+    public events: Events,
   ) {}
 
   init(userId) {
@@ -148,14 +151,14 @@ export class PaymentProvider {
           .collection<Payment>('payments')
           .add(payment)
           .catch((err) => {
-            this.analyticsProvider.logButtonClicked(
+            this.analyticsProvider.logEvent(
               'err_addPayment',
               'PAYMENT_PROVIDER'
             );
             throw err;
           });
       } catch (e) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_getPaymentInfo',
           'PAYMENT_PROVIDER'
         );
@@ -219,7 +222,7 @@ export class PaymentProvider {
           payment.Amount
         );
       } catch (e) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_addPayment',
           'PAYMENT_PROVIDER'
         );
@@ -262,7 +265,7 @@ export class PaymentProvider {
               });
         })
         .catch((err) => {
-          this.analyticsProvider.logButtonClicked(
+          this.analyticsProvider.logEvent(
             'err_getPaymentItems',
             'PAYMENT_PROVIDER'
           );
@@ -439,13 +442,21 @@ export class PaymentProvider {
       if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
         this.currentStoreId = store.id;
         this.currentProvider = PAYMENT_PROVIDER.GEOPAY;
-        cards = await this.geopay.getCards(store);
+        cards = await this.geopay.getCards(store).catch((e)=>{
+          if(e.status==HTTP_RESPONSE_401){
+            this.events.publish('user:logout');
+          };
+        });
       } else {
         this.currentStoreId = null;
         this.currentProvider = PAYMENT_PROVIDER.MERCADO_PAGO;
         // get previously loaded and refresh
         this.userCardsSubject.next(this.mpCards);
-        cards = await this.mercadopago.getCards();
+        cards = await this.mercadopago.getCards().catch((e)=>{
+         if(e.status==HTTP_RESPONSE_401){
+          this.events.publish('user:logout');
+         }
+        });
       }
 
       return this.setCards(cards, store);

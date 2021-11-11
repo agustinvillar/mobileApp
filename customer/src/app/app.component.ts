@@ -12,12 +12,16 @@ import { FcmProvider } from '../providers/fcm/fcm';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { Firebase } from '@ionic-native/firebase';
 import {
   NativeGeocoder,
   NativeGeocoderReverseResult,
 } from '@ionic-native/native-geocoder';
 import Swal, { SweetAlertResult } from 'sweetalert2';
+
+import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
+import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
+import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
+import { TableOpening } from '../models/tableOpening';
 
 // import provider
 import { UserProvider } from '../providers/user/user';
@@ -38,8 +42,6 @@ import { SettingsProvider } from '../providers/settings/settings';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { TableProvider } from '../providers/table/table';
 import { StoreProvider } from '../providers/store/store';
-import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
-import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
@@ -59,6 +61,9 @@ import {
   NOT_DETERMINED,
   RETRY_ACCOUNT_VERIFICATION,
   MOBILE_PAGE_TITLES,
+  HTTP_RESPONSE_401,
+  NAME_MARKET_GOOGLE,
+  ID_MARKET_GOOGLE
 } from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
@@ -73,6 +78,7 @@ import {
   ERROR_TRY_AGAIN,
   ERROR_ANOTHER_DEVICE_LOGIN,
   ERROR_USER_NOT_VERIFIED,
+  ERROR_DATABASE
 } from '../providers/errors';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
@@ -83,14 +89,12 @@ import { NewsProvider } from '../providers/news/news';
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
-import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { User } from '../models/user';
 import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
-import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
-import { TableOpening } from '../models/tableOpening';
 import { PaymentProvider } from '../providers/payment/payment';
+import { EMAIL_SUBMIT } from '../providers/messages';
 
 // end import pages
 
@@ -102,6 +106,7 @@ import { PaymentProvider } from '../providers/payment/payment';
   },
 })
 export class MyApp {
+
   rootPage: any;
   user: any;
   showingSplash = true;
@@ -181,10 +186,8 @@ export class MyApp {
     public afAuth: AngularFireAuth,
     public userProvider: UserProvider,
     public push: Push,
-    public firebase: Firebase,
     public toastCtrl: ToastController,
     public nativeGeocoder: NativeGeocoder,
-    public msgService: MessagingProvider,
     private menuCtrl: MenuController,
     public events: Events,
     public fcm: FcmProvider,
@@ -199,11 +202,11 @@ export class MyApp {
     public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider,
     public commonCodeProvider: CommonCodeProvider,
-    public firebaseAnalytics: FirebaseAnalytics,
     public categoryProvider: CategoryProvider,
     private mobileAccessibility: MobileAccessibility,
     private analyticsProvider: AnalyticsProvider,
     public intervalProvider: IntervalsProvider,
+    public msgProvider: MessagingProvider,
     public bookingProvider: BookingProvider,
     public networkProvider: NetworkProvider,
     public newCategoryProvider: NewCategoryProvider,
@@ -213,16 +216,20 @@ export class MyApp {
     public itemProvider: ItemProvider,
     public paymentProvider: PaymentProvider
   ) {
+    this.platform.ready().then(() => {
+      this.msgProvider.initializeFirebase();
+    });
     this.initApp();
   }
 
   async initApp() {
+    
+     
     await this.platform.ready();
-
 
     if (this.platform.is('cordova')) {
 
-      this.firebaseAnalytics.logEvent('mn_app_loaded', { loaded: true });
+      this.analyticsProvider.logEvent('mn_app_loaded', 'APP_COMPONENTS');
 
       if (this.mobileAccessibility) {
         this.mobileAccessibility.usePreferredTextZoom(false);
@@ -357,7 +364,7 @@ export class MyApp {
           this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
-          this.analyticsProvider.logButtonClicked(
+          this.analyticsProvider.logEvent(
             'err_tryToAuthenticate',
             'APP_COMPONENTS'
           );
@@ -466,15 +473,7 @@ export class MyApp {
               );
             }
             this.menuCtrl.swipeEnable(!user.morose);
-            try {
-              this.msgService.initializeFirebase(user.id);
-            } catch (e) {
-              this.analyticsProvider.logButtonClicked(
-                'err_initializeFirebase',
-                'APP_COMPONENTS'
-              );
-            }
-
+            
             if (this.firstLoad) {
               try {
                 this.firstLoad = false;
@@ -515,7 +514,7 @@ export class MyApp {
                       });
                   });
               } catch (e) {
-                this.analyticsProvider.logButtonClicked(
+                this.analyticsProvider.logEvent(
                   'err_firstLoad',
                   'APP_COMPONENTS'
                 );
@@ -535,7 +534,11 @@ export class MyApp {
                 this.checkNews(authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
-                this.userProvider.verifyEmailDotNet();
+                this.userProvider.verifyEmailDotNet().catch((e)=>{
+                  if(e.status==HTTP_RESPONSE_401){
+                    this.events.publish('user:logout');
+                  };
+                });
                 this.userProvider.setLoggedIn();
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
@@ -582,12 +585,7 @@ export class MyApp {
       });
       if (swalRes.value) {
         authData.sendEmailVerification();
-        this.swalProvider.showInfo(
-          'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
-          'success',
-          2000,
-          false
-        );
+        this.swalProvider.showInfo(EMAIL_SUBMIT,'success',2000,false);
       }
     }
     const error: ErrorLog = {
@@ -616,7 +614,11 @@ export class MyApp {
       this.user = user;
       user.emailVerified = true;
       // this.userProvider.update(user);
-      this.userProvider.verifyEmailDotNet();
+      this.userProvider.verifyEmailDotNet().catch((e)=>{
+        if(e.status==HTTP_RESPONSE_401){
+          this.events.publish('user:logout');
+        };
+      });
       this.userProvider.setLoggedIn();
     }
     this.loadingProvider.dismiss();
@@ -633,7 +635,7 @@ export class MyApp {
       try {
         await this.setUserLocationData(user);
       } catch (error) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_setUserLocation',
           'APP_COMPONENTS'
         );
@@ -670,8 +672,8 @@ export class MyApp {
       });
 
       this.platform.is('android')
-        ? this.market.open('com.menoouy.menoouy')
-        : this.market.open('1483860480');
+        ? this.market.open(NAME_MARKET_GOOGLE)
+        : this.market.open(ID_MARKET_GOOGLE);
     }
   }
 
@@ -977,6 +979,7 @@ export class MyApp {
     }
   }
 
+
   checkDatabase() {
     this.events.subscribe('status', (serverstatus) => {
       this.serverStatus = serverstatus;
@@ -997,73 +1000,9 @@ export class MyApp {
   }
 
   databaseError() {
-    this.swalProvider.showInfo(
-      'Error al conectarse con la base de datos. Intente más tarde.',
-      'error'
-    );
-  }
-  initializeFirebase() {
-    if (this.platform.is('cordova')) {
-      this.firebase.subscribe('all');
-      this.platform.is('android')
-        ? this.initializeFirebaseAndroid()
-        : this.initializeFirebaseIOS();
-    }
+    this.swalProvider.showInfo(ERROR_DATABASE,'error');
   }
 
-  initializeFirebaseAndroid() {
-    this.firebase.getToken().then(() => {
-      this.subscribeToPushNotifications();
-    });
-
-
-  }
-
-  initializeFirebaseIOS() {
-
-    this.firebase
-      .grantPermission()
-      .then(() => {
-        
-        this.firebase.getToken().then(() => {
-          this.subscribeToPushNotifications();
-        });
-
-      })
-      .catch((e) => {
-        this.analyticsProvider.logButtonClicked(
-          'err_initializeFirebaseIOS',
-          'APP_COMPONENTS'
-        );
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: 'App Component',
-          function: 'initializeFirebaseIOS',
-          module: 'mobileApp',
-        };
-        this.logProvider.addError(error);
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
-
-  }
-
-  subscribeToPushNotifications() {
-
-    this.firebase.onTokenRefresh().subscribe((token) => {
-      console.log(`The new token is ${token}`);
-    });
-
-    this.firebase.onNotificationOpen().subscribe((response) => {
-      //received while app in foreground (show a toast)
-      let toast = this.toastCtrl.create({
-        message: response.body,
-        duration: 3000,
-      });
-      toast.present();
-    });
-  }
 
   pushsetup() {
     const options: PushOptions = {
@@ -1112,7 +1051,7 @@ export class MyApp {
 
   proceedOpenPage(page) {
     const pageTitle = page.title.replace(/\s/g, '');
-    this.analyticsProvider.logButtonClicked(
+    this.analyticsProvider.logEvent(
       'mn_menuOption_' + pageTitle,
       'MENU'
     );

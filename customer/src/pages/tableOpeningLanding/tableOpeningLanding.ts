@@ -69,7 +69,7 @@ export class TableOpeningLandingPage {
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
-  disableContent = true;
+  disableContent: boolean = true;
   showCouponSwal: boolean = true;
   storeActiveCoupon: OfferCupon;
   storeCouponUsed: boolean = false;
@@ -99,7 +99,7 @@ export class TableOpeningLandingPage {
     public settingsProvider: SettingsProvider,
     private analyticsProvider: AnalyticsProvider,
     private paymentProvider: PaymentProvider
-  ) {}
+  ) { }
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
@@ -107,11 +107,23 @@ export class TableOpeningLandingPage {
         this.nav.pop();
       }
     });
+
+    if (!this.disableContent) {
+      let table = this.tableProvider.getCurrentTableOpening();
+      if (table && table.closed) {
+        this.nav.setRoot(PaymentResultPage, {
+          store: this.store,
+          noConsumption: false,
+          paymentAccepted: true,
+          cash: true,
+        });
+      }
+    }
+
     try {
       this.menuCtrl.enable(false);
       this.user = this.userProvider.getCurrentUser();
       this.host = false;
-
       let storeSub = this.storeProvider.storesSubject.subscribe((res) => {
         try {
           let storeId = this.navParams.get('storeId');
@@ -129,17 +141,15 @@ export class TableOpeningLandingPage {
             if (this.tableOpeningFamily)
               this.tableOpeningFamily.culteryPricePerHead =
                 this.store.culteryPrice;
-
             if (this.store.extras) {
               this.extrasAvailable = this.store.extras.filter(
                 (extra) => extra.type === Enums.extraType.Mesa
               );
             }
-
             this.paymentProvider.getCards(this.store);
           }
         } catch (err) {
-          this.analyticsProvider.logButtonClicked(
+          this.analyticsProvider.logEvent(
             'err_enteringTableOpening',
             'TABLE_OPENING_LANDING'
           );
@@ -148,7 +158,6 @@ export class TableOpeningLandingPage {
         }
       });
       this.subscriptions.push(storeSub);
-
       let tableSub = this.tableProvider.tableOpeningFamilySubject.subscribe(
         (res) => {
           try {
@@ -197,7 +206,7 @@ export class TableOpeningLandingPage {
               this.nav.setRoot(LandingPage);
             }
           } catch (err) {
-            this.analyticsProvider.logButtonClicked(
+            this.analyticsProvider.logEvent(
               'err_enteringTableOpening',
               'TABLE_OPENING_LANDING'
             );
@@ -207,7 +216,6 @@ export class TableOpeningLandingPage {
           this.subscriptions.push(tableSub);
         }
       );
-
       let orderSub = this.orderProvider.ordersSubject.subscribe(async () => {
         try {
           if (this.tableOpeningFamily && this.tableOpeningFamily.id) {
@@ -223,12 +231,11 @@ export class TableOpeningLandingPage {
               this.tableOpened.id
             );
           }
-
           if (this.tableOpened && this.tableOpened.orders) {
             this.initializeCountItems();
           }
         } catch (err) {
-          this.analyticsProvider.logButtonClicked(
+          this.analyticsProvider.logEvent(
             'err_enteringTableOpening',
             'TABLE_OPENING_LANDING'
           );
@@ -239,7 +246,7 @@ export class TableOpeningLandingPage {
       this.subscriptions.push(orderSub);
       this.checkStoreCoupons();
     } catch (err) {
-      this.analyticsProvider.logButtonClicked(
+      this.analyticsProvider.logEvent(
         'err_enteringTableOpening',
         'TABLE_OPENING_LANDING'
       );
@@ -281,6 +288,9 @@ export class TableOpeningLandingPage {
   }
 
   editOrder() {
+
+    this.analyticsProvider.logEvent('mn_order','TABLE_OPENING_LANDING');
+
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
@@ -302,6 +312,9 @@ export class TableOpeningLandingPage {
   }
 
   async closeTable() {
+
+    this.analyticsProvider.logEvent('mn_askForPayment','TABLE_OPENING_LANDING');
+
     this.loadingProvider.present();
     this.countPreparing = 0;
     this.countsPending = 0;
@@ -333,6 +346,7 @@ export class TableOpeningLandingPage {
       });
       if (!swal.value) return;
     }
+
 
     (await this.tableProvider.hasConsumption(this.tableOpened))
       ? this.presentCloseTableQuestionSwal()
@@ -410,7 +424,7 @@ export class TableOpeningLandingPage {
       this.tableOpened.totalToPay = 0;
       await this.executeCloseTableTransaction();
     } catch (e) {
-      this.analyticsProvider.logButtonClicked(
+      this.analyticsProvider.logEvent(
         'err_closeTableWithoutOrders',
         'TABLE_OPENING_LANDING'
       );
@@ -513,7 +527,7 @@ export class TableOpeningLandingPage {
         this.loadingProvider.present();
         await this.addCouponToTable(this.storeActiveCoupon);
       } catch (error) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_addTableCoupon',
           'TABLE_OPENING_LANDING'
         );
@@ -557,7 +571,7 @@ export class TableOpeningLandingPage {
         });
         await this.addCouponToTable(validCoupon);
       } catch (error) {
-        this.analyticsProvider.logButtonClicked(
+        this.analyticsProvider.logEvent(
           'err_addTableCoupon',
           'TABLE_OPENING_LANDING'
         );

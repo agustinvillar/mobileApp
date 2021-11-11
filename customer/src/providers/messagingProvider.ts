@@ -1,94 +1,94 @@
-import {Injectable} from '@angular/core';
-// import {ApiService} from './api.service';
-import {Firebase} from "@ionic-native/firebase";
-import {Platform} from "ionic-angular";
+import { Injectable } from '@angular/core';
+import { Platform, ToastController } from "ionic-angular";
 import { LogProvider } from './log/log';
 import { UserProvider } from './user/user';
 import { GeneralProvider } from './API/general/general';
 import { User } from '../models/user';
-import { ErrorLog } from '../models/ErrorLog';
+import { MENOO_SOUND } from './constants';
 
 @Injectable()
 export class MessagingProvider {
-
- userUid: any;
- user: User;
-
-  constructor(private firebase: Firebase,
-              public platform: Platform,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider) {
-  }
-
-  initializeFirebase(userUid) {
-    this.userUid = userUid;
-    if (!this.platform.is("core")) {
-      this.firebase.subscribe("all");
-      this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
+    /**
+     * declare user
+     */
+    public user: User;
+    /**
+     *declare firebase
+     */
+    public firebase: any;
+    /**
+     * init provider
+     * @param platform 
+     * @param logProvider 
+     * @param userProvider 
+     * @param toastCtrl 
+     * @param generalProvider 
+     */
+    constructor(
+        public platform: Platform,
+        public logProvider: LogProvider,
+        public userProvider: UserProvider,
+        public toastCtrl: ToastController,
+        public generalProvider: GeneralProvider) {
+        this.platform.ready().then(() => {
+            this.firebase = (<any>window).FirebasePlugin;
+        });
     }
-    this.userProvider.getCurrent().subscribe(user =>{
-      this.user = user;
-    })
-  }
-
-  initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => {
-      // this.saveTokenToFirestore(token);
-    });
-    this.firebase.onTokenRefresh().subscribe(token => {
-      // this.saveTokenToFirestore(token);
-    });
-    this.subscribeToPushNotifications();
-  }
-
-  initializeFirebaseIOS() {    
-    this.firebase.hasPermission().then(permission => {
-        if (!permission) {            
-          this.firebase.grantPermission()
-            .then(() => {
-              this.firebase.getToken().then(token => {
-                // this.saveTokenToFirestore(token);
-              });
-              this.firebase.onTokenRefresh().subscribe(token => {
-                // this.saveTokenToFirestore(token);
-              });
-              this.subscribeToPushNotifications();
-            })
-            .catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.user.email,
-                page: "MessagingProvider",
-                function: "initializeFirebaseIOS L47",
-                module: "mobileApp"
-              }
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-            });
+    /**
+     * ini firebase
+     */
+    initializeFirebase() {
+        if (this.platform.is('cordova')) {
+            this.firebase.subscribe("all");
+            this.platform.is('android') ? this.getTokenFirebase() : this.initializeFirebaseIOS();
         }
-    });
-  }
-
-  subscribeToPushNotifications() {
-    this.firebase.onNotificationOpen().subscribe((response) => {
-      if (response.tap) {
-        //Received while app in background (this should be the callback when a system notification is tapped)
-        //This is empty for our app since we just needed the notification to open the app
-      } else {
-        //received while app in foreground (show a toast)
-      }
-    });
-  }
-
-  // private saveTokenToFirestore(token) {
-  //   if (!token) return;
-  //
-  //   const devicesRef = this.afs.collection('devices');
-  //
-  //   const docData = {
-  //     token,
-  //     userId: this.userUid,
-  //   };
-  //
-  //   return devicesRef.doc(token).set(docData)
-  // }
+    }
+    /**
+     * get Token
+     */
+    getTokenFirebase() {
+        this.firebase.getToken(() => {
+            this.subscribeToPushNotifications();
+        });
+    }
+    /**
+     * init Ios
+     */
+    initializeFirebaseIOS() {
+        this.firebase.hasPermission().then((permission) => {
+            if (!permission.isEnabled) {
+                this.firebase
+                    .grantPermission()
+                    .then(() => {
+                        this.getTokenFirebase();
+                    })
+                    .catch((e) => {
+                        console.error(e);
+                    });
+            } else {
+                this.getTokenFirebase();
+            }
+        });
+    }
+    /**
+     * Received push
+     */
+    subscribeToPushNotifications() {
+        this.firebase.onMessageReceived((response) => {
+            this.playSpeechSound(MENOO_SOUND);
+            let toast = this.toastCtrl.create({
+                message: response.body,
+                duration: 3000,
+            });
+            toast.present();
+        });
+    }
+    /**
+     * Play Speech Sound
+     * @param sound 
+     */
+    playSpeechSound(sound) {
+        let audioToPlay = new Audio(sound);
+        audioToPlay.play();
+    }
 }

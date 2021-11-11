@@ -10,7 +10,6 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { OrderProvider } from '../../providers/order/order';
-import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
@@ -18,6 +17,7 @@ import { Subscription } from 'rxjs';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
+import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { SwalProvider } from '../../providers/swal/swal';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -163,6 +163,9 @@ export class CartPage {
 
   async buy() {
     try {
+
+      this.analyticsProvider.logEvent('mn_finishOrder', 'CART');
+
       const swal = await this.swalProvider.showGeneric({
         title: `¿Deseas finalizar el pedido?`,
         type: 'question',
@@ -174,18 +177,20 @@ export class CartPage {
           allowEscapeKey: false
         }
       });
-      if (!swal.value) return;
+      if (!swal.value) {
+        if(this.isTakeAway){
+        this.analyticsProvider.logEvent('mn_TAorderBack', 'CART');
+        }
+        return false;
+      }
 
       if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
-        this.isBooking ?
-          this.analyticsProvider.logButtonClicked('mn_payOrderBooking', 'CART') :
-          (this.marketPlace ?
-            this.analyticsProvider.logButtonClicked('mn_payOrderMarket', 'CART') :
-            this.analyticsProvider.logButtonClicked('mn_payOrderTA', 'CART')
-          );
         this.confirmTA();
       } else {
+        
+        this.analyticsProvider.logEvent('mn_TAorderConfirm', 'CART');
         await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
+        
         if (!this.currentTableOpening.closed) {
           this.nav.setRoot(
             TableOpeningLandingPage,
@@ -194,7 +199,7 @@ export class CartPage {
         }
       }
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_buy', 'CART')
+      this.analyticsProvider.logEvent('err_buy', 'CART')
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e,

@@ -178,9 +178,10 @@ export class ItemPage {
         false,
         'swal-auto-width'
       );
+      this.analyticsProvider.logEvent('mn_addDish', 'ITEM');
       this.goToCart();
     } catch (error) {
-      this.analyticsProvider.logButtonClicked('err_addItemToCart', 'ITEM');
+      this.analyticsProvider.logEvent('err_addItemToCart', 'ITEM');
       let errorText = '';
       error == 'ErrorCart'
         ? (errorText = ERROR_CART_ADD_ITEM_STORE)

@@ -254,7 +254,7 @@ export class ItemProvider {
       .set("menooUser", menooUser.toString());
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
     } catch(err) {
-      this.analyticsProvider.logButtonClicked('err_APIgetHomeRecommended', 'ITEM_PROVIDER');
+      this.analyticsProvider.logEvent('err_APIgetHomeRecommended', 'ITEM_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(err),
         page: "ItemProvider",
@@ -277,7 +277,7 @@ export class ItemProvider {
       .set("storeId", store.id);
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
     } catch(err) {
-      this.analyticsProvider.logButtonClicked('err_APIgetStoreRecommended', 'ITEM_PROVIDER');
+      this.analyticsProvider.logEvent('err_APIgetStoreRecommended', 'ITEM_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(err),
         page: "ItemProvider",

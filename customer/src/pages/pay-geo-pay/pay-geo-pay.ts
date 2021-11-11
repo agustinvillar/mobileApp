@@ -51,8 +51,7 @@ export class PayGeoPayPage extends PayPage {
   async checkout() {
     try {
       this.processing = true;
-      await this.loadingProvider.dismiss();
-      await this.loadingProvider.present();
+      this.loadingProvider.present();
       this.geopay
         .pay(
           this.card.SessionToken,
@@ -70,10 +69,12 @@ export class PayGeoPayPage extends PayPage {
           this.discountAmount
         )
         .then((paymentId) => {
+          this.analyticsProvider.logEvent('mn_purchase', 'PAY_GEOPAY');
+          this.loadingProvider.dismiss();
           this.approved(paymentId);
         })
         .catch((e) => {
-          this.analyticsProvider.logButtonClicked('err_paymentRejectedGeoPay', 'PAY_GEOPAY');
+          this.analyticsProvider.logEvent('err_paymentRejectedGeoPay', 'PAY_GEOPAY');
           let error = {
             error: JSON.stringify(e),
             type: 'geoPay button',
@@ -83,7 +84,7 @@ export class PayGeoPayPage extends PayPage {
           this.rejected();
         });
     } catch (err) {
-      this.analyticsProvider.logButtonClicked('err_paymentErrorGeoPay', 'PAY_GEOPAY');
+      this.analyticsProvider.logEvent('err_paymentErrorGeoPay', 'PAY_GEOPAY');
       console.error('payment error', err);
       let error = {
         error: JSON.stringify(err),
@@ -109,6 +110,7 @@ export class PayGeoPayPage extends PayPage {
   }
 
   goBack(): void {
+    this.analyticsProvider.logEvent('mn_backToHome', 'PAY_GEOPAY');
     this.navCtrl.pop();
   }
 

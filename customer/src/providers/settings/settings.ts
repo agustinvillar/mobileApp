@@ -12,7 +12,7 @@ import { HomeList } from '../../models/homeList';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogProvider } from '../log/log';
-import { PROD_VERSION } from '../constants';
+import { APP_VERSION } from '../constants';
 import { BehaviorSubject } from 'rxjs';
 import { ErrorLog } from '../../models/ErrorLog';
 
@@ -81,7 +81,7 @@ export class SettingsProvider {
   }
 
   getCurrentMinVersion() {
-    let splitCurrentVersionArray = PROD_VERSION.split('.');
+    let splitCurrentVersionArray = APP_VERSION.split('.');
     let minAllowedArray = this.minAllowedVersion.split('.');
     let current = splitCurrentVersionArray[0] + splitCurrentVersionArray[1] + splitCurrentVersionArray[2]
     let min = minAllowedArray[0] + minAllowedArray[1] + minAllowedArray[2];
@@ -108,8 +108,10 @@ export class SettingsProvider {
 
   serverStatus() {
     this.serverStatus2().subscribe(doc => {
-      this.serverstatus = doc.statusMobileApp;
-      this.events.publish('status', this.serverstatus);
+      if(doc.statusMobileApp){
+        this.serverstatus = doc.statusMobileApp;
+        this.events.publish('status', this.serverstatus);
+      }
     });
   }
   getServerStatus() {

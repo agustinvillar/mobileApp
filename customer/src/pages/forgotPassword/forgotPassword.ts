@@ -51,7 +51,7 @@ export class forgotPasswordPage {
         this.swalProvider.showInfo('Por favor revise su email.', 'success', 1200, false);
         this.nav.setRoot(LoginPage);
       } catch(e) {
-        this.analyticsProvider.logButtonClicked('err_resetPassword', 'FORGOT_PASSWORD');
+        this.analyticsProvider.logEvent('err_resetPassword', 'FORGOT_PASSWORD');
         const swal = await this.swalProvider.showGeneric({
           title: `¿Desea registrarse?`,
           lines: [e.error.Message],

@@ -33,7 +33,7 @@ export class TableOpening {
   tipPercentage?:number;
   capacity?:number;
   paidByOther?:boolean;
-  payingForAll?:boolean;
+  payingForAll?:boolean=false;
   culteryPriceAmount?:number;
   cutleryPriceTotal?:number;
   isPayingFlow?:boolean;

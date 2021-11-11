@@ -165,7 +165,7 @@ export class OfferCuponProvider {
       return this.http.post<any>(url, body, options).toPromise();
       
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_APIupdateCoupon', 'OFFER_COUPON_PROVIDER');
+      this.analyticsProvider.logEvent('err_APIupdateCoupon', 'OFFER_COUPON_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e.toString(),
