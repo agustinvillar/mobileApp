@@ -1,7 +1,13 @@
 import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
-import { GOOGLE_LOGIN_OPTIONS, API_URL, DEPLOY_VERSION, BOOKING_PROXIMITY_MIN_LIMIT, BOOKING_PROXIMITY_MAX_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from './../constants';
+import {
+  API_URL, APP_VERSION,
+  BOOKING_PROXIMITY_MIN_LIMIT,
+  BOOKING_PROXIMITY_MAX_LIMIT,
+  BOOKING_ORDER_CANCEL_LIMIT,
+  GOOGLE_WEB_CLIENT_ID,
+} from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -24,7 +30,7 @@ import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
 import { SwalProvider } from '../swal/swal';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
-import { firebaseConfig } from '../../app/app.module';
+import { firebaseConfig } from './../constants';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoderReverseResult, NativeGeocoder } from '@ionic-native/native-geocoder';
 import { CommonCodeProvider } from '../commonCode/commonCode';
@@ -32,8 +38,6 @@ import { StoreProvider } from '../store/store';
 import moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ERROR_LOGIN, EXPIRED_SESSION, ERROR_INVALID_USER } from '../../providers/errors';
-import { Facebook } from '@ionic-native/facebook';
-import { GooglePlus } from '@ionic-native/google-plus';
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { OfferCuponProvider } from '../offerCupon/offerCupon';
 import { ItemProvider } from '../item/item';
@@ -79,6 +83,9 @@ export class UserProvider {
   currentFbCredential: firebase.auth.OAuthCredential;
   guestLocation: { city: string, department: string };
   locationChecked: boolean;
+  public google: any;
+
+  public facebook: any;
 
   constructor(
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
@@ -88,9 +95,9 @@ export class UserProvider {
     public events: Events, public generalProvider: GeneralProvider, public offerCuponProvider: OfferCuponProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public facebook: Facebook,
-    public platform: Platform, public googlePlus: GooglePlus, public srIntegrationProvider: SRIntegrationProvider,
-    public itemProvider: ItemProvider, public nativeGeocoder: NativeGeocoder, 
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
+    public platform: Platform, public srIntegrationProvider: SRIntegrationProvider,
+    public itemProvider: ItemProvider, public nativeGeocoder: NativeGeocoder,
     private analyticsProvider: AnalyticsProvider
   ) {
     this.userCollection = this.afs.collection<User>('customers');
@@ -98,6 +105,13 @@ export class UserProvider {
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
     this.logoutDotNet();
     this.calculateDistanceEveryFiveMinutes();
+
+    this.platform.ready().then(() => {
+      this.facebook = (<any>window).facebookConnectPlugin;
+      if(this.platform.is('cordova')){
+      this.google = (<any>window).window.plugins.googleplus;
+      }
+    });
   }
 
   verifyNumber(phoneNumber: string, code: string) {
@@ -157,7 +171,7 @@ export class UserProvider {
           observer.next();
         }).catch(e => {
           if (e.statusText == 'Unknown Error') {
-            this.analyticsProvider.logButtonClicked('err_Login', 'USER_PROVIDER');
+            this.analyticsProvider.logEvent('err_Login', 'USER_PROVIDER');
             this.swalProvider.showInfo(ERROR_LOGIN, 'error');
             this.hideLoader()
             return;
@@ -167,7 +181,7 @@ export class UserProvider {
         });
       }).catch(e => {
         if (e.statusText == 'Unknown Error') {
-          this.analyticsProvider.logButtonClicked('err_APILogin', 'USER_PROVIDER');
+          this.analyticsProvider.logEvent('err_APILogin', 'USER_PROVIDER');
           this.hideLoader();
           this.swalProvider.showInfo(ERROR_LOGIN, 'error');
           return;
@@ -200,17 +214,6 @@ export class UserProvider {
     this.destroyProviders();
     this.loggedIn = false;
     await this.afAuth.auth.signOut();
-
-    this.googlePlus.logout().catch(e => {
-      console.error('Error logout from Google', e);
-      this.analyticsProvider.logButtonClicked('err_googleLogout', 'USER_PROVIDER');
-  });
-    const fbStatus = await this.facebook.getLoginStatus();
-    if (fbStatus.status === 'connected') { this.facebook.logout().catch(e => {
-      console.error('Error logout from Facebook', e)
-      this.analyticsProvider.logButtonClicked('err_FacebookLogout', 'USER_PROVIDER');
-      });
-    } 
   }
 
   getCurrentUser() {
@@ -413,7 +416,7 @@ export class UserProvider {
     let bookings = this.bookingProvider.getBookings();
     this.bookingProvider.bookingCloseToNow = null;
     let store;
-    if (bookings) {
+    if (bookings && this.currentUser) {
       for (let booking of bookings) {
         if (booking.bookingState == Enums.bookingStatus.Aceptada) {
           let distanceCalulated = this.commonCodeProvider.distance(this.currentUser.lat, this.currentUser.long, booking.store.lat, booking.store.long);
@@ -472,7 +475,7 @@ export class UserProvider {
       let versions = { records: [] };
       if (doc && doc.versions && doc.versions.records && doc.versions.records.length > 0) {
         let lastInstalled = doc.versions.records[doc.versions.records.length - 1].version;
-        if (DEPLOY_VERSION != lastInstalled) {
+        if (APP_VERSION != lastInstalled) {
           this.addVersion(doc.versions);
           write = true;
         }
@@ -493,7 +496,7 @@ export class UserProvider {
 
   addVersion(versions) {
     versions.records.push({
-      version: DEPLOY_VERSION,
+      version: APP_VERSION,
       date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     })
   }
@@ -511,56 +514,145 @@ export class UserProvider {
         } else {
           resolve(false);
         }
-      }).catch(err => {
+      }).catch(() => {
         resolve(false);
       })
     });
   }
 
-  loginWithFacebook() {
-    this.platform.is('ios') ?
-      this.loginWithFirebaseOAuth(new firebase.auth.FacebookAuthProvider(), this.FACEBOOK_SOURCE_ID) :
-      this.loginWithFacebookNative();
-  }
-
-  async loginWithFacebookNative() {
+  /**
+  * Login Facebook
+  */
+  async loginWithFacebook() {
     this.loadingProvider.present();
     try {
-      this.events.publish("user:oAuthLogin", true);
-      const response = await this.facebook.login(['email']);
-      this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
-      const result = await firebase.auth().signInWithCredential(this.currentFbCredential);
+      this.facebook.login(['email'], (response) => {
+        this.currentFbCredential = firebase.auth.FacebookAuthProvider.credential(response.authResponse.accessToken);
+        firebase.auth().signInWithCredential(this.currentFbCredential).then((result) => {
 
-      this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
-    } catch (error) {
-      this.analyticsProvider.logButtonClicked('err_LoginFacebook', 'USER_PROVIDER');
-      if (error.code == this.ACCOUNT_CREDENTIAL_ERROR) {
-        return this.linkFbToExistingAccount(error.email);
-      }
-      this.showLoginError(error);
-    }
-  }
+          this.events.publish("user:oAuthLogin", true);
+          this.loginDotNetOAuth(result.user, this.FACEBOOK_SOURCE_ID);
 
-  async loginWithGoogle(linkAccounts: boolean = false) {
-    this.loadingProvider.present();
-    try {
-      this.events.publish("user:oAuthLogin", true);
-      const res = await this.googlePlus.login(GOOGLE_LOGIN_OPTIONS);
-      const googleCredential = firebase.auth.GoogleAuthProvider.credential(res.idToken);
-      const result = await firebase.auth().signInWithCredential(googleCredential);
-      return linkAccounts ? result : this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
+        }).catch((error) => {
+
+          const err: ErrorLog = {
+            error: JSON.stringify(error),
+            extraData: JSON.stringify(error),
+            userId: null,
+            page: "userProvider",
+            function: "loginWithFacebook",
+            module: "mobileApp",
+            type: 'loginWithFacebook'
+          }
+          this.logProvider.trackingError(err);
+          this.showLoginError(error);
+          this.loadingProvider.dismiss();
+
+        });
+      }, (error) => {
+
+        const err: ErrorLog = {
+          error: JSON.stringify(error),
+          extraData: JSON.stringify(error),
+          userId: null,
+          page: "userProvider",
+          function: "loginWithFacebook",
+          module: "mobileApp",
+          type: 'loginWithFacebook'
+        }
+        this.logProvider.trackingError(err);
+        this.showLoginError(error);
+        this.loadingProvider.dismiss();
+
+      });
     } catch (error) {
-      this.analyticsProvider.logButtonClicked('err_LoginGoogle', 'USER_PROVIDER');
+
       const err: ErrorLog = {
         error: JSON.stringify(error),
+        extraData: JSON.stringify(error),
+        userId: null,
+        page: "userProvider",
+        function: "loginWithFacebook",
+        module: "mobileApp",
+        type: 'loginWithFacebook'
+      }
+      this.logProvider.trackingError(err);
+      this.showLoginError(error);
+      this.loadingProvider.dismiss();
+    }
+  }
+  /**
+   * Validate credentials google
+   * @param response 
+   */
+  async verifyGoogleLogin(response) {
+
+    const googleCredential = firebase.auth.GoogleAuthProvider.credential(response.idToken);
+    firebase.auth().signInWithCredential(googleCredential).then((result) => {
+
+      this.events.publish("user:oAuthLogin", true);
+      this.loginDotNetOAuth(result.user, this.GOOGLE_SOURCE_ID);
+
+    }).catch((error) => {
+
+      const err: ErrorLog = {
+        error: JSON.stringify('error ' + error),
+        extraData: JSON.stringify('error ' +  error),
+        userId: null,
+        page: "userProvider",
+        function: "verifyGoogleLogin",
+        module: "mobileApp",
+        type: 'verifyGoogleLogin'
+      }
+
+      this.logProvider.trackingError(err);
+      this.showLoginError(error);
+      this.loadingProvider.dismiss();
+
+    });
+  }
+  /**
+   * Login Google
+   * @param linkAccounts 
+   */
+  async loginWithGoogle() {
+    this.loadingProvider.present();
+    try {
+      this.google.login({
+        'webClientId': GOOGLE_WEB_CLIENT_ID,
+        'offline': true
+      }, (response) => {
+        this.verifyGoogleLogin(response);
+      }, (error) => {
+        console.error('error' + error);
+        const err: ErrorLog = {
+          error: JSON.stringify(error),
+          extraData: JSON.stringify(error),
+          userId: null,
+          page: "userProvider",
+          function: "loginWithGoogle",
+          module: "mobileApp",
+          type: 'loginWithGoogle'
+        }
+        this.logProvider.trackingError(err);
+        this.showLoginError(error);
+        this.loadingProvider.dismiss();
+      });
+
+    } catch (error) {
+
+      const err: ErrorLog = {
+        error: JSON.stringify(error),
+        extraData: JSON.stringify(error),
         userId: null,
         page: "userProvider",
         function: "loginWithGoogle",
         module: "mobileApp",
         type: 'loginWithGoogle'
       }
-      this.logProvider.addError(err);
+      this.logProvider.trackingError(err);
       this.showLoginError(error);
+      this.loadingProvider.dismiss();
     }
   }
 
@@ -623,7 +715,7 @@ export class UserProvider {
 
       let existingAccount;
       if (providers[0] === this.OAUTH_GOOGLE) {
-        existingAccount = await this.loginWithGoogle(true);
+        existingAccount = await this.loginWithGoogle();
       } else if (providers[0] === this.OAUTH_APPLE) {
         existingAccount = await this.loginWithApple(true);
       }
@@ -710,7 +802,7 @@ export class UserProvider {
     });
   }
 
-  verifyEmailDotNet() {
+  async verifyEmailDotNet() {
     this.generalProvider.getJsonWebToken('verifyEmailDotNet').then(token => {
       const url = API_URL + 'api/Login/VerifyEmail';
       const body = { Email: this.currentUser.email };
@@ -814,10 +906,12 @@ export class UserProvider {
 
   updateUserPositionWithUser(user) {
     return this.geolocation.getCurrentPosition().then((resp) => {
-      this.currentUser.lat = resp.coords.latitude;
-      this.currentUser.long = resp.coords.longitude;
-      user.lat = this.currentUser.lat;
-      user.long = this.currentUser.long;
+      if (this.currentUser) {
+        this.currentUser.lat = resp.coords.latitude;
+        this.currentUser.long = resp.coords.longitude;
+        user.lat = this.currentUser.lat;
+        user.long = this.currentUser.long;
+      }
     });
   }
 
@@ -829,7 +923,7 @@ export class UserProvider {
   }
 
   setGuestLocation(city: string, department: string) {
-    this.guestLocation = { city , department };
+    this.guestLocation = { city, department };
   }
 
   isLocationChecked(): boolean {

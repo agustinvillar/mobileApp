@@ -81,7 +81,7 @@ export class LoginWithMailPage {
       });
     }
     catch (error) {
-      this.analyticsProvider.logButtonClicked('err_loginWithEmail', 'LOGIN_WITH_EMAIL');
+      this.analyticsProvider.logEvent('err_loginWithEmail', 'LOGIN_WITH_EMAIL');
       this.swalProvider.showInfo(error, 'error');
     }
   }

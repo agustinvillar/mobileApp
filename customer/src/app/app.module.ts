@@ -137,12 +137,10 @@ import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
 import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
-import { Facebook } from '@ionic-native/facebook';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
-import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
@@ -157,29 +155,7 @@ import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
 import { PrintProvider } from '../providers/print/print';
 import { PricesProvider } from '../providers/prices/prices';
 import { CreditCardProvider } from '../providers/creditCards/creditCards';
-
-// AF2 Settings
-//DEPLOY CHANGES
-//TOGGLE TO TESTING
-
-/*export const firebaseConfig = {
-  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-  authDomain: "comemosya.firebaseapp.com",
-  databaseURL: "https://comemosya.firebaseio.com",
-  projectId: "comemosya",
-  storageBucket: "comemosya.appspot.com",
-  messagingSenderId: "713407117701"
-};*/
-
-export const firebaseConfig = {
-  apiKey: 'AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M',
-  authDomain: 'menootest-9fa5a.firebaseapp.com',
-  databaseURL: 'https://menootest-9fa5a.firebaseio.com',
-  projectId: 'menootest-9fa5a',
-  storageBucket: 'menootest-9fa5a.appspot.com',
-  messagingSenderId: '152369353977',
-  appId: '1:152369353977:web:713eecbc2f9db9786d3e28',
-};
+import { firebaseConfig } from '../providers/constants';
 
 @NgModule({
   declarations: [
@@ -371,7 +347,6 @@ export const firebaseConfig = {
     Diagnostic,
     PhotoViewer,
     SplashScreen,
-    FirebaseAnalytics,
     Device,
     Network,
     Geolocation,
@@ -417,7 +392,6 @@ export const firebaseConfig = {
     PaymentProvider,
     IntervalsProvider,
     NetworkProvider,
-    Facebook,
     GooglePlus,
     NewsProvider,
     AnalyticsProvider,

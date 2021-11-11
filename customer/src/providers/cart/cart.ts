@@ -367,7 +367,7 @@ export class CartProvider {
           });
         }
         
-        this.swalProvider.showInfo(
+        this.swalProvider.showOrder(
           `<p>¡Tu pedido ha sido creado!</p>
           <p>
             Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. 
@@ -393,7 +393,7 @@ export class CartProvider {
         throw(e);
       }
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_confirmTableOrder', 'CART_PROVIDER');
+      this.analyticsProvider.logEvent('err_confirmTableOrder', 'CART_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e,

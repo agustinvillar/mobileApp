@@ -56,7 +56,7 @@ export class MapPage {
       this.initializeMap();
     }).catch((err) =>{
       console.error('map error', JSON.stringify(err));
-      this.analyticsProvider.logButtonClicked('err_getCurrentPositionMap', 'MAP');
+      this.analyticsProvider.logEvent('err_getCurrentPositionMap', 'MAP');
       this.events.publish('checkLocationEvent')
   });
   }

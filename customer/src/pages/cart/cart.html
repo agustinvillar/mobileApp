@@ -9,48 +9,49 @@
       <div class="info-container" *ngIf="cart.total > 0">
          <div class="cards-container">
             <ion-card *ngFor="let item of cart.items; let i = index">
-               <ion-item>
-                  <ion-label>
-                     <ion-row class="store-title-container">
-                        <ion-col class="item-name-col">
-                           {{ item.name }}
-                        </ion-col>
-                        <ion-col (click)="remove(item)" class="corner-icon-container" tappable>
-                           <img src="assets/icon/trash_white_icon.svg" />
-                        </ion-col>
-                     </ion-row>
-                     <div class="store-description">
-                        <ion-row>
-                           <ion-col>
-                              {{ item.quantity }} unidad <span *ngIf="item.quantity > 1">es</span>
-                           </ion-col>
-                           <ion-col class="item-price">
-                              <div
-                                 class="price-base"
-                                 *ngIf="
-                                 (item.priceTA*item.quantity) != priceServ.recalculateSubtotal(item) &&
-                                 (item.price*item.quantity) != priceServ.recalculateSubtotal(item)"
-                                 >
-                                 <span *ngIf="item.itemIsTA" class="original-price">{{ item.priceTA*item.quantity | currency:'USD':'symbol':'1.0'  }}</span>
-                                 <span *ngIf="!item.itemIsTA" class="original-price">{{ item.price*item.quantity | currency:'USD':'symbol':'1.0'  }}</span>
-                              </div>
-                              {{ priceServ.recalculateSubtotal(item) | currency:'USD':'symbol':'1.0' }}
+               <ion-item [ngClass]="i==0 ? 'items':' items btop'">
+                  <ion-row>
+                     <ion-col col-8 class="npbtom">
+                        <div class="quantity">{{item.quantity}} x</div>
+                        <div class="title-item">{{ item.name}}</div>
+                     </ion-col>
+                     <ion-col col-4 text-right class="npbtom">
+                        <span
+                           *ngIf="item.itemIsTA && (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
+                           class="original-price">
+                           {{ item.priceTA*item.quantity | currency:'USD':'symbol':'1.0' }}
+                        </span>
+                        <span
+                           *ngIf="!item.itemIsTA && (item.price*item.quantity) != priceServ.recalculateTotal(item)"
+                           class="original-price">
+                           {{ item.price*item.quantity | currency:'USD':'symbol':'1.0' }}
+                        </span>
+                        <span class="price">
+                           {{ priceServ.recalculateTotal(item) | currency:'USD':'symbol':'1.0' }}
+                        </span>
+                     </ion-col>
+                  </ion-row>
+                  <ion-row *ngIf="item.options && item.options.length > 0">
+                     <div *ngFor="let option of item.options" class="container">
+                        <ion-row *ngIf="option.price==0">
+                           <ion-col class="p-left npbtom">
+                              <div class="subtitle-item">Opción: {{ option.name }}</div>
                            </ion-col>
                         </ion-row>
-                        <ion-row *ngIf="item.options && item.options.length > 0" class="row-block">
-                           <div *ngFor="let option of item.options" class="w-100">
-                                 <ion-row>
-                                    <ion-col class="p-left">
-                                       {{option.qty}} x {{ option.name }}
-                                    </ion-col>
-                                    <ion-col class="item-price" *ngIf="option.price>0">
-                                       {{ option.price | currency:'USD':'symbol':'1.0' }}
-                                    </ion-col>
-                                 </ion-row>
-                           </div>
+                        <ion-row *ngIf="option.price>0">
+                           <ion-col col-8 class="p-left npbtom" >
+                              <div class="quantity">{{option.qty}} x </div>
+                              <div class="subtitle-item">{{ option.name }} </div>
+                           </ion-col>
+                           <ion-col col-4 text-right class="npbtom">
+                              <span class="price"> {{option.price | currency:'USD':'symbol':'1.0' }}</span>
+                           </ion-col>
                         </ion-row>
                      </div>
-                  </ion-label>
+                  </ion-row>
+<div class="container">
+                  <button (tap)="remove(item)" class="link">Eliminar</button>
+               </div>
                </ion-item>
             </ion-card>
             <div class="card" *ngIf="extrasSeleccionados.length > 0">
@@ -62,7 +63,7 @@
                               Extras
                            </ion-col>
                            <ion-col (click)="removeExtras()" class="corner-icon-container" tappable>
-                              <img src="assets/icon/trash_white_icon.svg"/>
+                              <img src="assets/icon/trash_white_icon.svg" />
                            </ion-col>
                         </ion-row>
                         <div class="store-description">
@@ -71,7 +72,7 @@
                                  {{ extra.name }}
                               </ion-col>
                               <ion-col *ngIf="extra.price && extra.price > 0" class="item-price">
-                                 {{ extra.price | currency:'USD':'symbol':'1.0'  }}
+                                 {{ extra.price | currency:'USD':'symbol':'1.0' }}
                               </ion-col>
                            </ion-row>
                         </div>
@@ -79,22 +80,22 @@
                   </ion-item>
                </ion-card>
             </div>
-            <ion-row *ngIf="extrasAvailable.length > 0">
-               <ion-col class="link extras-link" (tap)="selectExtras()" tappable>añadir extras</ion-col>
-            </ion-row>
-            <ion-row margin-bottom>
-               <button ion-button block outline (click)="goBack()">agregar otro plato</button>
-            </ion-row>
          </div>
-         <ion-row text-end>
-            <ion-col class="total">total: {{ showCurrentTotal| currency:'USD':'symbol':'1.0'  }}</ion-col>
+         <ion-row class="row-total">
+            <ion-col class="total">Total: {{ showCurrentTotal| currency:'USD':'symbol':'1.0' }}</ion-col>
+         </ion-row>
+         <ion-row *ngIf="extrasAvailable.length > 0">
+            <ion-col class="link extras-link" (tap)="selectExtras()" tappable>Añadir extras</ion-col>
+         </ion-row>
+         <ion-row margin-bottom>
+            <button ion-button block outline (click)="goBack()">Agregar otro plato</button>
          </ion-row>
       </div>
    </ion-grid>
 </ion-content>
 <ion-footer>
    <button ion-button block [disabled]="store == undefined || cart.total == 0" (click)="buy()">
-   <span *ngIf="this.isTakeAway">pagar pedido</span>
-   <span *ngIf="!this.isTakeAway">Pedir</span>
+      <span *ngIf="this.isTakeAway">pagar pedido</span>
+      <span *ngIf="!this.isTakeAway">pedir</span>
    </button>
 </ion-footer>

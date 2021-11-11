@@ -60,7 +60,7 @@ export class RecommendedItemsComponent {
               this.userProvider.getNavigation()
             );
 
-      if (this.recommendedItems.length) this.recommendedLoaded.emit(true);
+      if (this.recommendedItems && this.recommendedItems.length) this.recommendedLoaded.emit(true);
     }, 500);
   }
 

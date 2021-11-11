@@ -19,6 +19,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
 import { couponType } from '../../providers/enums';
 import { OfferCuponUser } from '../../models/offerCuponUser';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-offer',
@@ -43,7 +44,8 @@ export class OfferPage {
     public menuCtrl: MenuController,
     public nav: NavController,
     public loadingProvider: LoadingProvider,
-    public modalCtrl: ModalController
+    public modalCtrl: ModalController,
+    public analyticsProvider: AnalyticsProvider
   ) {
     this.menuCtrl.enable(false);
   }
@@ -89,6 +91,13 @@ export class OfferPage {
       for (let index = 0; index < coupon.stores.length; index++) {
         if (coupon.stores[index].storeId === this.storeId) {
           this.viewCtrl.dismiss(coupon);
+
+          this.analyticsProvider.logEvent(
+            'mn_selectCoupon',
+            'OFFER_PAGE'
+          );
+
+          
           return this.swalProvider.showInfo(
             '¡Disfruta tu descuento!',
             'success',
@@ -107,6 +116,11 @@ export class OfferPage {
     });
     modal.onDidDismiss((userCoupon: OfferCuponUser) => {
       if (!userCoupon) return;
+
+      this.analyticsProvider.logEvent(
+        'mn_addCoupon',
+        'OFFER_PAGE'
+      );
 
       const coupon: OfferCupon =
         this.offerCuponProvider.isUserActive(userCoupon);

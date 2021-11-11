@@ -45,7 +45,7 @@ export class StoreMapPage {
       this.loadMap(response);
     })
       .catch(e => {
-        this.analyticsProvider.logButtonClicked('err_getUserPositionStoreMap', 'STORE_MAP');
+        this.analyticsProvider.logEvent('err_getUserPositionStoreMap', 'STORE_MAP');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,

@@ -36,7 +36,7 @@ export class GeoPayProvider implements IPaymentProvider {
             }
             return resolve(response.Cards);
           }).catch(e => {
-            this.analyticsProvider.logButtonClicked('err_APIdeleteCardGP', 'GEO_PAY_PROVIDER');
+            this.analyticsProvider.logEvent('err_APIdeleteCardGP', 'GEO_PAY_PROVIDER');
             return reject(e);
           });
       });
@@ -54,7 +54,7 @@ export class GeoPayProvider implements IPaymentProvider {
           }
           return resolve(response.Cards);
         }).catch(e => {
-          this.analyticsProvider.logButtonClicked('err_APIgetCardsGP', 'GEO_PAY_PROVIDER');
+          this.analyticsProvider.logEvent('err_APIgetCardsGP', 'GEO_PAY_PROVIDER');
           return reject(e);
         });
       } else {

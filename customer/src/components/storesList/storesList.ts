@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PromoCards } from '../../providers/enums';
 
 @Component({
@@ -16,7 +17,10 @@ export class StoresListComponent {
   readonly promoCards = Object.values(PromoCards);
   user: User;
 
-  constructor(private userProvider: UserProvider) {
+  constructor(
+    private userProvider: UserProvider,
+    public analyticsProvider: AnalyticsProvider
+  ) {
     this.user = this.userProvider.getCurrentUser();
   }
 
@@ -25,6 +29,11 @@ export class StoresListComponent {
   }
 
   emit(store: Store) {
+    if (store.isTakeAway) {
+      this.analyticsProvider.logEvent('mn_openRestoOnListTakeAway', 'STORE_LIST');
+    } else {
+      this.analyticsProvider.logEvent('mn_openRestoOnListTable', 'STORE_LIST');
+    }
     this.storeClicked.emit(store);
   }
 
@@ -43,7 +52,7 @@ export class StoresListComponent {
           if (Number(cd.discountPercent) >= Number(highestDiscount.discountPercent)) {
             highestDiscount.issuer = cd.issuer;
             highestDiscount.discountPercent = cd.discountPercent;
-            if(!highestDiscount.acquirers.find(hd=>{ return hd == cd.acquirer}))
+            if (!highestDiscount.acquirers.find(hd => { return hd == cd.acquirer }))
               highestDiscount.acquirers.push(cd.acquirer);
             highestDiscount.number = cd.number;
           }

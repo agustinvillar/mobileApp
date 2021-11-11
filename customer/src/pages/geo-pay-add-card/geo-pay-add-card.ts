@@ -57,7 +57,7 @@ export class GeoPayAddCardPage extends AddCardPage {
         });
       });
     }).catch(() => {
-      this.analyticsProvider.logButtonClicked('err_getClientCardsGP', 'GEO_PAY_ADD_CARD');
+      this.analyticsProvider.logEvent('err_getClientCardsGP', 'GEO_PAY_ADD_CARD');
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
       this.dispose();
     });
@@ -70,7 +70,7 @@ export class GeoPayAddCardPage extends AddCardPage {
         this.loadingProvider.dismiss();
         return resolve(cards);
       }).catch(e => {
-        this.analyticsProvider.logButtonClicked('err_getClientCardsGP', 'GEO_PAY_ADD_CARD');
+        this.analyticsProvider.logEvent('err_getClientCardsGP', 'GEO_PAY_ADD_CARD');
         this.loadingProvider.dismiss();
         return reject(e);
       });

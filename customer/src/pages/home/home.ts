@@ -255,6 +255,7 @@ export class HomePage {
   }
 
   closeKeyboard() {
+    this.analyticsProvider.logEvent('mn_searchResto', 'HOME');
     this.keyboard.close();
   }
 
@@ -369,13 +370,13 @@ export class HomePage {
 
   async seeDetails(store) {
     if (this.navigation === 0)
-      this.analyticsProvider.logButtonClicked('mn_openRestoOnListBooking', 'HOME');
+      this.analyticsProvider.logEvent('mn_openRestoOnListBooking', 'HOME');
     if (this.navigation === 1)
-      this.analyticsProvider.logButtonClicked('mn_openRestoOnListTable', 'HOME');
+      this.analyticsProvider.logEvent('mn_openRestoOnListTable', 'HOME');
     if (this.navigation === 2)
-      this.analyticsProvider.logButtonClicked('mn_openRestoOnListTakeAway', 'HOME');
+      this.analyticsProvider.logEvent('mn_openRestoOnListTakeAway', 'HOME');
     if (this.navigation === 3)
-      this.analyticsProvider.logButtonClicked('mn_openRestoOnListMarket', 'HOME');
+      this.analyticsProvider.logEvent('mn_openRestoOnListMarket', 'HOME');
       
     if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
       this.nav.push(AboutPage, {
@@ -401,7 +402,9 @@ export class HomePage {
   }
 
   async showCategoriesFilters() {
-    this.analyticsProvider.logButtonClicked('mn_searchByCat', 'HOME');
+    
+    this.analyticsProvider.logEvent('mn_searchByCat', 'HOME');
+
     this.filterSingleCategory = false;
     let filterModal = this.modalCtrl.create(FilterByCategoryPage,
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
@@ -517,7 +520,7 @@ export class HomePage {
   }
 
   showFilters() {
-    this.analyticsProvider.logButtonClicked('mn_showFilters', 'HOME');
+    this.analyticsProvider.logEvent('mn_showFilters', 'HOME');
     let filterModal = this.modalCtrl.create(FiltersPage, {
       hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen,
@@ -607,7 +610,7 @@ export class HomePage {
         let userLocation = await this.geolocation.getCurrentPosition();
         this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
       } catch (e) {
-        this.analyticsProvider.logButtonClicked('err_calculateDistance', 'HOME');
+        this.analyticsProvider.logEvent('err_calculateDistance', 'HOME');
         this.loadingProvider.dismiss();
         this.events.publish('checkLocationEvent');
       }
@@ -745,7 +748,7 @@ export class HomePage {
   }
 
   logFocus() {
-    this.analyticsProvider.logButtonClicked('mn_searchResto', 'HOME');
+    this.analyticsProvider.logEvent('mn_searchResto', 'HOME');
   }
 
   searchByWord() {
@@ -827,7 +830,7 @@ export class HomePage {
   }
 
   restauratsMap() {
-    this.analyticsProvider.logButtonClicked('mn_seeRestaurantsMap', 'HOME');
+    this.analyticsProvider.logEvent('mn_seeRestaurantsMap', 'HOME');
     this.nav.push(MapPage, { stores: this.processedStoreList });
   }
 
@@ -1288,7 +1291,7 @@ export class HomePage {
           long: userLocation.coords.longitude
         }
       } catch (e) {
-        this.analyticsProvider.logButtonClicked('err_getUserCurrentPosition', 'HOME');
+        this.analyticsProvider.logEvent('err_getUserCurrentPosition', 'HOME');
         this.loadingProvider.dismiss();
         this.events.publish('checkLocationEvent');
       }
@@ -1431,13 +1434,13 @@ export class HomePage {
   }
 
   async goToRecommendedStore(item: Item) {
-    this.analyticsProvider.logButtonClicked('mn_openRestByRecommendation', 'HOME');
+    this.analyticsProvider.logEvent('mn_openRestByRecommendation', 'HOME');
     this.showLoader();
     try {
       const store: Store = await this.storeProvider.getStoreById(item.storeId);
       this.seeDetails(store);
     } catch (err) {
-      this.analyticsProvider.logButtonClicked('err_goToRecommendedStore', 'HOME');
+      this.analyticsProvider.logEvent('err_goToRecommendedStore', 'HOME');
       this.swalProvider.showInfo(err, 'error');
     }
   }

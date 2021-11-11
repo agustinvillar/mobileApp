@@ -442,7 +442,7 @@ export class OrdersPage {
       await this.cancel(order);
       this.hideLoader();
     } catch (e) {
-      this.analyticsProvider.logButtonClicked('err_refundOrder', 'ORDERS');
+      this.analyticsProvider.logEvent('err_refundOrder', 'ORDERS');
       this.hideLoader();
       this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'error');
     }
