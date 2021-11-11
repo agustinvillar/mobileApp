@@ -166,24 +166,6 @@ export class CartPage {
 
       this.analyticsProvider.logEvent('mn_finishOrder', 'CART');
 
-      const swal = await this.swalProvider.showGeneric({
-        title: `¿Deseas finalizar el pedido?`,
-        type: 'question',
-        options: {
-          showCancelButton: true,
-          confirmButtonText: 'confirmar',
-          cancelButtonText: 'volver',
-          allowOutsideClick: false,
-          allowEscapeKey: false
-        }
-      });
-      if (!swal.value) {
-        if(this.isTakeAway){
-        this.analyticsProvider.logEvent('mn_TAorderBack', 'CART');
-        }
-        return false;
-      }
-
       if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
         this.confirmTA();
       } else {
