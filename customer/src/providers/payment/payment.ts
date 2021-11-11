@@ -393,14 +393,14 @@ export class PaymentProvider {
       discountAmount?: number;
     },
     successCallback: (paymentId: number) => void,
-    failCallback: () => void
+    failCallback: (message:string) => void
   ): Modal {
     const page = this.getPaymentPage(data.store);
     const modal = this.modalCtrl.create(page, data);
     modal.onDidDismiss((data) => {
       if (data !== undefined && data.Payment === true)
         successCallback(data.PaymentId);
-      else failCallback();
+      else failCallback(data.message);
     });
     return modal;
   }
@@ -538,7 +538,11 @@ export class PaymentProvider {
     const cards = await this.deleteCard(card, store);
     return cards;
   }
-
+  /**
+   * get api messages mercado pago
+   * @param codes 
+   * @returns 
+   */
   getApiMessages(codes: string[]) {
     return this.generalProvider.getJsonWebToken().then((token) => {
       const url = API_URL + '/api/Payments/ApiMessages';

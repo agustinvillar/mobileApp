@@ -290,7 +290,10 @@ export class MercadoPagoAddCardPage extends AddCardPage {
       const statusCode = response.cause.map((data) => data.code);
       this.paymentProvider.getApiMessages(statusCode).then(resp => {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(resp.join("<br>"), 'error', false, true, 'text-left');
+        this.swalProvider.showInfo(resp.join("<br>"), 'error');
+        /**
+         * reset button form
+         */
         this.eventListener = this.callback.bind(this);
         window.addEventListener('message', this.eventListener);
       }).catch(() => {

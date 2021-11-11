@@ -16,6 +16,7 @@ import {
 } from '@angular/forms';
 import { LogProvider } from '../../providers/log/log';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ERROR_PAYMENT } from '../../providers/errors';
 
 @Component({
   selector: 'page-pay-geo-pay',
@@ -81,7 +82,7 @@ export class PayGeoPayPage extends PayPage {
           };
           this.logProvider.addError(error);
           this.logProvider.logErrors(error);
-          this.rejected();
+          this.rejected(ERROR_PAYMENT);
         });
     } catch (err) {
       this.analyticsProvider.logEvent('err_paymentErrorGeoPay', 'PAY_GEOPAY');
@@ -96,7 +97,7 @@ export class PayGeoPayPage extends PayPage {
   }
 
   dispose() {
-    this.rejected();
+    this.rejected(ERROR_PAYMENT);
   }
 
   cvvValid(): ValidatorFn {
