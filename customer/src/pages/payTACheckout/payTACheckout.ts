@@ -641,7 +641,9 @@ export class PayTACheckoutPage {
     // dismissMethod can be 'cancel', 'overlay', 'close', and 'timer'
     // ... do something
   }
-
+  /**
+   * open modal coupon
+   */ 
   getPromoCodes() {
     const couponModal = this.modalCtrl.create(OfferPage, {
       fromCheckout: true,
@@ -651,7 +653,11 @@ export class PayTACheckoutPage {
     couponModal.onDidDismiss((coupon) => this.setPromoCode(coupon));
     couponModal.present();
   }
-
+  /**
+   * set coupon selected
+   * @param coupon 
+   * @returns 
+   */
   async setPromoCode(coupon: OfferCupon) {
     if (!coupon) return;
     try {
@@ -675,10 +681,11 @@ export class PayTACheckoutPage {
       this.swalProvider.showInfo(error, 'error');
     }
   }
-
+  /**
+   * remove coupon selected
+   */
   async unsetPromoCode() {
-   
-
+  
     try {
       this.loadingProvider.present();
       this.takeAwayOpening.offerCupon = null;
