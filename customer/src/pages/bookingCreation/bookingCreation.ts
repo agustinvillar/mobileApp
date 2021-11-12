@@ -203,7 +203,7 @@ export class BookingCreationPage {
       this.calendarModal.onDidDismiss((date: CalendarResult, type: string) => {
         if (date) {
           this.selectedDate = date;
-          this.displayedDate = moment(new Date(this.selectedDate.string)).format("DD [de] MMM");
+          this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
           this.getHoursFromDataBase();
         } else {
           this.selectedDate = null;

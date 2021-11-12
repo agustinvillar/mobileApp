@@ -110,5 +110,22 @@ export class TakeAwayOpeningProvider {
     }
     takeAway.totalToPay = totalToPay;
   }
+   /**
+   * Get total items 
+   * @param takeAway 
+   * @returns 
+   */
+    getTotalItems(takeAway: TakeAwayOpening) {
+      let totalToPay = 0;
+      for (let i = 0; i< takeAway.orders[0].items.length; i++) {
+        totalToPay = totalToPay + takeAway.orders[0].items[i].total;
+      }
+      if (takeAway.extras) {
+        for (let extra of takeAway.extras) {
+          totalToPay += Number(extra.price);
+        }
+      }
+      return totalToPay;
+    }
 
 }

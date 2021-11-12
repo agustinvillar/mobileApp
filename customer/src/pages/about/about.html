@@ -619,7 +619,7 @@
                 >
                 </ion-col>
               </ion-row>
-              <div>
+              <div class="promo">
                 <ion-col
                   *ngIf="category.promotion && category.promotion.activated && category.promotion.table && (navigation == 1 || navigation == 0)"
                 >
@@ -658,7 +658,8 @@
                 <ion-col class="item-data">
                   <p class="text-bold">{{ item.name }}</p>
                   <p *ngIf="item.description" class="item-description">
-                    {{ item.description }}
+                    {{ item.description | trimStringPipe:
+                      DESCRIPTION_LIMIT }}
                   </p>
                 </ion-col>
                 <ng-container *ngIf="navigation != 0">

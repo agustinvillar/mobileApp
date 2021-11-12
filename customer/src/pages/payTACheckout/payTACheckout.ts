@@ -677,10 +677,7 @@ export class PayTACheckoutPage {
   }
 
   async unsetPromoCode() {
-    if (this.totalToPay != 0) {
-      const swal = await this.swalProvider.showRemoveCouponConfirm();
-      if (!swal.value) return;
-    }
+   
 
     try {
       this.loadingProvider.present();

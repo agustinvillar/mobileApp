@@ -1,9 +1,9 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
    <ion-grid >
       <div class="preparing-table"  *ngIf="disableContent">
-         <img src="assets/img/ico_preparandoMesa.svg"/>
-         <h4>Preparando la mesa</h4>
-         <p>Esto puede tardar algunos segundos.</p>
+         <h4>Oops!</h4>
+         <p>No tienes ningún pedido pendiente.<br />¡Te esperamos la próxima!</p>
+         <span (tap)="goHome()"  class="link">volver al inicio</span>
       </div>
       <div *ngIf="!disableContent">
          <div class="main-info-container">
