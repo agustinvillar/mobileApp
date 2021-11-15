@@ -12,7 +12,7 @@
     <p *ngIf="!loginChangeStatus && visible" class="main-title">Ingresa tu celular para crear una cuenta</p>
     
     <p *ngIf="!visible" class="main-title">Últimos datos para finalizar el registro</p>
-
+    <div id="recaptcha-container"></div>
     <!-- Login form -->
     <ion-list no-lines class="register-form form-list form-login-new" [formGroup]="registerForm" *ngIf="loginChangeStatus">
       <div *ngIf="emailView" >

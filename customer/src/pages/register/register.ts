@@ -13,6 +13,7 @@ import moment from 'moment';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { API_CREATE_USER_ERROR, EMAIL_ALREADY_EXISTS } from '../../providers/errors';
 import { ERROR, SUCCESSFUL_REGISTER } from '../../providers/messages';
+import firebase from 'firebase/app';
 
 
 @Component({
@@ -39,6 +40,8 @@ export class RegisterPage {
   emailView: boolean = true;
   phoneView: boolean = true;
 
+  recaptchaVerifier:firebase.auth.RecaptchaVerifier;
+
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
     public afAuth: AngularFireAuth, private platform: Platform, public formBuilder: FormBuilder,
@@ -62,6 +65,31 @@ export class RegisterPage {
     });
   }
 
+  async ionViewDidEnter() {
+    this.platform.registerBackButtonAction(() => {
+      this.nav.pop();
+    })
+
+    this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+      size: 'invisible',
+      callback: (response) => {
+
+      },
+      'expired-callback': () => {
+      }
+    });
+  }
+  ionViewDidLoad() {
+    this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+      size: 'invisible',
+      callback: (response) => {
+
+      },
+      'expired-callback': () => {
+      }
+    });
+  }
+
   isControlOk(name: string, typeError: string) {
     let frmControl: AbstractControl = this.registerForm.get(name);
     return !frmControl.hasError(typeError);
@@ -78,12 +106,6 @@ export class RegisterPage {
   wasTouchedPhone(name: string) {
     let frmControl: AbstractControl = this.registerFormPhone.get(name);
     return frmControl.touched;
-  }
-
-  ionViewDidEnter() {
-    this.platform.registerBackButtonAction(() => {
-      this.nav.pop();
-    })
   }
 
   validateForm() {
@@ -199,7 +221,7 @@ export class RegisterPage {
       this.userProvider.isRegistering = true;
       this.userProvider.registerDotNetPhone(this.phone, this.emailPhone,this.passwordPhone).then(token => {
         console.log(token);
-        this.afAuth.auth.signInWithPhoneNumber(this.phone, this.passwordPhone).then(authData => {
+        this.afAuth.auth.signInWithPhoneNumber(this.phone, this.recaptchaVerifier).then(authData => {
           this.loadingProvider.dismiss();
           // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
           // authData.sendEmailVerification();
