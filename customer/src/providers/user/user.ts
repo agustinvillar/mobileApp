@@ -197,8 +197,8 @@ export class UserProvider {
     return Observable.create(observer => {
       this.authenticateInDotNetPhone(phone, password).then(token => {
         console.log(token);
+        this.hideLoader();
         this.afAuth.auth.signInWithPhoneNumber(phone, veririicateCap).then(authData => {
-          
         }).catch(e => {
           console.log('Error dentro', e)
           if (e.statusText == 'Unknown Error') {

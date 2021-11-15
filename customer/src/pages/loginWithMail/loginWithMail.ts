@@ -130,13 +130,16 @@ export class LoginWithMailPage {
       this.swalProvider.showInfo(error, 'error');
     }
   }
-
+  /**
+   * Logun by number phone
+   */
   loginPhone() {
     if(this.phoneValid){
       try {
         this.validateFormPhone();
         this.loadingProvider.present('Ingresando...');
-        this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).subscribe(authData => {
+        this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).
+        subscribe(() => {
         }, error => {
           this.loadingProvider.dismiss();
           this.swalProvider.showInfo(
