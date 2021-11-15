@@ -110,7 +110,7 @@
     </ion-list>
 
     <ion-list no-lines class="login-form form-list form-login-new" [formGroup]="loginFormPhone" *ngIf="!loginChangeStatus">
-      <div *ngIf="!phoneInvalid">
+      <div *ngIf="!phoneInvalid && !capchat">
         <ion-item no-padding>
           <ion-label stacked><img class="img-ico" src="assets/icon/phone-form-orange.svg" alt="">Celular</ion-label>
           <ion-input

@@ -87,6 +87,8 @@ export class UserProvider {
 
   public facebook: any;
 
+  confirmationResult: firebase.auth.ConfirmationResult;
+
   constructor(
     public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
@@ -199,6 +201,8 @@ export class UserProvider {
         console.log(token);
         this.hideLoader();
         this.afAuth.auth.signInWithPhoneNumber(phone, veririicateCap).then(authData => {
+          this.updateUserPosition();
+          observer.next();
         }).catch(e => {
           console.log('Error dentro', e)
           if (e.statusText == 'Unknown Error') {
@@ -1016,5 +1020,18 @@ export class UserProvider {
       return false;
     }
     return true;
+  }
+
+  public async enterVerificationCode(code) {
+    return new Promise<any>((resolve, reject) => {
+      this.confirmationResult.confirm(code).then(async (result) => {
+        console.log(result);
+        const user = result.user;
+        resolve(user);
+      }).catch((error) => {
+        reject(error.message);
+      });
+
+    });
   }
 }

@@ -32,6 +32,7 @@ export class LoginWithMailPage {
   phoneValid = true;
 
   recaptchaVerifier:firebase.auth.RecaptchaVerifier;
+  capchat: boolean = false;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
@@ -57,10 +58,24 @@ export class LoginWithMailPage {
   }
 
   async ionViewDidEnter() {
-    this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container');
+    this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+      size: 'invisible',
+      callback: (response) => {
+
+      },
+      'expired-callback': () => {
+      }
+    });
   }
   ionViewDidLoad() {
-    this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container');
+    this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+      size: 'invisible',
+      callback: (response) => {
+
+      },
+      'expired-callback': () => {
+      }
+    });
   }
   
   isControlOk(name : string, typeError : string){
@@ -140,6 +155,7 @@ export class LoginWithMailPage {
         this.loadingProvider.present('Ingresando...');
         this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).
         subscribe(() => {
+          console.log('login completo')
         }, error => {
           this.loadingProvider.dismiss();
           this.swalProvider.showInfo(
