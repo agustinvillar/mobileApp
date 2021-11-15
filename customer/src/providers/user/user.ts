@@ -243,17 +243,19 @@ export class UserProvider {
           buttons: [{
               text: 'Enviar',
               handler: (res) => {
-                  this.enterVerificationCode(res.otp).then(
-                      userData => {
-                          /**
-                           * Login user
-                           */
-                          this.events.publish("user:oAuthLogin", true);
-                          this.loginDotNetOAuth(userData, this.PHONNE_SOURCE_ID);
-                      }
-                  ).catch(()=>{
-                    this.swalProvider.showInfo(ERROR_LOGIN, 'error');
-                  });
+                  if (res && res.otp) {
+                      this.enterVerificationCode(res.otp).then(
+                          userData => {
+                              /**
+                               * Login user
+                               */
+                              this.events.publish("user:oAuthLogin", true);
+                              this.loginDotNetOAuth(userData, this.PHONNE_SOURCE_ID);
+                          }
+                      ).catch(() => {
+                          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+                      });
+                  }
               }
           }]
       });

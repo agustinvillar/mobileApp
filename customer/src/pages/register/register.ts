@@ -174,7 +174,7 @@ export class RegisterPage {
   
       this.loadingProvider.present('Cargando...');
       this.userProvider.isRegistering = true;
-      this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
+      this.userProvider.registerDotNet(this.name, this.email, this.password).then(() => {
         this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
           this.loadingProvider.dismiss();
           // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
