@@ -3,6 +3,7 @@ import { NavController, MenuController, Platform, NavParams } from 'ionic-angula
 import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { RegisterPage } from "../register/register";
 
 @Component({
   selector: 'page-login',
@@ -28,6 +29,11 @@ export class LoginPage {
     this.platform.registerBackButtonAction(()=>{
       this.platform.exitApp();
     })
+  }
+
+  register() {
+    this.nav.push(RegisterPage);
+    console.log('entrando')
   }
 
   loginWithMail() {

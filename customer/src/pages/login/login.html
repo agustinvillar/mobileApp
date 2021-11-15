@@ -15,7 +15,7 @@
     </ion-row>
   </ion-grid>
   <div text-center class="footer-fixed">
-    <p class="continue-text">ingresa con:</p>
+    <!-- <p class="continue-text">ingresa con:</p>
     <button class="login-button facebook-button" ion-button icon-left block outline (click)="loginWithFacebook()" margin-bottom>
       <img src="assets/icon/facebook-icon.svg">
       <div class="full-width">Facebook</div>
@@ -34,6 +34,15 @@
         <span *ngIf="!loginNeeded" class="separator"> | </span>      
         <span *ngIf="!loginNeeded" class="link" (tap)="guestAccess()" tappable>seguir como invitado</span>
       </ion-col>
-    </ion-row> 
+    </ion-row>  -->
+
+    <button (tap)="loginWithMail()" class="login-button signIn-button" ion-button icon-left block outline margin-bottom>
+      <div class="full-width">iniciar sesión</div>
+    </button> 
+    <button (tap)="register()" class="login-button signUp-button" ion-button icon-left block outline margin-bottom tappable>
+      <div class="full-width">registrarse</div>
+    </button> 
+
+    <span *ngIf="!loginNeeded" class="link-invite" (tap)="guestAccess()" tappable>Seguir como invitado</span>
   </div>
 </ion-content>

@@ -19,8 +19,17 @@ export class LoginWithMailPage {
   email: any;
   password: any;
   loginForm : FormGroup;
-  loginSubscription:Subscription;
 
+  phone: any;
+  passwordPhone: any;
+  loginFormPhone : FormGroup;
+
+  loginSubscription:Subscription;
+  showAppleLogin: boolean;
+  loginChangeStatus: boolean = true;
+  phoneInvalid: boolean = false;
+
+  phoneValid = true;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
@@ -29,12 +38,18 @@ export class LoginWithMailPage {
     private analyticsProvider: AnalyticsProvider  
   ) {
       this.menuCtrl.swipeEnable(false);
+      this.showAppleLogin = this.platform.is('ios');  
       platform.registerBackButtonAction(()=>{
         nav.pop();
       })
       let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       this.loginForm = formBuilder.group({
         'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
+        'password' : new FormControl('', Validators.required)
+      });
+
+      this.loginFormPhone = formBuilder.group({
+        'phone' : new FormControl('', Validators.required),
         'password' : new FormControl('', Validators.required)
       });
   }
@@ -48,6 +63,16 @@ export class LoginWithMailPage {
     let frmControl: AbstractControl = this.loginForm.get(name);
     return frmControl.touched;
   }
+
+  isControlOkPhone(name : string, typeError : string){
+    let frmControl: AbstractControl = this.loginFormPhone.get(name);
+    return !frmControl.hasError(typeError);
+  }
+  wasTouchedPhone(name : string){
+    let frmControl: AbstractControl = this.loginFormPhone.get(name);
+    return frmControl.touched;
+  }
+
   // go to register page
   register() {
     this.nav.push(RegisterPage);
@@ -62,6 +87,18 @@ export class LoginWithMailPage {
       this.password = controls.password.value;
     }else if(!controls.email.valid){
       throw "El correo electrónico no es válido";
+    }else if(!controls.password.valid){
+      throw "Ingrese su contraseña";
+    }
+  }
+
+  validateFormPhone(){
+    let controls = this.loginFormPhone.controls;
+    if(this.loginFormPhone.valid){
+      this.phone = controls.phone.value;
+      this.passwordPhone = controls.password.value;
+    }else if(!controls.phone.valid){
+      throw "El teléfono no es válido";
     }else if(!controls.password.valid){
       throw "Ingrese su contraseña";
     }
@@ -86,9 +123,54 @@ export class LoginWithMailPage {
     }
   }
 
+  loginPhone() {
+    if(this.phoneValid){
+      try {
+        this.validateFormPhone();
+        this.loadingProvider.present('Ingresando...');
+        this.userProvider.loginPhone(this.phone, this.passwordPhone).subscribe(authData => {
+        }, error => {
+          this.loadingProvider.dismiss();
+          this.swalProvider.showInfo(
+            "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
+            'error'
+          );
+        });
+      }
+      catch (error) {
+        this.analyticsProvider.logEvent('err_loginWithEmail', 'LOGIN_WITH_EMAIL');
+        this.swalProvider.showInfo(error, 'error');
+      }
+    }else{
+      this.phoneChange();
+    }
+    
+  }
+
+  loginChange(){
+    this.loginChangeStatus = !this.loginChangeStatus;
+    this.loginForm.reset();
+    this.loginFormPhone.reset();
+    this.phoneInvalid = false;
+  }
+
+  phoneChange(){
+    this.phoneInvalid = !this.phoneInvalid;
+    console.log(this.phoneInvalid)
+  }
+
   disableLogin() {
     try {
       this.validateForm();
+      return false;
+    } catch(e) {
+      return true;
+    }
+  }
+
+  disableLoginPhone() {
+    try {
+      this.validateFormPhone();
       return false;
     } catch(e) {
       return true;
@@ -101,5 +183,17 @@ export class LoginWithMailPage {
 
   ionViewWillLeave(){
     if(this.loginSubscription) this.loginSubscription.unsubscribe();
+  }
+
+  loginWithFacebook() {
+    this.userProvider.loginWithFacebook();
+  }
+
+  loginWithGoogle() {
+    this.userProvider.loginWithGoogle();
+  }
+
+  loginWithApple() {
+    this.userProvider.loginWithApple();
   }
 }

@@ -192,6 +192,40 @@ export class UserProvider {
       });
     });
   }
+
+  loginPhone(phone, password) {
+    return Observable.create(observer => {
+      this.authenticateInDotNetPhone(phone, password).then(token => {
+        console.log(token);
+        this.afAuth.auth.signInWithEmailAndPassword(phone, password).then(authData => {
+          this.updateUserPosition();
+          observer.next();
+        }).catch(e => {
+          if (e.statusText == 'Unknown Error') {
+            this.analyticsProvider.logEvent('err_Login', 'USER_PROVIDER');
+            this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+            this.hideLoader()
+            return;
+          }
+          this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
+          this.hideLoader();
+        });
+      }).catch(e => {
+        if (e.statusText == 'Unknown Error') {
+          this.analyticsProvider.logEvent('err_APILogin', 'USER_PROVIDER');
+          this.hideLoader();
+          this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+          return;
+        }
+        this.storage.remove('token');
+        this.swalProvider.showInfo(ERROR_INVALID_USER, 'error');
+        this.hideLoader();
+      });
+    });
+  }
+
+
+
   isLoggedIn() {
     return this.loggedIn;
   }
@@ -264,6 +298,18 @@ export class UserProvider {
       "RegisterFrom": this.APP_SOURCE_ID,
       "UId": null
     };
+    return this.http.post<any>(url, body, options).toPromise();
+  }
+
+  registerDotNetPhone(phone, email,password) {
+    const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
+    const url = API_URL + 'api/Login/CreateCustomer';
+    const body = {
+      "Email": email,
+      "PhoneNumber": phone,
+      "Password": password,
+    };
+    console.log(body)
     return this.http.post<any>(url, body, options).toPromise();
   }
 
@@ -816,6 +862,20 @@ export class UserProvider {
       const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
       const url = API_URL + 'api/Login/Authenticate';
       const body = { Email: email, Password: password };
+      this.http.post<JsonWebToken>(url, body, options).subscribe(async response => {
+        await this.storage.set('token', JSON.stringify(response));
+        return resolve(response.AccessToken)
+      }, error => {
+        return reject(error);
+      });
+    });
+  }
+
+  authenticateInDotNetPhone(phone: string, password: string) {
+    return new Promise<string>((resolve, reject) => {
+      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      const url = API_URL + 'api/Login/Authenticate/Phone';
+      const body = { Phone: phone, Password: password };
       this.http.post<JsonWebToken>(url, body, options).subscribe(async response => {
         await this.storage.set('token', JSON.stringify(response));
         return resolve(response.AccessToken)
