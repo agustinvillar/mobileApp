@@ -131,8 +131,8 @@ export class LoginWithMailPage {
     try {
       this.validateForm();
       this.loadingProvider.present('Ingresando...');
-      this.userProvider.login(this.email, this.password).subscribe(authData => {
-      }, error => {
+      this.userProvider.login(this.email, this.password).subscribe(() => {
+      }, () => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(
           "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
@@ -155,7 +155,7 @@ export class LoginWithMailPage {
         this.loadingProvider.present('Ingresando...');
         this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).
         subscribe(() => {
-        }, error => {
+        }, () => {
           this.loadingProvider.dismiss();
           this.swalProvider.showInfo(
             "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 

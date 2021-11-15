@@ -58,6 +58,7 @@ export class UserProvider {
   readonly GOOGLE_SOURCE_ID = 1;
   readonly FACEBOOK_SOURCE_ID = 2;
   readonly APPLE_SOURCE_ID = 3;
+  readonly PHONNE_SOURCE_ID = 4;
   readonly OAUTH_GOOGLE = 'google.com';
   readonly OAUTH_APPLE = 'apple.com';
   readonly OAUTH_PASSWORD = 'password';
@@ -205,7 +206,6 @@ export class UserProvider {
                   this.updateUserPosition();
                   observer.next();
               }).catch(e => {
-                  console.log('Error dentro', e)
                   if (e.statusText == 'Unknown Error') {
                       this.analyticsProvider.logEvent('err_Login', 'USER_PROVIDER');
                       this.swalProvider.showInfo(ERROR_LOGIN, 'error');
@@ -216,7 +216,6 @@ export class UserProvider {
                   this.hideLoader();
               });
           }).catch(e => {
-              console.log('Error fuera', e)
               if (e.statusText == 'Unknown Error') {
                   this.analyticsProvider.logEvent('err_APILogin', 'USER_PROVIDER');
                   this.hideLoader();
@@ -242,13 +241,19 @@ export class UserProvider {
               placeholder: 'Ingresa tu código',
           }],
           buttons: [{
-              text: 'Enter',
+              text: 'Enviar',
               handler: (res) => {
                   this.enterVerificationCode(res.otp).then(
                       userData => {
-                          console.log(userData);
+                          /**
+                           * Login user
+                           */
+                          this.events.publish("user:oAuthLogin", true);
+                          this.loginDotNetOAuth(userData, this.PHONNE_SOURCE_ID);
                       }
-                  );
+                  ).catch(()=>{
+                    this.swalProvider.showInfo(ERROR_LOGIN, 'error');
+                  });
               }
           }]
       });
@@ -898,6 +903,13 @@ export class UserProvider {
           });
       });
   }
+
+  /**
+   * Get token api
+   * @param user 
+   * @param source 
+   * @returns 
+   */
   oAuthAuthenticateInDotNet(user: any, source: number) {
       return new Promise<string> ((resolve, reject) => {
           const options = {
@@ -1017,7 +1029,6 @@ export class UserProvider {
   public async enterVerificationCode(code) {
       return new Promise<any> ((resolve, reject) => {
           this.confirmationResult.confirm(code).then(async (result) => {
-              console.log(result.user);
               resolve(result.user);
           }).catch((error) => {
               reject(error.message);
