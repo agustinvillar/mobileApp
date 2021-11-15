@@ -1,5 +1,5 @@
 <div class="recommended-container">
-  <ng-container *ngIf="!recommendedItems || !recommendedItems.length; else showRecommended">
+  <ng-container *ngIf="recommendedItems.length!=0 && !loader">
     <ng-container *ngIf="options.showSkeleton">
       <ion-row *ngIf="options.mainTitle">
         <ion-col>
