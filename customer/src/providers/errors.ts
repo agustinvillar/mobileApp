@@ -125,3 +125,5 @@ export const ERROR_NO_PAYMENT_PROVIDER =
   'El restaurante no tiene opciones de pago online configuradas';
 
 export const ERROR_DATABASE ='Error al conectarse con la base de datos. Intente más tarde.';
+
+export const ERROR_PAYMENT='El banco asociado a su tarjeta lo ha rechazado por algún motivo.';

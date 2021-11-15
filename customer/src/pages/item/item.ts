@@ -504,6 +504,8 @@ export class ItemPage {
   }
 
   addOption(opt, option) {
+    console.log(option.selectedSoFar);
+    console.log(option.maxNumQty);
     if (this.canAddOption(opt, option)) {
       opt.qty++;
       option.selectedSoFar++;
@@ -531,10 +533,11 @@ export class ItemPage {
   }
 
   canAddOption(opt, option) {
+   
     if (option.selectedSoFar >= option.maxNumQty) {
-      throw `Selecciona hasta ${option.maxNumQty} opciones.`;
+      return false;
     } else if (!option.allowsRepetition && opt.qty > 1) {
-      throw `No puedes repetir ésta opción.`;
+      return false;
     }
     return true;
   }

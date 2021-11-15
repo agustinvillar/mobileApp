@@ -258,11 +258,9 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   }
 
   callback(msg: MessageEvent) {
-
     const response_ = JSON.parse(msg.data);
     const status = response_.status;
     const response = response_.response;
-
     if (response_.type != 'MP') return;
 
     window.removeEventListener('message', this.eventListener);
@@ -288,10 +286,21 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.dispose();
         this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
       });
-    } else {
-      this.dispose();
-      this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
-    }
+    } else {      
+      const statusCode = response.cause.map((data) => data.code);
+      this.paymentProvider.getApiMessages(statusCode).then(resp => {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo(resp.join("<br>"), 'error');
+        /**
+         * reset button form
+         */
+        this.eventListener = this.callback.bind(this);
+        window.addEventListener('message', this.eventListener);
+      }).catch(() => {
+        this.dispose();
+        this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
+      });      
+    } 
   }
 
   setPaymentMethodInfo(status, response) {

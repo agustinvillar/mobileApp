@@ -192,7 +192,7 @@ export class UserProvider {
       });
     });
   }
-
+  
   loginPhone(phone, password) {
     return Observable.create(observer => {
       this.authenticateInDotNetPhone(phone, password).then(token => {
@@ -286,7 +286,13 @@ export class UserProvider {
   hideLoader() {
     this.loadingProvider.dismiss();
   }
-  // register user
+  /**
+   * Register email
+   * @param name 
+   * @param email 
+   * @param password 
+   * @returns 
+   */ 
   registerDotNet(name, email, password) {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
     const url = API_URL + 'api/Login/CreateUser';
@@ -300,7 +306,13 @@ export class UserProvider {
     };
     return this.http.post<any>(url, body, options).toPromise();
   }
-
+  /**
+   * Register phone
+   * @param phone 
+   * @param email 
+   * @param password 
+   * @returns 
+   */
   registerDotNetPhone(phone, email,password) {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
     const url = API_URL + 'api/Login/CreateCustomer';
@@ -313,6 +325,10 @@ export class UserProvider {
     return this.http.post<any>(url, body, options).toPromise();
   }
 
+  /**
+   * is Mail verified
+   * @returns 
+   */
   isMailVerified() {
     this.authUser.reload();
     return true;
@@ -334,7 +350,10 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + user.id).update(user);
   }
 
-
+  /**
+   * Update data user 
+   * @param user 
+   */
   updateUserDotNet(user: User) {
     this.generalProvider.getJsonWebToken('updateUserDotNet').then(token => {
       const url = API_URL + 'api/Login/SetUser';
@@ -343,7 +362,11 @@ export class UserProvider {
       this.http.put(url, body, options).subscribe();
     });
   }
-
+  /**
+   * update session
+   * @param user 
+   * @returns 
+   */
   updateCurrentSession(user) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
