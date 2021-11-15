@@ -4,6 +4,7 @@ import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ERROR_PAYMENT } from '../../providers/errors';
 import {
   PAYMENT_ACCEPTED_IMG,
   PAYMENT_REJECTED_IMG,
@@ -23,6 +24,7 @@ import { ReviewStorePage } from '../reviewStore/reviewStore';
 export class PaymentResultPage {
   public cashPayment: boolean;
   public noConsumption: boolean;
+  public errorPayment: string; 
   public paymentAccepted: boolean;
   public imgUrl: string;
   public store: Store;
@@ -38,6 +40,7 @@ export class PaymentResultPage {
   ) {
     this.table = this.tableProvider.getCurrentTableOpening();
     this.cashPayment = this.navParams.get('cash');
+    this.errorPayment = this.navParams.get('error') || ERROR_PAYMENT;
     this.paymentAccepted = this.navParams.get('paymentAccepted');
     this.store = this.navParams.get('store');
     this.noConsumption = this.navParams.get('noConsumption');

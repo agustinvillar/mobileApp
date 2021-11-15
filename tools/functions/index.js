@@ -219,9 +219,6 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
   // Grab the current value of what was written to the Realtime Database
   const original = snap.data();
 
-  // log record detail
-  console.log('Received order', context.params.orderId);
-  console.log('Order data', original);
 
   let orderToUpdate = original;
   orderToUpdate.id = context.params.orderId;
@@ -263,7 +260,6 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
   const previousValue = change.before.data();
 
   // send notification if order's status has changed
-  console.log('status', newValue.status, previousValue.status);
   if (newValue.status !== previousValue.status) {
     if (previousValue.status) {
       admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
@@ -350,7 +346,6 @@ var updateItemCount = function (storeId) {
 // listen for new booking created and notify
 exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').onCreate((snap, context) => {
   // log record detail
-  console.log('Received booking', context.params.bookingId);
 
   // set order number
   var bookingSettingDocRef = admin.firestore().collection('settings').doc('booking');

@@ -46,6 +46,7 @@ import {
   ERROR_SELECT_PAYMENT_METHOD,
   ERROR_SELECT_CARD,
   ERROR_TRY_AGAIN,
+  ERROR_PAYMENT,
 } from '../../providers/errors';
 import { Subscription } from 'rxjs';
 import { ApprateProvider } from '../../providers/apprate/apprate';
@@ -265,7 +266,7 @@ export class CloseTableCheckoutPage {
         let notis: any = res;
         for (let noti of notis) {
           if (noti.from === 'cash') {
-            this.showPaymentError();
+            this.showPaymentError(ERROR_PAYMENT);
             this.notificationUserProvider.deleteNotification(noti);
           }
         }
@@ -423,11 +424,11 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  paymentDeclined() {
+  paymentDeclined(e) {
     this.resumeListeningToSubscription();
     this.tableProvider.transactionIsOnPayPage(this.tableOpening, false);
     this.commonCodeProvider.buttonClickedFalse();
-    this.showPaymentError();
+    this.showPaymentError(e);
   }
 
   async paymentApproved(paymentId: number) {
@@ -508,11 +509,11 @@ export class CloseTableCheckoutPage {
         );
         this.paymentApproved(paymentId);
       },
-      () => {
+      (e) => {
         this.loadingProvider.dismiss();
         this.analyticsProvider.logEvent('mn_rejectedPayment','CLOSE_TABLE_CHECKOUT'
         );
-        this.paymentDeclined();
+        this.paymentDeclined(e);
       }
     );
     modal.present();
@@ -839,10 +840,7 @@ export class CloseTableCheckoutPage {
   }
 
   async unsetPromoCode() {
-    if (this.totalToPay != 0) {
-      const swal = await this.swalProvider.showRemoveCouponConfirm();
-      if (!swal.value) return;
-    }
+  
 
     try {
       await this.loadingProvider.present();
@@ -978,11 +976,12 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  showPaymentError() {
+  showPaymentError(e) {
     this.events.publish('closeCashSwal');
     this.modalCtrl
       .create(PaymentResultPage, {
         paymentAccepted: false,
+        error:e,
         cash: this.payMethod !== this.payMethods.TARJETA,
         store: this.store,
       })

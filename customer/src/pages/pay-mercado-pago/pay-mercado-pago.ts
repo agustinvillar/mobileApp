@@ -10,6 +10,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
 import { PayPage } from '../abstracts/payment';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ERROR_PAYMENT } from '../../providers/errors';
 
 @Component({
   selector: 'page-pay-mercado-pago',
@@ -19,6 +20,7 @@ export class PayMercadoPagoPage extends PayPage {
 
   cards: any;
   customerId: string;
+  paymentError: string ='';
   cardsId: string;
   html: any;
 
@@ -32,7 +34,9 @@ export class PayMercadoPagoPage extends PayPage {
   ionViewDidLoad(){
     this.analyticsProvider.logEvent('mn_open_mercadopago', 'PAY_MERCADO_PAGO');
   }
-
+  /**
+   * Checkout Mercado Pago
+   */
   async checkout() {
    
     this.loadingProvider.present();
@@ -62,7 +66,7 @@ export class PayMercadoPagoPage extends PayPage {
           browser.hide();
 
           const subs = browser.on('exit').subscribe(() => {
-            this.rejected();
+            this.rejected(ERROR_PAYMENT);
           });
 
           const loadstop = browser.on('loadstop').subscribe(() => {
@@ -73,6 +77,7 @@ export class PayMercadoPagoPage extends PayPage {
           });
 
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
+           
             if (pay.status == PaymentStatus.APPROVED) {
               this.analyticsProvider.logEvent('mn_mercadopago_pay', 'PAY_MERCADO_PAGO');
               subs.unsubscribe();
@@ -80,10 +85,15 @@ export class PayMercadoPagoPage extends PayPage {
               this.approved(pay.paymentId);
             }
             else if (pay.status == PaymentStatus.REJECTED) {
+              if(this.paymentError=='' && pay.message){
+                this.paymentError=pay.message;
+              }
               subs.unsubscribe();
               browser.close();
-              this.rejected();
+              this.rejected(this.paymentError);
             }
+
+            return; 
           });
         });
 
@@ -98,7 +108,7 @@ export class PayMercadoPagoPage extends PayPage {
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error)
-        this.rejected();
+        this.rejected(ERROR_PAYMENT);
       });
     }).catch(e => {
       this.analyticsProvider.logEvent('mn_paymentErrorMP', 'PAY_MERCADO_PAGO');
@@ -111,7 +121,7 @@ export class PayMercadoPagoPage extends PayPage {
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      this.rejected();
+      this.rejected(ERROR_PAYMENT);
     });
   }
 }

@@ -329,25 +329,6 @@ export class TableOpeningLandingPage {
     this.checkIfPendingOrders(this.tableOpened);
     this.tableProvider.calculateFamilyCutlery(this.tableOpeningFamily);
     this.hideLoader();
-
-    if (this.countPreparing > 0) {
-      const swal = await this.swalProvider.showGeneric({
-        title: `¡Algunos de sus pedidos están siendo preparados aún!`,
-        lines: [
-          `Si continuas los pedidos se`,
-          `cancelarán y serán facturados.`,
-        ],
-        type: 'warning',
-        options: {
-          showCancelButton: true,
-          confirmButtonText: 'pagar mesa',
-          cancelButtonText: 'volver',
-        },
-      });
-      if (!swal.value) return;
-    }
-
-
     (await this.tableProvider.hasConsumption(this.tableOpened))
       ? this.presentCloseTableQuestionSwal()
       : this.presentNoConsumptionSwal();
@@ -367,16 +348,6 @@ export class TableOpeningLandingPage {
   }
 
   async presentCloseTableQuestionSwal() {
-    const swal = await this.swalProvider.showGeneric({
-      title: '¿Quieres pagar tu mesa?',
-      type: 'question',
-      options: {
-        showCancelButton: true,
-        confirmButtonText: 'pagar mesa',
-        cancelButtonText: 'volver',
-      },
-    });
-    if (!swal.value) return;
 
     this.nav.push(CloseTableCheckoutPage, {
       store: this.store,
@@ -386,17 +357,6 @@ export class TableOpeningLandingPage {
   }
 
   async presentNoConsumptionSwal() {
-    const swal = await this.swalProvider.showGeneric({
-      title: '¿Quieres pagar tu mesa?',
-      lines: ['No se ha consumido nada, la mesa se cerrará automáticamente.'],
-      type: 'question',
-      options: {
-        showCancelButton: true,
-        confirmButtonText: 'pagar mesa',
-        cancelButtonText: 'volver',
-      },
-    });
-    if (!swal.value) return;
 
     this.closeTableWithOutOrders();
   }
@@ -598,5 +558,10 @@ export class TableOpeningLandingPage {
 
   goToLiveService() {
     this.commonCodeProvider.goToLiveService(this.user);
+  }
+
+  goHome() {
+    this.analyticsProvider.logEvent('mn_backToHome', 'TABLE_OPENING_LANDING');
+    this.nav.setRoot(LandingPage);
   }
 }

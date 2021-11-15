@@ -293,8 +293,7 @@ export class PayTACheckoutPage {
         'err_payWithCouponTA',
         'PAY_TA_CHECKOUT'
       );
-      this.revertPayment();
-
+      this.revertPayment(error.ERROR_PAYMENT);
       this.isBooking
         ? this.analyticsProvider.logEvent(
           'mn_bookingDeclinedPayCoupon',
@@ -351,7 +350,7 @@ export class PayTACheckoutPage {
           );
         this.completeTakeAway(paymentId);
       },
-      () => {
+      (e) => {
         this.isBooking
           ? this.analyticsProvider.logEvent(
             'mn_rejectedPayment',
@@ -361,19 +360,19 @@ export class PayTACheckoutPage {
             'mn_rejectedPayment',
             'PAY_TA_CHECKOUT'
           );
-        this.revertPayment();
+        this.revertPayment(e);
       }
     );
     modal.present();
   }
 
-  async revertPayment() {
+  async revertPayment(msg) {
     this.loadingProvider.present();
     await this.revertUsedCoupon();
     this.calculateTotalToPay();
     this.commonCodeProvider.buttonClickedFalse();
     this.loadingProvider.dismiss();
-    this.showPaymentError();
+    this.showPaymentError(msg);
   }
 
   ionViewDidLoad() {
@@ -504,7 +503,7 @@ export class PayTACheckoutPage {
         'PAY_TA_CHECKOUT'
       );
       await this.revertUsedCoupon();
-      this.showPaymentError();
+      this.showPaymentError(error.ERROR_PAYMENT);
       this.logError('completeTakeAway', e);
     }
   }
@@ -642,7 +641,9 @@ export class PayTACheckoutPage {
     // dismissMethod can be 'cancel', 'overlay', 'close', and 'timer'
     // ... do something
   }
-
+  /**
+   * open modal coupon
+   */ 
   getPromoCodes() {
     const couponModal = this.modalCtrl.create(OfferPage, {
       fromCheckout: true,
@@ -652,7 +653,11 @@ export class PayTACheckoutPage {
     couponModal.onDidDismiss((coupon) => this.setPromoCode(coupon));
     couponModal.present();
   }
-
+  /**
+   * set coupon selected
+   * @param coupon 
+   * @returns 
+   */
   async setPromoCode(coupon: OfferCupon) {
     if (!coupon) return;
     try {
@@ -676,13 +681,11 @@ export class PayTACheckoutPage {
       this.swalProvider.showInfo(error, 'error');
     }
   }
-
+  /**
+   * remove coupon selected
+   */
   async unsetPromoCode() {
-    if (this.totalToPay != 0) {
-      const swal = await this.swalProvider.showRemoveCouponConfirm();
-      if (!swal.value) return;
-    }
-
+  
     try {
       this.loadingProvider.present();
       this.takeAwayOpening.offerCupon = null;
@@ -806,7 +809,6 @@ export class PayTACheckoutPage {
         'err_deleteCardTA',
         'PAY_TA_CHECKOUT'
       );
-      console.error(e);
     }
     this.loadingProvider.dismiss();
   }
@@ -900,10 +902,11 @@ export class PayTACheckoutPage {
     }
   }
 
-  showPaymentError() {
+  showPaymentError(msg) {
     this.modalCtrl
       .create(PaymentResultPage, {
         paymentAccepted: false,
+        error: msg, 
         cash: !this.takeAwayOpening.paySurcharge,
       })
       .present({ animate: false });

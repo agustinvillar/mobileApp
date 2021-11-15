@@ -36,8 +36,8 @@ export abstract class PayPage {
         this.viewCtrl.dismiss({ Payment: true, PaymentId: paymentId });
     }
 
-    protected async rejected() {
+    protected async rejected(message) {
         await this.loadingProvider.dismiss();
-        this.viewCtrl.dismiss({ Payment: false });
+        this.viewCtrl.dismiss({ Payment: false, message: message });
     }
 }
