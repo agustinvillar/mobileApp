@@ -35,6 +35,7 @@ export class RecommendedItemsComponent {
   @Output() recommendedLoaded = new EventEmitter<Boolean>(false);
 
   recommendedItems: Array<Item> = [];
+  public loader: boolean = false;
 
   constructor(
     public events: Events,
@@ -48,18 +49,19 @@ export class RecommendedItemsComponent {
     setTimeout(async () => {
       const user = this.userProvider.getCurrentUser();
       if (!this.stores) return;
-
-      this.recommendedItems =
-        this.stores.length > 1
-          ? await this.itemProvider.getHomeRecommended(
+      if (user && user.menooUser) {
+        this.recommendedItems =
+          this.stores.length > 1
+            ? await this.itemProvider.getHomeRecommended(
               this.userProvider.getNavigation(),
               Boolean(user.menooUser)
             )
-          : await this.itemProvider.getStoreRecommended(
+            : await this.itemProvider.getStoreRecommended(
               this.stores[0],
               this.userProvider.getNavigation()
             );
-
+      }
+      this.loader = true;
       if (this.recommendedItems && this.recommendedItems.length) this.recommendedLoaded.emit(true);
     }, 500);
   }
