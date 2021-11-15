@@ -155,7 +155,6 @@ export class LoginWithMailPage {
         this.loadingProvider.present('Ingresando...');
         this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).
         subscribe(() => {
-          console.log('login completo')
         }, error => {
           this.loadingProvider.dismiss();
           this.swalProvider.showInfo(
