@@ -193,14 +193,14 @@ export class UserProvider {
     });
   }
   
-  loginPhone(phone, password) {
+  loginPhone(phone, password, veririicateCap) {
     return Observable.create(observer => {
       this.authenticateInDotNetPhone(phone, password).then(token => {
         console.log(token);
-        this.afAuth.auth.signInWithEmailAndPassword(phone, password).then(authData => {
-          this.updateUserPosition();
-          observer.next();
+        this.afAuth.auth.signInWithPhoneNumber(phone, veririicateCap).then(authData => {
+          
         }).catch(e => {
+          console.log('Error dentro', e)
           if (e.statusText == 'Unknown Error') {
             this.analyticsProvider.logEvent('err_Login', 'USER_PROVIDER');
             this.swalProvider.showInfo(ERROR_LOGIN, 'error');
@@ -211,6 +211,7 @@ export class UserProvider {
           this.hideLoader();
         });
       }).catch(e => {
+        console.log('Error fuera', e)
         if (e.statusText == 'Unknown Error') {
           this.analyticsProvider.logEvent('err_APILogin', 'USER_PROVIDER');
           this.hideLoader();

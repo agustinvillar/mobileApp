@@ -9,7 +9,7 @@ import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
 import { SwalProvider } from '../../providers/swal/swal';
 import { Subscription } from 'rxjs';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-
+import firebase from 'firebase/app';
 
 @Component({
   selector: 'page-loginWithMail',
@@ -30,6 +30,8 @@ export class LoginWithMailPage {
   phoneInvalid: boolean = false;
 
   phoneValid = true;
+
+  recaptchaVerifier:firebase.auth.RecaptchaVerifier;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
@@ -54,6 +56,12 @@ export class LoginWithMailPage {
       });
   }
 
+  async ionViewDidEnter() {
+    this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container');
+  }
+  ionViewDidLoad() {
+    this.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container');
+  }
   
   isControlOk(name : string, typeError : string){
     let frmControl: AbstractControl = this.loginForm.get(name);
@@ -128,7 +136,7 @@ export class LoginWithMailPage {
       try {
         this.validateFormPhone();
         this.loadingProvider.present('Ingresando...');
-        this.userProvider.loginPhone(this.phone, this.passwordPhone).subscribe(authData => {
+        this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).subscribe(authData => {
         }, error => {
           this.loadingProvider.dismiss();
           this.swalProvider.showInfo(
