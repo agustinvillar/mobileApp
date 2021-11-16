@@ -22,8 +22,8 @@ export class SettingsProvider {
   private bookingTimeLimitFromNow: number;
   private defaultTAMaring: number;
   private minAllowedVersion: string
-  private surcharge : number;
-  private surchargeEnabled : boolean;
+  private surcharge: number;
+  private surchargeEnabled: boolean;
   public homeListsSubject: BehaviorSubject<HomeList[]> = new BehaviorSubject<HomeList[]>([]);
 
   constructor(
@@ -35,8 +35,10 @@ export class SettingsProvider {
 
   listenConstants() {
     this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
-      this.surcharge = res.surcharge;
-      this.surchargeEnabled = res.surchargeEnabled;
+      if (res) {
+        this.surcharge = res.surcharge;
+        this.surchargeEnabled = res.surchargeEnabled;
+      }
     });
   }
 
@@ -46,7 +48,7 @@ export class SettingsProvider {
   }) {
     try {
       let lists = await this.generalProvider.getHomeLists(data) as HomeList[];
-      for(const list of lists) {
+      for (const list of lists) {
         list.listItems = this.commonCodeProvider.getRandomItems(list.listItems, list.listItems.length);
       }
       this.homeListsSubject.next(lists);
@@ -66,15 +68,17 @@ export class SettingsProvider {
   getConstantsOnce() {
     return new Promise((resolve) => {
       this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
-        this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
-        this.defaultTAMaring = res.defaultTAMaring;
-        //DEPLOY CHANGES
-        // //toggle IOS
-        // this.minAllowedVersion = res.IOS_VERSION;
-        // //toggle HUAWEI
-        // this.minAllowedVersion = res.HUAWEI_VERSION;
-        //toggle ANDROID
-        this.minAllowedVersion = res.ANDROID_VERSION;
+        if (res) {
+          this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
+          this.defaultTAMaring = res.defaultTAMaring;
+          //DEPLOY CHANGES
+          // //toggle IOS
+          // this.minAllowedVersion = res.IOS_VERSION;
+          // //toggle HUAWEI
+          // this.minAllowedVersion = res.HUAWEI_VERSION;
+          //toggle ANDROID
+          this.minAllowedVersion = res.ANDROID_VERSION;
+        }
         resolve(null);
       });
     })
@@ -108,7 +112,7 @@ export class SettingsProvider {
 
   serverStatus() {
     this.serverStatus2().subscribe(doc => {
-      if(doc.statusMobileApp){
+      if (doc.statusMobileApp) {
         this.serverstatus = doc.statusMobileApp;
         this.events.publish('status', this.serverstatus);
       }
@@ -139,7 +143,7 @@ export class SettingsProvider {
     });
   }
 
-  getIMMAuthorization() : Promise<boolean>{
+  getIMMAuthorization(): Promise<boolean> {
     return new Promise((resolve) => {
       this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
         resolve(res.IMMAuthorizationActive);
@@ -147,7 +151,7 @@ export class SettingsProvider {
     })
   }
 
-  getAndroidVersion() : Promise<string>{
+  getAndroidVersion(): Promise<string> {
     return new Promise((resolve) => {
       this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
         resolve(res.ANDROID_VERSION);
@@ -155,7 +159,7 @@ export class SettingsProvider {
     })
   }
 
-  getIOSVersion() : Promise<string>{
+  getIOSVersion(): Promise<string> {
     return new Promise((resolve) => {
       this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
         resolve(res.IOS_VERSION);
@@ -163,9 +167,9 @@ export class SettingsProvider {
     })
   }
 
-  getCouponAsk() : Promise<boolean>{
-    return new Promise((resolve)=>{
-      this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res=>{
+  getCouponAsk(): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
         resolve(res.couponAsk);
       })
     })

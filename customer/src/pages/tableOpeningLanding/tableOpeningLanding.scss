@@ -1,11 +1,10 @@
 page-tableopeninglanding {
     ion-content {
-        background-image: url('../assets/img/table_landing_background.svg');
         background-position: right top;
         background-repeat: no-repeat;
         ion-grid {
             height: 100%;
-            padding-top: 4rem !important;
+            padding-top: 3rem !important;
         }
         .main-info-container {
             flex-grow: 0.4;
