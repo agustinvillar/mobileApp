@@ -56,26 +56,41 @@ export class RecommendedItemsComponent {
    */
   async loadRecommended() {
     if (this.recommendedItems.length > 0) return;
-    const user = this.userProvider.getCurrentUser();
     if (!this.stores) return;
+    this.recommendedItems =
+      this.stores.length > 1 ? await this.loadAllRestaurants() : await this.loadOnlyRestaurant();
+    if (this.recommendedItems && this.recommendedItems.length) this.recommendedLoaded.emit(true);
+  }
+  /**
+   * Load a recommended from each restaurant
+   * @returns 
+   */
+  async loadAllRestaurants() {
+    const user = this.userProvider.getCurrentUser();
     if (user && user.menooUser) {
-      this.recommendedItems =
-        this.stores.length > 1 ?
-          await this.itemProvider.getHomeRecommended(
-            this.userProvider.getNavigation(),
-            Boolean(user.menooUser)
-          ) :
-          await this.itemProvider.getStoreRecommended(
-            this.stores[0],
-            this.userProvider.getNavigation()
-          );
-    } else {
-      this.recommendedItems = await this.itemProvider.getHomeRecommended(
+
+      return await this.itemProvider.getHomeRecommended(
         this.userProvider.getNavigation(),
-        true
+        Boolean(user.menooUser)
+      );
+
+    } else {
+
+      return await this.itemProvider.getHomeRecommended(
+        this.userProvider.getNavigation(),
+        false
       );
     }
-    if (this.recommendedItems && this.recommendedItems.length) this.recommendedLoaded.emit(true);
+  }
+  /**
+   * Load a restaurant recommendations
+   * @returns 
+   */
+  async loadOnlyRestaurant() {
+    return await this.itemProvider.getStoreRecommended(
+      this.stores[0],
+      this.userProvider.getNavigation()
+    );
   }
   /**
    * add image class
