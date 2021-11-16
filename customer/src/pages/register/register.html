@@ -123,11 +123,6 @@
       </div>
 
       <div *ngIf="!phoneView" >
-        <ion-item no-padding>
-          <ion-label stacked><img class="img-ico" src="assets/icon/pass-form.svg" alt="">Contraseña</ion-label>
-          <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
-        </ion-item>
-        
         <ion-item no-padding>        
           <ion-label stacked><img class="img-ico" src="assets/icon/mail-form.svg" alt="">Correo electrónico</ion-label>
           <ion-input
@@ -137,8 +132,13 @@
             text-center
           ></ion-input>
         </ion-item>
+
         <p class="error-msg" *ngIf="!isControlOkPhone('email', 'required') && wasTouchedPhone('email')">El correo electrónico es requerido</p>
         <p class="error-msg" *ngIf="!isControlOkPhone('email', 'pattern') && wasTouchedPhone('email')">Ingrese un correo electrónico válido</p> 
+        <ion-item no-padding>
+          <ion-label stacked><img class="img-ico" src="assets/icon/pass-form.svg" alt="">Contraseña</ion-label>
+          <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
+        </ion-item>
       </div>
 
       <button (click)="advanceMail()" *ngIf="loginChangeStatus" class="login-button signIn-button-form" ion-button block margin-bottom>

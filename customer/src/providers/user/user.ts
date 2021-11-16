@@ -234,14 +234,15 @@ export class UserProvider {
    */
   async showVerification() {
       const alert = await this.alertController.create({
-          title: 'Ingresa el código de verificación',
+          title: '<h1>Congratulations!</h1>',
+          message: '<p class="alert-text-title">Ingrese el código de <br> confirmación.</p>',
           inputs: [{
               name: 'otp',
               type: 'text',
-              placeholder: 'Ingresa tu código',
+              placeholder: 'Código de 6 dígitos',
           }],
           buttons: [{
-              text: 'Enviar',
+              text: 'Siguiente',
               handler: (res) => {
                   if (res && res.otp) {
                       this.enterVerificationCode(res.otp).then(
