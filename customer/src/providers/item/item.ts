@@ -252,7 +252,7 @@ export class ItemProvider {
       const params = new HttpParams()
       .set("navigation", view)
       .set("menooUser", menooUser.toString());
-      return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
+      return this.http.get<Array<Item>>(url, { headers, params }).toPromise() || [];
     } catch(err) {
       this.analyticsProvider.logEvent('err_APIgetHomeRecommended', 'ITEM_PROVIDER');
       const error: ErrorLog = {
@@ -275,7 +275,7 @@ export class ItemProvider {
       const params = new HttpParams()
       .set("navigation", view)
       .set("storeId", store.id);
-      return this.http.get<Array<Item>>(url, { headers, params }).toPromise();
+      return this.http.get<Array<Item>>(url, { headers, params }).toPromise() || [];
     } catch(err) {
       this.analyticsProvider.logEvent('err_APIgetStoreRecommended', 'ITEM_PROVIDER');
       const error: ErrorLog = {
