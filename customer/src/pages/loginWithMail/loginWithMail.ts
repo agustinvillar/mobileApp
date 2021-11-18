@@ -182,7 +182,6 @@ export class LoginWithMailPage {
 
   phoneChange(){
     this.phoneInvalid = !this.phoneInvalid;
-    console.log(this.phoneInvalid)
   }
 
   disableLogin() {

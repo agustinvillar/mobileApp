@@ -163,7 +163,6 @@ export class RegisterPage {
   // register and go to home page
   register() {
     if (this.loginChangeStatus) {
-      console.log('registro', this.registerForm.value)
       try {
         this.validateForm();
       } catch (error) {
@@ -208,7 +207,6 @@ export class RegisterPage {
            , 'error');
       });
     }else{
-      console.log('registro', this.registerFormPhone.value)
       try {
         this.validateFormPhone();
       } catch (error) {
@@ -219,8 +217,7 @@ export class RegisterPage {
   
       this.loadingProvider.present('Cargando...');
       this.userProvider.isRegistering = true;
-      this.userProvider.registerDotNetPhone(this.phone, this.emailPhone,this.passwordPhone).then(token => {
-        console.log(token);
+      this.userProvider.registerDotNetPhone(this.phone, this.emailPhone,this.passwordPhone).then(() => {
         this.afAuth.auth.signInWithPhoneNumber(this.phone, this.recaptchaVerifier).then(authData => {
           this.loadingProvider.dismiss();
           // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');

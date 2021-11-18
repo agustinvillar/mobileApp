@@ -356,7 +356,6 @@ export class UserProvider {
           "PhoneNumber": phone,
           "Password": password,
       };
-      console.log(body)
       return this.http.post<any> (url, body, options).toPromise();
   }
   /**

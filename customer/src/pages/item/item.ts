@@ -504,8 +504,6 @@ export class ItemPage {
   }
 
   addOption(opt, option) {
-    console.log(option.selectedSoFar);
-    console.log(option.maxNumQty);
     if (this.canAddOption(opt, option)) {
       opt.qty++;
       option.selectedSoFar++;

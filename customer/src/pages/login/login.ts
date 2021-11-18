@@ -33,7 +33,6 @@ export class LoginPage {
 
   register() {
     this.nav.push(RegisterPage);
-    console.log('entrando')
   }
 
   loginWithMail() {
