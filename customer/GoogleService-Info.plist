@@ -2,12 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AD_UNIT_ID_FOR_BANNER_TEST</key>
+	<string>ca-app-pub-3940256099942544/2934735716</string>
+	<key>AD_UNIT_ID_FOR_INTERSTITIAL_TEST</key>
+	<string>ca-app-pub-3940256099942544/4411468910</string>
 	<key>CLIENT_ID</key>
-	<string>713407117701-ncr2vmtngf1g6q8dsb6sdmj92lpojr85.apps.googleusercontent.com</string>
+	<string>713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.713407117701-ncr2vmtngf1g6q8dsb6sdmj92lpojr85</string>
-	<key>ANDROID_CLIENT_ID</key>
-	<string>713407117701-1j3gp44mlulo5fki2ph2c81t5h7jreq3.apps.googleusercontent.com</string>
+	<string>com.googleusercontent.apps.713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b</string>
 	<key>API_KEY</key>
 	<string>AIzaSyDGYfsP4lPCb-VlozhX-hVLSz_ixB67Dqc</string>
 	<key>GCM_SENDER_ID</key>
@@ -21,11 +23,11 @@
 	<key>STORAGE_BUCKET</key>
 	<string>comemosya.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
-	<false></false>
+	<true></true>
 	<key>IS_ANALYTICS_ENABLED</key>
 	<false></false>
 	<key>IS_APPINVITE_ENABLED</key>
-	<true></true>
+	<false></false>
 	<key>IS_GCM_ENABLED</key>
 	<true></true>
 	<key>IS_SIGNIN_ENABLED</key>
