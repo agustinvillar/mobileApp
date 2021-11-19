@@ -360,7 +360,7 @@
    </ion-grid>
 </ion-content>
 <ion-footer>
-   <button [disabled]="!this.cards && this.cards.length == 0 && payMethod == payMethods.TARJETA" (click)="closeTable()"
+   <button [disabled]="!this.cards || ( this.cards.length == 0 && this.payMethod == this.payMethods.TARJETA )" (click)="closeTable()"
       ion-button block>
       confirmar pedido
       <span *ngIf="totalToPay > 0" class="button-total">
