@@ -1,6 +1,6 @@
 import { NewCategory } from '../../models/newCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, MenuController, Platform, NavParams, Keyboard } from 'ionic-angular';
+import { NavController, ModalController, AlertController, MenuController, Platform, NavParams, Keyboard, ModalCmp, App } from 'ionic-angular';
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
@@ -82,6 +82,8 @@ export class HomePage {
   eating: any;
   staturord: any;
   tA: TakeAwayOpening;
+  swalInprogress: boolean = false;
+  blockBook: boolean;
 
   storesInList: Store[];
   filteredStoreList: Store[];
@@ -202,14 +204,32 @@ export class HomePage {
 
 
   constructor(
-    public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
-    public modalCtrl: ModalController, public userProvider: UserProvider, public tableProvider: TableProvider,
-    public events: Events, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
-    public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider,
-    public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider, public geolocation: Geolocation, public navParams: NavParams,
-    private analyticsProvider: AnalyticsProvider, private keyboard: Keyboard, private offerCuponProvider: OfferCuponProvider
+    private app: App,
+    public nav: NavController, 
+    public storeProvider: StoreProvider, 
+    public categoryProvider: CategoryProvider,
+    public modalCtrl: ModalController, 
+    public userProvider: UserProvider, 
+    public tableProvider: TableProvider,
+    public events: Events, 
+    public loadingProvider: LoadingProvider, 
+    public menuCtrl: MenuController,
+    public alertCtrl: AlertController, 
+    public commonCodeProvider: CommonCodeProvider, 
+    public orderProvider: OrderProvider,
+    public itemProvider: ItemProvider, 
+    public bookingProvider: BookingProvider, 
+    private generalProvider: GeneralProvider,
+    public settingsProvider: SettingsProvider, 
+    public platform: Platform, 
+    public navCtrl: NavController, 
+    private swalProvider: SwalProvider,
+    public cartProvider: CartProvider, 
+    public geolocation: Geolocation, 
+    public navParams: NavParams,
+    private analyticsProvider: AnalyticsProvider, 
+    private keyboard: Keyboard, 
+    private offerCuponProvider: OfferCuponProvider
   ) { 
     this.viewType = this.userProvider.getNavigation();
   }
@@ -268,6 +288,7 @@ export class HomePage {
 
   async ionViewWillEnter() {
     this.showLoader();
+    this.checkBook();
 
     this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
     this.loaderDelay = false;
@@ -1413,6 +1434,46 @@ export class HomePage {
         }
       }
     }
+  }
+
+  async checkBook() {
+    this.hideLoader();
+    let book = this.bookingProvider.bookingCloseToNow;
+    new Promise<null>(resolve => {
+      if (
+        book &&
+        !this.tableProvider.getCurrentTableOpening() &&
+        !this.swalInprogress && this.navCtrl.getActive().component !== ModalJoinTablePage 
+      ) {
+        this.swalInprogress = true;
+        this.blockBook = true;
+        setTimeout(() => {
+          this.swalProvider.showGeneric({
+            title: `reserva próxima`,
+            lines: [`¿deseas abrir una mesa?`],
+            type: 'info',
+            options: {
+              'showCancelButton': true,
+              'confirmButtonText': 'abrir mesa',
+              'cancelButtonText': 'volver'
+            }
+          }).then(swal => {
+            if (swal.value) {
+              let component = this.app.getActiveNav().getActive().component;
+              if (component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+              if (!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage) {
+                this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
+              }
+            }
+            this.swalInprogress = false;
+            resolve(null);
+          })
+        }, 100);
+      } else {
+        resolve(null);
+      }
+    })
+
   }
 
   addOrderBook(book) {

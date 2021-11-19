@@ -16,6 +16,9 @@ export class CreditCardProvider {
       if (type.toLocaleLowerCase().replace(/\s+/g, '').includes('mastercard')) {
           image = 'mastercard.svg';
       }
+      if (type.toLocaleLowerCase().replace(/\s+/g, '').includes('master')) {
+          image = 'mastercard.svg';
+      }
       if (type.toLocaleLowerCase().replace(/\s+/g, '').includes('visa')) {
           image = 'visa.svg';
       }
