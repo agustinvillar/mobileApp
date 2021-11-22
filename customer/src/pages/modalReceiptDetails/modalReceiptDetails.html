@@ -144,8 +144,8 @@
                   -{{ opening.discountAmmount | currency:'USD':'symbol':'1.0' }}
                </ion-col>
             </ion-row>
-            <ion-row *ngFor="let discount of myPayment.discounts">
-               <ion-col>{{ discount.name }}:</ion-col>
+            <ion-row *ngFor="let discount of discounts">
+               <ion-col >{{ discount.name }}:</ion-col>
                <ion-col class="unset-grow">-{{ discount.amount | currency:'USD':'symbol':'1.0' }}</ion-col>
             </ion-row>
             <ion-row class="total-row">
