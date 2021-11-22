@@ -60,8 +60,6 @@ export class PayMercadoPagoPage extends PayPage {
             `service=${this.service}&entityId=${this.entityId}&` +
             `discountAmount=${this.discountAmount}${offerCuponIds}`;
 
-            console.log(url);
-
           const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
           const browser = this.iab.create(url, '_blank', options);
 
@@ -78,10 +76,7 @@ export class PayMercadoPagoPage extends PayPage {
             }, 300);
           });
 
-          console.log(reference);
-
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
-            console.log(pay);
            
             if (pay.status == PaymentStatus.APPROVED) {
               this.analyticsProvider.logEvent('mn_mercadopago_pay', 'PAY_MERCADO_PAGO');
