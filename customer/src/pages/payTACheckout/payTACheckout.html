@@ -234,7 +234,7 @@
    </ion-grid>
 </ion-content>
 <ion-footer>
-   <button [disabled]="!this.cards && this.cards.length == 0 && payMethod == payMethods.TARJETA" (click)="finishTA()"
+   <button [disabled]="!this.cards || ( this.cards.length == 0 && this.payMethod == this.payMethods.TARJETA )" (click)="finishTA()"
       ion-button block>
       confirmar pedido
       <span *ngIf="takeAwayOpening.paySurcharge" class="button-total">
