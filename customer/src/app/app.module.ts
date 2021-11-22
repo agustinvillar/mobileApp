@@ -141,6 +141,7 @@ import { GooglePlus } from '@ionic-native/google-plus';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
@@ -156,6 +157,7 @@ import { PrintProvider } from '../providers/print/print';
 import { PricesProvider } from '../providers/prices/prices';
 import { CreditCardProvider } from '../providers/creditCards/creditCards';
 import { firebaseConfig } from '../providers/constants';
+
 
 @NgModule({
   declarations: [
@@ -347,6 +349,7 @@ import { firebaseConfig } from '../providers/constants';
     Diagnostic,
     PhotoViewer,
     SplashScreen,
+    FirebaseAnalytics,
     Device,
     Network,
     Geolocation,
