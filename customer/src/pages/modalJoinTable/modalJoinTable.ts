@@ -12,14 +12,12 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { User } from '../../models/user';
 import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { HelpPage } from '../help/help';
-import { EnterCodePage } from '../enterCode/enterCode';
 import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND, ERROR_STORE_IS_EDITING, ERROR_MARKET_CLOSED, ERROR_STORE_UNAVAILABLE, ERROR_TRY_AGAIN, ERROR_INVALID_CODE_NOT_EXISTS } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { HomePage } from '../home/home';
-import { QR_ACTION_OPEN_TABLE, QR_ACTION_JOIN_TABLE, QR_ACTION_TAKE_AWAY_ON_DEMAND, QR_ACTION_MARKET_PLACE, QR_ACTION_BOOKING } from '../../providers/constants';
+import { QR_ACTION_OPEN_TABLE, QR_ACTION_JOIN_TABLE, QR_ACTION_TAKE_AWAY_ON_DEMAND, QR_ACTION_MARKET_PLACE, QR_ACTION_BOOKING, SEMI_BORDER_BOX_IMG } from '../../providers/constants';
 import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
@@ -38,16 +36,34 @@ export class ModalJoinTablePage {
     tableOpeningFamily: TableOpeningFamily;
     preSelectedStore: string;
     booking: Bookings;
+
+    /**
+   * Define img qr
+   */
+    readonly SEMI_BORDER_BOX_IMG: string = SEMI_BORDER_BOX_IMG;
+
     constructor(
-        public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController,
-        public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform,
-        public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider,
-        public userProvider: UserProvider, private generalProvider: GeneralProvider,
-        public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
-        public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider,
-        public appCtrl: App, private analyticsProvider: AnalyticsProvider,
+        public viewCtrl: ViewController,
+        public modalCtrl: ModalController,
+        public navCtrl: NavController,
+        public loadingProvider: LoadingProvider,
+        public tableProvider: TableProvider,
+        public platform: Platform,
+        public alertCtrl: AlertController,
+        public events: Events,
+        private swalProvider: SwalProvider,
+        public userProvider: UserProvider,
+        private generalProvider: GeneralProvider,
+        public storeProvider: StoreProvider,
+        public commonCodeProvider: CommonCodeProvider,
+        public menuCtrl: MenuController,
+        public navParams: NavParams,
+        public bookingProvider: BookingProvider,
+        public appCtrl: App,
+        private analyticsProvider: AnalyticsProvider,
         public logProvider: LogProvider
-    ) {
+    ) { 
+        this.loadingProvider.present();
         this.userProvider.getCurrent().take(1).subscribe(usu => {
             this.user = usu;
         });
@@ -76,14 +92,22 @@ export class ModalJoinTablePage {
             this.clickedScanCode = false;
             this.clickedInputCode = false;
         });
+        this.scanQR();
     }
     ionViewDidEnter() {
         this.menuCtrl.enable(true);
     }
+    /**
+     * Show Loader
+     */
     showOpenLoader() {
         this.loadingProvider.present('Procesando código...');
     }
+    /**
+     * Open QR Scanner
+     */
     scanQR() {
+        this.loadingProvider.dismiss();
         this.analyticsProvider.logEvent('mn_scanQR', 'MODAL_JOIN_TABLE');
         if (!this.clickedScanCode) {
             this.clickedScanCode = true;
@@ -91,9 +115,20 @@ export class ModalJoinTablePage {
         let modal = this.modalCtrl.create(QrScannerPage, {}, {
             cssClass: "display-block"
         });
-        modal.onDidDismiss(data => this.processQR(data));
+        modal.onDidDismiss(data => {
+            if (data == "") {
+                this.dismiss();
+            } else {
+                this.processQR(data)
+            }
+        });
         modal.present();
     }
+    /**
+     * process QR
+     * @param data 
+     * @returns 
+     */
     processQR(data) {
         if (!data) {
             return this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
@@ -120,6 +155,11 @@ export class ModalJoinTablePage {
             });
         }
     }
+    /**
+     * Open scanned table
+     * @param table 
+     * @param time 
+     */
     async openTable(table, time) {
         try {
             const store: Store = await this.storeProvider.getStoreById(table.storeId);
@@ -176,6 +216,12 @@ export class ModalJoinTablePage {
             this.swalProvider.showInfo(err, 'error');
         }
     }
+    /**
+     * Check if the table has already been scanned
+     * @param tableOpening 
+     * @param store 
+     * @returns 
+     */
     async checkWaiterToAssign(tableOpening, store) {
         let currentTime = this.generalProvider.getCalculatedTime();
         let openingDayOfWeek = currentTime.day();
@@ -201,6 +247,12 @@ export class ModalJoinTablePage {
         }
         return null;
     }
+    /**
+     * Get data store open
+     * @param store 
+     * @param time 
+     * @returns 
+     */
     getIfOpen(store: Store, time) {
         let result = this.commonCodeProvider.storeIsOpen(store, time);
         return result && result.closes && result.closes.isAfter(time)
@@ -213,18 +265,19 @@ export class ModalJoinTablePage {
             (1 - c((lon2 - lon1) * p)) / 2;
         return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
     }
-    enterCode() {
-        this.analyticsProvider.logEvent('mn_joinTable', 'MODAL_JOIN_TABLE');
-        this.navCtrl.push(EnterCodePage);
-    }
-    goToFAQ() {
-        this.navCtrl.push(HelpPage);
-    }
+    /**
+     * hide preloader
+     */
     hideLoader() {
         this.loadingProvider.dismiss();
     }
+    /**
+     * hide page
+     */
     dismiss() {
+        this.loadingProvider.present();
         this.viewCtrl.dismiss();
+        this.loadingProvider.dismiss()
         this.events.unsubscribe('foundTableToOpenQR');
         this.events.unsubscribe('dismissJoinTable');
     }
@@ -248,11 +301,10 @@ export class ModalJoinTablePage {
                             if (data) {
                                 this.analyticsProvider.logEvent('mn_openTable', 'MODAL_JOIN_TABLE');
                                 this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-                            }else{
+                            } else {
                                 this.hideLoader();
                             }
                         });
-
                     } else {
                         this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
                     }
@@ -272,7 +324,7 @@ export class ModalJoinTablePage {
                                     if (data) {
                                         this.analyticsProvider.logEvent('mn_openTable', 'MODAL_JOIN_TABLE');
                                         this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-                                    }else{
+                                    } else {
                                         this.hideLoader();
                                     }
                                 });
@@ -379,18 +431,10 @@ export class ModalJoinTablePage {
      */
     async restoChargeCutlery(store: Store) {
         if (store.culteryPrice) {
-            const swal = await this.swalProvider.showGeneric({
-                title: `¡El restaurante cobra por cubiertos!`,
-                lines: [
-                    `El costo por cubierto en este restaurante es de $ ${store.culteryPrice}`,
-                ],
-                type: 'warning',
-                options: {
-                    showCancelButton: false,
-                    confirmButtonText: 'aceptar',
-                },
-            });
-            if (!swal.value) return false;
+            const swal = await this.swalProvider.showCutlery(store.culteryPrice);
+            if (!swal.value) {
+                return false
+            };
         }
         return true;
     }

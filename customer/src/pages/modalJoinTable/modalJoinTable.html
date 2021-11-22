@@ -1,35 +1,4 @@
-<ion-header no-border class="no-border-header">
-  <ion-navbar color="white" hideBackButton mode="ios">
-    <ion-title>escanea tu código</ion-title>   
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <img src="assets/icon/close_icon.svg"/>
-      </button>
-    </ion-buttons>
-  </ion-navbar>
-</ion-header>
-
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-grid>
-    <ion-row class="img-row">
-      <ion-col>
-        <img src="assets/img/join_table_img.svg">
-      </ion-col>
-    </ion-row>
-
-    <ion-row class="text-row">
-      <ion-col>
-        <p>¡Descubre todo lo que puedes hacer a través de Menoo simplemente escaneando un código!</p>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
   
-  <ion-row class="footer-fixed" text-center>
-    <ion-col class="link">      
-      <span (tap)="goToFAQ()" tappable>¿cómo abrir una mesa?</span>      
-    </ion-col>
-    <button ion-button outline block color="primary" (click)="enterCode()">¿Tienes un código?</button>
-    <button ion-button block color="primary" (click)="scanQR()">escanea el QR</button>
-  </ion-row>
 </ion-content>

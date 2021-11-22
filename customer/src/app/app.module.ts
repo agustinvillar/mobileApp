@@ -112,7 +112,6 @@ import { ExtrasPage } from '../pages/extras/extras';
 import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
-import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
 import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
 import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
@@ -218,7 +217,6 @@ import { firebaseConfig } from '../providers/constants';
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage,
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
@@ -325,7 +323,6 @@ import { firebaseConfig } from '../providers/constants';
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage,
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,

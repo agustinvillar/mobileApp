@@ -906,7 +906,7 @@ ion-segment {
 
       .button-inner {
         flex-direction: column;
-
+        text-transform: capitalize;
         .promo-text {
           text-transform: none;
           font-weight: normal;
@@ -1236,8 +1236,8 @@ ion-segment {
 
     button {
       width: 75%;
-      font-family: Isidora;
-      text-transform: lowercase;
+      font-family: 'Poppins-Regular';
+      text-transform: capitalize;
       font-size: 2rem !important;
       font-weight: 600;
       border-radius: 35px !important;
@@ -1265,6 +1265,10 @@ ion-segment {
       box-shadow: none;
     }
   }
+}
+
+.swal2-modal .swal-icon-as-title span{
+  font-family: 'Poppins-SemiBold'!important;
 }
 
 .swal-auto-width {
@@ -1504,6 +1508,10 @@ ion-footer {
     }
   }
 }
+ion-app.qrScannerPage .app-root,
+ion-app.qrScannerPage ion-modal {
+  display: none;
+}
 
 ion-app.qrScannerPage .app-root,
 ion-app.qrScannerPage ion-modal {
@@ -1515,6 +1523,8 @@ ion-app.qrScannerPage ion-content,
 ion-app.qrScannerPage .nav-decor {
   background: transparent none !important;
 }
+
+
 
 .display-block {
   display: block !important;

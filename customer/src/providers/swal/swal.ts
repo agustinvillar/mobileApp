@@ -347,6 +347,24 @@ export class SwalProvider {
     });
   }
 
+
+  async showCutlery(price) {
+    return Swal.fire({
+      html: this.getCardWarningHtml({
+        icon: 'add-card-error',
+        title: 'Este restaurante cobra por cubiertos',
+        lines: [
+          {
+            text: `El costo por cubierto en este restaurante es de <span>$${price}</span>`,
+            style: 'normal',
+          },
+        ],
+      }),
+      showConfirmButton: true,
+      confirmButtonText: 'Entendido',
+    });
+  }
+
   showStoreInfo(store: Store, openText: string) {
     return this.show(this.getStoreInfoHtml(store, openText), {
       customClass: 'swal-bottom',
