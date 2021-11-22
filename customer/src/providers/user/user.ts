@@ -235,6 +235,7 @@ export class UserProvider {
   async showVerification() {
       const alert = await this.alertController.create({
           title: '<h1>Congratulations!</h1>',
+          cssClass: 'alert-login-new',
           message: '<p class="alert-text-title">Ingrese el código de <br> confirmación.</p>',
           inputs: [{
               name: 'otp',
