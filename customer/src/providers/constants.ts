@@ -56,6 +56,7 @@ export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
 export const HTTP_RESPONSE_401 = 401;
 export const DISTANCE_ERROR = 0.05;
+export const ALLOWED_KM_DISTANCE = 5; //km
 export const RETRY_ACCOUNT_VERIFICATION = 10;
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;

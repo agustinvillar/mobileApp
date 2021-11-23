@@ -176,6 +176,29 @@ export class CommonCodeProvider {
 
     return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
   }
+  /**
+   * get kilometros by lat and long
+   * @param lat1 
+   * @param lon1 
+   * @param lat2 
+   * @param lon2 
+   * @returns 
+   */
+  getKilometros (lat1, lon1, lat2, lon2) {
+    var R = 6378.137; //Radio de la tierra en km
+    var dLat = this.rad(lat2 - lat1);
+    var dLong = this.rad(lon2 - lon1);
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(this.rad(lat1)) * Math.cos(this.rad(lat2)) * Math.sin(dLong / 2) * Math.sin(dLong / 2);
+    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    var d = R * c;
+    return d.toFixed(3); //Retorna tres decimales
+  }
+  /**
+   * caculate radio
+   * @param x 
+   * @returns 
+   */
+  rad (x) { return x * Math.PI / 180; }
 
   financial(x) {
     return Number.parseFloat(x).toFixed(2);

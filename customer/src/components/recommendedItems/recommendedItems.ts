@@ -44,11 +44,15 @@ export class RecommendedItemsComponent {
 
 
   ngOnInit() {
-    let interval = setTimeout(async () => {
-      await this.loadRecommended();
+    if (this.stores.length > 0 && this.recommendedItems.length > 0) {
+      let interval = setTimeout(async () => {
+        await this.loadRecommended();
+        this.loader = true;
+        clearTimeout(interval);
+      }, 500);
+    }else{
       this.loader = true;
-      clearTimeout(interval);
-    }, 500);
+    }
   }
   /**
    * Load recommended restaurants
