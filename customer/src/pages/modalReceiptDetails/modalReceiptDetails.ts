@@ -8,6 +8,7 @@ import { Screenshot } from '@ionic-native/screenshot';
 import { OfferCupon } from '../../models/offerCupon';
 import { TableProvider } from '../../providers/table/table';
 import { PricesProvider } from '../../providers/prices/prices';
+import { DiscountType } from '../../providers/API/model/PaymentForEmail';
 
 
 
@@ -56,7 +57,7 @@ export class ModalReceiptDetailsPage {
 
     this.datePayment = moment(this.myPayment.paymentDate);
     this.discounts = this.myPayment.discounts.filter(item=>{
-      if(this.myPayment.paymentType =="POS" && item.name=="Descuento IVA"){
+      if(this.myPayment.paymentType == Enums.PaymentType.POS && item.type==DiscountType.IVA){
         return false;
       }else{
         return item;
