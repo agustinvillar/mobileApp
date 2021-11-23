@@ -57,7 +57,10 @@ export class ModalReceiptDetailsPage {
 
     this.datePayment = moment(this.myPayment.paymentDate);
     this.discounts = this.myPayment.discounts.filter(item=>{
-      if(this.myPayment.paymentType == Enums.PaymentType.POS && item.type==DiscountType.IVA){
+      if(
+        (this.myPayment.paymentType == Enums.PaymentType.POS && item.type==DiscountType.IVA) ||
+        (this.myPayment.paymentType == Enums.PaymentType.EFECTIVO && item.type==DiscountType.IVA)
+        ){
         return false;
       }else{
         return item;
