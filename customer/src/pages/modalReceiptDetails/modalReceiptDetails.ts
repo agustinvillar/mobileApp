@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { NavParams, ModalController, Platform, ViewController } from 'ionic-angular';
-import { Payment } from "../../models/payment";
+import { Discount, Payment } from "../../models/payment";
 import * as moment from 'moment';
 import * as Enums from '../../providers/enums';
 import { ModalShareReceiptPage } from '../modal-share-receipt/modal-share-receipt';
@@ -22,6 +22,7 @@ export class ModalReceiptDetailsPage {
   isTableOpening: boolean;
   offerCoupon: OfferCupon;
   datePayment: moment.Moment;
+  discounts: Discount[] = [];
   subtotal: number =0;
   total: number=0;
 
@@ -52,7 +53,15 @@ export class ModalReceiptDetailsPage {
       this.total = this.myPayment.totalToPay;
       this.isTableOpening = false;
     }
+
     this.datePayment = moment(this.myPayment.paymentDate);
+    this.discounts = this.myPayment.discounts.filter(item=>{
+      if(this.myPayment.paymentType =="POS" && item.name=="Descuento IVA"){
+        return false;
+      }else{
+        return item;
+      }
+    }) || [];
   }
 
   ionViewWillEnter() {
