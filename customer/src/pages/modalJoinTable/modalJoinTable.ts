@@ -24,7 +24,6 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 
-
 @Component({
     selector: 'page-modalJoinTable',
     templateUrl: 'modalJoinTable.html',
@@ -36,12 +35,10 @@ export class ModalJoinTablePage {
     tableOpeningFamily: TableOpeningFamily;
     preSelectedStore: string;
     booking: Bookings;
-
     /**
-   * Define img qr
-   */
+     * Define img qr
+     */
     readonly SEMI_BORDER_BOX_IMG: string = SEMI_BORDER_BOX_IMG;
-
     constructor(
         public viewCtrl: ViewController,
         public modalCtrl: ModalController,
@@ -62,7 +59,7 @@ export class ModalJoinTablePage {
         public appCtrl: App,
         private analyticsProvider: AnalyticsProvider,
         public logProvider: LogProvider
-    ) { 
+    ) {
         this.loadingProvider.present();
         this.userProvider.getCurrent().take(1).subscribe(usu => {
             this.user = usu;
@@ -226,7 +223,7 @@ export class ModalJoinTablePage {
         let currentTime = this.generalProvider.getCalculatedTime();
         let openingDayOfWeek = currentTime.day();
         let currentTimeFormat = currentTime.format('HH:mm');
-        let waiters: Array<User> = await this.userProvider.getWaitersOnce(store.id);
+        let waiters: Array < User > = await this.userProvider.getWaitersOnce(store.id);
         if (waiters && waiters.length) {
             for (let waiter of waiters) {
                 if (waiter.waiterShiftsDays && waiter.waiterShiftsDays.length) {
@@ -287,7 +284,7 @@ export class ModalJoinTablePage {
      * @returns 
      */
     async evaluateQRCode(code) {
-        return new Promise<any>((resolve, reject) => {
+        return new Promise < any > ((resolve, reject) => {
             let removeLink = code.split("?")
             let codeAction = removeLink[1].split("-");
             let codeDecoded;
@@ -306,11 +303,14 @@ export class ModalJoinTablePage {
                             }
                         });
                     } else {
+                        this.hideLoader();
                         this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
                     }
                     this.viewCtrl.dismiss();
                 }).catch(() => {
                     this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
+                    this.hideLoader();
+                    this.viewCtrl.dismiss();
                 });
             } else {
                 switch (Number(codeAction[0])) {
@@ -332,10 +332,11 @@ export class ModalJoinTablePage {
                                 this.hideLoader();
                                 this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
                             }
+                            this.viewCtrl.dismiss();
                         }).catch(err => {
-                            this.analyticsProvider.logEvent('err_errorOpenTableByQRCode', 'MODAL_JOIN_TABLE');
                             this.hideLoader();
                             this.swalProvider.showInfo(err, 'error');
+                            this.viewCtrl.dismiss();
                         });
                         break;
                     }
@@ -349,6 +350,7 @@ export class ModalJoinTablePage {
                             reject(err);
                         });
                         this.hideLoader();
+                        this.viewCtrl.dismiss();
                         break;
                     }
                     case QR_ACTION_TAKE_AWAY_ON_DEMAND: {
@@ -369,6 +371,7 @@ export class ModalJoinTablePage {
                             this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
                         }
                         this.hideLoader();
+                        this.viewCtrl.dismiss();
                         break;
                     }
                     case QR_ACTION_MARKET_PLACE: {
@@ -387,17 +390,20 @@ export class ModalJoinTablePage {
                             this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
                         }
                         this.hideLoader();
+                        this.viewCtrl.dismiss();
                         break;
                     }
                     case QR_ACTION_BOOKING: {
                         //DO SOMETHING HERE
                         this.hideLoader();
+                        this.viewCtrl.dismiss();
                         resolve(null);
                         break;
                     }
                     default: {
                         this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
                         this.hideLoader();
+                        this.viewCtrl.dismiss();
                     }
                 }
             }
