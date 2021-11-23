@@ -24,8 +24,9 @@ export class AnalyticsProvider {
    * @param pageName 
    */
   logEvent(action, pageName) {
-    if (BUILD_TYPE == 'PRODUCTION' && this.platform.is('cordova')) {
-      this.firebase.logEvent(action, { page: pageName })
+    if (this.platform.is('cordova')) {
+      this.firebase.logEvent(action, { content_type : "page_view" ,  item_id : pageName });
     }
+  
   }
 }
