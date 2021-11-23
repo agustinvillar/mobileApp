@@ -351,7 +351,7 @@ export class SwalProvider {
   async showCutlery(price) {
     return Swal.fire({
       html: this.getCardWarningHtml({
-        icon: 'add-card-error',
+        icon: 'cubiertos_icon',
         title: 'Este restaurante cobra por cubiertos',
         lines: [
           {
