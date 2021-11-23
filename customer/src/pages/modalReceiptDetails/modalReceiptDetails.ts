@@ -10,8 +10,6 @@ import { TableProvider } from '../../providers/table/table';
 import { PricesProvider } from '../../providers/prices/prices';
 import { DiscountType } from '../../providers/API/model/PaymentForEmail';
 
-
-
 @Component({
   selector: 'page-modalReceiptDetails',
   templateUrl: 'modalReceiptDetails.html',
@@ -24,9 +22,8 @@ export class ModalReceiptDetailsPage {
   offerCoupon: OfferCupon;
   datePayment: moment.Moment;
   discounts: Discount[] = [];
-  subtotal: number =0;
-  total: number=0;
-
+  subtotal: number = 0;
+  total: number = 0;
   constructor(
     public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,
     public tableProvider: TableProvider, public platform: Platform, public viewCtrl: ViewController,
@@ -34,10 +31,9 @@ export class ModalReceiptDetailsPage {
   ) {
     this.myPayment = this.navParams.get('payment');
     if (this.myPayment.tableOpening) {
-      this.opening = this.myPayment.tableOpening;     
-      this.subtotal= this.opening.subTotal ? this.opening.subTotal : this.tableProvider.getItemsAmount(this.opening);
+      this.opening = this.myPayment.tableOpening;
+      this.subtotal = this.opening.subTotal ? this.opening.subTotal : this.tableProvider.getItemsAmount(this.opening);
       this.isTableOpening = true;
-
       if (!this.opening.payingForAll) {
         this.offerCoupon = this.opening.offerCupon;
       } else {
@@ -45,66 +41,60 @@ export class ModalReceiptDetailsPage {
           this.offerCoupon = tableFamily.offerCupon;
           this.opening.discountAmmount = tableFamily.discountAmmount;
         });
-      }      
+      }
       this.total = this.opening.totalPaidByClient || this.opening.totalToPay;
     } else {
       this.opening = this.myPayment.taOpening;
-      this.subtotal= this.opening.subTotal ? this.opening.subTotal : this.tableProvider.getItemsAmount(this.opening);
+      this.subtotal = this.opening.subTotal ? this.opening.subTotal : this.tableProvider.getItemsAmount(this.opening);
       this.offerCoupon = this.opening.offerCupon;
       this.total = this.myPayment.totalToPay;
       this.isTableOpening = false;
     }
-
     this.datePayment = moment(this.myPayment.paymentDate);
-    this.discounts = this.myPayment.discounts.filter(item=>{
-      if(
-        (this.myPayment.paymentType == Enums.PaymentType.POS && item.type==DiscountType.IVA) ||
-        (this.myPayment.paymentType == Enums.PaymentType.EFECTIVO && item.type==DiscountType.IVA)
-        ){
+    /**
+     * filter discounts and remove if it is POS/CASH with VAT 
+     */
+    this.discounts = this.myPayment.discounts.filter(item => {
+      if ((this.myPayment.paymentType == Enums.PaymentType.POS && item.type == DiscountType.IVA) ||
+        (this.myPayment.paymentType == Enums.PaymentType.EFECTIVO && item.type == DiscountType.IVA)) {
         return false;
-      }else{
+      } else {
         return item;
       }
     }) || [];
   }
-
   ionViewWillEnter() {
     this.platformOnDismiss();
   }
-
   joinOptions(options) {
     return options.map(option => {
-     return option.qty>1?option.name + " x "+option.qty:option.name
+      return option.qty > 1 ? option.name + " x " + option.qty : option.name
     }).join(", ");
   }
-
   getDate() {
     return this.datePayment.format("DD/MM/YYYY");
   }
   getTime() {
     return this.datePayment.format("HH:mm:ss");
   }
-
   shareReceipt() {
     this.screenshot.URI(80).then(photo => {
       let modal = this.modalCtrl.create(
-        ModalShareReceiptPage,
-        { photoShare: photo },
-        { cssClass: "modal-auto-height" }
+        ModalShareReceiptPage, {
+        photoShare: photo
+      }, {
+        cssClass: "modal-auto-height"
+      }
       );
-      modal.onDidDismiss(()=>{
+      modal.onDidDismiss(() => {
         this.platformOnDismiss();
       })
       modal.present();
     })
   }
-
-  platformOnDismiss(){
+  platformOnDismiss() {
     this.platform.registerBackButtonAction(() => {
       this.viewCtrl.dismiss();
     });
   }
-
-
-
 }
