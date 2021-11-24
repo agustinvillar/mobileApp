@@ -459,7 +459,6 @@ export class PaymentProvider {
                       this.events.publish('user:logout');
                   };
               });
-              cards = this.setRequiresCVV(cards);
           } else {
               this.currentStoreId = null;
               this.currentProvider = PAYMENT_PROVIDER.MERCADO_PAGO;
@@ -580,17 +579,5 @@ export class PaymentProvider {
           return this.http.post<any>(url, codes, options).toPromise();
       });
   }
-  /**
-   * Update the RequireCVV item to false when the card is from GEOPAY
-   * @param cards 
-   * @returns 
-   */
-  setRequiresCVV(cards: Card[]) {
-      let myCards: Card[] = [];
-      cards.map(item => {
-          item.RequiresCVV = false;
-          myCards.push(item);
-      });
-      return myCards;
-  }
+
 }
