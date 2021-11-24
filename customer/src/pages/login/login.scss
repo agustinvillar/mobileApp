@@ -1,128 +1,125 @@
 page-login,
 .login {
-  ion-header {
-    ion-navbar {
-      ion-title {
-        .toolbar-title {
-          color: color($colors, primary);
-        }
-      }
-    }
+  .grid{
+    overflow-y: hidden!important;
   }
-
-  ion-content {
-    background-color: color($colors, white) !important;
-
-    ion-grid {
-      .img-row {
-        flex: 1;
-        padding: 10% 2% 4%;
-        height: 100%;
-        ion-col {
-          height: 100%;
-          ion-row {
-            height: 100%;
-            img {
-              height: 100%;
+    ion-header {
+        ion-navbar {
+            ion-title {
+                .toolbar-title {
+                    color: color($colors, primary);
+                }
             }
-          }
         }
-      }
     }
-
-    .footer-fixed {
-      padding: 0 10vw 2vh 10vw;
-
-      .continue-text {
-        font-size: 1.6rem;
-      }
-
-      .login-button {
-        text-transform: none;
-        color: color($colors, black);
-        border-color: color($colors, black);
-        background-color: white;
-        border: 1.5px solid #000000;
-        font-size: 18px;
-        font-weight: 600;
-        margin: 0;
-        margin-bottom: 12px;
-
-        .button-inner {
-          justify-content: start;
+    ion-content {
+        background-color: color($colors, white) !important;
+            .img-row {
+                flex: none;
+                margin: 14vh 0 6vh 0;
+                ion-col {
+                    ion-row {
+                        .main-img {
+                            width: 80%;
+                            margin-top: 4vh;
+                        }
+                        .logo{
+                          width: 100%;
+                          height: 13vw;
+                        }
+                    }
+                }
+            
         }
-        img {
-          width: 2.1rem;
+        .footer-fixed {
+            padding: 0 10vw 2vh 10vw;
+            .continue-text {
+                font-size: 1.6rem;
+            }
+            .login-button {
+                text-transform: none;
+                color: color($colors, black);
+                border-color: color($colors, black);
+                background-color: white;
+                border: 1.5px solid #000000;
+                font-size: 18px;
+                font-weight: 600;
+                margin: 0;
+                margin-bottom: 12px;
+                .button-inner {
+                    justify-content: start;
+                }
+                img {
+                    width: 2.1rem;
+                }
+                ion-icon {
+                    font-size: 1.5em;
+                }
+            }
+            .facebook-button {
+                img {
+                    width: 2.3rem;
+                }
+            }
+            .signUp-button {
+                color: white;
+                border: none;
+                background-color: #FF580A;
+            }
+            .signIn-button {
+                color: #FF580A;
+                border: 1px solid #FF580A;
+                background-color: white;
+            }
+            .link-invite {
+                font-style: normal;
+                font-weight: 500;
+                font-size: 11px;
+                line-height: 16px;
+                color: #000000;
+                border-bottom: 1px solid #00000050;
+                opacity: 0.5;
+                padding-bottom: 3px;
+            }
+            .bottom-links {
+                margin: 2rem 0;
+                .separator {
+                    margin: 0 0.6rem;
+                    background-color: #000000;
+                    width: 1px;
+                    height: 2rem;
+                }
+                .links-col {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }
+                .link {
+                    margin-bottom: 1.2rem;
+                    font-style: normal;
+                    font-weight: 500;
+                    font-size: 1.2rem;
+                    border-bottom: 1px solid;
+                    padding: 10px 5px;
+                    text-decoration: none;
+                    span {
+                        font-family: Isidora;
+                        font-size: 1.6rem;
+                    }
+                }
+            }
+            @media (max-height: 568px) {
+              padding: 0 6vw 2vh 6vw;
+              margin-top: 3vw;
+                .bottom-links {
+                    margin: 1rem 0 1rem;
+                }
+            }
         }
-        ion-icon {
-          font-size: 1.5em;
-        }
-      }
-      .facebook-button {
-        img {
-          width: 2.3rem;
-        }
-      }
-
-      .signUp-button{
-        color: white;
-        border: none;
-        background-color: #FF580A;
-      }
-
-      .signIn-button{
-        color: #FF580A;
-        border: 1px solid #FF580A;
-        background-color: white;
-      }
-
-      .link-invite{
-        font-style: normal;
-        font-weight: 500;
-        font-size: 11px;
-        line-height: 16px;
-        color: #000000;
-        border-bottom: 1px solid #00000050;
-        opacity: 0.5;
-        padding-bottom: 3px;
-      }
-
-      .bottom-links {
-        margin: 2rem 0;
-        .separator {
-          margin: 0 0.6rem;
-          background-color: #000000;
-          width: 1px;
-          height: 2rem;
-        }
-
-        .links-col{
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-
-        .link {
-          margin-bottom: 1.2rem;
-          font-style: normal;
-          font-weight: 500;
-          font-size: 1.2rem;
-          border-bottom: 1px solid;
-          padding: 10px 5px;
-          text-decoration: none;
-          span {
-            font-family: Isidora;
-            font-size: 1.6rem;
-          }
-        }
-      }
-
-      @media (max-height: 568px) {
-        padding: 0 6vw 2vh 6vw;
-        .bottom-links {
-          margin: 1rem 0 1rem;
-        }
-      }
     }
-  }
+    .clearfix{
+      clear: both;
+      width: 100%;
+      text-align: center;
+    }
 }
