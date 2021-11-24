@@ -1,90 +1,77 @@
 {
   "project_info": {
-    "project_number": "713407117701",
-    "firebase_url": "https://comemosya.firebaseio.com",
-    "project_id": "comemosya",
-    "storage_bucket": "comemosya.appspot.com"
+    "project_number": "152369353977",
+    "firebase_url": "https://menootest-9fa5a.firebaseio.com",
+    "project_id": "menootest-9fa5a",
+    "storage_bucket": "menootest-9fa5a.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:713407117701:android:93597d6b9b786adea8acec",
+        "mobilesdk_app_id": "1:152369353977:android:c5494b434d0e5d546d3e28",
         "android_client_info": {
-          "package_name": "com.menoouy.menoouy"
+          "package_name": "com.ionicframework.menooTest"
         }
       },
       "oauth_client": [
         {
-          "client_id": "713407117701-1j3gp44mlulo5fki2ph2c81t5h7jreq3.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.menoouy.menoouy",
-            "certificate_hash": "3d14f52c9b3c87aa94a4788008598ff43741c773"
-          }
-        },
-        {
-          "client_id": "713407117701-8cvgbi5594l4ljc5f2601kdm6tenfv1j.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.menoouy.menoouy",
-            "certificate_hash": "4b7d24decb312a710277cf9c1c6f2924468dfb25"
-          }
-        },
-        {
-          "client_id": "713407117701-95aj9gj4srh54ri404usqkn7ko4ok6pf.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.menoouy.menoouy",
-            "certificate_hash": "c013e1c14f5b68ca329167c786082e8495b40ed1"
-          }
-        },
-        {
-          "client_id": "713407117701-gfh8fs6iqjbltajhgt4rp6di69e61viv.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.menoouy.menoouy",
-            "certificate_hash": "a5f054fd050f25fab64a50c7db823eef7932080f"
-          }
-        },
-        {
-          "client_id": "713407117701-h84sm6lv0g0gctr7kkgl6tcrfph2be35.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.menoouy.menoouy",
-            "certificate_hash": "64e7f39239f8575f207a70671eb8aaa05acf1083"
-          }
-        },
-        {
-          "client_id": "713407117701-s7pg6fqorntbrc41dv4mfjg91u5cvju2.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.menoouy.menoouy",
-            "certificate_hash": "01da9f3afac0c5ec55940903ddf707051fc63b6a"
-          }
-        },
-        {
-          "client_id": "713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com",
+          "client_id": "152369353977-6df5g4lrvgk94587defm1g6re4oevqkj.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyCBOGPOFTqxGep-VNMrOAC6ULlDrD8_T_Y"
+          "current_key": "AIzaSyCHMp9Cq9fNCRUXXTVgAtG2Ry4Zylh0lQM"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com",
+              "client_id": "152369353977-6df5g4lrvgk94587defm1g6re4oevqkj.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "713407117701-ncr2vmtngf1g6q8dsb6sdmj92lpojr85.apps.googleusercontent.com",
+              "client_id": "152369353977-q08iv90lfgfuj1gmo3aqt7v3lms11t8a.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.ionicframework.morfiCustomer0ce86dae",
-                "app_store_id": "1483860480"
+                "bundle_id": "com.ionicframework.morfiCustomer0ce86dae"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:152369353977:android:63a2da46a9a796c06d3e28",
+        "android_client_info": {
+          "package_name": "com.menoouy.menoouy"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "152369353977-6df5g4lrvgk94587defm1g6re4oevqkj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCHMp9Cq9fNCRUXXTVgAtG2Ry4Zylh0lQM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "152369353977-6df5g4lrvgk94587defm1g6re4oevqkj.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "152369353977-q08iv90lfgfuj1gmo3aqt7v3lms11t8a.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.ionicframework.morfiCustomer0ce86dae"
               }
             }
           ]
