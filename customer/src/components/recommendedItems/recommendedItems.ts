@@ -44,7 +44,8 @@ export class RecommendedItemsComponent {
 
 
   ngOnInit() {
-    if (this.stores.length > 0 && this.recommendedItems.length > 0) {
+    
+    if (this.stores.length > 0) {
       let interval = setTimeout(async () => {
         await this.loadRecommended();
         this.loader = true;
