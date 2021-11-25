@@ -1,8 +1,8 @@
 page-login,
 .login {
-  .grid{
-    overflow-y: hidden!important;
-  }
+    .grid {
+        overflow-y: hidden!important;
+    }
     ion-header {
         ion-navbar {
             ion-title {
@@ -14,22 +14,21 @@ page-login,
     }
     ion-content {
         background-color: color($colors, white) !important;
-            .img-row {
-                flex: none;
-                margin: 14vh 0 6vh 0;
-                ion-col {
-                    ion-row {
-                        .main-img {
-                            width: 80%;
-                            margin-top: 4vh;
-                        }
-                        .logo{
-                          width: 100%;
-                          height: 13vw;
-                        }
+        .img-row {
+            flex: none;
+            margin: 14vh 0 6vh 0;
+            ion-col {
+                ion-row {
+                    .main-img {
+                        width: 80%;
+                        margin-top: 4vh;
+                    }
+                    .logo {
+                        width: 100%;
+                        height: 13vw;
                     }
                 }
-            
+            }
         }
         .footer-fixed {
             padding: 0 10vw 2vh 10vw;
@@ -109,17 +108,37 @@ page-login,
                 }
             }
             @media (max-height: 568px) {
-              padding: 0 6vw 2vh 6vw;
-              margin-top: 3vw;
+                padding: 0 6vw 2vh 6vw;
+                margin-top: 3vw;
                 .bottom-links {
                     margin: 1rem 0 1rem;
                 }
             }
         }
     }
-    .clearfix{
-      clear: both;
-      width: 100%;
-      text-align: center;
+    @media (max-width: 380px) {
+        ion-content {
+            .img-row {
+                flex: none;
+                margin: 9vh 0 2vh 0;
+                ion-col {
+                    ion-row {
+                        .main-img {
+                            width: 75%;
+                            margin-top: 3vh;
+                        }
+                        .logo {
+                            width: 100%;
+                            height: 13vw;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    .clearfix {
+        clear: both;
+        width: 100%;
+        text-align: center;
     }
 }
