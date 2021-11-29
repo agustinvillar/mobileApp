@@ -5,11 +5,11 @@ import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import {
-  NavController,
-  NavParams,
-  ModalController,
-  Platform,
-  Select,
+    NavController,
+    NavParams,
+    ModalController,
+    Platform,
+    Select,
 } from 'ionic-angular';
 import { HomePage } from '../home/home';
 import { User } from '../../models/user';
@@ -54,8 +54,8 @@ import { UserCreditsProvider } from '../../providers/userCredits/userCredits';
 
 
 @Component({
-  selector: 'page-payTACheckout',
-  templateUrl: 'payTACheckout.html',
+    selector: 'page-payTACheckout',
+    templateUrl: 'payTACheckout.html',
 })
 export class PayTACheckoutPage {
     get paymentProviderEnum() {
@@ -275,40 +275,20 @@ export class PayTACheckoutPage {
                     offerCupons: [this.takeAwayOpening.offerCupon],
                     discountAmount: this.takeAwayOpening.discountByCouponAmount,
                 });
-
                 this.isBooking ?
-
-                this.analyticsProvider.logEvent(
-                    'mn_bookingSuccessPayCoupon',
-                    'PAY_TA_CHECKOUT'
-                ) :
-                this.analyticsProvider.logEvent(
-                    'mn_TASuccessPayCoupon',
-                    'PAY_TA_CHECKOUT'
-                );
-
+                    this.analyticsProvider.logEvent(
+                        'mn_bookingSuccessPayCoupon',
+                        'PAY_TA_CHECKOUT'
+                    ) :
+                    this.analyticsProvider.logEvent(
+                        'mn_TASuccessPayCoupon',
+                        'PAY_TA_CHECKOUT'
+                    );
                 this.completeTakeAway(paymentId);
             } else {
-                const paymentId: number = await this.paymentProvider.payWithCredit({
-                    customerEmail: this.userProvider.getEmail(),
-                    storeId: this.store.id,
-                    type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
-                    entityId: this.entityId,
-                    amount: this.takeAwayOpening.discountByCreditAmount,
-                });
-                this.isBooking ?
-                this.analyticsProvider.logEvent(
-                    'mn_bookingSuccessPayCredit',
-                    'PAY_TA_CHECKOUT'
-                ) :
-                this.analyticsProvider.logEvent(
-                    'mn_TASuccessPayCredit',
-                    'PAY_TA_CHECKOUT'
-                );
-
+                const paymentId: number = await this.applyCredit();
                 this.completeTakeAway(paymentId);
             }
-
         } catch (e) {
             this.analyticsProvider.logEvent(
                 'err_payWithCouponTA',
@@ -325,6 +305,19 @@ export class PayTACheckoutPage {
                     'PAY_TA_CHECKOUT'
                 );
         }
+    }
+    /**
+     * Register the amount of the selected credit in the database
+     * @returns 
+     */
+    async applyCredit() {
+        return await this.paymentProvider.payWithCredit({
+            customerEmail: this.userProvider.getEmail(),
+            storeId: this.store.id,
+            type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
+            entityId: this.entityId,
+            amount: this.takeAwayOpening.discountByCreditAmount,
+        });
     }
     async payWithCard() {
         if (this.payMethod !== Enums.PaymentType.TARJETA)
@@ -365,6 +358,11 @@ export class PayTACheckoutPage {
                         'mn_confirmPaymentTA',
                         'PAY_TA_CHECKOUT'
                     );
+                    
+                if (this.takeAwayOpening.discountByCouponAmount) {
+                    this.applyCredit();
+                }
+
                 this.completeTakeAway(paymentId);
             },
             (e) => {
@@ -821,7 +819,6 @@ export class PayTACheckoutPage {
      * @param card 
      */
     async deleteCard(card: Card) {
-        
         const swal = await this.swalProvider.showGeneric({
             title: `¿Seguro de eliminar la tarjeta ${this.paymentProvider.getCardNumber(card)}?`,
             type: 'warning',
@@ -834,7 +831,6 @@ export class PayTACheckoutPage {
             },
         });
         if (!swal.value) return false;
-
         this.cards = this.cards.filter((item) => {
             if (item.Id != card.Id) {
                 return item;

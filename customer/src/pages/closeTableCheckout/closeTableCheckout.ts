@@ -436,9 +436,11 @@ export class CloseTableCheckoutPage {
             await this.loadingProvider.present();
             await this.paymentFlowStart();
             let paymentId;
-            if ((this.tableOpening.offerCupon || this.tableOpening.discountByCreditAmount) &&
-                this.tableOpening.discountAmmount>0
-            ) {
+
+            if ((this.tableOpening.offerCupon || 
+                this.tableOpening.discountByCreditAmount) &&
+                this.tableOpening.discountAmmount>0) {
+
                 if (this.tableOpening.discountByCouponAmount) {
                     paymentId = await this.paymentProvider.payWithCoupon({
                         storeId: this.store.id,
@@ -448,13 +450,7 @@ export class CloseTableCheckoutPage {
                         discountAmount: this.tableOpening.discountByCouponAmount,
                     });
                 } else {
-                    paymentId = await this.paymentProvider.payWithCredit({
-                        customerEmail: this.userProvider.getEmail(),
-                        storeId: this.store.id,
-                        type: PaymentOrderType.TABLE_OPENING,
-                        entityId: this.tableOpening.id,
-                        amount: this.tableOpening.discountByCreditAmount,
-                    });
+                    paymentId = await this.applyCredit();
                 }
             } else if (
                 this.tableProvider.zeroOrdersPayment(
@@ -470,6 +466,7 @@ export class CloseTableCheckoutPage {
                 throw 'ZERO_PAYMENT_ERROR';
             }
             this.paymentApproved(paymentId);
+
         } catch (e) {
             this.loadingProvider.dismiss();
             this.analyticsProvider.logEvent(
@@ -479,6 +476,20 @@ export class CloseTableCheckoutPage {
             if (e === 'ZERO_PAYMENT_ERROR') throw e;
             this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
         }
+    }
+
+    /**
+     * Register the amount of the selected credit in the database
+     * @returns 
+     */
+     async applyCredit() {
+        return await this.paymentProvider.payWithCredit({
+            customerEmail: this.userProvider.getEmail(),
+            storeId: this.store.id,
+            type: PaymentOrderType.TABLE_OPENING,
+            entityId: this.tableOpening.id,
+            amount: this.tableOpening.discountByCreditAmount,
+        });
     }
     /**
      * Pay with credit card
@@ -507,6 +518,9 @@ export class CloseTableCheckoutPage {
                     'mn_purchased',
                     'CLOSE_TABLE_CHECKOUT'
                 );
+                if (this.tableOpening.discountByCouponAmount) {
+                    this.applyCredit();
+                }
                 this.paymentApproved(paymentId);
             },
             (err) => {
