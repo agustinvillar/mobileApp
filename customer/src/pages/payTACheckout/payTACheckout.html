@@ -31,7 +31,7 @@
                <h3>Medios de pago</h3>
             </ion-col>
          </ion-row>
-         <div *ngIf="this.store.paymentProvider == paymentProviderEnum.MERCADO_PAGO">
+         <div *ngIf="this.store.paymentProvider == paymentProviderEnum.MERCADO_PAGO" class="w44">
             <ion-row radio-group [(ngModel)]="payMethod">
                <ion-col>
                   <ion-item>
@@ -43,6 +43,25 @@
                      </ion-label>
                      <ion-radio item-right value="TARJETA" checked></ion-radio>
                   </ion-item>
+               </ion-col>
+            </ion-row>
+         </div>
+         <div *ngIf="this.store.paymentProvider !=  paymentProviderEnum.GEOPAY" class="w55">
+            <ion-row radio-group *ngIf="this.cards && this.cards.length > 0" class="list-no-border">
+               <ion-col>
+                  <div *ngFor="let card of this.cards">
+                     <ion-item>
+                        <ion-avatar item-start>
+                           <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
+                        </ion-avatar>
+                        <ion-label>
+                           <h4><b>Crédito </b> ****{{card.LastFourDigits}}</h4>
+                           <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+                        </ion-label>
+                        <ion-icon name="trash" color="primary"  item-end tappable (tap)="deleteCard(card)">
+                        </ion-icon>
+                     </ion-item>
+                  </div>
                </ion-col>
             </ion-row>
          </div>
@@ -64,22 +83,22 @@
                      <ion-row *ngIf="this.selectedCard == card">
                         <ion-col>
                            <ion-icon name="trash" color="primary" item-start></ion-icon>
-                           <span (tap)="deleteCard()" class="link">Eliminar tarjeta</span>
+                           <span (tap)="deleteCard(this.selectedCard)" class="link">Eliminar tarjeta</span>
                         </ion-col>
                      </ion-row>
                   </div>
                </ion-col>
             </ion-row>
-            <div class="content-margin" *ngIf="this.cards && this.cards.length == 0">
-               <ion-row>
-                  <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
-               </ion-row>
-            </div>
-            <div class="content-margin" *ngIf="this.cards">
-               <ion-row margin-bottom>
-                  <ion-col><span (tap)="addCard()" class="link">Agregar tarjeta</span></ion-col>
-               </ion-row>
-            </div>
+         </div>
+         <div class="content-margin" *ngIf="this.cards && this.cards.length == 0 && payMethod == payMethods.TARJETA">
+            <ion-row>
+               <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
+            </ion-row>
+         </div>
+         <div class="content-margin" *ngIf="this.cards">
+            <ion-row margin-bottom>
+               <ion-col><span (tap)="addCard()" class="link">Agregar tarjeta</span></ion-col>
+            </ion-row>
          </div>
       </div>
       <div>
@@ -139,7 +158,9 @@
                </ion-col>
             </ion-row>
          </ion-row>
-         <div class="divider" *ngIf="totalAvailableCredit > 0 && !takeAwayOpening.discountByCouponAmount && !takeAwayOpening.discountByCreditAmount"></div>
+         <div class="divider"
+            *ngIf="totalAvailableCredit > 0 && !takeAwayOpening.discountByCouponAmount && !takeAwayOpening.discountByCreditAmount">
+         </div>
          <ion-row *ngIf="totalAvailableCredit > 0 && !takeAwayOpening.discountByCouponAmount"
             class="coupon-button-container">
             <ion-row class="container">
@@ -153,11 +174,9 @@
                         <span class="price-credit">
                            {{ totalAvailableCredit | currency:'USD':'symbol':'1.0' }}
                         </span>
-                        <ion-icon class="img-check-active"
-                           *ngIf="this.takeAwayOpening.discountByCreditAmount"
+                        <ion-icon class="img-check-active" *ngIf="this.takeAwayOpening.discountByCreditAmount"
                            name="checkbox-outline"></ion-icon>
-                        <ion-icon class="img-check"
-                           *ngIf="!this.takeAwayOpening.discountByCreditAmount"
+                        <ion-icon class="img-check" *ngIf="!this.takeAwayOpening.discountByCreditAmount"
                            name="square-outline"></ion-icon>
                      </ion-col>
                   </ion-row>

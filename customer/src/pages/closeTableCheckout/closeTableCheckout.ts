@@ -964,11 +964,25 @@ export class CloseTableCheckoutPage {
             await this.loadingProvider.dismiss();
         }
     }
-    async deleteCard(card: Card) {
-        this.analyticsProvider.logEvent(
-            'deleteCard',
-            'CLOSE_TABLE_CHECKOUT'
-        );
+    /**
+     * delete Card Geopay
+     * @param card 
+     */
+     async deleteCard(card: Card) {
+        
+        const swal = await this.swalProvider.showGeneric({
+            title: `¿Seguro de eliminar la tarjeta ${this.paymentProvider.getCardNumber(card)}?`,
+            type: 'warning',
+            options: {
+                showCancelButton: true,
+                confirmButtonText: 'eliminar tarjeta',
+                cancelButtonText: 'volver',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+            },
+        });
+        if (!swal.value) return false;
+
         this.cards = this.cards.filter((item) => {
             if (item.Id != card.Id) {
                 return item;
@@ -976,15 +990,14 @@ export class CloseTableCheckoutPage {
         });
         try {
             await this.paymentProvider.deleteCardConfirm(
-                this.selectedCard,
+                card,
                 this.store
             );
         } catch (e) {
             this.analyticsProvider.logEvent(
-                'err_deleteCard',
+                'err_deleteCardTA',
                 'CLOSE_TABLE_CHECKOUT'
             );
-            console.error(e);
         }
         this.loadingProvider.dismiss();
     }

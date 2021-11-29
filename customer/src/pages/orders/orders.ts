@@ -136,7 +136,6 @@ export class OrdersPage {
       this.canCancel();
     }, 10000);
 
-    console.log(this.orders);
   }
 
   getImageLogos(order, stores) {

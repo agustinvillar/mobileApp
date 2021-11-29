@@ -816,11 +816,25 @@ export class PayTACheckoutPage {
             })
             .join(', ');
     }
+    /**
+     * delete Card Geopay
+     * @param card 
+     */
     async deleteCard(card: Card) {
-        this.analyticsProvider.logEvent(
-            'deleteCardTA',
-            'PAY_TA_CHECKOUT'
-        );
+        
+        const swal = await this.swalProvider.showGeneric({
+            title: `¿Seguro de eliminar la tarjeta ${this.paymentProvider.getCardNumber(card)}?`,
+            type: 'warning',
+            options: {
+                showCancelButton: true,
+                confirmButtonText: 'eliminar tarjeta',
+                cancelButtonText: 'volver',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+            },
+        });
+        if (!swal.value) return false;
+
         this.cards = this.cards.filter((item) => {
             if (item.Id != card.Id) {
                 return item;
@@ -828,7 +842,7 @@ export class PayTACheckoutPage {
         });
         try {
             await this.paymentProvider.deleteCardConfirm(
-                this.selectedCard,
+                card,
                 this.store
             );
         } catch (e) {
