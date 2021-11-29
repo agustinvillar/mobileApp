@@ -195,11 +195,47 @@ page-payTACheckout {
         text-align: left;
         color: #FF580A;
     }
+    .title-credit {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 30px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+    }
+    .price-credit {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 30px;
+        letter-spacing: 0px;
+        text-align: left;
+        padding-top: 30px;
+        color: #ff580a;
+    }
     .details-div {
         margin-top: -2vw;
     }
     .dashed-divider {
         border-top: 1.5px dashed #979797;
         margin: 0.4rem 0;
+    }
+    .img-check {
+        margin-top: 5px;
+        margin-left: 10px;
+        float: right;
+        font-size: 2rem;
+        margin-right: 0px;
+    }
+    .img-check-active {
+        margin-top: 5px;
+        margin-left: 10px;
+        float: right;
+        font-size: 2rem;
+        margin-right: 0px;
+        color: #ff580a;
     }
 }

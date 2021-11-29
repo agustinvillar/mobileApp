@@ -156,6 +156,8 @@ import { PrintProvider } from '../providers/print/print';
 import { PricesProvider } from '../providers/prices/prices';
 import { CreditCardProvider } from '../providers/creditCards/creditCards';
 import { firebaseConfig } from '../providers/constants';
+import { UserCreditsProvider } from '../providers/userCredits/userCredits';
+import { CreditPage } from '../pages/credit/credit';
 
 
 @NgModule({
@@ -232,6 +234,7 @@ import { firebaseConfig } from '../providers/constants';
     PromoStoresPage,
     SelectLocationPage,
     PaymentResultPage,
+    CreditPage
   ],
   imports: [
     HttpModule,
@@ -338,6 +341,7 @@ import { firebaseConfig } from '../providers/constants';
     PromoStoresPage,
     SelectLocationPage,
     PaymentResultPage,
+    CreditPage
   ],
   providers: [
     LocationAccuracy,
@@ -402,6 +406,7 @@ import { firebaseConfig } from '../providers/constants';
     PrintProvider,
     PricesProvider,
     CreditCardProvider,
+    UserCreditsProvider
     /* import services */
   ],
 })

@@ -3,7 +3,6 @@ import { BookingDebt } from "./bookingDebt";
 import { OfferCuponUser } from "./offerCuponUser";
 import { WaiterDayOfWeek } from "./waiterDayOfWeek";
 
-
 export class User {
   uid?: string;
   id?: string;

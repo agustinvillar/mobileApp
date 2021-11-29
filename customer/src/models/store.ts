@@ -11,6 +11,7 @@ import { Cities } from './cities';
 import { Locality } from './locality';
 import { GiftedProduct } from './giftedProduct';
 import { CategoryPromotions } from './categoryPromotions';
+import { Credits } from './credits';
 
 export enum PAYMENT_PROVIDER {
   NONE = 0,
@@ -75,6 +76,7 @@ export class Store {
   resizedPhotos?: Array<any>;
   price?: number;
   promotions?: Array<Promotions>;
+  availableCredits?: boolean=false;
   activePromotion?: CategoryPromotions;
   publicInPlace?: string;
   rating?: any;
@@ -107,6 +109,8 @@ export class Store {
   class?: string;
   offerCupons?: Array<OfferCupon>;
   activeCoupon?: OfferCupon;
+  credits?: Credits[];
+  activeCredit?: Credits;
   artisticCutleryFlag?: boolean;
   artisticCutlery?: number;
   closedDaysCalendar?: Array<any>;

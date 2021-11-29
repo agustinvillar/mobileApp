@@ -107,8 +107,8 @@ export class LandingPage {
       menu.swipeEnable(true);
     });
     this.events.subscribe("bookingIsClose", book => {
-      let component = this.app.getActiveNav().getActive().component
-      if (component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+      let component = this.app.getActiveNavs()[0].getActive().component
+      if (component == ModalCmp) component = this.app.getActiveNavs()[0].getActive().data.component;
       if (component != SelectBookingPage && component != ModalJoinTablePage && component != QrScannerPage) this.checkBook();
     });
   }
@@ -143,8 +143,8 @@ export class LandingPage {
             }
           }).then(swal => {
             if (swal.value) {
-              let component = this.app.getActiveNav().getActive().component;
-              if (component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+              let component = this.app.getActiveNavs()[0].getActive().component;
+              if (component == ModalCmp) component = this.app.getActiveNavs()[0].getActive().data.component;
               if (!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {
                 this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
               }

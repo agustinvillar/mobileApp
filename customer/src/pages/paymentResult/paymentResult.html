@@ -23,7 +23,7 @@
       <!-- payment accepted -->
       <ng-template #accepted>
         <p class="main-text" text-center>
-          ¡Hemos notificado al <br> restaurante!
+          Tu pago fue realizado <br />con éxito.
         </p>
 
         <ng-container
@@ -32,10 +32,7 @@
 
         <ng-template #fromTable>
           <p class="secondary-text" text-center>
-            Método de pago: <strong>EFECTIVO</strong>
-          </p>
-          <p class="secondary-text" text-center>
-            En la brevedad un funcionario<br />pasará por su mesa para cobrar.
+            Has cerrado la mesa.<br />¡Gracias por usar Menoo!
           </p>
           <button
             *ngIf="table.totalToPay > 0 || table.discountAmmount > 0"
