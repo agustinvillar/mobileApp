@@ -518,8 +518,8 @@ export class CloseTableCheckoutPage {
                     'mn_purchased',
                     'CLOSE_TABLE_CHECKOUT'
                 );
-                if (this.tableOpening.discountByCouponAmount) {
-                    this.applyCredit();
+                if (this.tableOpening.discountByCreditAmount) {
+                    this.applyCredit().then(() => {});
                 }
                 this.paymentApproved(paymentId);
             },

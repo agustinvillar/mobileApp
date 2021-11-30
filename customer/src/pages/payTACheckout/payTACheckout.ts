@@ -368,11 +368,9 @@ export class PayTACheckoutPage {
                         'mn_confirmPaymentTA',
                         'PAY_TA_CHECKOUT'
                     );
-
-                if (this.takeAwayOpening.discountByCouponAmount) {
-                    this.applyCredit();
+                if (this.takeAwayOpening.discountByCreditAmount) {
+                    this.applyCredit().then(() => {});
                 }
-
                 this.completeTakeAway(paymentId);
             },
             (e) => {
