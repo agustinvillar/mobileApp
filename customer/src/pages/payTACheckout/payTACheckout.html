@@ -159,9 +159,9 @@
             </ion-row>
          </ion-row>
          <div class="divider"
-            *ngIf="totalAvailableCredit > 0 && !takeAwayOpening.discountByCouponAmount && !takeAwayOpening.discountByCreditAmount">
+            *ngIf="store.availableCredits && totalAvailableCredit > 0 && !takeAwayOpening.discountByCouponAmount && !takeAwayOpening.discountByCreditAmount">
          </div>
-         <ion-row *ngIf="totalAvailableCredit > 0 && !takeAwayOpening.discountByCouponAmount"
+         <ion-row *ngIf="store.availableCredits && totalAvailableCredit > 0 && !takeAwayOpening.discountByCouponAmount"
             class="coupon-button-container">
             <ion-row class="container">
                <ion-col col (click)="setCreditOrder()">

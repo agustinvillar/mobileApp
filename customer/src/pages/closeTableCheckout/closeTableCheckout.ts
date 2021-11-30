@@ -1007,6 +1007,11 @@ export class CloseTableCheckoutPage {
                 card,
                 this.store
             );
+
+            this.analyticsProvider.logEvent(
+                'deleteCard',
+                'CLOSE_TABLE_CHECKOUT'
+            );
         } catch (e) {
             this.analyticsProvider.logEvent(
                 'err_deleteCardTA',
@@ -1074,13 +1079,9 @@ export class CloseTableCheckoutPage {
             this.nav.pop();
         }
     }
-    joinOptions(options) {
-        return options
-            .map((option) => {
-                return option.qty>1 ? option.name + ' x ' + option.qty : option.name;
-            })
-            .join(', ');
-    }
+    /**
+     * show modal add card
+     */
     callAddCardModal() {
         const modal = this.paymentProvider.getAddCardModal(this.store);
         modal.onDidDismiss((data) => {
