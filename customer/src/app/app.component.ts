@@ -36,7 +36,7 @@ import { HelpPage } from '../pages/help/help';
 import { SettingPage } from '../pages/setting/setting';
 import { LoginPage } from '../pages/login/login';
 import { OrdersPage } from '../pages/orders/orders';
-import { CreditPage } from '../pages/credit/credit';
+//import { CreditPage } from '../pages/credit/credit';
 import { Push, PushObject, PushOptions } from '@ionic-native/push';
 import { SettingsProvider } from '../providers/settings/settings';
 
@@ -162,12 +162,6 @@ export class MyApp {
       icon: 'coupons_icon.svg',
       count: 0,
       component: OfferPage,
-    },
-    {
-      title: MOBILE_PAGE_TITLES.CREDIT_TITLE,
-      icon: 'icon_credit.svg',
-      count: 0,
-      component: CreditPage,
     },
     {
       title: MOBILE_PAGE_TITLES.HELP_TITLE,
