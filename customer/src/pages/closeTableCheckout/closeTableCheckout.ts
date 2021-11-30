@@ -449,8 +449,16 @@ export class CloseTableCheckoutPage {
                         offerCupons: this.paymentCoupons,
                         discountAmount: this.tableOpening.discountByCouponAmount,
                     });
+                    this.analyticsProvider.logEvent(
+                        'mn_SuccessPayCoupon',
+                        'CLOSE_TABLE_CHECKOUT'
+                    );
                 } else {
                     paymentId = await this.applyCredit();
+                    this.analyticsProvider.logEvent(
+                        'mn_SuccessPayCredit',
+                        'CLOSE_TABLE_CHECKOUT'
+                    );
                 }
             } else if (
                 this.tableProvider.zeroOrdersPayment(
@@ -519,7 +527,12 @@ export class CloseTableCheckoutPage {
                     'CLOSE_TABLE_CHECKOUT'
                 );
                 if (this.tableOpening.discountByCreditAmount) {
-                    this.applyCredit().then(() => {});
+                    this.applyCredit().then(() => {
+                        this.analyticsProvider.logEvent(
+                            'mn_SuccessPayCredit',
+                            'CLOSE_TABLE_CHECKOUT'
+                        );
+                    });
                 }
                 this.paymentApproved(paymentId);
             },

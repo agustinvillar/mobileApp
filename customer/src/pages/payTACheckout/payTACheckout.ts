@@ -287,6 +287,12 @@ export class PayTACheckoutPage {
                 this.completeTakeAway(paymentId);
             } else {
                 const paymentId: number = await this.applyCredit();
+
+                this.analyticsProvider.logEvent(
+                    'mn_TASuccessPayCredit',
+                    'PAY_TA_CHECKOUT'
+                );
+
                 this.completeTakeAway(paymentId);
 
                 this.isBooking ?
@@ -369,7 +375,12 @@ export class PayTACheckoutPage {
                         'PAY_TA_CHECKOUT'
                     );
                 if (this.takeAwayOpening.discountByCreditAmount) {
-                    this.applyCredit().then(() => {});
+                    this.applyCredit().then(() => {
+                        this.analyticsProvider.logEvent(
+                            'mn_TASuccessPayCredit',
+                            'PAY_TA_CHECKOUT'
+                        );
+                    });
                 }
                 this.completeTakeAway(paymentId);
             },
