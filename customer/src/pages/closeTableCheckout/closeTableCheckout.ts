@@ -165,7 +165,7 @@ export class CloseTableCheckoutPage {
             storeId = this.store.id;
         }
         this.getCards();
-        this.getAvailableCredit();
+        //this.getAvailableCredit();
         this.onChangePaymentMethod();
         this.user = this.userProvider.getCurrentUser();
         this.tableSubscription =
@@ -761,7 +761,7 @@ export class CloseTableCheckoutPage {
      * Get total available credit
      */
     async getAvailableCredit() {
-        this.totalAvailableCredit = await this.creditProvider.getTotal();
+        //this.totalAvailableCredit = await this.creditProvider.getTotal();
     }
     /**
      * set credit order

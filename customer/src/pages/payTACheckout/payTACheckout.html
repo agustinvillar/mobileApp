@@ -35,18 +35,19 @@
             <ion-row radio-group [(ngModel)]="payMethod">
                <ion-col>
                   <ion-item>
+                     <ion-radio item-start class="m-3" value="TARJETA" checked></ion-radio>
                      <ion-avatar item-start>
                         <img src="assets/icon/ico_mp.svg">
                      </ion-avatar>
                      <ion-label>
                         <h4><b>Pago en línea</b></h4>
                      </ion-label>
-                     <ion-radio item-right value="TARJETA" checked></ion-radio>
                   </ion-item>
                </ion-col>
             </ion-row>
          </div>
          <div *ngIf="this.store.paymentProvider !=  paymentProviderEnum.GEOPAY" class="w55">
+            <h6>TUS TARJETAS:</h6>
             <ion-row radio-group *ngIf="this.cards && this.cards.length > 0" class="list-no-border">
                <ion-col>
                   <div *ngFor="let card of this.cards">
@@ -56,10 +57,9 @@
                         </ion-avatar>
                         <ion-label>
                            <h4><b>Crédito </b> ****{{card.LastFourDigits}}</h4>
-                           <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+                           <p class="text-small">VTO {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
                         </ion-label>
-                        <ion-icon name="trash" color="primary"  item-end tappable (tap)="deleteCard(card)">
-                        </ion-icon>
+                        <img src="assets/icon/svg_delete.svg" item-end tappable (tap)="deleteCard(card)"/>
                      </ion-item>
                   </div>
                </ion-col>
@@ -71,21 +71,16 @@
                <ion-col>
                   <div *ngFor="let card of this.cards">
                      <ion-item>
+                        <ion-radio [value]="card" item-start class="m-3" (ionSelect)="selectCreditCard()"></ion-radio>
                         <ion-avatar item-start>
                            <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
                         </ion-avatar>
                         <ion-label>
                            <h4><b>Crédito </b> ****{{card.LastFourDigits}}</h4>
-                           <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+                           <p class="text-small">VTO {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
                         </ion-label>
-                        <ion-radio [value]="card" item-right (ionSelect)="selectCreditCard()"></ion-radio>
+                        <img src="assets/icon/svg_delete.svg" class="fixed" item-end tappable (tap)="deleteCard(card)"/>
                      </ion-item>
-                     <ion-row *ngIf="this.selectedCard == card">
-                        <ion-col>
-                           <ion-icon name="trash" color="primary" item-start></ion-icon>
-                           <span (tap)="deleteCard(this.selectedCard)" class="link">Eliminar tarjeta</span>
-                        </ion-col>
-                     </ion-row>
                   </div>
                </ion-col>
             </ion-row>
