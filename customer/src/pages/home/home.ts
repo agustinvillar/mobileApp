@@ -84,7 +84,7 @@ export class HomePage {
   blockBook: boolean;
   storesInList: Store[];
   filteredStoreList: Store[];
-  processedStoreList: Store[];
+  processedStoreList: Store[]=[];
   promoStores: Store[];
   storesWithType: any;
   searchTerm: String = '';
