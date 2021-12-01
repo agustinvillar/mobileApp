@@ -25,7 +25,9 @@ export class MercadoPagoProvider implements IPaymentProvider{
       return this.http.post(url, body, options).toPromise().catch((e)=>{
         if(e.status==HTTP_RESPONSE_401){
           this.events.publish('user:logout');
+          throw (e);
         };
+        throw (e);
       });
     })
   }

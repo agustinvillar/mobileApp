@@ -70,8 +70,6 @@
                            <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
                         </ion-label>
                         <ion-radio [value]="card" item-right (ionSelect)="selectCreditCard()"></ion-radio>
-                        <ion-icon name="trash" color="primary" class="m10" item-end tappable (tap)="deleteCard(card)">
-                        </ion-icon>
                      </ion-item>
                      <ion-row *ngIf="this.selectedCard == card">
                         <ion-col>
