@@ -43,6 +43,7 @@ page-closeTableCheckout {
         font-size: 12px;
         font-weight: 600;
         color: #FF580A;
+        text-transform: lowercase!important;
     }
     .card {
         border-radius: 0px!important;
@@ -291,5 +292,21 @@ page-closeTableCheckout {
     }
     .m10{
         margin-left: 10px!important;
+    }
+    .text-small{
+        font-family: 'Poppins-Regular';
+        font-size: 10.5px!important;
+        color: #AEAEAE;
+        font-style: normal;
+        font-weight: normal;
+        margin-bottom: 0px;
+        line-height: normal;
+    }
+    .m-3{
+        margin-right: 3.5vw !important;
+        margin-left: 0px!important;
+    }
+    .fixed{
+        z-index: 9999!important;
     }
 }

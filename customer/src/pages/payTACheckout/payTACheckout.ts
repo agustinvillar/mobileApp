@@ -149,7 +149,7 @@ export class PayTACheckoutPage {
         }
         this.payMethod = Enums.PaymentType.TARJETA;
         this.entityId = this.takeAwayProvider.generateId();
-        this.getAvailableCredit();
+        //this.getAvailableCredit();
         this.getCards();
         if (this.isBooking) {
             this.bookingProvider.getBooking(this.bookingRef).then((booking) => {
@@ -652,7 +652,7 @@ export class PayTACheckoutPage {
      * Get total available credit
      */
     async getAvailableCredit() {
-        this.totalAvailableCredit = await this.creditProvider.getTotal();
+        //this.totalAvailableCredit = await this.creditProvider.getTotal();
     }
     /**
      * set credit order
