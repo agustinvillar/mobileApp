@@ -242,7 +242,13 @@
                         </div>
                      </ion-row>
                      <ion-row *ngIf="item.guestComment">
-                        <div class="comment-item">{{ item.guestComment}}</div>
+                        <div class="container">
+                           <ion-row>
+                              <ion-col col-12 class="p-left npbtom">
+                                 <div class="comment-item">{{ item.guestComment}}</div>
+                              </ion-col>
+                           </ion-row>
+                        </div>
                      </ion-row>
                   </ion-item>
                </div>
