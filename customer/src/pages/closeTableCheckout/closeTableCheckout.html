@@ -287,6 +287,9 @@
                               </ion-row>
                            </div>
                         </ion-row>
+                        <ion-row *ngIf="item.guestComment">
+                           <div class="comment-item">{{ item.guestComment}}</div>
+                        </ion-row>
                      </ion-item>
                   </div>
                </div>
@@ -337,6 +340,9 @@
                               </ion-col>
                            </ion-row>
                         </div>
+                     </ion-row>
+                     <ion-row *ngIf="item.guestComment">
+                        <div class="comment-item">{{ item.guestComment}}</div>
                      </ion-row>
                   </ion-item>
                </div>
