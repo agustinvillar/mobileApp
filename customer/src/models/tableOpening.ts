@@ -18,6 +18,8 @@ export class TableOpening {
   offerCupon?: OfferCupon;
   propina?: number;
   discountAmmount?: number;
+  discountByCouponAmount?: number;
+  discountByCreditAmount?: number;
   payMethod?: string;
   storeLogoImage?: string;
   storeName?:string;

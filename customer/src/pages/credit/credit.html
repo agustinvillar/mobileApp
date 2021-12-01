@@ -1,0 +1,56 @@
+<ion-header no-border>
+   <ion-navbar color="white" hideBackButton mode="ios">
+      <button ion-button menuToggle>
+      <img src="assets/icon/menu_icon.svg">
+      </button>
+      <ion-title>créditos menoo</ion-title>
+   </ion-navbar>
+ </ion-header>
+ <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+   <ion-grid *ngIf="loader">
+     <ion-row class="mmtop4"  *ngIf="total == 0">
+       <ion-col col-12 text-center>
+         <h2>No cuentas con créditos menoo</h2>
+       </ion-col>
+       <ion-col col-12 text-center>
+         <img src="assets/icon/icon_credit.svg" class="icon-coupon">
+         <span class="total-credit">0$</span>
+       </ion-col>
+       <ion-col col-12 text-center>
+         <!--<span class="link">¿Cómo funciona?</span>-->
+       </ion-col>
+     </ion-row>
+      <ion-row class="mmtop"  *ngIf="total > 0">
+         <ion-col col-12>
+            <h2>Saldo Créditos menoo</h2>
+         </ion-col>
+         <ion-col col-7>
+            <img src="assets/icon/icon_credit.svg" class="icon-coupon">
+            <span class="total-credit">{{ total | currency:'USD':'symbol':'1.0' }}</span>
+         </ion-col>
+         <ion-col col-5 text-right>
+            <!--<span class="link">¿Cómo funciona?</span>-->
+         </ion-col>
+      </ion-row>
+      <div class="divider" *ngIf="details.length > 0"></div>
+      <ion-row *ngIf="details.length > 0">
+         <ion-col col-12>
+            <h2>Historial</h2>
+         </ion-col>
+      </ion-row>
+      <ion-row class="container" *ngFor="let item of details; let i = index">
+         <ion-col col>
+            <ion-row  [ngClass]="i==0 ? 'container':'container btop'">
+               <ion-col col-8>
+                  <span class="title-credit">{{item.StoreName}}</span>
+                  <div class="date-credit">{{ item.Date | date }}</div>
+                  <div class="type-credit" >{{item.Type}}</div>
+               </ion-col>
+               <ion-col col-4 text-right>
+                  <span class="price-credit"> {{ item.Total | currency:'USD':'symbol':'1.0' }}</span>
+               </ion-col>
+            </ion-row>
+         </ion-col>
+      </ion-row>
+   </ion-grid>
+ </ion-content>

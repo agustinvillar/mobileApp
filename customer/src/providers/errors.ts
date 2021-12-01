@@ -39,6 +39,15 @@ export const ERROR_INVALID_CODE_TYPE =
 export const ERROR_WRONG_STORE_COUPON =
   'El cupón no puede ser utilizado en éste restaurante.';
 export const ERROR_TABLE_WITH_COUPON = 'Solo puedes usar un cupón por mesa.';
+
+
+export const ERROR_OUT_OF_STOCK_CREDIT ='Se ha agotado el stock para éste crédito.';
+export const ERROR_USED_CREDIT = 'Ya agregaste o utilizaste éste crédito.';
+export const ERROR_WRONG_STORE_CREDIT ='El crédito no puede ser utilizado en éste restaurante.';
+export const ERROR_TABLE_WITH_CREDIT = 'Solo puedes usar un crédito por mesa.';
+
+
+
 export const ERROR_INVALID_CODE =
   'Código inválido. Vuelve a intentarlo o espera unos segundos.';
 export const ERROR_STORE_ABOUT_TO_CLOSE =

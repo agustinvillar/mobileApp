@@ -95,6 +95,9 @@
                               </ion-row>
                            </div>
                         </ion-row>
+                        <ion-row *ngIf="item.guestComment">
+                           <div class="comment-item">{{ item.guestComment}}</div>
+                        </ion-row>
                      </ion-item>
                   </div>
                </div>
@@ -134,9 +137,9 @@
                <ion-col>Adicional por servicio:</ion-col>
                <ion-col class="unset-grow">{{ myPayment.surcharge | currency:'USD':'symbol':'1.0' }}</ion-col>
             </ion-row>
-            <ion-row *ngIf="offerCoupon || opening.discountAmmount">
+            <ion-row *ngIf="offerCoupon && (opening.discountAmmount && !opening.discountByCouponAmount)">
                <ion-col>
-                  <span  class="text" *ngIf="offerCoupon">Descuento '{{ offerCoupon.code }}'</span>
+                  <span  class="text" *ngIf="offerCoupon">Descuento {{ offerCoupon.code }}</span>
                   <span class="text" *ngIf="!offerCoupon">Cupón</span>
                   <span class="text" *ngIf="offerCoupon && offerCoupon.discountPercent"> {{ offerCoupon.discountPercent }}%</span>:
                </ion-col>
@@ -144,10 +147,30 @@
                   -{{ opening.discountAmmount | currency:'USD':'symbol':'1.0' }}
                </ion-col>
             </ion-row>
+
+            <ion-row *ngIf="offerCoupon && opening.discountByCouponAmount">
+               <ion-col>
+                  <span  class="text">Descuento {{ offerCoupon.code }}</span> 
+               </ion-col>
+               <ion-col class="unset-grow nowrap">
+                  -{{ opening.discountByCouponAmount | currency:'USD':'symbol':'1.0' }}
+               </ion-col>
+            </ion-row>
+
+            <ion-row *ngIf="opening.discountByCreditAmount && opening.discountByCreditAmount>0">
+               <ion-col>
+                  <span  class="text">Crédito menoo</span>
+               </ion-col>
+               <ion-col class="unset-grow nowrap">
+                  -{{ opening.discountByCreditAmount | currency:'USD':'symbol':'1.0' }}
+               </ion-col>
+            </ion-row>
+
             <ion-row *ngFor="let discount of discounts">
                <ion-col >{{ discount.name }}:</ion-col>
                <ion-col class="unset-grow">-{{ discount.amount | currency:'USD':'symbol':'1.0' }}</ion-col>
             </ion-row>
+            
             <ion-row class="total-row">
                <ion-col class="align-end">Total:</ion-col>
                <ion-col class="unset-grow">{{ total | currency:'USD':'symbol':'1.0' }}</ion-col>

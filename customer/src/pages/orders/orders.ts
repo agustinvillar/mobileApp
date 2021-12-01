@@ -135,6 +135,7 @@ export class OrdersPage {
     this.canCancelInterval = setInterval(() => {
       this.canCancel();
     }, 10000);
+
   }
 
   getImageLogos(order, stores) {

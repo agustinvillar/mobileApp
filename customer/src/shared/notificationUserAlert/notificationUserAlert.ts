@@ -53,14 +53,14 @@ export class NotificationUserAlert {
       case 'orders': {
         btn = {
           btnLabel: 'Ver mis ordenes',
-          btnAction: () => this.appCtrl.getRootNav().push(OrdersPage),
+          btnAction: () => this.appCtrl.getRootNavs()[0].push(OrdersPage),
         };
         break;
       }
       case 'bookings': {
         btn = {
           btnLabel: 'Ver mis reservas',
-          btnAction: () => this.appCtrl.getRootNav().push(SelectBookingPage),
+          btnAction: () => this.appCtrl.getRootNavs()[0].push(SelectBookingPage),
         };
         break;
       }

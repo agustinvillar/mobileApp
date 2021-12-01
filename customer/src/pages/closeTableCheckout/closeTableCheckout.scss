@@ -119,6 +119,20 @@ page-closeTableCheckout {
         height: auto;
         word-wrap: break-word;
     }
+    .comment-item {
+        font-family: 'Poppins-Regular';
+        font-size: 13px;
+        font-style: normal;
+        line-height: 20px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+        overflow: hidden;
+        height: auto;
+        margin-left: 7vw;
+        word-wrap: break-word;
+        color: #9B9B9B;
+    }
     .quantity {
         font-family: 'Poppins-Regular';
         font-size: 14px;
@@ -216,6 +230,27 @@ page-closeTableCheckout {
         text-align: left;
         color: #FF580A;
     }
+    .title-credit {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 30px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+    }
+    .price-credit {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 30px;
+        letter-spacing: 0px;
+        text-align: left;
+        padding-top: 30px;
+        color: #ff580a;
+    }
     .w44 {
         width: 104%;
         margin-top: -4vw;
@@ -252,5 +287,23 @@ page-closeTableCheckout {
     .dashed-divider {
         border-top: 1.5px dashed #979797;
         margin: 0.4rem 0;
+    }
+    .img-check {
+        margin-top: 5px;
+        margin-left: 10px;
+        float: right;
+        font-size: 2rem;
+        margin-right: 0px;
+    }
+    .img-check-active {
+        margin-top: 5px;
+        margin-left: 10px;
+        float: right;
+        font-size: 2rem;
+        margin-right: 0px;
+        color: #ff580a;
+    }
+    .m10{
+        margin-left: 10px!important;
     }
 }

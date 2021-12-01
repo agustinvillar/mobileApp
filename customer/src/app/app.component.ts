@@ -36,6 +36,7 @@ import { HelpPage } from '../pages/help/help';
 import { SettingPage } from '../pages/setting/setting';
 import { LoginPage } from '../pages/login/login';
 import { OrdersPage } from '../pages/orders/orders';
+//import { CreditPage } from '../pages/credit/credit';
 import { Push, PushObject, PushOptions } from '@ionic-native/push';
 import { SettingsProvider } from '../providers/settings/settings';
 

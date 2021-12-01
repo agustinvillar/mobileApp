@@ -269,7 +269,6 @@ export class CartPage {
     })
   }
 
-
   forcedRemoveItem(cartItem) {
     this.remove(cartItem);
     this.alertCartChanges();
