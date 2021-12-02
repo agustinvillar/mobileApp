@@ -69,7 +69,7 @@ export const ERROR_WRONG_STORE =
   'La mesa que está escaneando no corresponde al restaurante que seleccionó';
 
 export const ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY =
-  'El restaurante no permite realizar más Take Away por hoy.';
+  'El restaurante está por cerrar y no puede preparar tu Take away';
 export const ERROR_MENU_NOT_AVAILABLE =
   'El menú no esta disponible en este momento.';
 export const ERROR_CART_ADD_ITEM_GENERIC = 'No se pudo agregar el producto.';
@@ -81,7 +81,7 @@ export const ERROR_MUST_INDICATE_TIME =
   'Debe indicar una hora para retirar el pedido.';
 
 export const ERROR_TAKEAWAY_UNAVAILABLE =
-  'Lo sentimos, el restaurante está cerrado.';
+  'El restaurante al que intentas pedir está cerrado, verifica el horario para realizar tu Take Away.';
 export const ERROR_INVALID_PHONE =
   'Por favor, ingrese un número de teléfono con formato:<br> +598 xx xxx xxx ó 09x xxx xxx';
 export const ERROR_TRY_AGAIN =

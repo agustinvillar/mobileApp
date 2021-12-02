@@ -89,11 +89,11 @@ export class CommonCodeProvider {
         result = false;
       } else {
         result = shiftWithMargins.nowPlusLimit < takeAwayHour && shiftWithMargins.storeCloseWithCloseMargin > takeAwayHour;
-        message = "El horario debe estar entre las " + shiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
+        message = "Solo puedes programar take away entre las " + shiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
       }
     } else if (shift.open > moment()) {
       shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.closes, store, shift.open);
-      message = "El horario debe estar entre las " + shiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
+      message = "Solo puedes programar take away entre las " + shiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
       if (shift.secondOpen) {
         let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
         message += " o entre las " + secondShiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
