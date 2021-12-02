@@ -12,3 +12,4 @@ export const CREDIT_CARD_ERROR='Ocurrió un error al guardar la tarjeta. Intente
 export const EMAIL_SUBMIT='Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!';
 export const ERROR='Ha ocurrido un error por favor intente más tarde';
 export const SUCCESSFUL_REGISTER='Cuenta registrada exitosamente, por favor inicie sesión';
+export const DISCOUNT_VAT='Descuento IVA';
