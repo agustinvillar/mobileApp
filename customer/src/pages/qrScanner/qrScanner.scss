@@ -1,58 +1,62 @@
 page-qrScanner {
-    .scroll-content{
+    .scroll-content {
         overflow-y: hidden!important;
     }
-  ion-header {
-      background-color: #fff;
-      .toolbar-title {
-          color: color($colors, primary) !important;
-      }
-  }
-  ion-content {
-      .ion-col-1 {
-          background-color: #fff;
-          padding: 4vw 23vw 0px 12vw;
-          p {
-              font-family: 'Poppins-Regular';
-              font-size: 17px;
-              font-style: normal;
-              line-height: 24px;
-              letter-spacing: 0px;
-              text-align: left;
-          }
-          p>b {
-              font-weight: 800;
-          }
-      }
-      .ion-col-2 {
-          background-color: #fff;
-          padding: 0px 12vw 0px 12vw;
-          min-height: 80vw;
-          p {
-              font-family: 'Poppins-Regular';
-              font-size: 14px;
-              font-style: normal;
-              line-height: 24px;
-              letter-spacing: 0px;
-              text-align: center;
-          }
-      }
-      .image-container {
-          padding: 1rem;
-          background: transparent none;
-          text-align: center;
-          img {
-              height: 100%;
-              width: 100%;
-          }
-      }
-      .side-col {
-          flex-grow: unset;
-          padding: 5%;
-          background-color: #fff;
-      }
-      .bottom-row {
-          flex: 1;
-      }
-  }
+    ion-header {
+        background-color: #fff;
+        .toolbar-title {
+            color: color($colors, primary) !important;
+        }
+    }
+    ion-content {
+        .ion-col-1 {
+            background-color: #fff;
+            padding: 2vw 23vw 0px 12vw;
+            p {
+                font-family: 'Poppins-Regular';
+                font-size: 19px;
+                font-style: normal;
+                line-height: 24px;
+                letter-spacing: 0px;
+                text-align: left;
+            }
+            p>b {
+                font-weight: 800;
+            }
+        }
+        .ion-col-2 {
+            background-color: #fff;
+            padding: 0px 12vw 0px 12vw;
+            min-height: 80vw;
+            p {
+                font-family: 'Poppins-Regular';
+                font-size: 4.5vw;
+                font-style: normal;
+                line-height: 24px;
+                letter-spacing: 0px;
+                text-align: center;
+                margin-top: 5vw;
+            }
+            p>b {
+                font-weight: 800;
+            }
+        }
+        .image-container {
+            padding: 1rem;
+            background: transparent none;
+            text-align: center;
+            img {
+                height: 100%;
+                width: 100%;
+            }
+        }
+        .side-col {
+            flex-grow: unset;
+            padding: 5%;
+            background-color: #fff;
+        }
+        .bottom-row {
+            flex: 1;
+        }
+    }
 }

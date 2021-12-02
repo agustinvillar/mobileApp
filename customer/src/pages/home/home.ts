@@ -84,7 +84,7 @@ export class HomePage {
   blockBook: boolean;
   storesInList: Store[];
   filteredStoreList: Store[];
-  processedStoreList: Store[]=[];
+  processedStoreList: Store[] = [];
   promoStores: Store[];
   storesWithType: any;
   searchTerm: String = '';
@@ -704,12 +704,55 @@ export class HomePage {
   }
   searchByWord() {
     if (this.searchTerm && this.searchTerm.trim() != '') {
-      // this.storesInList =  this.storesInList.filter((store) => {
-      //   return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase())> -1  ) ;
-      // });
-      this.filterBySearchTerm(this.searchTerm);
+      this.filteredStoreList = this.filteredStoreList.filter(
+        item =>
+          item.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+          item.address.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+          item.description.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+          this.searchCategoriesByWord(item.categoryStore) ||
+          this.searchSpecialityByWord(item.speciality)
+      );
     }
   }
+  /**
+   * Search categories by word, validate if the item is an array or a string
+   * @param services 
+   * @returns 
+   */
+  searchCategoriesByWord(categories: any) {
+    if (Array.isArray(categories)) {
+      for (let i = 0; i < categories.length; i++) {
+        if (categories[i].name.toLowerCase().includes(this.searchTerm.toLowerCase())) {
+          return true;
+        }
+      }
+    } else {
+      if (categories.toLowerCase().includes(this.searchTerm.toLowerCase())) {
+        return true;
+      }
+    }
+    return false;
+  }
+  /**
+   * Search specility by word, validate if the item is an array or a string
+   * @param specialty 
+   * @returns 
+   */
+  searchSpecialityByWord(specialty: any) {
+    if (Array.isArray(specialty)) {
+      for (let i = 0; i < specialty.length; i++) {
+        if (specialty[i].toLowerCase().includes(this.searchTerm.toLowerCase())) {
+          return true;
+        }
+      }
+    } else {
+      if (specialty.toLowerCase().includes(this.searchTerm.toLowerCase())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   filterBySearchTerm(searchTerm: String) {
     let aux = this.itemList.filter((item: Item) => {
       // fix para items viejos con category como Object en vez de String
@@ -1231,7 +1274,7 @@ export class HomePage {
       }
     }
     if (userDistance.lat && userDistance.long) {
-     
+
       /**
        * Filter restaurants by kilometers of distance
        */

@@ -465,10 +465,12 @@ export class MyApp {
                     if (this.subscription) this.subscription.unsubscribe();
                     await this.userProvider.updateUserPositionWithUser(user);
                     const currentUser = this.userProvider.getCurrentUser();
-                    this.storeProvider.calculateDistance(
-                      currentUser.lat,
-                      currentUser.long
-                    );
+                    if(currentUser){
+                      this.storeProvider.calculateDistance(
+                        currentUser.lat,
+                        currentUser.long
+                      );
+                    }
                   }
                 }
               );
