@@ -104,6 +104,10 @@ export class PayTACheckoutPage {
     tableNumber?: string;
     alreadyAskedForNumber?: boolean;
     cardsSub: Subscription;
+
+    public loadingCards: boolean = true;
+
+
     constructor(
         public nav: NavController,
         public navParams: NavParams,
@@ -223,6 +227,7 @@ export class PayTACheckoutPage {
     }
     async getCards() {
         this.cards = await this.paymentProvider.getCards(this.store);
+        this.loadingCards= false;
     }
     generateFingerPrint() {
         this.fingerPrintSessionId = Date.now() + '';

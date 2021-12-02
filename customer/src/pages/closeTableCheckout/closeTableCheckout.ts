@@ -121,6 +121,7 @@ export class CloseTableCheckoutPage {
     cardsSub: Subscription;
     tabTip: string = '0';
     payWithCard: boolean = false;
+    public loadingCards: boolean = true;
     constructor(
         public nav: NavController,
         public navParasm: NavParams,
@@ -311,6 +312,7 @@ export class CloseTableCheckoutPage {
     }
     async getCards() {
         this.cards = await this.paymentProvider.getCards(this.store);
+        this.loadingCards= false;
     }
     async getOrders() {
         if (this.tableFamily) {

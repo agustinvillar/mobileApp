@@ -85,7 +85,14 @@
                </ion-col>
             </ion-row>
          </div>
-         <div class="content-margin" *ngIf="this.cards && this.cards.length == 0 && payMethod == payMethods.TARJETA">
+         <div class="content-margin" *ngIf="this.loadingCards">
+            <ion-row padding-left>
+               <ion-col class="text-light">
+                  cargando tarjetas ...<ion-spinner name="crescent" color="primary"></ion-spinner>
+               </ion-col>
+            </ion-row>
+         </div>
+         <div class="content-margin" *ngIf="!this.loadingCards && this.cards && this.cards.length == 0 && payMethod == payMethods.TARJETA">
             <ion-row>
                <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
             </ion-row>

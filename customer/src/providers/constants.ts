@@ -1,6 +1,6 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 //VERSIONS CHANGES
 export const APP_VERSION = '1.7.3';
@@ -127,3 +127,4 @@ export const firebaseConfig = BUILD_TYPE =='TESTING' ? {
 
 export const ID_MARKET_GOOGLE='com.menoouy.menoouy';
 export const NAME_MARKET_GOOGLE='1483860480';
+export const TRACKER_ID='G-NXD7F3TD3G';
