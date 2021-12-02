@@ -1,36 +1,33 @@
 <ion-header no-border>
   <ion-navbar hideBackButton color="white">
-    <button ion-button menuToggle>
-      <img src="assets/icon/menu_icon.svg" />
-    </button>
-
-    <ion-title>{{pageTitle}}</ion-title>
-
-    <ion-buttons end *ngIf="navigation != 3" class="header-buttons">
-      <button ion-button (tap)="showFilters()">
+     <button ion-button menuToggle>
+     <img src="assets/icon/menu_icon.svg" />
+     </button>
+     <ion-title>{{pageTitle}}</ion-title>
+     <ion-buttons end *ngIf="navigation != 3" class="header-buttons">
+        <button ion-button (tap)="showFilters()">
         <img src="assets/icon/filters_icon.svg" item-left />
-      </button>
-      <button
+        </button>
+        <button
         *ngIf="!noStoresInList && user && user.locationProvided !== false"
         ion-button
         (tap)="restauratsMap()"
         class="map-icon"
-      >
+        >
         <img src="assets/icon/map_icon.svg" />
-      </button>
-    </ion-buttons>
+        </button>
+     </ion-buttons>
   </ion-navbar>
 </ion-header>
-
 <ion-content
   no-bounce
   has-bouncing="false"
   forceOverscroll="false"
   class="new-design-content"
->
+  >
   <div class="main-div">
-    <ion-card class="container-card">
-      <ion-searchbar
+     <ion-card class="container-card">
+        <ion-searchbar
         mode="ios"
         [placeholder]="searchPlaceholder"
         [(ngModel)]="searchTerm"
@@ -39,51 +36,47 @@
         (keyup.enter)="closeKeyboard()"
         (ionClear)="onCancelSearch()"
         margin-bottom
-      >
-      </ion-searchbar>
-
-      <recommendedItems
+        >
+        </ion-searchbar>
+        <recommendedItems
         *ngIf="navigation != 3 && !searchTerm && processedStoreList"
         [stores]="processedStoreList"
         [quantity]="RECOMMENDED_QUANTITY"
         [options]="recommendedOptions"
-      >
-      </recommendedItems>
-    </ion-card>
-
-    <ion-card class="container-card stores-card">
-      <ion-row class="promos-div">
-        <ion-col>
-          <promosBanner (tap)="showPromos()"></promosBanner>
-        </ion-col>
-      </ion-row>
-
-      <div class="filters-container">
-        <ion-row>
-          <ion-col class="link">
-            <span (tap)="showCategoriesFilters()"> buscar por categoría </span>
-          </ion-col>
-          <ion-col *ngIf="filterCount>0" class="unset-grow">
-            <ion-chip class="color-primary-light">
-              <ion-icon
-                name="close"
-                (tap)="deleteAllFilters()"
-                class="color-primary-light"
-                tappable
-              ></ion-icon>
-              <ion-label> Filtros: {{filterCount}}</ion-label>
-            </ion-chip>
-          </ion-col>
+        >
+        </recommendedItems>
+     </ion-card>
+     <ion-card class="container-card stores-card">
+        <ion-row class="promos-div"  *ngIf="processedStoreList && processedStoreList.length>0">
+           <ion-col>
+              <promosBanner (tap)="showPromos()"></promosBanner>
+           </ion-col>
         </ion-row>
-      </div>
-
-      <storesList
+        <div class="filters-container" *ngIf="processedStoreList && processedStoreList.length>0">
+           <ion-row>
+              <ion-col class="link">
+                 <span (tap)="showCategoriesFilters()"> buscar por categoría </span>
+              </ion-col>
+              <ion-col *ngIf="filterCount>0" class="unset-grow">
+                 <ion-chip class="color-primary-light">
+                    <ion-icon
+                       name="close"
+                       (tap)="deleteAllFilters()"
+                       class="color-primary-light"
+                       tappable
+                       ></ion-icon>
+                    <ion-label> Filtros: {{filterCount}}</ion-label>
+                 </ion-chip>
+              </ion-col>
+           </ion-row>
+        </div>
+        <storesList
         *ngIf="processedStoreList"
         [stores]="processedStoreList"
         [title]="'Restaurantes cercanos'"
         [navigation]="navigation"
         (storeClicked)="seeDetails($event)"
-      ></storesList>
-    </ion-card>
+        ></storesList>
+     </ion-card>
   </div>
 </ion-content>
