@@ -99,7 +99,9 @@ export class CartPage {
           this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
           this.nav.popToRoot();
         }
-      })
+      });
+
+      this.analyticsProvider.trackPage('CartPage');
     }
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {

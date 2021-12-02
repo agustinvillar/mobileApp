@@ -34,6 +34,7 @@ export class MapPage {
       this.platform.registerBackButtonAction(() =>{
         nav.pop();
       })
+      this.analyticsProvider.trackPage('MapPage');
       this.stores = this.navParams.get('stores');
       this.store = this.navParams.get('bookingStore');
       if (this.stores != undefined){

@@ -12,6 +12,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-help',
@@ -36,10 +37,12 @@ export class HelpPage {
     public navParams: NavParams, 
     public platform: Platform, 
     private modalController : ModalController, 
-    public settingProvider: SettingsProvider
+    public settingProvider: SettingsProvider,
+    public analyticsProvider: AnalyticsProvider
   ) {
     if (this.navParams.get('fromHome')) this.fromHome = true;
     else this.fromHome = false;
+    this.analyticsProvider.trackPage('HelpPage');
   }
 
   ionViewWillEnter() {

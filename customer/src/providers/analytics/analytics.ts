@@ -38,7 +38,6 @@ export class AnalyticsProvider {
   trackPage(page: string) {
       if (this.platform.is('cordova')) {
           this.firebase.setScreenName(page);
-          console.log(page);
       }
   }
 }

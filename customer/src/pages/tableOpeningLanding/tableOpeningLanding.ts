@@ -99,7 +99,9 @@ export class TableOpeningLandingPage {
     public settingsProvider: SettingsProvider,
     private analyticsProvider: AnalyticsProvider,
     private paymentProvider: PaymentProvider
-  ) { }
+  ) { 
+    this.analyticsProvider.trackPage('TableOpeningLandingPage');
+  }
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {

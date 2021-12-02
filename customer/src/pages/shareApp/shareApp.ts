@@ -30,7 +30,8 @@ export class ShareAppPage {
   ) {
     this.subscription = userProvider.getCurrent().subscribe(user => {
       this.user = user;
-    })
+    });
+    this.analyticsProvider.trackPage('ShareAppPage');
   }
 
   shareViaEmail() {

@@ -51,6 +51,7 @@ export class HomeSelectorPage {
     public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, public swalProvider: SwalProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
+    this.analyticsProvider.trackPage('HomePage');
     this.user = userProvider.getCurrentUser();
     this.showTutorial = (this.user && this.user.firstLogin) || (!this.user && this.commonCodeProvider.showGuestTutorial());
     if (!this.showTutorial) {            

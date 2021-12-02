@@ -75,6 +75,7 @@ export class ItemPage {
       }
     });
 
+
     this.store = this.navParams.get('store');
     this.item = this.navParams.get('item');
     this.isBooking = this.navParams.get('isBooking');
@@ -114,7 +115,9 @@ export class ItemPage {
         }
       );
     }
-
+ if(this.item){
+    this.analyticsProvider.trackPage('ItemPage - '+this.item.name + ' - '+this.store.name);
+ }
     this.loadingProvider.dismiss();
   }
 

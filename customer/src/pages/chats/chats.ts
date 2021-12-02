@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { ChatDetailPage } from "../chat-detail/chat-detail";
 import { ChatProvider } from "../../providers/chat/chat";
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 /*
  Generated class for the LoginPage page.
@@ -16,11 +17,15 @@ import { ChatProvider } from "../../providers/chat/chat";
 export class ChatsPage {
   public chats: any;
 
-  constructor(public nav: NavController, public chatProvider: ChatProvider) {
+  constructor(
+    public nav: NavController,
+    public chatProvider: ChatProvider,
+    public analyticsProvider: AnalyticsProvider) {
     this.chats = chatProvider.all();
+    this.analyticsProvider.trackPage('ChatPage');
   }
 
   viewChat(id) {
-    this.nav.push(ChatDetailPage, {id: id});
+    this.nav.push(ChatDetailPage, { id: id });
   }
 }

@@ -32,6 +32,8 @@ export class QrScannerPage {
       this.goBack();
     });
     this.scan();
+
+    this.analyticsProvider.trackPage('QrScannerPage');
   }
   /**
    * Open Qr Reader

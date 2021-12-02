@@ -134,7 +134,8 @@ export class PayTACheckoutPage {
         public deliSoftProvider: DeliSoftProvider,
         public priceServ: PricesProvider,
         public creditCard: CreditCardProvider,
-    ) {
+    ) { 
+        this.analyticsProvider.trackPage('CheckoutTAPage');
         this.surcharge = this.settingsProvider.getSurcharge();
         this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
         this.cart = navParams.get('cart');

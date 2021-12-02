@@ -92,6 +92,7 @@ export class PageDebtCheckoutPage {
   ) {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.surcharge = this.settingsProvider.getSurcharge();
+    this.analyticsProvider.trackPage('CheckoutDebPage');
   }
 
   ionViewWillEnter() {

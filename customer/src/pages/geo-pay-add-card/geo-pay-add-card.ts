@@ -25,6 +25,7 @@ export class GeoPayAddCardPage extends AddCardPage {
     super(viewCtrl, loadingProvider, analyticsProvider);
     this.store = this.navParams.get('store');
     this.show();
+    this.analyticsProvider.trackPage('GeoPayPage');
   }
 
   show() {

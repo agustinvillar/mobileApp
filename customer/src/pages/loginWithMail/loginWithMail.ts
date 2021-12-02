@@ -41,6 +41,8 @@ export class LoginWithMailPage {
     public settingsProvider: SettingsProvider, public modalCtrl: ModalController, public platform: Platform,
     private analyticsProvider: AnalyticsProvider  
   ) {
+    this.analyticsProvider.trackPage('LoginWithMailPage');
+
       this.menuCtrl.swipeEnable(false);
       this.showAppleLogin = this.platform.is('ios');  
       platform.registerBackButtonAction(()=>{

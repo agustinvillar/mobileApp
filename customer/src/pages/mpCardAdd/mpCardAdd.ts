@@ -58,6 +58,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.nav.pop();
       }
      })
+     this.analyticsProvider.trackPage('MPCardAddPage');
     this.userProvider.getCurrent().subscribe(user => { this.user = user; });
 
     let onlyNumbers: RegExp = /^[0-9]+$/;

@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -68,8 +69,13 @@ export class FiltersPage {
   user: User;
 
   constructor(
-    public viewCtrl: ViewController, params: NavParams,private platform: Platform, public navCtrl: NavController, 
-    public settingProvider: SettingsProvider, public userProvider: UserProvider
+    public viewCtrl: ViewController, 
+    params: NavParams,
+    private platform: Platform, 
+    public navCtrl: NavController, 
+    public settingProvider: SettingsProvider, 
+    public userProvider: UserProvider,
+    public analyticsProvider: AnalyticsProvider 
   ) {
     this.user = this.userProvider.getCurrentUser();
     this.serviceSubscription = this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -85,6 +91,7 @@ export class FiltersPage {
 
     this.showMood = false;
     this.showServices = false;
+    this.analyticsProvider.trackPage('FilterPage');
   }
 
   ionViewWillEnter() {

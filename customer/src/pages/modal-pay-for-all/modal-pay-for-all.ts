@@ -37,6 +37,7 @@ export class ModalPayForAllPage {
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider,
     public commonCodeProvider: CommonCodeProvider, private analyticsProvider: AnalyticsProvider
   ) {
+    this.analyticsProvider.trackPage('PayForAllPage');
     this.loaded = false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.tableOpening = this.navParams.get('tableOpening');

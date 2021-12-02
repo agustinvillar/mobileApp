@@ -21,12 +21,12 @@ export class LoginPage {
     public userProvider: UserProvider, 
     private menuCtrl: MenuController, 
     private platform: Platform, protected navParams: NavParams,
-    public analytic: AnalyticsProvider
+    public analyticsProvider: AnalyticsProvider
   ) {
     this.loginNeeded = this.navParams.get('loginNeeded');
     this.menuCtrl.swipeEnable(false);    
     this.showAppleLogin = this.platform.is('ios');   
-    this.analytic.trackPage('LoginPage'); 
+    this.analyticsProvider.trackPage('LoginPage'); 
   }
 
 

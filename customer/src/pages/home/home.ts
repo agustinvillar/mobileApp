@@ -215,6 +215,7 @@ export class HomePage {
     private offerCuponProvider: OfferCuponProvider
   ) {
     this.viewType = this.userProvider.getNavigation();
+    this.analyticsProvider.trackPage('HomePage');
   }
   async showLoader() {
     await this.loadingProvider.present('Cargando restaurantes...');

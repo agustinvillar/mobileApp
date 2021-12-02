@@ -156,6 +156,9 @@ export class CloseTableCheckoutPage {
     ) {
         this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
         this.surcharge = this.settingsProvider.getSurcharge();
+
+        this.analyticsProvider.trackPage('CheckoutTablePage');
+      
     }
     async ionViewDidEnter() {
         this.canLeave = false;

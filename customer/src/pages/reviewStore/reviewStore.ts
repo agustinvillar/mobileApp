@@ -81,6 +81,9 @@ export class ReviewStorePage {
     public orderProvider: OrderProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
+
+    this.analyticsProvider.trackPage('ReviewStorePage');
+
     this.store = this.navParams.get('store');
     const now = moment(this.generalProvider.serverTime, 'YYYY-MM-DD HH:mm');
     this.myDate = moment(now.format(), moment.ISO_8601).format('HH:mm');

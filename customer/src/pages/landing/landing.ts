@@ -45,6 +45,7 @@ export class LandingPage {
     public tableProvider: TableProvider,  private storeProvider: StoreProvider, 
     private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider
   ) {
+    this.analyticsProvider.trackPage('LandingPage');
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;

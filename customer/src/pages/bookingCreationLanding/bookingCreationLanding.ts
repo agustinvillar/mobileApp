@@ -29,7 +29,7 @@ export class BookingCreationLandingPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider,
-    public commonCodeProvider: CommonCodeProvider, private analyitcsProvider: AnalyticsProvider,
+    public commonCodeProvider: CommonCodeProvider, public analyitcsProvider: AnalyticsProvider,
     private appRateProvider: ApprateProvider, private userProvider: UserProvider) {
     this.user = this.userProvider.getCurrentUser();
     this.cart = this.cartProvider.get();
@@ -39,6 +39,7 @@ export class BookingCreationLandingPage {
     if(!this.user.didPromptRate){
       this.appRateProvider.promptRate();
     }
+    this.analyitcsProvider.trackPage('BookingCreatioLandingPage');
   }
 
   ionViewWillEnter() {

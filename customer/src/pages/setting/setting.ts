@@ -70,6 +70,9 @@ export class SettingPage {
     private analyticsProvider: AnalyticsProvider,
     public creditCard: CreditCardProvider
   ) {
+
+    this.analyticsProvider.trackPage('SettingPage');
+
     this.events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu');
       menu.swipeEnable(true);

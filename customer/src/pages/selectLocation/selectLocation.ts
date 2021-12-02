@@ -28,6 +28,9 @@ export class SelectLocationPage {
     private logProvider: LogProvider, private userProvider: UserProvider, private settingsProvider: SettingsProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
+
+    this.analyticsProvider.trackPage('SelectLocationPage');
+
     this.locations = [
       {id: 1, city: 'Montevideo', department: 'Montevideo'},
       {id: 2, city: 'Maldonado', department: 'Maldonado'}

@@ -29,6 +29,7 @@ export class PayMercadoPagoPage extends PayPage {
     private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider, private analyticsProvider: AnalyticsProvider) {
     super(loadingProvider, viewCtrl, navParams);
     this.checkout();
+    this.analyticsProvider.trackPage('MercadoPagoPage');
   }
 
   ionViewDidLoad(){

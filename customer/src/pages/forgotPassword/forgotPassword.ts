@@ -29,6 +29,7 @@ export class forgotPasswordPage {
         'newPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
         'repeatPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]))
       });
+      this.analyticsProvider.trackPage('ForgotPasswordPage');
   }
 
   async forgotPassword() {

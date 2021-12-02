@@ -48,6 +48,7 @@ export class AddCouponPage {
       .subscribe((coupons) => (this.offerCupons = coupons));
     this.subscriptions.push(couponsSub);
     menuCtrl.enable(false);
+    this.analyticsProvider.trackPage('AddCouponPage');
   }
 
   async addCupon() {

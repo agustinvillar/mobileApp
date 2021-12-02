@@ -112,6 +112,10 @@ export class CategoriesPage {
       this.cart = this.cartProvider.get();
     }
 
+    if (this.store) {
+      this.analyticsProvider.trackPage('CategoriesPage - ' + this.store.name);
+    }
+
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.immediateTA = this.navParams.get('immediateTA');
     this.isBooking = this.navParams.get('isBooking')

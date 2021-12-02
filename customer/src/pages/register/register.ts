@@ -44,7 +44,8 @@ export class RegisterPage {
       public formBuilder: FormBuilder,
       private swalProvider: SwalProvider, 
       private analyticsProvider: AnalyticsProvider
-  ) {
+  ) { 
+    this.analyticsProvider.trackPage('RegisterPage');
       this.showAppleLogin = this.platform.is('ios');
       platform.registerBackButtonAction(() => {
           nav.pop();

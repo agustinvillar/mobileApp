@@ -28,7 +28,8 @@ export class StoreMapPage {
   ) {
     this.subscription = userProvider.getCurrent().subscribe(user =>{
       this.user = user;
-    })
+    });
+    this.analyticsProvider.trackPage('StoreMapPage');
   }
 
   ionViewDidLoad(){

@@ -150,6 +150,11 @@ export class AboutPage {
     this.loadingProvider.present();
     this.alertPresented = false;
     this.store = this.navParams.get('store');
+    
+    if (this.store) {
+      this.analyticsProvider.trackPage('CategoriesPage - ' + this.store.name);
+    }
+
     this.user = this.navParams.get('user');
     this.marketPlace = this.navParams.get('market');
     this.immediateTA = this.navParams.get('immediateTA');

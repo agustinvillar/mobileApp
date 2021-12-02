@@ -28,7 +28,7 @@ export class ShareTablePage {
     public nav: NavController, public tableProvider: TableProvider, public modalCtrl: ModalController, 
     public settingsProvider: SettingsProvider, public platform: Platform, private analyticsProvider: AnalyticsProvider
   ) {
-
+    this.analyticsProvider.trackPage('ShareTablePage');
     this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
     if (this.tableOpeningFamily) {
       this.prevShortCode = this.tableOpeningFamily.shortCode;

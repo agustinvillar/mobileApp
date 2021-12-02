@@ -45,6 +45,7 @@ export class ExtrasPage {
 
     this.getSelection();
     this.previousExtras = this.commonCodeProvider.cloneObject(this.selectedExtras);
+    this.analyticsProvider.trackPage('ExtrasPage');
   }
 
   getSelection() {

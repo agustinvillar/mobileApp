@@ -33,6 +33,7 @@ export class CardsPage {
     public platform: Platform, public swalProvider: SwalProvider, private analyticsProvider: AnalyticsProvider
     ) {
     this.init();
+    this.analyticsProvider.trackPage('CardsPage');
   }
 
   init() {

@@ -5,6 +5,7 @@ import { NewCategory } from "../../models/newCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { Subscription } from 'rxjs';
 import { CATEGORY_ROUTE, DEFAULT_CUSTOM_CAT_IMG, DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-filterByCategory',
@@ -18,8 +19,13 @@ export class FilterByCategoryPage {
   searchTerm: string = '';
   filtered: string = '';
   subscription: Subscription;
-  constructor(public nav: NavController, public newCategoryProvider: NewCategoryProvider,
-      public viewCtrl: ViewController, public navParams: NavParams, public platform: Platform) {
+  constructor(
+      public nav: NavController, 
+      public analyticsProvider: AnalyticsProvider,
+      public newCategoryProvider: NewCategoryProvider,
+      public viewCtrl: ViewController, 
+      public navParams: NavParams, 
+      public platform: Platform) {
       platform.registerBackButtonAction(() => {
           viewCtrl.dismiss();
       })
@@ -34,6 +40,7 @@ export class FilterByCategoryPage {
               this.addToFilter(this.filtered);
           }
       });
+      this.analyticsProvider.trackPage('FilterByCategoryPage');
   }
   ionViewWillLave() {
       if (this.subscription) {

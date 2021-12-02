@@ -9,6 +9,7 @@ import { OfferCupon } from '../../models/offerCupon';
 import { TableProvider } from '../../providers/table/table';
 import { PricesProvider } from '../../providers/prices/prices';
 import { DISCOUNT_VAT } from '../../providers/messages';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-modalReceiptDetails',
@@ -27,8 +28,9 @@ export class ModalReceiptDetailsPage {
   constructor(
     public navParams: NavParams, private modalCtrl: ModalController, private screenshot: Screenshot,
     public tableProvider: TableProvider, public platform: Platform, public viewCtrl: ViewController,
-    public priceServ: PricesProvider
+    public priceServ: PricesProvider, public analyticsProvider: AnalyticsProvider
   ) {
+    this.analyticsProvider.trackPage('DetailReceiptPage');
     this.myPayment = this.navParams.get('payment');
     if (this.myPayment.tableOpening) {
       this.opening = this.myPayment.tableOpening;

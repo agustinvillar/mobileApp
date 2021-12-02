@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { NavParams } from 'ionic-angular';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ChatProvider } from "../../providers/chat/chat";
 
 /*
@@ -15,8 +16,14 @@ import { ChatProvider } from "../../providers/chat/chat";
 export class ChatDetailPage {
   public chat: any;
 
-  constructor(public chatProvider: ChatProvider, public navParams: NavParams) {
+  constructor(
+    public chatProvider: ChatProvider, 
+    public navParams: NavParams, 
+    public analyticsProvider: AnalyticsProvider
+    ) {
     // get sample data only
     this.chat = chatProvider.get(navParams.get('id'));
+
+    this.analyticsProvider.trackPage('ChatDetailPage');
   }
 }

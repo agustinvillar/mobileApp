@@ -90,6 +90,8 @@ export class BookingCreationPage {
       this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract(1,'days')).format("YYYY-MM-DD");
       this.storeChecks();
     });
+
+    this.analyticsProvider.trackPage('BookingCreationPage');
   }
   initAvailableCustomers() {
     let customers = [];

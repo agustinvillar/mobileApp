@@ -45,6 +45,8 @@ export class PaymentResultPage {
     this.store = this.navParams.get('store');
     this.noConsumption = this.navParams.get('noConsumption');
 
+    this.analyticsProvider.trackPage('PaypentResultPage');
+
     if (!this.store && this.nav.getPrevious() && this.nav.getPrevious().data) {
       this.store = this.nav.getPrevious().data.store;
     }

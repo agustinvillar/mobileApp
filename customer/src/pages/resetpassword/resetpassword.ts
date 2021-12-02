@@ -4,6 +4,7 @@ import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl } from
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoginPage } from '../login/login';
 import { SwalProvider } from '../../providers/swal/swal';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-resetpassword',
@@ -17,8 +18,11 @@ export class ResetpasswordPage {
 
   constructor(
     public navCtrl: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-    public generalProvider: GeneralProvider, public swalProvider: SwalProvider
+    public generalProvider: GeneralProvider, public swalProvider: SwalProvider, public analyticsProvider: AnalyticsProvider
   ) {
+
+    this.analyticsProvider.trackPage('ResetPasswordPage');
+
     let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 
     this.resetPasswordForm = formBuilder.group({

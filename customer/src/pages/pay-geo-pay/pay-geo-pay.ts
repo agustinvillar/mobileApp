@@ -41,6 +41,8 @@ export class PayGeoPayPage extends PayPage {
   ) {
     super(loadingProvider, viewCtrl, navParams);
 
+    this.analyticsProvider.trackPage('GeoPayPage');
+
     this.card = this.navParams.get('card');
     this.fingerPrint = this.navParams.get('fingerPrint');
     this.form = this.formBuilder.group({
