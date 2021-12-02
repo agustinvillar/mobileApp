@@ -11,6 +11,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { API_CREATE_USER_ERROR, EMAIL_ALREADY_EXISTS } from '../../providers/errors';
 import { ERROR } from '../../providers/messages';
 import firebase from 'firebase/app';
+import 'firebase/auth'; 
 
 
 @Component({

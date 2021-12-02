@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { GeneralPromotion, Store } from "../../models/store";
-import firebase from 'firebase';
+import firebase from 'firebase/app';
+import 'firebase/firestore';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { GeneralProvider } from '../API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';

@@ -35,7 +35,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, TEST_MENOO_ID, CHRIST_REST_ID, ALLOWED_KM_DISTANCE } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, TEST_MENOO_ID, CHRIST_REST_ID, NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
@@ -1236,7 +1236,7 @@ export class HomePage {
        * Filter restaurants by kilometers of distance
        */
       this.filteredStoreList = this.filteredStoreList.filter((item) => {
-        if (Number(this.commonCodeProvider.getKilometros(userDistance.lat, userDistance.long, item.lat, item.long)) < ALLOWED_KM_DISTANCE) {
+        if (Number(this.commonCodeProvider.getKilometros(userDistance.lat, userDistance.long, item.lat, item.long)) < NOT_SHOW_STORE_BEYOND) {
           return item;
         } else {
           return false;

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import * as firebase from 'firebase/app';
+import firebase from 'firebase/app';
+import 'firebase/firestore';
 import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 import { CartItem } from '../../models/cart-item';

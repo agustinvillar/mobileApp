@@ -18,7 +18,8 @@ import {
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
-import * as firebase from 'firebase';
+import firebase from 'firebase/app';
+import 'firebase/storage';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SwalProvider } from '../../providers/swal/swal';

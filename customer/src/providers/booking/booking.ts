@@ -4,7 +4,8 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Bookings } from "../../models/bookings";
 import { Store } from '../../models/store';
 import moment from 'moment';
-import firebase from 'firebase';
+import firebase from 'firebase/app';
+import 'firebase/firestore';
 import * as Enums from '../enums';
 import { DEFAULT_STORE_LOGO } from '../constants';
 import { BehaviorSubject } from 'rxjs';

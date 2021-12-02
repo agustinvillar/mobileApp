@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
-import firebase from 'firebase';
+import firebase from 'firebase/app';
+import 'firebase/firestore';
 import * as Enums from '../enums';
 
 @Injectable()

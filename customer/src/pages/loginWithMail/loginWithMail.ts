@@ -10,6 +10,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { Subscription } from 'rxjs';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import firebase from 'firebase/app';
+import 'firebase/auth'; 
 
 @Component({
   selector: 'page-loginWithMail',
