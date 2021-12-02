@@ -8,7 +8,6 @@ import { Screenshot } from '@ionic-native/screenshot';
 import { OfferCupon } from '../../models/offerCupon';
 import { TableProvider } from '../../providers/table/table';
 import { PricesProvider } from '../../providers/prices/prices';
-import { DiscountType } from '../../providers/API/model/PaymentForEmail';
 import { DISCOUNT_VAT } from '../../providers/messages';
 
 @Component({
