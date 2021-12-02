@@ -127,4 +127,3 @@ export const firebaseConfig = BUILD_TYPE =='TESTING' ? {
 
 export const ID_MARKET_GOOGLE='com.menoouy.menoouy';
 export const NAME_MARKET_GOOGLE='1483860480';
-export const TRACKER_ID='G-NXD7F3TD3G';

@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Platform } from 'ionic-angular';
-import { TRACKER_ID } from '../constants';
-
 
 @Injectable()
 export class AnalyticsProvider {
@@ -34,12 +32,13 @@ export class AnalyticsProvider {
       }
   }
   /**
-   * Traking pages google Analytics
+   * Traking page active analytics
    * @param page 
    */
   trackPage(page: string) {
       if (this.platform.is('cordova')) {
           this.firebase.setScreenName(page);
+          console.log(page);
       }
   }
 }

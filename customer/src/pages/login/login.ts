@@ -4,6 +4,7 @@ import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { RegisterPage } from "../register/register";
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 @Component({
   selector: 'page-login',
@@ -16,12 +17,16 @@ export class LoginPage {
   showAppleLogin: boolean;
 
   constructor(
-    public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController, 
-    private platform: Platform, protected navParams: NavParams
+    public nav: NavController, 
+    public userProvider: UserProvider, 
+    private menuCtrl: MenuController, 
+    private platform: Platform, protected navParams: NavParams,
+    public analytic: AnalyticsProvider
   ) {
     this.loginNeeded = this.navParams.get('loginNeeded');
     this.menuCtrl.swipeEnable(false);    
-    this.showAppleLogin = this.platform.is('ios');    
+    this.showAppleLogin = this.platform.is('ios');   
+    this.analytic.trackPage('LoginPage'); 
   }
 
 
