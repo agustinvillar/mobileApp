@@ -1,5 +1,6 @@
 
 import { Injectable } from '@angular/core';
+import { CREDIT_CARD_ROUTE } from '../constants';
 
 @Injectable()
 
@@ -35,6 +36,6 @@ export class CreditCardProvider {
           image = 'diners.svg';
       }
       
-      return `assets/img/cards/${image}`;
+      return CREDIT_CARD_ROUTE+image;
   }
 }

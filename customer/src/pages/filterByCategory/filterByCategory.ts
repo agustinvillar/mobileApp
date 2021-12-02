@@ -4,7 +4,7 @@ import { HomePage } from "../home/home";
 import { NewCategory } from "../../models/newCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { Subscription } from 'rxjs';
-import { DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
+import { CATEGORY_ROUTE, DEFAULT_CUSTOM_CAT_IMG, DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 
 @Component({
   selector: 'page-filterByCategory',
@@ -109,8 +109,8 @@ export class FilterByCategoryPage {
    */
   getIcon(image) {
     if (!image) {
-      return `assets/img/categories/plato_cubiertos.png`;
+      return  DEFAULT_CUSTOM_CAT_IMG;
     }
-    return `assets/img/categories/${image}`;
+    return CATEGORY_ROUTE+image;
   }
 }
