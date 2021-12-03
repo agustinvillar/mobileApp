@@ -7,7 +7,7 @@ import { User } from '../../models/user';
 import { ErrorLog } from '../../models/ErrorLog';
 import { Subscription } from 'rxjs';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 
 declare var google;
@@ -30,7 +30,7 @@ export class StoreMapPage {
     this.subscription = userProvider.getCurrent().subscribe(user =>{
       this.user = user;
     });
-    this.analyticsProvider.trackPage('StoreMapPage');
+    this.analyticsProvider.trackPage(Views.STORE_MAP);
   }
 
   ionViewDidLoad(){

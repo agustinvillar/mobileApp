@@ -17,7 +17,7 @@ import { AddCouponPage } from '../addCoupon/addCoupon';
 import { Subscription } from 'rxjs';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
-import { couponType, LogEvents } from '../../providers/enums';
+import { couponType, LogEvents, Views } from '../../providers/enums';
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
@@ -47,7 +47,7 @@ export class OfferPage {
     public modalCtrl: ModalController,
     public analyticsProvider: AnalyticsProvider
   ) {
-    this.analyticsProvider.trackPage('CouponPage');
+    this.analyticsProvider.trackPage(Views.COUPON);
     this.menuCtrl.enable(false);
   }
 

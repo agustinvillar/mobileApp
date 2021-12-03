@@ -9,7 +9,7 @@ import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SwalProvider } from '../../providers/swal/swal';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PrivacyPolicyPage } from '../privacy-policy/privacy-policy';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-homeSelector',
@@ -52,7 +52,7 @@ export class HomeSelectorPage {
     public commonCodeProvider: CommonCodeProvider, protected viewCtrl: ViewController, public swalProvider: SwalProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
-    this.analyticsProvider.trackPage('OnboardingPage');
+    this.analyticsProvider.trackPage(Views.ONBOARDING);
     this.user = userProvider.getCurrentUser();
     this.showTutorial = (this.user && this.user.firstLogin) || (!this.user && this.commonCodeProvider.showGuestTutorial());
     if (!this.showTutorial) {            

@@ -6,6 +6,7 @@ import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { CreditsDetail } from '../../models/CreditsDetail';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 /**
  * Generated class for the CreditPage page.
@@ -55,7 +56,7 @@ export class CreditPage {
 
   ionViewDidLoad() {
     this.getUserCredits();
-    this.analyticsProvider.trackPage('CreditPage');
+    this.analyticsProvider.trackPage(Views.CREDIT);
   }
 
   /**

@@ -113,7 +113,7 @@ export class CategoriesPage {
     }
 
     if (this.store) {
-      this.analyticsProvider.trackPage('CategoriesPage - ' + this.store.name);
+      this.analyticsProvider.trackPage(Enums.Views.CATEGORIES +' '+ this.store.name);
     }
 
     this.isTakeAway = this.navParams.get('isTakeAway');

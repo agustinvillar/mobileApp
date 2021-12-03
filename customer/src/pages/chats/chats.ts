@@ -3,6 +3,7 @@ import { NavController } from 'ionic-angular';
 import { ChatDetailPage } from "../chat-detail/chat-detail";
 import { ChatProvider } from "../../providers/chat/chat";
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 /*
  Generated class for the LoginPage page.
@@ -22,7 +23,7 @@ export class ChatsPage {
     public chatProvider: ChatProvider,
     public analyticsProvider: AnalyticsProvider) {
     this.chats = chatProvider.all();
-    this.analyticsProvider.trackPage('ChatPage');
+    this.analyticsProvider.trackPage(Views.CHAT);
   }
 
   viewChat(id) {

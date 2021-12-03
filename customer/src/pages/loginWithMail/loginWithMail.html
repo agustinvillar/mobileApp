@@ -196,10 +196,10 @@
       <p *ngIf="phoneInvalid" class="main-title main-titles">Ya tenés una cuenta?</p>
       <p *ngIf="phoneInvalid" class="main-subtitle">Probá con otro método:</p>
 
-      <button *ngIf="loginChangeStatus" class="login-button facebook-button" ion-button icon-left block outline (click)="loginChange()" margin-bottom>
+      <!--<button *ngIf="loginChangeStatus" class="login-button facebook-button" ion-button icon-left block outline (click)="loginChange()" margin-bottom>
         <img src="assets/icon/phone-form.svg">
         <div class="full-width">Iniciar sesión con celular</div>
-      </button> 
+      </button>--> 
       <button *ngIf="!loginChangeStatus" class="login-button facebook-button" ion-button icon-left block outline (click)="loginChange()" margin-bottom>
         <img src="assets/icon/mail-form-black.svg">
         <div class="full-width">Iniciar sesión con correo</div>

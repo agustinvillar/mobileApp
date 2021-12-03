@@ -11,7 +11,7 @@ import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
 import { PayPage } from '../abstracts/payment';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ERROR_PAYMENT } from '../../providers/errors';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-pay-mercado-pago',
@@ -30,7 +30,7 @@ export class PayMercadoPagoPage extends PayPage {
     private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider, private analyticsProvider: AnalyticsProvider) {
     super(loadingProvider, viewCtrl, navParams);
     this.checkout();
-    this.analyticsProvider.trackPage('MercadoPagoPage');
+    this.analyticsProvider.trackPage(Views.MERCADO_PAGO);
   }
 
   ionViewDidLoad(){

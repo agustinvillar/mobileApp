@@ -6,6 +6,7 @@ import { LandingPage } from '../landing/landing';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 
 @Component({
@@ -91,7 +92,7 @@ export class FiltersPage {
 
     this.showMood = false;
     this.showServices = false;
-    this.analyticsProvider.trackPage('FilterPage');
+    this.analyticsProvider.trackPage(Views.FILTER);
   }
 
   ionViewWillEnter() {

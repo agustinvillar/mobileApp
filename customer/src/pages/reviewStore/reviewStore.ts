@@ -12,7 +12,7 @@ import { LandingPage } from '../landing/landing';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { OrderProvider } from '../../providers/order/order';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-reviewStore',
@@ -83,7 +83,7 @@ export class ReviewStorePage {
     private analyticsProvider: AnalyticsProvider
   ) {
 
-    this.analyticsProvider.trackPage('ReviewStorePage');
+    this.analyticsProvider.trackPage(Views.REVIEW_STORE);
 
     this.store = this.navParams.get('store');
     const now = moment(this.generalProvider.serverTime, 'YYYY-MM-DD HH:mm');

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavParams } from 'ionic-angular';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ChatProvider } from "../../providers/chat/chat";
+import { Views } from '../../providers/enums';
 
 /*
  Generated class for the LoginPage page.
@@ -24,6 +25,6 @@ export class ChatDetailPage {
     // get sample data only
     this.chat = chatProvider.get(navParams.get('id'));
 
-    this.analyticsProvider.trackPage('ChatDetailPage');
+    this.analyticsProvider.trackPage(Views.CHAT_DETAIL);
   }
 }

@@ -13,7 +13,7 @@ import { LogProvider } from '../../providers/log/log';
 import { SwalProvider } from '../../providers/swal/swal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-extras',
@@ -46,7 +46,7 @@ export class ExtrasPage {
 
     this.getSelection();
     this.previousExtras = this.commonCodeProvider.cloneObject(this.selectedExtras);
-    this.analyticsProvider.trackPage('ExtrasPage');
+    this.analyticsProvider.trackPage(Views.EXTRAS);
   }
 
   getSelection() {

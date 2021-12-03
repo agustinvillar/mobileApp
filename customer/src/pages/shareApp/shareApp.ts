@@ -9,7 +9,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 
 @Component({
@@ -32,7 +32,7 @@ export class ShareAppPage {
     this.subscription = userProvider.getCurrent().subscribe(user => {
       this.user = user;
     });
-    this.analyticsProvider.trackPage('ShareAppPage');
+    this.analyticsProvider.trackPage(Views.SHARE_APP);
   }
 
   shareViaEmail() {

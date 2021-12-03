@@ -77,7 +77,7 @@ export class OrdersPage {
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
-    this.analyticsProvider.trackPage('OrdersHistoryPage');
+    this.analyticsProvider.trackPage(Enums.Views.ORDERS_HISTORY);
     this.payments = this.paymentProvider.getAll();
     this.ordersSub = this.orderProvider.ordersSubject.subscribe(async res => {
       this.orders = res;

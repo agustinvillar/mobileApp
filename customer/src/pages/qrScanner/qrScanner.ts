@@ -7,7 +7,7 @@ import { ERROR_ALLOW_CAMERA, ERROR_TRY_AGAIN } from '../../providers/errors';
 import { Platform } from 'ionic-angular/platform/platform';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LandingPage } from '../landing/landing';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 
 @Component({
@@ -34,7 +34,7 @@ export class QrScannerPage {
     });
     this.scan();
 
-    this.analyticsProvider.trackPage('QrScannerPage');
+    this.analyticsProvider.trackPage(Views.QR_SCANNER);
   }
   /**
    * Open Qr Reader

@@ -12,7 +12,7 @@ import { LandingPage } from '../landing/landing';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-cards',
@@ -34,7 +34,7 @@ export class CardsPage {
     public platform: Platform, public swalProvider: SwalProvider, private analyticsProvider: AnalyticsProvider
     ) {
     this.init();
-    this.analyticsProvider.trackPage('CardsPage');
+    this.analyticsProvider.trackPage(Views.CARDS);
   }
 
   init() {

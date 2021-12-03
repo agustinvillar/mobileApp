@@ -8,7 +8,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { passRegex } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-forgotPassword',
@@ -30,7 +30,7 @@ export class forgotPasswordPage {
         'newPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
         'repeatPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]))
       });
-      this.analyticsProvider.trackPage('ForgotPasswordPage');
+      this.analyticsProvider.trackPage(Views.FORGOT_PASSWORD);
   }
 
   async forgotPassword() {

@@ -12,7 +12,7 @@ import { API_CREATE_USER_ERROR, EMAIL_ALREADY_EXISTS } from '../../providers/err
 import { ERROR } from '../../providers/messages';
 import firebase from 'firebase/app';
 import 'firebase/auth'; 
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 
 @Component({
@@ -46,7 +46,7 @@ export class RegisterPage {
       private swalProvider: SwalProvider, 
       private analyticsProvider: AnalyticsProvider
   ) { 
-    this.analyticsProvider.trackPage('RegisterPage');
+    this.analyticsProvider.trackPage(Views.REGISTER);
       this.showAppleLogin = this.platform.is('ios');
       platform.registerBackButtonAction(() => {
           nav.pop();

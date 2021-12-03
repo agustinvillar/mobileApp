@@ -8,7 +8,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { AboutPage } from '../about/about';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
-import { restoPushType } from '../../providers/enums';
+import { restoPushType, Views } from '../../providers/enums';
 import { StoreProvider } from '../../providers/store/store';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
@@ -29,7 +29,7 @@ export class NewsmodalPage {
     private storeProvider: StoreProvider) {
     this.menews = navParams.get('news');
     this.nav = navParams.get('nav');
-    this.analyticsProvider.trackPage('NewsmodalPage');
+    this.analyticsProvider.trackPage(Views.NEWS);
   }
 
   deleteNew() {

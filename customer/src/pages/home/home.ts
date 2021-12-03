@@ -43,7 +43,7 @@ import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
 import { Diagnostic } from 'ionic-native';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-home',
@@ -227,22 +227,22 @@ export class HomePage {
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
-        this.analyticsProvider.trackPage('HomePage');
+        this.analyticsProvider.trackPage(Views.HOME);
         this.navigation = 0
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
-        this.analyticsProvider.trackPage('HomePage - Booking');
+        this.analyticsProvider.trackPage(Views.RESTAURANT);
         this.navigation = 1
         break;
       }
       case ViewTypes.TAKE_AWAY: {
-        this.analyticsProvider.trackPage('HomePage - Take Away');
+        this.analyticsProvider.trackPage(Views.TAKE_AWAY);
         this.navigation = 2
         break;
       }
       case ViewTypes.MARKET_PLACE: {
-        this.analyticsProvider.trackPage('HomePage - MarketPlace');
+        this.analyticsProvider.trackPage(Views.MARKET);
         this.navigation = 3
         break;
       }

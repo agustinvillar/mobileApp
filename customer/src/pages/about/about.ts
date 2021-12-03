@@ -45,7 +45,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { Market } from '../../models/market';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 declare var google: any;
 
 @Component({
@@ -153,7 +153,7 @@ export class AboutPage {
     this.store = this.navParams.get('store');
     
     if (this.store) {
-      this.analyticsProvider.trackPage('CategoriesPage - ' + this.store.name);
+      this.analyticsProvider.trackPage(Views.ABOUT +' '+this.store.name);
     }
 
     this.user = this.navParams.get('user');

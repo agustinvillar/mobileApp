@@ -5,6 +5,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { LoginPage } from '../login/login';
 import { SwalProvider } from '../../providers/swal/swal';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-resetpassword',
@@ -21,7 +22,7 @@ export class ResetpasswordPage {
     public generalProvider: GeneralProvider, public swalProvider: SwalProvider, public analyticsProvider: AnalyticsProvider
   ) {
 
-    this.analyticsProvider.trackPage('ResetPasswordPage');
+    this.analyticsProvider.trackPage(Views.RESET_PASSWORD);
 
     let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 

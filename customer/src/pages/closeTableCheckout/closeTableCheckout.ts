@@ -79,7 +79,7 @@ export class CloseTableCheckoutPage {
     user: User;
     tableOpening: TableOpening;
     tableFamily: TableOpeningFamily;
-    ordersTaken: Array < Order > ;
+    ordersTaken: Array<Order>;
     host: boolean;
     hideDetail: boolean = true;
     hideRUT: boolean = true;
@@ -102,11 +102,11 @@ export class CloseTableCheckoutPage {
     disableBackButton: boolean = false;
     fingerPrintSessionId: string;
     notificationSubscription: Subscription;
-    prevOrders: Array < Order > ;
-    allOtherOrders: Array < Order > ;
+    prevOrders: Array<Order>;
+    allOtherOrders: Array<Order>;
     surcharge: number;
     surchargeEnabled: boolean;
-    payAllOrders ? : Array < Order >= [];
+    payAllOrders ? : Array<Order >= [];
     canPayForAll: boolean = false;
     prevFamily: TableOpeningFamily;
     totalToPay: number = 0;
@@ -156,7 +156,7 @@ export class CloseTableCheckoutPage {
     ) {
         this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
         this.surcharge = this.settingsProvider.getSurcharge();
-        this.analyticsProvider.trackPage('CheckoutTablePage');
+        this.analyticsProvider.trackPage(Enums.Views.CHECKOUT_TABLE);
     }
     async ionViewDidEnter() {
         this.canLeave = false;
@@ -210,7 +210,7 @@ export class CloseTableCheckoutPage {
                         if (
                             this.store &&
                             this.store.cutlery &&
-                            this.store.culteryPrice > 0
+                            this.store.culteryPrice>0
                         ) {
                             this.culteryPrice = Number(this.store.culteryPrice);
                             this.tableFamily.culteryPricePerHead = this.culteryPrice;
@@ -441,7 +441,7 @@ export class CloseTableCheckoutPage {
             let paymentId;
             if ((this.tableOpening.offerCupon ||
                     this.tableOpening.discountByCreditAmount) &&
-                this.tableOpening.discountAmmount > 0) {
+                this.tableOpening.discountAmmount>0) {
                 if (this.tableOpening.discountByCouponAmount) {
                     paymentId = await this.paymentProvider.payWithCoupon({
                         storeId: this.store.id,

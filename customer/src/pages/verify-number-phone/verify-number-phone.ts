@@ -7,6 +7,7 @@ import { UserProvider } from '../../providers/user/user';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ERROR_INVALID_PHONE, ERROR_TRY_AGAIN, ERROR_INVALID_CODE } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-verify-number-phone',
@@ -23,7 +24,7 @@ export class SendCodePhonePage {
     public viewCtrl: ViewController, private userProvider: UserProvider, private generalProvider: GeneralProvider,
     private loader: LoadingProvider, private swalProvider: SwalProvider, public analyticsProvider: AnalyticsProvider
   ) {
-    this.analyticsProvider.trackPage('SendCodePhonePage');
+    this.analyticsProvider.trackPage(Views.SEND_CODE);
    }
 
   sendCodeNumber() {

@@ -13,6 +13,7 @@ import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-help',
@@ -42,7 +43,7 @@ export class HelpPage {
   ) {
     if (this.navParams.get('fromHome')) this.fromHome = true;
     else this.fromHome = false;
-    this.analyticsProvider.trackPage('HelpPage');
+    this.analyticsProvider.trackPage(Views.HELP);
   }
 
   ionViewWillEnter() {

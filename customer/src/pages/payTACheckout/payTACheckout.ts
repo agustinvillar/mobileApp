@@ -132,7 +132,7 @@ export class PayTACheckoutPage {
         public priceServ: PricesProvider,
         public creditCard: CreditCardProvider,
     ) {
-        this.analyticsProvider.trackPage('CheckoutTAPage');
+        this.analyticsProvider.trackPage(Enums.Views.CHECKOUT_TA);
         this.surcharge = this.settingsProvider.getSurcharge();
         this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
         this.cart = navParams.get('cart');

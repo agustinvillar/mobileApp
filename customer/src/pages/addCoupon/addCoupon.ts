@@ -16,7 +16,7 @@ import { Subscription } from 'rxjs';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-addCoupon',
@@ -49,7 +49,7 @@ export class AddCouponPage {
       .subscribe((coupons) => (this.offerCupons = coupons));
     this.subscriptions.push(couponsSub);
     menuCtrl.enable(false);
-    this.analyticsProvider.trackPage('AddCouponPage');
+    this.analyticsProvider.trackPage(Views.ADD_COUPON);
   }
 
   async addCupon() {

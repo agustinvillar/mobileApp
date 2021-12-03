@@ -91,7 +91,7 @@ export class BookingCreationPage {
       this.storeChecks();
     });
 
-    this.analyticsProvider.trackPage('BookingCreationPage');
+    this.analyticsProvider.trackPage(Enums.Views.BOOKING_CREATION);
   }
   initAvailableCustomers() {
     let customers = [];

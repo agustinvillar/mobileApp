@@ -35,7 +35,7 @@ import {
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-setting',
@@ -72,7 +72,7 @@ export class SettingPage {
     public creditCard: CreditCardProvider
   ) {
 
-    this.analyticsProvider.trackPage('SettingsPage');
+    this.analyticsProvider.trackPage(Views.SETTINGS);
 
     this.events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu');

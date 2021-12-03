@@ -30,7 +30,7 @@ export class ModalReceiptDetailsPage {
     public tableProvider: TableProvider, public platform: Platform, public viewCtrl: ViewController,
     public priceServ: PricesProvider, public analyticsProvider: AnalyticsProvider
   ) {
-    this.analyticsProvider.trackPage('DetailReceiptPage');
+    this.analyticsProvider.trackPage(Enums.Views.DETAIL_RECEIPT);
     this.myPayment = this.navParams.get('payment');
     if (this.myPayment.tableOpening) {
       this.opening = this.myPayment.tableOpening;

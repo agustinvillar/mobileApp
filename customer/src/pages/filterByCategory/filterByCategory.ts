@@ -6,6 +6,7 @@ import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { Subscription } from 'rxjs';
 import { CATEGORY_ROUTE, DEFAULT_CUSTOM_CAT_IMG, DEFAULT_IMG_PLACEHOLDER } from "../../providers/constants";
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-filterByCategory',
@@ -40,7 +41,7 @@ export class FilterByCategoryPage {
               this.addToFilter(this.filtered);
           }
       });
-      this.analyticsProvider.trackPage('FilterByCategoryPage');
+      this.analyticsProvider.trackPage(Views.FILTER_CATEGORY);
   }
   ionViewWillLave() {
       if (this.subscription) {

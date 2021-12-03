@@ -7,7 +7,7 @@ import { User } from '../../models/user';
 
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { CartProvider } from '../../providers/cart/cart';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
 
 import { AboutPage } from '../about/about';
@@ -33,7 +33,7 @@ export class PromoStoresPage {
     this.navigation = this.navParams.get('navigation');
     this.stores = this.navParams.get('stores');
 
-    this.analyticsProvider.trackPage('PromotionStorePage');
+    this.analyticsProvider.trackPage(Views.PROMOTION_STORE);
   }
 
   async seeDetails(store: Store) {

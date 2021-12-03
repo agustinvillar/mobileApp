@@ -100,7 +100,7 @@ export class TableOpeningLandingPage {
     private analyticsProvider: AnalyticsProvider,
     private paymentProvider: PaymentProvider
   ) { 
-    this.analyticsProvider.trackPage('TableOpeningLandingPage');
+    this.analyticsProvider.trackPage(Enums.Views.TABLE_OPENING);
   }
 
   ionViewWillEnter() {

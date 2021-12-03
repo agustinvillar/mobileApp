@@ -3,7 +3,7 @@ import { ViewController } from 'ionic-angular';
 
 import { ErrorLog } from '../../models/ErrorLog';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
@@ -30,7 +30,7 @@ export class SelectLocationPage {
     private analyticsProvider: AnalyticsProvider
   ) {
 
-    this.analyticsProvider.trackPage('SelectLocationPage');
+    this.analyticsProvider.trackPage(Views.LOCATION);
 
     this.locations = [
       {id: 1, city: 'Montevideo', department: 'Montevideo'},

@@ -115,9 +115,9 @@ export class ItemPage {
         }
       );
     }
- if(this.item){
-    this.analyticsProvider.trackPage('ItemPage - '+this.item.name + ' - '+this.store.name);
- }
+    if (this.item) {
+      this.analyticsProvider.trackPage(Enums.Views.ITEM + ' ' + this.item.name + ' - ' + this.store.name);
+    }
     this.loadingProvider.dismiss();
   }
 
@@ -409,8 +409,8 @@ export class ItemPage {
       ? option.fixedQty
         ? (num = option.fixedQty)
         : option.selectMinQty
-        ? (num = option.selectMinQty)
-        : (num = 1)
+          ? (num = option.selectMinQty)
+          : (num = 1)
       : (num = 1);
     const itemStr = num > 1 ? 'items' : 'ítem';
     let aux;
@@ -534,7 +534,7 @@ export class ItemPage {
   }
 
   canAddOption(opt, option) {
-   
+
     if (option.selectedSoFar >= option.maxNumQty) {
       return false;
     } else if (!option.allowsRepetition && opt.qty > 1) {

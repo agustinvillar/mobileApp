@@ -17,7 +17,7 @@ import {
 import { LogProvider } from '../../providers/log/log';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ERROR_PAYMENT } from '../../providers/errors';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-pay-geo-pay.html',
@@ -42,7 +42,7 @@ export class PayGeoPayPage extends PayPage {
   ) {
     super(loadingProvider, viewCtrl, navParams);
 
-    this.analyticsProvider.trackPage('GeoPayPage');
+    this.analyticsProvider.trackPage(Views.GEOPAY);
 
     this.card = this.navParams.get('card');
     this.fingerPrint = this.navParams.get('fingerPrint');

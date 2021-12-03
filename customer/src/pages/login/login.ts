@@ -5,6 +5,7 @@ import { UserProvider } from "../../providers/user/user";
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { RegisterPage } from "../register/register";
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-login',
@@ -26,7 +27,7 @@ export class LoginPage {
     this.loginNeeded = this.navParams.get('loginNeeded');
     this.menuCtrl.swipeEnable(false);    
     this.showAppleLogin = this.platform.is('ios');   
-    this.analyticsProvider.trackPage('LoginPage'); 
+    this.analyticsProvider.trackPage(Views.LOGIN); 
   }
 
 

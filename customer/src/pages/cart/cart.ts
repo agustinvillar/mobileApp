@@ -101,7 +101,7 @@ export class CartPage {
         }
       });
 
-      this.analyticsProvider.trackPage('CartPage');
+      this.analyticsProvider.trackPage(Enums.Views.CART);
     }
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {

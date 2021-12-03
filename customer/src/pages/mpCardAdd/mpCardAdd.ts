@@ -19,7 +19,7 @@ import { Card } from '../../models/card';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { CREDIT_CARD_ERROR, CREDIT_CARD_SAVE } from '../../providers/messages';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 declare var Mercadopago: any;
 
 @Component({
@@ -59,7 +59,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.nav.pop();
       }
      })
-     this.analyticsProvider.trackPage('MPCardAddPage');
+     this.analyticsProvider.trackPage(Views.MP_ADD_CARD);
     this.userProvider.getCurrent().subscribe(user => { this.user = user; });
 
     let onlyNumbers: RegExp = /^[0-9]+$/;

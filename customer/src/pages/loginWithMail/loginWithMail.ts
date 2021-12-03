@@ -11,7 +11,7 @@ import { Subscription } from 'rxjs';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import firebase from 'firebase/app';
 import 'firebase/auth'; 
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-loginWithMail',
@@ -42,7 +42,7 @@ export class LoginWithMailPage {
     public settingsProvider: SettingsProvider, public modalCtrl: ModalController, public platform: Platform,
     private analyticsProvider: AnalyticsProvider  
   ) {
-    this.analyticsProvider.trackPage('LoginWithMailPage');
+    this.analyticsProvider.trackPage(Views.LOGIN_WHIT_MAIL);
 
       this.menuCtrl.swipeEnable(false);
       this.showAppleLogin = this.platform.is('ios');  

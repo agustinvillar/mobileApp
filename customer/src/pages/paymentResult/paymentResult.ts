@@ -16,7 +16,7 @@ import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
 import { LandingPage } from '../landing/landing';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-paymentResult',
@@ -46,7 +46,7 @@ export class PaymentResultPage {
     this.store = this.navParams.get('store');
     this.noConsumption = this.navParams.get('noConsumption');
 
-    this.analyticsProvider.trackPage('PaypentResultPage');
+    this.analyticsProvider.trackPage(Views.PAYMENT_RESULT);
 
     if (!this.store && this.nav.getPrevious() && this.nav.getPrevious().data) {
       this.store = this.nav.getPrevious().data.store;

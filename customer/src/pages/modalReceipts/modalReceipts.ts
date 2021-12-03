@@ -10,6 +10,7 @@ import { LandingPage } from '../landing/landing';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { PricesProvider } from '../../providers/prices/prices';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 
 @Component({
@@ -27,7 +28,7 @@ export class ModalReceiptsPage {
     public priceServ: PricesProvider, public analyticsProvider: AnalyticsProvider
 
   ) {
-    this.analyticsProvider.trackPage('DetailReceiptPage');
+    this.analyticsProvider.trackPage(Views.DETAIL_RECEIPT);
     platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();

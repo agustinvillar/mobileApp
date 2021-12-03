@@ -22,7 +22,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
@@ -46,7 +46,7 @@ export class LandingPage {
     public tableProvider: TableProvider,  private storeProvider: StoreProvider, 
     private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider
   ) {
-    this.analyticsProvider.trackPage('LandingPage');
+    this.analyticsProvider.trackPage(Views.LANDING);
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
