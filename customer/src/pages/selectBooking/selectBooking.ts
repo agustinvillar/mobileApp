@@ -66,7 +66,7 @@ export class SelectBookingPage {
     public notificationProvider: NotificationProvider, private analyticsProvider: AnalyticsProvider
   ) {
     this.loadingProvider.present('Cargando reservas...');
-    this.analyticsProvider.trackPage('SelectBookingPage');
+    this.analyticsProvider.trackPage('MyBookingPage');
   }
 
   ionViewDidLoad() {

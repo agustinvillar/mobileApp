@@ -71,7 +71,7 @@ export class SettingPage {
     public creditCard: CreditCardProvider
   ) {
 
-    this.analyticsProvider.trackPage('SettingPage');
+    this.analyticsProvider.trackPage('SettingsPage');
 
     this.events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu');

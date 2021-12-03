@@ -47,7 +47,7 @@ export class OfferPage {
     public modalCtrl: ModalController,
     public analyticsProvider: AnalyticsProvider
   ) {
-    this.analyticsProvider.trackPage('OfferPage');
+    this.analyticsProvider.trackPage('CouponPage');
     this.menuCtrl.enable(false);
   }
 

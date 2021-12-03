@@ -215,7 +215,7 @@ export class HomePage {
     private offerCuponProvider: OfferCuponProvider
   ) {
     this.viewType = this.userProvider.getNavigation();
-    this.analyticsProvider.trackPage('HomePage');
+
   }
   async showLoader() {
     await this.loadingProvider.present('Cargando restaurantes...');
@@ -226,18 +226,22 @@ export class HomePage {
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
+        this.analyticsProvider.trackPage('HomePage');
         this.navigation = 0
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
+        this.analyticsProvider.trackPage('HomePage - Booking');
         this.navigation = 1
         break;
       }
       case ViewTypes.TAKE_AWAY: {
+        this.analyticsProvider.trackPage('HomePage - Take Away');
         this.navigation = 2
         break;
       }
       case ViewTypes.MARKET_PLACE: {
+        this.analyticsProvider.trackPage('HomePage - MarketPlace');
         this.navigation = 3
         break;
       }
