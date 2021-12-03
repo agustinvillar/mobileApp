@@ -22,7 +22,6 @@ export class AnalyticsProvider {
      * @param action 
      */
     logEvent(action) {
-        console.log(this.getCurrentComponent());
         if (this.platform.is('cordova')) {
             this.firebase.logEvent(action, {
                 content_type: "page_view",
@@ -43,6 +42,10 @@ export class AnalyticsProvider {
             };
         }
     }
+    /**
+     * get current component
+     * @returns 
+     */
     getCurrentComponent() {
         return this.app.getActiveNav()._views[this.app.getActiveNav()._views.length - 1].component.name;
     }

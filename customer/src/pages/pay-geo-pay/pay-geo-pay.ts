@@ -20,7 +20,7 @@ import { ERROR_PAYMENT } from '../../providers/errors';
 import { LogEvents } from '../../providers/enums';
 
 @Component({
-  selector: 'page-pay-geo-pay',
+  selector: 'page-pay-geo-pay.html',
   templateUrl: 'pay-geo-pay.html',
 })
 export class PayGeoPayPage extends PayPage {

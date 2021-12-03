@@ -37,7 +37,7 @@
                </ion-col>
             </ion-row>
          </div>
-         <div *ngIf="payMethod==payMethods.TARJETA && this.store.paymentProvider !=  paymentProviderEnum.GEOPAY" class="w44">
+         <div *ngIf="!this.loadingCards &&  payMethod==payMethods.TARJETA && this.store.paymentProvider !=  paymentProviderEnum.GEOPAY" class="w44">
             <h6 *ngIf="this.cards && this.cards.length > 0" >TUS TARJETAS:</h6>
             <ion-row radio-group *ngIf="this.cards && this.cards.length > 0" class="list-no-border">
                <ion-col>
@@ -56,7 +56,7 @@
                </ion-col>
             </ion-row>
          </div>
-         <div *ngIf="this.store.paymentProvider == paymentProviderEnum.GEOPAY" class="w44">
+         <div *ngIf="!this.loadingCards &&  this.store.paymentProvider == paymentProviderEnum.GEOPAY" class="w44">
             <h6 *ngIf="this.cards && this.cards.length > 0" >PAGO EN LÍNEA CON:</h6>
             <ion-row radio-group *ngIf="this.cards && this.cards.length > 0" class="list-no-border"
                [(ngModel)]="this.selectedCard">
