@@ -169,7 +169,7 @@ export class UserProvider {
                     observer.next();
                 }).catch(e => {
                     if (e.statusText == 'Unknown Error') {
-                        this.analyticsProvider.logEvent('err_Login', 'USER_PROVIDER');
+                        this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_LOGIN);
                         this.swalProvider.showInfo(ERROR_LOGIN, 'error');
                         this.hideLoader()
                         return;
@@ -179,7 +179,7 @@ export class UserProvider {
                 });
             }).catch(e => {
                 if (e.statusText == 'Unknown Error') {
-                    this.analyticsProvider.logEvent('err_APILogin', 'USER_PROVIDER');
+                    this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_LOGIN);
                     this.hideLoader();
                     this.swalProvider.showInfo(ERROR_LOGIN, 'error');
                     return;
@@ -208,7 +208,7 @@ export class UserProvider {
                     observer.next();
                 }).catch(e => {
                     if (e.statusText == 'Unknown Error') {
-                        this.analyticsProvider.logEvent('err_Login', 'USER_PROVIDER');
+                        this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_LOGIN);
                         this.swalProvider.showInfo(ERROR_LOGIN, 'error');
                         this.hideLoader()
                         return;
@@ -218,7 +218,7 @@ export class UserProvider {
                 });
             }).catch(e => {
                 if (e.statusText == 'Unknown Error') {
-                    this.analyticsProvider.logEvent('err_APILogin', 'USER_PROVIDER');
+                    this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_LOGIN);
                     this.hideLoader();
                     this.swalProvider.showInfo(ERROR_LOGIN, 'error');
                     return;

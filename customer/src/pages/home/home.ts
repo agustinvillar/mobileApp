@@ -43,6 +43,7 @@ import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
 import { Diagnostic } from 'ionic-native';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-home',
@@ -259,7 +260,7 @@ export class HomePage {
     return toggleValue;
   }
   closeKeyboard() {
-    this.analyticsProvider.logEvent('mn_searchResto', 'HOME');
+    this.analyticsProvider.logEvent(LogEvents.SEARCH);
     this.keyboard.close();
   }
   async checkLocationPermits(): Promise<boolean> {
@@ -366,13 +367,13 @@ export class HomePage {
   }
   async seeDetails(store) {
     if (this.navigation === 0)
-      this.analyticsProvider.logEvent('mn_openRestoOnListBooking', 'HOME');
+      this.analyticsProvider.logEvent(LogEvents.OPEN_RESTO_LIST_BOOKING);
     if (this.navigation === 1)
-      this.analyticsProvider.logEvent('mn_openRestoOnListTable', 'HOME');
+      this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TABLE);
     if (this.navigation === 2)
-      this.analyticsProvider.logEvent('mn_openRestoOnListTakeAway', 'HOME');
+      this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TA);
     if (this.navigation === 3)
-      this.analyticsProvider.logEvent('mn_openRestoOnListMarket', 'HOME');
+      this.analyticsProvider.logEvent(LogEvents.OPEN_RESTO_LIST_MARKET);
     if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
       this.nav.push(AboutPage, {
         store: store,
@@ -394,7 +395,7 @@ export class HomePage {
     }
   }
   async showCategoriesFilters() {
-    this.analyticsProvider.logEvent('mn_searchByCat', 'HOME');
+    this.analyticsProvider.logEvent(LogEvents.SEARCH_BY_CAT);
     this.filterSingleCategory = false;
     let filterModal = this.modalCtrl.create(FilterByCategoryPage, {
       filter: this.filtered,
@@ -500,7 +501,7 @@ export class HomePage {
     this.nav.push(FilterByCategoryPage);
   }
   showFilters() {
-    this.analyticsProvider.logEvent('mn_showFilters', 'HOME');
+    this.analyticsProvider.logEvent(LogEvents.SHOW_FILTERS);
     let filterModal = this.modalCtrl.create(FiltersPage, {
       hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen,
@@ -580,7 +581,7 @@ export class HomePage {
         let userLocation = await this.geolocation.getCurrentPosition();
         this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
       } catch (e) {
-        this.analyticsProvider.logEvent('err_calculateDistance', 'HOME');
+        this.analyticsProvider.logEvent(LogEvents.ERROR_CALCULATE_DISTANCE);
         this.loadingProvider.dismiss();
         this.events.publish('checkLocationEvent');
       }
@@ -705,7 +706,7 @@ export class HomePage {
     this.resetFilters(true);
   }
   logFocus() {
-    this.analyticsProvider.logEvent('mn_searchResto', 'HOME');
+    this.analyticsProvider.logEvent(LogEvents.SEARCH);
   }
   searchByWord() {
     if (this.searchTerm && this.searchTerm.trim() != '') {
@@ -826,7 +827,7 @@ export class HomePage {
     this.userProvider.update(this.user);
   }
   restauratsMap() {
-    this.analyticsProvider.logEvent('mn_seeRestaurantsMap', 'HOME');
+    this.analyticsProvider.logEvent(LogEvents.SEE_RESTO_MAP);
     this.nav.push(MapPage, {
       stores: this.processedStoreList
     });
@@ -1273,7 +1274,7 @@ export class HomePage {
           long: userLocation.coords.longitude
         }
       } catch (e) {
-        this.analyticsProvider.logEvent('err_getUserCurrentPosition', 'HOME');
+        this.analyticsProvider.logEvent(LogEvents.ERROR_GET_USER_CURRENT_POSITION);
         this.loadingProvider.dismiss();
         this.events.publish('checkLocationEvent');
       }
@@ -1466,13 +1467,13 @@ export class HomePage {
     e.target.className = "background-secondary";
   }
   async goToRecommendedStore(item: Item) {
-    this.analyticsProvider.logEvent('mn_openRestByRecommendation', 'HOME');
+    this.analyticsProvider.logEvent(LogEvents.OPEN_RESTO_BY_RECOMENDATION);
     this.showLoader();
     try {
       const store: Store = await this.storeProvider.getStoreById(item.storeId);
       this.seeDetails(store);
     } catch (err) {
-      this.analyticsProvider.logEvent('err_goToRecommendedStore', 'HOME');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_OPEN_RESTO_BY_RECOMENDATION);
       this.swalProvider.showInfo(err, 'error');
     }
   }

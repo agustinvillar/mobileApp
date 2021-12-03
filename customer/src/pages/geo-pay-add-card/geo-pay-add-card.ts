@@ -10,6 +10,7 @@ import { Store } from '../../models/store';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
 import { ERROR_TRY_AGAIN, ERROR_CARD_ADD } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-geo-pay-add-card',
@@ -58,7 +59,7 @@ export class GeoPayAddCardPage extends AddCardPage {
         });
       });
     }).catch(() => {
-      this.analyticsProvider.logEvent('err_getClientCardsGP', 'GEO_PAY_ADD_CARD');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_GET_CARDS_GEOPAY);
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
       this.dispose();
     });
@@ -71,7 +72,7 @@ export class GeoPayAddCardPage extends AddCardPage {
         this.loadingProvider.dismiss();
         return resolve(cards);
       }).catch(e => {
-        this.analyticsProvider.logEvent('err_getClientCardsGP', 'GEO_PAY_ADD_CARD');
+        this.analyticsProvider.logEvent(LogEvents.ERROR_GET_CARDS_GEOPAY);
         this.loadingProvider.dismiss();
         return reject(e);
       });

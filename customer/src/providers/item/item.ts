@@ -16,6 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
 import { AnalyticsProvider } from '../analytics/analytics';
+import { LogEvents } from '../enums';
 
 @Injectable()
 export class ItemProvider {
@@ -255,7 +256,7 @@ export class ItemProvider {
       .set("menooUser", menooUser.toString());
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise() || [];
     } catch(err) {
-      this.analyticsProvider.logEvent('err_APIgetHomeRecommended', 'ITEM_PROVIDER');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_HOME_RECOMMENDATED);
       const error: ErrorLog = {
         error: JSON.stringify(err),
         page: "ItemProvider",
@@ -278,7 +279,7 @@ export class ItemProvider {
       .set("storeId", store.id);
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise() || [];
     } catch(err) {
-      this.analyticsProvider.logEvent('err_APIgetStoreRecommended', 'ITEM_PROVIDER');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_STORE_RECOMMENDATED);;
       const error: ErrorLog = {
         error: JSON.stringify(err),
         page: "ItemProvider",

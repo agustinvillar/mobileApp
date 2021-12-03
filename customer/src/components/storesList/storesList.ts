@@ -3,7 +3,7 @@ import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { PromoCards } from '../../providers/enums';
+import { LogEvents, PromoCards } from '../../providers/enums';
 
 @Component({
   selector: 'storesList',
@@ -30,9 +30,9 @@ export class StoresListComponent {
 
   emit(store: Store) {
     if (store.isTakeAway) {
-      this.analyticsProvider.logEvent('mn_openRestoOnListTakeAway', 'STORE_LIST');
+      this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TA);
     } else {
-      this.analyticsProvider.logEvent('mn_openRestoOnListTable', 'STORE_LIST');
+      this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TABLE);
     }
     this.storeClicked.emit(store);
   }

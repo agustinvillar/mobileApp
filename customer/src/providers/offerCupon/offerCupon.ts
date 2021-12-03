@@ -13,7 +13,7 @@ import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
-import { UpdateType } from '../../providers/enums';
+import { LogEvents, UpdateType } from '../../providers/enums';
 import { ERROR_USED_COUPON, ERROR_INVALID_CODE_NOT_EXISTS, ERROR_WRONG_STORE_COUPON, ERROR_INVALID_CODE_TYPE } from '../errors';
 import { API_URL } from '../constants';
 import { AnalyticsProvider } from '../analytics/analytics';
@@ -165,7 +165,7 @@ export class OfferCuponProvider {
       return this.http.post<any>(url, body, options).toPromise();
       
     } catch (e) {
-      this.analyticsProvider.logEvent('err_APIupdateCoupon', 'OFFER_COUPON_PROVIDER');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_API_COUPON);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e.toString(),

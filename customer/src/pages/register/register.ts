@@ -12,6 +12,7 @@ import { API_CREATE_USER_ERROR, EMAIL_ALREADY_EXISTS } from '../../providers/err
 import { ERROR } from '../../providers/messages';
 import firebase from 'firebase/app';
 import 'firebase/auth'; 
+import { LogEvents } from '../../providers/enums';
 
 
 @Component({
@@ -148,7 +149,7 @@ export class RegisterPage {
           try {
               this.validateForm();
           } catch (error) {
-              this.analyticsProvider.logEvent('err_register', 'REGISTER');
+            this.analyticsProvider.logEvent(LogEvents.ERROR_REGISTER);
               this.swalProvider.showInfo(error, 'error');
               return;
           }
@@ -156,11 +157,10 @@ export class RegisterPage {
           this.userProvider.isRegistering = true;
           this.userProvider.registerDotNet(this.name, this.email, this.password).then(() => {
               this.userProvider.login(this.email, this.password).subscribe(() => {
-                  this.analyticsProvider.logEvent('login', 'REGISTER');
+                  this.analyticsProvider.logEvent(LogEvents.LOGIN);
               });
           }).catch(error => {
-              console.error(error);
-              this.analyticsProvider.logEvent('err_registerToAPI', 'REGISTER');
+              this.analyticsProvider.logEvent(LogEvents.ERROR_REGISTER);
               this.userProvider.isRegistering = false;
               this.loadingProvider.dismiss();
               this.swalProvider.showInfo(
@@ -171,7 +171,7 @@ export class RegisterPage {
           try {
               this.validateFormPhone();
           } catch (error) {
-              this.analyticsProvider.logEvent('err_register', 'REGISTER');
+            this.analyticsProvider.logEvent(LogEvents.ERROR_REGISTER);
               this.swalProvider.showInfo(error, 'error');
               return;
           }
@@ -179,11 +179,10 @@ export class RegisterPage {
           this.userProvider.isRegistering = true;
           this.userProvider.registerDotNetPhone(this.phone, this.emailPhone, this.passwordPhone).then(() => {
               this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).subscribe(() => {
-                  this.analyticsProvider.logEvent('login', 'REGISTER');
+                this.analyticsProvider.logEvent(LogEvents.LOGIN);
               });
           }).catch(error => {
-              console.error(error);
-              this.analyticsProvider.logEvent('err_registerToAPI', 'REGISTER');
+            this.analyticsProvider.logEvent(LogEvents.ERROR_REGISTER);
               this.userProvider.isRegistering = false;
               this.loadingProvider.dismiss();
               this.swalProvider.showInfo(

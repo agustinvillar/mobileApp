@@ -23,6 +23,7 @@ import { Store } from '../../models/store';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
     selector: 'page-modalJoinTable',
@@ -105,7 +106,7 @@ export class ModalJoinTablePage {
      */
     scanQR() {
         this.loadingProvider.dismiss();
-        this.analyticsProvider.logEvent('mn_scanQR', 'MODAL_JOIN_TABLE');
+        this.analyticsProvider.logEvent(LogEvents.QR_SCAN);
         if (!this.clickedScanCode) {
             this.clickedScanCode = true;
         }
@@ -133,7 +134,7 @@ export class ModalJoinTablePage {
         if (!data.closed) {
             this.showOpenLoader();
             this.evaluateQRCode(data).catch(err => {
-                this.analyticsProvider.logEvent('err_badQRCode', 'MODAL_JOIN_TABLE');
+                this.analyticsProvider.logEvent(LogEvents.ERROR_QR_CODE);
                 this.swalProvider.showInfo(ERROR_INVALID_CODE_NOT_EXISTS, 'error');
                 const error: ErrorLog = {
                     error: JSON.stringify(err),
@@ -209,7 +210,7 @@ export class ModalJoinTablePage {
                 !store.inProduction ? this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error') : this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
             }
         } catch (err) {
-            this.analyticsProvider.logEvent('err_getStoreJoinTable', 'MODAL_JOIN_TABLE');
+            this.analyticsProvider.logEvent(LogEvents.ERROR_GET_STORE_JOIN_TABLE);
             this.swalProvider.showInfo(err, 'error');
         }
     }
@@ -296,7 +297,7 @@ export class ModalJoinTablePage {
                     if (this.validateStore(store)) {
                         this.restoChargeCutlery(store).then((data) => {
                             if (data) {
-                                this.analyticsProvider.logEvent('mn_openTable', 'MODAL_JOIN_TABLE');
+                                this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
                                 this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
                             } else {
                                 this.hideLoader();
@@ -322,7 +323,7 @@ export class ModalJoinTablePage {
                             if (this.validateStore(store)) {
                                 this.restoChargeCutlery(store).then((data) => {
                                     if (data) {
-                                        this.analyticsProvider.logEvent('mn_openTable', 'MODAL_JOIN_TABLE');
+                                        this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
                                         this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
                                     } else {
                                         this.hideLoader();

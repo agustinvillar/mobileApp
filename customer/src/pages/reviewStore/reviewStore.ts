@@ -12,6 +12,7 @@ import { LandingPage } from '../landing/landing';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { OrderProvider } from '../../providers/order/order';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-reviewStore',
@@ -104,10 +105,7 @@ export class ReviewStorePage {
       this.openingDate = date[0];
       this.openingHour = date[1];
     }
-    this.analyticsProvider.logEvent(
-      'mn_displayRatingPage',
-      'REVIEWSTORE'
-    );
+    this.analyticsProvider.logEvent(LogEvents.ERROR_DISPLAY_RATING_PAGE);
   }
 
   calculateStoreScore() {
@@ -141,7 +139,7 @@ export class ReviewStorePage {
     this.store.price = this.calculateTotalStorePrice();
     this.setClosedTableQuestion();
     this.storeProvider.updateReviewRating(this.store);
-    this.analyticsProvider.logEvent('mn_rateStay', 'REVIEWSTORE');
+    this.analyticsProvider.logEvent(LogEvents.RATESTAY);
     this.nav.setRoot(LandingPage);
   }
 

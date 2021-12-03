@@ -214,7 +214,7 @@ export class BookingCreationPage {
       });
     }).catch(() => { 
       this.loadingProvider.dismiss(); 
-      this.analyticsProvider.logEvent('err_calculateOpenDays', 'BOOKING_CREATION') 
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CALCULATE_DAY) 
     });
   }
 
@@ -336,7 +336,7 @@ export class BookingCreationPage {
   }
 
   async checkBeforeSaveBooking() {
-    this.analyticsProvider.logEvent('mn_bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION');
+    this.analyticsProvider.logEvent(Enums.LogEvents.BOOKING_STEP2);
 
     this.customerNumber = Number(this.customerNumber);
     if (Number(this.customerNumber) > Number(this.store.maxUsQty)) {
@@ -350,23 +350,11 @@ export class BookingCreationPage {
     const swal = await this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
 
     if (!swal.value) {
-      this.analyticsProvider.logEvent('mn_cancelConfirmBooking', 'BOOKING_CREATION');
+      this.analyticsProvider.logEvent(Enums.LogEvents.CANCEL_CONFIRM_BOOKING);
     } else {
-      this.analyticsProvider.logEvent('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION');
+      this.analyticsProvider.logEvent(Enums.LogEvents.BOOKING_STEP3);
       // fix temporal para no controlar teléfono en Reservas
       this.createBooking(this.customerNumber, this.store);
-
-      // if (this.currentUser.phoneVerified) {
-      //   this.createBooking(this.customerNumber, this.store);
-      // } else {
-      //   const modal = this.modalCtrl.create(SendCodePhonePage);
-      //   modal.present();
-      //   modal.onDidDismiss(response => {
-      //     if (response && response.verified === true) {
-      //       this.createBooking(this.customerNumber, this.store);
-      //     }
-      //   });
-      // }
     }
   }
 

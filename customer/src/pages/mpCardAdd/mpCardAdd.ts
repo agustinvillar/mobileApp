@@ -19,6 +19,7 @@ import { Card } from '../../models/card';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { CREDIT_CARD_ERROR, CREDIT_CARD_SAVE } from '../../providers/messages';
+import { LogEvents } from '../../providers/enums';
 declare var Mercadopago: any;
 
 @Component({
@@ -273,7 +274,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
           clearTimeout(timeout);
         }, 4000);
       }).catch(e => {
-        this.analyticsProvider.logEvent('err_MPSaveCard', 'MP_CARD_ADD');
+        this.analyticsProvider.logEvent(LogEvents.ERROR_ADD_CREDIT_CARD_MP);
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,

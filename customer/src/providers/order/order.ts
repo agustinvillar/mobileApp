@@ -249,7 +249,7 @@ export class OrderProvider {
         }
       });
     } catch (e) {
-      this.analyticsProvider.logEvent('err_addOrderFamily', 'ORDER_PROVIDER');
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_ORDER_FAMILY);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: data.openingId,

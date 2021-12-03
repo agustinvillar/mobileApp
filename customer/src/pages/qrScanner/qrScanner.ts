@@ -7,6 +7,7 @@ import { ERROR_ALLOW_CAMERA, ERROR_TRY_AGAIN } from '../../providers/errors';
 import { Platform } from 'ionic-angular/platform/platform';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LandingPage } from '../landing/landing';
+import { LogEvents } from '../../providers/enums';
 
 
 @Component({
@@ -44,7 +45,7 @@ export class QrScannerPage {
       if (status.authorized) {
         // start scanning
         let scanSub = this.qrScanner.scan().subscribe((text: string) => {
-          this.analyticsProvider.logEvent('mn_QRscan', 'QR_SCANNER');
+          this.analyticsProvider.logEvent(LogEvents.QR_SCAN);
           scanSub.unsubscribe(); // stop scanning
           this.goBack(text);
         });
@@ -53,7 +54,7 @@ export class QrScannerPage {
         this.openCameraSettings();
       }
     }).catch((e) => {
-      this.analyticsProvider.logEvent('err_QRCameraScan', 'QR_SCANNER');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_QR_SCAN);
       console.error('Error: ', JSON.stringify(e));
       e.name === 'CAMERA_ACCESS_DENIED' ?
         this.openCameraSettings() :

@@ -3,6 +3,7 @@ import { NavController, NavParams, ViewController, Platform } from 'ionic-angula
 import { SocialSharing } from '@ionic-native/social-sharing';
 import { SwalProvider } from '../../providers/swal/swal';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-modal-share-receipt',
@@ -29,7 +30,7 @@ export class ModalShareReceiptPage {
   shareViaWhatsapp() {
     this.socialSharing.shareViaWhatsApp('¡Mi recibo en Menoo!', this.photo.URI).then(() => {
     }).catch((err) => {
-      this.analyticsProvider.logEvent('err_shareReceiptViaWhatsapp', 'MODAL_SHARE_RECEIPT');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_SHARE_RECEIPT);
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
       console.error('error', err);
     });;
@@ -38,7 +39,7 @@ export class ModalShareReceiptPage {
   shareViaFacebook() {
     this.socialSharing.shareViaFacebook('¡Mi recibo en Menoo!', this.photo.URI).then(() => {
     }).catch((err) => {
-      this.analyticsProvider.logEvent('err_shareReceiptViaFacebook', 'MODAL_SHARE_RECEIPT');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_SHARE_RECEIPT);
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
       console.error('error', err);
     });
@@ -47,7 +48,7 @@ export class ModalShareReceiptPage {
   shareViaInstagram() {
     this.socialSharing.shareViaInstagram('¡Mi recibo en Menoo!', this.photo.URI).then(() => {
     }).catch((err) => {
-      this.analyticsProvider.logEvent('err_shareReceiptViaInstagram', 'MODAL_SHARE_RECEIPT');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_SHARE_RECEIPT);
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
       console.error('error', err);
     });;
@@ -56,7 +57,7 @@ export class ModalShareReceiptPage {
   shareViaTwitter() {
     this.socialSharing.shareViaTwitter('¡Mi recibo en Menoo!', this.photo.URI).then(() => {
     }).catch((err) => {
-      this.analyticsProvider.logEvent('err_shareReceiptViaTwitter', 'MODAL_SHARE_RECEIPT');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_SHARE_RECEIPT);
       this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
       console.error('error', err);
     });
@@ -68,7 +69,7 @@ export class ModalShareReceiptPage {
       this.sendToEmail.push(this.sendTo)
       this.socialSharing.shareViaEmail('Éste es mi recibo en Menoo!', '¡Mi recibo en Menoo!', this.sendToEmail, undefined, undefined, this.photo.URI).then(() => {
       }).catch((err) => {
-        this.analyticsProvider.logEvent('err_shareReceiptViaEmail', 'MODAL_SHARE_RECEIPT');
+        this.analyticsProvider.logEvent(LogEvents.ERROR_SHARE_RECEIPT);
         this.swalProvider.showInfo('Ha ocurrido un error al compartir tu recibo, intenta más tarde!', 'error', undefined, true);
         console.error('error', err);
       });

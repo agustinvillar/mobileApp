@@ -393,7 +393,7 @@ export class CartProvider {
         throw(e);
       }
     } catch (e) {
-      this.analyticsProvider.logEvent('err_confirmTableOrder', 'CART_PROVIDER');
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CONFIRM_ORDER);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e,

@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import firebase from 'firebase/app';
 import 'firebase/auth'; 
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-loginWithMail',
@@ -144,7 +145,7 @@ export class LoginWithMailPage {
       });
     }
     catch (error) {
-      this.analyticsProvider.logEvent('err_loginWithEmail', 'LOGIN_WITH_EMAIL');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_LOGIN_WITH_MAIL);
       this.swalProvider.showInfo(error, 'error');
     }
   }
@@ -167,7 +168,7 @@ export class LoginWithMailPage {
         });
       }
       catch (error) {
-        this.analyticsProvider.logEvent('err_loginWithEmail', 'LOGIN_WITH_EMAIL');
+        this.analyticsProvider.logEvent(LogEvents.ERROR_LOGIN_WITH_MAIL);
         this.swalProvider.showInfo(error, 'error');
       }
     }else{

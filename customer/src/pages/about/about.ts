@@ -45,6 +45,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { Market } from '../../models/market';
+import { LogEvents } from '../../providers/enums';
 declare var google: any;
 
 @Component({
@@ -445,7 +446,7 @@ export class AboutPage {
             : this.loadingProvider.dismiss();
           this.prevMenu = this.filteredMenu;
         } catch (err) {
-          this.analyticsProvider.logEvent('err_loadCustomMenuAbout', 'ABOUT') 
+          this.analyticsProvider.logEvent(LogEvents.ERROR_LOAD_CUSTOM_MENU) 
           await this.loadTraditionalMenu();
         }
       } else {
@@ -647,10 +648,7 @@ export class AboutPage {
   }
 
   createBooking(store) {
-    this.analyticsProvider.logEvent(
-      'mn_bookingStep1_createBooking',
-      'ABOUT'
-    );
+    this.analyticsProvider.logEvent(LogEvents.CREATE_BOOKING);
     this.user = this.userProvider.getCurrentUser();
     this.user
       ? this.nav.push(BookingCreationPage, { store: store })
@@ -760,7 +758,7 @@ export class AboutPage {
         return this.navCtrl.push(LoginPage, { loginNeeded: true });
       this.loadingProvider.present();
       if (this.auxSubscription) this.auxSubscription.unsubscribe();
-      this.analyticsProvider.logEvent('mn_productSelect', 'ABOUT');
+      this.analyticsProvider.logEvent(LogEvents.SELECT_PRODUCT);
       this.nav.push(ItemPage, {
         item: item,
         store: this.store,
@@ -830,7 +828,7 @@ export class AboutPage {
   }
 
   logFocus() {
-    this.analyticsProvider.logEvent('mn_searchItemAbout', 'ABOUT');
+    this.analyticsProvider.logEvent(LogEvents.SEARCH_ITEM);
   }
 
   closeKeyboard() {

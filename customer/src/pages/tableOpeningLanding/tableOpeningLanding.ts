@@ -151,10 +151,7 @@ export class TableOpeningLandingPage {
             this.paymentProvider.getCards(this.store);
           }
         } catch (err) {
-          this.analyticsProvider.logEvent(
-            'err_enteringTableOpening',
-            'TABLE_OPENING_LANDING'
-          );
+          this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ENTER_TABLE_OPENING);
           console.error('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
@@ -208,10 +205,7 @@ export class TableOpeningLandingPage {
               this.nav.setRoot(LandingPage);
             }
           } catch (err) {
-            this.analyticsProvider.logEvent(
-              'err_enteringTableOpening',
-              'TABLE_OPENING_LANDING'
-            );
+            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ENTER_TABLE_OPENING);
             console.error('error', err);
             this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
           }
@@ -237,10 +231,7 @@ export class TableOpeningLandingPage {
             this.initializeCountItems();
           }
         } catch (err) {
-          this.analyticsProvider.logEvent(
-            'err_enteringTableOpening',
-            'TABLE_OPENING_LANDING'
-          );
+          this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_TABLE_OPENING);
           console.error('error', err);
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
@@ -248,10 +239,7 @@ export class TableOpeningLandingPage {
       this.subscriptions.push(orderSub);
       this.checkStoreCoupons();
     } catch (err) {
-      this.analyticsProvider.logEvent(
-        'err_enteringTableOpening',
-        'TABLE_OPENING_LANDING'
-      );
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_TABLE_OPENING);
       console.error('error', err);
       this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
     }
@@ -291,7 +279,7 @@ export class TableOpeningLandingPage {
 
   editOrder() {
 
-    this.analyticsProvider.logEvent('mn_order','TABLE_OPENING_LANDING');
+    this.analyticsProvider.logEvent(Enums.LogEvents.NEW_ORDER);
 
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
@@ -314,9 +302,7 @@ export class TableOpeningLandingPage {
   }
 
   async closeTable() {
-
-    this.analyticsProvider.logEvent('mn_askForPayment','TABLE_OPENING_LANDING');
-
+    this.analyticsProvider.logEvent(Enums.LogEvents.PAYMENT_TABLE);
     this.loadingProvider.present();
     this.countPreparing = 0;
     this.countsPending = 0;
@@ -386,10 +372,6 @@ export class TableOpeningLandingPage {
       this.tableOpened.totalToPay = 0;
       await this.executeCloseTableTransaction();
     } catch (e) {
-      this.analyticsProvider.logEvent(
-        'err_closeTableWithoutOrders',
-        'TABLE_OPENING_LANDING'
-      );
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     }
     this.loadingProvider.dismiss();
@@ -489,10 +471,7 @@ export class TableOpeningLandingPage {
         this.loadingProvider.present();
         await this.addCouponToTable(this.storeActiveCoupon);
       } catch (error) {
-        this.analyticsProvider.logEvent(
-          'err_addTableCoupon',
-          'TABLE_OPENING_LANDING'
-        );
+        this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_COUPON);
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error, 'error');
       }
@@ -533,10 +512,7 @@ export class TableOpeningLandingPage {
         });
         await this.addCouponToTable(validCoupon);
       } catch (error) {
-        this.analyticsProvider.logEvent(
-          'err_addTableCoupon',
-          'TABLE_OPENING_LANDING'
-        );
+        this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_COUPON);
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error, 'error');
       }
@@ -563,7 +539,7 @@ export class TableOpeningLandingPage {
   }
 
   goHome() {
-    this.analyticsProvider.logEvent('mn_backToHome', 'TABLE_OPENING_LANDING');
+    this.analyticsProvider.logEvent(Enums.LogEvents.BACK_HOME);
     this.nav.setRoot(LandingPage);
   }
 }

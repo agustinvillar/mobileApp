@@ -96,6 +96,7 @@ import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
 import { PaymentProvider } from '../providers/payment/payment';
 import { EMAIL_SUBMIT } from '../providers/messages';
+import { LogEvents } from '../providers/enums';
 
 // end import pages
 
@@ -230,7 +231,7 @@ export class MyApp {
 
     if (this.platform.is('cordova')) {
 
-      this.analyticsProvider.logEvent('mn_app_loaded', 'APP_COMPONENTS');
+      this.analyticsProvider.logEvent(LogEvents.LOADED);
 
       if (this.mobileAccessibility) {
         this.mobileAccessibility.usePreferredTextZoom(false);
@@ -365,10 +366,7 @@ export class MyApp {
           this.logProvider.addError(error2);
           this.mainFlow(authData);
         } catch (e) {
-          this.analyticsProvider.logEvent(
-            'err_tryToAuthenticate',
-            'APP_COMPONENTS'
-          );
+          this.analyticsProvider.logEvent(LogEvents.ERROR_AUTHENTICATE);
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: authData && authData.email ? authData.email : null,
@@ -517,10 +515,7 @@ export class MyApp {
                       });
                   });
               } catch (e) {
-                this.analyticsProvider.logEvent(
-                  'err_firstLoad',
-                  'APP_COMPONENTS'
-                );
+                this.analyticsProvider.logEvent(LogEvents.ERROR_FIRST_LOAD);
                 const error: ErrorLog = {
                   error: JSON.stringify(user),
                   page: 'app.component',
@@ -638,10 +633,7 @@ export class MyApp {
       try {
         await this.setUserLocationData(user);
       } catch (error) {
-        this.analyticsProvider.logEvent(
-          'err_setUserLocation',
-          'APP_COMPONENTS'
-        );
+        this.analyticsProvider.logEvent(LogEvents.ERROR_SET_LOCATION);
       }
     }, time);
   }
@@ -1054,10 +1046,8 @@ export class MyApp {
 
   proceedOpenPage(page) {
     const pageTitle = page.title.replace(/\s/g, '');
-    this.analyticsProvider.logEvent(
-      'mn_menuOption_' + pageTitle,
-      'MENU'
-    );
+
+    console.log(page);
 
     if (page.title === MOBILE_PAGE_TITLES.HELP_TITLE) {
       this.nav.push(page.component, { fromHome: true });

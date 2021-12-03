@@ -11,6 +11,7 @@ import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
 import { PayPage } from '../abstracts/payment';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ERROR_PAYMENT } from '../../providers/errors';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-pay-mercado-pago',
@@ -33,7 +34,7 @@ export class PayMercadoPagoPage extends PayPage {
   }
 
   ionViewDidLoad(){
-    this.analyticsProvider.logEvent('mn_open_mercadopago', 'PAY_MERCADO_PAGO');
+    this.analyticsProvider.logEvent(LogEvents.OPEN_MERCADOPAGO);
   }
   /**
    * Checkout Mercado Pago
@@ -80,7 +81,7 @@ export class PayMercadoPagoPage extends PayPage {
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
            
             if (pay.status == PaymentStatus.APPROVED) {
-              this.analyticsProvider.logEvent('mn_mercadopago_pay', 'PAY_MERCADO_PAGO');
+              this.analyticsProvider.logEvent(LogEvents.PAYMENT_MERCADOPAGO);
               subs.unsubscribe();
               browser.close();
               this.approved(pay.paymentId);
@@ -99,7 +100,7 @@ export class PayMercadoPagoPage extends PayPage {
         });
 
       }).catch(e => {
-        this.analyticsProvider.logEvent('err_paymentRejectedMP', 'PAY_MERCADO_PAGO');
+        this.analyticsProvider.logEvent(LogEvents.REJECTED_PAYMENT);
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "PayPage",
@@ -112,7 +113,7 @@ export class PayMercadoPagoPage extends PayPage {
         this.rejected(ERROR_PAYMENT);
       });
     }).catch(e => {
-      this.analyticsProvider.logEvent('mn_paymentErrorMP', 'PAY_MERCADO_PAGO');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_PAYMENT_MERCADO_PAGO);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "PayPage",

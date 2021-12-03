@@ -19,7 +19,6 @@ import { CartItem } from '../../models/cart-item';
 import { Order } from '../../models/order';
 import { Extra } from '../../models/extra';
 import { orderType, UpdateType, StoreIntegration } from '../enums';
-import { AnalyticsProvider } from '../analytics/analytics';
 
 @Injectable()
 export class SRIntegrationProvider {
@@ -44,7 +43,7 @@ export class SRIntegrationProvider {
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
     public paymentProvider: PaymentProvider, public logProvider: LogProvider, public settingsProvider: SettingsProvider,
-    public commonCodeProvider: CommonCodeProvider, private analyticsProvider: AnalyticsProvider
+    public commonCodeProvider: CommonCodeProvider
   ) {}
 
   init() {
@@ -101,7 +100,6 @@ export class SRIntegrationProvider {
       });
 
     } catch(e) {
-      this.analyticsProvider.logEvent('err_SROpenTable', 'SR_INTEGRATION_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: tableOpening.userId,
@@ -134,7 +132,6 @@ export class SRIntegrationProvider {
       }
 
     } catch (e) {
-      this.analyticsProvider.logEvent('err_SRCloseTable', 'SR_INTEGRATION_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: JSON.stringify(tableOpeningFamily),
@@ -222,7 +219,6 @@ export class SRIntegrationProvider {
       return Promise.resolve(tableNumber);
 
     } catch (e) {
-      this.analyticsProvider.logEvent('err_openTakeAwayTable', 'SR_INTEGRATION_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
@@ -245,7 +241,6 @@ export class SRIntegrationProvider {
         closedAt: closedAt
       });
     } catch(e) {
-      this.analyticsProvider.logEvent('err_closeTakeAwayTable', 'SR_INTEGRATION_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
@@ -307,7 +302,6 @@ export class SRIntegrationProvider {
           observations: observations
         });
     } catch(e) {
-      this.analyticsProvider.logEvent('err_SRSendOrder', 'SR_INTEGRATION_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
@@ -342,7 +336,6 @@ export class SRIntegrationProvider {
   
       this.cancelOrderToSoftRestaurant(cancelData);
     } catch(e) {
-      this.analyticsProvider.logEvent('err_SRCheckCancelOrder', 'SR_INTEGRATION_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",
@@ -377,7 +370,6 @@ export class SRIntegrationProvider {
           takeAwayOpeningId: takeAwayOpeningId
         });
     } catch(e) {
-      this.analyticsProvider.logEvent('err_SRCancelOrder', 'SR_INTEGRATION_PROVIDER');
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "SRIntegrationProvider",

@@ -181,10 +181,10 @@ export class ItemPage {
         false,
         'swal-auto-width'
       );
-      this.analyticsProvider.logEvent('mn_addDish', 'ITEM');
+      this.analyticsProvider.logEvent(Enums.LogEvents.ADD_DISH);
       this.goToCart();
     } catch (error) {
-      this.analyticsProvider.logEvent('err_addItemToCart', 'ITEM');
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_ITEM);
       let errorText = '';
       error == 'ErrorCart'
         ? (errorText = ERROR_CART_ADD_ITEM_STORE)

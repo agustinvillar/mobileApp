@@ -16,6 +16,7 @@ import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
 import { LandingPage } from '../landing/landing';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-paymentResult',
@@ -78,13 +79,13 @@ export class PaymentResultPage {
   }
 
   goHome() {
-    this.analyticsProvider.logEvent('mn_backToHome', 'PAYMENT_RESULT');
+    this.analyticsProvider.logEvent(LogEvents.BACK_HOME);
     if (this.table) this.closeTable();
     this.nav.setRoot(LandingPage);
   }
 
   dismiss() {
-    this.analyticsProvider.logEvent('mn_tryAnotherCreditCard', 'PAYMENT_RESULT');
+    this.analyticsProvider.logEvent(LogEvents.ANOTHER_CREDIT_CARD);
     this.viewCtrl.dismiss();
   }
 }

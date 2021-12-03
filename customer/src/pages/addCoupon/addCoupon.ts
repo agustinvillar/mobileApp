@@ -16,6 +16,7 @@ import { Subscription } from 'rxjs';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-addCoupon',
@@ -74,7 +75,7 @@ export class AddCouponPage {
       this.loadingProvider.dismiss();
       this.viewCtrl.dismiss(userCoupon);
     } catch (error) {
-      this.analyticsProvider.logEvent('err_addCoupon', 'ADD_COUPON');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_ADD_COUPON);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error, 'error');
     }

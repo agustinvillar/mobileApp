@@ -7,6 +7,7 @@ import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
 import { AnalyticsProvider } from '../analytics/analytics';
+import { LogEvents } from '../enums';
 
 @Injectable()
 export class ApiStoreProvider {
@@ -39,7 +40,7 @@ export class ApiStoreProvider {
         function: "sendTableOpeningSR SRTO46",
         module: "mobileApp"
       }
-      this.analyticsProvider.logEvent('err_APIsendTableOpeningToSR', 'API_STORE_PROVIDER');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_API);   
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
@@ -63,7 +64,7 @@ export class ApiStoreProvider {
       return this.http.post<any>(url, body, options).toPromise();
 
     } catch(e) {       
-      this.analyticsProvider.logEvent('err_APIsendTableClosedSR', 'API_STORE_PROVIDER'); 
+      this.analyticsProvider.logEvent(LogEvents.ERROR_API);   
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "ApiStoreProvider",
@@ -105,7 +106,7 @@ export class ApiStoreProvider {
       return this.http.post<any>(url, body, options).toPromise();
 
     } catch(e) {
-      this.analyticsProvider.logEvent('err_APIsendOrderSR', 'API_STORE_PROVIDER');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_API);   
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "ApiStoreProvider",
@@ -137,7 +138,7 @@ export class ApiStoreProvider {
       return this.http.delete<any>(url, options).toPromise();
 
     } catch(e) {  
-      this.analyticsProvider.logEvent('err_APIsendCancelOrderSR', 'API_STORE_PROVIDER');      
+      this.analyticsProvider.logEvent(LogEvents.ERROR_API);    
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "ApiStoreProvider",
@@ -175,7 +176,7 @@ export class ApiStoreProvider {
       return this.http.post<any>(url, body, options).toPromise();
 
     } catch(e) {
-      this.analyticsProvider.logEvent('err_APIsendCCPaymentSR', 'API_STORE_PROVIDER');     
+      this.analyticsProvider.logEvent(LogEvents.ERROR_API);     
       const error: ErrorLog = {
         error: JSON.stringify(e),
         page: "ApiStoreProvider",

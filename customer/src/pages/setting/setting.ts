@@ -35,6 +35,7 @@ import {
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-setting',
@@ -220,8 +221,9 @@ export class SettingPage {
         this.checkIfUploadedPhoto();
       }
       await this.swalProvider.showInfo('¡Cambios guardados!', 'success');
+      this.analyticsProvider.logEvent(LogEvents.SAVE_CHANGES);
     } catch (error) {
-      this.analyticsProvider.logEvent('err_saveChanges', 'SETTINGS');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_SAVE_CHANGES);
       this.updatePassword = false;
       return this.swalProvider.showInfo(error, 'error');
     }
@@ -261,10 +263,7 @@ export class SettingPage {
         this.loadingProvider.dismiss();
       }
     } catch (e) {
-      this.analyticsProvider.logEvent(
-        'err_uploadUserPhoto',
-        'SETTINGS'
-      );
+      this.analyticsProvider.logEvent(LogEvents.ERROR_UPLOAD_PHOTO);
       console.error('ERROR: ', e);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(ERROR_IMG_UPLOAD, 'error');
@@ -278,17 +277,11 @@ export class SettingPage {
         return item;
       }
     });
-    this.analyticsProvider.logEvent(
-      'deleteCardTA',
-      'SETTING'
-    );
+    this.analyticsProvider.logEvent(LogEvents.DELETE_CREDIT_CARD);
     try {
       await this.paymentProvider.deleteCardConfirm(card);
     } catch (e) {
-      this.analyticsProvider.logEvent(
-        'err_deleteCardTA',
-        'SETTING'
-      );
+      this.analyticsProvider.logEvent(LogEvents.ERROR_DELETE_CREDIT_CARD);
       console.error(e);
     }
     this.loadingProvider.dismiss();
@@ -303,7 +296,7 @@ export class SettingPage {
   }
 
   async addCard() {
-    this.analyticsProvider.logEvent('mn_addCardSettings', 'SETTINGS');
+    this.analyticsProvider.logEvent(LogEvents.ADD_CREDIT_CARD);
     if (!this.cards || !this.cards.length) {
       await this.swalProvider.showCardAddInfo();
     }

@@ -247,10 +247,7 @@ export class CategoriesPage {
             : this.hideLoader();
           this.prevMenu = this.menu;
         } catch (err) {
-          this.analyticsProvider.logEvent(
-            'err_loadCustomMenu',
-            'CATEGORIES'
-          );
+          this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_LOAD_CUSTOM_MENU);
           await this.loadTraditionalMenu();
         }
       } else {
@@ -377,7 +374,7 @@ export class CategoriesPage {
 
     this.loadingProvider.present();
     if (this.auxSubscription) this.auxSubscription.unsubscribe();
-    this.analyticsProvider.logEvent('mn_productSelect', 'CATEGORIES');
+    this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_PRODUCT);
     this.nav.push(ItemPage, {
       item: item,
       store: this.store,

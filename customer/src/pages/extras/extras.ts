@@ -13,6 +13,7 @@ import { LogProvider } from '../../providers/log/log';
 import { SwalProvider } from '../../providers/swal/swal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-extras',
@@ -80,7 +81,7 @@ export class ExtrasPage {
       }
 
     } catch(e) {
-      this.analyticsProvider.logEvent('err_addExtraOnTable', 'EXTRAS');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_ADD_EXTRA_TABLE);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.tableOpening ? this.tableOpening.userId : null,

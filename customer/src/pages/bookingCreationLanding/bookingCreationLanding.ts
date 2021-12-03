@@ -12,6 +12,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
+import * as Enums from '../../providers/enums';
 
 
 @Component({
@@ -69,7 +70,7 @@ export class BookingCreationLandingPage {
   }
 
   editOrder() {
-    this.analyitcsProvider.logEvent('bookingStepPreOrder', 'BOOKING_CREATION_LANDING');
+    this.analyitcsProvider.logEvent(Enums.LogEvents.BOOKING_STEP);
     this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
   }
 }

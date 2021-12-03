@@ -156,7 +156,7 @@ export class TableProvider {
           tableOpening.totalToPayWithSurcharge = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay - discounts.surchargeDiscount);
           return tableOpening.totalPaidByClient;
       } catch (e) {
-          this.analyticsProvider.logEvent('err_calculateTableTotal', 'TABLE_PROVIDER');
+          this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CALCULATE_TOTAL);
           if (e) this.logError(e, 'calculateTableTotal CTT123', data.tableOpening);
           throw (null);
       }
@@ -228,7 +228,7 @@ export class TableProvider {
           this.calculateTableFamilyTotal(family, false);
           return payingTable.totalPaidByClient;
       } catch (e) {
-          this.analyticsProvider.logEvent('err_calculatePayForAllTableTotal', 'TABLE_PROVIDER');
+          this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CALCULATE_TOTAL);
           if (e) this.logError(e, 'calculatePayingForAllTotal CTF466', data.tableOpening);
           throw (null);
       }
@@ -258,7 +258,7 @@ export class TableProvider {
           family.totalPaidByClient = totalPaidByClient;
           family.totalToPayWithSurcharge = totalToPayWithSurcharge;
       } catch (e) {
-          this.analyticsProvider.logEvent('err_calculateTableFamilyTotal', 'TABLE_PROVIDER');
+          this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CALCULATE_TOTAL);
           if (e) this.logError(e, 'calculateTableFamilyTotal CTF456', family);
           throw (null);
       }
@@ -371,7 +371,7 @@ export class TableProvider {
               surchargeDiscount
           };
       } catch (e) {
-          this.analyticsProvider.logEvent('err_getCardDiscountsTable', 'TABLE_PROVIDER');
+          this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CALCULATE_TOTAL);
           this.logError(e, 'getCardDiscounts GCD321', data.tableOpening);
           throw (null);
       }

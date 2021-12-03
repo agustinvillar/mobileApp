@@ -8,6 +8,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { passRegex } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-forgotPassword',
@@ -52,7 +53,7 @@ export class forgotPasswordPage {
         this.swalProvider.showInfo('Por favor revise su email.', 'success', 1200, false);
         this.nav.setRoot(LoginPage);
       } catch(e) {
-        this.analyticsProvider.logEvent('err_resetPassword', 'FORGOT_PASSWORD');
+        this.analyticsProvider.logEvent(LogEvents.ERROR_RESET_PASSWORD);
         const swal = await this.swalProvider.showGeneric({
           title: `¿Desea registrarse?`,
           lines: [e.error.Message],

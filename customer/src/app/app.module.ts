@@ -406,7 +406,7 @@ import { CreditPage } from '../pages/credit/credit';
     PrintProvider,
     PricesProvider,
     CreditCardProvider,
-    UserCreditsProvider
+    UserCreditsProvider,
     /* import services */
   ],
 })

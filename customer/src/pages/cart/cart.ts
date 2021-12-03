@@ -166,13 +166,13 @@ export class CartPage {
   async buy() {
     try {
 
-      this.analyticsProvider.logEvent('mn_finishOrder', 'CART');
+      this.analyticsProvider.logEvent(Enums.LogEvents.FINISH_ORDER);
 
       if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
         this.confirmTA();
       } else {
         
-        this.analyticsProvider.logEvent('mn_TAorderConfirm', 'CART');
+        this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_ORDER_TA);
         await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
         
         if (!this.currentTableOpening.closed) {
@@ -183,7 +183,7 @@ export class CartPage {
         }
       }
     } catch (e) {
-      this.analyticsProvider.logEvent('err_buy', 'CART')
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_BUY)
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: e,

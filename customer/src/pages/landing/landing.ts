@@ -22,6 +22,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { LogEvents } from '../../providers/enums';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
@@ -79,7 +80,7 @@ export class LandingPage {
           market: false
       });
     } catch (err) {
-      this.analyticsProvider.logEvent('err_goToStoreByRecommended', 'LANDING');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_GO_STORE_RECOMMENDED);
       await this.loadingProvider.dismiss();
       this.swalProvider.showInfo(err, 'error');
     }
@@ -180,7 +181,7 @@ export class LandingPage {
 
   async booking() {
     //Reservar mesa
-    this.analyticsProvider.logEvent('mn_bookingSelected', 'LANDING');
+    this.analyticsProvider.logEvent(LogEvents.BOOKING_SELECTED);
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       const swal = await this.swalProvider.showClearCartEnter();
@@ -209,7 +210,7 @@ export class LandingPage {
 
   async eatInRestaurant() {
     //Comer en restaurante
-    this.analyticsProvider.logEvent('mn_eatInRestaurantSelected', 'LANDING');
+    this.analyticsProvider.logEvent(LogEvents.EAT_RESTAURANT_SELECTED);
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       const swal = await this.swalProvider.showClearCartEnter();
@@ -231,13 +232,13 @@ export class LandingPage {
   }
   takeAway() {
     //Takeaway
-    this.analyticsProvider.logEvent('mn_takeAwaySelected', 'LANDING');
+    this.analyticsProvider.logEvent(LogEvents.TA_SELECTED);
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   joinTable() {
-    this.analyticsProvider.logEvent('mn_eatInRestaurantSelected', 'LANDING');
+    this.analyticsProvider.logEvent(LogEvents.EAT_RESTAURANT_SELECTED);
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }

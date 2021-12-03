@@ -9,6 +9,7 @@ import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SwalProvider } from '../../providers/swal/swal';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PrivacyPolicyPage } from '../privacy-policy/privacy-policy';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-homeSelector',
@@ -61,7 +62,7 @@ export class HomeSelectorPage {
   }
 
   skip() {
-    this.analyticsProvider.logEvent('mn_acceptTermsAndConditions', 'HOMESELECTOR')
+    this.analyticsProvider.logEvent(LogEvents.ACCEPT_TERMS)
     this.user ? this.userProvider.removeFirstLogin() : this.commonCodeProvider.guestTutorialShown();
     this.goHome();
   }
@@ -71,13 +72,13 @@ export class HomeSelectorPage {
   }
 
   termsAndConditions() {
-    this.analyticsProvider.logEvent('mn_seeTermsAndConditions', 'HOMESELECTOR');
+    this.analyticsProvider.logEvent(LogEvents.SEE_TERMS);
     const modal = this.modalController.create(TermsAndConditions);
     modal.present();
   }
 
   privacyPolicy(){
-    this.analyticsProvider.logEvent('mn_seePolicyPrivacy', 'HOMESELECTOR');
+    this.analyticsProvider.logEvent(LogEvents.SEE_POLICY);
     const modal = this.modalController.create(PrivacyPolicyPage);
     modal.present();
   }

@@ -197,7 +197,7 @@ export class PageDebtCheckoutPage {
           this.hideLoader();
         })
         .catch((e) => {
-          this.analyticsProvider.logEvent('err_closeTableDebtCheckout', 'PAGE_DEBT_CHECKOUT');
+          this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CLOSE_TABLE);
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
@@ -358,10 +358,7 @@ export class PageDebtCheckoutPage {
 
   async deleteCard(card: Card) {
 
-    this.analyticsProvider.logEvent(
-      'deleteCard',
-      'PAGE_DBT_CHECKOUT'
-    );
+    this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
     this.cards = this.cards.filter((item) => {
       if (item.Id != card.Id) {
         return item;
@@ -373,10 +370,7 @@ export class PageDebtCheckoutPage {
         this.store
       );
     } catch (e) {
-      this.analyticsProvider.logEvent(
-        'err_deleteCard',
-        'PAGE_DBT_CHECKOUT'
-      );
+      this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
       console.error(e);
     }
     this.loadingProvider.dismiss();
@@ -424,7 +418,6 @@ export class PageDebtCheckoutPage {
       this.discounts = discounts;
       this.loadingDiscounts = false;
     }).catch(() => {
-      this.analyticsProvider.logEvent('err_getDiscountsDebtCheckout', 'PAGE_DEBT_CHECKOUT');
       this.loadingDiscounts = false;
     });
   }

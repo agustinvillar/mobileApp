@@ -12,6 +12,7 @@ import { LandingPage } from '../landing/landing';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ERROR_CARD_REMOVAL } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-cards',
@@ -58,7 +59,7 @@ export class CardsPage {
 
         this.loadingProvider.dismiss();
       }).catch(e => {
-        this.analyticsProvider.logEvent('err_MPGetCards', 'CARDS') 
+        this.analyticsProvider.logEvent(LogEvents.ERROR_GET_CARDS) 
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
@@ -92,7 +93,7 @@ export class CardsPage {
             this.loadingProvider.dismiss();
           }).catch(e => {
             this.swalProvider.showInfo(ERROR_CARD_REMOVAL, 'error');
-            this.analyticsProvider.logEvent('err_deleteCard', 'CARDS') 
+            this.analyticsProvider.logEvent(LogEvents.ERROR_DELETE_CREDIT_CARD) 
             this.loadingProvider.dismiss();
             const error: ErrorLog = {
               error: JSON.stringify(e),

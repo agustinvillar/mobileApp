@@ -7,6 +7,7 @@ import { User } from '../../models/user';
 import { ErrorLog } from '../../models/ErrorLog';
 import { Subscription } from 'rxjs';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 
 declare var google;
@@ -46,7 +47,7 @@ export class StoreMapPage {
       this.loadMap(response);
     })
       .catch(e => {
-        this.analyticsProvider.logEvent('err_getUserPositionStoreMap', 'STORE_MAP');
+        this.analyticsProvider.logEvent(LogEvents.ERROR_POSITION_STORE_MAP);
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
