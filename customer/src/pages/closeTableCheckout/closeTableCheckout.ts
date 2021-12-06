@@ -508,10 +508,7 @@ export class CloseTableCheckoutPage {
                 discountAmount: this.getTotalDiscountOrder(),
             },
             (paymentId) => {
-                /*if (this.tableOpening.discountByCreditAmount) {
-  
-                }
-                this.paymentApproved(paymentId);*/
+                this.paymentApproved(paymentId);
             },
             (err) => {
                 this.loadingProvider.dismiss();
