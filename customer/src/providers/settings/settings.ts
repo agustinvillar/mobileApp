@@ -72,12 +72,6 @@ export class SettingsProvider {
         if (res) {
           this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
           this.defaultTAMaring = res.defaultTAMaring;
-          //DEPLOY CHANGES
-          // //toggle IOS
-          // this.minAllowedVersion = res.IOS_VERSION;
-          // //toggle HUAWEI
-          // this.minAllowedVersion = res.HUAWEI_VERSION;
-          //toggle ANDROID
           this.minAllowedVersion = res.ANDROID_VERSION;
         }
         resolve(null);
@@ -113,7 +107,7 @@ export class SettingsProvider {
 
   serverStatus() {
     this.serverStatus2().subscribe(doc => {
-      if (doc.statusMobileApp) {
+      if (doc) {
         this.serverstatus = doc.statusMobileApp;
         this.events.publish('status', this.serverstatus);
       }
