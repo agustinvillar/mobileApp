@@ -114,7 +114,9 @@ export enum PromoCards {
     VISA = "VISA",
     OCA = "OCA",
 }
-
+/**
+ * Add name pages here
+ */
 export enum Views{
     ABOUT='AboutPage',
     ADD_COUPON='AddCouponPage',
@@ -168,7 +170,9 @@ export enum Views{
     TABLE_OPENING='TableOpeningLandingPage',
     SEND_CODE='SendCodePhonePage'
 }
-
+/**
+ * Add firebase events here
+ */
 export enum LogEvents {
     LOADED = "mn_app_loaded",
     SELECTED_TA = "mn_takeAwaySelected",
