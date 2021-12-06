@@ -179,6 +179,7 @@ export class HomePage {
   pageFirstLoad: boolean = true;
   marketPlace: Market;
   guestCityData: GuestCityData;
+  filterApplied: boolean = false; 
   filters = [{
           id: 'sn7X0Q96ylTtErwQvf08',
           img: 'assets/img/pizza_img.svg',
@@ -1144,8 +1145,8 @@ export class HomePage {
   async applyFilters() {
       this.filterCount = 0;
       let interval;
+      this.filterApplied=false;
       this.isFiltered();
-      let filterApplied = false;
       if (this.marketPlace) {
           this.storesInList = this.storesInList.filter(store => {
               return store.market && store.market.id == this.marketPlace.id
@@ -1166,95 +1167,100 @@ export class HomePage {
       if (this.filterSingleCategory) {
           this.filterBySingleCat();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterCategories) {
           this.filterBySelectedCategories();
           this.filterCount += this.categoriesFiltered.length;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterPriceRange) {
           this.filterByPriceRange();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterAvailable) {
           this.onlyAvailable();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterName) {
           this.orderByName();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterPrice) {
           this.orderByPrice();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterFavorites) {
           this.filterByFav();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterCeliac) {
           this.OrderByCeliac();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterClose) {
           this.orderByCloser();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterDiabetic) {
           this.OrderByDiabetic();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterHyper) {
           this.OrderByHypertense();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterOpen) {
           this.onlyOpen();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterDiscounts) {
           this.filterByCardDiscounts();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.filterStar) {
           this.orderByRating();
           this.filterCount++;
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.servicesFilters && this.servicesFilters.length> 0) {
           this.ApplyServicesFilters();
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.moodFilters && this.moodFilters.length> 0) {
           this.ApplyMoodFilters();
-          filterApplied = true;
+          this.filterApplied  = true;
       }
       if (this.searchTerm) {
           this.searchByWord();
+          this.filterApplied  = true;
       }
-      if (!filterApplied) {
-        await this.sortStoresByDistance();
-        interval=setInterval(async () => {
-          this.getStoresFilter();
-          await this.sortStoresByDistance();
-          this.processedStoreList = this.filteredStoreList;
-        }, 5000);
-      }else{
-        clearInterval(interval); 
-      }
+    
+      await this.sortStoresByDistance();
+
       this.processedStoreList = this.filteredStoreList;
+
+      interval = setInterval(async () => {
+          if (!this.filterApplied ) {
+              this.getStoresFilter();
+              await this.sortStoresByDistance();
+              this.processedStoreList = this.filteredStoreList;
+          } else {
+              clearInterval(interval);
+          }
+      }, 5000);
+      
       if (this.user && !this.user.menooUser) {
           this.removeTestingStores();
       } else if (!this.user) {
@@ -1281,7 +1287,7 @@ export class HomePage {
   async sortStoresByDistance() {
       try {
           let userLocation = await this.geolocation.getCurrentPosition();
-          if (userLocation) {           
+          if (userLocation) {      
               /**
                * Filter restaurants by kilometers of distance
                */

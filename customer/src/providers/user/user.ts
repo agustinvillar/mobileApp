@@ -126,21 +126,14 @@ export class UserProvider {
     setNavigation(ViewTypes) {
         this.navigation = ViewTypes;
     }
-    logoutDotNet() {
-        this.events.subscribe('LogoutDotNet', (line) => {
-            if (!this.isRegistering) {
-                this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
-            }
-            this.hideLoader();
-            const error: ErrorLog = {
-                error: line,
-                page: "appComponents",
-                function: "logoutDotNet",
-                module: "mobileApp",
-                type: 'logoutDotNet'
-            }
-            this.logProvider.addError(error);
-            this.logout();
+    async logoutDotNet() {
+        this.events.subscribe('LogoutDotNet', () => {
+            this.logout().then(()=>{
+                if (!this.isRegistering) {
+                    this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
+                }
+                this.hideLoader();
+            });
         });
     }
     calculateDistanceEveryFiveMinutes() {
