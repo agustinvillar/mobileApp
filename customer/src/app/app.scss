@@ -1,1531 +1,1271 @@
 @import './new-design/new-design';
 @import './new-design/animated-logo'; // SPLASH SCREEN & LOADER
-
 .ios ion-content {
-  pointer-events: auto; //iOS scroll freeze fix
+    pointer-events: auto; //iOS scroll freeze fix
 }
-
 html,
 body {
-  min-height: 100%;
+    min-height: 100%;
 }
-
 ::-webkit-scrollbar,
 *::-webkit-scrollbar {
-  display: none;
+    display: none;
 }
-
 .primary-cancel-button {
-  color: white !important;
-  background: color($colors, primary) !important;
+    color: white !important;
+    background: color($colors, primary) !important;
 }
-
 //colors
 .color-primary {
-  color: color($colors, primary) !important;
+    color: color($colors, primary) !important;
 }
 .color-primary-light {
-  color: $primary-light-contrast !important;
-  background-color: $primary-light !important;
+    color: $primary-light-contrast !important;
+    background-color: $primary-light !important;
 }
 .bg-lighter-gray {
-  background-color: $lighter-gray;
-  &:hover,
-  &:hover:not(.disable-hover),
-  &.activated {
-    background-color: $light-gray;
-  }
+    background-color: $lighter-gray;
+    &:hover,
+    &:hover:not(.disable-hover),
+    &.activated {
+        background-color: $light-gray;
+    }
 }
 .color-dark-gray {
-  color: $dark-gray !important;
+    color: $dark-gray !important;
 }
 .color-green {
-  color: $green;
+    color: $green;
 }
 .bg-fb-color {
-  background-color: $fb-color;
+    background-color: $fb-color;
 }
 .bg-tw-color {
-  background-color: $tw-color;
+    background-color: $tw-color;
 }
 .bg-it-color {
-  background-color: $it-color;
+    background-color: $it-color;
 }
 .bg-wa-color {
-  background-color: $wa-color;
+    background-color: $wa-color;
 }
 .background-primary {
-  background-color: color($colors, primary);
+    background-color: color($colors, primary);
 }
 .background-pendiente {
-  color: $pendiente-contrast !important;
-  background-color: $pendiente !important;
+    color: $pendiente-contrast !important;
+    background-color: $pendiente !important;
 }
 .background-caducada {
-  background-color: $caducada !important;
+    background-color: $caducada !important;
 }
 .background-cancelada,
 .background-cancelado {
-  background-color: $cancelado !important;
+    background-color: $cancelado !important;
 }
 .background-reembolsado {
-  background-color: $reembolsado !important;
+    background-color: $reembolsado !important;
 }
 .background-asistida {
-  background-color: $asistida !important;
+    background-color: $asistida !important;
 }
 .background-aceptada,
 .background-aceptado {
-  background-color: $aceptado !important;
+    background-color: $aceptado !important;
 }
 .background-servido {
-  background-color: $servido !important;
+    background-color: $servido !important;
 }
 .background-preparando {
-  background-color: $preparando !important;
+    background-color: $preparando !important;
 }
-
 .justify-center {
-  justify-content: center;
+    justify-content: center;
 }
-
 .pull-left {
-  float: left;
+    float: left;
 }
-
 .pull-center {
-  float: center;
+    float: center;
 }
-
 .pull-right {
-  float: right;
+    float: right;
 }
-
 .newsModal {
-  ion-backdrop {
-    visibility: visible !important;
-    opacity: 0.35 !important;
-    z-index: 0 !important;
-  }
+    ion-backdrop {
+        visibility: visible !important;
+        opacity: 0.35 !important;
+        z-index: 0 !important;
+    }
 }
-
-.newsModal > *:not(ion-backdrop) {
-  display: flex !important;
-  align-content: center !important;
-  align-items: center !important;
-  margin-top: 22rem !important;
+.newsModal>*:not(ion-backdrop) {
+    display: flex !important;
+    align-content: center !important;
+    align-items: center !important;
+    margin-top: 22rem !important;
 }
-
 .background-secondary {
-  background-color: color($colors, secondary);
+    background-color: color($colors, secondary);
 }
-
 .iconHeart {
-  font-size: 2.2em;
+    font-size: 2.2em;
 }
-
 // list style
 .list-no-border {
-  .item:first-child {
-    border: none;
-  }
-
-  .item:last-child {
-    border: none;
-  }
-
-  .item-inner {
-    border: none;
-    border-bottom: none !important;
-  }
+    .item:first-child {
+        border: none;
+    }
+    .item:last-child {
+        border: none;
+    }
+    .item-inner {
+        border: none;
+        border-bottom: none !important;
+    }
 }
-
 .list-ios[no-margin],
 .list-md[no-margin],
 .list-wp[no-margin] {
-  margin: 0;
+    margin: 0;
 }
-
 .list-ios,
 .list-md,
 .list-wp {
-  .item-block:first-child {
-    border-top: none;
-  }
-
-  .item-block:last-child {
-    border-bottom: none;
-  }
+    .item-block:first-child {
+        border-top: none;
+    }
+    .item-block:last-child {
+        border-bottom: none;
+    }
 }
-
+ion-grid .form-list .label {
+    font-size: 1.4rem;
+    white-space: normal;
+}
 .list-ios[margin],
 .list-md[margin],
 .list-wp[margin] {
-  margin: 16px;
+    margin: 16px;
 }
-
 // input style
 ion-label[stacked] {
-  font-size: 1.6rem;
+    font-size: 1.6rem;
 }
-
 // fix slider bug
 ion-slides[pager] {
-  .swiper-pagination {
-    display: block !important;
-  }
+    .swiper-pagination {
+        display: block !important;
+    }
 }
-
 .swiper-pagination-bullet {
-  background: color($colors, light);
+    background: color($colors, light);
 }
-
 // map style
 #map_canvas {
-  height: 100%;
+    height: 100%;
 }
-
 .block-footer {
-  border-top: 1px solid $background-color;
-  background: #fdfbfd;
+    border-top: 1px solid $background-color;
+    background: #fdfbfd;
 }
-
 //********* NEW UI **********//
 html {
-  font-size: 10px; // base font size
+    font-size: 10px; // base font size
 }
-
 ion-navbar {
-  font-family: Poppins;
-
-  .bar-button-menutoggle,
-  .bar-buttons-ios,
-  .back-button-ios {
-    align-self: flex-start; //for navbars with top-right buttons
-  }
-
-  .bar-button-ios {
-    padding: 0 8px;
-  }
-
-  .back-button-icon-ios,
-  .ion-ios-arrow-back {
-    font-size: 2.8rem;
-  }
-
-  .back-button-md {
-    color: color($colors, primary);
-  }
+    font-family: Poppins;
+    .bar-button-menutoggle,
+    .bar-buttons-ios,
+    .back-button-ios {
+        align-self: flex-start; //for navbars with top-right buttons
+    }
+    .bar-button-ios {
+        padding: 0 8px;
+    }
+    .back-button-icon-ios,
+    .ion-ios-arrow-back {
+        font-size: 2.8rem;
+    }
+    .back-button-md {
+        color: color($colors, primary);
+    }
 }
-
 ion-title {
-  text-align: center;
-}
-
-.toolbar-ios ion-title {
-  padding: 0 40px 1px;
-}
-
-.main-content {
-  flex: 1;
-  overflow-y: scroll;
-}
-
-.footer-fixed {
-  padding: 1rem 3rem 1.4rem;
-
-  .button {
-    font-size: 2rem;
-    height: 4.6rem;
-
-    img {
-      max-width: unset;
-    }
-  }
-
-  @media (max-width: 320px) {
-    padding: 1rem 2rem 1.4rem;
-  }
-}
-
-.footer-border {
-  box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
-  border-top: 1px solid $border-color-light-alt;
-}
-
-.no-footer {
-  .fixed-content {
-    margin-bottom: 0 !important;
-  }
-
-  .scroll-content {
-    margin-bottom: 0 !important;
-  }
-}
-
-.scroll-content {
-  display: flex;
-  flex-direction: column;
-}
-
-ion-grid {
-  font-family: Poppins;
-  height: auto;
-  padding: 0 6.15vw !important;
-  flex: 1;
-  overflow-y: scroll;
-
-  .label {
-    color: map-get($colors, black) !important;
-  }
-
-  .form-list {
-    .label {
-      font-size: 1.6rem;
-      white-space: normal;
-    }
-
-    input:focus {
-      background: $secondary-light;
-    }
-
-    //hide validation lines
-    .item-inner {
-      border-bottom: unset !important;
-      border-bottom-color: unset !important;
-      box-shadow: unset !important;
-    }
-
-    .ng-valid {
-      border-bottom-color: unset !important;
-      box-shadow: unset !important;
-    }
-
-    .ng-invalid {
-      border-bottom-color: unset !important;
-      box-shadow: unset !important;
-    }
-  }
-}
-
-.toolbar-background {
-  background-color: transparent;
-}
-
-.toolbar-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-}
-
-.back-button {
-  z-index: 999;
-}
-
-.main-title {
-  font-family: Isidora;
-  padding: 0 3.75vw;
-  font-size: 2.6rem;
-  font-weight: 600;
-}
-
-h1 {
-  font-family: Isidora;
-  font-size: 2.8rem;
-  font-weight: 600;
-  margin: 0;
-}
-
-h2 {
-  font-family: Isidora;
-  font-size: 2rem;
-  font-weight: 600;
-  margin: 0.8rem 0;
-}
-
-h3 {
-  font-family: Poppins-Regular;
-  font-size: 1.6rem;
-  font-weight: 600;
-  margin: 0.8rem 0;
-}
-
-p {
-  font-size: 1.2rem;
-}
-
-.list-md .item-input:last-child {
-  border: none;
-}
-
-.button {
-  font-family: Poppins;
-  text-transform: lowercase;
-  font-size: 1.6rem;
-  font-weight: 600;
-  border-radius: 35px;
-  box-shadow: none;
-}
-
-.button-icon {
-  margin-right: 2.5vw;
-}
-
-.squared-button {
-  border-radius: 6px;
-  height: 6.5rem;
-  font-family: Poppins;
-  font-weight: normal;
-  font-size: 1.8rem;
-
-  ion-row {
-    width: 100%;
-
-    ion-col {
-      align-self: center;
-
-      img {
-        width: 3.6rem;
-      }
-    }
-  }
-}
-
-.text-input {
-  padding: 1.35vh 2.5vw;
-  border-radius: 12px;
-  background: map-get($colors, secondary);
-}
-
-textarea {
-  background: color($colors, white);
-  margin: 0 !important;
-  width: 100% !important;
-  height: 16vh;
-  border-radius: 12px;
-  font-size: 1.2rem;
-}
-
-ion-multi-picker {
-  margin-top: 8px;
-  margin-bottom: 8px;
-  width: calc(100% - 8px) !important;
-  align-self: flex-start;
-
-  padding: 1.35vh 2.5vw !important;
-  background: color($colors, secondary);
-  border-radius: 12px;
-  text-align: center;
-
-  .multi-picker-text {
-    line-height: inherit;
-  }
-
-  .multi-picker-placeholder {
-    line-height: inherit;
-  }
-}
-
-ion-datetime {
-  margin-top: 8px;
-  margin-bottom: 8px;
-  width: calc(100% - 8px) !important;
-  align-self: flex-start;
-
-  padding: 1.35vh 2.5vw !important;
-  background: color($colors, secondary);
-  border-radius: 12px;
-  text-align: center;
-
-  .datetime-text {
-    line-height: inherit;
-  }
-
-  .datetime-placeholder {
-    font-weight: normal;
-    color: $tunned-gray !important;
-  }
-}
-
-.error-msg {
-  margin: 0;
-  padding-left: 5vw;
-  font-size: 1.2rem;
-  color: grey;
-}
-
-.radio-md {
-  .radio-icon {
-    border-color: color($colors, black);
-    height: 2rem;
-    width: 2rem;
-  }
-
-  .radio-checked {
-    border-color: color($colors, primary);
-  }
-
-  .radio-inner {
-    width: 0.8rem;
-    height: 0.8rem;
-    top: 4px;
-    left: 4px;
-  }
-}
-
-.radio-ios {
-  .radio-icon {
-    border: solid 2px color($colors, black);
-    border-radius: 50%;
-    height: 2rem;
-    width: 2rem;
-  }
-
-  .radio-checked {
-    border-color: color($colors, primary);
-
-    .radio-inner {
-      border-radius: 50%;
-      width: 0.8rem;
-      height: 0.8rem;
-      top: 4px;
-      left: 4px;
-      transform: scale3d(1, 1, 1);
-      border-width: unset;
-      border-top-width: unset;
-      border-left-width: unset;
-      background-color: color($colors, primary);
-    }
-  }
-}
-
-.checkbox-md {
-  .checkbox-icon {
-    border-color: color($colors, black);
-    background-color: inherit;
-    height: 2rem;
-    width: 2rem;
-  }
-
-  .checkbox-checked {
-    border-color: color($colors, primary);
-
-    .checkbox-inner {
-      height: 1rem;
-      width: 0.5rem;
-      margin-top: 0.2rem;
-      left: 0.6rem;
-    }
-  }
-}
-
-.checkbox-ios {
-  .checkbox-icon {
-    height: 2rem;
-    width: 2rem;
-    border-width: 2px;
-    border-radius: 10%;
-    border-color: color($colors, black);
-    background-color: inherit;
-  }
-
-  .checkbox-checked {
-    border-color: color($colors, primary);
-
-    .checkbox-inner {
-      height: 1rem;
-      width: 0.5rem;
-      margin-top: 0.2rem;
-      top: 0;
-      left: 0.6rem;
-      border-width: 2px;
-      border-top-width: 0;
-      border-left-width: 0;
-    }
-  }
-}
-
-.info-badge {
-  border-radius: 3.6rem;
-  margin-bottom: 1rem;
-  padding: 0.8rem;
-  font-size: 1.6rem;
-}
-
-ion-chip {
-  background-color: $primary-light !important;
-  line-height: 2.4rem !important;
-  height: 2.4rem !important;
-
-  .label {
-    color: color($colors, primary) !important;
-    font-size: 1.2rem;
-  }
-}
-
-.card {
-  width: 100%;
-  margin: 1rem 0;
-  background-color: map-get($colors, secondary);
-  border-radius: 10px;
-  box-shadow: none;
-  font-size: 1.2rem;
-}
-
-ion-menu {
-  font-family: Poppins-Regular;
-
-  .menu-inner {
-    min-width: 85%;
-  }
-
-  .content-ios {
-    background-color: color($colors, white);
-  }
-
-  .content-md {
-    background-color: color($colors, white);
-  }
-
-  ion-list {
-    padding-top: 5%;
-  }
-
-  .item-ios.activated {
-    background-color: $border-color-light;
-  }
-
-  .item-md.activated {
-    background-color: $border-color-light;
-  }
-
-  .item {
-    margin-bottom: 1vh;
-    margin-left: 7%;
-    background-color: inherit;
-    font-weight: 600;
-
-    .item-inner {
-      border-bottom: none !important;
-
-      .label {
-        font-family: Poppins-SemiBold;
-        font-size: 1.4rem !important;
-        color: color($colors, black);
-      }
-    }
-  }
-
-  .icon-box-size {
-    width: 12.5vw;
-  }
-
-  .buttons-div {
-    .line-break {
-      margin-bottom: 3.8vh;
-      padding-bottom: 3.8vh;
-      border-bottom: solid 1px $border-color-light;
-    }
-
-    .line-break:last-child {
-      border-bottom: none;
-    }
-  }
-}
-
-.cards-container {
-  margin: 1.35vh 0 0.67vh;
-
-  ion-card {
-    ion-card-header {
-      padding: 0;
-
-      ion-item {
-        background: inherit;
-
-        ion-label {
-          text-align: center;
-          font-family: Isidora;
-          font-weight: 600;
-          color: color($colors, white) !important;
-        }
-
-        img {
-          width: auto;
-        }
-      }
-    }
-
-    .corner-icon-container {
-      position: absolute;
-      width: 14%;
-      top: 0;
-      left: 86%;
-      padding: 1rem 0;
-      background-color: color($colors, primary);
-      border-radius: 0px 6px;
-
-      img {
-        margin: auto;
-        width: unset;
-        max-width: unset;
-        height: 1.6rem;
-      }
-    }
-
-    .items-description {
-      border-bottom: 0.1rem dashed $tunned-gray;
-
-      ion-label {
-        margin: 0;
-        font-size: 1.4rem;
-      }
-    }
-
-    .summary-row {
-      margin: 0.8rem;
-
-      .item-total {
-        text-align: end;
-        font-size: 1.6rem;
-        font-weight: 600;
-      }
-    }
-  }
-
-  ion-item {
-    border-radius: 12px;
-    background-color: color($colors, secondary);
-    margin-top: 0;
-
-    .item-title {
-      white-space: normal;
-      font-size: 1.4rem;
-      font-weight: 600;
-
-      img {
-        width: 85%;
-      }
-    }
-
-    ion-thumbnail {
-      img {
-        border-radius: 15%;
-      }
-    }
-
-    ion-label {
-      margin: 1rem 0;
-
-      .store-title-container {
-        width: 100%;
-        font-family: Isidora;
-
-        ion-col {
-          padding-left: 0;
-          white-space: normal;
-        }
-      }
-
-      .store-description {
-        font-size: 1.4rem;
-
-        ion-row {
-          flex-wrap: nowrap;
-          white-space: normal;
-        }
-
-        ion-col {
-          flex: 1;
-          padding: 0 0.5rem 0 0;
-        }
-
-        .img-col {
-          flex-grow: unset;
-          padding-top: 0.4rem;
-          min-width: 1.8rem;
-
-          img {
-            width: auto;
-            max-width: unset;
-          }
-        }
-      }
-    }
-  }
-
-  .card-badge-container {
-    ion-badge {
-      margin: 0 1.7vh 4.9vw;
-      border-radius: 12px;
-      font-size: 1.4rem;
-      font-weight: 500;
-    }
-  }
-
-  .card-action-container {
-    padding: 0 1.5rem 1rem;
-
-    .button {
-      width: 100%;
-    }
-  }
-}
-
-.item-md {
-  .toggle-md {
-    padding-right: 0;
-  }
-}
-
-.item-ios {
-  .icon-box-size {
-    margin-right: 0;
-  }
-
-  ion-thumbnail {
-    img {
-      width: 8rem !important;
-      height: 8rem !important;
-    }
-  }
-
-  .toggle-ios {
-    padding-right: 0;
-  }
-}
-
-ion-segment {
-  flex-grow: unset;
-
-  .segment-button {
-    height: 100%;
-    border-style: none !important;
-    background-color: color($colors, white) !important;
-
-    ion-label {
-      margin-top: 0 !important;
-      text-transform: lowercase;
-      font-family: Poppins;
-      font-size: 1.6rem !important;
-      font-weight: 600;
-      color: color($colors, black);
-      background-color: color($colors, white);
-    }
-  }
-
-  .segment-activated {
-    border-bottom: solid 2px color($colors, primary) !important;
-
-    ion-label {
-      margin: 0;
-      color: color($colors, primary);
-    }
-  }
-}
-
-.categories-container {
-  margin: 0;
-  min-height: fit-content;
-
-  .category-button {
-    padding: 1.5vh;
-    border: none;
-    border-radius: 7px !important;
-    background-color: color($colors, secondary);
-    height: 100%;
     text-align: center;
-
-    .category-image {
-      width: 10.7rem;
-    height: 7.7rem;
-    margin: auto;
-    margin-bottom: 1.5vh;
-    }
-
-    .category-title {
-      font-size: 1.2rem;
-      font-weight: 600;
-    }
-
-    img {
-      width: 100%;
-      height: 100%;
-    }
-  }
-
-  .background-primary {
-    background-color: color($colors, primary);
-    color: white;
-  }
-
-  .border-primary {
-    border: 1px solid color($colors, primary);
-  }
 }
-
-.button-with-icon {
-  padding: 0 1rem;
-  height: 4rem;
-
-  ion-row {
+.toolbar-ios ion-title {
+    padding: 0 40px 1px;
+}
+.main-content {
+    flex: 1;
+    overflow-y: scroll;
+}
+.footer-fixed {
+    padding: 1rem 3rem 1.4rem;
+    .button {
+        font-size: 2rem;
+        height: 4.6rem;
+        img {
+            max-width: unset;
+        }
+    }
+    @media (max-width: 320px) {
+        padding: 1rem 2rem 1.4rem;
+    }
+}
+.footer-border {
+    box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
+    border-top: 1px solid $border-color-light-alt;
+}
+.no-footer {
+    .fixed-content {
+        margin-bottom: 0 !important;
+    }
+    .scroll-content {
+        margin-bottom: 0 !important;
+    }
+}
+.scroll-content {
+    display: flex;
+    flex-direction: column;
+}
+ion-grid {
+    font-family: Poppins;
+    height: auto;
+    padding: 0 6.15vw !important;
+    flex: 1;
+    overflow-y: scroll;
+    .label {
+        color: map-get($colors, black) !important;
+    }
+    .form-list {
+        .label {
+            font-size: 1.4rem;
+            white-space: normal;
+        }
+        input:focus {
+            background: $secondary-light;
+        } //hide validation lines
+        .item-inner {
+            border-bottom: unset !important;
+            border-bottom-color: unset !important;
+            box-shadow: unset !important;
+        }
+        .ng-valid {
+            border-bottom-color: unset !important;
+            box-shadow: unset !important;
+        }
+        .ng-invalid {
+            border-bottom-color: unset !important;
+            box-shadow: unset !important;
+        }
+    }
+}
+.toolbar-background {
+    background-color: transparent;
+}
+.toolbar-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+.back-button {
+    z-index: 999;
+}
+.main-title {
+    font-family: Isidora;
+    padding: 0 3.75vw;
+    font-size: 2.6rem;
+    font-weight: 600;
+}
+h1 {
+    font-family: Isidora;
+    font-size: 2.8rem;
+    font-weight: 600;
+    margin: 0;
+}
+h2 {
+    font-family: Isidora;
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0.8rem 0;
+}
+h3 {
+    font-family: Poppins-Regular;
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin: 0.8rem 0;
+}
+p {
+    font-size: 1.2rem;
+}
+.list-md .item-input:last-child {
+    border: none;
+}
+.button {
+    font-family: Poppins;
+    text-transform: lowercase;
+    font-size: 1.6rem;
+    font-weight: 600;
+    border-radius: 35px;
+    box-shadow: none;
+}
+.button-icon {
+    margin-right: 2.5vw;
+}
+.squared-button {
+    border-radius: 6px;
+    height: 6.5rem;
+    font-family: Poppins;
+    font-weight: normal;
+    font-size: 1.8rem;
+    ion-row {
+        width: 100%;
+        ion-col {
+            align-self: center;
+            img {
+                width: 3.6rem;
+            }
+        }
+    }
+}
+.text-input {
+    padding: 1.35vh 2.5vw;
+    border-radius: 12px;
+    background: map-get($colors, secondary);
+}
+textarea {
+    background: color($colors, white);
+    margin: 0 !important;
+    width: 100% !important;
+    height: 16vh;
+    border-radius: 12px;
+    font-size: 1.2rem;
+}
+ion-multi-picker {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    width: calc(100% - 8px) !important;
+    align-self: flex-start;
+    padding: 1.35vh 2.5vw !important;
+    background: color($colors, secondary);
+    border-radius: 12px;
+    text-align: center;
+    .multi-picker-text {
+        line-height: inherit;
+    }
+    .multi-picker-placeholder {
+        line-height: inherit;
+    }
+}
+ion-datetime {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    width: calc(100% - 8px) !important;
+    align-self: flex-start;
+    padding: 1.35vh 2.5vw !important;
+    background: color($colors, secondary);
+    border-radius: 12px;
+    text-align: center;
+    .datetime-text {
+        line-height: inherit;
+    }
+    .datetime-placeholder {
+        font-weight: normal;
+        color: $tunned-gray !important;
+    }
+}
+.error-msg {
+    margin: 0;
+    padding-left: 5vw;
+    font-size: 1.2rem;
+    color: grey;
+}
+.radio-md {
+    .radio-icon {
+        border-color: color($colors, black);
+        height: 2rem;
+        width: 2rem;
+    }
+    .radio-checked {
+        border-color: color($colors, primary);
+    }
+    .radio-inner {
+        width: 0.8rem;
+        height: 0.8rem;
+        top: 4px;
+        left: 4px;
+    }
+}
+.radio-ios {
+    .radio-icon {
+        border: solid 2px color($colors, black);
+        border-radius: 50%;
+        height: 2rem;
+        width: 2rem;
+    }
+    .radio-checked {
+        border-color: color($colors, primary);
+        .radio-inner {
+            border-radius: 50%;
+            width: 0.8rem;
+            height: 0.8rem;
+            top: 4px;
+            left: 4px;
+            transform: scale3d(1, 1, 1);
+            border-width: unset;
+            border-top-width: unset;
+            border-left-width: unset;
+            background-color: color($colors, primary);
+        }
+    }
+}
+.checkbox-md {
+    .checkbox-icon {
+        border-color: color($colors, black);
+        background-color: inherit;
+        height: 2rem;
+        width: 2rem;
+    }
+    .checkbox-checked {
+        border-color: color($colors, primary);
+        .checkbox-inner {
+            height: 1rem;
+            width: 0.5rem;
+            margin-top: 0.2rem;
+            left: 0.6rem;
+        }
+    }
+}
+.checkbox-ios {
+    .checkbox-icon {
+        height: 2rem;
+        width: 2rem;
+        border-width: 2px;
+        border-radius: 10%;
+        border-color: color($colors, black);
+        background-color: inherit;
+    }
+    .checkbox-checked {
+        border-color: color($colors, primary);
+        .checkbox-inner {
+            height: 1rem;
+            width: 0.5rem;
+            margin-top: 0.2rem;
+            top: 0;
+            left: 0.6rem;
+            border-width: 2px;
+            border-top-width: 0;
+            border-left-width: 0;
+        }
+    }
+}
+.info-badge {
+    border-radius: 3.6rem;
+    margin-bottom: 1rem;
+    padding: 0.8rem;
+    font-size: 1.6rem;
+}
+ion-chip {
+    background-color: $primary-light !important;
+    line-height: 2.4rem !important;
+    height: 2.4rem !important;
+    .label {
+        color: color($colors, primary) !important;
+        font-size: 1.2rem;
+    }
+}
+.card {
     width: 100%;
-
-    ion-col {
-      align-self: center;
-    }
-
-    .icon-col {
-      flex-grow: unset;
-      text-align: start;
-
-      img {
-        height: 1.6rem;
-        vertical-align: middle;
-      }
-    }
-  }
+    margin: 1rem 0;
+    background-color: map-get($colors, secondary);
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 1.2rem;
 }
-
+ion-menu {
+    font-family: Poppins-Regular;
+    .menu-inner {
+        min-width: 85%;
+    }
+    .content-ios {
+        background-color: color($colors, white);
+    }
+    .content-md {
+        background-color: color($colors, white);
+    }
+    ion-list {
+        padding-top: 5%;
+    }
+    .item-ios.activated {
+        background-color: $border-color-light;
+    }
+    .item-md.activated {
+        background-color: $border-color-light;
+    }
+    .item {
+        margin-bottom: 1vh;
+        margin-left: 7%;
+        background-color: inherit;
+        font-weight: 600;
+        .item-inner {
+            border-bottom: none !important;
+            .label {
+                font-family: Poppins-SemiBold;
+                font-size: 1.4rem !important;
+                color: color($colors, black);
+            }
+        }
+    }
+    .icon-box-size {
+        width: 12.5vw;
+    }
+    .buttons-div {
+        .line-break {
+            margin-bottom: 3.8vh;
+            padding-bottom: 3.8vh;
+            border-bottom: solid 1px $border-color-light;
+        }
+        .line-break:last-child {
+            border-bottom: none;
+        }
+    }
+}
+.cards-container {
+    margin: 1.35vh 0 0.67vh;
+    ion-card {
+        ion-card-header {
+            padding: 0;
+            ion-item {
+                background: inherit;
+                ion-label {
+                    text-align: center;
+                    font-family: Isidora;
+                    font-weight: 600;
+                    color: color($colors, white) !important;
+                }
+                img {
+                    width: auto;
+                }
+            }
+        }
+        .corner-icon-container {
+            position: absolute;
+            width: 14%;
+            top: 0;
+            left: 86%;
+            padding: 1rem 0;
+            background-color: color($colors, primary);
+            border-radius: 0px 6px;
+            img {
+                margin: auto;
+                width: unset;
+                max-width: unset;
+                height: 1.6rem;
+            }
+        }
+        .items-description {
+            border-bottom: 0.1rem dashed $tunned-gray;
+            ion-label {
+                margin: 0;
+                font-size: 1.4rem;
+            }
+        }
+        .summary-row {
+            margin: 0.8rem;
+            .item-total {
+                text-align: end;
+                font-size: 1.6rem;
+                font-weight: 600;
+            }
+        }
+    }
+    ion-item {
+        border-radius: 12px;
+        background-color: color($colors, secondary);
+        margin-top: 0;
+        .item-title {
+            white-space: normal;
+            font-size: 1.4rem;
+            font-weight: 600;
+            img {
+                width: 85%;
+            }
+        }
+        ion-thumbnail {
+            img {
+                border-radius: 15%;
+            }
+        }
+        ion-label {
+            margin: 1rem 0;
+            .store-title-container {
+                width: 100%;
+                font-family: Isidora;
+                ion-col {
+                    padding-left: 0;
+                    white-space: normal;
+                }
+            }
+            .store-description {
+                font-size: 1.4rem;
+                ion-row {
+                    flex-wrap: nowrap;
+                    white-space: normal;
+                }
+                ion-col {
+                    flex: 1;
+                    padding: 0 0.5rem 0 0;
+                }
+                .img-col {
+                    flex-grow: unset;
+                    padding-top: 0.4rem;
+                    min-width: 1.8rem;
+                    img {
+                        width: auto;
+                        max-width: unset;
+                    }
+                }
+            }
+        }
+    }
+    .card-badge-container {
+        ion-badge {
+            margin: 0 1.7vh 4.9vw;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            font-weight: 500;
+        }
+    }
+    .card-action-container {
+        padding: 0 1.5rem 1rem;
+        .button {
+            width: 100%;
+        }
+    }
+}
+.item-md {
+    .toggle-md {
+        padding-right: 0;
+    }
+}
+.item-ios {
+    font-size: 1.4rem;
+    .icon-box-size {
+        margin-right: 0;
+    }
+    ion-thumbnail {
+        img {
+            width: 8rem !important;
+            height: 8rem !important;
+        }
+    }
+    .toggle-ios {
+        padding-right: 0;
+    }
+}
+ion-segment {
+    flex-grow: unset;
+    .segment-button {
+        height: 100%;
+        border-style: none !important;
+        background-color: color($colors, white) !important;
+        ion-label {
+            margin-top: 0 !important;
+            text-transform: lowercase;
+            font-family: Poppins;
+            font-size: 1.6rem !important;
+            font-weight: 600;
+            color: color($colors, black);
+            background-color: color($colors, white);
+        }
+    }
+    .segment-activated {
+        border-bottom: solid 2px color($colors, primary) !important;
+        ion-label {
+            margin: 0;
+            color: color($colors, primary);
+        }
+    }
+}
+.categories-container {
+    margin: 0;
+    min-height: fit-content;
+    .category-button {
+        padding: 1.5vh;
+        border: none;
+        border-radius: 7px !important;
+        background-color: color($colors, secondary);
+        height: 100%;
+        text-align: center;
+        .category-image {
+            width: 10.7rem;
+            height: 7.7rem;
+            margin: auto;
+            margin-bottom: 1.5vh;
+        }
+        .category-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        img {
+            width: 100%;
+            height: 100%;
+        }
+    }
+    .background-primary {
+        background-color: color($colors, primary);
+        color: white;
+    }
+    .border-primary {
+        border: 1px solid color($colors, primary);
+    }
+}
+.button-with-icon {
+    padding: 0 1rem;
+    height: 4rem;
+    ion-row {
+        width: 100%;
+        ion-col {
+            align-self: center;
+        }
+        .icon-col {
+            flex-grow: unset;
+            text-align: start;
+            img {
+                height: 1.6rem;
+                vertical-align: middle;
+            }
+        }
+    }
+}
 .coupon-button-container {
-  margin: 0 auto;
+    margin: 0 auto;
     width: 100%;
     vertical-align: middle;
     position: relative;
     text-align: center;
-
-  ion-col {
-    padding: 0.5rem 0;
-
-    .button {
-      width: 98%;
-      height: 100%;
-      border-right: none;
-      padding: 0.8rem 2rem;
-      text-align: start;
-      font-family: Poppins;
-
-      .button-inner {
-        flex-direction: column;
-        text-transform: capitalize;
-        .promo-text {
-          text-transform: none;
-          font-weight: normal;
-          color: color($colors, black);
-          white-space: normal;
+    ion-col {
+        padding: 0.5rem 0;
+        .button {
+            width: 98%;
+            height: 100%;
+            border-right: none;
+            padding: 0.8rem 2rem;
+            text-align: start;
+            font-family: Poppins;
+            .button-inner {
+                flex-direction: column;
+                text-transform: capitalize;
+                .promo-text {
+                    text-transform: none;
+                    font-weight: normal;
+                    color: color($colors, black);
+                    white-space: normal;
+                }
+            }
         }
-      }
+        .delete-button {
+            border-radius: 0;
+            width: max-content;
+            height: 100%;
+            padding: 0.4rem 2rem;
+        }
     }
-
-    .delete-button {
-      border-radius: 0;
-      width: max-content;
-      height: 100%;
-      padding: 0.4rem 2rem;
-    }
-  }
 }
-
 .payAll-button-container {
-  margin: 0 -6.15vw;
-
-  ion-col {
-    padding: 0.5rem 0;
-
-    .button {
-      width: 90%;
-      height: 100%;
-      margin: 0.4rem 0;
-      border-radius: 1.2rem 0 0 1.2rem;
-      border-right: none;
-      padding: 0.8rem 2rem;
-      text-align: start;
-      font-family: Poppins;
-      background-color: color($colors, primary);
-      color: color($colors, white);
+    margin: 0 -6.15vw;
+    ion-col {
+        padding: 0.5rem 0;
+        .button {
+            width: 90%;
+            height: 100%;
+            margin: 0.4rem 0;
+            border-radius: 1.2rem 0 0 1.2rem;
+            border-right: none;
+            padding: 0.8rem 2rem;
+            text-align: start;
+            font-family: Poppins;
+            background-color: color($colors, primary);
+            color: color($colors, white);
+        }
+        .delete-button {
+            border-radius: 0;
+            width: max-content;
+            height: 100%;
+            padding: 0.4rem 2rem;
+        }
     }
-
-    .delete-button {
-      border-radius: 0;
-      width: max-content;
-      height: 100%;
-      padding: 0.4rem 2rem;
-    }
-  }
 }
-
 .data-form {
-  margin: 0 2rem;
-
-  ion-item {
-    padding-left: 0;
-    border-bottom: none;
-    // box-shadow: none !important;
-
-    .item-inner {
-      border-bottom: solid 1px $tunned-gray !important;
-      box-shadow: none !important;
-    }
-  }
-
-  .label {
-    margin-top: 2rem;
-    font-size: 1.4rem;
-    font-weight: 600;
-  }
-
-  input {
-    font-size: 1.4rem;
-    color: color($colors, black);
-    margin: 0 !important;
-    padding: 0;
-    background: none;
-    border-radius: unset;
-  }
-}
-
-.modal-auto-height {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: $z-index-overlay;
-
-  display: flex;
-
-  align-items: center;
-  justify-content: center;
-
-  contain: strict;
-
-  ion-backdrop {
-    visibility: visible;
-  }
-
-  .modal-wrapper {
-    &,
-    .ion-page,
-    .ion-page .header-modal,
-    .ion-page .content,
-    .ion-page .content .scroll-content {
-      contain: content;
-      position: relative;
-      top: auto;
-      left: auto;
-      padding: 0;
-      background: color($colors, white);
-    }
-
-    z-index: $z-index-overlay-wrapper;
-    display: flex;
-    overflow: hidden;
-    flex-direction: column;
-    min-width: $alert-min-width;
-    max-height: $alert-max-height;
-    max-width: 80%;
-    width: 80%;
-    box-shadow: 0px 0px 20px rgba(80, 80, 80, 0.15);
-    border-radius: 8px;
-    height: auto;
-
-    .title-row {
-      display: flex;
-      text-align: center;
-      padding: 0.8rem;
-
-      h1 {
-        font-size: 2rem;
-      }
-
-      .img-col {
-        flex-grow: unset;
-
-        img {
-          max-width: unset;
+    margin: 0 2rem;
+    ion-item {
+        padding-left: 0;
+        border-bottom: none; // box-shadow: none !important;
+        .item-inner {
+            border-bottom: solid 1px $tunned-gray !important;
+            box-shadow: none !important;
         }
-      }
     }
-
-    ion-grid {
-      padding-top: 0 !important;
-    }
-
-    .footer-fixed {
-      padding-bottom: 0.8rem;
-    }
-  }
-}
-
-.swal2-modal {
-  border-radius: 12px !important;
-
-  .swal-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-family: Poppins;
-    color: color($colors, black);
-
-    .swal-header {
-      font-size: 1.6rem;
-      font-weight: 600;
-      margin: 0.5rem 0 1rem;
-    }
-
-    .swal-header-narrow {
-      padding: 0 21vw;
-      margin-bottom: 2rem;
-    }
-
-    .main-content {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      margin: 0 20%;
-
-      ion-row {
-        width: 100%;
-        margin: 1rem 0;
-
-        ion-col {
-          vertical-align: middle;
-          margin: 0 0.5rem;
-          font-size: 1.6rem;
-        }
-      }
-
-      p {
-        margin-top: 0;
-        font-size: 1.4rem;
-        word-wrap: break-word;
-        overflow: visible;
-        text-overflow: unset;
-        overflow-wrap: break-word;
-        white-space: normal;
-        word-break: break-word;
-      }
-    }
-
-    .main-content-wide {
-      margin: 0 10%;
-    }
-
-    .main-content-start {
-      text-align: start;
-      margin: 0;
-
-      ion-row {
-        display: flex;
-
-        ion-col {
-          flex: 1;
-          margin-left: 0;
-        }
-
-        .title-end {
-          font-weight: 600;
-          text-align: end;
-        }
-      }
-    }
-
-    .footer {
-      width: 75%;
-
-      .button {
-        width: 100%;
-        font-size: 2rem;
-        padding: 1rem 0.2rem;
-        margin: 0.5rem 0;
-      }
-
-      .primary-button {
-        color: color($colors, primary);
-        background: color($colors, white);
-        border: solid 1px color($colors, primary);
-      }
-
-      .primary-button.activated {
-        background: color($colors, light);
-      }
-
-      .secondary-button {
-        color: color($colors, white);
-        background: color($colors, primary);
-      }
-
-      .secondary-button.activated {
-        background: $primary-dark;
-      }
-    }
-  }
-
-  .swal-code-copy {
-    margin-top: 10px;
-  }
-
-  .swal-code-copy-col1 {
-    margin-top: 30%;
-    font-size: 2em;
-  }
-
-  .swal-code-copy-col2 {
-    margin-top: 30%;
-  }
-
-  .swal-icon-as-title {
-    margin-right: 7%;
-    margin-left: 7%;
-    text-align: center;
-    color: color($colors, black);
-
-    .swal-icon-header {
-      display: block;
-      margin: 1rem 0;
-      img {
-        max-width: 45%;
-      }
-    }
-
-    .title {
-      display: flex;
-      justify-content: center;
-      margin: 1.6rem 0;
-      font-family: Poppins-SemiBold;
-      font-size: 2rem;
-    }
-
-    .swal-content {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 2rem;
-      font-family: Poppins;
-      font-size: 1.6rem;
-
-      &.bold {
-        font-family: Poppins-SemiBold;
-      }
-    }
-  }
-
-  #inputSwalCopyButton {
-    background: none;
-    color: inherit;
-    border: none;
-    padding: 0;
-    font: inherit;
-    cursor: pointer;
-    outline: inherit;
-  }
-
-  .swal2-input {
-    font-family: Poppins;
-    font-size: 1.4rem !important;
-    border: none !important;
-    border-radius: 12px !important;
-    box-shadow: none !important;
-    background: color($colors, secondary);
-    padding: 1rem !important;
-    height: 4.5rem !important;
-    width: 80% !important;
-    text-align: center;
-  }
-
-  .swal2-actions {
-    margin: 0;
-
-    button {
-      width: 75%;
-      font-family: 'Poppins-Regular';
-      text-transform: capitalize;
-      font-size: 2rem !important;
-      font-weight: 600;
-      border-radius: 35px !important;
-      box-shadow: none;
-      padding: 1rem 0.2rem !important;
-      margin: 0.5rem 0 !important;
-    }
-
-    .swal2-confirm {
-      color: color($colors, white) !important;
-      background: color($colors, primary) !important;
-    }
-
-    .swal2-confirm.activated {
-      background: $primary-dark !important;
-    }
-
-    .swal2-cancel {
-      color: color($colors, primary);
-      background: color($colors, white);
-      border: solid 1px color($colors, primary);
-    }
-
-    .swal2-styled:focus {
-      box-shadow: none;
-    }
-  }
-}
-
-.swal2-modal .swal-icon-as-title span{
-  font-family: 'Poppins-SemiBold'!important;
-}
-
-.swal-auto-width {
-  .swal2-modal {
-    width: auto;
-    padding: 2rem;
-  }
-}
-
-.swal-bottom {
-  .swal2-modal {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    height: auto;
-    max-height: 60%;
-    overflow-y: scroll;
-    border-radius: 12px 12px 0 0 !important;
-    padding: 0 0 1vh 0;
-
-    .swal2-close {
-      position: fixed;
-      top: auto;
-      z-index: 99;
-      color: color($colors, primary);
-    }
-
-    .swal2-confirm {
-      width: 12em !important;
-    }
-
-    .swal2-cancel {
-      width: 12em !important;
-    }
-
-    .main-content-wide {
-      width: 100%;
-      padding: 0 5%;
-      text-align: start;
-
-      ion-row {
-        margin: 0;
-        display: flex;
-        width: 100%;
-
-        .main-title {
-          flex: 1;
-          padding: 0;
-          font-size: 2.6rem;
-        }
-      }
-
-      .margin-top {
+    .label {
         margin-top: 2rem;
-      }
-
-      .margin-bottom {
-        margin-bottom: 1rem;
-      }
+        font-size: 1.4rem;
+        font-weight: 600;
     }
-  }
+    input {
+        font-size: 1.4rem;
+        color: color($colors, black);
+        margin: 0 !important;
+        padding: 0;
+        background: none;
+        border-radius: unset;
+    }
 }
-
+.modal-auto-height {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: $z-index-overlay;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    contain: strict;
+    ion-backdrop {
+        visibility: visible;
+    }
+    .modal-wrapper {
+        &,
+        .ion-page,
+        .ion-page .header-modal,
+        .ion-page .content,
+        .ion-page .content .scroll-content {
+            contain: content;
+            position: relative;
+            top: auto;
+            left: auto;
+            padding: 0;
+            background: color($colors, white);
+        }
+        z-index: $z-index-overlay-wrapper;
+        display: flex;
+        overflow: hidden;
+        flex-direction: column;
+        min-width: $alert-min-width;
+        max-height: $alert-max-height;
+        max-width: 80%;
+        width: 80%;
+        box-shadow: 0px 0px 20px rgba(80, 80, 80, 0.15);
+        border-radius: 8px;
+        height: auto;
+        .title-row {
+            display: flex;
+            text-align: center;
+            padding: 0.8rem;
+            h1 {
+                font-size: 2rem;
+            }
+            .img-col {
+                flex-grow: unset;
+                img {
+                    max-width: unset;
+                }
+            }
+        }
+        ion-grid {
+            padding-top: 0 !important;
+        }
+        .footer-fixed {
+            padding-bottom: 0.8rem;
+        }
+    }
+}
+.swal2-modal {
+    border-radius: 12px !important;
+    .swal-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: Poppins;
+        color: color($colors, black);
+        .swal-header {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 0.5rem 0 1rem;
+        }
+        .swal-header-narrow {
+            padding: 0 21vw;
+            margin-bottom: 2rem;
+        }
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin: 0 20%;
+            ion-row {
+                width: 100%;
+                margin: 1rem 0;
+                ion-col {
+                    vertical-align: middle;
+                    margin: 0 0.5rem;
+                    font-size: 1.6rem;
+                }
+            }
+            p {
+                margin-top: 0;
+                font-size: 1.4rem;
+                word-wrap: break-word;
+                overflow: visible;
+                text-overflow: unset;
+                overflow-wrap: break-word;
+                white-space: normal;
+                word-break: break-word;
+            }
+        }
+        .main-content-wide {
+            margin: 0 10%;
+        }
+        .main-content-start {
+            text-align: start;
+            margin: 0;
+            ion-row {
+                display: flex;
+                ion-col {
+                    flex: 1;
+                    margin-left: 0;
+                }
+                .title-end {
+                    font-weight: 600;
+                    text-align: end;
+                }
+            }
+        }
+        .footer {
+            width: 75%;
+            .button {
+                width: 100%;
+                font-size: 2rem;
+                padding: 1rem 0.2rem;
+                margin: 0.5rem 0;
+            }
+            .primary-button {
+                color: color($colors, primary);
+                background: color($colors, white);
+                border: solid 1px color($colors, primary);
+            }
+            .primary-button.activated {
+                background: color($colors, light);
+            }
+            .secondary-button {
+                color: color($colors, white);
+                background: color($colors, primary);
+            }
+            .secondary-button.activated {
+                background: $primary-dark;
+            }
+        }
+    }
+    .swal-code-copy {
+        margin-top: 10px;
+    }
+    .swal-code-copy-col1 {
+        margin-top: 30%;
+        font-size: 2em;
+    }
+    .swal-code-copy-col2 {
+        margin-top: 30%;
+    }
+    .swal-icon-as-title {
+        margin-right: 7%;
+        margin-left: 7%;
+        text-align: center;
+        color: color($colors, black);
+        .swal-icon-header {
+            display: block;
+            margin: 1rem 0;
+            img {
+                max-width: 45%;
+            }
+        }
+        .title {
+            display: flex;
+            justify-content: center;
+            margin: 1.6rem 0;
+            font-family: Poppins-SemiBold;
+            font-size: 2rem;
+        }
+        .swal-content {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            font-family: Poppins;
+            font-size: 1.6rem;
+            &.bold {
+                font-family: Poppins-SemiBold;
+            }
+        }
+    }
+    #inputSwalCopyButton {
+        background: none;
+        color: inherit;
+        border: none;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        outline: inherit;
+    }
+    .swal2-input {
+        font-family: Poppins;
+        font-size: 1.4rem !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: none !important;
+        background: color($colors, secondary);
+        padding: 1rem !important;
+        height: 4.5rem !important;
+        width: 80% !important;
+        text-align: center;
+    }
+    .swal2-actions {
+        margin: 0;
+        button {
+            width: 75%;
+            font-family: 'Poppins-Regular';
+            text-transform: capitalize;
+            font-size: 2rem !important;
+            font-weight: 600;
+            border-radius: 35px !important;
+            box-shadow: none;
+            padding: 1rem 0.2rem !important;
+            margin: 0.5rem 0 !important;
+        }
+        .swal2-confirm {
+            color: color($colors, white) !important;
+            background: color($colors, primary) !important;
+        }
+        .swal2-confirm.activated {
+            background: $primary-dark !important;
+        }
+        .swal2-cancel {
+            color: color($colors, primary);
+            background: color($colors, white);
+            border: solid 1px color($colors, primary);
+        }
+        .swal2-styled:focus {
+            box-shadow: none;
+        }
+    }
+}
+.swal2-modal .swal-icon-as-title span {
+    font-family: 'Poppins-SemiBold'!important;
+}
+.swal-auto-width {
+    .swal2-modal {
+        width: auto;
+        padding: 2rem;
+    }
+}
+.swal-bottom {
+    .swal2-modal {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: auto;
+        max-height: 60%;
+        overflow-y: scroll;
+        border-radius: 12px 12px 0 0 !important;
+        padding: 0 0 1vh 0;
+        .swal2-close {
+            position: fixed;
+            top: auto;
+            z-index: 99;
+            color: color($colors, primary);
+        }
+        .swal2-confirm {
+            width: 12em !important;
+        }
+        .swal2-cancel {
+            width: 12em !important;
+        }
+        .main-content-wide {
+            width: 100%;
+            padding: 0 5%;
+            text-align: start;
+            ion-row {
+                margin: 0;
+                display: flex;
+                width: 100%;
+                .main-title {
+                    flex: 1;
+                    padding: 0;
+                    font-size: 2.6rem;
+                }
+            }
+            .margin-top {
+                margin-top: 2rem;
+            }
+            .margin-bottom {
+                margin-bottom: 1rem;
+            }
+        }
+    }
+}
 .alert-wrapper {
-  border-radius: 12px !important;
-  padding: 1rem 0 0 0.8rem;
-
-  .alert-head {
-    display: none;
-  }
-
-  .alert-radio-group {
-    border: none;
-  }
-}
-
-.full-width {
-  width: 100%;
-}
-
-.capitalize {
-  text-transform: capitalize;
-}
-
-.underline {
-  text-decoration: underline;
-}
-
-.link {
-  color: color($colors, primary);
-  text-decoration: underline;
-}
-
-.link-lg {
-  font-family: Isidora;
-  font-size: 1.6rem;
-  font-weight: 600;
-  color: color($colors, primary);
-  text-decoration: underline;
-}
-
-.text-bold {
-  font-weight: 600;
-}
-
-.text-light {
-  color: $tunned-gray;
-}
-
-.small-text {
-  font-size: 0.8rem;
-  margin: 0.4rem 0;
-}
-
-.text-small {
-  font-size: 1.2rem !important;
-}
-
-.text-medium {
-  font-size: 1.4rem !important;
-  font-weight: normal;
-}
-
-.unset-grow {
-  flex-grow: unset !important;
-}
-
-.nowrap {
-  white-space: nowrap;
-}
-
-.align-end {
-  text-align: end;
-}
-
-.align-center {
-  text-align: center;
-}
-
-.flex-stretch {
-  flex-grow: 1;
-}
-
-.no-margin {
-  margin: 0 !important;
-}
-
-.top-right-button {
-  background-color: color($colors, white);
-  color: color($colors, primary);
-  text-transform: capitalize;
-  text-decoration: underline;
-  font-family: Poppins;
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.button-total {
-  margin-left: 1rem;
-}
-
-@media (max-width: 320px) {
-  ion-grid {
-    padding-top: 0 !important;
-  }
-}
-
-.menu-content-reveal {
-  box-shadow: none !important;
-}
-
-ion-header {
-  box-shadow: 0px 2px 10px 0px rgba(0, 0, 0, 0.02);
-  border-bottom: 1px solid $border-color-light-alt;
-
-  .toolbar-title,
-  .back-button,
-  .bar-button {
-    color: color($colors, primary);
-  }
-
-  .map-icon {
-    img {
-      height: 2.2rem;
+    border-radius: 12px !important;
+    padding: 1rem 0 0 0.8rem;
+    .alert-head {
+        display: none;
     }
-  }
+    .alert-radio-group {
+        border: none;
+    }
 }
-
-.no-border-header {
-  border-bottom: none;
-  box-shadow: none;
+.full-width {
+    width: 100%;
 }
-
-ion-footer {
-  background: color($colors, white);
-  box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
-  border-top: 1px solid $border-color-light-alt;
-  padding: 1rem 3rem 1.4rem;
-
-  .button {
-    height: 5rem;
-    font-size: 2rem;
-  }
-
-  p {
-    margin-bottom: 2rem;
+.capitalize {
+    text-transform: capitalize;
+}
+.underline {
+    text-decoration: underline;
+}
+.link {
+    color: color($colors, primary);
+    text-decoration: underline;
+}
+.link-lg {
+    font-family: Isidora;
     font-size: 1.6rem;
     font-weight: 600;
+    color: color($colors, primary);
     text-decoration: underline;
-  }
-
-  @media (max-width: 320px) {
-    padding: 1rem 2rem 1.4rem;
-  }
 }
-
+.text-bold {
+    font-weight: 600;
+}
+.text-light {
+    color: $tunned-gray;
+}
+.small-text {
+    font-size: 0.8rem;
+    margin: 0.4rem 0;
+}
+.text-small {
+    font-size: 1.2rem !important;
+}
+.text-medium {
+    font-size: 1.4rem !important;
+    font-weight: normal;
+}
+.unset-grow {
+    flex-grow: unset !important;
+}
+.nowrap {
+    white-space: nowrap;
+}
+.align-end {
+    text-align: end;
+}
+.align-center {
+    text-align: center;
+}
+.flex-stretch {
+    flex-grow: 1;
+}
+.no-margin {
+    margin: 0 !important;
+}
+.top-right-button {
+    background-color: color($colors, white);
+    color: color($colors, primary);
+    text-transform: capitalize;
+    text-decoration: underline;
+    font-family: Poppins;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+.button-total {
+    margin-left: 1rem;
+}
+@media (max-width: 320px) {
+    ion-grid {
+        padding-top: 0 !important;
+    }
+}
+.menu-content-reveal {
+    box-shadow: none !important;
+}
+ion-header {
+    box-shadow: 0px 2px 10px 0px rgba(0, 0, 0, 0.02);
+    border-bottom: 1px solid $border-color-light-alt;
+    .toolbar-title,
+    .back-button,
+    .bar-button {
+        color: color($colors, primary);
+    }
+    .map-icon {
+        img {
+            height: 2.2rem;
+        }
+    }
+}
+.no-border-header {
+    border-bottom: none;
+    box-shadow: none;
+}
+ion-footer {
+    background: color($colors, white);
+    box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.02);
+    border-top: 1px solid $border-color-light-alt;
+    padding: 1rem 3rem 1.4rem;
+    .button {
+        height: 5rem;
+        font-size: 2rem;
+    }
+    p {
+        margin-bottom: 2rem;
+        font-size: 1.6rem;
+        font-weight: 600;
+        text-decoration: underline;
+    }
+    @media (max-width: 320px) {
+        padding: 1rem 2rem 1.4rem;
+    }
+}
 .booking-swal-icon {
-  img {
-    width: 15%;
-  }
+    img {
+        width: 15%;
+    }
 }
-
 // handle top padding disappearing in modals
 @media only screen and (max-width: 767px) {
-  .ios > .ion-page > ion-header > .toolbar.statusbar-padding:first-child {
-    padding-top: calc(20px + 4px);
-    padding-top: calc(constant(safe-area-inset-top) + 4px);
-    padding-top: calc(env(safe-area-inset-top) + 4px);
-    min-height: calc(44px + 20px);
-    min-height: calc(44px + constant(safe-area-inset-top));
-    min-height: calc(44px + env(safe-area-inset-top));
-
-    ion-title {
-      padding-top: calc(20px + 4px);
-      padding-top: calc(constant(safe-area-inset-top) + 4px);
-      padding-top: calc(env(safe-area-inset-top) + 4px);
+    .ios>.ion-page>ion-header>.toolbar.statusbar-padding:first-child {
+        padding-top: calc(20px + 4px);
+        padding-top: calc(constant(safe-area-inset-top) + 4px);
+        padding-top: calc(env(safe-area-inset-top) + 4px);
+        min-height: calc(44px + 20px);
+        min-height: calc(44px + constant(safe-area-inset-top));
+        min-height: calc(44px + env(safe-area-inset-top));
+        ion-title {
+            padding-top: calc(20px + 4px);
+            padding-top: calc(constant(safe-area-inset-top) + 4px);
+            padding-top: calc(env(safe-area-inset-top) + 4px);
+        }
     }
-  }
 }
 ion-app.qrScannerPage .app-root,
 ion-app.qrScannerPage ion-modal {
-  display: none;
+    display: none;
 }
-
 ion-app.qrScannerPage .app-root,
 ion-app.qrScannerPage ion-modal {
-  display: none;
+    display: none;
 }
-
 ion-app.qrScannerPage,
 ion-app.qrScannerPage ion-content,
 ion-app.qrScannerPage .nav-decor {
-  background: transparent none !important;
+    background: transparent none !important;
 }
-
-
-
 .display-block {
-  display: block !important;
+    display: block !important;
 }

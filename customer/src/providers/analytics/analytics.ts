@@ -43,8 +43,8 @@ export class AnalyticsProvider {
      * @returns 
      */
     getCurrentComponent() {
-        if(this.app.getActiveNav()._views.length>0){
-            return this.app.getActiveNav()._views[this.app.getActiveNav()._views.length - 1].component.name;
+        if(this.app.getActiveNavs()[0]._views.length>0){
+            return this.app.getActiveNavs()[0]._views[this.app.getActiveNavs()[0]._views.length - 1].component.name;
         }
         return 'AppComponent';
       

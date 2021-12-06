@@ -1,216 +1,202 @@
 page-loginWithMail,
-ion-header{
-  border: none;
-  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.02);
-  .toolbar-title{
-    font-size: 14px;
-  }
+ion-header {
+    border: none;
+    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.02);
+    .toolbar-title {
+        font-size: 14px;
+    }
 }
-
-.alert-login-new{
-  .alert-wrapper{
-    padding: 10px !important;
-    max-width: 100% !important;
-    height: 275px !important;
-  }
-  
-  .alert-message{
-    padding: 20px 20px 0 20px !important; 
-  }
-  
-  .alert-input-group{
-    padding: 0 24px 0px !important;
-  }
-  
-  .alert-text-title{
-    font-style: normal;
-    font-weight: 600;
-    font-size: 20px;
-    line-height: 29px;
-    color: #000000;
-    margin: 0;  
-    margin-bottom: 30px;
-  }
-  
-  .alert-button-group{
-    padding: 20px !important;
-    justify-content: center !important;
-    margin-top: 10px;
-  
-    .alert-button {
-      margin: 0 !important;
-      width: 100%;
-      background-color: #FF580A;
-      border-radius: 35px;
-      padding: 9px;
-  
-      .button-inner{
-        justify-content: center;
+.alert-login-new {
+    .alert-wrapper {
+        padding: 10px !important;
+        max-width: 100% !important;
+        height: 275px !important;
+    }
+    .alert-message {
+        padding: 20px 20px 0 20px !important;
+    }
+    .alert-input-group {
+        padding: 0 24px 0px !important;
+    }
+    .alert-text-title {
         font-style: normal;
         font-weight: 600;
-        font-size: 18px;
-        line-height: 27px;
-        text-align: center;
-        text-transform: lowercase;
-        color: #FFFFFF;
-      }
+        font-size: 20px;
+        line-height: 29px;
+        color: #000000;
+        margin: 0;
+        margin-bottom: 30px;
     }
-  
-  }
+    .alert-button-group {
+        padding: 20px !important;
+        justify-content: center !important;
+        margin-top: 10px;
+        .alert-button {
+            margin: 0 !important;
+            width: 100%;
+            background-color: #FF580A;
+            border-radius: 35px;
+            padding: 9px;
+            .button-inner {
+                justify-content: center;
+                font-style: normal;
+                font-weight: 600;
+                font-size: 18px;
+                line-height: 27px;
+                text-align: center;
+                text-transform: lowercase;
+                color: #FFFFFF;
+            }
+        }
+    }
 }
-
 .loginWithMail {
-  
-  .login-form {
-    flex-grow: 1; 
-  }
+    .login-form {
+        flex-grow: 1;
+    }
 }
-
-.form-login-new{
-
-  .main-title {
-    margin: 2.7vh 0 0 0; 
-    padding: 0 15% 0 0;
-  }
-
-  .main-titles {
-    margin: 2.7vh 0 0 0; 
-    padding: 0;
-  }
-
-  .main-subtitle{
-    font-style: normal;
-    font-weight: normal;
-    font-size: 16px;
-    line-height: 24px;
-    color: #050505;
-    margin-top: 5px;
-  }
-
-  .item-inner{
-    padding-right: 0 !important;
-  }
-
-  .text-input-md {
-    margin: 5px 0px;
-    text-align: center;
-  }
-  
-  .forgot-password {
-    font-style: normal;
-    font-weight: 500;
-    font-size: 11px;
-    line-height: 16px;
-    color: #000000;
-    border-bottom: 1px solid #00000050;
-    opacity: 0.5;
-    padding-bottom: 3px;
-  } 
-
-  .create-new-account{
-    font-style: normal;
-    font-weight: 500;
-    font-size: 11px;
-    line-height: 16px;
-    color: #FF580A;
-    border-bottom: 1px solid #FF580A;
-    padding-bottom: 3px;
-  }
-
-  .check-form{
-    width: 100%;
-    height: 76px;
-    background: #FAFAFA;
-    border: 1px solid #8D8FB9;
-    box-sizing: border-box;
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
-    border-radius: 5px;
-    display: flex;
-    align-items: center;
-    padding: 20px;
-    margin: 22px 0;
-
-    .box-check-form{
-      width: 35px;
-      height: 35px;
-      background: #FFFFFF;
-      border: 2px solid #979797;
-      box-sizing: border-box;
-      border-radius: 3px;
-      margin-right: 11px;
-
+.form-login-new {
+    .main-title {
+        margin: 2.7vh 0 0 0;
+        padding: 0 15% 0 0;
     }
-    .text-check-form{
-      font-style: normal;
-      font-weight: normal;
-      font-size: 15px;
-      line-height: 22px;
-      color: #000000;
+    .main-titles {
+        margin: 2.7vh 0 0 0;
+        padding: 0;
     }
-  }
-
-  .login-button {
-    text-transform: none;
-    color: color($colors, black);
-    border-color: color($colors, black);
-    background-color: white;
-    border: 1.5px solid #000000;
-    font-size: 18px;
-    font-weight: 600;
-    margin: 0;
-    margin-bottom: 12px;
-    font-size: 15px;
-    height: 42px;
-
-    .button-inner {
-      justify-content: start;
+    .main-subtitle {
+        font-style: normal;
+        font-weight: normal;
+        font-size: 16px;
+        line-height: 24px;
+        color: #050505;
+        margin-top: 5px;
     }
-    img {
-      width: 2.1rem;
+    .item-inner {
+        padding-right: 0 !important;
     }
-    ion-icon {
-      font-size: 1.5em;
+    .text-input-md {
+        margin: 5px 0px;
+        text-align: center;
     }
-  }
-  .facebook-button {
-    img {
-      width: 2.3rem;
+    .forgot-password {
+        font-style: normal;
+        font-weight: 500;
+        font-size: 11px;
+        line-height: 16px;
+        color: #000000;
+        border-bottom: 1px solid #00000050;
+        opacity: 0.5;
+        padding-bottom: 3px;
     }
-  }
-  
-  .signIn-button-form{
-    font-size: 18px;
-    color: white;
-    background-color: #FF580A;
-    border: none;
-    height: 46px;
-    margin-top: 20px;
-  }
-  
-  .img-ico{
-    position: absolute;
-    top: 54px;
-    left: 12px;
-  }
-
-  .links-col{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 10px 0;
-
-    .line-form{
-      background-color: rgba(94, 94, 94, 0.5);
-      height: 1px;
-      width: 40%;
+    .create-new-account {
+        font-style: normal;
+        font-weight: 500;
+        font-size: 11px;
+        line-height: 16px;
+        color: #FF580A;
+        border-bottom: 1px solid #FF580A;
+        padding-bottom: 3px;
     }
-
-    .line-text-form{
-      font-style: normal;
-      font-weight: normal;
-      font-size: 13px;
-      line-height: 19px;
-      color: #979797;
+    .check-form {
+        width: 100%;
+        height: 76px;
+        background: #FAFAFA;
+        border: 1px solid #8D8FB9;
+        box-sizing: border-box;
+        box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        margin: 22px 0;
+        .box-check-form {
+            width: 35px;
+            height: 35px;
+            background: #FFFFFF;
+            border: 2px solid #979797;
+            box-sizing: border-box;
+            border-radius: 3px;
+            margin-right: 11px;
+        }
+        .text-check-form {
+            font-style: normal;
+            font-weight: normal;
+            font-size: 15px;
+            line-height: 22px;
+            color: #000000;
+        }
     }
+    .login-button {
+        text-transform: none;
+        color: color($colors, black);
+        border-color: color($colors, black);
+        background-color: white;
+        border: 1.5px solid #000000;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+        margin-bottom: 12px;
+        font-size: 15px;
+        height: 42px;
+        .button-inner {
+            justify-content: start;
+        }
+        img {
+            width: 2.1rem;
+        }
+        ion-icon {
+            font-size: 1.5em;
+        }
+    }
+    .facebook-button {
+        img {
+            width: 2.3rem;
+        }
+    }
+    .signIn-button-form {
+        font-size: 18px;
+        color: white;
+        background-color: #FF580A;
+        border: none;
+        height: 46px;
+        margin-top: 20px;
+    }
+    .img-ico {
+        position: absolute;
+        top: 13vw;
+        left: 4vw;
+    }
+    .links-col {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 10px 0;
+        .line-form {
+            background-color: rgba(94, 94, 94, 0.5);
+            height: 1px;
+            width: 40%;
+        }
+        .line-text-form {
+            font-style: normal;
+            font-weight: normal;
+            font-size: 13px;
+            line-height: 19px;
+            color: #979797;
+        }
+    }
+    @media(max-width:360px) {
+        .img-ico {
+            position: absolute;
+            top: 14vw;
+            left: 4vw;
+        }
+    }
+    @media(max-width:320px) {
+      .img-ico {
+          position: absolute;
+          top: 17vw;
+          left: 4vw;
+      }
   }
 }

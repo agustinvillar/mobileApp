@@ -7,7 +7,7 @@ page-modalreceiptdetails {
     .grid {
         overflow-x: hidden!important;
     }
-    .item-md {
+    .item-md, .item-ios {
         padding: 0px!important;
         background-color: transparent!important;
         border-radius: 0px!important;
@@ -107,7 +107,7 @@ page-modalreceiptdetails {
     .item-ios ion-avatar img {
         border-radius: 0px;
     }
-    .label-md {
+    .label-md, .label-ios {
         margin: 0px!important;
     }
     .item-inner {

@@ -37,10 +37,9 @@
      </ion-list>
      </form>
      <ion-row *ngIf="!this.card.RequiresCVV">
-        <div class="animation-loader">
-           <img src="assets/img/svg_ProcesandoTarjetas.svg">
-        </div>
+       
         <div id="iso-animation" class="viewport animate">
+         <div class="animation-loader">
           <div class="holder">
               <div class="logo-scale">
                   <div class="logo animated">
@@ -51,11 +50,13 @@
                   </div>
               </div>
           </div>
+          </div>
+          <div class="text-payment">
+            <h2>Procesando Pago</h2>
+            <h3>Por favor espere</h3>
+         </div>
         </div>
-        <div class="text-payment">
-           <h2>Procesando Pago</h2>
-           <h3>Por favor espere</h3>
-        </div>
+       
      </ion-row>
   </ion-grid>
 </ion-content>

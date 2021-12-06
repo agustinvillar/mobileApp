@@ -89,7 +89,7 @@
                <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
             </ion-row>
          </div>
-         <div class="content-margin" *ngIf="this.cards">
+         <div class="content-margin">
             <ion-row margin-bottom>
                <ion-col><span (tap)="addCard()" class="link">Agregar tarjeta</span></ion-col>
             </ion-row>
@@ -434,7 +434,7 @@
 <ion-footer>
    <button [disabled]="!this.cards || ( this.cards.length == 0 && this.payMethod == this.payMethods.TARJETA )"
       (click)="closeTable()" ion-button block>
-      confirmar pedido
+      confirmar 
       <span *ngIf="totalToPay > 0" class="button-total">
          ({{ totalToPay | currency:'USD':'symbol':'1.0' }})
       </span>

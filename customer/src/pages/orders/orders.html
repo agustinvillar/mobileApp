@@ -231,33 +231,8 @@
             <ion-row class="text-bold">
               <ion-col>{{ item.quantity }} x {{ item.name }}</ion-col>
               <ion-col class="unset-grow">
-                <span
-                  *ngIf="
-                (orderFilter == filters.restaurant || (isTable || isBooking)) && item.price == item.priceWithDiscount
-                  "
-                >
-                  {{ item.price | currency:'USD':'symbol':'1.0'  }}
-                </span>
-                <span
-                  *ngIf="
-                  (orderFilter == filters.restaurant || (isTable || isBooking)) && item.price > item.priceWithDiscount
-                  "
-                >
-                  {{ item.priceWithDiscount | currency:'USD':'symbol':'1.0'  }}
-                </span>
-                <span
-                  *ngIf="
-                    (orderFilter == filters.takeAway && (!isTable && !isBooking)) && item.priceTA == item.priceWithDiscountTA
-                  "
-                >
-                  {{ item.priceTA | currency:'USD':'symbol':'1.0'  }}
-                </span>
-                <span
-                  *ngIf="
-                (orderFilter == filters.takeAway && (!isTable && !isBooking)) && item.priceTA > item.priceWithDiscountTA
-                  "
-                >
-                  {{ item.priceWithDiscountTA | currency:'USD':'symbol':'1.0'  }}
+                <span>
+                  {{ priceServ.recalculateTotal(item) | currency:'USD':'symbol':'1.0' }}
                 </span>
               </ion-col>
             </ion-row>

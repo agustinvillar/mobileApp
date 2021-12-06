@@ -28,6 +28,7 @@ import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PricesProvider } from '../../providers/prices/prices';
 
 
 @Component({
@@ -73,7 +74,7 @@ export class OrdersPage {
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public notificationProvider: NotificationProvider,
     public itemProvider: ItemProvider, public srIntegrationProvider: SRIntegrationProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider, public priceServ: PricesProvider
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
