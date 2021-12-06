@@ -1046,6 +1046,9 @@ export class MyApp {
 
   proceedOpenPage(page) {
     const pageTitle = page.title.replace(/\s/g, '')
+    if (pageTitle) {
+      this.analyticsProvider.logEvent(LogEvents.MENU_OPTION + pageTitle);
+    }
     if (page.title === MOBILE_PAGE_TITLES.HELP_TITLE) {
       this.nav.push(page.component, { fromHome: true });
     } else if (page.title === MOBILE_PAGE_TITLES.CONTACT_TITLE) {

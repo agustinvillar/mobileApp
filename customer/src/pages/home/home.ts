@@ -1281,9 +1281,7 @@ export class HomePage {
   async sortStoresByDistance() {
       try {
           let userLocation = await this.geolocation.getCurrentPosition();
-          if (userLocation) {
-
-           
+          if (userLocation) {           
               /**
                * Filter restaurants by kilometers of distance
                */

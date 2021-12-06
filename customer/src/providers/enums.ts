@@ -303,4 +303,5 @@ export enum LogEvents {
     BOOKING_STEP2 = 'mn_bookingStep2_checkBeforeSaveBooking',
     BOOKING_STEP3 = 'mn_bookingStep3_confirmBooking',
     LOGIN = 'login',
+    MENU_OPTION='mn_menuOption_'
 }
