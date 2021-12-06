@@ -14,7 +14,7 @@ export class AnalyticsProvider {
      */
     constructor(public platform: Platform, public app: App) {
         this.platform.ready().then(() => {
-            this.firebase = ( < any > window).FirebasePlugin;
+            this.firebase = (<any>window).FirebasePlugin;
         });
     }
     /**
@@ -35,11 +35,7 @@ export class AnalyticsProvider {
      */
     trackPage(page: string = '') {
         if (this.platform.is('cordova')) {
-            if (page != '') {
                 this.firebase.setScreenName(page)
-            } else {
-                this.firebase.setScreenName(this.getCurrentComponent())
-            };
         }
     }
     /**
@@ -47,6 +43,10 @@ export class AnalyticsProvider {
      * @returns 
      */
     getCurrentComponent() {
-        return this.app.getActiveNav()._views[this.app.getActiveNav()._views.length - 1].component.name;
+        if(this.app.getActiveNav()._views.length>0){
+            return this.app.getActiveNav()._views[this.app.getActiveNav()._views.length - 1].component.name;
+        }
+        return 'AppComponent';
+      
     }
 }
