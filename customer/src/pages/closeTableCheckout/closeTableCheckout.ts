@@ -838,7 +838,6 @@ export class CloseTableCheckoutPage {
             // if it's calculatingTotal wait to finish
             if (this.calculatingTotal)
                 return setTimeout(() => this.calculateTotalToPay(), 100);
-            await this.loadingProvider.present();
             this.calculatingTotal = true;
             this.resetTableOpeningTip();
             this.tableOpening.surcharge =
@@ -861,7 +860,6 @@ export class CloseTableCheckoutPage {
             if (e) this.logError(e, 'calculateTotalToPay CTP124', this.tableOpening);
             await this.nav.pop();
         }
-        await this.hideLoader();
     }
     ionViewCanLeave() {
         if (
