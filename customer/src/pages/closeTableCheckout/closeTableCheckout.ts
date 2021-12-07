@@ -1036,6 +1036,7 @@ export class CloseTableCheckoutPage {
         this.callAddCardModal();
     }
     async onChangePaymentMethod() {
+        this.loadingProvider.present();
         if (this.payMethod == PaymentType.TARJETA) {
             if (this.payWithCard) {
                 await this.setTip(this.propina, this.tipoPropina);

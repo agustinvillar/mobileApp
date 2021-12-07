@@ -250,6 +250,7 @@ export enum LogEvents {
     ERROR_BUY = 'err_buy',
     ERROR_PAY_FOR_ALL = 'err_payForAll',
     ERROR_SEND_DELISOFT = 'err_sendOrderDelisoft',
+    ERROR_SEND_ICG = 'err_sendOrderICG',
     ERROR_UPLOAD_PHOTO = 'err_uploadUserPhoto',
     ERROR_CALCULATE_TOTAL = 'err_calculateTotal',
     ERROR_HOME_RECOMMENDATED = 'err_APIgetHomeRecommended',
