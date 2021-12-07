@@ -131,7 +131,10 @@ export class UserProvider {
             this.logout().then(()=>{
                 if (!this.isRegistering) {
                     this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
-                    this.events.publish('user:logout');
+                    let timeout=setTimeout(()=>{
+                        this.events.publish('user:logout');
+                        clearTimeout(timeout);
+                    },200);
                 }
                 this.hideLoader();
             });
