@@ -152,6 +152,7 @@ import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
 import { SkeletonBoxComponent } from '../components/skeleton/skeletonBox';
 import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
+import { IcgSoftProvider } from '../providers/icg/icg';
 import { PrintProvider } from '../providers/print/print';
 import { PricesProvider } from '../providers/prices/prices';
 import { CreditCardProvider } from '../providers/creditCards/creditCards';
@@ -403,6 +404,7 @@ import { CreditPage } from '../pages/credit/credit';
     QRScanner,
     LaunchNavigator,
     DeliSoftProvider,
+    IcgSoftProvider,
     PrintProvider,
     PricesProvider,
     CreditCardProvider,

@@ -47,6 +47,7 @@ import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import * as error from '../../providers/errors';
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { DeliSoftProvider } from '../../providers/deliSoft/delisoft';
+import { IcgSoftProvider } from '../../providers/icg/icg';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { PricesProvider } from '../../providers/prices/prices';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
@@ -129,6 +130,7 @@ export class PayTACheckoutPage {
         public offerCuponProvider: OfferCuponProvider,
         public creditProvider: UserCreditsProvider,
         public deliSoftProvider: DeliSoftProvider,
+        public icgSoftProvider: IcgSoftProvider,
         public priceServ: PricesProvider,
         public creditCard: CreditCardProvider,
     ) {
@@ -447,6 +449,13 @@ export class PayTACheckoutPage {
                         Enums.orderType.Mercado :
                         Enums.orderType.TakeAway : Enums.orderType.Reserva,
                     storeId: this.store.id,
+                });
+            }
+            if (this.icgSoftProvider.isIcgSoft(this.store)) {
+                this.icgSoftProvider.sendOrderToIcg({
+                    OrderNumber: orderNum,
+                    Status: 1,
+                    StoreIdAux: this.store.id,
                 });
             }
             this.user.didTakeAway = true;
