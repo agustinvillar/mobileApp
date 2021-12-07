@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Platform, App } from 'ionic-angular';
+import { BUILD_TYPE } from '../constants';
 
 
 @Injectable()
@@ -22,7 +23,7 @@ export class AnalyticsProvider {
      * @param action 
      */
     logEvent(action) {
-        if (this.platform.is('cordova')) {
+        if (this.platform.is('cordova') && BUILD_TYPE=='PRODUCTION') {
             this.firebase.logEvent(action, {
                 content_type: "page_view",
                 item_id: this.getCurrentComponent()
@@ -34,7 +35,7 @@ export class AnalyticsProvider {
      * @param page 
      */
     trackPage(page: string = '') {
-        if (this.platform.is('cordova')) {
+        if (this.platform.is('cordova') && BUILD_TYPE=='PRODUCTION') {
                 this.firebase.setScreenName(page)
         }
     }

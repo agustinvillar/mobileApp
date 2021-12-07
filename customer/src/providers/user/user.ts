@@ -134,7 +134,7 @@ export class UserProvider {
                     let timeout=setTimeout(()=>{
                         this.events.publish('user:logout');
                         clearTimeout(timeout);
-                    },200);
+                    },2000);
                 }
                 this.hideLoader();
             });

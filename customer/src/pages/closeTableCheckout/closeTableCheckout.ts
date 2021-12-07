@@ -508,10 +508,10 @@ export class CloseTableCheckoutPage {
                 discountAmount: this.getTotalDiscountOrder(),
             },
             (paymentId) => {
+                this.loadingProvider.present();
                 this.paymentApproved(paymentId);
             },
             (err) => {
-                this.loadingProvider.dismiss();
                 this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT);
                 this.paymentDeclined(err);
             }
@@ -636,9 +636,9 @@ export class CloseTableCheckoutPage {
         return true;
     }
     async closeTable() {
+        this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT);
         this.commonCodeProvider.clickButtonCall(async () => {
             try {
-                this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT);
                 if (!this.validate()) throw 'VALIDATION_FAILED';
                 this.cartProvider.clearCart();
                 if (this.totalToPay === 0) return this.zeroPayment();
@@ -976,6 +976,7 @@ export class CloseTableCheckoutPage {
      * @param msg 
      */
     showPaymentError(msg) {
+        this.loadingProvider.dismiss();
         this.events.publish('closeCashSwal');
         this.modalCtrl
             .create(PaymentResultPage, {
@@ -1037,7 +1038,6 @@ export class CloseTableCheckoutPage {
         this.callAddCardModal();
     }
     async onChangePaymentMethod() {
-        await this.loadingProvider.present();
         if (this.payMethod == PaymentType.TARJETA) {
             if (this.payWithCard) {
                 await this.setTip(this.propina, this.tipoPropina);

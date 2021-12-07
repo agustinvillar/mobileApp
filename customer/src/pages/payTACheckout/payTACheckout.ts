@@ -10,6 +10,7 @@ import {
     ModalController,
     Platform,
     Select,
+    Events
 } from 'ionic-angular';
 import { HomePage } from '../home/home';
 import { User } from '../../models/user';
@@ -131,6 +132,7 @@ export class PayTACheckoutPage {
         public deliSoftProvider: DeliSoftProvider,
         public priceServ: PricesProvider,
         public creditCard: CreditCardProvider,
+        public events: Events,
     ) {
         this.analyticsProvider.trackPage(Enums.Views.CHECKOUT_TA);
         this.surcharge = this.settingsProvider.getSurcharge();
@@ -259,6 +261,7 @@ export class PayTACheckoutPage {
         this.hideDetail = !this.hideDetail;
     }
     async payWithCouponOrCredit() {
+        this.loadingProvider.present();
         await this.checkCouponUse();
         try {
             this.isBooking ?
@@ -322,15 +325,7 @@ export class PayTACheckoutPage {
                 discountAmount: this.takeAwayOpening.discountAmmount,
             },
             (paymentId) => {
-                this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_TA);
-                /*if (this.takeAwayOpening.discountByCreditAmount) {
-                    this.applyCredit().then(() => {
-                        this.analyticsProvider.logEvent(
-                            'mn_TASuccessPayCredit',
-                            'PAY_TA_CHECKOUT'
-                        );
-                    });
-                }*/
+                this.loadingProvider.present();
                 this.completeTakeAway(paymentId);
             },
             (e) => {
@@ -341,11 +336,9 @@ export class PayTACheckoutPage {
         modal.present();
     }
     async revertPayment(msg) {
-        this.loadingProvider.present();
         await this.revertUsedCoupon();
         this.calculateTotalToPay();
         this.commonCodeProvider.buttonClickedFalse();
-        this.loadingProvider.dismiss();
         this.showPaymentError(msg);
     }
     ionViewDidLoad() {
@@ -376,7 +369,6 @@ export class PayTACheckoutPage {
     }
     async completeTakeAway(paymentId: number) {
         try {
-            await this.loadingProvider.present();
             if (this.isBooking) {
                 this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
             }
@@ -456,7 +448,6 @@ export class PayTACheckoutPage {
             }
             this.userProvider.update(this.user);
             this.commonCodeProvider.buttonClickedFalse();
-            this.loadingProvider.dismiss();
             this.backToStart();
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_COMPLETE_TA);
@@ -466,6 +457,8 @@ export class PayTACheckoutPage {
         }
     }
     async finishTA() {
+
+        this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_TA);
         // fix temporal para no controlar teléfono en TA
         //REEMPLAZAR EN IF THIS.USER.PHONE POR THIS.USER.phoneVerified
         if (this.user.phone || this.immediateTA || this.marketPlace) {
@@ -847,6 +840,7 @@ export class PayTACheckoutPage {
     async revertUsedCoupon() {
         try {
             if (!this.takeAwayOpening.offerCupon) return;
+            this.loadingProvider.present();
             await this.offerCuponProvider.transactionCouponUpdate({
                 coupon: this.takeAwayOpening.offerCupon,
                 action: Enums.UpdateType.REMOVE,
@@ -863,6 +857,8 @@ export class PayTACheckoutPage {
      * @param msg 
      */
     showPaymentError(msg) {
+        this.loadingProvider.dismiss();
+        this.events.publish('closeCashSwal');
         this.modalCtrl
             .create(PaymentResultPage, {
                 paymentAccepted: false,
