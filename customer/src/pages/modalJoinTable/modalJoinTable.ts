@@ -295,13 +295,10 @@ export class ModalJoinTablePage {
                 codeDecodedTables = codeDecoded.split("_");
                 this.storeProvider.getStoreById(codeDecodedTables[0]).then(store => {
                     if (this.validateStore(store)) {
-                        this.restoChargeCutlery(store).then((data) => {
-                            if (data) {
-                                this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
-                                this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-                            } else {
-                                this.hideLoader();
-                            }
+                        this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
+                        this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
+                        this.restoChargeCutlery(store).then(() => {
+                            this.loadingProvider.present();
                         });
                     } else {
                         this.hideLoader();
@@ -321,13 +318,10 @@ export class ModalJoinTablePage {
                         this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT);
                         this.storeProvider.getStoreById(codeDecodedTables[0]).then(store => {
                             if (this.validateStore(store)) {
-                                this.restoChargeCutlery(store).then((data) => {
-                                    if (data) {
-                                        this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
-                                        this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-                                    } else {
-                                        this.hideLoader();
-                                    }
+                                this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
+                                this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
+                                this.restoChargeCutlery(store).then(() => {
+                                    this.loadingProvider.present();
                                 });
                             } else {
                                 this.hideLoader();
