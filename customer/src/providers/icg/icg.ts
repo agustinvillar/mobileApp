@@ -18,7 +18,11 @@ export class IcgSoftProvider {
         private analyticsProvider: AnalyticsProvider
     ) {}
     
-
+    /**
+     * Send order data to ISG system (API)
+     * @param data 
+     * @returns 
+     */
     async sendOrderToIcg(data: {
         OrderNumber: any,
         Status: number,
@@ -43,7 +47,11 @@ export class IcgSoftProvider {
             this.analyticsProvider.logEvent(LogEvents.ERROR_SEND_DELISOFT);
         }
     }
-
+    /**
+     * Validate if the restaurant has active ICG software
+     * @param store 
+     * @returns 
+     */ 
     isIcgSoft(store: Store): boolean {
         return Boolean(store.softIntegrated && store.softName == StoreIntegration.ICG);
     }
