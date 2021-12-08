@@ -141,7 +141,7 @@ export enum Views{
     ONBOARDING='OnboardingPage',
     HOURS='HoursPage',
     ITEM='ItemPage',
-    LANDING='LandinPage',
+    LANDING='LandingPage',
     LOGIN='LoginPage',
     LOGIN_WHIT_MAIL='LoginWithMailPage',
     MAP='MapPage',
