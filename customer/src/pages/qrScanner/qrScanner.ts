@@ -6,7 +6,6 @@ import { SEMI_BORDER_BOX_IMG } from '../../providers/constants';
 import { ERROR_ALLOW_CAMERA, ERROR_TRY_AGAIN } from '../../providers/errors';
 import { Platform } from 'ionic-angular/platform/platform';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LandingPage } from '../landing/landing';
 import { LogEvents, Views } from '../../providers/enums';
 
 
@@ -30,7 +29,7 @@ export class QrScannerPage {
     private analyticsProvider: AnalyticsProvider
   ) {
     this.platform.registerBackButtonAction(() => {
-      this.goBack();
+      this.goBack('');
     });
     this.scan();
 
@@ -88,7 +87,7 @@ export class QrScannerPage {
    */
   goBack(text: any = {
     closed: true
-  }) {
+}) {
     this.viewCtrl.dismiss(text);
     this.stopScanning();
   }

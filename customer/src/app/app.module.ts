@@ -159,6 +159,7 @@ import { CreditCardProvider } from '../providers/creditCards/creditCards';
 import { firebaseConfig } from '../providers/constants';
 import { UserCreditsProvider } from '../providers/userCredits/userCredits';
 import { CreditPage } from '../pages/credit/credit';
+import { ModalSelectDatePage } from '../pages/modal-select-date/modal-select-date';
 
 
 @NgModule({
@@ -225,6 +226,7 @@ import { CreditPage } from '../pages/credit/credit';
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
+    ModalSelectDatePage,
     PageDebtCheckoutPage,
     TermsAndConditions,
     RecommendedItemsComponent,
@@ -318,6 +320,7 @@ import { CreditPage } from '../pages/credit/credit';
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     ModalGuestsPage,
+    ModalSelectDatePage,
     LandingPage,
     IoslocationerrorPage,
     LocationerrorPage,

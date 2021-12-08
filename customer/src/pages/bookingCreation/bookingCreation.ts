@@ -4,7 +4,7 @@ import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import moment from 'moment';
-import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
+import { DayConfig} from "ion2-calendar";
 import { ModalController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
@@ -23,6 +23,7 @@ import { User } from '../../models/user';
 import { LandingPage } from '../landing/landing';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS } from '../../providers/errors';
+import { ModalSelectDatePage } from '../modal-select-date/modal-select-date';
 
 
 @Component({
@@ -60,6 +61,10 @@ export class BookingCreationPage {
     private generalProvider: GeneralProvider, private swalProvider: SwalProvider, public settingsProvider: SettingsProvider,
     public userProvider: UserProvider, private analyticsProvider: AnalyticsProvider
   ) {
+
+    moment.locale('es-ES', {
+      monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+    });
 
     this.currentUser = userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
@@ -178,44 +183,33 @@ export class BookingCreationPage {
   }
 
   openCalendar() {
-    this.loadingProvider.present('Cargando...');
+    this.loadingProvider.present();
+    this.calculateOpenDays(this.store).then(() => {
 
-    this.selectedHour = '';
-    this.calculateOpenDays(this.store).then(res => {
-      moment.locale('es-ES', {
-        monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
-      });
-      const options: CalendarModalOptions = {
-        monthFormat: 'MMM YYYY',
-        weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-        weekStart: 1,
-        to: new Date(this.nextMonth),
-        defaultDate: null,
-        daysConfig: this._daysConfig,
-        title: "Elige el día",
-        closeIcon: true,
-        doneLabel: "Reservar"
-      };
-      this.calendarModal = this.modalCtrl.create(CalendarModal, {
-        options: options
-      });
-      this.calendarModal.present();
       this.loadingProvider.dismiss();
-
-      this.calendarModal.onDidDismiss((date: CalendarResult, type: string) => {
+      let modal = this.modalCtrl.create(ModalSelectDatePage, {
+        selectedDate: this.selectedDate,
+        daysConfig: this._daysConfig,
+        nextMonth: this.nextMonth
+      }, {
+        cssClass: "display-block"
+      });
+      modal.onDidDismiss(date => {
         if (date) {
           this.selectedDate = date;
-          this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
+          this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
           this.getHoursFromDataBase();
         } else {
           this.selectedDate = null;
           this.displayedDate = "";
         }
       });
-    }).catch(() => { 
-      this.loadingProvider.dismiss(); 
-      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CALCULATE_DAY) 
+      modal.present();
+    }).catch(() => {
+      this.loadingProvider.dismiss();
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CALCULATE_DAY)
     });
+
   }
 
   calculateOpenDays(store: Store) {
@@ -296,7 +290,7 @@ export class BookingCreationPage {
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
-        let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
+        let date = moment(this.selectedDate, 'YYYY-MM-DD');
         let today = moment().format('YYYY-MM-DD');
         let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
         let dateOnly = date.format('YYYY-MM-DD');
@@ -361,7 +355,7 @@ export class BookingCreationPage {
   createBooking(guestQuantity, store) {
     this.commonCodeProvider.clickButtonCall(() => {
       this.loadingProvider.present('Creando reserva...');
-      let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
+      let date = moment(this.selectedDate + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
 
       this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
         this.generalProvider.getServerTime().then(t => {
@@ -395,7 +389,7 @@ export class BookingCreationPage {
   }
 
   setDisplayedDate() {
-    this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
+    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
     this.recalculateAvailableBookings();
   }
 
