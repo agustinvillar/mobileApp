@@ -25,3 +25,8 @@ export const TO_ACCEPT='aceptar';
 export const GO_BACK='volver';
 export const SUGGESTIONS='Sugerencias del restaurante:';
 export const SEARCH_DHISH='Busca por plato o por categoría';
+
+export const ORDER_CREATED='¡Tu pedido ha sido creado!';
+export const ORDER_CREATED_TEXT_1='Podrás ver los cambios de estado de tu pedido en <span>"Ver mi pedido"</span>.';
+export const ORDER_CREATED_TEXT_2='Te enviaremos notificaciones cuando se actualice el estado.';
+export const ORDER_CREATED_TEXT_3='Recuerda que siempre puedes pedir asistencia a un mozo.';

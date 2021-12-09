@@ -880,13 +880,16 @@ ion-segment {
         }
     }
 }
+.swall-order .swal2-popup {
+    margin-top: 31%!important;
+}
 .swal2-modal {
-    border-radius: 12px !important;
+    border-radius: 0.8rem !important;
     .swal-container {
         display: flex;
         flex-direction: column;
         align-items: center;
-        font-family: Poppins;
+        font-family: 'Poppins-Regular';
         color: color($colors, black);
         .swal-header {
             font-size: 1.6rem;
@@ -1031,7 +1034,6 @@ ion-segment {
         button {
             width: 75%;
             font-family: 'Poppins-Regular';
-            text-transform: capitalize;
             font-size: 2rem !important;
             font-weight: 600;
             border-radius: 35px !important;
@@ -1268,4 +1270,27 @@ ion-app.qrScannerPage .nav-decor {
 }
 .display-block {
     display: block !important;
+}
+.sw-title {
+    margin: 0.6rem 0 1.6rem 0;
+    font-family: 'Poppins-SemiBold';
+    font-size: 1.9rem;
+}
+.sw-content {
+    margin-bottom: 2rem;
+    font-family: 'Poppins-Regular';
+    font-size: 1.4rem;
+    font-weight: normal;
+    line-height: normal;
+}
+.sw-content span {
+    font-family: "Poppins-SemiBold" !important;
+    color: #ff580a;
+}
+.swall-order .swal-img {
+    margin-top: 1rem;
+}
+
+.swall-order .swal2-actions {
+    margin: -1.5rem 0 0 0!important;
 }

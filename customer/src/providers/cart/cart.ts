@@ -28,6 +28,7 @@ import { StoreProvider } from '../store/store';
 import { SwalProvider } from '../swal/swal';
 import { TableProvider } from '../table/table';
 import { AnalyticsProvider } from '../analytics/analytics';
+import { ORDER_CREATED, ORDER_CREATED_TEXT_1, ORDER_CREATED_TEXT_2, ORDER_CREATED_TEXT_3 } from '../messages';
 
 @Injectable()
 export class CartProvider {
@@ -368,12 +369,10 @@ export class CartProvider {
         }
         
         this.swalProvider.showOrder(
-          `<p>¡Tu pedido ha sido creado!</p>
-          <p>
-            Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. 
-            Te enviaremos notificaciones cuando se actualice el estado.
-          </p>
-          <p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>`,
+         `<p class="sw-title">${ORDER_CREATED}</p>
+          <p class="sw-content">${ORDER_CREATED_TEXT_1}</p>
+          <p class="sw-content">${ORDER_CREATED_TEXT_2}</p>
+          <p class="sw-content">${ORDER_CREATED_TEXT_3}</p>`,
           "success"
         );
         this.loadingProvider.dismiss();

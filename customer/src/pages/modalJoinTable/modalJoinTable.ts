@@ -23,7 +23,7 @@ import { Store } from '../../models/store';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
-import { LogEvents } from '../../providers/enums';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
     selector: 'page-modalJoinTable',
@@ -298,7 +298,9 @@ export class ModalJoinTablePage {
                         this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
                         this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
                         this.restoChargeCutlery(store).then(() => {
-                            this.loadingProvider.present();
+                            if(this.analyticsProvider.getCurrentComponent()==Views.LANDING){
+                                this.loadingProvider.present();
+                            }
                         });
                     } else {
                         this.hideLoader();
@@ -321,7 +323,9 @@ export class ModalJoinTablePage {
                                 this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
                                 this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
                                 this.restoChargeCutlery(store).then(() => {
-                                    this.loadingProvider.present();
+                                    if(this.analyticsProvider.getCurrentComponent()==Views.LANDING){
+                                        this.loadingProvider.present();
+                                    }
                                 });
                             } else {
                                 this.hideLoader();
