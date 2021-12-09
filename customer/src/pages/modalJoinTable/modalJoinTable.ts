@@ -86,6 +86,7 @@ export class ModalJoinTablePage {
             } else {
                 this.hideLoader();
                 this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
+                this.viewCtrl.dismiss();
             }
             this.clickedScanCode = false;
             this.clickedInputCode = false;
@@ -99,7 +100,7 @@ export class ModalJoinTablePage {
      * Show Loader
      */
     showOpenLoader() {
-        this.loadingProvider.present('Procesando código...');
+        this.loadingProvider.present();
     }
     /**
      * Open QR Scanner
@@ -136,19 +137,7 @@ export class ModalJoinTablePage {
             this.evaluateQRCode(data).catch(err => {
                 this.analyticsProvider.logEvent(LogEvents.ERROR_QR_CODE);
                 this.swalProvider.showInfo(ERROR_INVALID_CODE_NOT_EXISTS, 'error');
-                const error: ErrorLog = {
-                    error: JSON.stringify(err),
-                    extraData: {
-                        qrData: data,
-                        error: err.toString()
-                    },
-                    userId: this.user.email,
-                    page: "ModalJoinTablePage",
-                    function: "processQR",
-                    module: "mobileApp"
-                }
-                this.logProvider.addError(error)
-                this.logProvider.logErrors(error);
+                this.viewCtrl.dismiss();
                 this.hideLoader();
             });
         }
@@ -393,16 +382,16 @@ export class ModalJoinTablePage {
                         break;
                     }
                     case QR_ACTION_BOOKING: {
-                        //DO SOMETHING HERE
+                        this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
                         this.hideLoader();
                         this.viewCtrl.dismiss();
-                        resolve(null);
                         break;
                     }
                     default: {
                         this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
                         this.hideLoader();
                         this.viewCtrl.dismiss();
+                        break;
                     }
                 }
             }

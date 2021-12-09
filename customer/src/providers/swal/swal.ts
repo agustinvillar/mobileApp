@@ -263,7 +263,7 @@ export class SwalProvider {
       type: 'warning',
       options: {
         showCancelButton: true,
-        confirmButtonText: 'eliminar pedidos',
+        confirmButtonText: 'Eliminar pedidos',
         cancelButtonText: 'Volver',
       },
     });
