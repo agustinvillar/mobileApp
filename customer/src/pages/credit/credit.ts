@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams } from 'ionic-angular';
 import { UserCreditsProvider } from '../../providers/userCredits/userCredits';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { User } from '../../models/user';
@@ -15,7 +15,6 @@ import { Views } from '../../providers/enums';
  * Ionic pages and navigation.
  */
 
-@IonicPage()
 @Component({
   selector: 'page-credit',
   templateUrl: 'credit.html',
