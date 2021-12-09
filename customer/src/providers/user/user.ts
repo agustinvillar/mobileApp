@@ -511,9 +511,9 @@ export class UserProvider {
                     let distanceCalulated = this.commonCodeProvider.distance(this.currentUser.lat, this.currentUser.long, booking.store.lat, booking.store.long);
                     booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
                     let now = this.generalProvider.getCalculatedTime();
-                    let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
-                    let bookDateSubstracted = moment(booking.bookingDate).subtract(BOOKING_PROXIMITY_MIN_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
-                    let bookDateAdded = moment(booking.bookingDate).add(BOOKING_PROXIMITY_MAX_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
+                    let bookDate = moment(new Date(booking.bookingDate), "YYYY-MM-DD HH:mm");
+                    let bookDateSubstracted = moment(new Date(booking.bookingDate)).subtract(BOOKING_PROXIMITY_MIN_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
+                    let bookDateAdded = moment(new Date(booking.bookingDate)).add(BOOKING_PROXIMITY_MAX_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
                     if (now.isAfter(bookDateAdded)) {
                         store = this.storeProvider.findStoreById(booking.store.id);
                         this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {

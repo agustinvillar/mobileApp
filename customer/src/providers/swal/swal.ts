@@ -207,7 +207,7 @@ export class SwalProvider {
     return this.show(this.getInfoHtml(content, type), {
       timer: timer,
       showConfirmButton: confirmButton,
-      confirmButtonText: 'Volver',
+      confirmButtonText: 'Aceptar',
       customClass: customClass,
       allowOutsideClick: false,
       allowEnterKey: false,

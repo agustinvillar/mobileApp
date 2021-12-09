@@ -58,7 +58,6 @@ export class ModalSelectDatePage {
    * Add day to reservation
    */
   reserve(){
-    console.log(this.date);
     this.viewCtrl.dismiss(this.date);
   }
   /**
