@@ -89,7 +89,7 @@
         <img src="assets/icon/facebook-ico.svg">
         <div class="full-width">Continuar con Facebook</div>
       </button> 
-      <button class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
+      <button  *ngIf="showGoogleButton" class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
         <img src="assets/icon/google-ico.svg">
         <div class="full-width">Continuar con Google</div>
       </button>   
@@ -212,7 +212,7 @@
         <img src="assets/icon/facebook-ico.svg">
         <div class="full-width">Continuar con Facebook</div>
       </button> 
-      <button class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
+      <button *ngIf="showGoogleButton" class="login-button" ion-button icon-left block outline (click)="loginWithGoogle()" margin-bottom>
         <img src="assets/icon/google-ico.svg">
         <div class="full-width">Continuar con Google</div>
       </button>   

@@ -11,11 +11,9 @@ export const ERROR_USER_NOT_VERIFIED =
 
 export const API_CREATE_USER_ERROR = 'An error has occurred.';
 
-export const EMAIL_ALREADY_EXISTS =
-  'El email ingresado ya existe en nuestro sistema';
+export const EMAIL_ALREADY_EXISTS ='El email ingresado ya existe en nuestro sistema';
 
-export const ERROR_LOGIN =
-  'No se ha podido iniciar sesión. Intenta nuevamente o con otro método.';
+export const ERROR_LOGIN ='No se ha podido iniciar sesión. Intenta nuevamente o con otro método.';
 export const EXPIRED_SESSION = 'La sesión ha expirado';
 export const ERROR_INVALID_USER =
   'Usuario o Contraseña incorrecto, verifique e intente nuevamente';
@@ -136,3 +134,15 @@ export const ERROR_NO_PAYMENT_PROVIDER =
 export const ERROR_DATABASE ='Error al conectarse con la base de datos. Intente más tarde.';
 
 export const ERROR_PAYMENT='El banco asociado a su tarjeta lo ha rechazado por algún motivo.';
+
+export const PASSWORD_NOT_MATCH='Las contraseñas no coinciden';
+export const ERROR_EMPTY_NAME='El nombre no puede ser vacío';
+export const ERROR_EMPTY_EMAIL='El email no puede ser vacío';
+export const ERROR_EMPTY_PASSWORD='Ingrese una contraseña';
+export const ERROR_EMPTY_PASSWORD_RENEW='Ingrese su constraseña nuevamente';
+export const ERROR_NAME_INVALID='El nombre no es válido';
+export const ERROR_PHONE_INVALID='El teéfono no es válido';
+export const ERROR_EMAIL_INVALID='El correo electrónico no es válido';
+export const ERROR_PASSWORD='La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula';
+export const ERROR_NOT_NETWORK='Error al conectarse con la base de datos. Intente mas tarde.';
+export const ERROR_MAIL_LOGIN='El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.';

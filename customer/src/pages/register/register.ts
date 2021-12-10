@@ -8,7 +8,7 @@ import { AngularFireAuth } from 'angularfire2/auth';
 import { passRegex, emailPattern, namePattern } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { API_CREATE_USER_ERROR, EMAIL_ALREADY_EXISTS } from '../../providers/errors';
+import { API_CREATE_USER_ERROR, EMAIL_ALREADY_EXISTS, ERROR_EMAIL_INVALID, ERROR_EMPTY_EMAIL, ERROR_EMPTY_NAME, ERROR_EMPTY_PASSWORD, ERROR_EMPTY_PASSWORD_RENEW, ERROR_NAME_INVALID, ERROR_PASSWORD, ERROR_PHONE_INVALID, PASSWORD_NOT_MATCH } from '../../providers/errors';
 import { ERROR } from '../../providers/messages';
 import firebase from 'firebase/app';
 import 'firebase/auth'; 
@@ -35,6 +35,12 @@ export class RegisterPage {
   visible: boolean = true;
   emailView: boolean = true;
   phoneView: boolean = true;
+
+  /**
+   * Define show button
+   */
+  public showGoogleButton: boolean = true;
+
   recaptchaVerifier: firebase.auth.RecaptchaVerifier;
   constructor(
       public nav: NavController, 
@@ -51,6 +57,15 @@ export class RegisterPage {
       platform.registerBackButtonAction(() => {
           nav.pop();
       })
+       
+     /**
+      * Hide Button when platform is IOs 
+      * */ 
+      if(this.platform.is('ios')){
+          this.showGoogleButton=false;
+      }
+
+
       this.registerForm = formBuilder.group({
           'email': new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
           'password': new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
@@ -104,21 +119,21 @@ export class RegisterPage {
           this.confirmPassword = controls.confirmPassword.value;
           this.email = controls.email.value;
           if (this.password != this.confirmPassword) {
-              throw "Las contraseñas no coinciden";
+              throw PASSWORD_NOT_MATCH;
           }
       } else if (!controls.name.valid) {
-          if (controls.name.errors.required) throw "El nombre no puede ser vacío";
-          else throw "El nombre no es válido";
+          if (controls.name.errors.required) throw ERROR_EMPTY_NAME;
+          else throw ERROR_NAME_INVALID;
       } else if (!controls.email.valid) {
-          if (controls.email.errors.required) throw "El email no puede ser vacío";
-          else throw "El correo electrónico no es válido";
+          if (controls.email.errors.required) throw ERROR_EMPTY_EMAIL;
+          else throw ERROR_EMAIL_INVALID;
       } else if (!controls.password.valid) {
           if (controls.password.errors.pattern)
-              throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
+              throw ERROR_PASSWORD;
           if (controls.password.errors.required)
-              throw "Ingrese una contraseña";
+              throw ERROR_EMPTY_PASSWORD;
       } else if (!controls.confirmPassword.valid) {
-          throw 'Ingrese su constraseña nuevamente';
+          throw ERROR_EMPTY_PASSWORD_RENEW;
       }
   }
   /**
@@ -132,12 +147,12 @@ export class RegisterPage {
           this.emailPhone = controls.email.value;
       } else if (!controls.password.valid) {
           if (controls.password.errors.pattern)
-              throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
+              throw ERROR_PASSWORD;
           if (controls.password.errors.required)
-              throw "Ingrese una contraseña";
+              throw ERROR_EMPTY_PASSWORD;
       } else if (!controls.emailPhone.valid) {
-          if (controls.emailPhone.errors.required) throw "El email no puede ser vacío";
-          else throw "El correo electrónico no es válido";
+          if (controls.emailPhone.errors.required) throw ERROR_EMPTY_EMAIL;
+          else throw ERROR_EMAIL_INVALID;
       }
   }
   /**
@@ -223,7 +238,7 @@ export class RegisterPage {
       if (this.registerForm.valid) {
           this.email = controls.email.value;
       } else if (!controls.email.valid) {
-          throw "El correo electrónico no es válido";
+          throw ERROR_EMAIL_INVALID;
       }
   }
   disableRegisterMail() {
@@ -239,7 +254,7 @@ export class RegisterPage {
       if (this.registerFormPhone.valid) {
           this.phone = controls.phone.value;
       } else if (!controls.phone.valid) {
-          throw "El correo electrónico no es válido";
+          throw ERROR_PHONE_INVALID;
       }
   }
   disableRegisterPhone() {

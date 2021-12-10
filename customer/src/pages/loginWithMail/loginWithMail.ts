@@ -13,6 +13,8 @@ import firebase from 'firebase/app';
 import 'firebase/auth'; 
 import { LogEvents, Views } from '../../providers/enums';
 
+import { ERROR_EMPTY_PASSWORD, ERROR_EMAIL_INVALID, ERROR_PHONE_INVALID, ERROR_NOT_NETWORK, ERROR_MAIL_LOGIN } from '../../providers/errors';
+
 @Component({
   selector: 'page-loginWithMail',
   templateUrl: 'loginWithMail.html'
@@ -36,6 +38,11 @@ export class LoginWithMailPage {
   recaptchaVerifier:firebase.auth.RecaptchaVerifier;
   capchat: boolean = false;
 
+  /**
+   * Define show button
+   */
+   public showGoogleButton: boolean = true;
+
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
     public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
@@ -43,6 +50,13 @@ export class LoginWithMailPage {
     private analyticsProvider: AnalyticsProvider  
   ) {
     this.analyticsProvider.trackPage(Views.LOGIN_WHIT_MAIL);
+
+      /**
+      * Hide Button when platform is IOs 
+      * */ 
+       if(this.platform.is('ios')){
+        this.showGoogleButton=false;
+    }
 
       this.menuCtrl.swipeEnable(false);
       this.showAppleLogin = this.platform.is('ios');  
@@ -113,9 +127,9 @@ export class LoginWithMailPage {
       this.email = controls.email.value;
       this.password = controls.password.value;
     }else if(!controls.email.valid){
-      throw "El correo electrónico no es válido";
+      throw ERROR_EMAIL_INVALID;
     }else if(!controls.password.valid){
-      throw "Ingrese su contraseña";
+      throw ERROR_EMPTY_PASSWORD;
     }
   }
 
@@ -125,23 +139,20 @@ export class LoginWithMailPage {
       this.phone = controls.phone.value;
       this.passwordPhone = controls.password.value;
     }else if(!controls.phone.valid){
-      throw "El teléfono no es válido";
+      throw ERROR_PHONE_INVALID;
     }else if(!controls.password.valid){
-      throw "Ingrese su contraseña";
+      throw ERROR_EMPTY_PASSWORD;
     }
   }
   // login and go to home page
   login() {
     try {
       this.validateForm();
-      this.loadingProvider.present('Ingresando...');
+      this.loadingProvider.present();
       this.userProvider.login(this.email, this.password).subscribe(() => {
       }, () => {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(
-          "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
-          'error'
-        );
+        this.swalProvider.showInfo(ERROR_MAIL_LOGIN, 'error');
       });
     }
     catch (error) {
@@ -156,15 +167,12 @@ export class LoginWithMailPage {
     if(this.phoneValid){
       try {
         this.validateFormPhone();
-        this.loadingProvider.present('Ingresando...');
+        this.loadingProvider.present();
         this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).
         subscribe(() => {
         }, () => {
           this.loadingProvider.dismiss();
-          this.swalProvider.showInfo(
-            "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
-            'error'
-          );
+          this.swalProvider.showInfo(ERROR_MAIL_LOGIN, 'error');
         });
       }
       catch (error) {
@@ -207,7 +215,7 @@ export class LoginWithMailPage {
   }
 
   databaseError(){    
-    this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente mas tarde.', 'error');
+    this.swalProvider.showInfo(ERROR_NOT_NETWORK, 'error');
   }
 
   ionViewWillLeave(){
