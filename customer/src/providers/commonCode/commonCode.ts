@@ -544,37 +544,45 @@ export class CommonCodeProvider {
       }
       return this.http.post(url, body, options).toPromise();
   }
-  /**
-   * Go live service kommunicate
-   * @param user 
-   */
-  goToLiveService(user: User) {
-      if (user && this.platform.is('cordova')) {
-          const type = BUILD_TYPE === 'TESTING' ? 0 : 1
-          const kmUser = {
-              'applicationId': KOMMUNICATE_APP_ID,
-              'userId': user.id,
-              'email': user.email || "",
-              'phone': user.phone || "",
-              'displayName': user.name || "cliente",
-              'authenticationTypeId': 1,
-              'deviceApnsType': type
-          }
-          const conversationObject = {
-              appId: KOMMUNICATE_APP_ID,
-              kmUser: JSON.stringify(kmUser),
-              isUnique: true,
-              withPreChat: true,
-          };
-          kommunicate.login(kmUser, () => {
-              kommunicate.isLoggedIn(() => {
-                  kommunicate.conversationBuilder(
-                      conversationObject, () => this.updateKommunicateUserInfo(user)
-                  );
-              });
-          });
-      }
-  }
+    /**
+     * Go live service kommunicate
+     * @param user 
+     */
+    goToLiveService(user: User) {
+        if (user && this.platform.is('android')) {
+            const type = BUILD_TYPE === 'TESTING' ? 0 : 1
+            const kmUser = {
+                'applicationId': KOMMUNICATE_APP_ID,
+                'userId': user.id,
+                'email': user.email || "",
+                'phone': user.phone || "",
+                'displayName': user.name || "cliente",
+                'authenticationTypeId': 1,
+                'deviceApnsType': type
+            }
+            const conversationObject = {
+                appId: KOMMUNICATE_APP_ID,
+                kmUser: JSON.stringify(kmUser),
+                isUnique: true,
+                withPreChat: true,
+            };
+            kommunicate.login(kmUser, () => {
+                kommunicate.isLoggedIn(() => {
+                    kommunicate.conversationBuilder(
+                        conversationObject, () => this.updateKommunicateUserInfo(user)
+                    );
+                });
+            });
+        }
+        if (user && this.platform.is('ios')) {
+            const conversationObject = {
+                appId: KOMMUNICATE_APP_ID,
+                isUnique: true,
+                withPreChat: true,
+            };
+            kommunicate.conversationBuilder(conversationObject);
+        }
+    }
   getTableNumberToShow(table) {
       if (table.tableNumberToShow) return table.tableNumberToShow;
       else if (table.numberToShow) return table.numberToShow;
