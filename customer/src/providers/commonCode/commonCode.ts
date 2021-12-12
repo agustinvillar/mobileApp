@@ -549,7 +549,7 @@ export class CommonCodeProvider {
    * @param user 
    */
   goToLiveService(user: User) {
-      if (user && this.platform.is('android')) {
+      if (user && this.platform.is('cordova')) {
           const type = BUILD_TYPE === 'TESTING' ? 0 : 1
           const kmUser = {
               'applicationId': KOMMUNICATE_APP_ID,
