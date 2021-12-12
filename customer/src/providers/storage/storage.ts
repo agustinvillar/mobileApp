@@ -13,7 +13,7 @@ export class StorageProvider {
         this.storage = window.localStorage;
     }
 
-    get(key: string): string | null {
+    get(key: string): any {
         return this.storage.getItem(key);
     }
 
@@ -25,7 +25,4 @@ export class StorageProvider {
         this.storage.removeItem(key);
     }
 
-    clearItems(keys: any): void {
-        keys.forEach((key) => this.clearItem(key));
-    }
 }

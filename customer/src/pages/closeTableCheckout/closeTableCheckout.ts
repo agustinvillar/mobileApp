@@ -59,6 +59,7 @@ import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 import { PricesProvider } from '../../providers/prices/prices';
 import { UserCreditsProvider } from '../../providers/userCredits/userCredits';
+import { StorageProvider } from '../../providers/storage/storage';
 
 @Component({
     selector: 'page-closeTableCheckout',
@@ -153,6 +154,7 @@ export class CloseTableCheckoutPage {
         public events: Events,
         public creditCard: CreditCardProvider,
         public priceServ: PricesProvider,
+        public storage: StorageProvider
     ) {
         this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
         this.surcharge = this.settingsProvider.getSurcharge();
@@ -312,7 +314,7 @@ export class CloseTableCheckoutPage {
         });
     }
     async getCards() {
-        this.cards = await this.paymentProvider.getCards(this.store);
+        this.cards = this.storage.get(Enums.Locals.CREDIT_CARDS);
         this.loadingCards = false;
     }
     async getOrders() {
@@ -949,6 +951,7 @@ export class CloseTableCheckoutPage {
                 card,
                 this.store
             );
+            this.storage.set(Enums.Locals.CREDIT_CARDS, this.cards);
             this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);
@@ -1020,8 +1023,11 @@ export class CloseTableCheckoutPage {
      */
     callAddCardModal() {
         const modal = this.paymentProvider.getAddCardModal(this.store);
-        modal.onDidDismiss((data) => {
-            this.getCards();
+        modal.onDidDismiss(() => {
+            this.paymentProvider.getCards(this.store).then((cards)=>{
+                this.cards = cards;
+                this.storage.set(Enums.Locals.CREDIT_CARDS, cards);
+            });
             this.selectedCard = undefined;
             this.paymentProvider.setCards(this.cards, this.store);
             this.commonCodeProvider.buttonClickedFalse();

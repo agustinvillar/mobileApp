@@ -311,5 +311,6 @@ export enum LogEvents {
  * Local key Storages
  */
 export enum Locals {
+    CREDIT_CARDS='card_credits',
     SWAL_CUTLERY = 'swal_charge_cutlery'
   }

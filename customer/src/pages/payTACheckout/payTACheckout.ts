@@ -53,6 +53,7 @@ import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { PricesProvider } from '../../providers/prices/prices';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 import { UserCreditsProvider } from '../../providers/userCredits/userCredits';
+import { StorageProvider } from '../../providers/storage/storage';
 
 
 @Component({
@@ -135,6 +136,7 @@ export class PayTACheckoutPage {
         public priceServ: PricesProvider,
         public creditCard: CreditCardProvider,
         public events: Events,
+        public storage: StorageProvider
     ) {
         this.analyticsProvider.trackPage(Enums.Views.CHECKOUT_TA);
         this.surcharge = this.settingsProvider.getSurcharge();
@@ -228,7 +230,7 @@ export class PayTACheckoutPage {
         this.generateFingerPrint();
     }
     async getCards() {
-        this.cards = await this.paymentProvider.getCards(this.store);
+        this.cards = this.storage.get(Enums.Locals.CREDIT_CARDS);
         this.loadingCards = false;
     }
     generateFingerPrint() {
@@ -679,10 +681,13 @@ export class PayTACheckoutPage {
     /**
      * show modal add credit card
      */
-    callAddCardModal() {
+    async callAddCardModal() {
         const modal = this.paymentProvider.getAddCardModal(this.store);
         modal.onDidDismiss(() => {
-            this.getCards();
+            this.paymentProvider.getCards(this.store).then((cards)=>{
+                this.cards = cards;
+                this.storage.set(Enums.Locals.CREDIT_CARDS, cards);
+            });
             this.selectedCard = undefined;
             this.paymentProvider.setCards(this.cards, this.store);
             this.commonCodeProvider.buttonClickedFalse();
@@ -779,6 +784,7 @@ export class PayTACheckoutPage {
                 card,
                 this.store
             );
+            this.storage.set(Enums.Locals.CREDIT_CARDS, this.cards);
             this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);
