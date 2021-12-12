@@ -140,8 +140,8 @@ export class LandingPage {
             type: 'info',
             options: {
               'showCancelButton': true,
-              'confirmButtonText': 'abrir mesa',
-              'cancelButtonText': 'volver'
+              'confirmButtonText': 'Abrir mesa',
+              'cancelButtonText': 'Volver'
             }
           }).then(swal => {
             if (swal.value) {

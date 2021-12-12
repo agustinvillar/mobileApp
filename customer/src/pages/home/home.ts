@@ -168,7 +168,7 @@ export class HomePage {
     noStoresInList: boolean = false;
     viewType: ViewTypes;
     viewTypes = ViewTypes;
-    pageTitle: string;
+    pageTitle: string = 'menoo';
     searchPlaceholder: string;
     categoriesFiltered: Array<NewCategory>;
     arrayTakeAway: any;
@@ -276,8 +276,8 @@ export class HomePage {
         return true;
     }
     async ionViewWillEnter() {
-        this.loadingProvider.present();
         this.checkBook();
+        this.loadingProvider.present();
         this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
         this.loaderDelay = false;
         this.today = moment(moment.now()).format("DD [de] MMM");
@@ -343,6 +343,8 @@ export class HomePage {
             menu.swipeEnable(true);
             this.menuCtrl.enable(true);
         });
+
+        
     }
     ionViewDidEnter() {
         this.menuCtrl.enable(true);
@@ -1238,7 +1240,7 @@ export class HomePage {
          * Filter by zona Take Away
          */
         if (this.navigation == 2) {
-            await this.sortStoresByDistance();
+            //await this.sortStoresByDistance();
         }
 
         this.processedStoreList = this.filteredStoreList;
@@ -1250,7 +1252,7 @@ export class HomePage {
             interval = setInterval(async () => {
                 if (!this.filterApplied) {
                     this.getStoresFilter();
-                    await this.sortStoresByDistance();
+                    //await this.sortStoresByDistance();
                     this.processedStoreList = this.filteredStoreList;
                 } else {
                     clearInterval(interval);
@@ -1448,11 +1450,8 @@ export class HomePage {
                             }
                         }
                         this.swalInprogress = false;
-                        resolve(null);
                     })
                 }, 100);
-            } else {
-                resolve(null);
             }
         })
     }
