@@ -574,7 +574,7 @@ export class CommonCodeProvider {
                 });
             });
         }
-        if (user && this.platform.is('ios')) {
+        if (this.platform.is('ios')) {
             const conversationObject = {
                 appId: KOMMUNICATE_APP_ID,
                 isUnique: true,

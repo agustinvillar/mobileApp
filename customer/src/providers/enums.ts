@@ -306,3 +306,10 @@ export enum LogEvents {
     LOGIN = 'login',
     MENU_OPTION='mn_menuOption_'
 }
+
+/**
+ * Local key Storages
+ */
+export enum Locals {
+    SWAL_CUTLERY = 'swal_charge_cutlery'
+  }

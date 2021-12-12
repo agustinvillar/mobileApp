@@ -22,8 +22,8 @@ import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LogProvider } from '../../providers/log/log';
-import { ErrorLog } from '../../models/ErrorLog';
-import { LogEvents, Views } from '../../providers/enums';
+import { LogEvents, Locals } from '../../providers/enums';
+import { StorageProvider } from '../../providers/storage/storage';
 
 @Component({
     selector: 'page-modalJoinTable',
@@ -59,7 +59,8 @@ export class ModalJoinTablePage {
         public bookingProvider: BookingProvider,
         public appCtrl: App,
         private analyticsProvider: AnalyticsProvider,
-        public logProvider: LogProvider
+        public logProvider: LogProvider,
+        public storage: StorageProvider
     ) {
         this.loadingProvider.present();
         this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -286,11 +287,7 @@ export class ModalJoinTablePage {
                     if (this.validateStore(store)) {
                         this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
                         this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-                        this.restoChargeCutlery(store).then(() => {
-                            if(this.analyticsProvider.getCurrentComponent()==Views.LANDING){
-                                this.loadingProvider.present();
-                            }
-                        });
+                        this.storage.clearItem(Locals.SWAL_CUTLERY);
                     } else {
                         this.hideLoader();
                         this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
@@ -311,11 +308,7 @@ export class ModalJoinTablePage {
                             if (this.validateStore(store)) {
                                 this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
                                 this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]);
-                                this.restoChargeCutlery(store).then(() => {
-                                    if(this.analyticsProvider.getCurrentComponent()==Views.LANDING){
-                                        this.loadingProvider.present();
-                                    }
-                                });
+                                this.storage.clearItem(Locals.SWAL_CUTLERY);
                             } else {
                                 this.hideLoader();
                                 this.swalProvider.showInfo(ERROR_STORE_UNAVAILABLE, 'error');
@@ -417,19 +410,6 @@ export class ModalJoinTablePage {
     validateStore(store: Store) {
         if (!store.availability || !store.categoryStore.find(c => c.isActive || c.isActive == null || c.isActive == undefined))
             return false;
-        return true;
-    }
-    /**
-     * validate if the restaurant charges cutlery
-     * @param store 
-     */
-    async restoChargeCutlery(store: Store) {
-        if (store.culteryPrice) {
-            const swal = await this.swalProvider.showCutlery(store.culteryPrice);
-            if (!swal.value) {
-                return false
-            };
-        }
         return true;
     }
 }

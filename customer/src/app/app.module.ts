@@ -160,6 +160,7 @@ import { firebaseConfig } from '../providers/constants';
 import { UserCreditsProvider } from '../providers/userCredits/userCredits';
 import { CreditPage } from '../pages/credit/credit';
 import { ModalSelectDatePage } from '../pages/modal-select-date/modal-select-date';
+import { StorageProvider } from '../providers/storage/storage';
 
 
 @NgModule({
@@ -412,6 +413,7 @@ import { ModalSelectDatePage } from '../pages/modal-select-date/modal-select-dat
     PricesProvider,
     CreditCardProvider,
     UserCreditsProvider,
+    StorageProvider
     /* import services */
   ],
 })
