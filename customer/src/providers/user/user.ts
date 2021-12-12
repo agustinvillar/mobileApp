@@ -44,6 +44,7 @@ import { OfferCuponProvider } from '../offerCupon/offerCupon';
 import { ItemProvider } from '../item/item';
 import { ErrorLog } from '../../models/ErrorLog';
 import { AnalyticsProvider } from '../analytics/analytics';
+import { ERROR_INVALID_DATE } from '../messages';
 
 export enum ViewTypes {
     BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
@@ -514,21 +515,26 @@ export class UserProvider {
                     let bookDate = moment(new Date(booking.bookingDate), "YYYY-MM-DD HH:mm");
                     let bookDateSubstracted = moment(new Date(booking.bookingDate)).subtract(BOOKING_PROXIMITY_MIN_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
                     let bookDateAdded = moment(new Date(booking.bookingDate)).add(BOOKING_PROXIMITY_MAX_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
-                    if (now.isAfter(bookDateAdded)) {
-                        store = this.storeProvider.findStoreById(booking.store.id);
-                        this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
-                            this.orderProvider.cancelBookingOrders(booking);
-                            this.bookingProvider.caduceBooking(booking.id);
-                            this.addNotAssistedBooking();
-                        });
-                    }
-                    booking.canCancel = bookDate.diff(now, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT;
-                    if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
-                        booking.bookingDisabled = true;
-                    } else {
-                        booking.bookingDisabled = false;
-                        this.bookingProvider.bookingCloseToNow = booking;
-                        if (publishEvent) this.events.publish("bookingIsClose", booking);
+
+                    if (bookDateAdded!=ERROR_INVALID_DATE) {
+
+                        if (now.isAfter(bookDateAdded)) {
+                            store = this.storeProvider.findStoreById(booking.store.id);
+                            this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
+                                this.orderProvider.cancelBookingOrders(booking);
+                                this.bookingProvider.caduceBooking(booking.id);
+                                this.addNotAssistedBooking();
+                            });
+                        }
+                        
+                        booking.canCancel = bookDate.diff(now, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT;
+                        if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
+                            booking.bookingDisabled = true;
+                        } else {
+                            booking.bookingDisabled = false;
+                            this.bookingProvider.bookingCloseToNow = booking;
+                            if (publishEvent) this.events.publish("bookingIsClose", booking);
+                        }
                     }
                 } else {
                     booking.bookingDisabled = true;

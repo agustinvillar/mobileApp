@@ -26,6 +26,8 @@ export const GO_BACK='volver';
 export const SUGGESTIONS='Sugerencias del restaurante:';
 export const SEARCH_DHISH='Busca por plato o por categoría';
 
+export const ERROR_INVALID_DATE='Invalid date';
+
 export const ORDER_CREATED='¡Tu pedido ha sido creado!';
 export const ORDER_CREATED_TEXT_1='Podrás ver los cambios de estado de tu pedido en <span>"Ver mi pedido"</span>.';
 export const ORDER_CREATED_TEXT_2='Te enviaremos notificaciones cuando se actualice el estado.';
