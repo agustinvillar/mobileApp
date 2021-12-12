@@ -1240,7 +1240,7 @@ export class HomePage {
          * Filter by zona Take Away
          */
         if (this.navigation == 2) {
-            //await this.sortStoresByDistance();
+            await this.sortStoresByDistance();
         }
 
         this.processedStoreList = this.filteredStoreList;
@@ -1252,7 +1252,7 @@ export class HomePage {
             interval = setInterval(async () => {
                 if (!this.filterApplied) {
                     this.getStoresFilter();
-                    //await this.sortStoresByDistance();
+                    await this.sortStoresByDistance();
                     this.processedStoreList = this.filteredStoreList;
                 } else {
                     clearInterval(interval);
