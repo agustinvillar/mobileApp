@@ -14,6 +14,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Views } from '../../providers/enums';
+import { APP_VERSION } from '../../providers/constants';
 
 @Component({
   selector: 'page-help',
@@ -27,7 +28,7 @@ export class HelpPage {
   isTakeAway:any;
   showDescription: number = 0;
   faq: Array<any> = faqQuestions.data;
-  prodVersion: string;
+  prodVersion: string = APP_VERSION;
   fromHome: boolean = false;
   
   constructor(

@@ -168,7 +168,7 @@ export class HomePage {
     noStoresInList: boolean = false;
     viewType: ViewTypes;
     viewTypes = ViewTypes;
-    pageTitle: string = 'menoo';
+    pageTitle: string = '';
     searchPlaceholder: string;
     categoriesFiltered: Array<NewCategory>;
     arrayTakeAway: any;
