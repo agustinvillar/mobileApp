@@ -35,7 +35,8 @@ import {
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
-import { LogEvents, Views } from '../../providers/enums';
+import { Locals, LogEvents, Views } from '../../providers/enums';
+import { StorageProvider } from '../../providers/storage/storage';
 
 @Component({
   selector: 'page-setting',
@@ -69,7 +70,8 @@ export class SettingPage {
     public paymentProvider: PaymentProvider,
     public commonCodeProvider: CommonCodeProvider,
     private analyticsProvider: AnalyticsProvider,
-    public creditCard: CreditCardProvider
+    public creditCard: CreditCardProvider,
+    public storage: StorageProvider
   ) {
 
     this.analyticsProvider.trackPage(Views.SETTINGS);
@@ -340,6 +342,7 @@ export class SettingPage {
     if (!swal.value) return;
 
     this.loadingProvider.present();
+    this.storage.clearItem(Locals.CREDIT_CARDS);
     this.events.publish('user:logout');
   }
 
