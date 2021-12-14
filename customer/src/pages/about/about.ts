@@ -45,8 +45,10 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
 import { PreLoadedMenu } from '../../models/preLoadedMenu';
 import { Market } from '../../models/market';
-import { LogEvents, Views } from '../../providers/enums';
+import { LogEvents, Views, Locals } from '../../providers/enums';
 import { SUGGESTIONS, SEARCH_DHISH } from '../../providers/messages';
+import { StorageProvider } from '../../providers/storage/storage';
+import { PaymentProvider } from '../../providers/payment/payment';
 declare var google: any;
 
 @Component({
@@ -143,7 +145,9 @@ export class AboutPage {
       public storeProvider: StoreProvider,
       public settingsProvider: SettingsProvider,
       private analyticsProvider: AnalyticsProvider,
-      public events: Events
+      public events: Events,
+      public storage: StorageProvider,
+      public paymentProvider: PaymentProvider
   ) {
       this.loadingProvider.present();
       this.alertPresented = false;
@@ -192,7 +196,7 @@ export class AboutPage {
       }
       this.storeChecks();
   }
-  ionViewDidLoad() {
+  async ionViewDidLoad() {
       if (this.navParams.get('menuSelected')) {
           this.infoFilter = this.filters.menu;
       }
@@ -204,6 +208,9 @@ export class AboutPage {
       }
       if (this.platform.is('cordova')) {
           Keyboard.disableScroll(false);
+      }
+      if (this.store) {
+          this.getCards();
       }
   }
   ionViewDidEnter() {
@@ -976,4 +983,11 @@ export class AboutPage {
           }
       }
   }
+  /**
+   * get credit cards user and save local storage
+   */
+   async getCards() {
+    let cards = await this.paymentProvider.getCards(this.store) || [];
+    this.storage.set(Locals.CREDIT_CARDS, JSON.stringify(cards));
+}
 }
