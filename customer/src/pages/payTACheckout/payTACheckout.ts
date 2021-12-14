@@ -230,7 +230,7 @@ export class PayTACheckoutPage {
         this.generateFingerPrint();
     }
     async getCards() {
-        this.cards = this.storage.get(Enums.Locals.CREDIT_CARDS);
+        this.cards = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS));
         this.loadingCards = false;
     }
     generateFingerPrint() {
@@ -685,8 +685,8 @@ export class PayTACheckoutPage {
         const modal = this.paymentProvider.getAddCardModal(this.store);
         modal.onDidDismiss(() => {
             this.paymentProvider.getCards(this.store).then((cards)=>{
-                this.cards = cards;
-                this.storage.set(Enums.Locals.CREDIT_CARDS, cards);
+                this.cards = cards || [];
+                this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
             });
             this.selectedCard = undefined;
             this.paymentProvider.setCards(this.cards, this.store);
@@ -784,7 +784,7 @@ export class PayTACheckoutPage {
                 card,
                 this.store
             );
-            this.storage.set(Enums.Locals.CREDIT_CARDS, this.cards);
+            this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
             this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);

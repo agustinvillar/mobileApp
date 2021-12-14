@@ -314,7 +314,7 @@ export class CloseTableCheckoutPage {
         });
     }
     async getCards() {
-        this.cards = this.storage.get(Enums.Locals.CREDIT_CARDS);
+        this.cards = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS));
         this.loadingCards = false;
     }
     async getOrders() {
@@ -951,7 +951,7 @@ export class CloseTableCheckoutPage {
                 card,
                 this.store
             );
-            this.storage.set(Enums.Locals.CREDIT_CARDS, this.cards);
+            this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
             this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);
@@ -1025,8 +1025,8 @@ export class CloseTableCheckoutPage {
         const modal = this.paymentProvider.getAddCardModal(this.store);
         modal.onDidDismiss(() => {
             this.paymentProvider.getCards(this.store).then((cards)=>{
-                this.cards = cards;
-                this.storage.set(Enums.Locals.CREDIT_CARDS, cards);
+                this.cards = cards || [];
+                this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
             });
             this.selectedCard = undefined;
             this.paymentProvider.setCards(this.cards, this.store);

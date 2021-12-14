@@ -322,7 +322,7 @@ export class CartPage {
    * get credit cards user and save local storage
    */
   async getCards() {
-      let cards = await this.paymentProvider.getCards(this.store);
-      this.storage.set(Enums.Locals.CREDIT_CARDS, cards);
+      let cards = await this.paymentProvider.getCards(this.store) || [];
+      this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(cards));
   }
 }
