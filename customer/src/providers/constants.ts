@@ -3,7 +3,7 @@
 export let BUILD_TYPE = 'PRODUCTION';
 
 //VERSIONS CHANGES
-export const APP_VERSION = '1.7.5';
+export const APP_VERSION = '1.7.6';
 
 export const IMGS_FOLDER = 'assets/img';
 
