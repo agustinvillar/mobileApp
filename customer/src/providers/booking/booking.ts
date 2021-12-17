@@ -167,6 +167,9 @@ export class BookingProvider {
     if (!store.logoImage) {
       store.logoImage = DEFAULT_STORE_LOGO;
     }
+    if (!store.logoImage) {
+      store.logoImage = DEFAULT_STORE_LOGO;
+    }
     let bookRef = this.afs.collection<Bookings>('bookings').ref.doc();
     this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.NEW_BOOKING, bookingDateHour, null);
     this.afs.doc<Bookings>('bookings/' + bookRef.id).set({
@@ -184,7 +187,7 @@ export class BookingProvider {
       updatedAt: interval,
       cancellationDate: "",
       createdAt: createdAt,
-      storeThumbnail: logo,
+      storeThumbnail: store.logoImage,
       store: {
         id: store.id,
         name: store.name,
