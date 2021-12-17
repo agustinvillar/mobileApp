@@ -23,7 +23,7 @@
               </resizableImage>
             </ion-row>
             <ion-row *ngIf="!store.logoImage">
-              <img src="'assets/img/ionic.png'" />
+              <img src="assets/img/ionic.png" />
             </ion-row>
 
             <ion-row *ngIf="!store.canIopen">
@@ -77,7 +77,7 @@
                 </ion-col>
                 <ion-col> {{ store.address }} </ion-col>
               </ion-row>
-              <ion-row>
+              <ion-row *ngIf="navigation=='2'">
                 <ion-col class="img-col">
                   <img src="assets/icon/gps_description_icon_dark.svg" />
                 </ion-col>
