@@ -32,3 +32,4 @@ export const ORDER_CREATED='¡Tu pedido ha sido creado!';
 export const ORDER_CREATED_TEXT_1='Podrás ver los cambios de estado de tu pedido en <span>"Ver mi pedido"</span>.';
 export const ORDER_CREATED_TEXT_2='Te enviaremos notificaciones cuando se actualice el estado.';
 export const ORDER_CREATED_TEXT_3='Recuerda que siempre puedes pedir asistencia a un mozo.';
+export const SUCCESS_DISCOUNT='¡Disfruta tu descuento!';

@@ -104,37 +104,39 @@ export class OfferCuponProvider {
     return activeCoupons;
   }
 
-  checkCoupon(code: string, userCoupons: OfferCuponUser[], storeId?: string, type?: string) {
+  checkCoupon(code: string, userCoupons: OfferCuponUser[], storeId ? : string, type ? : string) {
     try {
-      if (!this.activeCoupons) return null;
-
-      let validCupon = this.activeCoupons.find(
-        coupon => coupon.code.toUpperCase() === code.toUpperCase()
-      );
-      if (!validCupon) { throw ERROR_INVALID_CODE_NOT_EXISTS; }
-      
-      if(type && validCupon.type && !validCupon.type.includes(type))
-        throw ERROR_INVALID_CODE_TYPE;
-      if (userCoupons && 
-        userCoupons.find(userCoupon => userCoupon.couponId === validCupon.id)
-      ) {
-        throw ERROR_USED_COUPON;
-      }
-
-      if (storeId) {
-        let couponFound;
-        for (let i = 0; i < validCupon.stores.length; i++) {
-          if (validCupon.stores[i].storeId === storeId) {
-            couponFound = true;
-            break;
-          }          
-        }   
-        if (!couponFound) throw ERROR_WRONG_STORE_COUPON;
-      }
-
-      return validCupon;
+        if (!this.activeCoupons) return null;
+        let validCupon = this.activeCoupons.find(
+            coupon => coupon.code.toUpperCase() === code.toUpperCase()
+        );
+        if (!validCupon) {
+            throw ERROR_INVALID_CODE_NOT_EXISTS;
+        }
+        if (type && validCupon.type && !validCupon.type.includes(type))
+            throw ERROR_INVALID_CODE_TYPE;
+        if (userCoupons &&
+            userCoupons.find(userCoupon => userCoupon.couponId === validCupon.id)
+        ) {
+            throw ERROR_USED_COUPON;
+        }
+        if (storeId) {
+            let couponFound;
+            if (this.isGeneric(validCupon)) {
+                couponFound = true;
+            } else {
+                for (let i = 0; i < validCupon.stores.length; i++) {
+                    if (validCupon.stores[i].storeId === storeId) {
+                        couponFound = true;
+                        break;
+                    }
+                }
+            }
+            if (!couponFound) throw ERROR_WRONG_STORE_COUPON;
+        }
+        return validCupon;
     } catch (error) {
-      throw error;
+        throw error;
     }
   }
 

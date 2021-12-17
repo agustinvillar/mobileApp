@@ -20,6 +20,7 @@ import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
 import { couponType, LogEvents, Views } from '../../providers/enums';
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { SUCCESS_DISCOUNT } from '../../providers/messages';
 
 @Component({
   selector: 'page-offer',
@@ -75,11 +76,11 @@ export class OfferPage {
 
     this.userCoupons = this.fromTA
       ? this.userCoupons.filter((coupon) => {
-          return coupon.type && coupon.type.includes(couponType.TAKEAWAY);
-        })
+        return coupon.type && coupon.type.includes(couponType.TAKEAWAY);
+      })
       : this.userCoupons.filter((coupon) => {
-          return coupon.type && coupon.type.includes(couponType.TABLE);
-        });
+        return coupon.type && coupon.type.includes(couponType.TABLE);
+      });
   }
 
   couponInfo(coupon: OfferCupon) {
@@ -89,14 +90,22 @@ export class OfferPage {
   // apply and hide modal
   selectCoupon(coupon: OfferCupon) {
     if (this.fromCheckout) {
+      if (this.offerCuponProvider.isGeneric(coupon)) {
+        this.viewCtrl.dismiss(coupon);
+        this.analyticsProvider.logEvent(LogEvents.SELECT_COUPON);
+        return this.swalProvider.showInfo(
+          SUCCESS_DISCOUNT,
+          'success',
+          2000,
+          false
+        );
+      }
       for (let index = 0; index < coupon.stores.length; index++) {
         if (coupon.stores[index].storeId === this.storeId) {
           this.viewCtrl.dismiss(coupon);
-
           this.analyticsProvider.logEvent(LogEvents.SELECT_COUPON);
-          
           return this.swalProvider.showInfo(
-            '¡Disfruta tu descuento!',
+            SUCCESS_DISCOUNT,
             'success',
             2000,
             false
