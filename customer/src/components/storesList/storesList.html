@@ -121,6 +121,13 @@
                 <ion-col> {{ store.speciality }} </ion-col>
               </ion-row>
 
+              <ion-row *ngIf="store.cutlery">
+                <ion-col class="img-col">
+                  <img src="assets/icon/money_icon_dark.svg" />
+                </ion-col>
+                <ion-col> Cubierto por persona: ${{ store.culteryPrice }} </ion-col>
+              </ion-row>
+
               <ion-row
                 *ngIf="store.highestDiscount && store.highestDiscount.discountPercent > 0"
                 class="cards-promos-row"
