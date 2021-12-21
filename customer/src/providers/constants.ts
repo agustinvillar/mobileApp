@@ -1,9 +1,9 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 //VERSIONS CHANGES
-export const APP_VERSION = '1.7.6';
+export const APP_VERSION = '1.7.5';
 
 export const IMGS_FOLDER = 'assets/img';
 
@@ -49,7 +49,7 @@ export const INTERVAL_MINUTES = 15;
 export const SIXTY_MINUTES = 60;
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
 export const KOMMUNICATE_API_KEY = 'Rae2FipEnRki8roNi8Skpvba9l5V3HtT';
-export const NOT_SHOW_STORE_BEYOND = 5; // 5 km
+export const NOT_SHOW_STORE_BEYOND = 50000000000; // 5 km
 export const NOT_OPEN_TABLE_BEYOND = 0.1; // 100 mts
 export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;

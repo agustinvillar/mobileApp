@@ -247,7 +247,7 @@
            </ion-row>
            <ion-row (click)="toggleDescription('address')" tappable>
               <ion-col class="text-bold"> El lugar: </ion-col>
-              <ion-col class="icon-col">
+              <ion-col class="icon-col" *ngIf="navigation=='2'">
                  <ion-icon
                     *ngIf="showDescription == 'address'"
                     name="ios-arrow-up"
@@ -264,7 +264,7 @@
               </ion-col>
               <ion-col> {{ store.address }} </ion-col>
            </ion-row>
-           <ion-row>
+           <ion-row *ngIf="navigation=='2'">
               <ion-col class="img-col">
                  <img src="assets/icon/gps_description_icon.svg" />
               </ion-col>

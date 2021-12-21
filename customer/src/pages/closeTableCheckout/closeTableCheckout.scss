@@ -271,7 +271,8 @@ page-closeTableCheckout {
         color: #5A5A5A !important;
         opacity: 1!important;
     }
-    .segment-md .segment-button.segment-activated {
+    .segment-md .segment-button.segment-activated,
+    .segment-ios .segment-button.segment-activated {
         border: 1.5px solid #ff580a!important;
         background-color: #ff580a!important;
         color: #fff!important;
