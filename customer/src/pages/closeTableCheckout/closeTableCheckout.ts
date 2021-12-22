@@ -85,7 +85,7 @@ export class CloseTableCheckoutPage {
     hideDetail: boolean = true;
     hideRUT: boolean = true;
     hideTip: boolean = true;
-    payMethod: Enums.PaymentType = Enums.PaymentType.EFECTIVO;
+    payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
     payMethods = Enums.PaymentType;
     tiposPropina = Enums.tipType;
     propina: any = 0;
@@ -107,7 +107,7 @@ export class CloseTableCheckoutPage {
     allOtherOrders: Array<Order>;
     surcharge: number;
     surchargeEnabled: boolean;
-    payAllOrders ? : Array<Order >= [];
+    payAllOrders ? : Array<Order>= [];
     canPayForAll: boolean = false;
     prevFamily: TableOpeningFamily;
     totalToPay: number = 0;
@@ -729,7 +729,7 @@ export class CloseTableCheckoutPage {
                 return false;
             }
             this.loadingProvider.present();
-            if (this.totalToPay >= this.totalAvailableCredit) {
+            if (this.totalToPay>= this.totalAvailableCredit) {
                 this.tableOpening.discountByCreditAmount = this.totalAvailableCredit;
             } else {
                 this.tableOpening.discountByCreditAmount = this.totalToPay;
