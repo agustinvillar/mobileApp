@@ -24,17 +24,17 @@ export class IcgSoftProvider {
      * @returns 
      */
     async sendOrderToIcg(data: {
-        OrderNumber: any,
-        Status: number,
-        StoreIdAux: string,
+        OrderId: any,
+        Status: any,
+        StoreAuxId: any,
     }) {
         try {
             const token = await this.generalProvider.getJsonWebToken();
             const url = API_URL + 'api/Integrations/OrdersICG';
             const body = {
-                orderId: data.OrderNumber,
-                typeOrder: data.Status,
-                storeId: data.StoreIdAux,
+                OrderId: data.OrderId,
+                Status: data.Status,
+                StoreAuxId: data.StoreAuxId,
             };
             const options = {
                 headers: new HttpHeaders()
