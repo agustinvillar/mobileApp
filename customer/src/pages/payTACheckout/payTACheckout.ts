@@ -447,9 +447,9 @@ export class PayTACheckoutPage {
             }
             if (this.icgSoftProvider.isIcgSoft(this.store)) {
                 this.icgSoftProvider.sendOrderToIcg({
-                    OrderNumber: orderNum,
-                    Status: 1,
-                    StoreIdAux: this.store.id,
+                    OrderId: this.entityId,
+                    Status: "PRONTO",
+                    StoreAuxId: this.store.id,
                 });
             }
             this.user.didTakeAway = true;
