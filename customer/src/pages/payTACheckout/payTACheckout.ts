@@ -846,7 +846,6 @@ export class PayTACheckoutPage {
             });
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CHECK_USED_COUPON);
-            this.swalProvider.showInfo(e, 'error');
             this.logError('checkCouponUse', e);
             this.takeAwayOpening.offerCupon = null;
             return this.calculateTotalToPay();
@@ -863,7 +862,6 @@ export class PayTACheckoutPage {
             });
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_REVERT_USED_COUPON);
-            this.swalProvider.showInfo(e, 'error');
             this.logError('revertUsedCoupon', e);
         }
     }
