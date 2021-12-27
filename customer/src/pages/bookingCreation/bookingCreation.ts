@@ -22,7 +22,7 @@ import { INTERVAL_MINUTES } from '../../providers/constants';
 import { User } from '../../models/user';
 import { LandingPage } from '../landing/landing';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS } from '../../providers/errors';
+import { ERROR_BOOKING, ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS, ERROR_QUANTITY_BOOKING, ERROR_SELECT_DAY, ERROR_SHEDULES } from '../../providers/errors';
 import { ModalSelectDatePage } from '../modal-select-date/modal-select-date';
 
 
@@ -159,13 +159,10 @@ export class BookingCreationPage {
 
   showHours() {
     if (!this.displayedDate) {
-      return this.swalProvider.showInfo("Seleccione un día para ver horarios", 'info');
+      return this.swalProvider.showInfo(ERROR_SELECT_DAY, 'info');
     }
     if (this.bookingHours.length < 1) {
-      return this.swalProvider.showInfo(
-        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.',
-        'error'
-      );
+      return this.swalProvider.showInfo(ERROR_SHEDULES,'error');
     }
     this.hoursModal = this.modalCtrl.create(
       HoursModalPage,
@@ -286,7 +283,7 @@ export class BookingCreationPage {
 
   getHoursFromDataBase() {
     this.bookingHours = [];
-    this.loadingProvider.present('cargando horarios');
+    this.loadingProvider.present();
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
@@ -320,10 +317,7 @@ export class BookingCreationPage {
         }
         this.loadingProvider.dismiss();
         if (this.bookingHours.length == 0) {
-          return this.swalProvider.showInfo(
-            'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.',
-            'error'
-          );
+          return this.swalProvider.showInfo(ERROR_SHEDULES,'error');
         }
       });
     }
@@ -369,13 +363,13 @@ export class BookingCreationPage {
             }, () => {
               this.loadingProvider.dismiss();
               this.commonCodeProvider.buttonClickedFalse();
-              this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
+              this.swalProvider.showInfo(ERROR_BOOKING, 'error');
             });
         });
       }, () => {
         this.loadingProvider.dismiss();
         this.commonCodeProvider.buttonClickedFalse();
-        this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');
+        this.swalProvider.showInfo(ERROR_QUANTITY_BOOKING, 'error');
       });
     });
   }
@@ -394,7 +388,7 @@ export class BookingCreationPage {
   }
 
   recalculateAvailableBookings() {
-    this.loadingProvider.present('Cargando horarios...');
+    this.loadingProvider.present();
     this.selectedHour = '';
     this.getHoursFromDataBase();
     this.loadingProvider.dismiss();

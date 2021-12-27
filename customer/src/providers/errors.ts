@@ -44,6 +44,11 @@ export const ERROR_USED_CREDIT = 'Ya agregaste o utilizaste éste crédito.';
 export const ERROR_WRONG_STORE_CREDIT ='El crédito no puede ser utilizado en éste restaurante.';
 export const ERROR_TABLE_WITH_CREDIT = 'Solo puedes usar un crédito por mesa.';
 
+export const ERROR_SELECT_DAY='Seleccione un día para ver horarios';
+export const ERROR_SHEDULES='Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.'
+export const ERROR_BOOKING='Ocurrió un problema con tu reserva';
+export const ERROR_QUANTITY_BOOKING='La hora no está disponible para esa cantidad de personas'
+
 
 
 export const ERROR_INVALID_CODE =
