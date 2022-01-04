@@ -175,7 +175,7 @@ export class ItemPage {
         this.marketPlace
       );
       this.swalProvider.showInfo(
-        'Plato agregado',
+        'Producto agregado',
         'success',
         1200,
         false,

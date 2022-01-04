@@ -66,12 +66,6 @@ export class GeneralProvider {
 
           const jwt = JSON.parse(token) as JsonWebToken;
           if (!jwt) return reject(this.events.publish("LogoutDotNet",  proccedence+' line 69'));
-
-          let isExpired = true;
-          if (jwt && jwt.Expires)
-            isExpired = moment(new Date(jwt.DateExpires)).diff(moment(), "seconds") <= 10;
-
-          if (isExpired) {
             const url = API_URL + "api/Login/RefreshToken";
             const body = {
               RefreshToken: jwt.RefreshToken,
@@ -89,9 +83,6 @@ export class GeneralProvider {
                 return reject(this.events.publish("LogoutDotNet",  proccedence+' line 90'));
               }
             );
-          } else {
-            return resolve(jwt.AccessToken);
-          }
         });
       });
     });
