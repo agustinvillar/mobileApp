@@ -542,4 +542,15 @@ export class OrdersPage {
       }
     }
   }
+  /**
+   * hide/show status order
+   * @param order 
+   * @returns 
+   */
+  showStatus(order: Order) {
+    if (moment().format('DD/MM/YYYY HH') < moment(order.orderDate).format("DD/MM/YYYY HH")) {
+      return false;
+    }
+    return true;
+  }
 }

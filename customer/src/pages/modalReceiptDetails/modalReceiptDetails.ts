@@ -100,4 +100,16 @@ export class ModalReceiptDetailsPage {
       this.viewCtrl.dismiss();
     });
   }
+
+  /**
+     * set name payment method
+     * @param type 
+     * @returns 
+     */
+   setPaymentMethod(type: string){
+    if(type == Enums.methodName.TARJETA){
+        return Enums.methodName.ONLINE;
+    }
+    return type;
+}
 }

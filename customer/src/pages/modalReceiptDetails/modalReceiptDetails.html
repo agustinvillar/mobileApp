@@ -18,6 +18,11 @@
             </ion-row>
          </div>
          <div>
+            <div class="section-title">
+               <ion-row>
+                  <ion-col>Detalle del pago</ion-col>
+               </ion-row>
+            </div>
             <ion-row>
                <ion-col>
                   <ion-row>
@@ -36,9 +41,9 @@
                   </ion-row>
                </ion-col>
             </ion-row>
-            <ion-row *ngIf="isTableOpening">
+            <!--<ion-row *ngIf="isTableOpening">
                <ion-col>Mesa #{{ opening.tableNumberToShow || opening.tableNumber }}</ion-col>
-            </ion-row>
+            </ion-row>-->
          </div>
       </div>
       <div class="divider"></div>
@@ -80,17 +85,17 @@
                                  <ion-col class="p-left npbtom">
                                     <div class="quantity" *ngIf="option.qty>1">{{option.qty}} x </div>
                                     <div class="subtitle-item" *ngIf="option.qty>1">{{ option.name }} </div>
-                                    <div class="subtitle-item" *ngIf="option.qty==1">Opcion {{ option.name }} </div>
+                                    <div class="subtitle-item" *ngIf="option.qty==1">Opción {{ option.name }} </div>
                                  </ion-col>
                               </ion-row>
                               <ion-row *ngIf="option.price>0">
                                  <ion-col col-8 class="p-left npbtom">
                                     <div class="quantity" *ngIf="option.qty>1">{{option.qty}} x </div>
                                     <div class="subtitle-item" *ngIf="option.qty>1">{{ option.name }} </div>
-                                    <div class="subtitle-item" *ngIf="option.qty==1">Opcion {{ option.name }} </div>
+                                    <div class="subtitle-item" *ngIf="option.qty==1">Opción {{ option.name }} </div>
                                  </ion-col>
                                  <ion-col col-4 text-right class="npbtom">
-                                    <span class="price"> {{option.price | currency:'USD':'symbol':'1.0' }}</span>
+                                    <span class="price"> {{option.price*item.quantity | currency:'USD':'symbol':'1.0' }}</span>
                                  </ion-col>
                               </ion-row>
                            </div>
@@ -197,7 +202,7 @@
             </div>
             <div>
                <ion-row>
-                  <ion-col><span class="text">{{myPayment.paymentType}}</span></ion-col>
+                  <ion-col><span class="text">{{setPaymentMethod(myPayment.paymentType)}}</span></ion-col>
                </ion-row>
             </div>
          </div>

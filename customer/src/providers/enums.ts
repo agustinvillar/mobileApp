@@ -117,58 +117,58 @@ export enum PromoCards {
 /**
  * Add name pages here
  */
-export enum Views{
-    ABOUT='AboutPage',
-    ADD_COUPON='AddCouponPage',
-    BOOKING_CREATION='BookingCreationPage',
+export enum Views {
+    ABOUT = 'AboutPage',
+    ADD_COUPON = 'AddCouponPage',
+    BOOKING_CREATION = 'BookingCreationPage',
     CATEGORIES = 'CategoriesPage',
-    CARDS='CardsPage',
-    CART='CartPage',
-    CHAT='ChatPage',
-    CHAT_DETAIL='ChatDetailPage',
-    CHECKOUT_TABLE='CheckoutTablePage',
-    CREDIT='CreditPage',
-    EXTRAS='ExtrasPage',
-    FILTER='FilterPage',
-    FILTER_CATEGORY='FilterByCategoryPage',
-    FORGOT_PASSWORD='ForgotPasswordPage',
-    GEOPAY='GeoPayPage',
-    HELP='HelpPage',
-    HOME='HomePage',
-    RESTAURANT='RestaurantPage',
-    TAKE_AWAY='TakeAwayPage',
-    MARKET='MarketPage',
-    ONBOARDING='OnboardingPage',
-    HOURS='HoursPage',
-    ITEM='ItemPage',
-    LANDING='LandingPage',
-    LOGIN='LoginPage',
-    LOGIN_WHIT_MAIL='LoginWithMailPage',
-    MAP='MapPage',
-    PAY_FOR_ALL='PayForAllPage',
-    DETAIL_RECEIPT='DetailReceiptPage',
-    MP_ADD_CARD='MPCardAddPage',
-    NEWS='NewsmodalPage',
-    COUPON='CouponPage',
-    ORDERS_HISTORY='OrdersHistoryPage',
-    CHECKOUT_DEBT='CheckoutDebtPage',
-    MERCADO_PAGO='MercadoPagoPage',
-    PAYMENT_RESULT="PaymentResultPage",
-    CHECKOUT_TA='CheckoutTAPage',
-    PROMOTION_STORE='PromotionStorePage',
-    PROMOTION='PromotionPage',
-    QR_SCANNER='QrScannerPage',
-    REGISTER='RegisterPage',
-    RESET_PASSWORD='ResetPasswordPage',
-    REVIEW_STORE='ReviewStorePage',
-    MY_BOOKING='MyBookingPage',
-    LOCATION='SelectLocationPage',
-    SETTINGS='SettingsPage',
-    SHARE_APP='ShareAppPage',
-    SHARE_TABLE='ShareTablePage',
-    STORE_MAP='StoreMapPage',
-    TABLE_OPENING='TableOpeningLandingPage',
-    SEND_CODE='SendCodePhonePage'
+    CARDS = 'CardsPage',
+    CART = 'CartPage',
+    CHAT = 'ChatPage',
+    CHAT_DETAIL = 'ChatDetailPage',
+    CHECKOUT_TABLE = 'CheckoutTablePage',
+    CREDIT = 'CreditPage',
+    EXTRAS = 'ExtrasPage',
+    FILTER = 'FilterPage',
+    FILTER_CATEGORY = 'FilterByCategoryPage',
+    FORGOT_PASSWORD = 'ForgotPasswordPage',
+    GEOPAY = 'GeoPayPage',
+    HELP = 'HelpPage',
+    HOME = 'HomePage',
+    RESTAURANT = 'RestaurantPage',
+    TAKE_AWAY = 'TakeAwayPage',
+    MARKET = 'MarketPage',
+    ONBOARDING = 'OnboardingPage',
+    HOURS = 'HoursPage',
+    ITEM = 'ItemPage',
+    LANDING = 'LandingPage',
+    LOGIN = 'LoginPage',
+    LOGIN_WHIT_MAIL = 'LoginWithMailPage',
+    MAP = 'MapPage',
+    PAY_FOR_ALL = 'PayForAllPage',
+    DETAIL_RECEIPT = 'DetailReceiptPage',
+    MP_ADD_CARD = 'MPCardAddPage',
+    NEWS = 'NewsmodalPage',
+    COUPON = 'CouponPage',
+    ORDERS_HISTORY = 'OrdersHistoryPage',
+    CHECKOUT_DEBT = 'CheckoutDebtPage',
+    MERCADO_PAGO = 'MercadoPagoPage',
+    PAYMENT_RESULT = "PaymentResultPage",
+    CHECKOUT_TA = 'CheckoutTAPage',
+    PROMOTION_STORE = 'PromotionStorePage',
+    PROMOTION = 'PromotionPage',
+    QR_SCANNER = 'QrScannerPage',
+    REGISTER = 'RegisterPage',
+    RESET_PASSWORD = 'ResetPasswordPage',
+    REVIEW_STORE = 'ReviewStorePage',
+    MY_BOOKING = 'MyBookingPage',
+    LOCATION = 'SelectLocationPage',
+    SETTINGS = 'SettingsPage',
+    SHARE_APP = 'ShareAppPage',
+    SHARE_TABLE = 'ShareTablePage',
+    STORE_MAP = 'StoreMapPage',
+    TABLE_OPENING = 'TableOpeningLandingPage',
+    SEND_CODE = 'SendCodePhonePage'
 }
 /**
  * Add firebase events here
@@ -300,17 +300,24 @@ export enum LogEvents {
     SEE_TERMS = 'mn_seeTermsAndConditions',
     SEE_POLICY = 'mn_seePolicyPrivacy',
     CANCEL_CONFIRM_BOOKING = 'mn_cancelConfirmBooking',
-    BOOKING_STEP='bookingStepPreOrder',
+    BOOKING_STEP = 'bookingStepPreOrder',
     BOOKING_STEP2 = 'mn_bookingStep2_checkBeforeSaveBooking',
     BOOKING_STEP3 = 'mn_bookingStep3_confirmBooking',
     LOGIN = 'login',
-    MENU_OPTION='mn_menuOption_'
+    MENU_OPTION = 'mn_menuOption_'
 }
 
 /**
  * Local key Storages
  */
 export enum Locals {
-    CREDIT_CARDS='card_credits',
+    CREDIT_CARDS = 'card_credits',
     SWAL_CUTLERY = 'swal_charge_cutlery'
-  }
+}
+/**
+ * Name of payment methods
+ */
+export enum methodName {
+    TARJETA = 'Tarjeta de Crédito',
+    ONLINE = 'Pago Online'
+} 

@@ -29,7 +29,7 @@
          </div>
       </ion-card>
       <ion-card class="container-card stores-card">
-         <ion-row class="promos-div" *ngIf="processedStoreList && processedStoreList.length>0">
+         <ion-row class="promos-div" *ngIf="loader && processedStoreList && processedStoreList.length>0">
             <ion-col>
                <promosBanner (tap)="showPromos()"></promosBanner>
             </ion-col>
