@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { BehaviorSubject, Subscription } from 'rxjs';
-
+import moment from 'moment';
 import { GeneralProvider } from '../API/general/general';
 import { LogProvider } from '../log/log';
 
@@ -52,43 +52,80 @@ export class OfferCuponProvider {
       return actions.map(a => {
         const data = a.payload.doc.data() as OfferCupon;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
-
-  getById(id: string): OfferCupon {
-    return this.activeCoupons ? 
-      this.activeCoupons.find(coupon => { return coupon.id === id; }) : 
-      null;    
+  /**
+   * Get coupons availables
+   * @returns 
+   */
+  allActive() {
+    return this.afs.collection<OfferCupon>('offerCupons', ref => ref.where('active', '==', true)
+      .where('validUntil', '>=', moment().format('YYYY-MM-DD')))
+      .snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as OfferCupon;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      });
   }
 
-  isActive(coupon: OfferCupon) {   
-    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD"); 
-    return coupon && 
+  getById(id: string): OfferCupon {
+    return this.activeCoupons ?
+      this.activeCoupons.find(coupon => { return coupon.id === id; }) :
+      null;
+  }
+
+  isActive(coupon: OfferCupon) {
+    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
+    return coupon &&
       coupon.active &&
       coupon.quantity > coupon.used &&
-      now >= coupon.startDate && 
+      now >= coupon.startDate &&
       now <= coupon.validUntil;
   }
 
-  isGeneric(coupon: OfferCupon){
-    return coupon && 
-           coupon.genericCoupon;
+  isGeneric(coupon: OfferCupon) {
+    return coupon &&
+      coupon.genericCoupon;
   }
-
-
-  hasActiveCoupons(store: Store) {
-    if (store.offerCupons) {
-      for (let i = 0; i < store.offerCupons.length; i++) {
-        if (this.isActive(store.offerCupons[i]) && !this.isGeneric(store.offerCupons[i])) return true;
+  /**
+   * get active coupons store 
+   * @param store 
+   */
+  async getStoreCoupons(store: Store){
+    let storeCoupons: OfferCupon[] = [];
+    return new Promise((resolve, reject) => {
+      this.allActive().subscribe(async (coupons: Array<OfferCupon>) => {
+        storeCoupons = coupons.filter(coupon =>
+          this.filterByStore(coupon.stores, store.id) ? coupon : false
+        );
+        resolve(storeCoupons);
+      });
+    })
+  }
+  /**
+   * filter stores of coupons by id
+   * @param stores 
+   * @param id 
+   * @returns 
+   */
+  filterByStore(stores, id) {
+    return stores.filter(item => item.storeId == id ? item : false)[0];
+  }
+  async hasActiveCoupons(store: Store) {
+    this.getStoreCoupons(store).then((coupons: OfferCupon[])=>{
+      for (let i = 0; i < coupons.length; i++) {
+        if (this.isActive(coupons[i]) && !this.isGeneric(coupons[i])) return true;
       }
-    }
+    });
     return false;
   }
 
-  isUserActive(userCoupon: OfferCuponUser): OfferCupon {   
-    if (userCoupon.applied) return null;    
+  isUserActive(userCoupon: OfferCuponUser): OfferCupon {
+    if (userCoupon.applied) return null;
     const coupon = this.getById(userCoupon.couponId);
     return this.isActive(coupon) ? coupon : null;
   }
@@ -104,47 +141,47 @@ export class OfferCuponProvider {
     return activeCoupons;
   }
 
-  checkCoupon(code: string, userCoupons: OfferCuponUser[], storeId ? : string, type ? : string) {
+  checkCoupon(code: string, userCoupons: OfferCuponUser[], storeId?: string, type?: string) {
     try {
-        if (!this.activeCoupons) return null;
-        let validCupon = this.activeCoupons.find(
-            coupon => coupon.code.toUpperCase() === code.toUpperCase()
-        );
-        if (!validCupon) {
-            throw ERROR_INVALID_CODE_NOT_EXISTS;
-        }
-        if (type && validCupon.type && !validCupon.type.includes(type))
-            throw ERROR_INVALID_CODE_TYPE;
-        if (userCoupons &&
-            userCoupons.find(userCoupon => userCoupon.couponId === validCupon.id)
-        ) {
-            throw ERROR_USED_COUPON;
-        }
-        if (storeId) {
-            let couponFound;
-            if (this.isGeneric(validCupon)) {
-                couponFound = true;
-            } else {
-                for (let i = 0; i < validCupon.stores.length; i++) {
-                    if (validCupon.stores[i].storeId === storeId) {
-                        couponFound = true;
-                        break;
-                    }
-                }
+      if (!this.activeCoupons) return null;
+      let validCupon = this.activeCoupons.find(
+        coupon => coupon.code.toUpperCase() === code.toUpperCase()
+      );
+      if (!validCupon) {
+        throw ERROR_INVALID_CODE_NOT_EXISTS;
+      }
+      if (type && validCupon.type && !validCupon.type.includes(type))
+        throw ERROR_INVALID_CODE_TYPE;
+      if (userCoupons &&
+        userCoupons.find(userCoupon => userCoupon.couponId === validCupon.id)
+      ) {
+        throw ERROR_USED_COUPON;
+      }
+      if (storeId) {
+        let couponFound;
+        if (this.isGeneric(validCupon)) {
+          couponFound = true;
+        } else {
+          for (let i = 0; i < validCupon.stores.length; i++) {
+            if (validCupon.stores[i].storeId === storeId) {
+              couponFound = true;
+              break;
             }
-            if (!couponFound) throw ERROR_WRONG_STORE_COUPON;
+          }
         }
-        return validCupon;
+        if (!couponFound) throw ERROR_WRONG_STORE_COUPON;
+      }
+      return validCupon;
     } catch (error) {
-        throw error;
+      throw error;
     }
   }
 
   async transactionCouponUpdate(
-    data: { 
-      coupon: OfferCupon, 
+    data: {
+      coupon: OfferCupon,
       action: UpdateType.ADD | UpdateType.REMOVE,
-      tableOpening?: TableOpening, 
+      tableOpening?: TableOpening,
       takeAwayOpening?: TakeAwayOpening
     }
   ) {
@@ -154,10 +191,10 @@ export class OfferCuponProvider {
 
       const token = await this.generalProvider.getJsonWebToken();
       const url = API_URL + '/api/Payments/Coupon';
-      const options = { 
-        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) 
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
       };
-      const body = { 
+      const body = {
         couponId: data.coupon.id,
         storeId: storeId,
         tableOpeningId: data.tableOpening ? data.tableOpening.id : null,
@@ -165,7 +202,7 @@ export class OfferCuponProvider {
         action: data.action === UpdateType.ADD ? 0 : 1
       };
       return this.http.post<any>(url, body, options).toPromise();
-      
+
     } catch (e) {
       this.analyticsProvider.logEvent(LogEvents.ERROR_API_COUPON);
       const error: ErrorLog = {
@@ -182,6 +219,6 @@ export class OfferCuponProvider {
   }
 
   ionViewDidLeave() {
-    this.subscriptions.forEach(sub => { if(sub) sub.unsubscribe() });
+    this.subscriptions.forEach(sub => { if (sub) sub.unsubscribe() });
   }
 }

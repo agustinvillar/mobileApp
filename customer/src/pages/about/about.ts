@@ -280,8 +280,11 @@ export class AboutPage {
               });
               if (restoExist) {
                   restoExist.resizedPhotos = this.store.resizedPhotos;
-                  restoExist.activeCoupon =
-                      this.storeProvider.getActiveCoupon(restoExist);
+                
+                this.storeProvider.getActiveCoupon(restoExist).then((coupon)=>{
+                    restoExist.activeCoupon = coupon
+                });
+
                   restoExist.activeGift =
                       this.storeProvider.hasActiveValidGifts(restoExist);
                   this.store = restoExist;

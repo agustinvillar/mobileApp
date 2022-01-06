@@ -657,13 +657,17 @@ export class StoreProvider {
     }
   }
 
-  getActiveCoupon(store: Store): OfferCupon {
-    if (store.offerCupons) {
-      for (const coupon of store.offerCupons) {
-        if (this.offerCuponProvider.isActive(coupon) && !coupon.genericCoupon) return coupon;
-      }
-    }
-    return null;
+  getActiveCoupon(store: Store) {
+    return new Promise((resolve, reject) => {
+      this.offerCuponProvider.getStoreCoupons(store).then((coupons: OfferCupon[]) => {
+        if (coupons.length) {
+          for (const coupon of coupons) {
+            if (this.offerCuponProvider.isActive(coupon) && !coupon.genericCoupon) resolve(coupon);
+          }
+        }
+        return resolve(null);
+      });
+    });
   }
 
   hasPromo(promo: CategoryPromotions | GeneralPromotion, nav: number): boolean {

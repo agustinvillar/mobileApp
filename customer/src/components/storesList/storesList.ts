@@ -4,6 +4,7 @@ import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LogEvents, PromoCards } from '../../providers/enums';
+import { StoreProvider } from '../../providers/store/store';
 
 @Component({
   selector: 'storesList',
@@ -19,13 +20,20 @@ export class StoresListComponent {
 
   constructor(
     private userProvider: UserProvider,
-    public analyticsProvider: AnalyticsProvider
+    public analyticsProvider: AnalyticsProvider,
+    public storeProvider: StoreProvider
   ) {
     this.user = this.userProvider.getCurrentUser();
+
   }
 
-  ngAfterViewInit() {
+  async ngAfterViewInit() {
     this.getStoreHighestDiscount();
+    this.stores.map((item) => {
+      this.storeProvider.getActiveCoupon(item).then((coupon) => {
+        item.activeCoupon = coupon
+      });
+    })
   }
 
   emit(store: Store) {

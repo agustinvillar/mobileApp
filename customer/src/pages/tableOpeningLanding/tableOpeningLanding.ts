@@ -420,7 +420,9 @@ export class TableOpeningLandingPage {
                 this.tableProvider.isSomeonePaying()
             )
                 return;
-            this.storeActiveCoupon = this.storeProvider.getActiveCoupon(this.store);
+            this.storeProvider.getActiveCoupon(this.store).then((coupon) => {
+                this.storeActiveCoupon = coupon;
+            });
             if (this.storeActiveCoupon) {
                 this.showCouponSwal = false;
                 this.getCouponSwal();

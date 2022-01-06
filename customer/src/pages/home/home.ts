@@ -569,7 +569,9 @@ export class HomePage {
                 this.storesInList[key].isFav = this.user.favorites.includes(value.id);
             }
             this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
-            this.storesInList[key].activeCoupon = this.storeProvider.getActiveCoupon(this.storesInList[key]);
+            this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon)=> {
+                this.storesInList[key].activeCoupon = coupon
+            });
             this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
             this.storesInList[key].isNew = this.isNewStore(this.storesInList[key]);
         });
@@ -1240,6 +1242,9 @@ export class HomePage {
         this.checkEmptyList();
     }
     removeTestingStores() {
+
+        console.log(this.processedStoreList);
+        
         if (this.processedStoreList.length>0) {
             let index = this.processedStoreList.map((s) => {
                 return s.id;
