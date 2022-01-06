@@ -123,6 +123,7 @@ export class Store {
   automaticTableAssignment?: boolean;
   notShowPriceBooking?: boolean;
   description?: string;
+  testingStore?: boolean
 
   constructor() {}
 }

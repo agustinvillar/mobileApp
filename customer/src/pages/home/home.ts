@@ -1241,22 +1241,11 @@ export class HomePage {
         }
         this.checkEmptyList();
     }
+    /**
+     * Hide Testing Stores
+     */
     removeTestingStores() {
-
-        console.log(this.processedStoreList);
-        
-        if (this.processedStoreList.length>0) {
-            let index = this.processedStoreList.map((s) => {
-                return s.id;
-            }).indexOf(TEST_MENOO_ID);
-            if (this.processedStoreList[index])
-                this.processedStoreList.splice(index, 1);
-            let index2 = this.processedStoreList.map((s) => {
-                return s.id;
-            }).indexOf(CHRIST_REST_ID);
-            if (this.processedStoreList[index2])
-                this.processedStoreList.splice(index2, 1);
-        }
+        this.processedStoreList = this.processedStoreList.filter(item=> item.testingStore ? false : item)
     }
     async sortStoresByDistance() {
         try {
