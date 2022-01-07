@@ -161,6 +161,7 @@ import { UserCreditsProvider } from '../providers/userCredits/userCredits';
 import { CreditPage } from '../pages/credit/credit';
 import { ModalSelectDatePage } from '../pages/modal-select-date/modal-select-date';
 import { StorageProvider } from '../providers/storage/storage';
+import { ErrorNetworkPage } from '../pages/error-network/error-network';
 
 
 @NgModule({
@@ -238,7 +239,8 @@ import { StorageProvider } from '../providers/storage/storage';
     PromoStoresPage,
     SelectLocationPage,
     PaymentResultPage,
-    CreditPage
+    CreditPage,
+    ErrorNetworkPage
   ],
   imports: [
     HttpModule,
@@ -346,7 +348,8 @@ import { StorageProvider } from '../providers/storage/storage';
     PromoStoresPage,
     SelectLocationPage,
     PaymentResultPage,
-    CreditPage
+    CreditPage,
+    ErrorNetworkPage
   ],
   providers: [
     LocationAccuracy,

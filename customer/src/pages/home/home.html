@@ -35,7 +35,7 @@
             </ion-col>
          </ion-row>
          <div class="filters-container" *ngIf="processedStoreList && processedStoreList.length>0">
-            <ion-row>
+            <ion-row *ngIf="loader">
                <ion-col class="link">
                   <span (tap)="showCategoriesFilters()"> buscar por categoría </span>
                </ion-col>

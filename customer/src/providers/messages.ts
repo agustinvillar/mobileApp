@@ -33,3 +33,12 @@ export const ORDER_CREATED_TEXT_1='Podrás ver los cambios de estado de tu pedid
 export const ORDER_CREATED_TEXT_2='Te enviaremos notificaciones cuando se actualice el estado.';
 export const ORDER_CREATED_TEXT_3='Recuerda que siempre puedes pedir asistencia a un mozo.';
 export const SUCCESS_DISCOUNT='¡Disfruta tu descuento!';
+
+export const UNVERIFIED_USER='Usuario sin verificar';
+export const RESEND_EMAIL ='Reenviar email';
+export const WANT_TO_CHECK_USER='¿Desea volver a verificar?';
+export const NOT_AVAILABLE_MENOO ='Menoo no disponible';
+
+export const TITLE_ERROR_SERVER='Oops!';
+export const TEXT_ERROR_SERVER='No se ha podido establecer conexión con el servidor';
+export const TEXT_BTN_RELOAD='Volver a cargar';
