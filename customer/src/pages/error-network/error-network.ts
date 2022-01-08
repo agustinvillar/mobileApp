@@ -34,6 +34,18 @@ export class ErrorNetworkPage {
   readonly TEXT_BTN_RELOAD = TEXT_BTN_RELOAD;
   user: User;
   interval: any;
+
+  /**
+   * initialize constructor
+   * @param navCtrl 
+   * @param navParams 
+   * @param userProvider 
+   * @param tableProvider 
+   * @param swalProvider 
+   * @param storeProvider 
+   * @param loadingProvider 
+   * @param events 
+   */
   constructor(
       public navCtrl: NavController,
       public navParams: NavParams,
@@ -62,6 +74,10 @@ export class ErrorNetworkPage {
   reload() {
       window.location.reload();
   }
+
+  /**
+   * Check if table open and set root screen
+   */
   checkTableOpeningFamily() {
       this.tableProvider.tableOpeningFamilySubject.subscribe((res) => {
           if (res) {
