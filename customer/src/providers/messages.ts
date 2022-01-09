@@ -40,5 +40,5 @@ export const WANT_TO_CHECK_USER='¿Desea volver a verificar?';
 export const NOT_AVAILABLE_MENOO ='Menoo no disponible';
 
 export const TITLE_ERROR_SERVER='Oops!';
-export const TEXT_ERROR_SERVER='No se ha podido establecer conexión con el servidor';
+export const TEXT_ERROR_SERVER='No se ha podido establecer conexión con el servidor, intente más tarde.';
 export const TEXT_EXIT_APP='Cerrar';
