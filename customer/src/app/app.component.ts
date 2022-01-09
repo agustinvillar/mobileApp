@@ -12,6 +12,7 @@ import { FcmProvider } from '../providers/fcm/fcm';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
+import { Storage } from '@ionic/storage';
 import {
   NativeGeocoder,
   NativeGeocoderReverseResult,
@@ -212,7 +213,8 @@ export class MyApp {
       public srIntegrationProvider: SRIntegrationProvider,
       public device: Device,
       public itemProvider: ItemProvider,
-      public paymentProvider: PaymentProvider
+      public paymentProvider: PaymentProvider,
+      public storage: Storage
   ) {
       this.platform.ready().then(() => {
           this.msgProvider.initializeFirebase();
@@ -299,9 +301,7 @@ export class MyApp {
               type: 'MainFlow user:logout event',
           };
           this.logProvider.addError(error);
-          if(!this.user){
-            this.logout();
-          }
+          this.logout();
       });
       this.events.subscribe('user:oAuthLogin', (inLoginProcess) => {
           if (inLoginProcess) {
@@ -1049,6 +1049,7 @@ export class MyApp {
   // logout
   async logout() {
       await this.userProvider.logout();
+      this.storage.remove('token');
       this.loadingProvider.dismiss();
       this.userProvider.setCurrentUser(null);
       this.user = null;

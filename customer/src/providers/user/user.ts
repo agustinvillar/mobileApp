@@ -7,6 +7,7 @@ import {
     BOOKING_PROXIMITY_MAX_LIMIT,
     BOOKING_ORDER_CANCEL_LIMIT,
     GOOGLE_WEB_CLIENT_ID,
+    TIMEOUT_SESION_EXPIRED,
 } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -129,15 +130,25 @@ export class UserProvider {
     }
     async logoutDotNet() {
         this.events.subscribe('LogoutDotNet', () => {
-            this.logout().then(()=>{
-                if (!this.isRegistering) {
-                    this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
-                    let timeout=setTimeout(()=>{
+            this.storage.ready().then(() => {
+                this.storage.get("token").then((token) => {
+                    if(token){
+                    
+                        this.logout().then(() => {
+                            if (!this.isRegistering) {
+                                this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
+                                let timeout = setTimeout(() => {
+                                    this.events.publish('user:logout');
+                                    clearTimeout(timeout);
+                                }, TIMEOUT_SESION_EXPIRED);
+                            }
+                            this.hideLoader();
+                        });
+
+                    }else{
                         this.events.publish('user:logout');
-                        clearTimeout(timeout);
-                    },2000);
-                }
-                this.hideLoader();
+                    }
+                });
             });
         });
     }

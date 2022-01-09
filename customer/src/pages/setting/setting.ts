@@ -342,6 +342,7 @@ export class SettingPage {
     if (!swal.value) return;
 
     this.loadingProvider.present();
+    this.userProvider.logout();
     this.storage.clearItem(Locals.CREDIT_CARDS);
     this.events.publish('user:logout');
   }

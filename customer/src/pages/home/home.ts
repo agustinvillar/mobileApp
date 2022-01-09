@@ -1220,6 +1220,8 @@ export class HomePage {
             await this.sortStoresByDistance();
         }
         this.processedStoreList = this.filteredStoreList;
+        this.removeTestingStores();
+        this.checkEmptyList();
         /**
          * Filter by zona Take Away
          */
@@ -1229,23 +1231,21 @@ export class HomePage {
                     this.getStoresFilter();
                     await this.sortStoresByDistance();
                     this.processedStoreList = this.filteredStoreList;
+                    this.removeTestingStores();
                 } else {
                     clearInterval(interval);
                 }
             }, INTERVAL_GEOLOCATION);
         }
-        if (this.user && !this.user.menooUser) {
-            this.removeTestingStores();
-        } else if (!this.user) {
-            this.removeTestingStores();
-        }
-        this.checkEmptyList();
     }
     /**
      * Hide Testing Stores
      */
     removeTestingStores() {
-        this.processedStoreList = this.processedStoreList.filter(item=> item.testingStore ? false : item)
+        if(!this.user || (this.user && !this.user.menooUser)){
+            this.processedStoreList = this.processedStoreList.filter(item=> item.testingStore ? false : item)
+        }
+        
     }
     async sortStoresByDistance() {
         try {
