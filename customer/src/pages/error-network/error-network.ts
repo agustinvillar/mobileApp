@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { Events, NavController, NavParams } from 'ionic-angular';
 import { User } from '../../models/user';
 import { EMPTY_LIST_IMG, INTERVAL_ERROR_CONNECTION } from '../../providers/constants';
-import { TEXT_BTN_RELOAD, TEXT_ERROR_SERVER, TITLE_ERROR_SERVER } from '../../providers/messages';
+import { TEXT_EXIT_APP, TEXT_ERROR_SERVER, TITLE_ERROR_SERVER } from '../../providers/messages';
 import { UserProvider } from '../../providers/user/user';
 import { TableProvider } from '../../providers/table/table';
 import { SwalProvider } from '../../providers/swal/swal';
@@ -14,6 +14,7 @@ import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { CloseTableCheckoutPage } from '../closeTableCheckout/closeTableCheckout';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
+import { Platform } from 'ionic-angular/platform/platform';
 
 
 /**
@@ -31,12 +32,13 @@ export class ErrorNetworkPage {
   readonly EMPTY_LIST_IMG = EMPTY_LIST_IMG;
   readonly TITLE_ERROR_SERVER = TITLE_ERROR_SERVER;
   readonly TEXT_ERROR_SERVER = TEXT_ERROR_SERVER;
-  readonly TEXT_BTN_RELOAD = TEXT_BTN_RELOAD;
+  readonly TEXT_EXIT_APP = TEXT_EXIT_APP;
   user: User;
   interval: any;
 
   /**
    * initialize constructor
+   * @param platform 
    * @param navCtrl 
    * @param navParams 
    * @param userProvider 
@@ -47,6 +49,7 @@ export class ErrorNetworkPage {
    * @param events 
    */
   constructor(
+      public platform: Platform,
       public navCtrl: NavController,
       public navParams: NavParams,
       public userProvider: UserProvider,
@@ -69,10 +72,10 @@ export class ErrorNetworkPage {
       }, INTERVAL_ERROR_CONNECTION);
   }
   /**
-   * Reload page
+   * Exit App
    */
-  reload() {
-      window.location.reload();
+  exitApp() {
+      this.platform.exitApp();
   }
 
   /**

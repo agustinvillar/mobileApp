@@ -41,4 +41,4 @@ export const NOT_AVAILABLE_MENOO ='Menoo no disponible';
 
 export const TITLE_ERROR_SERVER='Oops!';
 export const TEXT_ERROR_SERVER='No se ha podido establecer conexión con el servidor';
-export const TEXT_BTN_RELOAD='Volver a cargar';
+export const TEXT_EXIT_APP='Cerrar';

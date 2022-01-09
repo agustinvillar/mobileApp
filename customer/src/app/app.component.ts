@@ -299,7 +299,9 @@ export class MyApp {
               type: 'MainFlow user:logout event',
           };
           this.logProvider.addError(error);
-          this.logout();
+          if(!this.user){
+            this.logout();
+          }
       });
       this.events.subscribe('user:oAuthLogin', (inLoginProcess) => {
           if (inLoginProcess) {
@@ -357,7 +359,9 @@ export class MyApp {
                       type: 'MainFlow tryToAuthenticate error',
                   };
                   this.logProvider.addError(error);
-                  await this.logout();
+                  if(!authData){
+                    await this.logout();
+                  }
                   this.hideSplashAnimation();
               }
           } else {
@@ -548,7 +552,9 @@ export class MyApp {
           type: 'MainFlow verifyuser logout',
       };
       this.logProvider.addError(error);
-      this.logout();
+      if(!authData){
+        this.logout();
+      }
   }
   isMorose(user: User) {
       if (!user.morose && (!user.bookingDebt || user.bookingDebt.length == 0))
