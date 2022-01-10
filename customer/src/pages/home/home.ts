@@ -1236,6 +1236,8 @@ export class HomePage {
                     clearInterval(interval);
                 }
             }, INTERVAL_GEOLOCATION);
+        }else{
+            clearInterval(interval);
         }
     }
     /**
