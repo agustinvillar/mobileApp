@@ -69,4 +69,16 @@ export class StoresListComponent {
       }
     }
   }
+  /**
+   * Validate if the restaurant has more than one discount available
+   * @param store 
+   * @returns 
+   */
+  checkTwoDiscounts(store: Store){
+    if( (store.highestDiscount && store.highestDiscount.discountPercent > 0) &&
+      ( (store.activeCoupon && store.activeCoupon.showApp) || store.activePromotion )){
+        return true;
+      }
+    return false;
+  }
 }
