@@ -23,6 +23,7 @@ import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogEvents, Views } from '../../providers/enums';
+import { GO_BACK, OPEN_TABLE, TEXT_OPEN_TABLE, TITLE_OPEN_TABLE } from '../../providers/messages';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
@@ -61,6 +62,7 @@ export class LandingPage {
     this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
       this.lists = lists;
     });
+    console.log(this.lists);
   }
 
   async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
@@ -135,13 +137,13 @@ export class LandingPage {
         this.blockBook = true;
         setTimeout(() => {
           this.swalProvider.showGeneric({
-            title: `reserva próxima`,
-            lines: [`¿deseas abrir una mesa?`],
+            title: TITLE_OPEN_TABLE,
+            lines: [TEXT_OPEN_TABLE],
             type: 'info',
             options: {
               'showCancelButton': true,
-              'confirmButtonText': 'Abrir mesa',
-              'cancelButtonText': 'Volver'
+              'confirmButtonText': OPEN_TABLE,
+              'cancelButtonText': GO_BACK
             }
           }).then(swal => {
             if (swal.value) {

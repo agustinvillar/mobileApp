@@ -21,8 +21,8 @@ export const OUR_RECOMMENDATIONS='Nuestras recomendaciones';
 export const SEARCH_PLACEHORDER='chivito, mandala, bar, celíacos';
 export const QUESTION_EXIT_MARKET='¿Está seguro que desea salir del mercado?';
 export const TEXT_EXIT_MARKET='Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente.';
-export const TO_ACCEPT='aceptar';
-export const GO_BACK='volver';
+export const TO_ACCEPT='Aceptar';
+export const GO_BACK='Volver';
 export const SUGGESTIONS='Sugerencias del restaurante:';
 export const SEARCH_DHISH='Busca por plato o por categoría';
 
@@ -42,3 +42,10 @@ export const NOT_AVAILABLE_MENOO ='Menoo no disponible';
 export const TITLE_ERROR_SERVER='Oops!';
 export const TEXT_ERROR_SERVER='No se ha podido establecer conexión con el servidor, intente más tarde.';
 export const TEXT_EXIT_APP='Cerrar';
+
+
+export const TITLE_OPEN_TABLE='Reserva próxima';
+export const TEXT_OPEN_TABLE = '¿deseas abrir una mesa?'
+export const OPEN_TABLE ='Abrir mesa';
+export const TEXT_TA = 'Tienes un Take Away para retirar a la hora:';
+export const INTO ='en';

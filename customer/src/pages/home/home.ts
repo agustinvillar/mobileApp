@@ -35,7 +35,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, TEST_MENOO_ID, CHRIST_REST_ID, NOT_SHOW_STORE_BEYOND, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, TEST_MENOO_ID, CHRIST_REST_ID, NOT_SHOW_STORE_BEYOND, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE, WHITE, ORANGE } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';
@@ -53,7 +53,12 @@ import {
     QUESTION_EXIT_MARKET,
     TEXT_EXIT_MARKET,
     TO_ACCEPT,
-    GO_BACK
+    GO_BACK,
+    TITLE_OPEN_TABLE,
+    TEXT_OPEN_TABLE,
+    OPEN_TABLE,
+    TEXT_TA,
+    INTO
 } from '../../providers/messages'
 
 @Component({
@@ -810,13 +815,13 @@ export class HomePage {
         });
     }
     orderByCloser() {
-        this.ClosefilterButtonColor = "#ffffff";
-        this.ClosefilterButtonTextColor = "#ffa07a";
+        this.ClosefilterButtonColor = WHITE;
+        this.ClosefilterButtonTextColor = ORANGE;
         this.orderByDistance();
     }
     orderByRating() {
-        this.StarfilterButtonColor = "#ffffff";
-        this.StarfilterButtonTextColor = "#ffa07a";
+        this.StarfilterButtonColor = WHITE;
+        this.StarfilterButtonTextColor = ORANGE;
         this.filteredStoreList.sort(function(a, b) {
             if (a.rating>b.rating) {
                 return -1
@@ -828,8 +833,8 @@ export class HomePage {
         });
     }
     onlyOpen() {
-        this.OpenfilterButtonColor = "#ffffff";
-        this.OpenfilterButtonTextColor = "#ffa07a";
+        this.OpenfilterButtonColor = WHITE;
+        this.OpenfilterButtonTextColor = ORANGE;
         this.filteredStoreList = this.filteredStoreList.filter((store) => {
             return (this.getIfOpen(store));
         });
@@ -970,36 +975,36 @@ export class HomePage {
         return false;
     }
     onlyAvailable() {
-        this.AvailablefilterButtonColor = "#ffffff";
-        this.AvailablefilterButtonTextColor = "#ffa07a";
+        this.AvailablefilterButtonColor = WHITE;
+        this.AvailablefilterButtonTextColor = ORANGE;
         this.filteredStoreList = this.filteredStoreList.filter((store) => {
             return this.getIfOpen(store);
         });
     }
     onlyTakeAway() {
-        this.TAfilterButtonColor = "#ffffff";
-        this.TAfilterButtonTextColor = "#ffa07a";
+        this.TAfilterButtonColor = WHITE;
+        this.TAfilterButtonTextColor = ORANGE;
         this.filteredStoreList = this.filteredStoreList.filter((store) => {
             return (store.isTakeAway);
         });
     }
     OrderByCeliac() {
-        this.celiacfilterButtonColor = "#ffffff";
-        this.celiacfilterButtonTextColor = "#ffa07a";
+        this.celiacfilterButtonColor = WHITE;
+        this.celiacfilterButtonTextColor = ORANGE;
         this.filteredStoreList = this.filteredStoreList.filter((store) => {
             return (store.isCeliac);
         });
     }
     OrderByHypertense() {
-        this.hypertensefilterButtonColor = "#ffffff";
-        this.hypertensefilterButtonTextColor = "#ffa07a";
+        this.hypertensefilterButtonColor = WHITE;
+        this.hypertensefilterButtonTextColor = ORANGE;
         this.filteredStoreList = this.filteredStoreList.filter((store) => {
             return (store.isHyperTense);
         });
     }
     OrderByPromotion() {
-        this.promotionfilterButtonColor = "#ffffff";
-        this.promotionfilterButtonTextColor = "#ffa07a";
+        this.promotionfilterButtonColor = WHITE;
+        this.promotionfilterButtonTextColor = ORANGE;
         this.filteredStoreList = this.filteredStoreList.filter((store) => {
             if (store.hasActivePromotions) {
                 for (let i = 0; i<store.promotions.length; i++) {
@@ -1016,8 +1021,8 @@ export class HomePage {
         });
     }
     OrderByDiabetic() {
-        this.diabeticfilterButtonColor = "#ffffff";
-        this.diabeticfilterButtonTextColor = "#ffa07a";
+        this.diabeticfilterButtonColor = WHITE;
+        this.diabeticfilterButtonTextColor = ORANGE;
         this.filteredStoreList = this.filteredStoreList.filter((store) => {
             return (store.isDiabetic);
         });
@@ -1320,12 +1325,12 @@ export class HomePage {
         this.hypertensefilterButtonTextColor = '#ffffff';
         this.restaurantfilterButtonColor = '#ffa07a';
         this.restaurantfilterButtonTextColor = '#ffffff';
-        this.OpenfilterButtonColor = "#ffa07a";
-        this.OpenfilterButtonTextColor = "#ffffff";
-        this.AvailablefilterButtonColor = "#ffa07a";
-        this.AvailablefilterButtonTextColor = "#ffffff";
-        this.promotionfilterButtonColor = "#ffa07a";
-        this.promotionfilterButtonTextColor = "#ffffff";
+        this.OpenfilterButtonColor = ORANGE;
+        this.OpenfilterButtonTextColor = WHITE;
+        this.AvailablefilterButtonColor = ORANGE;
+        this.AvailablefilterButtonTextColor = WHITE;
+        this.promotionfilterButtonColor = ORANGE;
+        this.promotionfilterButtonTextColor = WHITE;
     }
     getCurrentOrder() {
         if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
@@ -1371,10 +1376,7 @@ export class HomePage {
             }
             if (this.currentTA[i].status == "servido" || this.currentTA[i].status == "aceptado") {
                 if (tahourretdf<15 && tahourretdf>0 && this.daynow == this.tanow) {
-                    this.swalProvider.showInfo(
-                        "Tienes un Take Away para retirar a la hora: " + this.currentTA[i].takeAwayHour +
-                        "en '" + this.currentTA[i].store.name + "'.",
-                        'warning'
+                    this.swalProvider.showInfo(`${TEXT_TA} ${this.currentTA[i].takeAwayHour} ${INTO} ${this.currentTA[i].store.name} .`,'warning'
                     );
                 }
             }
@@ -1393,13 +1395,13 @@ export class HomePage {
                 this.blockBook = true;
                 setTimeout(() => {
                     this.swalProvider.showGeneric({
-                        title: `reserva próxima`,
-                        lines: [`¿deseas abrir una mesa?`],
+                        title: TITLE_OPEN_TABLE,
+                        lines: [TEXT_OPEN_TABLE],
                         type: 'info',
                         options: {
                             'showCancelButton': true,
-                            'confirmButtonText': 'abrir mesa',
-                            'cancelButtonText': 'volver'
+                            'confirmButtonText': OPEN_TABLE,
+                            'cancelButtonText': GO_BACK
                         }
                     }).then(swal => {
                         if (swal.value) {

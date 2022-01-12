@@ -433,7 +433,6 @@ export class AboutPage {
                       }
                   }
                   this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
-                  console.log(this.filteredMenu)
                   if (!loadedItems) this.loadTraditionalMenu();
                   this.menu.length == 0 ?
                       await this.loadTraditionalMenu() :
@@ -557,7 +556,6 @@ export class AboutPage {
       }
       this.prevMenu = this.filteredMenu;
       this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
-      console.log(this.filteredMenu)
       this.cartProvider.refreshCart();
       this.loadingProvider.dismiss();
   }
