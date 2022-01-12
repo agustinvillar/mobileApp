@@ -3,14 +3,14 @@ page-qrScanner {
         overflow-y: hidden!important;
     }
     ion-header {
-        background-color: #fff;
+        background-color: color($colors, white);
         .toolbar-title {
             color: color($colors, primary) !important;
         }
     }
     ion-content {
         .ion-col-1 {
-            background-color: #fff;
+            background-color: color($colors, white);
             padding: 2vw 23vw 0px 12vw;
             p {
                 font-family: 'Poppins-Regular';
@@ -25,7 +25,7 @@ page-qrScanner {
             }
         }
         .ion-col-2 {
-            background-color: #fff;
+            background-color: color($colors, white);
             padding: 0px 12vw 0px 12vw;
             min-height: 80vw;
             p {
@@ -53,7 +53,7 @@ page-qrScanner {
         .side-col {
             flex-grow: unset;
             padding: 5%;
-            background-color: #fff;
+            background-color: color($colors, white);
         }
         .bottom-row {
             flex: 1;

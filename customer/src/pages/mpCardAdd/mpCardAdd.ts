@@ -289,8 +289,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
       });
     } else {      
-      const statusCode = response.cause.map((data) => data.code);
-      this.paymentProvider.getApiMessages(statusCode).then(resp => {
+      this.paymentProvider.getApiMessages(response.cause.map((data) => data.code)).then(resp => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(resp.join("<br>"), 'error');
         /**

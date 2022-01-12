@@ -2,17 +2,17 @@ page-cart,
 .cart {
     .item-md {
         padding: 0px!important;
-        background-color: #fff!important;
+        background-color: color($colors,white)!important;
         border-radius: 0px!important;
     }
     .card {
-        border-radius: 0px !important;
-        margin-bottom: 0px!important;
+        border-radius: 0px;
+        margin-bottom: 0px;
     }
     .link {
         font-size: 12px;
         font-weight: 600;
-        color: #FF580A;
+        color: color($colors, primary);
         padding-left: 7vw;
         background: transparent;
         padding-bottom: 8px;
@@ -56,7 +56,7 @@ page-cart,
         overflow: hidden;
         height: auto;
         word-wrap: break-word;
-        color: #9B9B9B;
+        color: color($colors,tertiaryGray);
     }
     .quantity {
         font-family: 'Poppins-Regular';
@@ -87,7 +87,7 @@ page-cart,
         letter-spacing: 0px;
         text-align: right;
         margin-right: 4px;
-        color: #9B9B9B;
+        color: color($colors,tertiaryGray);
         text-decoration: line-through;
     }
     .p-left {
@@ -109,10 +109,10 @@ page-cart,
         border-bottom: none!important;
     }
     .items {
-        padding-right: 0px!important;
+        padding-right: 0px;
     }
     .btop {
-        border-top: 1.5px solid #E3E3E3 !important
+        border-top: 1.5px solid color($colors,primaryWhite)
     }
     .detail ion-icon {
         display: inline-block;
@@ -122,7 +122,7 @@ page-cart,
     .divider {
         width: 100vw;
         height: 6px;
-        background: #F6F6F6;
+        background: color($colors, secundaryWhite);
         margin-left: -6.1vw;
     }
     .total {
@@ -135,15 +135,15 @@ page-cart,
         text-align: right;
     }
     .button-outline-md {
-        border-width: 2px !important;
-        padding: 6vw !important;
+        border-width: 2px;
+        padding: 6vw;
         font-family: 'Poppins-SemiBold';
     }
     .row-total {
-        border-top: 1.5px dashed #979797;
+        border-top: 1.5px dashed color($colors,tertiaryGray);
         padding: 1rem 0;
     }
     .npbtom {
-        padding-bottom: 0px!important;
+        padding-bottom: 0px;
     }
 }

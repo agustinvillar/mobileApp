@@ -40,7 +40,7 @@ page-login,
                 color: color($colors, black);
                 border-color: color($colors, black);
                 background-color: white;
-                border: 1.5px solid #000000;
+                border: 1.5px solid color($colors, black);
                 font-size: 18px;
                 font-weight: 600;
                 margin: 0;
@@ -63,11 +63,11 @@ page-login,
             .signUp-button {
                 color: white;
                 border: none;
-                background-color: #FF580A;
+                background-color: color($colors, primary);
             }
             .signIn-button {
-                color: #FF580A;
-                border: 1px solid #FF580A;
+                color: color($colors, primary);
+                border: 1px solid color($colors, primary);
                 background-color: white;
             }
             .link-invite {
@@ -75,8 +75,8 @@ page-login,
                 font-weight: 500;
                 font-size: 11px;
                 line-height: 16px;
-                color: #000000;
-                border-bottom: 1px solid #00000050;
+                color: color($colors, black);
+                border-bottom: 1px solid color($colors, black);
                 opacity: 0.5;
                 padding-bottom: 3px;
             }
@@ -84,7 +84,7 @@ page-login,
                 margin: 2rem 0;
                 .separator {
                     margin: 0 0.6rem;
-                    background-color: #000000;
+                    background-color: color($colors, black);
                     width: 1px;
                     height: 2rem;
                 }

@@ -68,7 +68,7 @@ storeslist {
                           font-size: 12px;
                           font-weight: 600;
                           display: flex;
-                          color: #ff580a;
+                          color: color($colors, primary);
                           margin-bottom: 0.6rem;
                       }
                       .store-discount-2 {
@@ -76,9 +76,9 @@ storeslist {
                         font-size: 12px;
                         font-weight: 600;
                         display: flex;
-                        background-color: #ffd500;
+                        background-color: color($colors, yellow);
                         border-radius: 3rem;
-                        color: #ff580a;
+                        color: color($colors, primary);
                         text-align: center;
                         width: fit-content;
                     }

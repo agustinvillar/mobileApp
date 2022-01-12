@@ -35,7 +35,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, TEST_MENOO_ID, CHRIST_REST_ID, NOT_SHOW_STORE_BEYOND, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE, WHITE, ORANGE } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, NOT_SHOW_STORE_BEYOND, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE, WHITE, ORANGE } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { RestoMenu } from '../../models/restoMenu';

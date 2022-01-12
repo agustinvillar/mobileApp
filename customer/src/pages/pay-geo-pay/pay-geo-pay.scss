@@ -25,7 +25,7 @@ page-pay-geo-pay {
         font-style: normal;
         font-weight: 500;
         line-height: 14px;
-        color: #000;
+        color: color($colors, black);
     }
     h2 {
         font-family: 'Poppins-Regular';
@@ -33,7 +33,7 @@ page-pay-geo-pay {
         font-style: normal;
         font-weight: 600;
         line-height: 27px;
-        color: #FF580A
+        color: color($colors, primary)
     }
     .text-payment {
         width: 100%;

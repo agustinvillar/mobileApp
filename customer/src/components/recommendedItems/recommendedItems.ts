@@ -7,6 +7,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { UserProvider } from '../../providers/user/user';
 import { StoreProvider } from '../../providers/store/store';
 import { CategoryProvider } from '../../providers/category/category';
+import { User } from '../../models/user';
 
 @Component({
   selector: 'recommendedItems',
@@ -32,6 +33,7 @@ export class RecommendedItemsComponent {
       showSkeleton: false,
     };
   public loader: boolean = false;
+  public user: User;
   @Output() recommendedLoaded = new EventEmitter<Boolean>(false);
   recommendedItems: Array<Item> = [];
   constructor(
@@ -44,7 +46,7 @@ export class RecommendedItemsComponent {
 
 
   ngOnInit() {
- 
+    this.user = this.userProvider.getCurrentUser();
     if (this.stores.length > 0) {
       let interval = setTimeout(async () => {
         await this.loadRecommended();
@@ -70,12 +72,10 @@ export class RecommendedItemsComponent {
    * @returns 
    */
   async loadAllRestaurants() {
-    const user = this.userProvider.getCurrentUser();
-    if (user && user.menooUser) {
-
+    if (this.user && this.user.menooUser) {
       return await this.itemProvider.getHomeRecommended(
         this.userProvider.getNavigation(),
-        Boolean(user.menooUser)
+        Boolean(this.user.menooUser)
       );
 
     } else {

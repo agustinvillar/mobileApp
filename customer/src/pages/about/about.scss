@@ -130,17 +130,17 @@ page-about {
           .categoryExtended {
               border: 1px #e0e0e0 solid;
               background-color: none;
-              color: #575757 !important;
+              color: color($colors, primaryGray)!important;
           }
           .categoryCollapsed {
               border: 1px #ffe7dc solid;
               background-color: #ffeee7;
-              color: #ff580a;
+              color: color($colors, primary);
           }
           .itemTitleSimplemenu {
               border: 1px #e0e0e0 solid;
               background-color: none;
-              color: #ff580a;
+              color: color($colors, primary);
           }
           .genericTitle {
               border-radius: 10px;
@@ -315,7 +315,7 @@ page-about {
       }
   }
   ion-chip .label {
-      color: #ff580a !important;
+      color: color($colors, primary) !important;
       font-size: 11px;
   }
   .promo {

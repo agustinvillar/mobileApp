@@ -18,7 +18,7 @@ export class UserCreditsProvider {
      */
     async getUserCredits(): Promise<Credits> {
         return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/UserCredit/History?email=' + this.user.getEmail();
+            let url = API_URL + 'api/UserCredit/History?email=' + this.user.getEmail();
              const options = {
                 headers: new HttpHeaders().append('Authorization', token)
             };

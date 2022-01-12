@@ -12,7 +12,7 @@ page-payTACheckout {
     h6 {
         font-family: 'Poppins-Regular';
         font-size: 10.5px;
-        color: #AEAEAE;
+        color: color($colors, grayFour);
         font-style: normal;
         font-weight: normal;
         margin-top: 0px;
@@ -31,8 +31,8 @@ page-payTACheckout {
     .link {
         font-size: 12px;
         font-weight: 600;
-        color: #FF580A;
-        text-transform: lowercase!important;
+        color: color($colors, primary);
+        text-transform: lowercase;
     }
     .card {
         border-radius: 0px!important;
@@ -120,7 +120,7 @@ page-payTACheckout {
         overflow: hidden;
         height: auto;
         word-wrap: break-word;
-        color: #9B9B9B;
+        color: color($colors,tertiaryGray);
     }
     .quantity {
         font-family: 'Poppins-Regular';
@@ -151,7 +151,7 @@ page-payTACheckout {
         letter-spacing: 0px;
         text-align: right;
         margin-right: 4px;
-        color: #9B9B9B;
+        color: color($colors,tertiaryGray);
         text-decoration: line-through;
     }
     .p-left {
@@ -174,7 +174,7 @@ page-payTACheckout {
         padding-bottom: 6px!important;
     }
     .btop {
-        border-top: 1.5px solid #E3E3E3 !important
+        border-top: 1.5px solid color($colors,primaryWhite)!important
     }
     .detail ion-icon {
         display: inline-block;
@@ -184,7 +184,7 @@ page-payTACheckout {
     .divider {
         width: 100vw;
         height: 6px;
-        background: #F6F6F6;
+        background: color($colors, secundaryWhite);
         margin-left: -6.1vw;
     }
     .button-outline-md {
@@ -218,7 +218,7 @@ page-payTACheckout {
         line-height: 20px;
         letter-spacing: 0px;
         text-align: left;
-        color: #FF580A;
+        color: color($colors, primary);
     }
     .title-credit {
         font-family: 'Poppins-SemiBold';
@@ -239,13 +239,13 @@ page-payTACheckout {
         letter-spacing: 0px;
         text-align: left;
         padding-top: 30px;
-        color: #ff580a;
+        color: color($colors, primary);
     }
     .details-div {
         margin-top: -2vw;
     }
     .dashed-divider {
-        border-top: 1.5px dashed #979797;
+        border-top: 1.5px dashed COLOR($colors, secundaryGray);
         margin: 0.4rem 0;
     }
     .img-check {
@@ -261,7 +261,7 @@ page-payTACheckout {
         float: right;
         font-size: 2rem;
         margin-right: 0px;
-        color: #ff580a;
+        color: color($colors, primary);
     }
     .m10{
         margin-left: 10px!important;
@@ -275,7 +275,7 @@ page-payTACheckout {
     .text-small{
         font-family: 'Poppins-Regular';
         font-size: 10.5px!important;
-        color: #AEAEAE;
+        color: color($colors, grayFour);
         font-style: normal;
         font-weight: normal;
         margin-bottom: 0px;

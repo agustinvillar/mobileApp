@@ -44,7 +44,7 @@ page-mpCardAdd {
 
       backface-visibility: hidden;
       // background: linear-gradient(135deg, #bd6772, #53223f);
-      background: linear-gradient(180deg, #d8d8d8 0%, #ffffff 144.23%);
+      background: linear-gradient(180deg, #d8d8d8 0%, color($colors,white)fff 144.23%);
       color: color($colors, black);
       font-family: Poppins;
       text-align: center;
@@ -145,7 +145,7 @@ page-mpCardAdd {
 
       .ccv {
         height: 36px;
-        background: #fff;
+        background: color($colors,white);
         width: 91%;
         border-radius: 5px;
         top: 60px;
@@ -153,13 +153,13 @@ page-mpCardAdd {
         right: 0;
         position: absolute;
         margin: 0 auto;
-        color: #000;
+        color: color($colors, black);
         text-align: right;
         padding: 10px;
 
         label {
           margin: -25px 0 14px;
-          color: #fff;
+          color: color($colors,white);
         }
       }
     }

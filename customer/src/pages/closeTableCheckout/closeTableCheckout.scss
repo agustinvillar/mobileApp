@@ -12,7 +12,7 @@ page-closeTableCheckout {
     h6 {
         font-family: 'Poppins-Regular';
         font-size: 10.5px;
-        color: #AEAEAE;
+        color: color($colors, grayFour);
         font-style: normal;
         font-weight: normal;
         margin-top: 4vw;
@@ -23,7 +23,7 @@ page-closeTableCheckout {
     h5 {
         font-family: 'Poppins-Regular';
         font-size: 11px;
-        color: #AEAEAE;
+        color: color($colors, grayFour);
         font-style: normal;
         font-weight: normal;
         margin-top: 1vw;
@@ -42,15 +42,15 @@ page-closeTableCheckout {
     .link {
         font-size: 12px;
         font-weight: 600;
-        color: #FF580A;
-        text-transform: lowercase!important;
+        color: color($colors, primary);
+        text-transform: lowercase;
     }
     .card {
         border-radius: 0px!important;
     }
     .item-md, .item-ios {
         padding: 0px!important;
-        background-color: #fff!important;
+        background-color: color($colors,white)!important;
         border-radius: 0px!important;
     }
     .label-md, .label-ios {
@@ -131,7 +131,7 @@ page-closeTableCheckout {
         overflow: hidden;
         height: auto;
         word-wrap: break-word;
-        color: #9B9B9B;
+        color: color($colors,tertiaryGray);
     }
     .quantity {
         font-family: 'Poppins-Regular';
@@ -162,7 +162,7 @@ page-closeTableCheckout {
         letter-spacing: 0px;
         text-align: right;
         margin-right: 4px;
-        color: #9B9B9B;
+        color: color($colors,tertiaryGray);
         text-decoration: line-through;
     }
     .p-left {
@@ -184,7 +184,7 @@ page-closeTableCheckout {
         padding-right: 0px!important;
     }
     .btop {
-        border-top: 1.5px solid #E3E3E3 !important
+        border-top: 1.5px solid color($colors,primaryWhite)!important
     }
     .detail ion-icon {
         display: inline-block;
@@ -194,7 +194,7 @@ page-closeTableCheckout {
     .divider {
         width: 100vw;
         height: 6px;
-        background: #F6F6F6;
+        background: color($colors, secundaryWhite);
         margin-left: -6.1vw;
     }
     .button-outline-md {
@@ -228,7 +228,7 @@ page-closeTableCheckout {
         line-height: 20px;
         letter-spacing: 0px;
         text-align: left;
-        color: #FF580A;
+        color: color($colors, primary);
     }
     .title-credit {
         font-family: 'Poppins-SemiBold';
@@ -249,7 +249,7 @@ page-closeTableCheckout {
         letter-spacing: 0px;
         text-align: left;
         padding-top: 30px;
-        color: #ff580a;
+        color: color($colors, primary);
     }
     .w44 {
         width: 104%;
@@ -273,9 +273,9 @@ page-closeTableCheckout {
     }
     .segment-md .segment-button.segment-activated,
     .segment-ios .segment-button.segment-activated {
-        border: 1.5px solid #ff580a!important;
-        background-color: #ff580a!important;
-        color: #fff!important;
+        border: 1.5px solid color($colors, primary)!important;
+        background-color: color($colors, primary)!important;
+        color: color($colors,white)!important;
     }
     .div-input-tip{
         margin-top: -5vw;
@@ -286,7 +286,7 @@ page-closeTableCheckout {
         }
     }
     .dashed-divider {
-        border-top: 1.5px dashed #979797;
+        border-top: 1.5px dashed COLOR($colors, secundaryGray);
         margin: 0.4rem 0;
     }
     .img-check {
@@ -302,7 +302,7 @@ page-closeTableCheckout {
         float: right;
         font-size: 2rem;
         margin-right: 0px;
-        color: #ff580a;
+        color: color($colors, primary);
     }
     .m10{
         margin-left: 10px!important;
@@ -310,7 +310,7 @@ page-closeTableCheckout {
     .text-small{
         font-family: 'Poppins-Regular';
         font-size: 10.5px!important;
-        color: #AEAEAE;
+        color: color($colors, grayFour);
         font-style: normal;
         font-weight: normal;
         margin-bottom: 0px;

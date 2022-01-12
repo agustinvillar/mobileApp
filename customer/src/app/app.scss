@@ -290,7 +290,7 @@ h2 {
     margin: 0.8rem 0;
 }
 h3 {
-    font-family: Poppins-Regular;
+    font-family: 'Poppins-Regular';
     font-size: 1.6rem;
     font-weight: 600;
     margin: 0.8rem 0;
@@ -1286,7 +1286,7 @@ ion-app.qrScannerPage .nav-decor {
 }
 .sw-content span {
     font-family: "Poppins-SemiBold" !important;
-    color: #ff580a;
+    color: color($colors, primary);
 }
 .swall-order .swal-img {
     margin-top: 1rem;

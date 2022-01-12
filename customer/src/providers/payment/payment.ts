@@ -33,7 +33,6 @@ import { OfferCupon } from '../../models/offerCupon';
 import { OrderProvider } from '../order/order';
 import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
-import { AnalyticsProvider } from '../analytics/analytics';
 import { BehaviorSubject } from 'rxjs';
 import { Events } from 'ionic-angular';
 

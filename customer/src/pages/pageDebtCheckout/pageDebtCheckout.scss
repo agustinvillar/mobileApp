@@ -20,14 +20,14 @@ page-DebtCheckout {
     .link {
         font-size: 12px;
         font-weight: 600;
-        color: #FF580A;
+        color: color($colors, primary);
     }
     .card {
         border-radius: 0px!important;
     }
     .item-md, .item-ios {
         padding: 0px!important;
-        background-color: #fff!important;
+        background-color: color($colors, white)!important;
         border-radius: 0px!important;
     }
     .label-md, .label-ios {
@@ -126,7 +126,7 @@ page-DebtCheckout {
         letter-spacing: 0px;
         text-align: right;
         margin-right: 4px;
-        color: #9B9B9B;
+        color: color($colors,tertiaryGray);
         text-decoration: line-through;
     }
     .p-left {
@@ -149,7 +149,7 @@ page-DebtCheckout {
         padding-bottom: 6px!important;
     }
     .btop {
-        border-top: 1.5px solid #E3E3E3 !important
+        border-top: 1.5px solid color($colors,primaryWhite) !important
     }
     .detail ion-icon {
         display: inline-block;
@@ -159,7 +159,7 @@ page-DebtCheckout {
     .divider {
         width: 99vw;
         height: 6px;
-        background: #F6F6F6;
+        background: color($colors, secundaryWhite);
         margin-left: -5vw;
     }
     .button-outline-md {
@@ -193,13 +193,13 @@ page-DebtCheckout {
         line-height: 20px;
         letter-spacing: 0px;
         text-align: left;
-        color: #FF580A;
+        color: color($colors, primary);
     }
     .details-div {
         margin-top: -2vw;
     }
     .dashed-divider {
-        border-top: 1.5px dashed #979797;
+        border-top: 1.5px dashed COLOR($colors, secundaryGray);
         margin: 0.4rem 0;
     }
 }
