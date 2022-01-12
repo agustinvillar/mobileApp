@@ -62,7 +62,6 @@ export class LandingPage {
     this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
       this.lists = lists;
     });
-    console.log(this.lists);
   }
 
   async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
