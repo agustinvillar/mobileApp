@@ -19,6 +19,7 @@ import { Card } from '../../models/card';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { CREDIT_CARD_ERROR, CREDIT_CARD_SAVE } from '../../providers/messages';
+import { LogEvents, Views } from '../../providers/enums';
 declare var Mercadopago: any;
 
 @Component({
@@ -58,6 +59,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.nav.pop();
       }
      })
+     this.analyticsProvider.trackPage(Views.MP_ADD_CARD);
     this.userProvider.getCurrent().subscribe(user => { this.user = user; });
 
     let onlyNumbers: RegExp = /^[0-9]+$/;
@@ -258,11 +260,9 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   }
 
   callback(msg: MessageEvent) {
-
     const response_ = JSON.parse(msg.data);
     const status = response_.status;
     const response = response_.response;
-
     if (response_.type != 'MP') return;
 
     window.removeEventListener('message', this.eventListener);
@@ -274,7 +274,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
           clearTimeout(timeout);
         }, 4000);
       }).catch(e => {
-        this.analyticsProvider.logEvent('err_MPSaveCard', 'MP_CARD_ADD');
+        this.analyticsProvider.logEvent(LogEvents.ERROR_ADD_CREDIT_CARD_MP);
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
@@ -288,10 +288,20 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.dispose();
         this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
       });
-    } else {
-      this.dispose();
-      this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
-    }
+    } else {      
+      this.paymentProvider.getApiMessages(response.cause.map((data) => data.code)).then(resp => {
+        this.loadingProvider.dismiss();
+        this.swalProvider.showInfo(resp.join("<br>"), 'error');
+        /**
+         * reset button form
+         */
+        this.eventListener = this.callback.bind(this);
+        window.addEventListener('message', this.eventListener);
+      }).catch(() => {
+        this.dispose();
+        this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
+      });      
+    } 
   }
 
   setPaymentMethodInfo(status, response) {

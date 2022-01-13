@@ -1,9 +1,9 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'TESTING';
+export let BUILD_TYPE = 'PRODUCTION';
 
 //VERSIONS CHANGES
-export const APP_VERSION = '1.7.2';
+export const APP_VERSION = '1.7.5';
 
 export const IMGS_FOLDER = 'assets/img';
 
@@ -25,7 +25,8 @@ export let PAYMENT_REJECTED_IMG = `${IMGS_FOLDER}/payments/payment_rejected.svg`
 export let PAYMENT_ACCEPTED_CASH_IMG = `${IMGS_FOLDER}/payments/payment_accepted_cash.svg`;
 export let PAYMENT_REJECTED_CASH_IMG = `${IMGS_FOLDER}/payments/payment_rejected_cash.svg`;
 export let PAYMENT_ACCEPTED_EMPTY_IMG = `${IMGS_FOLDER}/payments/payment_accepted_empty.svg`;
-export const CATEGORY_ROUTE = `../${IMGS_FOLDER}/categories/`;
+export const CATEGORY_ROUTE = `${IMGS_FOLDER}/categories/`;
+export const CREDIT_CARD_ROUTE = `${IMGS_FOLDER}/cards/`;
 
 export let RESIZED_IMG_FOLDER = 'resized';
 export let ITEM_DESCRIPTION_LENGTH = 45;
@@ -45,10 +46,14 @@ export const BOOKING_ORDER_CANCEL_LIMIT = 60;
 export const NEW_STORE_LABEL_DAYS = 15;
 export const TWENTY_FOUR = '24:00';
 export const INTERVAL_MINUTES = 15;
+export const INTERVAL_GEOLOCATION = 5000;
+export const TIMEOUT_LOADING_STORE = 100;
+export const TIMEOUT_SESION_EXPIRED = 2000;
+export const INTERVAL_ERROR_CONNECTION  = 1000;
 export const SIXTY_MINUTES = 60;
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
 export const KOMMUNICATE_API_KEY = 'Rae2FipEnRki8roNi8Skpvba9l5V3HtT';
-export const NOT_SHOW_STORE_BEYOND = 4; // 4 km
+export const NOT_SHOW_STORE_BEYOND = 5; // 5 km
 export const NOT_OPEN_TABLE_BEYOND = 0.1; // 100 mts
 export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;
@@ -70,6 +75,8 @@ export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
 export const TERMS_AND_CONDITIONS_URL ='https://help.menoo.com.uy/article/Terminos-y-Condiciones';
 export const PRIVACY_POLICY_URL ='https://help.menoo.com.uy/article/Pol%C3%ADtica-de-Privacidad';
 
+export const WHITE ="#ffffff";
+export const ORANGE ='#ffa07a';
 
 /**
  * API url
@@ -97,6 +104,7 @@ export let MOBILE_PAGE_TITLES = {
   SELECT_BOOKING_TITLE: 'Mis Reservas',
   ORDERS_TITLE: 'Historial de órdenes',
   OFFER_TITLE: 'Mis Cupones',
+  CREDIT_TITLE: 'Créditos menoo',
   HELP_TITLE: 'Preguntas frecuentes',
   CONTACT_TITLE: 'Contáctanos',
 };

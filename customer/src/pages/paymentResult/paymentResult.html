@@ -60,7 +60,7 @@
       <!-- payment rejected -->
       <ng-template #rejected>
         <p class="main-text" text-center>
-          ¡Pago rechazado! <br />Su pago fue denegado.
+          ¡Pago rechazado!
         </p>
 
         <ng-container
@@ -79,8 +79,7 @@
 
         <ng-template #card>
           <p class="secondary-text" text-center>
-            El banco asociado a su tarjeta <br />lo ha rechazado por algún
-            motivo.
+            {{errorPayment}}
           </p>
           <button (click)="dismiss()" ion-button block color="primary">
             probar con otra tarjeta

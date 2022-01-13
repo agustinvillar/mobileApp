@@ -1,5 +1,5 @@
-<div class="recommended-container">
-  <ng-container *ngIf="!recommendedItems || !recommendedItems.length; else showRecommended">
+<div class="recommended-container" *ngIf="recommendedItems">
+  <ng-container *ngIf="recommendedItems.length==0 && !loader">
     <ng-container *ngIf="options.showSkeleton">
       <ion-row *ngIf="options.mainTitle">
         <ion-col>
@@ -19,7 +19,7 @@
     </ng-container>
   </ng-container>
 
-  <ng-template #showRecommended>
+  <ng-container *ngIf="recommendedItems.length!=0">
     <ion-row *ngIf="options.mainTitle">
       <ion-col>
         <h2>{{ options.mainTitle }}</h2>
@@ -44,5 +44,5 @@
         </div>
       </ion-col>
     </ion-row>
-  </ng-template>
+  </ng-container>
 </div>

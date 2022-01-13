@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { GeneralPromotion, Store } from "../../models/store";
-import firebase from 'firebase';
+import firebase from 'firebase/app';
+import 'firebase/firestore';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { GeneralProvider } from '../API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
@@ -656,13 +657,17 @@ export class StoreProvider {
     }
   }
 
-  getActiveCoupon(store: Store): OfferCupon {
-    if (store.offerCupons) {
-      for (const coupon of store.offerCupons) {
-        if (this.offerCuponProvider.isActive(coupon) && !coupon.genericCoupon) return coupon;
-      }
-    }
-    return null;
+  getActiveCoupon(store: Store) {
+    return new Promise((resolve, reject) => {
+      this.offerCuponProvider.getStoreCoupons(store).then((coupons: OfferCupon[]) => {
+        if (coupons.length) {
+          for (const coupon of coupons) {
+            if (this.offerCuponProvider.isActive(coupon) && !coupon.genericCoupon) resolve(coupon);
+          }
+        }
+        return resolve(null);
+      });
+    });
   }
 
   hasPromo(promo: CategoryPromotions | GeneralPromotion, nav: number): boolean {

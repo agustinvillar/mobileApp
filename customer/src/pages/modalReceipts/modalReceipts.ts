@@ -9,6 +9,8 @@ import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { PricesProvider } from '../../providers/prices/prices';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 
 @Component({
@@ -23,9 +25,10 @@ export class ModalReceiptsPage {
   constructor(
     public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     public platform: Platform, public loadingProvider: LoadingProvider, public commonProvider:CommonCodeProvider,
-    public priceServ: PricesProvider
+    public priceServ: PricesProvider, public analyticsProvider: AnalyticsProvider
 
   ) {
+    this.analyticsProvider.trackPage(Views.DETAIL_RECEIPT);
     platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();

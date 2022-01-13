@@ -1,65 +1,75 @@
 page-help {
-  overflow-y: scroll;
-  -webkit-overflow-scrolling: touch;
-  ion-grid {
-    overflow-y: unset;
-    background-image: url('../assets/img/faq_img.svg');
-    background-size: cover;
-    background-repeat: no-repeat;
-    margin-top: 2.5vh !important;
-    height: 100%;
-
-    .questions-container {
-      background-color: color($colors, primary);
-      margin: 76% -6.15vw 0 -6.15vw;
-      padding: 0 6.15vw;
-
-      .question-row {
-        margin-bottom: 1.2rem;
-
-        h2 {
-          margin: 0;
-          font-family: Isidora;
-          font-size: 2rem;
-          font-weight: 600;
-          color: color($colors, white);
-        }
-        ion-icon {
-          font-size: 2.2rem;
-          color: color($colors, white);
-        }
-        p {
-          margin: 0;
-          font-size: 1.6rem;
-        }
-      }
-      .version {
-        margin: 5px 5px 15px 5px;
-        font-family: Poppins;
-        font-size: 1.5rem;
-        font-weight: 300;
-        color: color($colors, white);
-      }
-    }
-  }
-
-  @media (max-width: 320px) {
+    overflow-y: scroll;
+    -webkit-overflow-scrolling: touch;
     ion-grid {
-      .questions-container {
-        .question-row {
-          h2 {
-            font-size: 1.8rem;
-          }
-          p {
-            margin: 0;
-            font-size: 1.4rem;
-          }
+        overflow-y: unset;
+        background-image: url(../assets/img/faq.png);
+        background-position: 72.5vw -13vw;
+        background-size: 40vw;
+        background-repeat: no-repeat;
+        .questions-container {
+            padding: 0px;
+            h3 {
+                font-family: 'Isidora';
+                font-size: 2.6rem;
+                font-style: normal;
+                font-weight: 500;
+                line-height: 3rem;
+                margin: 3.5vw 0 7vw 0;
+                letter-spacing: 0px;
+                text-align: left;
+                color: color($colors, primary);
+            }
+            .question-row {
+                margin-bottom: 1rem;
+                padding-bottom: 1rem;
+                h2 {
+                    margin: 0;
+                    font-family: 'Poppins-SemiBold';
+                    font-size: 1.4rem;
+                    color: color($colors, black);
+                }
+                ion-icon {
+                    font-size: 2rem;
+                    color: color($colors, black);
+                    font-weight: bold;
+                }
+                p {
+                    margin: 0;
+                    font-family: 'Poppins-Regular';
+                    font-size: 1.3rem;
+                }
+            }
+            .version {
+                margin: 5px 5px 15px 5px;
+                font-family: 'Poppins-Regular';
+                font-size: 13px;
+                font-weight: 300;
+                color: color($colors,tertiaryGray);
+            }
         }
-      }
     }
-  }
-  .questDesc {
-    color: white;
-    white-space: break-spaces;
-  }
+    @media (max-width: 320px) {
+        ion-grid {
+            .questions-container {
+                .question-row {
+                    h2 {
+                        font-size: 1.8rem;
+                    }
+                    p {
+                        margin: 0;
+                        font-family: 'Poppins-Regular';
+                        font-size: 1.3rem;
+                    }
+                }
+            }
+        }
+    }
+    .questDesc {
+        color: color($colors, black);
+        white-space: break-spaces;
+    }
+    .border-b {
+        border-bottom: 1.5px solid color($colors,primaryWhite)!important;
+    }
 }

@@ -2,6 +2,7 @@ import { User } from "./user";
 import { TableOpening } from "./tableOpening";
 import { TakeAwayOpening } from "./takeAwayOpening";
 import { TableOpeningFamily } from "./tableOpeningFamily";
+import { DiscountType } from "../providers/API/model/PaymentForEmail";
 
 export class Payment {
   id?: string;
@@ -39,4 +40,5 @@ export class Payment {
 export class Discount {
   name: string;
   amount: number;
+  type: DiscountType
 }

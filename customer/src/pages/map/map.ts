@@ -8,6 +8,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LaunchNavigator, LaunchNavigatorOptions } from '@ionic-native/launch-navigator';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-map',
@@ -34,6 +35,7 @@ export class MapPage {
       this.platform.registerBackButtonAction(() =>{
         nav.pop();
       })
+      this.analyticsProvider.trackPage(Views.MAP);
       this.stores = this.navParams.get('stores');
       this.store = this.navParams.get('bookingStore');
       if (this.stores != undefined){
@@ -56,7 +58,7 @@ export class MapPage {
       this.initializeMap();
     }).catch((err) =>{
       console.error('map error', JSON.stringify(err));
-      this.analyticsProvider.logEvent('err_getCurrentPositionMap', 'MAP');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_GET_CURRENT_POSITION);
       this.events.publish('checkLocationEvent')
   });
   }

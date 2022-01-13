@@ -1,85 +1,144 @@
 page-login,
 .login {
-  ion-header {
-    ion-navbar {
-      ion-title {
-        .toolbar-title {
-          color: color($colors, primary);
-        }
-      }
+    .grid {
+        overflow-y: hidden!important;
     }
-  }
-
-  ion-content {
-    background-color: color($colors, white) !important;
-
-    ion-grid {
-      .img-row {
-        flex: 1;
-        padding: 10% 2% 5%;
-        height: 100%;
-        ion-col {
-          height: 100%;
-          ion-row {
-            height: 100%;
-            img {
-              height: 100%;
+    ion-header {
+        ion-navbar {
+            ion-title {
+                .toolbar-title {
+                    color: color($colors, primary);
+                }
             }
-          }
         }
-      }
     }
-
-    .footer-fixed {
-      padding: 0 10vw 2vh 10vw;
-
-      .continue-text {
-        font-size: 1.6rem;
-      }
-
-      .login-button {
-        text-transform: none;
-        color: color($colors, black);
-        border-color: color($colors, black);
-        background-color: white;
-        .button-inner {
-          justify-content: start;
+    ion-content {
+        background-color: color($colors, white) !important;
+        .img-row {
+            flex: none;
+            margin: 14vh 0 6vh 0;
+            ion-col {
+                ion-row {
+                    .main-img {
+                        width: 80%;
+                        margin-top: 4vh;
+                    }
+                    .logo {
+                        width: 100%;
+                        height: 13vw;
+                    }
+                }
+            }
         }
-        img {
-          width: 2.1rem;
+        .footer-fixed {
+            padding: 0 10vw 2vh 10vw;
+            .continue-text {
+                font-size: 1.6rem;
+            }
+            .login-button {
+                text-transform: none;
+                color: color($colors, black);
+                border-color: color($colors, black);
+                background-color: white;
+                border: 1.5px solid color($colors, black);
+                font-size: 18px;
+                font-weight: 600;
+                margin: 0;
+                margin-bottom: 12px;
+                .button-inner {
+                    justify-content: start;
+                }
+                img {
+                    width: 2.1rem;
+                }
+                ion-icon {
+                    font-size: 1.5em;
+                }
+            }
+            .facebook-button {
+                img {
+                    width: 2.3rem;
+                }
+            }
+            .signUp-button {
+                color: white;
+                border: none;
+                background-color: color($colors, primary);
+            }
+            .signIn-button {
+                color: color($colors, primary);
+                border: 1px solid color($colors, primary);
+                background-color: white;
+            }
+            .link-invite {
+                font-style: normal;
+                font-weight: 500;
+                font-size: 11px;
+                line-height: 16px;
+                color: color($colors, black);
+                border-bottom: 1px solid color($colors, black);
+                opacity: 0.5;
+                padding-bottom: 3px;
+            }
+            .bottom-links {
+                margin: 2rem 0;
+                .separator {
+                    margin: 0 0.6rem;
+                    background-color: color($colors, black);
+                    width: 1px;
+                    height: 2rem;
+                }
+                .links-col {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }
+                .link {
+                    margin-bottom: 1.2rem;
+                    font-style: normal;
+                    font-weight: 500;
+                    font-size: 1.2rem;
+                    border-bottom: 1px solid;
+                    padding: 10px 5px;
+                    text-decoration: none;
+                    span {
+                        font-family: Isidora;
+                        font-size: 1.6rem;
+                    }
+                }
+            }
+            @media (max-height: 568px) {
+                padding: 0 6vw 2vh 6vw;
+                margin-top: 3vw;
+                .bottom-links {
+                    margin: 1rem 0 1rem;
+                }
+            }
         }
-        ion-icon {
-          font-size: 1.5em;
-        }
-      }
-      .facebook-button {
-        img {
-          width: 2.3rem;
-        }
-      }
-
-      .bottom-links {
-        margin: 4rem 0 1rem;
-        .separator {
-          margin: 0 0.6rem;
-          color: color($colors, 'primary');
-        }
-        .link {
-          margin-top: 1.4rem;
-          margin-bottom: 1.2rem;
-          span {
-            font-family: Isidora;
-            font-size: 1.6rem;
-          }
-        }
-      }
-
-      @media (max-height: 568px) {
-        padding: 0 6vw 2vh 6vw;
-        .bottom-links {
-          margin: 2rem 0 1rem;
-        }
-      }
     }
-  }
+    @media (max-width: 380px) {
+        ion-content {
+            .img-row {
+                flex: none;
+                margin: 9vh 0 2vh 0;
+                ion-col {
+                    ion-row {
+                        .main-img {
+                            width: 75%;
+                            margin-top: 3vh;
+                        }
+                        .logo {
+                            width: 100%;
+                            height: 13vw;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    .clearfix {
+        clear: both;
+        width: 100%;
+        text-align: center;
+    }
 }

@@ -12,6 +12,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ApprateProvider } from '../../providers/apprate/apprate';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
+import * as Enums from '../../providers/enums';
 
 
 @Component({
@@ -29,7 +30,7 @@ export class BookingCreationLandingPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider,
-    public commonCodeProvider: CommonCodeProvider, private analyitcsProvider: AnalyticsProvider,
+    public commonCodeProvider: CommonCodeProvider, public analyitcsProvider: AnalyticsProvider,
     private appRateProvider: ApprateProvider, private userProvider: UserProvider) {
     this.user = this.userProvider.getCurrentUser();
     this.cart = this.cartProvider.get();
@@ -39,6 +40,7 @@ export class BookingCreationLandingPage {
     if(!this.user.didPromptRate){
       this.appRateProvider.promptRate();
     }
+    this.analyitcsProvider.trackPage('BookingCreatioLandingPage');
   }
 
   ionViewWillEnter() {
@@ -68,7 +70,7 @@ export class BookingCreationLandingPage {
   }
 
   editOrder() {
-    this.analyitcsProvider.logEvent('bookingStepPreOrder', 'BOOKING_CREATION_LANDING');
+    this.analyitcsProvider.logEvent(Enums.LogEvents.BOOKING_STEP);
     this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
   }
 }

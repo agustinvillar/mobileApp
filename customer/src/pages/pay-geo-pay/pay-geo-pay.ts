@@ -16,9 +16,11 @@ import {
 } from '@angular/forms';
 import { LogProvider } from '../../providers/log/log';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ERROR_PAYMENT } from '../../providers/errors';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
-  selector: 'page-pay-geo-pay',
+  selector: 'page-pay-geo-pay.html',
   templateUrl: 'pay-geo-pay.html',
 })
 export class PayGeoPayPage extends PayPage {
@@ -39,6 +41,8 @@ export class PayGeoPayPage extends PayPage {
     public creditCard: CreditCardProvider
   ) {
     super(loadingProvider, viewCtrl, navParams);
+
+    this.analyticsProvider.trackPage(Views.GEOPAY);
 
     this.card = this.navParams.get('card');
     this.fingerPrint = this.navParams.get('fingerPrint');
@@ -69,22 +73,22 @@ export class PayGeoPayPage extends PayPage {
           this.discountAmount
         )
         .then((paymentId) => {
-          this.analyticsProvider.logEvent('mn_purchase', 'PAY_GEOPAY');
+          this.analyticsProvider.logEvent(LogEvents.SUCCESS_PURCHASE);
           this.loadingProvider.dismiss();
           this.approved(paymentId);
         })
         .catch((e) => {
-          this.analyticsProvider.logEvent('err_paymentRejectedGeoPay', 'PAY_GEOPAY');
+          this.analyticsProvider.logEvent(LogEvents.REJECTED_PAYMENT);
           let error = {
             error: JSON.stringify(e),
             type: 'geoPay button',
           };
           this.logProvider.addError(error);
           this.logProvider.logErrors(error);
-          this.rejected();
+          this.rejected(ERROR_PAYMENT);
         });
     } catch (err) {
-      this.analyticsProvider.logEvent('err_paymentErrorGeoPay', 'PAY_GEOPAY');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_PAYMENT_GEOPAY);
       console.error('payment error', err);
       let error = {
         error: JSON.stringify(err),
@@ -96,7 +100,7 @@ export class PayGeoPayPage extends PayPage {
   }
 
   dispose() {
-    this.rejected();
+    this.rejected(ERROR_PAYMENT);
   }
 
   cvvValid(): ValidatorFn {
@@ -110,7 +114,7 @@ export class PayGeoPayPage extends PayPage {
   }
 
   goBack(): void {
-    this.analyticsProvider.logEvent('mn_backToHome', 'PAY_GEOPAY');
+    this.analyticsProvider.logEvent(LogEvents.BACK_HOME);
     this.navCtrl.pop();
   }
 

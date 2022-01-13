@@ -1,0 +1,25 @@
+page-modal-select-date {
+    .footer-fixed {
+        position: fixed;
+        width: 100%;
+        bottom: 0px;
+        left: 0px;
+    }
+    ion-calendar-week .week-title li {
+        font-family: 'Poppins-SemiBold';
+        color: #000;
+    }
+    ion-calendar-month .primary .days .today p {
+        font-weight: 700;
+        font-family: 'Poppins-SemiBold';
+    }
+    ion-calendar .title .switch-btn,
+    ion-calendar-month .days,
+    ion-calendar-month-picker .month-packer-item button {
+        font-family: 'Poppins-SemiBold';
+    }
+    ion-calendar .title .back,
+    ion-calendar .title .forward {
+        color: color($colors, primary);
+    }
+}

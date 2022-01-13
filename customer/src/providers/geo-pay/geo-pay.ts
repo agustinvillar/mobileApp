@@ -7,6 +7,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { AnalyticsProvider } from '../analytics/analytics';
+import { LogEvents } from '../enums';
 
 @Injectable()
 export class GeoPayProvider implements IPaymentProvider {
@@ -36,7 +37,7 @@ export class GeoPayProvider implements IPaymentProvider {
             }
             return resolve(response.Cards);
           }).catch(e => {
-            this.analyticsProvider.logEvent('err_APIdeleteCardGP', 'GEO_PAY_PROVIDER');
+            this.analyticsProvider.logEvent(LogEvents.ERROR_API_GEOPAY);
             return reject(e);
           });
       });
@@ -54,7 +55,7 @@ export class GeoPayProvider implements IPaymentProvider {
           }
           return resolve(response.Cards);
         }).catch(e => {
-          this.analyticsProvider.logEvent('err_APIgetCardsGP', 'GEO_PAY_PROVIDER');
+          this.analyticsProvider.logEvent(LogEvents.ERROR_API_GEOPAY);
           return reject(e);
         });
       } else {

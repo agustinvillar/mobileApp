@@ -1,64 +1,67 @@
-<ion-header no-border>
+<ion-header no-border *ngIf="this.card.RequiresCVV">
   <ion-navbar color="white" mode="ios">
-    <ion-title *ngIf="this.card.RequiresCVV">pagar</ion-title>
-    <ion-title *ngIf="!this.card.RequiresCVV">procesando pago...</ion-title>
-    <ion-buttons end *ngIf="this.card.RequiresCVV">
-      <button ion-button (click)="goBack()">
+     <ion-title>pagar</ion-title>
+     <ion-buttons end>
+        <button ion-button (click)="goBack()">
         <img src="assets/icon/close_icon.svg" />
-      </button>
-    </ion-buttons>
+        </button>
+     </ion-buttons>
   </ion-navbar>
 </ion-header>
-
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <form [formGroup]="this.form" *ngIf="this.card.RequiresCVV">
-      <ion-list no-lines class="form-list">
+     <form [formGroup]="this.form" *ngIf="this.card.RequiresCVV">
+     <ion-list no-lines class="form-list">
         <ion-item>
-          <ion-avatar item-start>
-            <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
-          </ion-avatar>
-          <ion-label>
-            <h3>
-              {{this.card.FirstSixDigits}}**********{{this.card.LastFourDigits}}
-            </h3>
-            <p class="text-small">
-              Vencimiento:
-              {{this.card.ExpirationMonth}}/{{this.card.ExpirationYear}}
-            </p>
-          </ion-label>
+           <ion-avatar item-start>
+              <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
+           </ion-avatar>
+           <ion-label>
+              <h3>
+                 {{this.card.FirstSixDigits}}**********{{this.card.LastFourDigits}}
+              </h3>
+              <p class="text-small">
+                 Vencimiento:
+                 {{this.card.ExpirationMonth}}/{{this.card.ExpirationYear}}
+              </p>
+           </ion-label>
         </ion-item>
         <ion-item class="item-cvv">
-          <ion-label stacked>Código de seguridad*</ion-label>
-          <ion-input
-            type="number"
-            inputmode="numeric"
-            placeholder="CVV"
-            formControlName="cvv"
-            maxlength="4"
-          >
-          </ion-input>
-          <p
-            *ngIf="this.form.controls.cvv.touched && !this.form.controls.cvv.valid"
-          >
-            Código de Seguridad no es válido
-          </p>
+           <ion-label stacked>Código de seguridad*</ion-label>
+           <ion-input type="number" inputmode="numeric" placeholder="CVV" formControlName="cvv" maxlength="4">
+           </ion-input>
+           <p *ngIf="this.form.controls.cvv.touched && !this.form.controls.cvv.valid">
+              Código de Seguridad no es válido
+           </p>
         </ion-item>
-      </ion-list>
-    </form>
+     </ion-list>
+     </form>
+     <ion-row *ngIf="!this.card.RequiresCVV">
+       
+        <div id="iso-animation" class="viewport animate">
+         <div class="animation-loader">
+          <div class="holder">
+              <div class="logo-scale">
+                  <div class="logo animated">
+                      <div class="letter animated"></div>
+                      <div class="tools-holder animated">
+                          <div class="tools"></div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          </div>
+          <div class="text-payment">
+            <h2>Procesando Pago</h2>
+            <h3>Por favor espere</h3>
+         </div>
+        </div>
+       
+     </ion-row>
   </ion-grid>
-  <ion-row class="footer-fixed" *ngIf="!this.card.RequiresCVV">
-    <h3>Por favor espere...</h3>
-  </ion-row>
 </ion-content>
-
 <ion-footer *ngIf="this.card.RequiresCVV">
-  <button
-    ion-button
-    block
-    (tap)="checkout()"
-    [disabled]="!this.form.valid || this.processing"
-  >
-    pagar
+  <button ion-button block (tap)="checkout()" [disabled]="!this.form.valid || this.processing">
+  pagar
   </button>
 </ion-footer>

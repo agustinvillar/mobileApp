@@ -28,6 +28,7 @@ import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PricesProvider } from '../../providers/prices/prices';
 
 
 @Component({
@@ -73,10 +74,11 @@ export class OrdersPage {
     public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider: BookingProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public notificationProvider: NotificationProvider,
     public itemProvider: ItemProvider, public srIntegrationProvider: SRIntegrationProvider,
-    private analyticsProvider: AnalyticsProvider
+    private analyticsProvider: AnalyticsProvider, public priceServ: PricesProvider
   ) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
+    this.analyticsProvider.trackPage(Enums.Views.ORDERS_HISTORY);
     this.payments = this.paymentProvider.getAll();
     this.ordersSub = this.orderProvider.ordersSubject.subscribe(async res => {
       this.orders = res;
@@ -135,6 +137,7 @@ export class OrdersPage {
     this.canCancelInterval = setInterval(() => {
       this.canCancel();
     }, 10000);
+
   }
 
   getImageLogos(order, stores) {
@@ -442,7 +445,7 @@ export class OrdersPage {
       await this.cancel(order);
       this.hideLoader();
     } catch (e) {
-      this.analyticsProvider.logEvent('err_refundOrder', 'ORDERS');
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ORDER_REFOUND);
       this.hideLoader();
       this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'error');
     }
@@ -538,5 +541,16 @@ export class OrdersPage {
         }
       }
     }
+  }
+  /**
+   * hide/show status order
+   * @param order 
+   * @returns 
+   */
+  showStatus(order: Order) {
+    if (moment().format('DD/MM/YYYY HH') < moment(order.orderDate).format("DD/MM/YYYY HH")) {
+      return false;
+    }
+    return true;
   }
 }

@@ -2,6 +2,7 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { ViewController } from "ionic-angular";
 import { Card } from '../../models/card';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 export abstract class AddCardPage {
 
@@ -20,7 +21,7 @@ export abstract class AddCardPage {
             this.loading.dismiss();
             this.viewCtrl.dismiss({ cards: cards });
         }).catch(e => {
-            this.analyticsProvider.logEvent('err_getCards', 'ADD_CARD');
+            this.analyticsProvider.logEvent(LogEvents.ERROR_GET_CARDS);
             this.loading.dismiss();
             this.viewCtrl.dismiss();
         });

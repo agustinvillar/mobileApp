@@ -8,8 +8,9 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { AboutPage } from '../about/about';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
-import { restoPushType } from '../../providers/enums';
+import { restoPushType, Views } from '../../providers/enums';
 import { StoreProvider } from '../../providers/store/store';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
 
 
 @Component({
@@ -24,10 +25,11 @@ export class NewsmodalPage {
 
   constructor(public navParams: NavParams, public newsProvider: NewsProvider,
     private viewCtrl: ViewController, private loadingProvider: LoadingProvider, private cartProvider: CartProvider,
-    private swalProvider: SwalProvider, private userProvider: UserProvider,
+    private swalProvider: SwalProvider, private userProvider: UserProvider, public analyticsProvider: AnalyticsProvider,
     private storeProvider: StoreProvider) {
     this.menews = navParams.get('news');
     this.nav = navParams.get('nav');
+    this.analyticsProvider.trackPage(Views.NEWS);
   }
 
   deleteNew() {

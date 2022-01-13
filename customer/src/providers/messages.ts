@@ -12,3 +12,40 @@ export const CREDIT_CARD_ERROR='Ocurrió un error al guardar la tarjeta. Intente
 export const EMAIL_SUBMIT='Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!';
 export const ERROR='Ha ocurrido un error por favor intente más tarde';
 export const SUCCESSFUL_REGISTER='Cuenta registrada exitosamente, por favor inicie sesión';
+export const DISCOUNT_VAT='Descuento IVA';
+export const EAT_IN_RESTAURANT='comer en restaurante';
+export const ENTER_RESTAURANT_NAME='escribe el nombre del restaurante';
+export const TAKE_AWAY='take away';
+export const BOOKINGS='reservas';
+export const OUR_RECOMMENDATIONS='Nuestras recomendaciones';
+export const SEARCH_PLACEHORDER='chivito, mandala, bar, celíacos';
+export const QUESTION_EXIT_MARKET='¿Está seguro que desea salir del mercado?';
+export const TEXT_EXIT_MARKET='Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente.';
+export const TO_ACCEPT='Aceptar';
+export const GO_BACK='Volver';
+export const SUGGESTIONS='Sugerencias del restaurante:';
+export const SEARCH_DHISH='Busca por plato o por categoría';
+
+export const ERROR_INVALID_DATE='Invalid date';
+
+export const ORDER_CREATED='¡Tu pedido ha sido creado!';
+export const ORDER_CREATED_TEXT_1='Podrás ver los cambios de estado de tu pedido en <span>"Ver mi pedido"</span>.';
+export const ORDER_CREATED_TEXT_2='Te enviaremos notificaciones cuando se actualice el estado.';
+export const ORDER_CREATED_TEXT_3='Recuerda que siempre puedes pedir asistencia a un mozo.';
+export const SUCCESS_DISCOUNT='¡Disfruta tu descuento!';
+
+export const UNVERIFIED_USER='Usuario sin verificar';
+export const RESEND_EMAIL ='Reenviar email';
+export const WANT_TO_CHECK_USER='¿Desea volver a verificar?';
+export const NOT_AVAILABLE_MENOO ='Menoo no disponible';
+
+export const TITLE_ERROR_SERVER='Oops!';
+export const TEXT_ERROR_SERVER='No se ha podido establecer conexión con el servidor, intente más tarde.';
+export const TEXT_EXIT_APP='Cerrar';
+
+
+export const TITLE_OPEN_TABLE='Reserva próxima';
+export const TEXT_OPEN_TABLE = '¿deseas abrir una mesa?'
+export const OPEN_TABLE ='Abrir mesa';
+export const TEXT_TA = 'Tienes un Take Away para retirar a la hora:';
+export const INTO ='en';

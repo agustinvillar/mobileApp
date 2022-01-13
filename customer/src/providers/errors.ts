@@ -11,11 +11,9 @@ export const ERROR_USER_NOT_VERIFIED =
 
 export const API_CREATE_USER_ERROR = 'An error has occurred.';
 
-export const EMAIL_ALREADY_EXISTS =
-  'El email ingresado ya existe en nuestro sistema';
+export const EMAIL_ALREADY_EXISTS ='El email ingresado ya existe en nuestro sistema';
 
-export const ERROR_LOGIN =
-  'No se ha podido iniciar sesión. Intenta nuevamente o con otro método.';
+export const ERROR_LOGIN ='No se ha podido iniciar sesión. Intenta nuevamente o con otro método.';
 export const EXPIRED_SESSION = 'La sesión ha expirado';
 export const ERROR_INVALID_USER =
   'Usuario o Contraseña incorrecto, verifique e intente nuevamente';
@@ -39,6 +37,20 @@ export const ERROR_INVALID_CODE_TYPE =
 export const ERROR_WRONG_STORE_COUPON =
   'El cupón no puede ser utilizado en éste restaurante.';
 export const ERROR_TABLE_WITH_COUPON = 'Solo puedes usar un cupón por mesa.';
+
+
+export const ERROR_OUT_OF_STOCK_CREDIT ='Se ha agotado el stock para éste crédito.';
+export const ERROR_USED_CREDIT = 'Ya agregaste o utilizaste éste crédito.';
+export const ERROR_WRONG_STORE_CREDIT ='El crédito no puede ser utilizado en éste restaurante.';
+export const ERROR_TABLE_WITH_CREDIT = 'Solo puedes usar un crédito por mesa.';
+
+export const ERROR_SELECT_DAY='Seleccione un día para ver horarios';
+export const ERROR_SHEDULES='Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.'
+export const ERROR_BOOKING='Ocurrió un problema con tu reserva';
+export const ERROR_QUANTITY_BOOKING='La hora no está disponible para esa cantidad de personas'
+
+
+
 export const ERROR_INVALID_CODE =
   'Código inválido. Vuelve a intentarlo o espera unos segundos.';
 export const ERROR_STORE_ABOUT_TO_CLOSE =
@@ -60,7 +72,7 @@ export const ERROR_WRONG_STORE =
   'La mesa que está escaneando no corresponde al restaurante que seleccionó';
 
 export const ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY =
-  'El restaurante no permite realizar más Take Away por hoy.';
+  'El restaurante está por cerrar y no puede preparar tu Take away';
 export const ERROR_MENU_NOT_AVAILABLE =
   'El menú no esta disponible en este momento.';
 export const ERROR_CART_ADD_ITEM_GENERIC = 'No se pudo agregar el producto.';
@@ -72,7 +84,7 @@ export const ERROR_MUST_INDICATE_TIME =
   'Debe indicar una hora para retirar el pedido.';
 
 export const ERROR_TAKEAWAY_UNAVAILABLE =
-  'Lo sentimos, el restaurante está cerrado.';
+  'El restaurante al que intentas pedir está cerrado, verifica el horario para realizar tu Take Away.';
 export const ERROR_INVALID_PHONE =
   'Por favor, ingrese un número de teléfono con formato:<br> +598 xx xxx xxx ó 09x xxx xxx';
 export const ERROR_TRY_AGAIN =
@@ -125,3 +137,17 @@ export const ERROR_NO_PAYMENT_PROVIDER =
   'El restaurante no tiene opciones de pago online configuradas';
 
 export const ERROR_DATABASE ='Error al conectarse con la base de datos. Intente más tarde.';
+
+export const ERROR_PAYMENT='El banco asociado a su tarjeta lo ha rechazado por algún motivo.';
+
+export const PASSWORD_NOT_MATCH='Las contraseñas no coinciden';
+export const ERROR_EMPTY_NAME='El nombre no puede ser vacío';
+export const ERROR_EMPTY_EMAIL='El email no puede ser vacío';
+export const ERROR_EMPTY_PASSWORD='Ingrese una contraseña';
+export const ERROR_EMPTY_PASSWORD_RENEW='Ingrese su constraseña nuevamente';
+export const ERROR_NAME_INVALID='El nombre no es válido';
+export const ERROR_PHONE_INVALID='El teéfono no es válido';
+export const ERROR_EMAIL_INVALID='El correo electrónico no es válido';
+export const ERROR_PASSWORD='La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula';
+export const ERROR_NOT_NETWORK='Error al conectarse con la base de datos. Intente mas tarde.';
+export const ERROR_MAIL_LOGIN='El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.';

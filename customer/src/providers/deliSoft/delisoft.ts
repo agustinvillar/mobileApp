@@ -4,7 +4,7 @@ import { GeneralProvider } from '../API/general/general'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { orderType, StoreIntegration } from '../enums'
+import { LogEvents, orderType, StoreIntegration } from '../enums'
 import { Store } from '../../models/store';
 import { AnalyticsProvider } from '../analytics/analytics';
 
@@ -37,7 +37,7 @@ export class DeliSoftProvider {
             return this.http.post<any>(url, body, options).toPromise();
 
         } catch (e) {
-            this.analyticsProvider.logEvent('err_sendOrderDelisoft', 'DELISOFT_PROVIDER');
+            this.analyticsProvider.logEvent(LogEvents.ERROR_SEND_DELISOFT);
         }
     }
 

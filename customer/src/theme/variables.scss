@@ -15,30 +15,37 @@ $font-path: '../assets';
 @font-face {
   font-family: 'Isidora';
   src: url($font-path + '/Isidora-Medium.otf');
+  font-display: block;
 }
 @font-face {
   font-family: 'Isidora-Bold';
   src: url($font-path + '/Isidora-Bold.otf');
+  font-display: block;
 }
 @font-face {
   font-family: 'Isidora-SemiBold';
   src: url($font-path + '/Isidora-SemiBold.otf');
+  font-display: block;
 }
 @font-face {
   font-family: 'Poppins';
   src: url($font-path + '/Poppins-Light.ttf');
+  font-display: block;
 }
 @font-face {
   font-family: 'Poppins-Regular';
   src: url($font-path + '/Poppins-Regular.ttf');
+  font-display: block;
 }
 @font-face {
   font-family: 'Poppins-SemiBold';
   src: url($font-path + '/Poppins-SemiBold.ttf');
+  font-display: block;
 }
 @font-face {
   font-family: 'Roboto';
   src: url($font-path + '/Roboto-Regular.ttf');
+  font-display: block;
 }
 
 // colors
@@ -49,6 +56,7 @@ $secondary-light: #fbf8f4;
 
 $background-color: #ffffff;
 $background-alt: rgba(246, 246, 246, 1);
+
 
 $blue: #371fdd;
 $yellow: #ffd500;
@@ -90,7 +98,14 @@ $colors: (
   dark: #222,
   black: #000000,
   danger: #ff0000,
+  yellow: #ffd500,
   light: #efefef,
+  primaryGray: #575757,
+  secundaryGray: #979797,
+  tertiaryGray: #9B9B9B,
+  grayFour:#AEAEAE,
+  primaryWhite:#E5E5E5,
+  secundaryWhite:#F6F6F6,
   white: (
     base: #ffffff,
     contrast: #ff580a,

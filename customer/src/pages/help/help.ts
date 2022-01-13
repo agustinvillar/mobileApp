@@ -9,10 +9,12 @@ import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { APP_VERSION} from '../../providers/constants';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
+import { APP_VERSION } from '../../providers/constants';
 
 @Component({
   selector: 'page-help',
@@ -26,16 +28,23 @@ export class HelpPage {
   isTakeAway:any;
   showDescription: number = 0;
   faq: Array<any> = faqQuestions.data;
-  prodVersion: string;
+  prodVersion: string = APP_VERSION;
   fromHome: boolean = false;
   
   constructor(
-    public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController, public userProvider: UserProvider,
-    public navParams: NavParams, public platform: Platform, private modalController : ModalController, public settingProvider: SettingsProvider
+    public nav: NavController, 
+    public loadingProvider: LoadingProvider, 
+    public menuCtrl: MenuController, 
+    public userProvider: UserProvider,
+    public navParams: NavParams, 
+    public platform: Platform, 
+    private modalController : ModalController, 
+    public settingProvider: SettingsProvider,
+    public analyticsProvider: AnalyticsProvider
   ) {
-    this.prodVersion = APP_VERSION;
     if (this.navParams.get('fromHome')) this.fromHome = true;
     else this.fromHome = false;
+    this.analyticsProvider.trackPage(Views.HELP);
   }
 
   ionViewWillEnter() {
@@ -83,4 +92,3 @@ export class HelpPage {
     modal.present();
   }
 }
-

@@ -10,6 +10,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { LandingPage } from '../landing/landing';
 import { ModalGuestsPage } from '../modalGuests/modalGuests';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-shareTable',
@@ -28,7 +29,7 @@ export class ShareTablePage {
     public nav: NavController, public tableProvider: TableProvider, public modalCtrl: ModalController, 
     public settingsProvider: SettingsProvider, public platform: Platform, private analyticsProvider: AnalyticsProvider
   ) {
-
+    this.analyticsProvider.trackPage(Views.SHARE_TABLE);
     this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
     if (this.tableOpeningFamily) {
       this.prevShortCode = this.tableOpeningFamily.shortCode;
@@ -45,8 +46,8 @@ export class ShareTablePage {
           if (this.prevShortCode) {
             this.settingsProvider.removeShareNum(this.prevShortCode);
           }
-        }).catch(err=>{
-          this.analyticsProvider.logEvent('err_addCodeToFamily', 'SHARE_APP');
+        }).catch(()=>{
+          this.analyticsProvider.logEvent(LogEvents.ERROR_CODE_TO_FAMILY);
         });
       });
 

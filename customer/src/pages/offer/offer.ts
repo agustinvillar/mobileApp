@@ -17,9 +17,10 @@ import { AddCouponPage } from '../addCoupon/addCoupon';
 import { Subscription } from 'rxjs';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ERROR_WRONG_STORE_COUPON } from '../../providers/errors';
-import { couponType } from '../../providers/enums';
+import { couponType, LogEvents, Views } from '../../providers/enums';
 import { OfferCuponUser } from '../../models/offerCuponUser';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { SUCCESS_DISCOUNT } from '../../providers/messages';
 
 @Component({
   selector: 'page-offer',
@@ -47,6 +48,7 @@ export class OfferPage {
     public modalCtrl: ModalController,
     public analyticsProvider: AnalyticsProvider
   ) {
+    this.analyticsProvider.trackPage(Views.COUPON);
     this.menuCtrl.enable(false);
   }
 
@@ -74,11 +76,11 @@ export class OfferPage {
 
     this.userCoupons = this.fromTA
       ? this.userCoupons.filter((coupon) => {
-          return coupon.type && coupon.type.includes(couponType.TAKEAWAY);
-        })
+        return coupon.type && coupon.type.includes(couponType.TAKEAWAY);
+      })
       : this.userCoupons.filter((coupon) => {
-          return coupon.type && coupon.type.includes(couponType.TABLE);
-        });
+        return coupon.type && coupon.type.includes(couponType.TABLE);
+      });
   }
 
   couponInfo(coupon: OfferCupon) {
@@ -88,18 +90,22 @@ export class OfferPage {
   // apply and hide modal
   selectCoupon(coupon: OfferCupon) {
     if (this.fromCheckout) {
+      if (this.offerCuponProvider.isGeneric(coupon)) {
+        this.viewCtrl.dismiss(coupon);
+        this.analyticsProvider.logEvent(LogEvents.SELECT_COUPON);
+        return this.swalProvider.showInfo(
+          SUCCESS_DISCOUNT,
+          'success',
+          2000,
+          false
+        );
+      }
       for (let index = 0; index < coupon.stores.length; index++) {
         if (coupon.stores[index].storeId === this.storeId) {
           this.viewCtrl.dismiss(coupon);
-
-          this.analyticsProvider.logEvent(
-            'mn_selectCoupon',
-            'OFFER_PAGE'
-          );
-
-          
+          this.analyticsProvider.logEvent(LogEvents.SELECT_COUPON);
           return this.swalProvider.showInfo(
-            '¡Disfruta tu descuento!',
+            SUCCESS_DISCOUNT,
             'success',
             2000,
             false
@@ -117,10 +123,7 @@ export class OfferPage {
     modal.onDidDismiss((userCoupon: OfferCuponUser) => {
       if (!userCoupon) return;
 
-      this.analyticsProvider.logEvent(
-        'mn_addCoupon',
-        'OFFER_PAGE'
-      );
+      this.analyticsProvider.logEvent(LogEvents.ADD_COUPON);
 
       const coupon: OfferCupon =
         this.offerCuponProvider.isUserActive(userCoupon);

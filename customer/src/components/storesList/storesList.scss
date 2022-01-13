@@ -1,119 +1,118 @@
 storeslist {
   display: flex;
   flex: 1;
-
   .cards-container {
-    margin-top: 0;
-    width: 100%;
-
-    h2 {
-      font-family: Isidora-SemiBold;
-      font-size: 1.7rem;
-      margin: 1.3rem 0 0;
-    }
-
-    .card-col:last-of-type {
-      margin-bottom: 1rem;
-    }
-
-    ion-card {
-      margin-top: 0.6rem;
-      margin-bottom: 0;
-      min-width: 80vw;
-
-      ion-item {
-        .badge {
-          border-radius: 4px;
-          padding: 0.4rem 0.6rem;
-          text-transform: uppercase;
-          font-family: Poppins-Regular;
-          font-size: 1.1rem;
-          letter-spacing: 0.05rem;
-        }
-
-        ion-thumbnail {
-          align-self: flex-start;
-          padding-top: 0.5rem;
-
-          .badge {
-            font-size: 1.2rem;
-            width: 100%;
-            margin: 0.8rem 0;
-          }
-          .closed-badge {
-            color: $dark-gray;
-            background-color: $border-color;
-          }
-        }
-
-        ion-label {
-          .store-title-container {
-            padding-left: 1.25vw;
-            font-size: 1.6rem;
-            font-family: Poppins-SemiBold;
-
-            .store-rating-container {
-              flex-grow: 0.1;
-              white-space: nowrap;
-              font-family: Poppins;
-              font-size: 1.3rem;
-              font-weight: 600;
-              color: $servido;
-              align-self: center;
-              img {
-                display: inline;
-                height: 1rem;
-                width: 1.2rem;
-                max-width: unset;
-              }
-            }
-          }
-
-          .store-description {
-            font-family: Poppins-Regular;
-            font-size: 1.3rem;
-            font-weight: normal;
-
-            .store-discount {
-              padding-left: 1.25vw;
-              font-weight: 600;
-              letter-spacing: 0.05rem;
-            }
-            .row {
-              margin-bottom: 0.3rem;
-              .img-col {
-                flex-grow: 0.1;
-                img {
-                  margin: auto;
-                }
-              }
-            }
-
-            .cards-promos-row {
-              flex-wrap: wrap;
-              margin-left: 1.25vw;
-
-              .bank-promo-col {
-                flex-grow: unset;
-                margin-top: 0.4rem;
-              }
-
-              .cards-col {
-                margin-top: 0.4rem;
-                padding: 0;
-
-                img {
-                  display: inline-block;
-                  margin-left: 0.3rem;
-                  width: auto;
-                  height: 1rem;
-                  vertical-align: middle;
-                }
-              }
-            }
-          }
-        }
+      margin-top: 0;
+      width: 100%;
+      h2 {
+          font-family: 'Isidora-SemiBold';
+          font-size: 1.7rem;
+          margin: 1.3rem 0 0;
       }
-    }
+      .card-col:last-of-type {
+          margin-bottom: 1rem;
+      }
+      ion-card {
+          margin-top: 0.6rem;
+          margin-bottom: 0;
+          min-width: 80vw;
+          ion-item {
+              .badge {
+                  border-radius: 4px;
+                  padding: 0.4rem 0.6rem;
+                  text-transform: uppercase;
+                  font-family: 'Poppins-Regular';
+                  font-size: 1.1rem;
+                  letter-spacing: 0.05rem;
+              }
+              ion-thumbnail {
+                  align-self: flex-start;
+                  padding-top: 0.5rem;
+                  .badge {
+                      font-size: 1.2rem;
+                      width: 100%;
+                      margin: 0.8rem 0;
+                  }
+                  .closed-badge {
+                      color: $dark-gray;
+                      background-color: $border-color;
+                  }
+              }
+              ion-label {
+                  .store-title-container {
+                      padding-left: 1.25vw;
+                      font-size: 1.6rem;
+                      font-family: 'Poppins-SemiBold';
+                      .store-rating-container {
+                          flex-grow: 0.1;
+                          white-space: nowrap;
+                          font-family: 'Poppins';
+                          font-size: 1.3rem;
+                          font-weight: 600;
+                          color: $servido;
+                          align-self: center;
+                          img {
+                              display: inline;
+                              height: 1rem;
+                              width: 1.2rem;
+                              max-width: unset;
+                          }
+                      }
+                  }
+                  .store-description {
+                      font-family: 'Poppins-Regular';
+                      font-size: 1.3rem;
+                      font-weight: normal;
+                      .store-discount-1{
+                          padding-left: 1.25vw;
+                          font-size: 12px;
+                          font-weight: 600;
+                          display: flex;
+                          color: color($colors, primary);
+                          margin-bottom: 0.6rem;
+                      }
+                      .store-discount-2 {
+                        padding: 1px 10px 0px 10px;
+                        font-size: 12px;
+                        font-weight: 600;
+                        display: flex;
+                        background-color: color($colors, yellow);
+                        border-radius: 3rem;
+                        color: color($colors, primary);
+                        text-align: center;
+                        width: fit-content;
+                    }
+                      .row {
+                          margin-bottom: 0.3rem;
+                          .img-col {
+                              flex-grow: 0.1;
+                              img {
+                                  margin: auto;
+                              }
+                          }
+                      }
+                      .cards-promos-row {
+                          flex-wrap: wrap;
+                          margin-left: 1.25vw;
+                          .bank-promo-col {
+                              flex-grow: unset;
+                              margin-top: 0.4rem;
+                          }
+                          .cards-col {
+                              margin-top: 0.4rem;
+                              padding: 0;
+                              img {
+                                  display: inline-block;
+                                  margin-left: 0.3rem;
+                                  width: auto;
+                                  height: 1rem;
+                                  vertical-align: middle;
+                              }
+                          }
+                      }
+                  }
+              }
+          }
+      }
   }
 }

@@ -22,6 +22,8 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { LogEvents, Views } from '../../providers/enums';
+import { GO_BACK, OPEN_TABLE, TEXT_OPEN_TABLE, TITLE_OPEN_TABLE } from '../../providers/messages';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
@@ -45,6 +47,7 @@ export class LandingPage {
     public tableProvider: TableProvider,  private storeProvider: StoreProvider, 
     private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider
   ) {
+    this.analyticsProvider.trackPage(Views.LANDING);
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
@@ -78,7 +81,7 @@ export class LandingPage {
           market: false
       });
     } catch (err) {
-      this.analyticsProvider.logEvent('err_goToStoreByRecommended', 'LANDING');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_GO_STORE_RECOMMENDED);
       await this.loadingProvider.dismiss();
       this.swalProvider.showInfo(err, 'error');
     }
@@ -107,8 +110,8 @@ export class LandingPage {
       menu.swipeEnable(true);
     });
     this.events.subscribe("bookingIsClose", book => {
-      let component = this.app.getActiveNav().getActive().component
-      if (component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+      let component = this.app.getActiveNavs()[0].getActive().component
+      if (component == ModalCmp) component = this.app.getActiveNavs()[0].getActive().data.component;
       if (component != SelectBookingPage && component != ModalJoinTablePage && component != QrScannerPage) this.checkBook();
     });
   }
@@ -133,18 +136,18 @@ export class LandingPage {
         this.blockBook = true;
         setTimeout(() => {
           this.swalProvider.showGeneric({
-            title: `reserva próxima`,
-            lines: [`¿deseas abrir una mesa?`],
+            title: TITLE_OPEN_TABLE,
+            lines: [TEXT_OPEN_TABLE],
             type: 'info',
             options: {
               'showCancelButton': true,
-              'confirmButtonText': 'abrir mesa',
-              'cancelButtonText': 'volver'
+              'confirmButtonText': OPEN_TABLE,
+              'cancelButtonText': GO_BACK
             }
           }).then(swal => {
             if (swal.value) {
-              let component = this.app.getActiveNav().getActive().component;
-              if (component == ModalCmp) component = this.app.getActiveNav().getActive().data.component;
+              let component = this.app.getActiveNavs()[0].getActive().component;
+              if (component == ModalCmp) component = this.app.getActiveNavs()[0].getActive().data.component;
               if (!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {
                 this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });
               }
@@ -179,7 +182,7 @@ export class LandingPage {
 
   async booking() {
     //Reservar mesa
-    this.analyticsProvider.logEvent('mn_bookingSelected', 'LANDING');
+    this.analyticsProvider.logEvent(LogEvents.BOOKING_SELECTED);
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       const swal = await this.swalProvider.showClearCartEnter();
@@ -208,7 +211,7 @@ export class LandingPage {
 
   async eatInRestaurant() {
     //Comer en restaurante
-    this.analyticsProvider.logEvent('mn_eatInRestaurantSelected', 'LANDING');
+    this.analyticsProvider.logEvent(LogEvents.EAT_RESTAURANT_SELECTED);
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {
       const swal = await this.swalProvider.showClearCartEnter();
@@ -230,13 +233,13 @@ export class LandingPage {
   }
   takeAway() {
     //Takeaway
-    this.analyticsProvider.logEvent('mn_takeAwaySelected', 'LANDING');
+    this.analyticsProvider.logEvent(LogEvents.TA_SELECTED);
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   joinTable() {
-    this.analyticsProvider.logEvent('mn_eatInRestaurantSelected', 'LANDING');
+    this.analyticsProvider.logEvent(LogEvents.EAT_RESTAURANT_SELECTED);
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }

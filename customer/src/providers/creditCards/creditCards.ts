@@ -1,5 +1,6 @@
 
 import { Injectable } from '@angular/core';
+import { CREDIT_CARD_ROUTE } from '../constants';
 
 @Injectable()
 
@@ -14,6 +15,9 @@ export class CreditCardProvider {
       let image = 'unknown.svg';
 
       if (type.toLocaleLowerCase().replace(/\s+/g, '').includes('mastercard')) {
+          image = 'mastercard.svg';
+      }
+      if (type.toLocaleLowerCase().replace(/\s+/g, '').includes('master')) {
           image = 'mastercard.svg';
       }
       if (type.toLocaleLowerCase().replace(/\s+/g, '').includes('visa')) {
@@ -32,6 +36,6 @@ export class CreditCardProvider {
           image = 'diners.svg';
       }
       
-      return `assets/img/cards/${image}`;
+      return CREDIT_CARD_ROUTE+image;
   }
 }

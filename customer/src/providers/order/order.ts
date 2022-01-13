@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import * as firebase from 'firebase/app';
+import firebase from 'firebase/app';
+import 'firebase/firestore';
 import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 import { CartItem } from '../../models/cart-item';
@@ -213,7 +214,7 @@ export class OrderProvider {
       if (data.orderType == Enums.orderType.Mesa) {
         orderDate = nowStringHours;
       } else {
-        let nowString = moment(data.bookingDate).format("YYYY-MM-DD");
+        let nowString = moment(new Date(data.bookingDate)).format("YYYY-MM-DD");
         let orderMoment = moment(nowString + " " + data.takeAwayHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
@@ -248,7 +249,7 @@ export class OrderProvider {
         }
       });
     } catch (e) {
-      this.analyticsProvider.logEvent('err_addOrderFamily', 'ORDER_PROVIDER');
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_ORDER_FAMILY);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: data.openingId,
@@ -341,7 +342,7 @@ export class OrderProvider {
 
     const orderDate = data.orderType == Enums.orderType.TakeAway ?
       nowStringHours.format("YYYY-MM-DD HH:mm") :
-      moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
+      moment(new Date(data.bookingDate)).format("YYYY-MM-DD HH:mm");
 
     await this.afs.doc<Order>('orders/' + data.orderId).set({
       id: order.id,

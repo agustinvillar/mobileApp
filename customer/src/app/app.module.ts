@@ -112,7 +112,6 @@ import { ExtrasPage } from '../pages/extras/extras';
 import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
-import { EnterCodePage } from '../pages/enterCode/enterCode';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
 import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
 import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
@@ -141,6 +140,7 @@ import { GooglePlus } from '@ionic-native/google-plus';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { TermsAndConditions } from '../pages/termsAndConditions/termsAndConditions';
+import { FirebaseAnalytics } from '@ionic-native/firebase-analytics';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
 import { AppRate } from '@ionic-native/app-rate';
 import { ApprateProvider } from '../providers/apprate/apprate';
@@ -152,10 +152,17 @@ import { EmptyListImgComponent } from '../components/emptyListImg/emptyListImg';
 import { StoresListComponent } from '../components/storesList/storesList';
 import { SkeletonBoxComponent } from '../components/skeleton/skeletonBox';
 import { DeliSoftProvider } from '../providers/deliSoft/delisoft';
+import { IcgSoftProvider } from '../providers/icg/icg';
 import { PrintProvider } from '../providers/print/print';
 import { PricesProvider } from '../providers/prices/prices';
 import { CreditCardProvider } from '../providers/creditCards/creditCards';
 import { firebaseConfig } from '../providers/constants';
+import { UserCreditsProvider } from '../providers/userCredits/userCredits';
+import { CreditPage } from '../pages/credit/credit';
+import { ModalSelectDatePage } from '../pages/modal-select-date/modal-select-date';
+import { StorageProvider } from '../providers/storage/storage';
+import { ErrorNetworkPage } from '../pages/error-network/error-network';
+
 
 @NgModule({
   declarations: [
@@ -216,12 +223,12 @@ import { firebaseConfig } from '../providers/constants';
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage,
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
+    ModalSelectDatePage,
     PageDebtCheckoutPage,
     TermsAndConditions,
     RecommendedItemsComponent,
@@ -232,6 +239,8 @@ import { firebaseConfig } from '../providers/constants';
     PromoStoresPage,
     SelectLocationPage,
     PaymentResultPage,
+    CreditPage,
+    ErrorNetworkPage
   ],
   imports: [
     HttpModule,
@@ -314,6 +323,7 @@ import { firebaseConfig } from '../providers/constants';
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     ModalGuestsPage,
+    ModalSelectDatePage,
     LandingPage,
     IoslocationerrorPage,
     LocationerrorPage,
@@ -323,7 +333,6 @@ import { firebaseConfig } from '../providers/constants';
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage,
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
@@ -339,6 +348,8 @@ import { firebaseConfig } from '../providers/constants';
     PromoStoresPage,
     SelectLocationPage,
     PaymentResultPage,
+    CreditPage,
+    ErrorNetworkPage
   ],
   providers: [
     LocationAccuracy,
@@ -347,6 +358,7 @@ import { firebaseConfig } from '../providers/constants';
     Diagnostic,
     PhotoViewer,
     SplashScreen,
+    FirebaseAnalytics,
     Device,
     Network,
     Geolocation,
@@ -399,9 +411,12 @@ import { firebaseConfig } from '../providers/constants';
     QRScanner,
     LaunchNavigator,
     DeliSoftProvider,
+    IcgSoftProvider,
     PrintProvider,
     PricesProvider,
     CreditCardProvider,
+    UserCreditsProvider,
+    StorageProvider
     /* import services */
   ],
 })

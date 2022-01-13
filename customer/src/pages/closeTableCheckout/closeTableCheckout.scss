@@ -12,7 +12,7 @@ page-closeTableCheckout {
     h6 {
         font-family: 'Poppins-Regular';
         font-size: 10.5px;
-        color: #AEAEAE;
+        color: color($colors, grayFour);
         font-style: normal;
         font-weight: normal;
         margin-top: 4vw;
@@ -23,7 +23,7 @@ page-closeTableCheckout {
     h5 {
         font-family: 'Poppins-Regular';
         font-size: 11px;
-        color: #AEAEAE;
+        color: color($colors, grayFour);
         font-style: normal;
         font-weight: normal;
         margin-top: 1vw;
@@ -42,17 +42,18 @@ page-closeTableCheckout {
     .link {
         font-size: 12px;
         font-weight: 600;
-        color: #FF580A;
+        color: color($colors, primary);
+        text-transform: lowercase;
     }
     .card {
         border-radius: 0px!important;
     }
-    .item-md {
+    .item-md, .item-ios {
         padding: 0px!important;
-        background-color: #fff!important;
+        background-color: color($colors,white)!important;
         border-radius: 0px!important;
     }
-    .label-md {
+    .label-md, .label-ios {
         margin: 0px;
     }
     .payment-method-container {
@@ -119,6 +120,19 @@ page-closeTableCheckout {
         height: auto;
         word-wrap: break-word;
     }
+    .comment-item {
+        font-family: 'Poppins-Regular';
+        font-size: 13px;
+        font-style: normal;
+        line-height: 20px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+        overflow: hidden;
+        height: auto;
+        word-wrap: break-word;
+        color: color($colors,tertiaryGray);
+    }
     .quantity {
         font-family: 'Poppins-Regular';
         font-size: 14px;
@@ -148,11 +162,11 @@ page-closeTableCheckout {
         letter-spacing: 0px;
         text-align: right;
         margin-right: 4px;
-        color: #9B9B9B;
+        color: color($colors,tertiaryGray);
         text-decoration: line-through;
     }
     .p-left {
-        padding-left: 8vw;
+        padding-left: 7vw;
     }
     .container {
         width: 100%;
@@ -170,7 +184,7 @@ page-closeTableCheckout {
         padding-right: 0px!important;
     }
     .btop {
-        border-top: 1.5px solid #E3E3E3 !important
+        border-top: 1.5px solid color($colors,primaryWhite)!important
     }
     .detail ion-icon {
         display: inline-block;
@@ -180,7 +194,7 @@ page-closeTableCheckout {
     .divider {
         width: 100vw;
         height: 6px;
-        background: #F6F6F6;
+        background: color($colors, secundaryWhite);
         margin-left: -6.1vw;
     }
     .button-outline-md {
@@ -214,11 +228,32 @@ page-closeTableCheckout {
         line-height: 20px;
         letter-spacing: 0px;
         text-align: left;
-        color: #FF580A;
+        color: color($colors, primary);
+    }
+    .title-credit {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 30px;
+        letter-spacing: 0px;
+        text-align: left;
+        float: left;
+    }
+    .price-credit {
+        font-family: 'Poppins-SemiBold';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 30px;
+        letter-spacing: 0px;
+        text-align: left;
+        padding-top: 30px;
+        color: color($colors, primary);
     }
     .w44 {
         width: 104%;
-        margin-top: -4vw;
+        margin-top: -3vw;
     }
     .btn-tip {
         border: 1.5px solid #DADADA !important;
@@ -236,13 +271,14 @@ page-closeTableCheckout {
         color: #5A5A5A !important;
         opacity: 1!important;
     }
-    .segment-md .segment-button.segment-activated {
-        border: 1.5px solid #ff580a!important;
-        background-color: #ff580a!important;
-        color: #fff!important;
+    .segment-md .segment-button.segment-activated,
+    .segment-ios .segment-button.segment-activated {
+        border: 1.5px solid color($colors, primary)!important;
+        background-color: color($colors, primary)!important;
+        color: color($colors,white)!important;
     }
     .div-input-tip{
-        margin-top: -8vw;
+        margin-top: -5vw;
         padding-bottom: 0px;
         margin-bottom: 0px;
         .text-input {
@@ -250,7 +286,44 @@ page-closeTableCheckout {
         }
     }
     .dashed-divider {
-        border-top: 1.5px dashed #979797;
+        border-top: 1.5px dashed COLOR($colors, secundaryGray);
         margin: 0.4rem 0;
     }
+    .img-check {
+        margin-top: 5px;
+        margin-left: 10px;
+        float: right;
+        font-size: 2rem;
+        margin-right: 0px;
+    }
+    .img-check-active {
+        margin-top: 5px;
+        margin-left: 10px;
+        float: right;
+        font-size: 2rem;
+        margin-right: 0px;
+        color: color($colors, primary);
+    }
+    .m10{
+        margin-left: 10px!important;
+    }
+    .text-small{
+        font-family: 'Poppins-Regular';
+        font-size: 10.5px!important;
+        color: color($colors, grayFour);
+        font-style: normal;
+        font-weight: normal;
+        margin-bottom: 0px;
+        line-height: normal;
+    }
+    .m-3{
+        margin-right: 3.5vw !important;
+        margin-left: 0px!important;
+    }
+    .fixed{
+        z-index: 9999!important;
+    }
+    .n-pleft{
+    padding-left: 0px!important;
+}
 }

@@ -12,7 +12,10 @@ export class TakeAwayOpeningProvider {
 
   constructor(public afs: AngularFirestore) { }
 
-  // find orders by userId, sort by created time
+  /**
+   * initi provider
+   * @param userId 
+   */
   init(userId) {
     this.userId = userId;
     this.takeAwayOpeningCollection = this.afs.collection<TakeAwayOpening>('takeAwayOpenings',
@@ -26,8 +29,14 @@ export class TakeAwayOpeningProvider {
   getUserId() {
     return this.userId;
   }
-
-  registerTakeAwayOpening(takeAwayOpening: TakeAwayOpening, time) {        
+  
+  /**
+   * register take awaig
+   * @param takeAwayOpening 
+   * @param time 
+   * @returns 
+   */
+  registerTakeAwayOpening(takeAwayOpening: TakeAwayOpening, time) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
@@ -51,7 +60,13 @@ export class TakeAwayOpeningProvider {
     });
   }
 
-  // create new order
+  /**
+   * create new order
+   * @param cart 
+   * @param takeAwayOpening 
+   * @param guestComment 
+   * @returns 
+   */
   addOrderToTakeAwayOpening(cart: Cart, takeAwayOpening: TakeAwayOpening, guestComment: string) {
     takeAwayOpening.orders.push({
       userId: this.userId,
@@ -68,21 +83,39 @@ export class TakeAwayOpeningProvider {
     });
     return takeAwayOpening;
   }
-
   setTakeAwayOpeningTotalToPay(takeAwayOpening: TakeAwayOpening, totalToPay: number) {
     takeAwayOpening.totalToPay = totalToPay;
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
   }
-
   generateId() {
     return this.afs.createId();
   }
-
-
+  /**
+   * Calculate total pay order
+   * @param takeAway 
+   * @param surcharge 
+   */
   calculateTotalToPay(takeAway: TakeAwayOpening, surcharge: number) {
+    let totalToPay: number = this.getTotalItems(takeAway);
+    takeAway.subTotal = totalToPay;
+    if (takeAway.offerCupon || takeAway.discountByCreditAmount) {
+      takeAway.discountAmmount = this.getDiscountByCoupon(takeAway, surcharge) + this.getDiscountByCredit(takeAway);
+      totalToPay = totalToPay - takeAway.discountAmmount;
+    } else {
+      takeAway.paySurcharge = true;
+      takeAway.discountAmmount = 0;
+    }
+    takeAway.totalToPay = totalToPay > 0 ? totalToPay: 0;
+  }
+  /**
+   * Get total items 
+   * @param takeAway 
+   * @returns 
+   */
+  getTotalItems(takeAway: TakeAwayOpening) {
     let totalToPay = 0;
-    for (let i = 0; i < takeAway.orders[0].items.length; i++) {
+    for (let i = 0; i< takeAway.orders[0].items.length; i++) {
       totalToPay = totalToPay + takeAway.orders[0].items[i].total;
     }
     if (takeAway.extras) {
@@ -90,25 +123,41 @@ export class TakeAwayOpeningProvider {
         totalToPay += Number(extra.price);
       }
     }
-    takeAway.subTotal = totalToPay;
-
-    if (takeAway.offerCupon) {
-      if (takeAway.offerCupon.discountNumber) {
-
-        //Si aplica tocar el recargo.
-        const discountAmountSurcharge = Math.min(takeAway.offerCupon.discountNumber, totalToPay + surcharge);
-        takeAway.paySurcharge = (totalToPay - discountAmountSurcharge) > 0;
-
-        takeAway.discountAmmount = Math.min(takeAway.offerCupon.discountNumber, totalToPay);
-      } else if (takeAway.offerCupon.discountPercent && takeAway.offerCupon.discountPercent > 0 && takeAway.offerCupon.discountPercent < 100) {
-        takeAway.discountAmmount = totalToPay * takeAway.offerCupon.discountPercent / 100;
-      }
-      totalToPay = totalToPay - takeAway.discountAmmount;
-    } else {
-      takeAway.paySurcharge = true;
-      takeAway.discountAmmount = 0;
-    }
-    takeAway.totalToPay = totalToPay;
+    return totalToPay;
   }
-
+  /**
+   * get total discounts by coupon
+   * @param takeAway 
+   * @param surcharge 
+   * @returns 
+   */
+  getDiscountByCoupon(takeAway: TakeAwayOpening, surcharge: number) {
+    let totalToPay: number = this.getTotalItems(takeAway);
+    var totalDiscount = 0;
+    if (takeAway.offerCupon || takeAway.credit) {
+      if (takeAway.offerCupon) {
+        if (takeAway.offerCupon.discountNumber) {
+          const discountAmountSurcharge = Math.min(takeAway.offerCupon.discountNumber, totalToPay + surcharge);
+          takeAway.paySurcharge = (totalToPay - discountAmountSurcharge) > 0;
+          totalDiscount += Math.min(takeAway.offerCupon.discountNumber, totalToPay);
+        } else if (takeAway.offerCupon.discountPercent && takeAway.offerCupon.discountPercent > 0 && takeAway.offerCupon.discountPercent< 100) {
+          totalDiscount += totalToPay * takeAway.offerCupon.discountPercent / 100;
+        }
+      }
+    }
+    takeAway.discountByCouponAmount=totalDiscount;
+    return totalDiscount;
+  }
+  /**
+   * get Total discount by credit
+   * @param takeAway 
+   * @param surcharge 
+   * @returns 
+   */
+  getDiscountByCredit(takeAway: TakeAwayOpening) {
+    if (takeAway.discountByCreditAmount) {
+      return takeAway.discountByCreditAmount;
+    }
+    return 0;
+  }
 }

@@ -7,6 +7,7 @@ import { User } from '../../models/user';
 
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { CartProvider } from '../../providers/cart/cart';
+import { LogEvents, Views } from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
 
 import { AboutPage } from '../about/about';
@@ -31,10 +32,12 @@ export class PromoStoresPage {
     this.marketPlace = this.navParams.get('market');
     this.navigation = this.navParams.get('navigation');
     this.stores = this.navParams.get('stores');
+
+    this.analyticsProvider.trackPage(Views.PROMOTION_STORE);
   }
 
   async seeDetails(store: Store) {
-    this.analyticsProvider.logEvent('mn_openRestoOnList', 'HOME');
+    this.analyticsProvider.logEvent(LogEvents.OPEN_RESTO_LIST);
     await this.loadingProvider.present();    
     if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
       this.nav.push(AboutPage, { 
@@ -47,7 +50,7 @@ export class PromoStoresPage {
   }
 
   storesMap() {
-    this.analyticsProvider.logEvent('mn_seeRestaurantsMap', 'HOME');
+    this.analyticsProvider.logEvent(LogEvents.SEE_RESTO_MAP);
     this.nav.push(MapPage, { stores: this.stores });
   }
 }

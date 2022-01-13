@@ -1,0 +1,20 @@
+<ion-header no-border class="no-border-header">
+   <ion-navbar hideBackButton mode="ios">
+      <ion-title>Elige el día</ion-title>
+      <ion-buttons end>
+         <button ion-button (click)="dismiss()">
+            <img src="assets/icon/close_icon.svg" />
+         </button>
+      </ion-buttons>
+   </ion-navbar>
+</ion-header>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+   <ion-calendar [options]="options" [(ngModel)]="date" (onSelect)="onChange($event)" [type]="type"
+      [format]="'YYYY-MM-DD'">
+   </ion-calendar>
+   <ion-row class="footer-fixed footer-border">
+      <button ion-button block (click)="reserve()" [disabled]="!date">
+         Continuar
+      </button>
+   </ion-row>
+</ion-content>

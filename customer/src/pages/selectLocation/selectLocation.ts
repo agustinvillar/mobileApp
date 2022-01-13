@@ -3,6 +3,7 @@ import { ViewController } from 'ionic-angular';
 
 import { ErrorLog } from '../../models/ErrorLog';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents, Views } from '../../providers/enums';
 import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
@@ -28,6 +29,9 @@ export class SelectLocationPage {
     private logProvider: LogProvider, private userProvider: UserProvider, private settingsProvider: SettingsProvider,
     private analyticsProvider: AnalyticsProvider
   ) {
+
+    this.analyticsProvider.trackPage(Views.LOCATION);
+
     this.locations = [
       {id: 1, city: 'Montevideo', department: 'Montevideo'},
       {id: 2, city: 'Maldonado', department: 'Maldonado'}
@@ -52,7 +56,7 @@ export class SelectLocationPage {
       await this.loadingProvider.dismiss();
       this.viewCtrl.dismiss();
     } catch(e) {
-      this.analyticsProvider.logEvent('err_setLocation', 'PAY_TA_CHECKOUT');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_SET_LOCATION);
       await this.loadingProvider.dismiss();
       const error: ErrorLog = {
         error: JSON.stringify(e),

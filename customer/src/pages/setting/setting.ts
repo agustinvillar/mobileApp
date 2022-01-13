@@ -18,7 +18,8 @@ import {
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
-import * as firebase from 'firebase';
+import firebase from 'firebase/app';
+import 'firebase/storage';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SwalProvider } from '../../providers/swal/swal';
@@ -34,6 +35,8 @@ import {
 } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
+import { Locals, LogEvents, Views } from '../../providers/enums';
+import { StorageProvider } from '../../providers/storage/storage';
 
 @Component({
   selector: 'page-setting',
@@ -67,8 +70,12 @@ export class SettingPage {
     public paymentProvider: PaymentProvider,
     public commonCodeProvider: CommonCodeProvider,
     private analyticsProvider: AnalyticsProvider,
-    public creditCard: CreditCardProvider
+    public creditCard: CreditCardProvider,
+    public storage: StorageProvider
   ) {
+
+    this.analyticsProvider.trackPage(Views.SETTINGS);
+
     this.events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu');
       menu.swipeEnable(true);
@@ -216,8 +223,9 @@ export class SettingPage {
         this.checkIfUploadedPhoto();
       }
       await this.swalProvider.showInfo('¡Cambios guardados!', 'success');
+      this.analyticsProvider.logEvent(LogEvents.SAVE_CHANGES);
     } catch (error) {
-      this.analyticsProvider.logEvent('err_saveChanges', 'SETTINGS');
+      this.analyticsProvider.logEvent(LogEvents.ERROR_SAVE_CHANGES);
       this.updatePassword = false;
       return this.swalProvider.showInfo(error, 'error');
     }
@@ -257,10 +265,7 @@ export class SettingPage {
         this.loadingProvider.dismiss();
       }
     } catch (e) {
-      this.analyticsProvider.logEvent(
-        'err_uploadUserPhoto',
-        'SETTINGS'
-      );
+      this.analyticsProvider.logEvent(LogEvents.ERROR_UPLOAD_PHOTO);
       console.error('ERROR: ', e);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(ERROR_IMG_UPLOAD, 'error');
@@ -274,17 +279,11 @@ export class SettingPage {
         return item;
       }
     });
-    this.analyticsProvider.logEvent(
-      'deleteCardTA',
-      'SETTING'
-    );
+    this.analyticsProvider.logEvent(LogEvents.DELETE_CREDIT_CARD);
     try {
       await this.paymentProvider.deleteCardConfirm(card);
     } catch (e) {
-      this.analyticsProvider.logEvent(
-        'err_deleteCardTA',
-        'SETTING'
-      );
+      this.analyticsProvider.logEvent(LogEvents.ERROR_DELETE_CREDIT_CARD);
       console.error(e);
     }
     this.loadingProvider.dismiss();
@@ -299,7 +298,7 @@ export class SettingPage {
   }
 
   async addCard() {
-    this.analyticsProvider.logEvent('mn_addCardSettings', 'SETTINGS');
+    this.analyticsProvider.logEvent(LogEvents.ADD_CREDIT_CARD);
     if (!this.cards || !this.cards.length) {
       await this.swalProvider.showCardAddInfo();
     }
@@ -343,6 +342,8 @@ export class SettingPage {
     if (!swal.value) return;
 
     this.loadingProvider.present();
+    this.userProvider.logout();
+    this.storage.clearItem(Locals.CREDIT_CARDS);
     this.events.publish('user:logout');
   }
 

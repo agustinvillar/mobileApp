@@ -14,6 +14,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_PAY_FOR_ALL_EVERYONE_PAYING_THEMSELVES } from '../../providers/errors';
 import { PAY_FOR_ALL_CONFIRM } from '../../providers/messages';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import * as Enums from '../../providers/enums';
 
 @Component({
   selector: 'page-modal-pay-for-all',
@@ -37,6 +38,7 @@ export class ModalPayForAllPage {
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider,
     public commonCodeProvider: CommonCodeProvider, private analyticsProvider: AnalyticsProvider
   ) {
+    this.analyticsProvider.trackPage(Enums.Views.PAY_FOR_ALL);
     this.loaded = false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.tableOpening = this.navParams.get('tableOpening');
@@ -121,7 +123,7 @@ export class ModalPayForAllPage {
         await this.tableProvider.transactionPayAll(this.tableOpening, true);
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
       } catch (error) {
-        this.analyticsProvider.logEvent('err_payForAll', 'MODAL_PAY_FOR_ALL');
+        this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_PAY_FOR_ALL);
         this.swalProvider.showInfo(error, 'error');
         this.viewCtrl.dismiss();
         this.loadingProvider.dismiss();

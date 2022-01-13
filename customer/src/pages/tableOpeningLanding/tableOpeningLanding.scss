@@ -1,11 +1,10 @@
 page-tableopeninglanding {
     ion-content {
-        background-image: url('../assets/img/table_landing_background.svg');
         background-position: right top;
         background-repeat: no-repeat;
         ion-grid {
             height: 100%;
-            padding-top: 4rem !important;
+            padding-top: 3rem !important;
         }
         .main-info-container {
             flex-grow: 0.4;
@@ -76,7 +75,7 @@ page-tableopeninglanding {
                     line-height: 24px;
                     letter-spacing: 0px;
                     text-align: left;
-                    color: #FF580A;
+                    color: color($colors, primary);
                 }
             }
             .footer-divider {
@@ -271,4 +270,7 @@ page-tableopeninglanding {
     .squared-button ion-row ion-col img {
         width: 2.6rem;
     }
+    .swal2-popup {
+    margin-top: 31%!important;
+}
 }

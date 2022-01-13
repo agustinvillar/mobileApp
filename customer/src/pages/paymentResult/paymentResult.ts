@@ -4,6 +4,7 @@ import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { ERROR_PAYMENT } from '../../providers/errors';
 import {
   PAYMENT_ACCEPTED_IMG,
   PAYMENT_REJECTED_IMG,
@@ -15,6 +16,7 @@ import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
 import { LandingPage } from '../landing/landing';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
+import { LogEvents, Views } from '../../providers/enums';
 
 @Component({
   selector: 'page-paymentResult',
@@ -23,6 +25,7 @@ import { ReviewStorePage } from '../reviewStore/reviewStore';
 export class PaymentResultPage {
   public cashPayment: boolean;
   public noConsumption: boolean;
+  public errorPayment: string; 
   public paymentAccepted: boolean;
   public imgUrl: string;
   public store: Store;
@@ -38,9 +41,12 @@ export class PaymentResultPage {
   ) {
     this.table = this.tableProvider.getCurrentTableOpening();
     this.cashPayment = this.navParams.get('cash');
+    this.errorPayment = this.navParams.get('error') || ERROR_PAYMENT;
     this.paymentAccepted = this.navParams.get('paymentAccepted');
     this.store = this.navParams.get('store');
     this.noConsumption = this.navParams.get('noConsumption');
+
+    this.analyticsProvider.trackPage(Views.PAYMENT_RESULT);
 
     if (!this.store && this.nav.getPrevious() && this.nav.getPrevious().data) {
       this.store = this.nav.getPrevious().data.store;
@@ -73,13 +79,13 @@ export class PaymentResultPage {
   }
 
   goHome() {
-    this.analyticsProvider.logEvent('mn_backToHome', 'PAYMENT_RESULT');
+    this.analyticsProvider.logEvent(LogEvents.BACK_HOME);
     if (this.table) this.closeTable();
     this.nav.setRoot(LandingPage);
   }
 
   dismiss() {
-    this.analyticsProvider.logEvent('mn_tryAnotherCreditCard', 'PAYMENT_RESULT');
+    this.analyticsProvider.logEvent(LogEvents.ANOTHER_CREDIT_CARD);
     this.viewCtrl.dismiss();
   }
 }

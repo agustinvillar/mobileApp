@@ -75,6 +75,7 @@ export class ItemPage {
       }
     });
 
+
     this.store = this.navParams.get('store');
     this.item = this.navParams.get('item');
     this.isBooking = this.navParams.get('isBooking');
@@ -114,7 +115,9 @@ export class ItemPage {
         }
       );
     }
-
+    if (this.item) {
+      this.analyticsProvider.trackPage(Enums.Views.ITEM + ' ' + this.item.name + ' - ' + this.store.name);
+    }
     this.loadingProvider.dismiss();
   }
 
@@ -172,16 +175,16 @@ export class ItemPage {
         this.marketPlace
       );
       this.swalProvider.showInfo(
-        'Plato agregado',
+        'Producto agregado',
         'success',
         1200,
         false,
         'swal-auto-width'
       );
-      this.analyticsProvider.logEvent('mn_addDish', 'ITEM');
+      this.analyticsProvider.logEvent(Enums.LogEvents.ADD_DISH);
       this.goToCart();
     } catch (error) {
-      this.analyticsProvider.logEvent('err_addItemToCart', 'ITEM');
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_ITEM);
       let errorText = '';
       error == 'ErrorCart'
         ? (errorText = ERROR_CART_ADD_ITEM_STORE)
@@ -406,8 +409,8 @@ export class ItemPage {
       ? option.fixedQty
         ? (num = option.fixedQty)
         : option.selectMinQty
-        ? (num = option.selectMinQty)
-        : (num = 1)
+          ? (num = option.selectMinQty)
+          : (num = 1)
       : (num = 1);
     const itemStr = num > 1 ? 'items' : 'ítem';
     let aux;
@@ -531,10 +534,11 @@ export class ItemPage {
   }
 
   canAddOption(opt, option) {
+
     if (option.selectedSoFar >= option.maxNumQty) {
-      throw `Selecciona hasta ${option.maxNumQty} opciones.`;
+      return false;
     } else if (!option.allowsRepetition && opt.qty > 1) {
-      throw `No puedes repetir ésta opción.`;
+      return false;
     }
     return true;
   }

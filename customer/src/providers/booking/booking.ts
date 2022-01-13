@@ -4,7 +4,8 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Bookings } from "../../models/bookings";
 import { Store } from '../../models/store';
 import moment from 'moment';
-import firebase from 'firebase';
+import firebase from 'firebase/app';
+import 'firebase/firestore';
 import * as Enums from '../enums';
 import { DEFAULT_STORE_LOGO } from '../constants';
 import { BehaviorSubject } from 'rxjs';
@@ -160,9 +161,12 @@ export class BookingProvider {
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string, userName: string, userEmail: string, userPhone: string) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
-    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateFormatted = moment(bookingDate, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    if (!store.logoImage) {
+      store.logoImage = DEFAULT_STORE_LOGO;
+    }
     if (!store.logoImage) {
       store.logoImage = DEFAULT_STORE_LOGO;
     }
@@ -183,7 +187,7 @@ export class BookingProvider {
       updatedAt: interval,
       cancellationDate: "",
       createdAt: createdAt,
-      storeThumbnail: logo,
+      storeThumbnail: store.logoImage,
       store: {
         id: store.id,
         name: store.name,

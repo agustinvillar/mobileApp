@@ -4,7 +4,7 @@ import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import moment from 'moment';
-import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
+import { DayConfig} from "ion2-calendar";
 import { ModalController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
@@ -22,7 +22,8 @@ import { INTERVAL_MINUTES } from '../../providers/constants';
 import { User } from '../../models/user';
 import { LandingPage } from '../landing/landing';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS } from '../../providers/errors';
+import { ERROR_BOOKING, ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS, ERROR_QUANTITY_BOOKING, ERROR_SELECT_DAY, ERROR_SHEDULES } from '../../providers/errors';
+import { ModalSelectDatePage } from '../modal-select-date/modal-select-date';
 
 
 @Component({
@@ -61,6 +62,10 @@ export class BookingCreationPage {
     public userProvider: UserProvider, private analyticsProvider: AnalyticsProvider
   ) {
 
+    moment.locale('es-ES', {
+      monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+    });
+
     this.currentUser = userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -90,6 +95,8 @@ export class BookingCreationPage {
       this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract(1,'days')).format("YYYY-MM-DD");
       this.storeChecks();
     });
+
+    this.analyticsProvider.trackPage(Enums.Views.BOOKING_CREATION);
   }
   initAvailableCustomers() {
     let customers = [];
@@ -152,13 +159,10 @@ export class BookingCreationPage {
 
   showHours() {
     if (!this.displayedDate) {
-      return this.swalProvider.showInfo("Seleccione un día para ver horarios", 'info');
+      return this.swalProvider.showInfo(ERROR_SELECT_DAY, 'info');
     }
     if (this.bookingHours.length < 1) {
-      return this.swalProvider.showInfo(
-        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.',
-        'error'
-      );
+      return this.swalProvider.showInfo(ERROR_SHEDULES,'error');
     }
     this.hoursModal = this.modalCtrl.create(
       HoursModalPage,
@@ -176,44 +180,33 @@ export class BookingCreationPage {
   }
 
   openCalendar() {
-    this.loadingProvider.present('Cargando...');
+    this.loadingProvider.present();
+    this.calculateOpenDays(this.store).then(() => {
 
-    this.selectedHour = '';
-    this.calculateOpenDays(this.store).then(res => {
-      moment.locale('es-ES', {
-        monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
-      });
-      const options: CalendarModalOptions = {
-        monthFormat: 'MMM YYYY',
-        weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-        weekStart: 1,
-        to: new Date(this.nextMonth),
-        defaultDate: null,
-        daysConfig: this._daysConfig,
-        title: "Elige el día",
-        closeIcon: true,
-        doneLabel: "Reservar"
-      };
-      this.calendarModal = this.modalCtrl.create(CalendarModal, {
-        options: options
-      });
-      this.calendarModal.present();
       this.loadingProvider.dismiss();
-
-      this.calendarModal.onDidDismiss((date: CalendarResult, type: string) => {
+      let modal = this.modalCtrl.create(ModalSelectDatePage, {
+        selectedDate: this.selectedDate,
+        daysConfig: this._daysConfig,
+        nextMonth: this.nextMonth
+      }, {
+        cssClass: "display-block"
+      });
+      modal.onDidDismiss(date => {
         if (date) {
           this.selectedDate = date;
-          this.displayedDate = moment(new Date(this.selectedDate.string)).format("DD [de] MMM");
+          this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
           this.getHoursFromDataBase();
         } else {
           this.selectedDate = null;
           this.displayedDate = "";
         }
       });
-    }).catch(() => { 
-      this.loadingProvider.dismiss(); 
-      this.analyticsProvider.logEvent('err_calculateOpenDays', 'BOOKING_CREATION') 
+      modal.present();
+    }).catch(() => {
+      this.loadingProvider.dismiss();
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CALCULATE_DAY)
     });
+
   }
 
   calculateOpenDays(store: Store) {
@@ -290,11 +283,11 @@ export class BookingCreationPage {
 
   getHoursFromDataBase() {
     this.bookingHours = [];
-    this.loadingProvider.present('cargando horarios');
+    this.loadingProvider.present();
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
-        let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
+        let date = moment(this.selectedDate, 'YYYY-MM-DD');
         let today = moment().format('YYYY-MM-DD');
         let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
         let dateOnly = date.format('YYYY-MM-DD');
@@ -324,17 +317,14 @@ export class BookingCreationPage {
         }
         this.loadingProvider.dismiss();
         if (this.bookingHours.length == 0) {
-          return this.swalProvider.showInfo(
-            'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.',
-            'error'
-          );
+          return this.swalProvider.showInfo(ERROR_SHEDULES,'error');
         }
       });
     }
   }
 
   async checkBeforeSaveBooking() {
-    this.analyticsProvider.logEvent('mn_bookingStep2_checkBeforeSaveBooking', 'BOOKING_CREATION');
+    this.analyticsProvider.logEvent(Enums.LogEvents.BOOKING_STEP2);
 
     this.customerNumber = Number(this.customerNumber);
     if (Number(this.customerNumber) > Number(this.store.maxUsQty)) {
@@ -348,30 +338,18 @@ export class BookingCreationPage {
     const swal = await this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
 
     if (!swal.value) {
-      this.analyticsProvider.logEvent('mn_cancelConfirmBooking', 'BOOKING_CREATION');
+      this.analyticsProvider.logEvent(Enums.LogEvents.CANCEL_CONFIRM_BOOKING);
     } else {
-      this.analyticsProvider.logEvent('mn_bookingStep3_confirmBooking', 'BOOKING_CREATION');
+      this.analyticsProvider.logEvent(Enums.LogEvents.BOOKING_STEP3);
       // fix temporal para no controlar teléfono en Reservas
       this.createBooking(this.customerNumber, this.store);
-
-      // if (this.currentUser.phoneVerified) {
-      //   this.createBooking(this.customerNumber, this.store);
-      // } else {
-      //   const modal = this.modalCtrl.create(SendCodePhonePage);
-      //   modal.present();
-      //   modal.onDidDismiss(response => {
-      //     if (response && response.verified === true) {
-      //       this.createBooking(this.customerNumber, this.store);
-      //     }
-      //   });
-      // }
     }
   }
 
   createBooking(guestQuantity, store) {
     this.commonCodeProvider.clickButtonCall(() => {
       this.loadingProvider.present('Creando reserva...');
-      let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
+      let date = moment(this.selectedDate + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
 
       this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
         this.generalProvider.getServerTime().then(t => {
@@ -385,13 +363,13 @@ export class BookingCreationPage {
             }, () => {
               this.loadingProvider.dismiss();
               this.commonCodeProvider.buttonClickedFalse();
-              this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
+              this.swalProvider.showInfo(ERROR_BOOKING, 'error');
             });
         });
       }, () => {
         this.loadingProvider.dismiss();
         this.commonCodeProvider.buttonClickedFalse();
-        this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');
+        this.swalProvider.showInfo(ERROR_QUANTITY_BOOKING, 'error');
       });
     });
   }
@@ -405,12 +383,12 @@ export class BookingCreationPage {
   }
 
   setDisplayedDate() {
-    this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
+    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
     this.recalculateAvailableBookings();
   }
 
   recalculateAvailableBookings() {
-    this.loadingProvider.present('Cargando horarios...');
+    this.loadingProvider.present();
     this.selectedHour = '';
     this.getHoursFromDataBase();
     this.loadingProvider.dismiss();
