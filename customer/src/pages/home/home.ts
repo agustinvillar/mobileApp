@@ -1256,28 +1256,30 @@ export class HomePage {
     }
     async sortStoresByDistance() {
         try {
-            let userLocation = await this.geolocation.getCurrentPosition();
-            if (userLocation) {
-                /**
-                 * Filter restaurants by kilometers of distance
-                 */
-                this.filteredStoreList = this.filteredStoreList.filter((item) => {
-                    if (Number(this.commonCodeProvider.getKilometros(userLocation.coords.latitude, userLocation.coords.longitude, item.lat, item.long))<NOT_SHOW_STORE_BEYOND) {
-                        return item;
-                    } else {
-                        return false;
-                    }
-                });
-                /**
-                 * order restaurants by kilometers of distance
-                 */
-                this.filteredStoreList = this.filteredStoreList.sort((a, b) => {
-                    let distanceA = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, a.lat, a.long);
-                    let distanceb = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, b.lat, b.long);
-                    if (distanceA<distanceb) return -1;
-                    if (distanceA>distanceb) return 1;
-                    return 0;
-                });
+            if (!this.user || (this.user && !this.user.menooUser)) {
+                let userLocation = await this.geolocation.getCurrentPosition();
+                if (userLocation) {
+                    /**
+                     * Filter restaurants by kilometers of distance
+                     */
+                    this.filteredStoreList = this.filteredStoreList.filter((item) => {
+                        if (Number(this.commonCodeProvider.getKilometros(userLocation.coords.latitude, userLocation.coords.longitude, item.lat, item.long)) < NOT_SHOW_STORE_BEYOND) {
+                            return item;
+                        } else {
+                            return false;
+                        }
+                    });
+                    /**
+                     * order restaurants by kilometers of distance
+                     */
+                    this.filteredStoreList = this.filteredStoreList.sort((a, b) => {
+                        let distanceA = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, a.lat, a.long);
+                        let distanceb = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, b.lat, b.long);
+                        if (distanceA < distanceb) return -1;
+                        if (distanceA > distanceb) return 1;
+                        return 0;
+                    });
+                }
             }
         } catch (e) {
             this.analyticsProvider.logEvent(LogEvents.ERROR_GET_USER_CURRENT_POSITION);
