@@ -687,6 +687,32 @@ export class StoreProvider {
   ionViewDidLeave() {
     this.storesSubscription.unsubscribe();
   }
+
+  /**
+   * Validate if the restaurant has an active coupon/discount
+   * @param store 
+   * @returns 
+   */
+  checkIsPromo(store: Store) {
+    if ((store.highestDiscount && store.highestDiscount.discountPercent > 0) ||
+      ((store.activeCoupon && store.activeCoupon.showApp) || store.activePromotion)) {
+      return true;
+    }
+    return false;
+
+  }
+  /**
+   * Validate if the restaurant has more than one discount available
+   * @param store 
+   * @returns 
+   */
+  checkTwoDiscounts(store: Store) {
+    if ((store.highestDiscount && store.highestDiscount.discountPercent > 0) &&
+      ((store.activeCoupon && store.activeCoupon.showApp) || store.activePromotion)) {
+      return true;
+    }
+    return false;
+  }
 }
 
 
