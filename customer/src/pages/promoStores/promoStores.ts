@@ -53,7 +53,10 @@ export class PromoStoresPage {
       });
     }
   }
-
+  
+  /**
+   * Filter if restaurants have active promotions
+   */
   filterPromos(){
     this.stores = this.stores.filter((store: Store) => 
     this.storeProvider.checkIsPromo(store) ? store : false)
