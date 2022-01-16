@@ -65,7 +65,9 @@ import {
   MOBILE_PAGE_TITLES,
   HTTP_RESPONSE_401,
   NAME_MARKET_GOOGLE,
-  ID_MARKET_GOOGLE
+  ID_MARKET_GOOGLE,
+  CITY_DEFAULT,
+  DEPARMENT_DEFAULT
 } from '../providers/constants';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
@@ -447,14 +449,14 @@ export class MyApp {
                                       await this.setUserLocationData(user);
                                   }
                                   await this.settingsProvider.getHomeLists({
-                                      city: user.currentCity,
-                                      department: user.currentDepartment,
+                                      city: user.menooUser ?  CITY_DEFAULT : user.currentCity,
+                                      department: user.menooUser ? DEPARMENT_DEFAULT : user.currentDepartment,
                                   });
                               } else if (this.commonCodeProvider.isBrowser()) {
                                   // for browser debugging
                                   await this.settingsProvider.getHomeLists({
-                                      city: user.currentCity || 'Montevideo',
-                                      department: user.currentDepartment || 'Montevideo',
+                                      city: user.menooUser ?  CITY_DEFAULT : user.currentCity || CITY_DEFAULT,
+                                      department: user.menooUser ? DEPARMENT_DEFAULT : user.currentDepartment || DEPARMENT_DEFAULT,
                                   });
                               }
                               let bookingSubscription =

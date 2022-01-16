@@ -69,6 +69,10 @@ export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
 export const ALPHA_NUMERIC_ALPHABET ='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
+export const CITY_DEFAULT = 'Montevideo';
+export const DEPARMENT_DEFAULT='Montevideo';
+
+
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export const BOOKING_PROXIMITY_MIN_LIMIT = 15;
 export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
