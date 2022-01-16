@@ -214,7 +214,7 @@ export class OrderProvider {
       if (data.orderType == Enums.orderType.Mesa) {
         orderDate = nowStringHours;
       } else {
-        let nowString = moment(new Date(data.bookingDate)).format("YYYY-MM-DD");
+        let nowString = moment(data.bookingDate).format("YYYY-MM-DD");
         let orderMoment = moment(nowString + " " + data.takeAwayHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
@@ -342,7 +342,7 @@ export class OrderProvider {
 
     const orderDate = data.orderType == Enums.orderType.TakeAway ?
       nowStringHours.format("YYYY-MM-DD HH:mm") :
-      moment(new Date(data.bookingDate)).format("YYYY-MM-DD HH:mm");
+      moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
 
     await this.afs.doc<Order>('orders/' + data.orderId).set({
       id: order.id,
