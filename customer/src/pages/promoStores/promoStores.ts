@@ -6,6 +6,7 @@ import { Store } from '../../models/store';
 import { User } from '../../models/user';
 
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from '../../providers/cart/cart';
 import { LogEvents, Views } from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -25,15 +26,19 @@ export class PromoStoresPage {
   stores: Store[];
 
   constructor(
-    private nav: NavController, private navParams: NavParams, private cartProvider: CartProvider,
-    private analyticsProvider: AnalyticsProvider, private loadingProvider: LoadingProvider
+    private nav: NavController, 
+    private navParams: NavParams, 
+    private cartProvider: CartProvider,
+    private analyticsProvider: AnalyticsProvider, 
+    private loadingProvider: LoadingProvider,
+    public storeProvider:  StoreProvider
   ) { 
     this.user = this.navParams.get('user');
     this.marketPlace = this.navParams.get('market');
     this.navigation = this.navParams.get('navigation');
     this.stores = this.navParams.get('stores');
-
     this.analyticsProvider.trackPage(Views.PROMOTION_STORE);
+    this.filterPromos();
   }
 
   async seeDetails(store: Store) {
@@ -47,6 +52,14 @@ export class PromoStoresPage {
         market: this.marketPlace
       });
     }
+  }
+  
+  /**
+   * Filter if restaurants have active promotions
+   */
+  filterPromos(){
+    this.stores = this.stores.filter((store: Store) => 
+    this.storeProvider.checkIsPromo(store) ? store : false)
   }
 
   storesMap() {
