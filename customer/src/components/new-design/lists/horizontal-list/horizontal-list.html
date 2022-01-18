@@ -10,5 +10,18 @@
       <item-card *ngIf="type === dataTypes.Items" [item]="listItem" (itemClicked)="emitClick($event)"></item-card>
       <store-card *ngIf="type === dataTypes.Stores" [store]="listItem" (storeClicked)="emitClick($event)"></store-card>
     </ion-col>
+    <ion-row class="promos-banner" (tap)="showPromos()">
+      <div
+        class="main-img-col"
+        [ngStyle]="{ 'background-image': 'url(' + PROMO_BANNER_IMG + ')' }"
+      >
+    </div>
+      <div class="text-col">
+        <img src="{{ PROMO_TEXT_IMG }}">
+      </div> 
+      <div class="button-col">
+        <img src="{{ PROMO_BUTTON_IMG }}">
+      </div>
+    </ion-row>
   </ion-row>
 </div>

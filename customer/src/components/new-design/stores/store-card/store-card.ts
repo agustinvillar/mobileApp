@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-
 import { DEFAULT_IMG_PLACEHOLDER } from '../../../../providers/constants';
 import { HomeListStore } from '../../../../models/homeList';
+import { StoreProvider } from '../../../../providers/store/store';
 
 @Component({
   selector: 'store-card',
@@ -14,7 +14,9 @@ export class StoreCardComponent {
   @Input('store') store: HomeListStore;
   @Output() storeClicked = new EventEmitter<HomeListStore>();
 
-  constructor() {}
+  constructor(
+    public storeProvider: StoreProvider
+  ) {}
 
   onImageLoad(e) {
     e.target.className = "background-secondary";
@@ -23,4 +25,6 @@ export class StoreCardComponent {
   emit() {
     this.storeClicked.emit(this.store);
   }
+
+
 }
