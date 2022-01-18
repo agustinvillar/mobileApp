@@ -15,7 +15,8 @@ import { CloseTableCheckoutPage } from '../closeTableCheckout/closeTableCheckout
 import { LoadingProvider } from '../../providers/loading/loading';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { Platform } from 'ionic-angular/platform/platform';
-
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { Views } from '../../providers/enums';
 
 /**
  * Generated class for the ErrorNetworkPage page.
@@ -57,6 +58,7 @@ export class ErrorNetworkPage {
       private swalProvider: SwalProvider,
       public storeProvider: StoreProvider,
       public loadingProvider: LoadingProvider,
+      public analyticsProvider: AnalyticsProvider,
       public events: Events
   ) {
       /**
@@ -70,6 +72,8 @@ export class ErrorNetworkPage {
               }
           });
       }, INTERVAL_ERROR_CONNECTION);
+
+      this.analyticsProvider.trackPage(Views.ERROR_NETWORK);
   }
   /**
    * Exit App

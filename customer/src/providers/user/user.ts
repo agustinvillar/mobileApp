@@ -50,7 +50,7 @@ import { AnalyticsProvider } from '../analytics/analytics';
 import { ERROR_INVALID_DATE } from '../messages';
 
 export enum ViewTypes {
-    BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE
+    BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY, MARKET_PLACE, JOIN_TABLE
 }
 
 export type GuestCityData = {
