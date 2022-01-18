@@ -114,7 +114,7 @@ ion-header {
             width: 35px;
             height: 35px;
             background: color($colors, white);
-            border: 2px solid COLOR($colors, secundaryGray);
+            border: 2px solid color($colors, secundaryGray);
             box-sizing: border-box;
             border-radius: 3px;
             margin-right: 11px;
@@ -182,7 +182,7 @@ ion-header {
             font-weight: normal;
             font-size: 13px;
             line-height: 19px;
-            color: COLOR($colors, secundaryGray);
+            color: color($colors, secundaryGray);
         }
     }
     @media(max-width:360px) {
