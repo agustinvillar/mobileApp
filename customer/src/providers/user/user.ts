@@ -8,6 +8,8 @@ import {
     BOOKING_ORDER_CANCEL_LIMIT,
     GOOGLE_WEB_CLIENT_ID,
     TIMEOUT_SESION_EXPIRED,
+    DEPARMENT_DEFAULT,
+    CITY_DEFAULT,
 } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -523,9 +525,9 @@ export class UserProvider {
                     let distanceCalulated = this.commonCodeProvider.distance(this.currentUser.lat, this.currentUser.long, booking.store.lat, booking.store.long);
                     booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
                     let now = this.generalProvider.getCalculatedTime();
-                    let bookDate = moment(new Date(booking.bookingDate), "YYYY-MM-DD HH:mm");
-                    let bookDateSubstracted = moment(new Date(booking.bookingDate)).subtract(BOOKING_PROXIMITY_MIN_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
-                    let bookDateAdded = moment(new Date(booking.bookingDate)).add(BOOKING_PROXIMITY_MAX_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
+                    let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
+                    let bookDateSubstracted = moment(booking.bookingDate).subtract(BOOKING_PROXIMITY_MIN_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
+                    let bookDateAdded = moment(booking.bookingDate).add(BOOKING_PROXIMITY_MAX_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
 
                     if (bookDateAdded!=ERROR_INVALID_DATE) {
 
@@ -993,7 +995,7 @@ export class UserProvider {
         });
     }
     async getGuestCityData(): Promise<GuestCityData> {
-        if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
+        if (this.platform.is('cordova')) {
             if (this.commonCodeProvider.isLocationAuthorized() && !this.guestLocation) {
                 const guestCurrentPosition = await this.geolocation.getCurrentPosition();
                 const reserverseGeocoder: NativeGeocoderReverseResult[] = await this.nativeGeocoder.reverseGeocode(
@@ -1009,8 +1011,8 @@ export class UserProvider {
         }
         // return Montevideo for debugging on browser
         return {
-            city: 'Montevideo',
-            department: 'Montevideo'
+            city: CITY_DEFAULT,
+            department: DEPARMENT_DEFAULT
         };
     }
     updateUserPosition() {

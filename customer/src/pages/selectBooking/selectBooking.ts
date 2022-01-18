@@ -113,7 +113,7 @@ export class SelectBookingPage {
     if (this.bookings) {
       let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY-MM-DD HH:mm');
       this.filteredBookings = this.bookings.filter(booking => {
-        let momentDate = moment(new Date(booking.bookingDate), 'YYYY-MM-DD HH:mm');
+        let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
         if (this.bookingFilter == this.filters.pasadas)
           return now.diff(momentDate) - this.thirtyMinutesInMilliseconds - 1 > 0;
         else
