@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, Events, MenuController, Platform, ModalController, ModalCmp } from 'ionic-angular';
+import { NavController, Events, MenuController, Platform, ModalController, ModalCmp, Modal } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -13,17 +13,18 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { TableProvider } from '../../providers/table/table';
 import { QrScannerPage } from '../qrScanner/qrScanner';
+import { AboutPage } from '../about/about';
 import { App } from 'ionic-angular';
 import { Item } from '../../models/item';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
-import { AboutPage } from '../about/about';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
+import { HomeList, HomeListStore } from '../../models/homeList';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogEvents, Views } from '../../providers/enums';
 import { GO_BACK, OPEN_TABLE, TEXT_OPEN_TABLE, TITLE_OPEN_TABLE } from '../../providers/messages';
+import { ModalRecommendedPage } from '../modal-recommended/modal-recommended';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
@@ -37,14 +38,16 @@ export class LandingPage {
   recommendedItems: Item[];
   lists: HomeList[] = [];
   listSubs: Subscription;
-  
+  showModal: boolean = false;
+  recommendedModal: Modal;
+
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
-    public tableProvider: TableProvider,  private storeProvider: StoreProvider, 
+    public tableProvider: TableProvider, private storeProvider: StoreProvider,
     private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider
   ) {
     this.analyticsProvider.trackPage(Views.LANDING);
@@ -58,27 +61,43 @@ export class LandingPage {
     this.getHomeData();
   }
 
-  async getHomeData() {  
+  async getHomeData() {
     this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
       this.lists = lists;
     });
   }
 
-  async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
+  /**
+ * Open Modal Store 
+ * @param listItem 
+ */
+  async goToStore(listItem: HomeListStore) {
     try {
-      await this.loadingProvider.present();
-      action === ListAction.TakeAway ? 
-        this.userProvider.setNavigation(ViewTypes.TAKE_AWAY) : 
-        this.userProvider.setNavigation(ViewTypes.BOOKING);
-      
+      if (this.showModal) {
+        return false;
+      }
+      this.showModal = true;
       const store: Store = await this.storeProvider.getStoreById(listItem.storeId);
       await this.loadingProvider.dismiss();
-      
-      this.navCtrl.push(AboutPage, { 
-          store: store, 
-          user: this.user,
-          immediateTA: false,
-          market: false
+      this.recommendedModal = this.modalCtrl.create(
+        ModalRecommendedPage, {
+        store: store,
+      }
+      );
+      this.recommendedModal.present();
+      this.recommendedModal.onDidDismiss((data) => {
+        this.showModal = false;
+        if (data == ViewTypes.BOOKING || data == ViewTypes.TAKE_AWAY) {
+          this.navCtrl.push(AboutPage, {
+            store: store,
+            user: this.user,
+            immediateTA: false,
+            market: false
+          });
+        }
+        if (data == ViewTypes.JOIN_TABLE) {
+          this.joinTable();
+        }
       });
     } catch (err) {
       this.analyticsProvider.logEvent(LogEvents.ERROR_GO_STORE_RECOMMENDED);
@@ -164,19 +183,17 @@ export class LandingPage {
   }
 
   async checkCity() {
-    if (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) {
       if (this.userProvider.isLocationChecked()) return;
-      
-      const locationAuth = await this.commonCodeProvider.isLocationAuthorized();    
+
+      const locationAuth = await this.commonCodeProvider.isLocationAuthorized();
       const user = this.userProvider.getCurrentUser();
       if (user) this.userProvider.setLocationProvided(locationAuth);
-  
+
       if (!user && !this.lists.length) {
         await this.loadingProvider.present();
         const userCityData = await this.userProvider.getGuestCityData();
         await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
         await this.loadingProvider.dismiss();
-      }
     }
   }
 
@@ -210,7 +227,7 @@ export class LandingPage {
   }
 
   async eatInRestaurant() {
-    //Comer en restaurante
+    //Comer en local
     this.analyticsProvider.logEvent(LogEvents.EAT_RESTAURANT_SELECTED);
     let cart = this.cartProvider.get();
     if (cart && cart.total > 0) {

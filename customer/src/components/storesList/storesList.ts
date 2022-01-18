@@ -5,6 +5,7 @@ import { UserProvider } from '../../providers/user/user';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LogEvents, PromoCards } from '../../providers/enums';
 import { StoreProvider } from '../../providers/store/store';
+import { LOCALS } from '../../providers/messages';
 
 @Component({
   selector: 'storesList',
@@ -12,7 +13,7 @@ import { StoreProvider } from '../../providers/store/store';
 })
 export class StoresListComponent {
   @Input('stores') stores: Store[] = [];
-  @Input('title') title: string = 'Restaurantes';
+  @Input('title') title: string = LOCALS;
   @Input('navigation') navigation: number;
   @Output() storeClicked = new EventEmitter<Store>();
   readonly promoCards = Object.values(PromoCards);

@@ -63,7 +63,7 @@ export class NewsmodalPage {
   }
 
   showLoader() {
-    this.loadingProvider.present('Cargando restaurantes...');
+    this.loadingProvider.present();
   }
   hideLoader() {
     this.loadingProvider.dismiss();

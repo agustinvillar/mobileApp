@@ -23,11 +23,11 @@ export class HomeSelectorPage {
     {
       img: "tutorial_1.svg",
       title: "Reservar mesa",
-      description: "Reservá tu mesa en los mejores restaurantes evitando esperas, es fácil, cómodo y seguro."
+      description: "Reservá tu mesa en los mejores locales evitando esperas, es fácil, cómodo y seguro."
     },
     {
       img: "tutorial_2.svg",
-      title: "Comer en el restaurante",
+      title: "Comer en el local",
       description: "Abrir mesa, ordenar comida, pagar, e incluso compartir la cuenta, todo desde la app de Menoo."
     },
     {
