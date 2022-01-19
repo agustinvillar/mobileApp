@@ -3,40 +3,6 @@
     <resizableImage [src]="store.imageUrl" [size]="800" (load)="onImageLoad($event)"></resizableImage>
   </div>
   <p class="store-details">{{ store.address | upperCaseFirstPipe }}</p>
-  <p class="store-name">{{ store.storeName | upperCaseFirstPipe }}</p>
-  <div [ngClass]="!storeProvider.checkTwoDiscounts(store) ? 'store-discount-1':' store-discount-2'" >
-    <div
-       *ngIf="store.activeCoupon && store.activeCoupon.showApp && !store.activePromotion"
-       >
-       <span *ngIf="store.activeCoupon.discountPercent">
-       Cupón {{ store.activeCoupon.discountPercent }}% descuento
-       </span>
-       <span *ngIf="store.activeCoupon.discountNumber">
-       Cupón ${{ store.activeCoupon.discountNumber }} descuento 
-       </span>
-    </div>
-    <div>
-       <span *ngIf="store.activePromotion">
-       {{ store.activePromotion.discount }} OFF
-       </span>
-    </div>
-    <div
-       *ngIf="navigation && (navigation==0 || navigation==1) && store.activeGift && !store.activePromotion && !store.activeCoupon"
-       class="margin-sm-bottom"
-       >
-       <span>Plato de regalo</span>
-    </div>
-    <div
-       *ngIf="store.highestDiscount && store.highestDiscount.discountPercent > 0"
-       class="cards-promos-row"
-       >
-       <span>
-       <span *ngIf="storeProvider.checkTwoDiscounts(store)">+</span>
-       {{ store.showDifferentCardDiscount ?
-       store.changedCardDiscountPercent :
-       store.highestDiscount.discountPercent }}% {{ store.highestDiscount.issuer }}
-       </span>
-    </div>
- </div>
+  <p class="store-name">{{ store.storeName | upperCaseFirstPipe }}</p>  
   <div class="store-subdetails">{{ store.speciality }}</div>
 </div>

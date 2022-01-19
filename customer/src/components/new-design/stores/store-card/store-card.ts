@@ -26,5 +26,4 @@ export class StoreCardComponent {
     this.storeClicked.emit(this.store);
   }
 
-
 }

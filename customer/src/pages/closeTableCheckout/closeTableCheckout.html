@@ -179,7 +179,7 @@
             </ion-row>
          </ion-row>-->
       </div>
-      <div [hidden]="payMethod != payMethods.TARJETA" class="tip-buttons-container" margin-bottom>
+      <div [hidden]="payMethod != payMethods.TARJETA && totalToPay!=0" class="tip-buttons-container" margin-bottom>
          <div class="divider"></div>
          <ion-row>
             <ion-col>

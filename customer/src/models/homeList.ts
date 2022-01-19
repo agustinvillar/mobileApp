@@ -1,3 +1,5 @@
+import { Store } from "./store";
+
 export enum ListAction {
   TakeAway = 1,
   Reserva = 2

@@ -16,31 +16,31 @@ store-card {
       .store-details {
           @extend .text-ellipsis;
           padding: 0;
-          font-size: 1.1rem;
+          font-size: 11px;
       }
       .store-name {
           @extend .text-ellipsis;
           font-family: 'Poppins-SemiBold';
           padding: 0;
           font-weight: 600;
-          font-size: 1.4rem;
+          font-size: 1.3rem;
       }
       .store-subdetails {
           @extend .text-ellipsis;
-          color: color($colors,secundaryGray)
+          color: color($colors,secundaryGray);
+          font-size: 11px;
       }
   }
   .store-discount-1 {
-      padding-left: 1.25vw;
-      font-size: 11px;
+      font-size: 9.4px;
       font-weight: 600;
       display: flex;
       color: color($colors, primary);
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.5rem;
   }
   .store-discount-2 {
-      padding: 1px 10px 0px 10px;
-      font-size: 11px;
+      padding: 1px 10px 1px 10px;
+      font-size: 9.4px;
       font-weight: 600;
       display: flex;
       background-color: color($colors, yellow);
@@ -48,5 +48,6 @@ store-card {
       color: color($colors, primary);
       text-align: center;
       width: fit-content;
+      margin-bottom: 0.5rem;
   }
 }
