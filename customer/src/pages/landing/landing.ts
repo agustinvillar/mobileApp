@@ -124,7 +124,8 @@ export class LandingPage {
       this.recommendedModal = this.modalCtrl.create(
         ModalRecommendedPage, {
         store: store,
-      }
+      },
+      {cssClass: 'modal-recommended' }
       );
       this.recommendedModal.present();
       this.recommendedModal.onDidDismiss((data) => {

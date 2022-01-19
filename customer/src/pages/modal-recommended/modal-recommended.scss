@@ -1,5 +1,5 @@
 page-modal-recommended {
-    height: 92% !important;
+    height: 94% !important;
     top: unset !important;
     bottom: 0;
     box-shadow: 0px -2px 20px $box-shadow-light;
@@ -14,9 +14,10 @@ page-modal-recommended {
         }
         .closed {
             position: absolute;
-            top: -2vw;
+            top: 3vw;
             float: right;
             right: -5vw;
+            padding-top: 2px;
             width: 30px;
             z-index: 9999;
         }
@@ -32,23 +33,32 @@ page-modal-recommended {
             font-family: 'Poppins-Regular';
             font-size: 13px;
             line-height: 16px;
-            color: color($colors, black);
+            color: color($colors, grayFive);
+            img {
+                margin-right: 10px;
+            }
         }
         .speciality {
             font-family: 'Poppins-Regular';
             font-size: 13px;
             line-height: 16px;
-            color: color($colors, black);
+            color: color($colors, grayFive);
+            img {
+                margin-right: 10px;
+            }
         }
         .cutlery {
             font-family: 'Poppins-Regular';
             font-size: 13px;
             line-height: 16px;
-            color: color($colors, black);
+            color: color($colors, grayFive);
+            img {
+                margin-right: 10px;
+            }
         }
     }
     .scroll-content {
-        padding: 8vw 7vw 7vw 7vw;
+        padding: 6vw 7vw 1vw 7vw;
     }
     ion-grid {
         .button {
@@ -131,26 +141,19 @@ page-modal-recommended {
             margin-bottom: 1vw;
         }
         .scroll-content {
-            padding: 5vw 7vw 7vw 7vw;
-        }
-        .header {
-            .closed {
-                top: 0vw;
-            }
+            padding: 5vw 7vw 1vw 7vw;
         }
     }
     @media(min-height:700px) {
         height: 90% !important;
         .scroll-content {
-            padding: 14vw 7vw 7vw 7vw;
-        }
-        .header {
-            .closed {
-                top: -7vw;
-            }
+            padding: 10vw 7vw 1vw 7vw;
         }
     }
     square-img-button .text-row .col p {
         font-size: 12px;
+    }
+    square-img-button .text-row .col p b {
+        color: color($colors, black)
     }
 }

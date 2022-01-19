@@ -214,10 +214,12 @@ export class AboutPage {
       }
   }
   ionViewDidEnter() {
+      
       this.navBar.backButtonClick = () => {
-          if (this.cart.total>0) {
+          if (this.cart.total > 0) {
               this.confirmLeaving();
           } else {
+              this.menuCtrl.enable(true);
               this.nav.pop();
           }
       };
@@ -230,6 +232,7 @@ export class AboutPage {
                   this.viewItem(it);
               });
       });
+      
   }
   ionViewWillLeave() {
       if (this.subscription) {
@@ -242,6 +245,7 @@ export class AboutPage {
       const swal = await this.swalProvider.showClearCart();
       if (swal.value) {
           this.cartProvider.emptyCart();
+          this.menuCtrl.enable(true);
           this.nav.pop();
       }
   }

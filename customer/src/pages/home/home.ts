@@ -346,7 +346,7 @@ export class HomePage {
     }
     ionViewDidEnter() {
         this.menuCtrl.enable(true);
-        let menu = this.menuCtrl.get('myMenu')
+        let menu = this.menuCtrl.get('myMenu');
         menu.swipeEnable(true);
         this.events.subscribe('recommendedItemClick', item => this.goToRecommendedStore(item));
     }

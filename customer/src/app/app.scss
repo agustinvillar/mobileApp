@@ -172,6 +172,10 @@ ion-slides[pager] {
 html {
     font-size: 10px; // base font size
 }
+.modal-recommended{
+    background: rgba(0, 0, 0, 0.6);
+}
+
 ion-navbar {
     font-family: Poppins;
     .bar-button-menutoggle,
