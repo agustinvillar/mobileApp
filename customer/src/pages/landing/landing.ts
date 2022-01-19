@@ -19,7 +19,7 @@ import { Item } from '../../models/item';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { HomeList, HomeListStore } from '../../models/homeList';
+import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/homeList';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogEvents, Views } from '../../providers/enums';
@@ -68,11 +68,53 @@ export class LandingPage {
   }
 
   /**
+   * OptionsCarrousel 
+   * @param listItem 
+   */
+  async optionsCarrousel(listItem: HomeListStore, action: ListAction, list: number) {
+    if(list !=0) {
+      await this.goToStore(listItem, action);
+    }else{
+      await this.openModalStore(listItem);
+    }
+  }
+
+  /**
+   * Go to Store
+   * @param listItem 
+   * @param action 
+   */
+  async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
+    try {
+      await this.loadingProvider.present();
+      action === ListAction.TakeAway ? 
+        this.userProvider.setNavigation(ViewTypes.TAKE_AWAY) : 
+        this.userProvider.setNavigation(ViewTypes.BOOKING);
+      
+      const store: Store = await this.storeProvider.getStoreById(listItem.storeId);
+      await this.loadingProvider.dismiss();
+      
+      this.navCtrl.push(AboutPage, { 
+          store: store, 
+          user: this.user,
+          immediateTA: false,
+          market: false
+      });
+    } catch (err) {
+      this.analyticsProvider.logEvent(LogEvents.ERROR_GO_STORE_RECOMMENDED);
+      await this.loadingProvider.dismiss();
+      this.swalProvider.showInfo(err, 'error');
+    }
+  }
+
+
+  /**
  * Open Modal Store 
  * @param listItem 
  */
-  async goToStore(listItem: HomeListStore) {
+   async openModalStore(listItem: HomeListStore) {
     try {
+      
       if (this.showModal) {
         return false;
       }

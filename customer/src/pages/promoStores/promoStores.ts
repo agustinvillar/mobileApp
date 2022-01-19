@@ -38,7 +38,6 @@ export class PromoStoresPage {
     this.navigation = this.navParams.get('navigation');
     this.stores = this.navParams.get('stores');
     this.analyticsProvider.trackPage(Views.PROMOTION_STORE);
-    this.filterPromos();
   }
 
   async seeDetails(store: Store) {
@@ -52,14 +51,6 @@ export class PromoStoresPage {
         market: this.marketPlace
       });
     }
-  }
-  
-  /**
-   * Filter if restaurants have active promotions
-   */
-  filterPromos(){
-    this.stores = this.stores.filter((store: Store) => 
-    this.storeProvider.checkIsPromo(store) ? store : false)
   }
 
   storesMap() {

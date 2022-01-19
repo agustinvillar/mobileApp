@@ -38,9 +38,6 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, NOT_SHOW_STORE_BEYOND, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE, WHITE, ORANGE } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { RestoMenu } from '../../models/restoMenu';
-import { PreLoadedMenu } from '../../models/preLoadedMenu';
-import { OfferCuponProvider } from '../../providers/offerCupon/offerCupon';
 import { PromoStoresPage } from '../promoStores/promoStores';
 import { Diagnostic } from 'ionic-native';
 import { LogEvents, Views } from '../../providers/enums';
@@ -230,7 +227,6 @@ export class HomePage {
         public navParams: NavParams,
         private analyticsProvider: AnalyticsProvider,
         private keyboard: Keyboard,
-        private offerCuponProvider: OfferCuponProvider
     ) {
         this.viewType = this.userProvider.getNavigation();
     }
@@ -856,123 +852,7 @@ export class HomePage {
         }
     }
     async getStoresPromos() {
-        this.promoStores = [];
-        let allMenus = this.itemProvider.getAllMenus();
-        let allPreloadedMenus = this.itemProvider.getAllPreloadedMenus();
-        let storeMenu: RestoMenu;
-        let storePreloadedMenu: PreLoadedMenu;
-        if (this.filteredStoreList) {
-            for (let i = 0; i < this.filteredStoreList.length; i++) {
-                let storePushed = false;
-                const store: Store = this.filteredStoreList[i];
-                store.activePromotion = null;
-                storeMenu = allMenus.find(am => {
-                    return am.storeId == store.id
-                });
-                if (storeMenu && this.hasActiveMenu(storeMenu)) {
-                    if (storeMenu.restoMenuType.menuGlobalRef) {
-                        storePreloadedMenu = allPreloadedMenus.find(ap => {
-                            return ap.id == storeMenu.restoMenuType.menuGlobalRef.id
-                        });
-                    } else if (storeMenu.restoMenuType.menuTableOpeningRef) {
-                        storePreloadedMenu = allPreloadedMenus.find(ap => {
-                            return ap.id == storeMenu.restoMenuType.menuTableOpeningRef.id
-                        })
-                    } else if (storeMenu.restoMenuType.menuTakeAwayRef) {
-                        storePreloadedMenu = allPreloadedMenus.find(ap => {
-                            return ap.id == storeMenu.restoMenuType.menuTakeAwayRef.id
-                        })
-                    }
-                    if (storePreloadedMenu) {
-                        if (store.generalPromotion && store.generalPromotion.activated && this.storeProvider.hasPromo(store.generalPromotion, this.navigation)) {
-                            this.promoStores.push(store);
-                            store.activePromotion = store.generalPromotion;
-                            continue;
-                        }
-                        let categories = [];
-                        for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
-                            const cats = storePreloadedMenu.categories[l];
-                            if (cats.promotions && cats.promotions.storeId == store.id) {
-                                categories.push(cats);
-                            }
-                            for (let z = 0; z < cats.items.length; z++) {
-                                const item = cats.items[z];
-                                let itemFound = this.itemList.find(i => i.id == item.id);
-                                if (itemFound && itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
-                                    if (this.storeProvider.hasPromo(itemFound.promotions, this.navigation)) {
-                                        storePushed = true;
-                                        this.promoStores.push(store);
-                                        store.activePromotion = itemFound.promotions;
-                                        break;
-                                    }
-                                }
-                            }
-                            if (storePushed) break;
-                        }
-                        if (categories && !storePushed) {
-                            for (let n = 0; n < categories.length; n++) {
-                                const cat = categories[n];
-                                if (cat.promotions && cat.promotions.activated && this.storeProvider.hasPromo(cat.promotions, this.navigation)) {
-                                    storePushed = true;
-                                    this.promoStores.push(store);
-                                    store.activePromotion = cat.promotions;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    if (store.generalPromotion && store.generalPromotion.activated && this.storeProvider.hasPromo(store.generalPromotion, this.navigation)) {
-                        this.promoStores.push(store);
-                        store.activePromotion = store.generalPromotion;
-                        continue;
-                    }
-                    let items: any;
-                    items = this.itemList.filter(i => {
-                        return i.storeId == store.id
-                    });
-                    if (!storePushed) {
-                        for (let i = 0; i < items.length; i++) {
-                            const item = items[i];
-                            if (item.promotions && item.promotions.activated && item.isActive && this.storeProvider.hasPromo(item.promotions, this.navigation)) {
-                                storePushed = true;
-                                this.promoStores.push(store);
-                                store.activePromotion = item.promotions;
-                                break;
-                            }
-                        }
-                    }
-                    for (let i = 0; i < store.categoryStore.length; i++) {
-                        const category = store.categoryStore[i];
-                        if (category.promotions && category.promotions.activated && category.isActive && this.storeProvider.hasPromo(category.promotions, this.navigation)) {
-                            storePushed = true;
-                            this.promoStores.push(store);
-                            store.activePromotion = category.promotions;
-                            break;
-                        }
-                    }
-                }
-                if (storePushed) continue;
-                // search for active coupons
-                if (this.offerCuponProvider.hasActiveCoupons(store)) {
-                    this.promoStores.push(store);
-                    continue;
-                }
-                if ((this.navigation == 0 || this.navigation == 1) && this.storeProvider.hasActiveValidGifts(store)) {
-                    this.promoStores.push(store);
-                    continue;
-                }
-            }
-        }
-        return this.promoStores;
-    }
-    hasActiveMenu(storeMenu: RestoMenu) {
-        if (!storeMenu.restoMenuType) return false;
-        const type = storeMenu.restoMenuType;
-        if (type.menuGlobalRef) return true;
-        else if (this.viewType === ViewTypes.TAKE_AWAY && type.menuTakeAwayRef) return true;
-        else if (this.viewType !== ViewTypes.TAKE_AWAY && type.menuTableOpeningRef) return true;
-        return false;
+      this.promoStores = await this.storeProvider.getStoresPromos(this.filteredStoreList, this.viewType, this.navigation);
     }
     onlyAvailable() {
         this.AvailablefilterButtonColor = WHITE;
