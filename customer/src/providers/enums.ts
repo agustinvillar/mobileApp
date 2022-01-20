@@ -168,7 +168,10 @@ export enum Views {
     SHARE_TABLE = 'ShareTablePage',
     STORE_MAP = 'StoreMapPage',
     TABLE_OPENING = 'TableOpeningLandingPage',
-    SEND_CODE = 'SendCodePhonePage'
+    SEND_CODE = 'SendCodePhonePage',
+    MODAL_RECOMMENDED='ModalRecommendedPage',
+    ERROR_NETWORK ='ErrorNetworkPage',
+
 }
 /**
  * Add firebase events here

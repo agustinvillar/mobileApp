@@ -1,5 +1,5 @@
 <ion-header no-border>
-   <ion-navbar hideBackButton color="white">
+   <ion-navbar color="white" hideBackButton mode="ios">
       <button ion-button menuToggle>
          <img src="assets/icon/menu_icon.svg">
        </button>
@@ -48,7 +48,7 @@
             </ion-row>
          </div>
          <div *ngIf="loader">
-            <storesList *ngIf="processedStoreList" [stores]="processedStoreList" [title]="'Restaurantes cercanos'"
+            <storesList *ngIf="processedStoreList" [stores]="processedStoreList" [title]="'Locales cercanos'"
                [navigation]="navigation" (storeClicked)="seeDetails($event)"></storesList>
          </div>
       </ion-card>

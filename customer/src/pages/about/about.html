@@ -1,6 +1,6 @@
 <ion-header no-border>
   <ion-navbar #navbar color="white" mode="ios">
-     <ion-title>perfil del restaurante</ion-title>
+     <ion-title>perfil del local</ion-title>
   </ion-navbar>
 </ion-header>
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
@@ -566,7 +566,7 @@
         </ion-searchbar>
         <emptyListImg
         *ngIf="!itemsFound"
-        [message]="'el restaurante no contiene ningún plato con esas características'"
+        [message]="'el local no contiene ningún plato con esas características'"
         ></emptyListImg>
         <ng-container *ngIf="itemsFound">
            <div *ngFor="let category of filteredMenu" class="category-container">

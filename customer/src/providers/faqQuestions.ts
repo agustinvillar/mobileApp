@@ -3,7 +3,7 @@ export const data:Array<any> = [
     id:1,
     type: 'Sobre menoo',
     title:'¿Qué es Menoo?',
-    description:' Menoo es la app que facilita la experiencia de salir a comer, ofreciendo múltiples funcionalidades que se adaptan a cada momento del día.\n\n Con menoo puedes reservar mesa en un restaurante, pre-pedir para que cuando llegues tu orden esté paga y pronta para servir.\n\n Si llegas al restaurante sin reserva puedes escanear el código QR en mesa para acceder a la carta y pago online.\n\n Si no cuentas con tiempo para disfrutar en el restaurante, puedes programar Take away y pasar a buscarlo a la hora programada, evitando esperas.\n\n'
+    description:' Menoo es la app que facilita la experiencia de salir a comer, ofreciendo múltiples funcionalidades que se adaptan a cada momento del día.\n\n Con menoo puedes reservar mesa en un local, pre-pedir para que cuando llegues tu orden esté paga y pronta para servir.\n\n Si llegas al local sin reserva puedes escanear el código QR en mesa para acceder a la carta y pago online.\n\n Si no cuentas con tiempo para disfrutar en el local, puedes programar Take away y pasar a buscarlo a la hora programada, evitando esperas.\n\n'
   },
   {
     id:2,
@@ -15,7 +15,7 @@ export const data:Array<any> = [
     id:3,
     type: 'Reservas de mesas',
     title:'¿Cómo hago una reserva?',
-    description:'Puedes reservar siguiendo los siguientes pasos:\n\n1. Una vez instalada la app, activa la localización de tu celular para poder visualizar los restaurantes más cercanos a tu ubicación.\n\n2. Accede a la lista de restaurantes y selecciona el que quieres reservar.\n\n3. Ingresa fecha, hora y cantidad de personas de la reserva.\n\n4. Listo, tu reserva ha sido realizada con éxito.\n\n'
+    description:'Puedes reservar siguiendo los siguientes pasos:\n\n1. Una vez instalada la app, activa la localización de tu celular para poder visualizar los locales más cercanos a tu ubicación.\n\n2. Accede a la lista de locales y selecciona el que quieres reservar.\n\n3. Ingresa fecha, hora y cantidad de personas de la reserva.\n\n4. Listo, tu reserva ha sido realizada con éxito.\n\n'
   },
   {
     id:4,
@@ -26,8 +26,8 @@ export const data:Array<any> = [
   {
     id:5,
     type: 'Reservas de mesas',
-    title:'¿Puedo hacer una reserva fuera del horario del restaurante?',
-    description:'Si, puedes realizar reservas las 24 hs del día, inclusive cuando el restaurante está cerrado.\n'
+    title:'¿Puedo hacer una reserva fuera del horario del local?',
+    description:'Si, puedes realizar reservas las 24 hs del día, inclusive cuando el local está cerrado.\n'
   },
   {
     id:6,
@@ -39,7 +39,7 @@ export const data:Array<any> = [
     id:7,
     type: 'Take Away',
     title:'¿Puedo realizar Take away para otra persona?',
-    description:'Si, el restaurante pedirá a la persona que vaya a retirarlo el nombre o el número de orden para poder efectuar la entrega.\n\n'
+    description:'Si, el local pedirá a la persona que vaya a retirarlo el nombre o el número de orden para poder efectuar la entrega.\n\n'
   },
   {
     id:8,

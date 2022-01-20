@@ -3,6 +3,6 @@
     <resizableImage [src]="store.imageUrl" [size]="800" (load)="onImageLoad($event)"></resizableImage>
   </div>
   <p class="store-details">{{ store.address | upperCaseFirstPipe }}</p>
-  <p class="store-name">{{ store.storeName | upperCaseFirstPipe }}</p>
+  <p class="store-name">{{ store.storeName | upperCaseFirstPipe }}</p>  
   <div class="store-subdetails">{{ store.speciality }}</div>
 </div>

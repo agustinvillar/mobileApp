@@ -274,7 +274,7 @@ export class SwalProvider {
       html: this.getLocationHtml(
         'Activar localización',
         'Para usar menoo correctamente, necesitamos que nos des acceso a tu ubicación.',
-        'De esta manera podemos mostrarte restaurantes cercanos a tí!'
+        'De esta manera podemos mostrarte locales cercanos a tí!'
       ),
       showCancelButton: showCancelButton,
       confirmButtonText: 'Activar',
@@ -326,9 +326,9 @@ export class SwalProvider {
     return Swal.fire({
       html: this.getCardWarningHtml({
         icon: 'cubiertos_icon',
-        title: 'Este restaurante cobra por cubiertos',
+        title: 'Este local cobra por cubiertos',
         lines: [{
-          text: `El costo por cubierto en este restaurante es de <span>$${price}</span>`,
+          text: `El costo por cubierto en este local es de <span>$${price}</span>`,
           style: 'normal',
         },],
       }),

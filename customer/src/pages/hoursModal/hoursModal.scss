@@ -3,7 +3,7 @@ page-hoursmodal {
   top: unset !important;
   bottom: 0;
   
-  box-shadow: 0px -2px 20px rgba(80, 80, 80, 0.25);
+  box-shadow: 0px -2px 20px $box-shadow-light;
   border-radius: 12px 12px 0px 0px;
 
   .scroll-content {
@@ -13,7 +13,7 @@ page-hoursmodal {
     padding-top: 1rem !important;
 
     .button {
-      font-family: Poppins;
+      font-family: 'Poppins';
       border: 1px solid color($colors, primary);
       border-radius: 6px;
       width: 100%;
