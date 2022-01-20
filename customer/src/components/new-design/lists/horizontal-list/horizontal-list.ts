@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { ListType, HomeListItem, HomeListStore } from '../../../../models/homeList';
 import { User } from '../../../../models/user';
-import { PROMO_BANNER_IMG, PROMO_TEXT_IMG_HOME, PROMO_BUTTON_IMG  } from '../../../../providers/constants';
+import { PROMO_BANNER_IMG_HOME, PROMO_TEXT_IMG_HOME, PROMO_BUTTON_IMG  } from '../../../../providers/constants';
 import { UserProvider } from '../../../../providers/user/user';
 import { Store } from '../../../../models/store';
 import { StoreProvider } from '../../../../providers/store/store';
@@ -16,7 +16,7 @@ import { ViewTypes } from '../../../../providers/user/user';
 })
 export class HorizontalListComponent {
   readonly dataTypes = ListType;
-  readonly PROMO_BANNER_IMG = PROMO_BANNER_IMG;
+  readonly PROMO_BANNER_IMG = PROMO_BANNER_IMG_HOME;
   readonly PROMO_TEXT_IMG = PROMO_TEXT_IMG_HOME;
   readonly PROMO_BUTTON_IMG = PROMO_BUTTON_IMG;
   public user: User;

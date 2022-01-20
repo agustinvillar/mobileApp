@@ -79,7 +79,11 @@ export class ErrorNetworkPage {
    * Exit App
    */
   exitApp() {
-      this.platform.exitApp();
+      if(this.platform.is('cordova')){
+        this.platform.exitApp();
+      }else{
+        this.events.publish('user:logout');
+      }
   }
 
   /**

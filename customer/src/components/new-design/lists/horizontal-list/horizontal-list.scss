@@ -41,16 +41,16 @@ horizontal-list {
             width: 100%;
             margin: 0;
             min-height: 1px;
-            background-size: 90%;
-            background-position: -13.5vw 0px;
+            background-size: cover;
+            background-position: -0.5vw 0px;
             border-radius: 0.5rem 0 0 0.5rem;
             background-repeat: no-repeat;
         }
         .text-col {
             position: absolute;
-            top: 8vw;
+            top: 7vw;
             right: 9vw;
-            width: 50%;
+            width: 55%;
             float: right;
         }
         .button-col {

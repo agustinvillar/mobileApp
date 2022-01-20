@@ -1,33 +1,32 @@
 promosBanner {
   .promos-banner {
-    background-color: $yellow;
-    height: 9vh;
-    border-radius: 12px;
-    padding-top: 0;
-    padding-bottom: 0;
-
-    ion-col {
-      height: 100%;
-      align-self: center;
-      img {
-        height: 100%;
+      background-color: $yellow;
+      height: 13vh;
+      border-radius: 12px;
+      padding-top: 0;
+      padding-bottom: 0;
+      ion-col {
+          height: 100%;
+          align-self: center;
+          img {
+              height: 100%;
+          }
       }
-    }
-
-    .main-img-col {
-      background-size: cover;
-      border-radius: 12px 0 0 12px;
-    }
-    .text-col {
-      padding: 0 1.4rem 0 0.4rem;
-    }
-    .button-col {
-      flex-grow: 0.175;
-      height: auto;
-      img {
-        vertical-align: sub;
-        height: 1.6rem;
+      .main-img-col {
+          background-size: cover;
+          border-radius: 12px 0 0 12px;
+          background-repeat: no-repeat;
       }
-    }
+      .text-col {
+          padding: 0 1vw 0 0.4rem;
+      }
+      .button-col {
+          flex-grow: 0.175;
+          height: auto;
+          img {
+              vertical-align: sub;
+              height: 1.6rem;
+          }
+      }
   }
 }

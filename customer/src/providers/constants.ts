@@ -19,6 +19,7 @@ export let EXTRAS_BREAD_IMG = `${IMGS_FOLDER}/bread-img.png`;
 export let PROMO_BANNER_IMG = `${IMGS_FOLDER}/promo-banner-2.png`;
 export let PROMO_TEXT_IMG = `${IMGS_FOLDER}/promo-txt.svg`;
 export let PROMO_TEXT_IMG_HOME = `${IMGS_FOLDER}/promo-txt-home.svg`;
+export let PROMO_BANNER_IMG_HOME = `${IMGS_FOLDER}/promo-banner.png`;
 export let PROMO_BUTTON_IMG = `${IMGS_FOLDER}/promo-button.svg`;
 export let EMPTY_LIST_IMG = `${IMGS_FOLDER}/unavailabe_image.svg`;
 export let PAYMENT_ACCEPTED_IMG = `${IMGS_FOLDER}/payments/payment_accepted.svg`;
