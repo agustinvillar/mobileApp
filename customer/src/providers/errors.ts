@@ -72,7 +72,7 @@ export const ERROR_WRONG_STORE =
   'La mesa que está escaneando no corresponde al local que seleccionó';
 
 export const ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY =
-  'El local está por cerrar y no puede preparar tu Take away';
+  'El local está por cerrar y no puede preparar tu Take Away';
 export const ERROR_MENU_NOT_AVAILABLE =
   'El menú no esta disponible en este momento.';
 export const ERROR_CART_ADD_ITEM_GENERIC = 'No se pudo agregar el producto.';

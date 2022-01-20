@@ -11,6 +11,7 @@ import { UserProvider } from '../../providers/user/user';
 import { restoPushType, Views } from '../../providers/enums';
 import { StoreProvider } from '../../providers/store/store';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LOADING_LOCAL } from '../../providers/messages';
 
 
 @Component({
@@ -63,7 +64,7 @@ export class NewsmodalPage {
   }
 
   showLoader() {
-    this.loadingProvider.present();
+    this.loadingProvider.present(LOADING_LOCAL);
   }
   hideLoader() {
     this.loadingProvider.dismiss();

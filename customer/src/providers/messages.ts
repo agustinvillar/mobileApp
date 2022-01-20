@@ -53,3 +53,6 @@ export const TEXT_TA = 'Tienes un Take Away para retirar a la hora:';
 export const INTO ='en';
 
 export const TITLE_MODAL_RECOMMENDED='¿Qué servicio te ofrecemos?';
+
+
+export const LOADING_LOCAL='Cargando Locales...';

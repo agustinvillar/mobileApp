@@ -8,13 +8,6 @@ import { LogEvents, Views } from '../../providers/enums';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 
-/**
- * Generated class for the ModalRecommendedPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
-
 @Component({
   selector: 'page-modal-recommended',
   templateUrl: 'modal-recommended.html',
