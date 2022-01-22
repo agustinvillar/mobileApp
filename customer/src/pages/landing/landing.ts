@@ -109,9 +109,9 @@ export class LandingPage {
 
 
   /**
- * Open Modal Store 
- * @param listItem 
- */
+   * Open Modal Store 
+   * @param listItem 
+   */
    async openModalStore(listItem: HomeListStore) {
     try {
       
@@ -141,6 +141,7 @@ export class LandingPage {
         if (data == ViewTypes.JOIN_TABLE) {
           this.joinTable();
         }
+        this.loadingProvider.dismiss();
       });
     } catch (err) {
       this.analyticsProvider.logEvent(LogEvents.ERROR_GO_STORE_RECOMMENDED);

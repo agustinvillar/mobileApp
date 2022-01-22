@@ -61,7 +61,7 @@ export class HorizontalListComponent {
    */
   showPromos() {
       this.nav.push(PromoStoresPage, {
-          navigation: this.navigation,
+          navigation: 4,
           user: this.user,
           market: 0,
           stores: this.promoStores
