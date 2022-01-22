@@ -253,20 +253,59 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
 
 
 // listen to order update
-exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((change, context) => {
-  // Grab the current value of what was written to the Realtime Database
-  const newValue = change.after.data();
-  // Grab previous value for comparison
-  const previousValue = change.before.data();
 
-  // send notification if order's status has changed
-  if (newValue.status !== previousValue.status) {
-    if (previousValue.status) {
-      admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
-        orderId: context.params.orderId
-      });
+exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((change, context) => {
+
+    
+    // Define orders status
+    const CANCELLED = "cancelado";
+    const ACCEPTED = "aceptado";
+    const EARLY = "pronto";
+    const SERVED = "servido";
+
+    // Push Collections 
+    const pushCollection = 'pushNotifications';
+
+    // Grab the current value of what was written to the Realtime Database
+    const newValue = change.after.data();
+    // Grab previous value for comparison
+    const previousValue = change.before.data();
+    // send notification if order's status has changed
+    if (newValue.status !== previousValue.status) {
+        if (previousValue.status) {
+            admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
+                orderId: context.params.orderId
+            });
+        }
+        if (newValue.status == CANCELLED) {
+            admin.firestore().collection(pushCollection).add({
+                title: 'Su orden fue cancelada',
+                content: `Tu orden de ${newValue.items[0]} ha sido cancelada.`,
+                userId: newValue.userId
+            });
+        }
+        if (newValue.status == ACCEPTED) {
+            admin.firestore().collection(pushCollection).add({
+                title: 'Orden aceptada',
+                content: `Tu orden de ${newValue.items[0]} fue servida. Esperamos que disfrute su comida!`,
+                userId: newValue.userId
+            });
+        }
+        if (newValue.status == SERVED) {
+            admin.firestore().collection(pushCollection).add({
+                title: 'Su orden fue servida',
+                content: `Tu orden de ${newValue.items[0]} fue servida. Esperamos que disfrute su comida!`,
+                userId: newValue.userId
+            });
+        }
+        if (newValue.status == EARLY) {
+            admin.firestore().collection(pushCollection).add({
+                title: 'Take Away listo para retirar',
+                content: `Tu orden de ${newValue.items[0]} está pronta!`,
+                userId: newValue.userId
+            });
+        }
     }
-  }
 });
 
 // listen to item created
