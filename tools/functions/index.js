@@ -257,14 +257,41 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
 exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((change, context) => {
 
     
-    // Define orders status
-    const CANCELLED = "cancelado";
-    const ACCEPTED = "aceptado";
-    const EARLY = "pronto";
-    const SERVED = "servido";
+  // Push Collections 
+  const pushCollection = 'pushNotifications';  
 
-    // Push Collections 
-    const pushCollection = 'pushNotifications';
+  // Notifications Collections 
+  const notyCollection = 'notifications';  
+  
+  // Define orders status
+    const status = {
+      CANCELLED: "cancelado",
+      ACCEPTED: "aceptado",
+      EARLY: "pronto",
+      SERVED: "servido"
+    }
+
+    // Define messages push 
+    const message = {
+      CANCELLED: {
+        TITLE: 'Su orden fue cancelada',
+        BODY: 'Tu orden de %s ha sido cancelada.'
+      },
+      ACCEPTED: {
+        TITLE: 'Orden aceptada',
+        BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
+      },
+      EARLY: {
+        TITLE: 'Take Away listo para retirar',
+        BODY: 'Tu orden de %s está pronta!'
+      },
+      SERVED: {
+        TITLE: 'Su orden fue servida',
+        BODY: 'Tu orden de %s fue servida. Esperamos que disfrute su comida!'
+      }
+    }
+
+    var getItems = (items) => items[0].name + (items.length>1 ? `y ${items.length-1} más` : ``);
 
     // Grab the current value of what was written to the Realtime Database
     const newValue = change.after.data();
@@ -273,39 +300,43 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
     // send notification if order's status has changed
     if (newValue.status !== previousValue.status) {
         if (previousValue.status) {
-            admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
+            admin.firestore().collection(notyCollection).doc(newValue.userId).collection('orders').add({
                 orderId: context.params.orderId
             });
         }
-        if (newValue.status == CANCELLED) {
+        if (newValue.status == status.CANCELLED) {
             admin.firestore().collection(pushCollection).add({
-                title: 'Su orden fue cancelada',
-                content: `Tu orden de ${newValue.items[0]} ha sido cancelada.`,
+                title: message.CANCELLED.TITLE,
+                content: message.CANCELLED.BODY.replace('%s',getItems(newValue.items)),
                 userId: newValue.userId
             });
         }
-        if (newValue.status == ACCEPTED) {
+        if (newValue.status == status.ACCEPTED) {
             admin.firestore().collection(pushCollection).add({
-                title: 'Orden aceptada',
-                content: `Tu orden de ${newValue.items[0]} fue servida. Esperamos que disfrute su comida!`,
+                title: message.ACCEPTED.TITLE,
+                content: message.ACCEPTED.BODY.replace('%s',getItems(newValue.items)),
                 userId: newValue.userId
             });
         }
-        if (newValue.status == SERVED) {
+        if (newValue.status == status.SERVED) {
             admin.firestore().collection(pushCollection).add({
-                title: 'Su orden fue servida',
-                content: `Tu orden de ${newValue.items[0]} fue servida. Esperamos que disfrute su comida!`,
+                title: message.SERVED.TITLE,
+                content: message.SERVED.BODY.replace('%s',getItems(newValue.items)),
                 userId: newValue.userId
             });
         }
-        if (newValue.status == EARLY) {
+        if (newValue.status == status.EARLY) {
             admin.firestore().collection(pushCollection).add({
-                title: 'Take Away listo para retirar',
-                content: `Tu orden de ${newValue.items[0]} está pronta!`,
+                title: message.EARLY.TITLE,
+                content: message.EARLY.BODY.replace('%s',getItems(newValue.items)),
                 userId: newValue.userId
             });
         }
     }
+
+    
+    
+    
 });
 
 // listen to item created
