@@ -291,7 +291,7 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
       }
     }
 
-    var getItems = (items) => items[0].name + (items.length>1 ? `y ${items.length-1} más` : ``);
+    var getItems = (items) => items[0].name + (items.length>1 ? ` y ${items.length-1} más` : ``);
 
     // Grab the current value of what was written to the Realtime Database
     const newValue = change.after.data();
