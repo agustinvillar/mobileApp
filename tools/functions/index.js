@@ -261,7 +261,10 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
   const pushCollection = 'pushNotifications';  
 
   // Notifications Collections 
-  const notyCollection = 'notifications';  
+  const notyCollection = 'notifications'; 
+  
+  // Order Collections 
+  const orderCollection = 'orders'; 
   
   // Define orders status
     const status = {
@@ -271,7 +274,7 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
       SERVED: "servido"
     }
 
-    // Define messages push 
+    // Define messages push by status 
     const message = {
       CANCELLED: {
         TITLE: 'Su orden fue cancelada',
@@ -290,9 +293,30 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
         BODY: 'Tu orden de %s fue servida. Esperamos que disfrute su comida!'
       }
     }
-
+    
+    /**
+     * Get the first item of the order and check if there is more than one item
+     * @param {*} items 
+     * @returns 
+     */
     var getItems = (items) => items[0].name + (items.length>1 ? ` y ${items.length-1} item(s) más` : ``);
 
+  
+    /**
+     * Add the notification to the collection
+     * @param {*} msg 
+     * @param {*} userId 
+     * @param {*} items 
+     */
+    var newPush = (msg, userId, items) => {
+      admin.firestore().collection(pushCollection).add({
+        title: msg.TITLE,
+        content: msg.BODY.replace('%s', getItems(items)),
+        userId: userId
+      });
+    }
+    
+   
     // Grab the current value of what was written to the Realtime Database
     const newValue = change.after.data();
     // Grab previous value for comparison
@@ -300,42 +324,23 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
     // send notification if order's status has changed
     if (newValue.status !== previousValue.status) {
         if (previousValue.status) {
-            admin.firestore().collection(notyCollection).doc(newValue.userId).collection('orders').add({
+            admin.firestore().collection(notyCollection).doc(newValue.userId).collection(orderCollection).add({
                 orderId: context.params.orderId
             });
         }
         if (newValue.status == status.CANCELLED) {
-            admin.firestore().collection(pushCollection).add({
-                title: message.CANCELLED.TITLE,
-                content: message.CANCELLED.BODY.replace('%s',getItems(newValue.items)),
-                userId: newValue.userId
-            });
+          newPush(message.CANCELLED, newValue.userId, newValue.items);
         }
         if (newValue.status == status.ACCEPTED) {
-            admin.firestore().collection(pushCollection).add({
-                title: message.ACCEPTED.TITLE,
-                content: message.ACCEPTED.BODY.replace('%s',getItems(newValue.items)),
-                userId: newValue.userId
-            });
+          newPush(message.ACCEPTED, newValue.userId, newValue.items);
         }
         if (newValue.status == status.SERVED) {
-            admin.firestore().collection(pushCollection).add({
-                title: message.SERVED.TITLE,
-                content: message.SERVED.BODY.replace('%s',getItems(newValue.items)),
-                userId: newValue.userId
-            });
+          newPush(message.SERVED, newValue.userId, newValue.items);
         }
         if (newValue.status == status.EARLY) {
-            admin.firestore().collection(pushCollection).add({
-                title: message.EARLY.TITLE,
-                content: message.EARLY.BODY.replace('%s',getItems(newValue.items)),
-                userId: newValue.userId
-            });
+          newPush(message.EARLY, newValue.userId, newValue.items);
         }
     }
-
-    
-    
     
 });
 
