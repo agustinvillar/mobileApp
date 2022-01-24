@@ -256,92 +256,91 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
 
 exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((change, context) => {
 
-    
   // Push Collections 
-  const pushCollection = 'pushNotifications';  
+  const pushCollection = 'pushNotifications';
 
   // Notifications Collections 
-  const notyCollection = 'notifications'; 
-  
+  const notyCollection = 'notifications';
+
   // Order Collections 
-  const orderCollection = 'orders'; 
-  
+  const orderCollection = 'orders';
+
   // Define orders status
-    const status = {
-      CANCELLED: "cancelado",
-      ACCEPTED: "aceptado",
-      EARLY: "pronto",
-      SERVED: "servido"
-    }
+  const status = {
+    CANCELLED: "cancelado",
+    ACCEPTED: "aceptado",
+    EARLY: "pronto",
+    SERVED: "servido"
+  }
 
-    // Define messages push by status 
-    const message = {
-      CANCELLED: {
-        TITLE: 'Su orden fue cancelada',
-        BODY: 'Tu orden de %s ha sido cancelada.'
-      },
-      ACCEPTED: {
-        TITLE: 'Orden aceptada',
-        BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
-      },
-      EARLY: {
-        TITLE: 'Take Away listo para retirar',
-        BODY: 'Tu orden de %s está pronta!'
-      },
-      SERVED: {
-        TITLE: 'Su orden fue servida',
-        BODY: 'Tu orden de %s fue servida. Esperamos que disfrute su comida!'
-      }
+  // Define messages push by status 
+  const message = {
+    CANCELLED: {
+      TITLE: 'Su orden fue cancelada',
+      BODY: 'Tu orden de %s ha sido cancelada.'
+    },
+    ACCEPTED: {
+      TITLE: 'Orden aceptada',
+      BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
+    },
+    EARLY: {
+      TITLE: 'Take Away listo para retirar',
+      BODY: 'Tu orden de %s está pronta!'
+    },
+    SERVED: {
+      TITLE: 'Su orden fue servida',
+      BODY: 'Tu orden de %s fue servida. Esperamos que disfrute su comida!'
     }
-    
-    /**
-     * Get the first item of the order and check if there is more than one item
-     * @param {*} items 
-     * @returns 
-     */
-    var getItems = (items) => items[0].name + (items.length>1 ? ` y ${items.length-1} item(s) más` : ``);
+  }
 
-  
-    /**
-     * Add the notification to the collection
-     * @param {*} msg 
-     * @param {*} userId 
-     * @param {*} items 
-     */
-    var newPush = (msg, userId, items) => {
-      admin.firestore().collection(pushCollection).add({
-        title: msg.TITLE,
-        content: msg.BODY.replace('%s', getItems(items)),
-        userId: userId
+  /**
+   * Get the first item of the order and check if there is more than one item
+   * @param {*} items 
+   * @returns 
+   */
+  var getItems = (items) => items[0].name + (items.length > 1 ? ` y ${items.length - 1} item(s) más` : ``);
+
+
+  /**
+   * Add the notification to the collection
+   * @param {*} msg 
+   * @param {*} userId 
+   * @param {*} items 
+   */
+  var newPush = (msg, userId, items) => {
+    admin.firestore().collection(pushCollection).add({
+      title: msg.TITLE,
+      content: msg.BODY.replace('%s', getItems(items)),
+      userId: userId
+    });
+  }
+
+
+  // Grab the current value of what was written to the Realtime Database
+  const newValue = change.after.data();
+  // Grab previous value for comparison
+  const previousValue = change.before.data();
+  // send notification if order's status has changed
+  if (newValue.status !== previousValue.status) {
+    if (previousValue.status) {
+      admin.firestore().collection(notyCollection).doc(newValue.userId).collection(orderCollection).add({
+        orderId: context.params.orderId
       });
     }
-    
-   
-    // Grab the current value of what was written to the Realtime Database
-    const newValue = change.after.data();
-    // Grab previous value for comparison
-    const previousValue = change.before.data();
-    // send notification if order's status has changed
-    if (newValue.status !== previousValue.status) {
-        if (previousValue.status) {
-            admin.firestore().collection(notyCollection).doc(newValue.userId).collection(orderCollection).add({
-                orderId: context.params.orderId
-            });
-        }
-        if (newValue.status == status.CANCELLED) {
-          newPush(message.CANCELLED, newValue.userId, newValue.items);
-        }
-        if (newValue.status == status.ACCEPTED) {
-          newPush(message.ACCEPTED, newValue.userId, newValue.items);
-        }
-        if (newValue.status == status.SERVED) {
-          newPush(message.SERVED, newValue.userId, newValue.items);
-        }
-        if (newValue.status == status.EARLY) {
-          newPush(message.EARLY, newValue.userId, newValue.items);
-        }
+    if (newValue.status == status.CANCELLED) {
+      newPush(message.CANCELLED, newValue.userId, newValue.items);
     }
-    
+    if (newValue.status == status.ACCEPTED) {
+      newPush(message.ACCEPTED, newValue.userId, newValue.items);
+    }
+    if (newValue.status == status.SERVED) {
+      newPush(message.SERVED, newValue.userId, newValue.items);
+    }
+    if (newValue.status == status.EARLY) {
+      newPush(message.EARLY, newValue.userId, newValue.items);
+    }
+  }
+
 });
 
 // listen to item created
@@ -443,7 +442,7 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   // });
 });
 
-exports.sendNewPendingItemEmail = functions.firestore.document('pendingItems/{pendingItemId}').onCreate((snap)=>{
+exports.sendNewPendingItemEmail = functions.firestore.document('pendingItems/{pendingItemId}').onCreate((snap) => {
   const original = snap.data();
   const email = "soporte@menoo.com.uy"
   const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=f4abbe26-25b2-4bf8-b020-75d7da35ec2c";
@@ -452,7 +451,7 @@ exports.sendNewPendingItemEmail = functions.firestore.document('pendingItems/{pe
   const header = `Nuevo item pendiente`;
   const pendingDate = new Date(original.timeStamp);
   const time = `${pendingDate.getDate()}/${pendingDate.getMonth()}/${pendingDate}`
-  const detail = `Categoria: ${original.newItem.category}` + `<br>` + `Nombre: ${original.newItem.name}`+ `<br>` + `Descripcion: ${original.newItem.description}` + `<br>` + `Tipo: ${original.type}` + `<br>` + `Fecha: ${time}`;
+  const detail = `Categoria: ${original.newItem.category}` + `<br>` + `Nombre: ${original.newItem.name}` + `<br>` + `Descripcion: ${original.newItem.description}` + `<br>` + `Tipo: ${original.type}` + `<br>` + `Fecha: ${time}`;
   var body = `<!DOCTYPE html><html><head> <meta charset="utf-8"> <meta http-equiv="x-ua-compatible" content="ie=edge"> <title>Email Pending Item</title> <meta name="viewport" content="width=device-width, initial-scale=1"> <style type="text/css"> body, table, td, a { -ms-text-size-adjust: 100%; /* 1 */ -webkit-text-size-adjust: 100%; /* 2 */ } table, td { mso-table-rspace: 0pt; mso-table-lspace: 0pt; } img { -ms-interpolation-mode: bicubic; } a[x-apple-data-detectors] { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; color: inherit !important; text-decoration: none !important; } div[style*="margin: 16px 0;"] { margin: 0 !important; } body { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; } table { border-collapse: collapse !important; } a { color: #1a82e2; } img { height: auto; line-height: 100%; text-decoration: none; border: 0; outline: none; } </style></head><body style="background-color: ${color}"> <div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;"> </div> <table border="0" cellpadding="0" cellspacing="0" width="100%"> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${color};"> <tr> <td align="center" valign="top" style="padding: 36px 24px;"><a href=${logoLink}> <img src=${logo} alt="Logo" border="0" width="200" style="display: block; width: 200px; max-width: 200px; min-width: 48px;"></a> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-bottom: 0%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; border-top: 3px solid #d4dadf;"> <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">${header}</h1> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top: 5%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <p style="margin: 0;">${detail}</p> </td> </tr> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10%; padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <div style=" border: 1px solid #C8C1BF;padding: 3%;"><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
   const mailOptions = {
     from: `${APP_NAME} <noreply@menoo.com.uy>`,
@@ -480,8 +479,8 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const displayName = original.user.name; // The display name of the user.
   const orders = taOrTo.orders;
   const restaurant = orders[0].store.name;
-  const paymentDate = new Date(original.paymentDate);    
-  const time = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
+  const paymentDate = new Date(original.paymentDate);
+  const time = `${paymentDate.getDate()}/${paymentDate.getMonth() + 1}/${paymentDate.getFullYear()}`;
   const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=f4abbe26-25b2-4bf8-b020-75d7da35ec2c";
   const logoLink = "https://www.menoo.com.uy/"
   const color = "#ff5809";
@@ -496,7 +495,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   var itemPrice = 0;
   var variations = "";
 
-  body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U${totalToPay.toFixed(2)}</strong><br><br></td> </tr>`;
+  body += `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U${totalToPay.toFixed(2)}</strong><br><br></td> </tr>`;
 
   body += `</table></div></td><tr><td align="left" bgcolor="#ffffff" style="padding: 2% 5% 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
 
@@ -536,47 +535,47 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     body += tableCol1 + `<b>Extras:</b></td></tr>` + extrasString;
   }
 
-  if(flag){
+  if (flag) {
     const coupon = getDiscount(taOrTo, original);
     if (coupon) {
-      body+=  tableCol1 +`Cupón `+coupon.code+`: `+tableCol2+` -$U`+(coupon.amount)+`</td></tr>`;
+      body += tableCol1 + `Cupón ` + coupon.code + `: ` + tableCol2 + ` -$U` + (coupon.amount) + `</td></tr>`;
     }
 
     var customerQuant;
-    customerQuant=taOrTo.culteryPriceAmount;
+    customerQuant = taOrTo.culteryPriceAmount;
 
-    if(customerQuant && customerQuant>0){
-      body+=  tableCol1 +`Costo por cubiertos `+customerQuant+` unidades: `+tableCol2+` $U`+(taOrTo.cutleryPriceTotal)+`</td></tr>`;
+    if (customerQuant && customerQuant > 0) {
+      body += tableCol1 + `Costo por cubiertos ` + customerQuant + ` unidades: ` + tableCol2 + ` $U` + (taOrTo.cutleryPriceTotal) + `</td></tr>`;
     }
 
-    if(taOrTo.artisticCutleryNumber && taOrTo.artisticCutleryNumber>0){
-      body+=  tableCol1 +`Costo por cubierto artístico `+taOrTo.artisticCutleryNumber+` unidades: `+tableCol2+` $U`+(taOrTo.artisticCutleryTotal)+`</td></tr>`;
-    }
-    
-    if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
-        body+=  tableCol1 +`Propina:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
+    if (taOrTo.artisticCutleryNumber && taOrTo.artisticCutleryNumber > 0) {
+      body += tableCol1 + `Costo por cubierto artístico ` + taOrTo.artisticCutleryNumber + ` unidades: ` + tableCol2 + ` $U` + (taOrTo.artisticCutleryTotal) + `</td></tr>`;
     }
 
-    if(original.surcharge && original.surcharge > 0){
+    if (original.tableOpening != undefined && original.tableOpening.propina != null && original.tableOpening.propina > 0) {
+      body += tableCol1 + `Propina:` + tableCol2 + ` $U` + original.tableOpening.propina + `</td></tr>`;
+    }
+
+    if (original.surcharge && original.surcharge > 0) {
       body += tableCol1 + `Adicional por servicio: ${tableCol2}$U${original.surcharge}</td></tr>`;
     }
 
-    if(original.discounts && original.discounts.length > 0){
+    if (original.discounts && original.discounts.length > 0) {
       for (let i = 0; i < original.discounts.length; i++) {
         const discount = original.discounts[i];
         body += tableCol1 + `${discount.name}: ${tableCol2}-$U${discount.amount}</td></tr>`;
       }
     }
 
-    body+= `<hr color="#C8C1BF" align="left" width="100%" size="2">`;
+    body += `<hr color="#C8C1BF" align="left" width="100%" size="2">`;
 
-    if(original.provider == GEOPAY){
-      body+=`${tableCol1}<div style='font-size:8px;font-style: italic'>* ${restaurant}: $U${original.restoAmount}</div>`;
-      body+=`<div style='font-size:8px;font-style: italic'>* Menoo: $U${original.menooAmount}</div>`;
+    if (original.provider == GEOPAY) {
+      body += `${tableCol1}<div style='font-size:8px;font-style: italic'>* ${restaurant}: $U${original.restoAmount}</div>`;
+      body += `<div style='font-size:8px;font-style: italic'>* Menoo: $U${original.menooAmount}</div>`;
     }
 
-    body+= tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U${totalToPay.toFixed(2)}</b></span></td></tr>`;
-    
+    body += tableCol1 + `<b>TOTAL:</b>` + tableCol2 + `<span style="color:#F55330;"><b> $U${totalToPay.toFixed(2)}</b></span></td></tr>`;
+
     var payMethodText;
     if (original.paymentType === CASH) {
       payMethodText = original.paymentType;
@@ -588,7 +587,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       body += tableCol1 + `Método de pago:` + tableCol2 + `<span>` + payMethodText + `</span></td></tr>`;
     }
 
-    
+
     const mailOptions = {
       from: `${APP_NAME} <noreply@menoo.com.uy>`,
       to: email,
@@ -611,7 +610,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
         code: tOpening.offerCupon.code,
         amount: tOpening.discountAmmount || tOpening.offerCupon.discountNumber
       }
-    } else if (tOpening.payingForAll && payment.tableOpeningFamily &&  payment.tableOpeningFamily.offerCupon) {
+    } else if (tOpening.payingForAll && payment.tableOpeningFamily && payment.tableOpeningFamily.offerCupon) {
       return {
         code: payment.tableOpeningFamily.offerCupon.code,
         amount: payment.tableOpeningFamily.discountAmmount || payment.tableOpeningFamily.offerCupon.discountNumber
@@ -650,12 +649,12 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
   const previousValue = change.before.data();
 
   // send notification if order's status has changed to refunded
-  const totalToPay = newValue.tableOpening ? Number(newValue.tableOpening.totalPaidByClient) : Number(newValue.totalToPay); 
+  const totalToPay = newValue.tableOpening ? Number(newValue.tableOpening.totalPaidByClient) : Number(newValue.totalToPay);
   if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND && totalToPay > 0) {
     const email = newValue.user.email;
     const name = (newValue && newValue.user) ? newValue.user.name : "";
-    const paymentDate = new Date(newValue.paymentDate);    
-    const date = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
+    const paymentDate = new Date(newValue.paymentDate);
+    const date = `${paymentDate.getDate()}/${paymentDate.getMonth() + 1}/${paymentDate.getFullYear()}`;
 
     let store = "";
     if (newValue.taOpening && newValue.taOpening.orders) {
