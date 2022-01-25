@@ -341,6 +341,8 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
     }
   }
 
+  return true;
+
 });
 
 // listen to item created
