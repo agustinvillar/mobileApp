@@ -311,7 +311,8 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
     admin.firestore().collection(pushCollection).add({
       title: msg.TITLE,
       content: msg.BODY.replace('%s', getItems(items)),
-      userId: userId
+      userId: userId,
+      createAt: Date.now()
     });
   }
 
