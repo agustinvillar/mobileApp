@@ -68,10 +68,12 @@ export class LandingPage {
       this.lists = lists;
     });
 
-    setInterval(async () => {
+    let interval = setInterval(async () => {
+      this.tableProvider.stopSubscriptionToTableFamily();
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
         if (this.user.currentFamilyOpened) {
+          clearInterval(interval);
           this.tableProvider.InitializeSubscriptionToTableOpeningFamily(
             this.user.currentFamilyOpened
           );
