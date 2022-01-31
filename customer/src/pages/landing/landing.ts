@@ -24,7 +24,9 @@ import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogEvents, Views } from '../../providers/enums';
 import { GO_BACK, OPEN_TABLE, TEXT_OPEN_TABLE, TITLE_OPEN_TABLE } from '../../providers/messages';
+import { TableOpening } from '../../models/tableOpening';
 import { ModalRecommendedPage } from '../modal-recommended/modal-recommended';
+import { INTERVAL_SUSCRIBE_TABLE } from '../../providers/constants';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
@@ -65,16 +67,26 @@ export class LandingPage {
     this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
       this.lists = lists;
     });
-  }
 
+    setInterval(async () => {
+      this.userProvider.getCurrent().take(1).subscribe(usu => {
+        this.user = usu;
+        if (this.user.currentFamilyOpened) {
+          this.tableProvider.InitializeSubscriptionToTableOpeningFamily(
+            this.user.currentFamilyOpened
+          );
+        }
+      });
+    }, INTERVAL_SUSCRIBE_TABLE)
+  }
   /**
    * OptionsCarrousel 
    * @param listItem 
    */
   async optionsCarrousel(listItem: HomeListStore, action: ListAction, list: number) {
-    if(list !=0) {
+    if (list != 0) {
       await this.goToStore(listItem, action);
-    }else{
+    } else {
       await this.openModalStore(listItem);
     }
   }
@@ -87,18 +99,18 @@ export class LandingPage {
   async goToStore(listItem: HomeListStore | HomeListItem, action: ListAction) {
     try {
       await this.loadingProvider.present();
-      action === ListAction.TakeAway ? 
-        this.userProvider.setNavigation(ViewTypes.TAKE_AWAY) : 
+      action === ListAction.TakeAway ?
+        this.userProvider.setNavigation(ViewTypes.TAKE_AWAY) :
         this.userProvider.setNavigation(ViewTypes.BOOKING);
-      
+
       const store: Store = await this.storeProvider.getStoreById(listItem.storeId);
       await this.loadingProvider.dismiss();
-      
-      this.navCtrl.push(AboutPage, { 
-          store: store, 
-          user: this.user,
-          immediateTA: false,
-          market: false
+
+      this.navCtrl.push(AboutPage, {
+        store: store,
+        user: this.user,
+        immediateTA: false,
+        market: false
       });
     } catch (err) {
       this.analyticsProvider.logEvent(LogEvents.ERROR_GO_STORE_RECOMMENDED);
@@ -112,9 +124,9 @@ export class LandingPage {
    * Open Modal Store 
    * @param listItem 
    */
-   async openModalStore(listItem: HomeListStore) {
+  async openModalStore(listItem: HomeListStore) {
     try {
-      
+
       if (this.showModal) {
         return false;
       }
@@ -125,7 +137,7 @@ export class LandingPage {
         ModalRecommendedPage, {
         store: store,
       },
-      {cssClass: 'modal-recommended' }
+        { cssClass: 'modal-recommended' }
       );
       this.recommendedModal.present();
       this.recommendedModal.onDidDismiss((data) => {
@@ -227,17 +239,17 @@ export class LandingPage {
   }
 
   async checkCity() {
-      if (this.userProvider.isLocationChecked()) return;
+    if (this.userProvider.isLocationChecked()) return;
 
-      const locationAuth = await this.commonCodeProvider.isLocationAuthorized();
-      const user = this.userProvider.getCurrentUser();
-      if (user) this.userProvider.setLocationProvided(locationAuth);
+    const locationAuth = await this.commonCodeProvider.isLocationAuthorized();
+    const user = this.userProvider.getCurrentUser();
+    if (user) this.userProvider.setLocationProvided(locationAuth);
 
-      if (!user && !this.lists.length) {
-        await this.loadingProvider.present();
-        const userCityData = await this.userProvider.getGuestCityData();
-        await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
-        await this.loadingProvider.dismiss();
+    if (!user && !this.lists.length) {
+      await this.loadingProvider.present();
+      const userCityData = await this.userProvider.getGuestCityData();
+      await this.settingsProvider.getHomeLists({ city: userCityData.city, department: userCityData.department });
+      await this.loadingProvider.dismiss();
     }
   }
 
