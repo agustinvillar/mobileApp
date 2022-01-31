@@ -24,9 +24,10 @@ import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogEvents, Views } from '../../providers/enums';
 import { GO_BACK, OPEN_TABLE, TEXT_OPEN_TABLE, TITLE_OPEN_TABLE } from '../../providers/messages';
-import { TableOpening } from '../../models/tableOpening';
+import { Locals } from '../../providers/enums';
 import { ModalRecommendedPage } from '../modal-recommended/modal-recommended';
 import { INTERVAL_SUSCRIBE_TABLE } from '../../providers/constants';
+import { StorageProvider } from '../../providers/storage/storage';
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
@@ -50,7 +51,7 @@ export class LandingPage {
     public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
     public tableProvider: TableProvider, private storeProvider: StoreProvider,
-    private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider
+    private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider, public storage: StorageProvider
   ) {
     this.analyticsProvider.trackPage(Views.LANDING);
     if (this.userProvider.isLoggedIn()) {
@@ -73,6 +74,7 @@ export class LandingPage {
       this.userProvider.getCurrent().take(1).subscribe(usu => {
         this.user = usu;
         if (this.user.currentFamilyOpened) {
+          this.storage.clearItem(Locals.SWAL_CUTLERY);
           clearInterval(interval);
           this.tableProvider.InitializeSubscriptionToTableOpeningFamily(
             this.user.currentFamilyOpened
