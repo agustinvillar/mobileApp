@@ -848,7 +848,6 @@ export class HomePage {
         if (!this.itemList) {
             this.loadingProvider.present();
             this.itemList = await this.itemProvider.getAllItems();
-            this.loadingProvider.dismiss();
         }
     }
     async getStoresPromos() {
@@ -923,7 +922,6 @@ export class HomePage {
             this.loadingProvider.present();
         }
         await this.applyFilters();
-        this.loadingProvider.dismiss();
     }
     async deleteAllFilters() {
         this.categoriesFiltered = [];
@@ -1164,7 +1162,6 @@ export class HomePage {
             }
         } catch (e) {
             this.analyticsProvider.logEvent(LogEvents.ERROR_GET_USER_CURRENT_POSITION);
-            this.loadingProvider.dismiss();
         }
     }
     ApplyServicesFilters() {
@@ -1266,7 +1263,6 @@ export class HomePage {
         }
     }
     async checkBook() {
-        this.loadingProvider.dismiss();
         let book = this.bookingProvider.bookingCloseToNow;
         new Promise<null>(resolve => {
             if (
