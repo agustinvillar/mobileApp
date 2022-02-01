@@ -1,6 +1,6 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 //VERSIONS CHANGES
 export const APP_VERSION = '1.7.5';
@@ -73,6 +73,8 @@ export const ALPHA_NUMERIC_ALPHABET ='0123456789abcdefghijklmnopqrstuvwxyzABCDEF
 
 export const CITY_DEFAULT = 'Montevideo';
 export const DEPARMENT_DEFAULT='Montevideo';
+
+export const  DEFAULT_TIP = 10;
 
 
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';

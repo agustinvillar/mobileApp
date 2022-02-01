@@ -23,7 +23,7 @@
          <ion-row>
             <ion-col class="text-error">{{ errorText }}</ion-col>
          </ion-row>
-         <div class="divider"></div>
+         <div class="divider"  *ngIf="totalToPay!=0"></div>
       </div>
       <div *ngIf="totalToPay>0 && this.store && takeAwayOpening.paySurcharge" class="payment-method-container">
          <ion-row>
@@ -31,6 +31,7 @@
                <h3>Medios de pago</h3>
             </ion-col>
          </ion-row>
+
          <div *ngIf="this.store.paymentProvider == paymentProviderEnum.MERCADO_PAGO" class="w44">
             <ion-row radio-group [(ngModel)]="payMethod">
                <ion-col>
@@ -160,6 +161,40 @@
                </ion-col>
             </ion-row>
          </ion-row>
+         <div [hidden]="totalToPay==0 || !store.acceptsTips" class="tip-buttons-container" margin-bottom>
+            <div class="divider"></div>
+            <ion-row>
+               <ion-col>
+                  <h3>Propina</h3>
+               </ion-col>
+            </ion-row>
+            <ion-row>
+               <ion-col>
+                  <ion-segment [(ngModel)]="tabTip">
+                     <ion-segment-button class="btn-tip" value="0" (click)="fixedTip(0)">
+                        Sin Propina
+                     </ion-segment-button>
+                     <ion-segment-button class="btn-tip" value="5" (click)="fixedTip(5)">
+                        5%
+                     </ion-segment-button>
+                     <ion-segment-button class="btn-tip" value="10" (click)="fixedTip(10)">
+                        10%
+                     </ion-segment-button>
+                  </ion-segment>
+               </ion-col>
+            </ion-row>
+            <div class="content-margin" *ngIf="this.cards">
+               <ion-row>
+                  <ion-col><span (tap)="showCustomTip()" class="link">Otro Monto</span></ion-col>
+               </ion-row>
+            </div>
+            <ion-row [hidden]="hideTip" class="div-input-tip">
+               <ion-col>
+                  <ion-input type="number" onkeypress="return event.charCode >= 48" (ionChange)="validateNum()" min="1"
+                     placeholder="Ingrese su propina aquí" text-center [(ngModel)]="propinaCustom"></ion-input>
+               </ion-col>
+            </ion-row>
+         </div>
          <!--<div class="divider"
             *ngIf="store.availableCredits && totalAvailableCredit > 0 && !takeAwayOpening.discountByCouponAmount && !takeAwayOpening.discountByCreditAmount">
          </div>
@@ -298,6 +333,10 @@
                   <ion-col class="unset-grow nowrap">-{{ discount.Amount | currency:'USD':'symbol':'1.0' }}</ion-col>
                </ion-row>
             </div>
+            <ion-row *ngIf="takeAwayOpening.propina && takeAwayOpening.propina>0 && tabTip!=0">
+               <ion-col>Propina</ion-col>
+               <ion-col class="unset-grow">{{ takeAwayOpening.propina | currency:'USD':'symbol':'1.0'}}</ion-col>
+            </ion-row>
          </div>
       </div>
    </ion-grid>
