@@ -214,7 +214,7 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
   })
 });
 
-// listen to order update
+// listen to booking update
 
 exports.calBooking = functions.firestore.document('bookings/{bookingId}').onUpdate((change, context) => {
 
