@@ -417,11 +417,12 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const color = "#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
   var detail = `Aquí está el comprobante generado por la orden en: ${restaurant} el ${time}`;
-  var tableCol1 = ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
-  var tableCol12 = ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
-  var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
-  var tableCol3 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; text-align: right">`;
-  var spanPriceBase = `<span style="line-height: 21px;margin-right: 4px;color: #9B9B9B;text-decoration: line-through;">`;
+  var tableCol1 = ` <tr> <td align="left" width="60%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
+  var tableCol12 = ` <tr> <td left="5px" width="60%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px">`;
+  var tableCol2 = `</td> <td align="left" width="40%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; text-align: right;">`;
+  var tableCol21 = `</td> <td align="left" width="40%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; text-align: right;">`;
+  var spanPriceBase = `<span style="line-height: 21px;margin-right: 8px;color: #9B9B9B;text-decoration: line-through;">`;
+  var spanPriceO = `<span style="line-height: 21px;float: right;">`;
   var body = `<!DOCTYPE html><html><head> <meta charset="utf-8"> <meta http-equiv="x-ua-compatible" content="ie=edge"> <title>Email Receipt</title> <meta name="viewport" content="width=device-width, initial-scale=1"> <style type="text/css"> body, table, td, a { -ms-text-size-adjust: 100%; /* 1 */ -webkit-text-size-adjust: 100%; /* 2 */ } table, td { mso-table-rspace: 0pt; mso-table-lspace: 0pt; } img { -ms-interpolation-mode: bicubic; } a[x-apple-data-detectors] { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; color: inherit !important; text-decoration: none !important; } div[style*="margin: 16px 0;"] { margin: 0 !important; } body { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; } table { border-collapse: collapse !important; } a { color: #1a82e2; } img { height: auto; line-height: 100%; text-decoration: none; border: 0; outline: none; } </style></head><body style="background-color: ${color}"> <div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;"> </div> <table border="0" cellpadding="0" cellspacing="0" width="100%"> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${color};"> <tr> <td align="center" valign="top" style="padding: 36px 24px;"><a href=${logoLink}> <img src=${logo} alt="Logo" border="0" width="200" style="display: block; width: 200px; max-width: 200px; min-width: 48px;"></a> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10% 5% 0%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; border-top: 3px solid #d4dadf;"> <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">${header}</h1> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 5% 10% 10%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <p style="margin: 0;">${detail}</p> </td> </tr> <tr> <td align="left" bgcolor="#ffffff" style="padding: 2% 5% 10%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <div style=" border: 1px solid #C8C1BF;padding: 3%;"> <h3>TOTAL</h3> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
   var flag = false;
   var item;
@@ -445,7 +446,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
           for (var h = 0; h < item.options.length; h++) {
 
             if(item.options[h].price>0){
-              variations += tableCol12 + `-` +  getQuantityOption(item.options[h]) + item.options[h].name + tableCol3 + ` $` +  (item.options[h].price*item.quantity).toFixed(2) + `</td></tr>`;
+              variations += tableCol12 + `-` +  getQuantityOption(item.options[h]) + item.options[h].name + tableCol21 + ` $` +  (item.options[h].price*item.quantity).toFixed(2) + `</td></tr>`;
             }else{
               variations += tableCol12 + `-` + getQuantityOption(item.options[h]) + item.options[h].name + tableCol2 + `</td></tr>`;
             }
@@ -455,7 +456,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
           variations = "";
         }
         //adds the rows to body, now with the price updated!
-        body += tableCol1 + item.quantity + `x ` +  item.name  + tableCol2 + getDiscountItem(item)+` $` + recalculateTotal(item).toFixed(2) + `</td></tr>`;
+        body += tableCol1 + item.quantity + `x ` +  item.name  + tableCol2 + getDiscountItem(item)+`${spanPriceO} $` + recalculateTotal(item).toFixed(2) + `<span/></td></tr>`;
         body += variations;
       }
     }
@@ -501,13 +502,13 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     if(original.discounts && original.discounts.length > 0){
       for (let i = 0; i < original.discounts.length; i++) {
         const discount = original.discounts[i];
-        body += tableCol1 + `${discount.name}: ${tableCol2}-$${discount.amount.toFixed(2)}</td></tr>`;
+        body += tableCol1 + `${discount.name}: ${tableCol21}-$${discount.amount.toFixed(2)}</td></tr>`;
       }
     }
 
     body+= `<hr color="#C8C1BF" align="left" width="100%" size="2">`;
 
-    body+= tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $${totalToPay.toFixed(2)}</b></span></td></tr>`;
+    body+= tableCol1 +`<b>TOTAL:</b>`+ tableCol21 +`<span style="color:#F55330; float: right"><b> $${totalToPay.toFixed(2)}</b></span></td></tr>`;
     
     var payMethodText;
     if (original.paymentType === CASH) {
@@ -517,7 +518,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
 
     if (payMethodText) {
-      body += tableCol1 + `Método de pago:` + tableCol2 + `<span>` + payMethodText + `</span></td></tr>`;
+      body += tableCol1 + `Método de pago:` + tableCol21 + `<span>` + payMethodText + `</span></td></tr>`;
     }
 
     const mailOptions = {
