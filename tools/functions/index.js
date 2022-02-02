@@ -190,6 +190,7 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
     notification: {
       title: title,
       body: content,
+      sound: 'menoo',
     }
   }
 
@@ -211,6 +212,56 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
         reject(err);
       });
   })
+});
+
+// listen to order update
+
+exports.calBooking = functions.firestore.document('bookings/{bookingId}').onUpdate((change, context) => {
+
+  // Push Collections 
+  const pushCollection = 'pushNotifications';
+
+  // Define bookings status
+  const status = {
+    CANCELLED: "cancelada",
+  }
+
+  // Define messages push by status 
+  const message = {
+    CANCELLED: {
+      TITLE: 'Reserva en %resto% cancelada',
+      BODY: 'Su reserva para el %date% fue cancelada'
+    }
+  }
+
+  /**
+   * Add the notification to the collection
+   * @param {*} msg 
+   * @param {*} userId 
+   * @param {*} book
+   */
+  var newPush = (msg, userId, book) => {
+    admin.firestore().collection(pushCollection).add({
+      title: msg.TITLE.replace('%resto%', book.store.name),
+      content: msg.BODY.replace('%date%', book.bookingDate),
+      userId: userId,
+      createAt: Date.now()
+    });
+  }
+
+  // Grab the current value of what was written to the Realtime Database
+  const newValue = change.after.data();
+  // Grab previous value for comparison
+  const previousValue = change.before.data();
+  // send notification if order's status has changed
+  if (newValue.bookingState !== previousValue.bookingState) {
+    if (newValue.bookingState == status.CANCELLED) {
+      newPush(message.CANCELLED, newValue.userId, newValue );
+    }
+  }
+
+  return true;
+
 });
 
 
@@ -315,7 +366,6 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
       createAt: Date.now()
     });
   }
-
 
   // Grab the current value of what was written to the Realtime Database
   const newValue = change.after.data();
