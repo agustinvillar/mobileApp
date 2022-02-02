@@ -190,7 +190,7 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
     notification: {
       title: title,
       body: content,
-      sound: 'menoo',
+      sound: 'menoo'
     }
   }
 
@@ -223,9 +223,8 @@ exports.calBooking = functions.firestore.document('bookings/{bookingId}').onUpda
 
   // Define bookings status
   const status = {
-    CANCELLED: "cancelada",
+    CANCELLED: "cancelada"
   }
-
   // Define messages push by status 
   const message = {
     CANCELLED: {
@@ -254,8 +253,8 @@ exports.calBooking = functions.firestore.document('bookings/{bookingId}').onUpda
   // Grab previous value for comparison
   const previousValue = change.before.data();
   // send notification if order's status has changed
-  if (newValue.bookingState !== previousValue.bookingState) {
-    if (newValue.bookingState == status.CANCELLED) {
+  if (newValue.bookingState && previousValue.bookingState) {
+    if (newValue.bookingState !== previousValue.bookingState && newValue.bookingState == status.CANCELLED) {
       newPush(message.CANCELLED, newValue.userId, newValue );
     }
   }
