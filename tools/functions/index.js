@@ -190,7 +190,6 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
     notification: {
       title: title,
       body: content,
-      sound: 'menoo'
     }
   }
 
