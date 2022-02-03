@@ -1,97 +1,97 @@
 <ion-header no-border>
   <ion-navbar color="white" mode="ios">
-    <ion-title>reservar mesa</ion-title>   
+     <ion-title>reservar mesa</ion-title>
   </ion-navbar>
 </ion-header>
-
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">CERRADO</ion-badge>
-    <ion-badge *ngIf="isOpen && !store.hasAvailability" class="info-badge" color="danger">
-      SIN DISPONIBILIDAD
-    </ion-badge>
-    
-    <div>
-      <ion-row>
-        <ion-col class="store-name">{{ store.name}}</ion-col>
-        <ion-col class="icon-col" *ngIf="store.rating > 0">
-          <span>{{ store.rating | number:'1.1-1' }}</span>
-          <img src="assets/icon/star_icon.svg"/>
-        </ion-col>
-      </ion-row>
-    </div>
-
-    <div class="store-info">
-      <ion-row>
-        <ion-col class="img-col">
-          <img src="assets/icon/map_description_icon.svg">
-        </ion-col>
-        <ion-col *ngIf="!store.city.name">
-          {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city }}
-        </ion-col>
-        <ion-col *ngIf="store.city.name">
-          {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
-        </ion-col>     
-      </ion-row> 
-      <ion-row>
-        <ion-col class="img-col">
-          <img src="assets/icon/gps_description_icon.svg">
-        </ion-col>
-        <ion-col *ngIf="!(store.distanceFromUser < 1)">
-          {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
-        </ion-col>
-        <ion-col *ngIf="store.distanceFromUser < 1">
-            {{store.distanceFromUser * 1000}} m de distancia
-        </ion-col>        
-      </ion-row>  
-  
-      <ion-row>
-        <ion-col class="img-col">
-          <img src="assets/icon/clock_icon.svg">
-        </ion-col>
-        <ion-col>
-          {{ openText }}          
-        </ion-col>
-      </ion-row> 
-      <hr>
-
-      <ion-list no-lines class="form-list">
-        <ion-item>
-          <ion-label stacked>¿Cuántas personas van a ser?</ion-label>
-          <ion-multi-picker 
-          item-content 
-          tappable
-          cancelText="cancelar"
-          doneText="confirmar"
-          [(ngModel)]="customerNumber" 
-          [multiPickerColumns]="availableCustomers" 
-          (ionChange)="recalculateAvailableBookings()">
-          </ion-multi-picker>
-        </ion-item>
-        <ion-item>
-          <ion-label stacked>Selecciona la fecha de tu reserva:</ion-label>
-          <ion-input (tap)="openCalendar()" type="text" disabled placeholder="fecha" text-center [value]="displayedDate" tappable></ion-input>
-        </ion-item>
-        <ion-item>
-          <ion-label stacked>Selecciona la hora a la que quieres ir:</ion-label>
-          <ion-input (tap)="showHours()" type="text" disabled placeholder="hora" text-center [value]="selectedHour" tappable></ion-input>
-        </ion-item>
-
-        <div class="observations-container">
-          <ion-row>
-            <ion-col><p>Observaciones:</p></ion-col>
-          </ion-row>
-          <ion-row text-center margin-bottom>
-            <ion-col class="textarea-container">
-              <ion-textarea [(ngModel)]= "bookingObservations"></ion-textarea>
-            </ion-col>
-          </ion-row>  
-        </div>
-      </ion-list>
-    </div>  
+     <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">CERRADO</ion-badge>
+     <ion-badge *ngIf="isOpen && !store.hasAvailability" class="info-badge" color="danger">
+        SIN DISPONIBILIDAD
+     </ion-badge>
+     <div>
+        <ion-row>
+           <ion-col class="store-name">{{ store.name}}</ion-col>
+           <ion-col class="icon-col" *ngIf="store.rating > 0">
+              <span>{{ store.rating | number:'1.1-1' }}</span>
+              <img src="assets/icon/star_icon.svg"/>
+           </ion-col>
+        </ion-row>
+     </div>
+     <div class="store-info">
+        <ion-row>
+           <ion-col class="img-col">
+              <img src="assets/icon/map_description_icon.svg">
+           </ion-col>
+           <ion-col *ngIf="!store.city.name">
+              {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city }}
+           </ion-col>
+           <ion-col *ngIf="store.city.name">
+              {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city.name }}
+           </ion-col>
+        </ion-row>
+        <ion-row>
+           <ion-col class="img-col">
+              <img src="assets/icon/gps_description_icon.svg">
+           </ion-col>
+           <ion-col *ngIf="!(store.distanceFromUser < 1)">
+              {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
+           </ion-col>
+           <ion-col *ngIf="store.distanceFromUser < 1">
+              {{store.distanceFromUser * 1000}} m de distancia
+           </ion-col>
+        </ion-row>
+        <ion-row>
+           <ion-col class="img-col">
+              <img src="assets/icon/clock_icon.svg">
+           </ion-col>
+           <ion-col>
+              {{ openText }}          
+           </ion-col>
+        </ion-row>
+        <hr>
+        <ion-list no-lines class="form-list">
+           <ion-item>
+              <ion-label stacked>¿Cuántas personas van a ser?</ion-label>
+              <ion-multi-picker 
+              item-content 
+              tappable
+              cancelText="cancelar"
+              doneText="confirmar"
+              [(ngModel)]="customerNumber" 
+              [multiPickerColumns]="availableCustomers" 
+              (ionChange)="recalculateAvailableBookings()">
+              </ion-multi-picker>
+           </ion-item>
+           <ion-item>
+              <ion-label stacked>Selecciona la fecha de tu reserva:</ion-label>
+              <ion-input (tap)="openCalendar()" type="text" disabled placeholder="fecha" text-center [value]="displayedDate" tappable></ion-input>
+           </ion-item>
+           <ion-item>
+              <ion-label stacked>Selecciona la hora a la que quieres ir:</ion-label>
+              <ion-datetime [disabled]="!selectedDate"  displayFormat="HH:mm" doneText="aceptar" cancelText="cancelar" [(ngModel)]="selectedHour"
+              [hourValues]="bookingHours" (ionChange)="checkTime()" placeholder="Ej: 13:00 hrs" required text-center>
+              </ion-datetime>
+           </ion-item>
+           <ion-row>
+            <ion-col class="text-error">{{ errorText }}</ion-col>
+         </ion-row>
+           <div class="observations-container">
+              <ion-row>
+                 <ion-col>
+                    <p>Observaciones:</p>
+                 </ion-col>
+              </ion-row>
+              <ion-row text-center margin-bottom>
+                 <ion-col class="textarea-container">
+                    <ion-textarea [(ngModel)]= "bookingObservations"></ion-textarea>
+                 </ion-col>
+              </ion-row>
+           </div>
+        </ion-list>
+     </div>
   </ion-grid>
 </ion-content>
-
 <ion-footer>
   <button ion-button block color="primary" (click)="checkBeforeSaveBooking()">reservar mesa</button>
 </ion-footer>

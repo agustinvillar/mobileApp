@@ -18,11 +18,11 @@ import { Subscription } from 'rxjs';
 import { HoursModalPage } from '../hoursModal/hoursModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { INTERVAL_MINUTES } from '../../providers/constants';
+import { BOOKING_MINUTES, INTERVAL_MINUTES } from '../../providers/constants';
 import { User } from '../../models/user';
 import { LandingPage } from '../landing/landing';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { ERROR_BOOKING, ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS, ERROR_QUANTITY_BOOKING, ERROR_SELECT_DAY, ERROR_SHEDULES } from '../../providers/errors';
+import { ERROR_BOOKING, ERROR_CHOOSE_DAY, ERROR_CHOOSE_HOUR, ERROR_NO_MORE_BOOKINGS, ERROR_QUANTITY_BOOKING, ERROR_SELECT_DAY, ERROR_SELECT_HOUR, ERROR_SHEDULES } from '../../providers/errors';
 import { ModalSelectDatePage } from '../modal-select-date/modal-select-date';
 
 
@@ -52,6 +52,11 @@ export class BookingCreationPage {
   subscription: Subscription;
   hoursModal: Modal;
   calendarModal: Modal;
+  CONSTANT_MIDNIGHT: number = 23;
+  bookingHour: string = '';
+  hourValues: string[];
+  errorText: string ='';
+
 
 
   constructor(
@@ -161,7 +166,7 @@ export class BookingCreationPage {
     if (!this.displayedDate) {
       return this.swalProvider.showInfo(ERROR_SELECT_DAY, 'info');
     }
-    if (this.bookingHours.length < 1) {
+    if (this.bookingHours.length<1) {
       return this.swalProvider.showInfo(ERROR_SHEDULES,'error');
     }
     this.hoursModal = this.modalCtrl.create(
@@ -252,7 +257,7 @@ export class BookingCreationPage {
     }
     for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      if (store.closedDaysCalendar && store.closedDaysCalendar.length > 0) {
+      if (store.closedDaysCalendar && store.closedDaysCalendar.length>0) {
         for (let day of store.closedDaysCalendar) {
 
           let dayofdate = moment(date).format('YYYY-MM-DD')
@@ -310,7 +315,9 @@ export class BookingCreationPage {
               hourStart = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm');
               hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes');
               if (this.storeProvider.checkIfItFits(intervalToCheck, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
+                if(int.hour.split(":")[1] == this.store.stay){
                 this.bookingHours.push(int.hour);
+               }
               }
             }
           }
@@ -327,12 +334,14 @@ export class BookingCreationPage {
     this.analyticsProvider.logEvent(Enums.LogEvents.BOOKING_STEP2);
 
     this.customerNumber = Number(this.customerNumber);
-    if (Number(this.customerNumber) > Number(this.store.maxUsQty)) {
+    if (Number(this.customerNumber)>Number(this.store.maxUsQty)) {
       return this.swalProvider.showInfo(ERROR_NO_MORE_BOOKINGS, 'error');
     } else if (this.selectedDate == null) {
       return this.swalProvider.showInfo(ERROR_CHOOSE_DAY, 'error');
     } else if (this.selectedHour == null || this.selectedHour == '') {
       return this.swalProvider.showInfo(ERROR_CHOOSE_HOUR, 'error');
+    }else if(this.errorText){
+      return this.swalProvider.showInfo(this.errorText, 'error'); 
     }
 
     const swal = await this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
@@ -358,7 +367,7 @@ export class BookingCreationPage {
               this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
               this.loadingProvider.dismiss();
               this.userProvider.addBooking();
-              this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
+              this.nav.setRoot(BookingCreationLandingPage, { store: this.store });
               this.commonCodeProvider.buttonClickedFalse();
             }, () => {
               this.loadingProvider.dismiss();
@@ -387,11 +396,42 @@ export class BookingCreationPage {
     this.recalculateAvailableBookings();
   }
 
+
+
   recalculateAvailableBookings() {
     this.loadingProvider.present();
     this.selectedHour = '';
     this.getHoursFromDataBase();
     this.loadingProvider.dismiss();
   }
+
+  generateHourValues(startTime) {
+    let getHourNum = Number(startTime.split(':')[0]);
+    this.hourValues = [];
+    let i = moment().day();
+    let date = this.store.daysSchedule[i];
+    let closes = this.CONSTANT_MIDNIGHT;
+    if (date.secondShift && date.secondCloses) {
+        closes = Number(date.secondCloses.split(':')[0]);
+    } else if (!date.open24Hours) {
+        closes = Number(date.firstCloses.split(':')[0]);
+    }
+    for (let i = getHourNum; i <= closes; i++) {
+        this.hourValues.push('0' + i);
+    }
+}
+ /**
+ * Check time
+ * @returns 
+ */
+checkTime() {
+  return new Promise<any>(async (resolve) => {
+      this.errorText = '';
+      if (moment(this.selectedDate + " " + this.selectedHour).unix() <= moment().add(BOOKING_MINUTES, 'm').unix()) {
+          this.errorText = `${ERROR_SELECT_HOUR} ${moment().add(BOOKING_MINUTES, 'm').format("HH:mm")}`;
+      }
+      resolve(true);
+  });
+}
 
 }

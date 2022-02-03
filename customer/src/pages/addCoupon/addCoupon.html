@@ -1,41 +1,46 @@
-<ion-header no-border class="no-border-header">
+
+<ion-header no-border *ngIf="menuToogle">
   <ion-navbar color="white" hideBackButton mode="ios">
-    <ion-title>agregar cupón</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <img src="assets/icon/close_icon.svg" />
-      </button>
-    </ion-buttons>
+     <button ion-button (click)="dismiss()" class="back-button disable-hover bar-button bar-button-md back-button-ios bar-button-default bar-button-default-md show-back-button" >
+      <ion-icon name="ios-arrow-back"></ion-icon>
+     </button>
+     <ion-title>agregar cupón</ion-title>
   </ion-navbar>
 </ion-header>
-
+<ion-header no-border class="no-border-header" *ngIf="!menuToogle">
+  <ion-navbar color="white" hideBackButton mode="ios">
+     <ion-title>agregar cupón</ion-title>
+     <ion-buttons end>
+        <button ion-button (click)="dismiss()">
+        <img src="assets/icon/close_icon.svg" />
+        </button>
+     </ion-buttons>
+  </ion-navbar>
+</ion-header>
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <ion-row class="text-row">
-      <ion-col>
-        <p>Introduce tu código promocional para obtener más descuentos</p>
-      </ion-col>
-    </ion-row>
-
-    <ion-list color="primary" class="form-list">
-      <ion-item no-padding>
-        <ion-input
-          type="text"
-          [(ngModel)]="code"
-          placeholder="ingresa el código"
-          text-center
-        ></ion-input>
-      </ion-item>
-    </ion-list>
-
-    <ion-row class="img-row">
-      <ion-col><img src="assets/img/add_coupon_img.svg" /></ion-col>
-    </ion-row>
+     <ion-row class="text-row">
+        <ion-col>
+           <p>Introduce tu código promocional para obtener más descuentos</p>
+        </ion-col>
+     </ion-row>
+     <ion-list color="primary" class="form-list">
+        <ion-item no-padding>
+           <ion-input
+           type="text"
+           [(ngModel)]="code"
+           placeholder="ingresa el código"
+           text-center
+           ></ion-input>
+        </ion-item>
+     </ion-list>
+     <ion-row class="img-row">
+        <ion-col><img src="assets/img/add_coupon_img.svg" /></ion-col>
+     </ion-row>
   </ion-grid>
 </ion-content>
-
 <ion-footer>
   <button ion-button block [disabled]="!code" (click)="addCupon()">
-    agregar un cupón
+  agregar un cupón
   </button>
 </ion-footer>

@@ -58,17 +58,20 @@ export class TableProvider {
   }
   InitializeSubscriptionToTableOpeningFamily(id) {
       this.subscriptionCurrentTableFamily = this.getTableFamilyFromId(id).subscribe(res => {
-          this.currentTableFamily = res;
-          this.currentTableOpening = this.getTableOpeningFromFamily();
-          this.storeProvider.getStoreById(this.currentTableFamily.storeId).then(res => {
-              let aux: any = res;
-              if (aux.cutlery && aux.culteryPrice) {
-                  this.currentTableFamily.culteryPricePerHead = Number(aux.culteryPrice);
-              } else {
-                  this.currentTableFamily.culteryPricePerHead = 0;
-              }
-          })
-          this.tableOpeningFamilySubject.next(res);
+          if(res){
+            this.currentTableFamily = res;
+            this.currentTableOpening = this.getTableOpeningFromFamily();
+            this.storeProvider.getStoreById(this.currentTableFamily.storeId).then(res => {
+                let aux: any = res;
+                if (aux.cutlery && aux.culteryPrice) {
+                    this.currentTableFamily.culteryPricePerHead = Number(aux.culteryPrice) || 0;
+                } else {
+                    this.currentTableFamily.culteryPricePerHead = 0;
+                }
+            })
+        }
+            this.tableOpeningFamilySubject.next(res);
+          
       });
   }
   stopSubscriptionToTableFamily() {
@@ -731,7 +734,7 @@ export class TableProvider {
               });
       });
   }
-  transactionConfirmationCash(tableOpening, orders, isPOS ? : boolean) {
+  async transactionConfirmationCash(tableOpening, orders, isPOS ? : boolean) {
       return firebase.firestore().runTransaction(t => {
           const documentReference = this.afs.doc<TableOpeningFamily> ('tableOpeningFamily/' + this.currentTableFamily.id);
           return t.get(documentReference.ref)
@@ -780,7 +783,7 @@ export class TableProvider {
                       tableNumberToShow: this.currentTableFamily.tableNumberToShow ? this.currentTableFamily.tableNumberToShow : this.currentTableFamily.tableNumberId,
                       isPOS: posPay
                   });
-                  this.printProvider.addPrintingEvent(Enums.PrintEvents.REQUEST_PAYMENT, this.currentTableFamily.id, null, tableOpening.id);
+                  this.printProvider.addPrintingEvent( Enums.PrintEvents.REQUEST_PAYMENT,this.currentTableFamily.id,null);
               })
       });
   }
@@ -867,7 +870,9 @@ export class TableProvider {
                   family.closedAt = closedAt;
                   family.closed = closed;
                   t.update(documentReference.ref, JSON.parse(JSON.stringify(family)));
-                  this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_CLOSED, family.id, null, null);
+                  
+                  this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_CLOSED, family.id, null);
+
                   return family;
               })
           } else {
@@ -987,7 +992,7 @@ export class TableProvider {
   // adds tableFamily reference to the user
   // ocuppies table in the store
   // sets the booking to assisted if necessary
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId ? : string, openingObservations ? : string, hasActiveBookOrders ? , waiter ? ) {
+  async transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId ? : string, openingObservations ? : string, hasActiveBookOrders ? , waiter ? ) {
       tableOpening.totalToPay = 0;
       return firebase.firestore().runTransaction(t => {
           const documentReference = this.afs.doc<Store> ('stores/' + tableOpening.storeId);
@@ -1052,7 +1057,8 @@ export class TableProvider {
                   await t.update(userRef.ref, {
                       currentFamilyOpened: docRef.id,
                   });
-                  this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_OPENED, docRef.id, null, tableOpening.id);
+                  this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_OPENED, docRef.id, null);
+                  
                   if (bookId) {
                       let bookDocRef = this.afs.collection('bookings').doc(bookId);
                       return t.update(bookDocRef.ref, {

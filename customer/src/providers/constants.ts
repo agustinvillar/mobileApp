@@ -1,6 +1,6 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 //VERSIONS CHANGES
 export const APP_VERSION = '1.7.5';
@@ -53,6 +53,7 @@ export const TIMEOUT_LOADING_STORE = 2000;
 export const TIMEOUT_SESION_EXPIRED = 2000;
 export const INTERVAL_ERROR_CONNECTION  = 1000;
 export const SIXTY_MINUTES = 60;
+export const BOOKING_MINUTES = 30;
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
 export const KOMMUNICATE_API_KEY = 'Rae2FipEnRki8roNi8Skpvba9l5V3HtT';
 export const NOT_SHOW_STORE_BEYOND = 5; // 5 km
@@ -73,7 +74,7 @@ export const ALPHA_NUMERIC_ALPHABET ='0123456789abcdefghijklmnopqrstuvwxyzABCDEF
 
 export const CITY_DEFAULT = 'Montevideo';
 export const DEPARMENT_DEFAULT='Montevideo';
-
+export const INTERVAL_SUSCRIBE_TABLE=1000;
 
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export const BOOKING_PROXIMITY_MIN_LIMIT = 15;
