@@ -58,17 +58,20 @@ export class TableProvider {
   }
   InitializeSubscriptionToTableOpeningFamily(id) {
       this.subscriptionCurrentTableFamily = this.getTableFamilyFromId(id).subscribe(res => {
-          this.currentTableFamily = res;
-          this.currentTableOpening = this.getTableOpeningFromFamily();
-          this.storeProvider.getStoreById(this.currentTableFamily.storeId).then(res => {
-              let aux: any = res;
-              if (aux.cutlery && aux.culteryPrice) {
-                  this.currentTableFamily.culteryPricePerHead = Number(aux.culteryPrice);
-              } else {
-                  this.currentTableFamily.culteryPricePerHead = 0;
-              }
-          })
-          this.tableOpeningFamilySubject.next(res);
+          if(res){
+            this.currentTableFamily = res;
+            this.currentTableOpening = this.getTableOpeningFromFamily();
+            this.storeProvider.getStoreById(this.currentTableFamily.storeId).then(res => {
+                let aux: any = res;
+                if (aux.cutlery && aux.culteryPrice) {
+                    this.currentTableFamily.culteryPricePerHead = Number(aux.culteryPrice) || 0;
+                } else {
+                    this.currentTableFamily.culteryPricePerHead = 0;
+                }
+            })
+        }
+            this.tableOpeningFamilySubject.next(res);
+          
       });
   }
   stopSubscriptionToTableFamily() {

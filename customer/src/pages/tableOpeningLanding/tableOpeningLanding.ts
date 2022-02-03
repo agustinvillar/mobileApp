@@ -363,7 +363,6 @@ export class TableOpeningLandingPage {
             this.tableOpened.totalToPay = 0;
             await this.executeCloseTableTransaction();
         } catch (e) {
-            this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
         }
         this.loadingProvider.dismiss();
     }
