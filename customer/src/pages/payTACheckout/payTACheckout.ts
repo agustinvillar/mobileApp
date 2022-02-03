@@ -234,7 +234,7 @@ export class PayTACheckoutPage {
                 this.checkIfItsEditing(restoExist);
             }
         });
-        if(this.store.acceptsTips){
+        if(this.store.acceptsTips && this.store.isMarket){
             this.setTip(DEFAULT_TIP, this.tipoPropina);
         }
     }
