@@ -45,7 +45,7 @@ export const data:Array<any> = [
     id:8,
     type: 'Pagar con menoo',
     title:'¿Cómo agrego una tarjeta de crédito?',
-    description:'Para agregar una tarjeta de crédito debes seguir los siguientes pasos:\n\n1. Abre la app y selecciona el botón en la parte superior izquierda para desplegar el menú.\n\n2. Selecciona “Perfil y ajustes “→ “Mis tarjetas” para ingresar tu tarjeta de crédito.\n\nLa primera vez que realices un take away o un pago en mesa te solicitaremos ingresar nuevamente los datos de tu tarjeta por razones de seguridad.\n\nRecuerda que pediremos el código CVV en todas las transacciones por motivos de seguridad.\n\n'
+    description:'Para agregar una tarjeta de crédito debes seguir los siguientes pasos:\n\nLas tarjetas de crédito o débito deberás ingresarlas por primera vez, cuando realices el primer pedido en la App.\n\nPara ello debes seguir los siguientes pasos:\n\n1- Escanea tu QR y elige qué quieres comer o bien pide un Take Away.\n\n2- Añade los productos y selecciona "Pagar mi cuenta" o "Pagar pedido", según el caso.\n\n3- Seleccioná "Agregar tarjeta" y agregá los datos de la misma.\n\nEs posible que cuando uses la app en un nuevo local, te volvamos a pedir que ingreses los datos de tu tarjeta una vez más, dependiendo del procesador de pagos online del mismo.\n\nRecuerda que en algunos casos pediremos el código CVV por motivos de seguridad.'
   }, 
   {
     id:9,
