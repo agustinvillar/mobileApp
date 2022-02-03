@@ -35,7 +35,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, NOT_SHOW_STORE_BEYOND, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE, WHITE, ORANGE } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE, WHITE, ORANGE } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PromoStoresPage } from '../promoStores/promoStores';
@@ -560,7 +560,7 @@ export class HomePage {
         });
     }
     checkEmptyList() {
-        this.noStoresInList = this.processedStoreList == undefined || this.processedStoreList.length == 0;
+        this.noStoresInList = this.filteredStoreList == undefined || this.filteredStoreList.length == 0;
     }
     setStoreExtraData() {
         return this.storesInList.forEach((value, key) => {
@@ -1098,70 +1098,66 @@ export class HomePage {
             this.searchByWord();
             this.filterApplied = true;
         }
-        /**
-         * Filter by zona Take Away
-         */
-        if (this.navigation == 2) {
-            await this.sortStoresByDistance();
-        }
-        this.processedStoreList = this.filteredStoreList;
+
         this.removeTestingStores();
         this.checkEmptyList();
+
+        await this.sortStoresByDistance();
+        this.processedStoreList = this.filteredStoreList;
+
         /**
-         * Filter by zona Take Away
+         * filter zones when location changes
          */
 
-        if (this.navigation == 2) {
-            interval = setInterval(async () => {
-                if (!this.filterApplied) {
-                    this.getStoresFilter();
-                    await this.sortStoresByDistance();
-                    this.processedStoreList = this.filteredStoreList;
-                    this.removeTestingStores();
-                } else {
-                    clearInterval(interval);
-                }
-            }, INTERVAL_GEOLOCATION);
-        } else {
-            clearInterval(interval);
-        }
+        interval = setInterval(async () => {
+            if (!this.filterApplied) {
+                this.getStoresFilter();
+                await this.sortStoresByDistance();
+                this.processedStoreList = this.filteredStoreList;
+            } else {
+                clearInterval(interval);
+            }
+        }, INTERVAL_GEOLOCATION);
     }
     /**
      * Hide Testing Stores
      */
     removeTestingStores() {
         if (!this.user || (this.user && !this.user.menooUser)) {
-            this.processedStoreList = this.processedStoreList.filter(item => item.testingStore ? false : item)
+            this.filteredStoreList = this.filteredStoreList.filter(item => item.testingStore ? false : item)
         }
 
     }
     async sortStoresByDistance() {
         try {
-            if (!this.user || (this.user && !this.user.menooUser)) {
-                let userLocation = await this.geolocation.getCurrentPosition();
-                if (userLocation) {
+            let userLocation = await this.geolocation.getCurrentPosition();
+            if (userLocation) {
+
+                /*if (!this.user || (this.user && !this.user.menooUser)) {
                     /**
                      * Filter restaurants by kilometers of distance
                      */
-                    this.filteredStoreList = this.filteredStoreList.filter((item) => {
+                    /*this.filteredStoreList = this.filteredStoreList.filter((item) => {
                         if (Number(this.commonCodeProvider.getKilometros(userLocation.coords.latitude, userLocation.coords.longitude, item.lat, item.long)) < NOT_SHOW_STORE_BEYOND) {
                             return item;
                         } else {
                             return false;
                         }
                     });
-                    /**
-                     * order restaurants by kilometers of distance
-                     */
-                    this.filteredStoreList = this.filteredStoreList.sort((a, b) => {
-                        let distanceA = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, a.lat, a.long);
-                        let distanceb = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, b.lat, b.long);
-                        if (distanceA < distanceb) return -1;
-                        if (distanceA > distanceb) return 1;
-                        return 0;
-                    });
-                }
+                }*/
+                /**
+                 * order restaurants by kilometers of distance
+                 */
+                this.filteredStoreList = this.filteredStoreList.sort((a, b) => {
+  
+                    let distanceA = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, a.lat, a.long);
+                    let distanceb = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, b.lat, b.long);
+                    if (distanceA < distanceb) return -1;
+                    if (distanceA > distanceb) return 1;
+                    return 0;
+                });
             }
+
         } catch (e) {
             this.analyticsProvider.logEvent(LogEvents.ERROR_GET_USER_CURRENT_POSITION);
             this.loadingProvider.dismiss();

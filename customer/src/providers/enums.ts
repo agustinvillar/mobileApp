@@ -108,6 +108,7 @@ export enum PrintEvents {
     NEW_TAKE_AWAY = "NEW_TAKE_AWAY",
     ORDER_CANCELLED = "ORDER_CANCELLED",
     REQUEST_PAYMENT = "REQUEST_PAYMENT",
+    REPRINT_ORDER = "REPRINT_ORDER"
 }
 export enum PromoCards {
     MASTER_CARD = "MASTER CARD",

@@ -1299,3 +1299,24 @@ ion-app.qrScannerPage .nav-decor {
 .swall-order .swal2-actions {
     margin: -1.5rem 0 0 0!important;
 }
+
+.picker-md .picker-toolbar {
+    position: absolute;
+    bottom: 1px;
+}
+.picker-md .picker-wrapper {
+    height: 270px;
+    padding-top: 20px;
+}
+.picker-opts-right{
+    position: relative;
+}
+.picker-opts-right::before {
+    position: absolute;
+    background-color: #000;
+    width: 30px;
+}
+.picker-md .picker-opt {
+    font-family: 'Poppins';
+    font-weight: bold;
+}

@@ -28,28 +28,32 @@ import { SUCCESS_DISCOUNT } from '../../providers/messages';
 })
 export class OfferPage {
   user: User;
-  storesCoupons: Array<OfferCupon> = [];
-  userCoupons: Array<OfferCupon> = [];
+  storesCoupons: Array<OfferCupon>= [];
+  userCoupons: Array<OfferCupon>= [];
   fromCheckout: boolean = false;
   fromTA: boolean = false;
   storeId: string;
-  private subscriptions: Array<Subscription> = [];
-
+  private subscriptions: Array<Subscription>= [];
+  public menuToogle: boolean = false;
   constructor(
-    public userProvider: UserProvider,
-    private swalProvider: SwalProvider,
-    public platform: Platform,
-    public offerCuponProvider: OfferCuponProvider,
-    public viewCtrl: ViewController,
-    public navParams: NavParams,
-    public menuCtrl: MenuController,
-    public nav: NavController,
-    public loadingProvider: LoadingProvider,
-    public modalCtrl: ModalController,
-    public analyticsProvider: AnalyticsProvider
+      public userProvider: UserProvider,
+      private swalProvider: SwalProvider,
+      public platform: Platform,
+      public offerCuponProvider: OfferCuponProvider,
+      public viewCtrl: ViewController,
+      public navParams: NavParams,
+      public menuCtrl: MenuController,
+      public nav: NavController,
+      public loadingProvider: LoadingProvider,
+      public modalCtrl: ModalController,
+      public analyticsProvider: AnalyticsProvider
   ) {
-    this.analyticsProvider.trackPage(Views.COUPON);
-    this.menuCtrl.enable(false);
+      this.analyticsProvider.trackPage(Views.COUPON);
+      if (this.navParams.get('menuToogle')) {
+          this.menuToogle = true;
+      } else {
+          this.menuCtrl.enable(false);
+      }
   }
     async ionViewWillEnter() {
         this.fromCheckout = this.navParams.get('fromCheckout');
@@ -85,9 +89,8 @@ export class OfferPage {
 
 
   couponInfo(coupon: OfferCupon) {
-    this.swalProvider.showCouponDescription(coupon);
+      this.swalProvider.showCouponDescription(coupon);
   }
-
   // apply and hide modal
   async selectCoupon(coupon: OfferCupon) {
       if (this.fromCheckout) {
@@ -125,34 +128,32 @@ export class OfferPage {
       }
      
   }
-
   addCoupon() {
-    const modal = this.modalCtrl.create(AddCouponPage, {
-      type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE,
-    });
-    modal.onDidDismiss((userCoupon: OfferCuponUser) => {
-      if (!userCoupon) return;
-
-      this.analyticsProvider.logEvent(LogEvents.ADD_COUPON);
-
-      const coupon: OfferCupon =
-        this.offerCuponProvider.isUserActive(userCoupon);
-      if (coupon) this.selectCoupon(coupon);
-    });
-    modal.present();
+      const modal = this.modalCtrl.create(AddCouponPage, {
+          type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE,
+          menuToogle: this.menuToogle
+      });
+      modal.onDidDismiss((userCoupon: OfferCuponUser) => {
+          if (!userCoupon) return;
+          this.analyticsProvider.logEvent(LogEvents.ADD_COUPON);
+          const coupon: OfferCupon =
+              this.offerCuponProvider.isUserActive(userCoupon);
+          if (coupon) this.selectCoupon(coupon);
+      });
+      modal.present();
   }
-
   goToFAQ() {
-    this.nav.push(HelpPage);
+      this.nav.push(HelpPage);
   }
-
   dismiss() {
-    this.viewCtrl.dismiss();
+      this.viewCtrl.dismiss();
   }
-
   ionViewDidLeave() {
-    this.subscriptions.forEach((sub) => {
-      if (sub) sub.unsubscribe();
-    });
+      this.subscriptions.forEach((sub) => {
+          if (sub) sub.unsubscribe();
+      });
+      if(this.menuToogle){
+      this.menuCtrl.enable(true);
+      }
   }
 }

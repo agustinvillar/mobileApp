@@ -57,7 +57,7 @@ export class BookingProvider {
   }
 
   // mark order as reviewed
-  cancelBooking(bookingId) {
+  async cancelBooking(bookingId) {
     this.generalProvider.getServerTime().then(time => {
       this.printProvider.addPrintingEvent(Enums.PrintEvents.CANCELED_BOOKING, bookingId);
       return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString() });
