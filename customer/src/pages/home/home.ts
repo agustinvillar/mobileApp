@@ -35,7 +35,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, NOT_SHOW_STORE_BEYOND, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE, WHITE, ORANGE } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE, WHITE, ORANGE } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PromoStoresPage } from '../promoStores/promoStores';
@@ -1133,18 +1133,18 @@ export class HomePage {
             let userLocation = await this.geolocation.getCurrentPosition();
             if (userLocation) {
 
-                if (!this.user || (this.user && !this.user.menooUser)) {
+                /*if (!this.user || (this.user && !this.user.menooUser)) {
                     /**
                      * Filter restaurants by kilometers of distance
                      */
-                    this.filteredStoreList = this.filteredStoreList.filter((item) => {
+                    /*this.filteredStoreList = this.filteredStoreList.filter((item) => {
                         if (Number(this.commonCodeProvider.getKilometros(userLocation.coords.latitude, userLocation.coords.longitude, item.lat, item.long)) < NOT_SHOW_STORE_BEYOND) {
                             return item;
                         } else {
                             return false;
                         }
                     });
-                }
+                }*/
                 /**
                  * order restaurants by kilometers of distance
                  */
