@@ -55,38 +55,44 @@ export class OfferPage {
           this.menuCtrl.enable(false);
       }
   }
-  async ionViewWillEnter() {
-      this.fromCheckout = this.navParams.get('fromCheckout');
-      this.fromTA = this.navParams.get('fromTA');
-      this.storeId = this.navParams.get('storeId');
-      this.platform.registerBackButtonAction(() => {
-          this.dismiss();
-      });
-      const couponsSub = this.offerCuponProvider
-          .getCouponsSubject()
-          .subscribe((coupons) => {
-              this.loadingProvider.present();
-              this.storesCoupons = coupons;
-              this.user = this.userProvider.getCurrentUser();
-              this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(
-                  this.user.offerCupons
-              );
-              this.loadingProvider.dismiss();
-          });
-      this.subscriptions.push(couponsSub);
-      this.userCoupons = this.fromTA ?
-          this.userCoupons.filter((coupon) => {
-              return coupon.type && coupon.type.includes(couponType.TAKEAWAY);
-          }) :
-          this.userCoupons.filter((coupon) => {
-              return coupon.type && coupon.type.includes(couponType.TABLE);
-          });
-  }
+    async ionViewWillEnter() {
+        this.fromCheckout = this.navParams.get('fromCheckout');
+        this.fromTA = this.navParams.get('fromTA');
+        this.storeId = this.navParams.get('storeId');
+        this.platform.registerBackButtonAction(() => {
+            this.dismiss();
+        });
+        this.getCoupons();
+    }
+
+    async getCoupons() {
+        const couponsSub = this.offerCuponProvider
+            .getCouponsSubject()
+            .subscribe((coupons) => {
+                this.loadingProvider.present();
+                this.storesCoupons = coupons;
+                this.user = this.userProvider.getCurrentUser();
+                this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(
+                    this.user.offerCupons
+                );
+                this.loadingProvider.dismiss();
+            });
+        this.subscriptions.push(couponsSub);
+        this.userCoupons = this.fromTA ?
+            this.userCoupons.filter((coupon) => {
+                return coupon.type && coupon.type.includes(couponType.TAKEAWAY);
+            }) :
+            this.userCoupons.filter((coupon) => {
+                return coupon.type && coupon.type.includes(couponType.TABLE);
+            });
+    }
+
+
   couponInfo(coupon: OfferCupon) {
       this.swalProvider.showCouponDescription(coupon);
   }
   // apply and hide modal
-  selectCoupon(coupon: OfferCupon) {
+  async selectCoupon(coupon: OfferCupon) {
       if (this.fromCheckout) {
           if (this.offerCuponProvider.isGeneric(coupon)) {
               this.viewCtrl.dismiss(coupon);
@@ -111,7 +117,16 @@ export class OfferPage {
               }
           }
           return this.swalProvider.showInfo(ERROR_WRONG_STORE_COUPON, 'error');
+      }else{
+        this.getCoupons();
+        return this.swalProvider.showInfo(
+            SUCCESS_DISCOUNT,
+            'success',
+            2000,
+            false
+        );
       }
+     
   }
   addCoupon() {
       const modal = this.modalCtrl.create(AddCouponPage, {
