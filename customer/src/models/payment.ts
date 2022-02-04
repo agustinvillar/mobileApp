@@ -33,6 +33,7 @@ export class Payment {
   menooAmount?: number;
   surcharge?: number;
   discounts?: Discount[];
+  formattedDate?: number;
   constructor() {
   }
 }

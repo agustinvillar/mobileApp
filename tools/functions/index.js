@@ -600,3 +600,25 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
   }
 });
 
+//insert formatted date (formattedDate)
+exports.calculateAccuracy = functions.firestore.document('payments/{paymentsId}').onUpdate((snap, context) => {
+
+  const original = snap.data();
+
+  //check if it's a tableOpening or a TakeAwayOpening
+  const paymentDate = new Date(original.paymentDate);
+  const time = `${paymentDate.getDate()}/${paymentDate.getMonth() + 1}/${paymentDate.getFullYear()}`;
+
+        const newValue = snap.after.data();
+        const previousValue = snap.before.data();
+
+        if ((newValue.attempts !== previousValue.attempts) || (newValue.successes !== previousValue.successes)) {
+            return snap.after.ref.update({
+                formattedDate: time
+            });
+
+        } else {
+            return null;
+        }
+
+    });
