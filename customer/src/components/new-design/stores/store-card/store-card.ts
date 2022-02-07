@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DEFAULT_IMG_PLACEHOLDER } from '../../../../providers/constants';
 import { HomeListStore } from '../../../../models/homeList';
 import { StoreProvider } from '../../../../providers/store/store';
+import { Store } from '../../../../models/store';
 
 @Component({
   selector: 'store-card',
@@ -10,13 +11,18 @@ import { StoreProvider } from '../../../../providers/store/store';
 export class StoreCardComponent {  
   readonly DEFAULT_IMG_PLACEHOLDER = DEFAULT_IMG_PLACEHOLDER;
   readonly STORE_PHOTOS_SIZE: number = 1400;
-
+  
+  @Input('storesLists') storesLists:  any;
   @Input('store') store: HomeListStore;
   @Output() storeClicked = new EventEmitter<HomeListStore>();
 
+  public storeFilter: Store; 
+
   constructor(
     public storeProvider: StoreProvider
-  ) {}
+  ) {
+  
+  }
 
   onImageLoad(e) {
     e.target.className = "background-secondary";
@@ -25,5 +31,8 @@ export class StoreCardComponent {
   emit() {
     this.storeClicked.emit(this.store);
   }
-
+  
+  async ngOnInit() {
+    this.storeFilter = this.storesLists.filter((item)=>item.id == this.store.storeId)[0];
+  }
 }

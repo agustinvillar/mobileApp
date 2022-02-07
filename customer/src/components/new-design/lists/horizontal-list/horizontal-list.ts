@@ -24,6 +24,7 @@ export class HorizontalListComponent {
   public promoStores: Store[];
   public viewType: ViewTypes;
   navigation: number = 0;
+  public loader: boolean = false;
   @Input('title') title: string;
   @Input('type') type: ListType;
   @Input('list') list: number;
@@ -40,6 +41,7 @@ export class HorizontalListComponent {
       this.viewType = this.userProvider.getNavigation();
       this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
           this.storesInList = stores;
+          this.loader = true;
       });
       this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction? item : false);
       await this.getStoresPromos();

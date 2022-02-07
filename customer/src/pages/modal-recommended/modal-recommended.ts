@@ -4,9 +4,10 @@ import { Store } from '../../models/store';
 import { DEFAULT_IMG_PLACEHOLDER } from '../../providers/constants';
 import { TITLE_MODAL_RECOMMENDED } from '../../providers/messages';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents, Views } from '../../providers/enums';
+import { LogEvents, Views, PromoCards  } from '../../providers/enums';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
+import { StoreProvider } from '../../providers/store/store';
 
 @Component({
   selector: 'page-modal-recommended',
@@ -15,6 +16,7 @@ import { User } from '../../models/user';
 export class ModalRecommendedPage {
   readonly TITLE_MODAL_RECOMMENDED = TITLE_MODAL_RECOMMENDED;
   readonly DEFAULT_IMG_PLACEHOLDER = DEFAULT_IMG_PLACEHOLDER;
+  readonly promoCards = Object.values(PromoCards);
   readonly STORE_PHOTOS_SIZE: number = 1400;
   public store: Store;
   public user: User;
@@ -32,6 +34,7 @@ export class ModalRecommendedPage {
     private analyticsProvider: AnalyticsProvider,
     public navCtrl: NavController,
     public navParams: NavParams,
+    public storeProvider: StoreProvider,
     public viewCtrl: ViewController,
     public userProvider: UserProvider,
     public modalCtrl: ModalController) {
