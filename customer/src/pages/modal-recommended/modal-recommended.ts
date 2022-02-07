@@ -40,6 +40,7 @@ export class ModalRecommendedPage {
     public modalCtrl: ModalController) {
     this.store = this.navParams.get('store');
     this.user = this.userProvider.getCurrentUser();
+    this.getStoreHighestDiscount();
     this.analyticsProvider.trackPage(Views.MODAL_RECOMMENDED);
   }
   /**
@@ -48,7 +49,8 @@ export class ModalRecommendedPage {
    * @returns 
    */
   getBackground(store: Store) {
-    if (store.photos.length > 0) {
+    
+    if (store.photos && store.photos.length > 0) {
       return {
         'background-image': `url(${store.photos[0]})`
       };
@@ -108,5 +110,24 @@ export class ModalRecommendedPage {
         return true;
       }
     return false;
+  }
+
+  getStoreHighestDiscount() {
+      let highestDiscount = {
+        acquirers: [],
+        discountPercent: 0,
+        issuer: "",
+        number: "",
+      };
+      if (this.store.cardDiscounts) {
+        for (let n = 0; n < this.store.cardDiscounts.length; n++) {
+        const cd = this.store.cardDiscounts[n];
+        highestDiscount.issuer = cd.issuer;
+        highestDiscount.discountPercent = cd.discountPercent;
+        highestDiscount.acquirers.push(cd.acquirer);
+        highestDiscount.number = cd.number;
+        this.store.highestDiscount = highestDiscount;
+        }
+      }
   }
 }

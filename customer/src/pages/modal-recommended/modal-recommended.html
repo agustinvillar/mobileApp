@@ -12,7 +12,7 @@
   <div class="description-store">
      <h3>{{store.name}}</h3>
      <div class="store-promo">
-      <div [ngClass]="!storeProvider.checkTwoDiscounts(store) ? 'store-discount-1':' store-discount-2'" >
+      <div class="store-discount-1" >
          <div
             *ngIf="store.activeCoupon && store.activeCoupon.showApp && !store.activePromotion"
             >

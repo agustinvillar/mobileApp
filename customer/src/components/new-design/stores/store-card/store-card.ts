@@ -8,20 +8,20 @@ import { Store } from '../../../../models/store';
   selector: 'store-card',
   templateUrl: 'store-card.html'
 })
-export class StoreCardComponent {  
+export class StoreCardComponent {
   readonly DEFAULT_IMG_PLACEHOLDER = DEFAULT_IMG_PLACEHOLDER;
   readonly STORE_PHOTOS_SIZE: number = 1400;
-  
-  @Input('storesLists') storesLists:  any;
+
+  @Input('storesLists') storesLists: any;
   @Input('store') store: HomeListStore;
   @Output() storeClicked = new EventEmitter<HomeListStore>();
 
-  public storeFilter: Store; 
+  public storeFilter: Store;
 
   constructor(
     public storeProvider: StoreProvider
   ) {
-  
+
   }
 
   onImageLoad(e) {
@@ -31,8 +31,27 @@ export class StoreCardComponent {
   emit() {
     this.storeClicked.emit(this.store);
   }
-  
+
   async ngOnInit() {
-    this.storeFilter = this.storesLists.filter((item)=>item.id == this.store.storeId)[0];
+    this.storeFilter = this.storesLists.filter((item) => item.id == this.store.storeId)[0];
+    this.getStoreHighestDiscount();
+  }
+  getStoreHighestDiscount() {
+    let highestDiscount = {
+      acquirers: [],
+      discountPercent: 0,
+      issuer: "",
+      number: "",
+    };
+    if (this.storeFilter.cardDiscounts) {
+      for (let n = 0; n < this.storeFilter.cardDiscounts.length; n++) {
+        const cd = this.storeFilter.cardDiscounts[n];
+        highestDiscount.issuer = cd.issuer;
+        highestDiscount.discountPercent = cd.discountPercent;
+        highestDiscount.acquirers.push(cd.acquirer);
+        highestDiscount.number = cd.number;
+        this.storeFilter.highestDiscount = highestDiscount;
+      }
+    }
   }
 }
