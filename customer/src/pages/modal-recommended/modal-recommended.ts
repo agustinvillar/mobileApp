@@ -42,6 +42,9 @@ export class ModalRecommendedPage {
     this.user = this.userProvider.getCurrentUser();
     this.getStoreHighestDiscount();
     this.analyticsProvider.trackPage(Views.MODAL_RECOMMENDED);
+    if (this.store.generalPromotion && this.store.generalPromotion.activated && storeProvider.hasPromo(this.store.generalPromotion, 2)) {
+      this.store.activePromotion = this.store.generalPromotion;
+  }
   }
   /**
    * get background images
@@ -124,10 +127,11 @@ export class ModalRecommendedPage {
         const cd = this.store.cardDiscounts[n];
         highestDiscount.issuer = cd.issuer;
         highestDiscount.discountPercent = cd.discountPercent;
-        highestDiscount.acquirers.push(cd.acquirer);
+        if (!highestDiscount.acquirers.find(hd => { return hd == cd.acquirer }))
+              highestDiscount.acquirers.push(cd.acquirer);
         highestDiscount.number = cd.number;
-        this.store.highestDiscount = highestDiscount;
         }
+        this.store.highestDiscount = highestDiscount;
       }
   }
 }

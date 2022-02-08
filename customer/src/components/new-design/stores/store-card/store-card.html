@@ -4,7 +4,7 @@
    </div>
    <p class="store-details">{{ store.address | upperCaseFirstPipe }}</p>
    <p class="store-name">{{ store.storeName | upperCaseFirstPipe }}</p>
-   <div class="store-description">
+   <div class="store-description" *ngIf="list==0">
       <div [ngClass]="!storeProvider.checkTwoDiscounts(storeFilter) ? 'store-discount-1':' store-discount-2'">
          <div *ngIf="storeFilter.activeCoupon && storeFilter.activeCoupon.showApp && !storeFilter.activePromotion">
             <span *ngIf="storeFilter.activeCoupon.discountPercent">

@@ -36,17 +36,18 @@ export class HorizontalListComponent {
   ) {}
 
   async ngOnInit() {
-      this.user = this.userProvider.getCurrentUser();
-      this.viewType = this.userProvider.getNavigation();
-      this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
-          this.storesInList = stores;
-          this.loader = true;
-      });
-      this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction? item : false);
-      
-   
-      
-      await this.getStoresPromos();
+      if(this.list==0){
+        this.user = this.userProvider.getCurrentUser();
+        this.viewType = this.userProvider.getNavigation();
+        this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
+            this.storesInList = stores;
+            this.loader = true;
+        });
+        this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction? item : false);
+        await this.getStoresPromos();
+      }else{
+        this.loader = true;
+      }
   }
 
   emitClick(clicked: HomeListItem | HomeListStore) {

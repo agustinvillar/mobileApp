@@ -14,6 +14,7 @@ export class StoreCardComponent {
 
   @Input('storesLists') storesLists: any;
   @Input('store') store: HomeListStore;
+  @Input('list') list: number;
   @Output() storeClicked = new EventEmitter<HomeListStore>();
 
   public storeFilter: Store;
@@ -33,8 +34,10 @@ export class StoreCardComponent {
   }
 
   async ngOnInit() {
-    this.storeFilter = this.storesLists.filter((item) => item.id == this.store.storeId)[0];
-    this.getStoreHighestDiscount();
+    if(this.list == 0){
+      this.storeFilter = this.storesLists.filter((item) => item.id == this.store.storeId)[0];
+      this.getStoreHighestDiscount();
+    }
   }
   getStoreHighestDiscount() {
     let highestDiscount = {

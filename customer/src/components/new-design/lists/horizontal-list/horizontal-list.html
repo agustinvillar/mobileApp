@@ -7,7 +7,7 @@
   <ion-row [ngClass]="listItems.length == 1 ? 'justify-center' : ''" class="item-row">
      <ion-col *ngFor="let listItem of listItems">
         <item-card *ngIf="type === dataTypes.Items" [item]="listItem" (itemClicked)="emitClick($event)"></item-card>
-        <store-card *ngIf="type === dataTypes.Stores" [store]="listItem" [storesLists]="storesInList" (storeClicked)="emitClick($event)"></store-card>
+        <store-card *ngIf="type === dataTypes.Stores" [store]="listItem" [list] ="list" [storesLists]="storesInList" (storeClicked)="emitClick($event)"></store-card>
      </ion-col>
      <ion-row class="promos-banner" (tap)="showPromos()" *ngIf="list==0">
      <div
