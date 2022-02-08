@@ -23,7 +23,6 @@ export class HorizontalListComponent {
   public storesInList: Store[];
   public promoStores: Store[];
   public viewType: ViewTypes;
-  navigation: number = 0;
   public loader: boolean = false;
   @Input('title') title: string;
   @Input('type') type: ListType;
@@ -44,6 +43,9 @@ export class HorizontalListComponent {
           this.loader = true;
       });
       this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction? item : false);
+      
+   
+      
       await this.getStoresPromos();
   }
 
@@ -55,7 +57,7 @@ export class HorizontalListComponent {
    * Get restaurants with active promotions
    */
   async getStoresPromos() {
-    this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, this.viewType, this.navigation);
+    this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, this.viewType, 2);
     return this.promoStores;
   }
   /**

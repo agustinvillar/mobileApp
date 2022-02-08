@@ -50,6 +50,7 @@ export class PromoStoresPage {
       this.navigation = this.navParams.get('navigation');
       this.stores = this.navParams.get('stores');
       this.analyticsProvider.trackPage(Views.PROMOTION_STORE);
+      this.loadingProvider.dismiss();
   }
 
   async seeDetails(store: Store) {
