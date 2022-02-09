@@ -353,6 +353,7 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
   // Define orders status
   const status = {
     CANCELLED: "cancelado",
+    REEMBOLSADO: "reembolsado",
     ACCEPTED: "aceptado",
     EARLY: "pronto",
     SERVED: "servido"
@@ -412,7 +413,7 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
         orderId: context.params.orderId
       });
     }
-    if (newValue.status == status.CANCELLED) {
+    if (newValue.status == status.CANCELLED || newValue.status == status.REEMBOLSADO) {
       newPush(message.CANCELLED, newValue.userId, newValue.items);
     }
     if (newValue.status == status.ACCEPTED) {
