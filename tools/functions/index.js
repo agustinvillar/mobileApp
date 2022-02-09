@@ -262,42 +262,78 @@ exports.calBooking = functions.firestore.document('bookings/{bookingId}').onUpda
 
 });
 
-
-
 exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((snap, context) => {
-  // Grab the current value of what was written to the Realtime Database
-  const original = snap.data();
-
-
-  let orderToUpdate = original;
-  orderToUpdate.id = context.params.orderId;
-  orderToUpdate.createdAt = Date.now();
-
-  // calculate order data
-  let total = 0;
-  let itemDocRef;
-  let soldCount = 0;
-
-  original.items.map(item => {
-    total += item.total;
-
-    // update item report
-    itemDocRef = admin.firestore().collection('items').doc(item.id);
-    itemDocRef.get().then(function (snapshot) {
-      if (snapshot.exists) {
-        soldCount = snapshot.data().soldCount ? snapshot.data().soldCount + item.quantity : item.quantity;
-        itemDocRef.update({ soldCount: soldCount });
-      }
+    // Grab the current value of what was written to the Realtime Database
+    const original = snap.data();
+    // Push Collections 
+    const pushCollection = 'pushNotifications';
+    // Notifications Collections 
+    const notyCollection = 'notifications';
+    // Order Collections 
+    const orderCollection = 'orders';
+    // Order Collections 
+    const itemsCollection = 'items';
+    // Define orders status
+    const status = {
+        ACCEPTED: "aceptado"
+    }
+    // Define messages push by status 
+    const message = {
+        ACCEPTED: {
+            TITLE: 'Orden aceptada',
+            BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
+        }
+    }
+    /**
+     * Get the first item of the order and check if there is more than one item
+     * @param {*} items 
+     * @returns 
+     */
+    var getItems = (items) => items[0].name + (items.length > 1 ? ` y ${items.length - 1} item(s) más` : ``);
+    /**
+     * Add the notification to the collection
+     * @param {*} msg 
+     * @param {*} userId 
+     * @param {*} items 
+     */
+    var newPush = (msg, userId, items) => {
+        admin.firestore().collection(pushCollection).add({
+            title: msg.TITLE,
+            content: msg.BODY.replace('%s', getItems(items)),
+            userId: userId,
+            createAt: Date.now()
+        });
+    }
+    let orderToUpdate = original;
+    orderToUpdate.id = context.params.orderId;
+    orderToUpdate.createdAt = Date.now();
+    // calculate order data
+    let total = 0;
+    let itemDocRef;
+    let soldCount = 0;
+    original.items.map(item => {
+        total += item.total;
+        // update item report
+        itemDocRef = admin.firestore().collection(itemsCollection).doc(item.id);
+        itemDocRef.get().then(function(snapshot) {
+            if (snapshot.exists) {
+                soldCount = snapshot.data().soldCount ? snapshot.data().soldCount + item.quantity : item.quantity;
+                itemDocRef.update({
+                    soldCount: soldCount
+                });
+            }
+        });
+        if (original.status == status.ACCEPTED) {
+            newPush(message.ACCEPTED, original.userId, original.items);
+        }
     });
-  });
-
-  // send notifications to store
-  admin.firestore().collection('notifications').doc(original.store.id).collection('orders').add({
-    orderId: context.params.orderId
-  });
-  // write total to firebase
-  // should convert total to float
-  return snap.ref.set({ total: total.toFixed(2) / 1 }, { merge: true });
+    // send notifications to store
+    admin.firestore().collection(notyCollection).doc(original.store.id).collection(orderCollection).add({
+        orderId: context.params.orderId
+    });
+    // write total to firebase
+    // should convert total to float
+    return snap.ref.set({total: total.toFixed(2) / 1}, {merge: true});
 });
 
 
