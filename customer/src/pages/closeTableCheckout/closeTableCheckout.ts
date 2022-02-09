@@ -60,13 +60,15 @@ import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 import { PricesProvider } from '../../providers/prices/prices';
 import { UserCreditsProvider } from '../../providers/userCredits/userCredits';
 import { StorageProvider } from '../../providers/storage/storage';
+import { DEFAULT_TIP } from '../../providers/constants';
 
 @Component({
     selector: 'page-closeTableCheckout',
     templateUrl: 'closeTableCheckout.html',
 })
 export class CloseTableCheckoutPage {
-    readonly DEFAULT_TIP: number = 10;
+    readonly DEFAULT_TIP: number = DEFAULT_TIP;
+    
     get paymentProviderEnum() {
         return PAYMENT_PROVIDER;
     }
