@@ -25,7 +25,6 @@ export class BookingCreationLandingPage {
   address: any;
   store: any;
   tableNumber: any;
-  bookingRef: DocumentReference;
   user: User;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
@@ -36,7 +35,6 @@ export class BookingCreationLandingPage {
     this.cart = this.cartProvider.get();
     this.isEditing = true;
     this.store = this.navParams.get('store');
-    this.bookingRef = this.navParams.get('bookingRef');
     if(!this.user.didPromptRate){
       this.appRateProvider.promptRate();
     }
@@ -69,8 +67,5 @@ export class BookingCreationLandingPage {
     this.nav.setRoot(SelectBookingPage);
   }
 
-  editOrder() {
-    this.analyitcsProvider.logEvent(Enums.LogEvents.BOOKING_STEP);
-    this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
-  }
+ 
 }

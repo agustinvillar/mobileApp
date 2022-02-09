@@ -1003,9 +1003,7 @@ export class MyApp {
       } else if (page.title === MOBILE_PAGE_TITLES.CONTACT_TITLE) {
           this.commonCodeProvider.goToLiveService(this.user);
       } else if (page.title === MOBILE_PAGE_TITLES.OFFER_TITLE) {
-          const offerModal = this.modalCtrl.create(OfferPage);
-          offerModal.onDidDismiss(() => this.nav.setRoot(LandingPage)); // menuToggle disappearing fix
-          offerModal.present();
+        this.nav.push(page.component, { menuToogle: true });
       } else {
           if (
               !(

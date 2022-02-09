@@ -314,7 +314,7 @@ export class OrderProvider {
       entityIdArray.push(orderRef.id);
     }
     await batch.commit();
-    await this.printProvider.addPrintingEvent(Enums.PrintEvents.NEW_TABLE_ORDER, null, entityIdArray)
+    await this.printProvider.addPrintingEvent(Enums.PrintEvents.NEW_TABLE_ORDER, null, entityIdArray);
     return Promise.resolve(orders);
   }
 

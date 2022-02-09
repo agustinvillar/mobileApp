@@ -151,3 +151,4 @@ export const ERROR_EMAIL_INVALID='El correo electrónico no es válido';
 export const ERROR_PASSWORD='La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula';
 export const ERROR_NOT_NETWORK='Error al conectarse con la base de datos. Intente mas tarde.';
 export const ERROR_MAIL_LOGIN='El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.';
+export const ERROR_SELECT_HOUR = 'Seleccione un horario mayor a';
