@@ -365,6 +365,10 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
       TITLE: 'Su orden fue cancelada',
       BODY: 'Tu orden de %s ha sido cancelada.'
     },
+    REEMBOLSADO: {
+      TITLE: 'Su orden fue reembolsada',
+      BODY: 'Tu orden de %s ha sido reembolsada.'
+    },
     ACCEPTED: {
       TITLE: 'Orden aceptada',
       BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
@@ -413,8 +417,11 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
         orderId: context.params.orderId
       });
     }
-    if (newValue.status == status.CANCELLED || newValue.status == status.REEMBOLSADO) {
+    if (newValue.status == status.CANCELLED) {
       newPush(message.CANCELLED, newValue.userId, newValue.items);
+    }
+     if (newValue.status == status.REEMBOLSADO) {
+      newPush(message.REEMBOLSADO, newValue.userId, newValue.items);
     }
     if (newValue.status == status.ACCEPTED) {
       newPush(message.ACCEPTED, newValue.userId, newValue.items);
