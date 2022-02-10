@@ -278,6 +278,7 @@ export class HomePage {
     async ionViewWillEnter() {
         this.loader = false;
         this.checkBook();
+        this.menuCtrl.enable(true);
         this.loadingProvider.present();
         this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
         this.today = moment(moment.now()).format("DD [de] MMM");
