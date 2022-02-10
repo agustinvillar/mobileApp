@@ -288,4 +288,34 @@ page-payTACheckout {
     .fixed{
         z-index: 9999!important;
     }
+    .btn-tip {
+        border: 1.5px solid #DADADA !important;
+        font-family: "Poppins-Regular" !important;
+        font-size: 12px!important;
+        font-style: normal;
+        margin-right: 8px!important;
+        text-transform: unset!important;
+        border-radius: 3rem!important;
+        min-width: 40px!important;
+        height: 30px!important;
+        line-height: 30px!important;
+        width: 50px!important;
+        text-align: center!important;
+        color: #5A5A5A !important;
+        opacity: 1!important;
+    }
+    .segment-md .segment-button.segment-activated,
+    .segment-ios .segment-button.segment-activated {
+        border: 1.5px solid color($colors, primary)!important;
+        background-color: color($colors, primary)!important;
+        color: color($colors,white)!important;
+    }
+    .div-input-tip{
+        margin-top: -5vw;
+        padding-bottom: 0px;
+        margin-bottom: 0px;
+        .text-input {
+            margin-bottom: 0px!important;
+        }
+    }
 }

@@ -74,6 +74,9 @@ export const ALPHA_NUMERIC_ALPHABET ='0123456789abcdefghijklmnopqrstuvwxyzABCDEF
 
 export const CITY_DEFAULT = 'Montevideo';
 export const DEPARMENT_DEFAULT='Montevideo';
+
+export const  DEFAULT_TIP = 10;
+
 export const INTERVAL_SUSCRIBE_TABLE=1000;
 
 export const DEFAULT_TIP = 10;
