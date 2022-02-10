@@ -538,6 +538,7 @@ export class HomePage {
         await this.getStoresPromos();
         this.nav.push(PromoStoresPage, {
             navigation: this.navigation,
+            viewType: this.viewType,
             user: this.user,
             market: this.marketPlace,
             stores: this.promoStores

@@ -76,6 +76,10 @@ export const CITY_DEFAULT = 'Montevideo';
 export const DEPARMENT_DEFAULT='Montevideo';
 export const INTERVAL_SUSCRIBE_TABLE=1000;
 
+export const DEFAULT_TIP = 10;
+export const NAVIGATION_TA=2;
+export const VIEW_TYPE =3;
+
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export const BOOKING_PROXIMITY_MIN_LIMIT = 15;
 export const BOOKING_PROXIMITY_MAX_LIMIT = 30;

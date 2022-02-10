@@ -846,11 +846,6 @@ export class StoreProvider {
             }
         }
 
-         /**
-         * Filter if restaurants have active promotions
-         */
-        promos = promos.filter((store: Store) => this.checkIsPromo(store) ? store : false)
-
         return promos;
     }
 }

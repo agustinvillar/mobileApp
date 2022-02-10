@@ -6,6 +6,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LogEvents, PromoCards } from '../../providers/enums';
 import { StoreProvider } from '../../providers/store/store';
 import { LOCALS } from '../../providers/messages';
+import { VIEW_TYPE } from '../../providers/constants';
 
 @Component({
   selector: 'storesList',
@@ -15,6 +16,7 @@ export class StoresListComponent {
   @Input('stores') stores: Store[] = [];
   @Input('title') title: string = LOCALS;
   @Input('navigation') navigation: number;
+  @Input('viewType') viewType: any;
   @Output() storeClicked = new EventEmitter<Store>();
   readonly promoCards = Object.values(PromoCards);
   user: User;
@@ -35,6 +37,7 @@ export class StoresListComponent {
         item.activeCoupon = coupon
       });
     })
+    this.stores = await this.storeProvider.getStoresPromos(this.stores, this.viewType || VIEW_TYPE, this.navigation);
   }
 
   emit(store: Store) {
