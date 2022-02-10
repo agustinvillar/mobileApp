@@ -374,7 +374,7 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
       BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
     },
     EARLY: {
-      TITLE: 'Take Away listo para retirar',
+      TITLE: 'Orden lista para retirar',
       BODY: 'Tu orden de %s está pronta!'
     },
     SERVED: {
