@@ -7,59 +7,52 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content
-  no-bounce
-  has-bouncing="false"
-  forceOverscroll="false"
-  class="new-design-content"
->
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
   <div class="main-div">
     <ion-card class="container-card main-buttons">
       <ion-row>
         <!-- rediseño: cambiar <square-img-button> por <img-button> -->
         <ion-col>
-          <square-img-button
-            [color]="'bg-lighter-gray'"
-            [title]="'Reservar'"
-            [subtitle]="'una mesa'"
-            [imgRoute]="'assets/icon/transition_calendar_icon.svg'"
-            (click)="booking()"
-          ></square-img-button>
+          <square-img-button [color]="'bg-lighter-gray'" [title]="'Reservar'" [subtitle]="'una mesa'"
+            [imgRoute]="'assets/icon/transition_calendar_icon.svg'" (click)="booking()"></square-img-button>
         </ion-col>
         <ion-col class="margin-md-right margin-md-left">
-          <square-img-button
-            [color]="'bg-lighter-gray'"
-            [title]="'Programar'"
-            [subtitle]="'take away'"
-            [imgRoute]="'assets/icon/transition_ta_icon.svg'"
-            (click)="takeAway()"
-          ></square-img-button>
+          <square-img-button [color]="'bg-lighter-gray'" [title]="'Programar'" [subtitle]="'take away'"
+            [imgRoute]="'assets/icon/transition_ta_icon.svg'" (click)="takeAway()"></square-img-button>
         </ion-col>
         <ion-col>
-          <square-img-button
-            [color]="'bg-lighter-gray'"
-            [title]="'Pedir desde'"
-            [subtitle]="'el local'"
-            [imgRoute]="'assets/icon/transition_qr_icon.svg'"
-            (click)="joinTable()"
-          ></square-img-button>
+          <square-img-button [color]="'bg-lighter-gray'" [title]="'Pedir desde'" [subtitle]="'el local'"
+            [imgRoute]="'assets/icon/transition_qr_icon.svg'" (click)="joinTable()"></square-img-button>
         </ion-col>
       </ion-row>
     </ion-card>
-
-    <ng-container *ngFor="let list of lists; let i = index">
-      <ion-card
-        class="container-card"
-        *ngIf="list.listItems && list.listItems.length"
-      >
-        <horizontal-list
-          [title]="list.title"
-          [type]="list.type"
-          [listItems]="list.listItems"
-          [list]="i"
-          (clickAction)="optionsCarrousel($event, list.action, i)"
-        ></horizontal-list>
-      </ion-card>
-    </ng-container>
+    <div *ngIf="lists.length==0" class="loader-section">
+      <div class="carrousel-div">
+        <skeletonBox [height]="'15vh'" [borderRadius]="'8px'"></skeletonBox>
+        <skeletonBox [width]="'60%'" [margin]="'0.8rem 0'"></skeletonBox>
+        <skeletonBox [margin]="'0.8rem 0'"></skeletonBox>
+        <skeletonBox [width]="'30%'" [margin]="'0.8rem 0'"></skeletonBox>
+      </div>
+      <div class="carrousel-div">
+        <skeletonBox [height]="'15vh'" [borderRadius]="'8px'"></skeletonBox>
+        <skeletonBox [width]="'60%'" [margin]="'0.8rem 0'"></skeletonBox>
+        <skeletonBox [margin]="'0.8rem 0'"></skeletonBox>
+        <skeletonBox [width]="'30%'" [margin]="'0.8rem 0'"></skeletonBox>
+      </div>
+      <div class="carrousel-div">
+        <skeletonBox [height]="'15vh'" [borderRadius]="'8px'"></skeletonBox>
+        <skeletonBox [width]="'60%'" [margin]="'0.8rem 0'"></skeletonBox>
+        <skeletonBox [margin]="'0.8rem 0'"></skeletonBox>
+        <skeletonBox [width]="'30%'" [margin]="'0.8rem 0'"></skeletonBox>
+      </div>
+    </div>
+    <div *ngIf="lists.length!=0">
+      <ng-container *ngFor="let list of lists; let i = index">
+        <ion-card class="container-card">
+          <horizontal-list [title]="list.title" [type]="list.type" [listItems]="list.listItems" [list]="i"
+            (clickAction)="optionsCarrousel($event, list.action, i)"></horizontal-list>
+        </ion-card>
+      </ng-container>
+    </div>
   </div>
 </ion-content>
