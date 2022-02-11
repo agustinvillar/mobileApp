@@ -140,3 +140,16 @@ export const firebaseConfig = BUILD_TYPE =='TESTING' ? {
 
 export const ID_MARKET_GOOGLE='com.menoouy.menoouy';
 export const NAME_MARKET_GOOGLE='1483860480';
+
+export const EXCLUDE_IMG = [
+  '1595976926158-parpadelle',
+  '1595340143685-FB_IMG_1590076299158',
+  '1594409652941-123',
+  '1595431960043-WhatsApp Image 2020-07-20 at 3.54.54 PM',
+  '1595507288146-descarga',
+  '1591127213747-descarga',
+  '1593437227395-93375753_1123762517975762_1239989270609920000_o',
+  '1595436680354-healthyway-Mathias-Martinez'
+]
+
+export const EMPTY = /\s/;
