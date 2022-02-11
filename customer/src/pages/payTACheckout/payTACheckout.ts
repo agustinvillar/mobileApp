@@ -462,6 +462,7 @@ export class PayTACheckoutPage {
                     OrderId: this.entityId,
                     Status: "PRONTO",
                     StoreAuxId: this.store.id,
+                    cardType: this.selectedCard.PaymentMethod.Name
                 });
             }
             this.user.didTakeAway = true;

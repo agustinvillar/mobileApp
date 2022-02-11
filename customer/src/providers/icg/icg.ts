@@ -27,6 +27,7 @@ export class IcgSoftProvider {
         OrderId: any,
         Status: any,
         StoreAuxId: any,
+        cardType: any
     }) {
         try {
             const token = await this.generalProvider.getJsonWebToken();
@@ -35,6 +36,7 @@ export class IcgSoftProvider {
                 OrderId: data.OrderId,
                 Status: data.Status,
                 StoreAuxId: data.StoreAuxId,
+                cardType: data.cardType
             };
             const options = {
                 headers: new HttpHeaders()
