@@ -460,7 +460,7 @@ export class PayTACheckoutPage {
             if (this.icgSoftProvider.isIcgSoft(this.store)) {
                 this.icgSoftProvider.sendOrderToIcg({
                     OrderId: this.entityId,
-                    Status: "PRONTO",
+                    Status: Enums.IntegrationICG.PRONTO,
                     StoreAuxId: this.store.id,
                     cardType: this.selectedCard.PaymentMethod.Name
                 });
