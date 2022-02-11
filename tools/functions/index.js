@@ -254,7 +254,7 @@ exports.calBooking = functions.firestore.document('bookings/{bookingId}').onUpda
   // send notification if order's status has changed
   if (newValue.bookingState && previousValue.bookingState) {
     if (newValue.bookingState !== previousValue.bookingState && newValue.bookingState == status.CANCELLED) {
-      newPush(message.CANCELLED, newValue.userId, newValue );
+      newPush(message.CANCELLED, newValue.userId, newValue);
     }
   }
 
@@ -263,77 +263,77 @@ exports.calBooking = functions.firestore.document('bookings/{bookingId}').onUpda
 });
 
 exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((snap, context) => {
-    // Grab the current value of what was written to the Realtime Database
-    const original = snap.data();
-    // Push Collections 
-    const pushCollection = 'pushNotifications';
-    // Notifications Collections 
-    const notyCollection = 'notifications';
-    // Order Collections 
-    const orderCollection = 'orders';
-    // Order Collections 
-    const itemsCollection = 'items';
-    // Define orders status
-    const status = {
-        ACCEPTED: "aceptado"
+  // Grab the current value of what was written to the Realtime Database
+  const original = snap.data();
+  // Push Collections 
+  const pushCollection = 'pushNotifications';
+  // Notifications Collections 
+  const notyCollection = 'notifications';
+  // Order Collections 
+  const orderCollection = 'orders';
+  // Order Collections 
+  const itemsCollection = 'items';
+  // Define orders status
+  const status = {
+    ACCEPTED: "aceptado"
+  }
+  // Define messages push by status 
+  const message = {
+    ACCEPTED: {
+      TITLE: 'Orden aceptada',
+      BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
     }
-    // Define messages push by status 
-    const message = {
-        ACCEPTED: {
-            TITLE: 'Orden aceptada',
-            BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
-        }
-    }
-    /**
-     * Get the first item of the order and check if there is more than one item
-     * @param {*} items 
-     * @returns 
-     */
-    var getItems = (items) => items[0].name + (items.length > 1 ? ` y ${items.length - 1} item(s) más` : ``);
-    /**
-     * Add the notification to the collection
-     * @param {*} msg 
-     * @param {*} userId 
-     * @param {*} items 
-     */
-    var newPush = (msg, userId, items) => {
-        admin.firestore().collection(pushCollection).add({
-            title: msg.TITLE,
-            content: msg.BODY.replace('%s', getItems(items)),
-            userId: userId,
-            createAt: Date.now()
-        });
-    }
-    let orderToUpdate = original;
-    orderToUpdate.id = context.params.orderId;
-    orderToUpdate.createdAt = Date.now();
-    // calculate order data
-    let total = 0;
-    let itemDocRef;
-    let soldCount = 0;
-    original.items.map(item => {
-        total += item.total;
-        // update item report
-        itemDocRef = admin.firestore().collection(itemsCollection).doc(item.id);
-        itemDocRef.get().then(function(snapshot) {
-            if (snapshot.exists) {
-                soldCount = snapshot.data().soldCount ? snapshot.data().soldCount + item.quantity : item.quantity;
-                itemDocRef.update({
-                    soldCount: soldCount
-                });
-            }
-        });
-        if (original.status == status.ACCEPTED) {
-            newPush(message.ACCEPTED, original.userId, original.items);
-        }
+  }
+  /**
+   * Get the first item of the order and check if there is more than one item
+   * @param {*} items 
+   * @returns 
+   */
+  var getItems = (items) => items[0].name + (items.length > 1 ? ` y ${items.length - 1} item(s) más` : ``);
+  /**
+   * Add the notification to the collection
+   * @param {*} msg 
+   * @param {*} userId 
+   * @param {*} items 
+   */
+  var newPush = (msg, userId, items) => {
+    admin.firestore().collection(pushCollection).add({
+      title: msg.TITLE,
+      content: msg.BODY.replace('%s', getItems(items)),
+      userId: userId,
+      createAt: Date.now()
     });
-    // send notifications to store
-    admin.firestore().collection(notyCollection).doc(original.store.id).collection(orderCollection).add({
-        orderId: context.params.orderId
+  }
+  let orderToUpdate = original;
+  orderToUpdate.id = context.params.orderId;
+  orderToUpdate.createdAt = Date.now();
+  // calculate order data
+  let total = 0;
+  let itemDocRef;
+  let soldCount = 0;
+  original.items.map(item => {
+    total += item.total;
+    // update item report
+    itemDocRef = admin.firestore().collection(itemsCollection).doc(item.id);
+    itemDocRef.get().then(function (snapshot) {
+      if (snapshot.exists) {
+        soldCount = snapshot.data().soldCount ? snapshot.data().soldCount + item.quantity : item.quantity;
+        itemDocRef.update({
+          soldCount: soldCount
+        });
+      }
     });
-    // write total to firebase
-    // should convert total to float
-    return snap.ref.set({total: total.toFixed(2) / 1}, {merge: true});
+    if (original.status == status.ACCEPTED) {
+      newPush(message.ACCEPTED, original.userId, original.items);
+    }
+  });
+  // send notifications to store
+  admin.firestore().collection(notyCollection).doc(original.store.id).collection(orderCollection).add({
+    orderId: context.params.orderId
+  });
+  // write total to firebase
+  // should convert total to float
+  return snap.ref.set({ total: total.toFixed(2) / 1 }, { merge: true });
 });
 
 
@@ -420,7 +420,7 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
     if (newValue.status == status.CANCELLED) {
       newPush(message.CANCELLED, newValue.userId, newValue.items);
     }
-     if (newValue.status == status.REEMBOLSADO) {
+    if (newValue.status == status.REEMBOLSADO) {
       newPush(message.REEMBOLSADO, newValue.userId, newValue.items);
     }
     if (newValue.status == status.ACCEPTED) {
@@ -581,16 +581,19 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const color = "#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
   var detail = `Aquí está el comprobante generado por la orden en: ${restaurant} el ${time}`;
-  var tableCol1 = ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
-  var tableCol12 = ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
-  var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
+  var tableCol1 = ` <tr> <td align="left" width="60%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
+  var tableCol12 = ` <tr> <td left="5px" width="60%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px">`;
+  var tableCol2 = `</td> <td align="left" width="40%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; text-align: right;">`;
+  var tableCol21 = `</td> <td align="left" width="40%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; text-align: right;">`;
+  var spanPriceBase = `<span style="line-height: 21px;margin-right: 8px;color: #9B9B9B;text-decoration: line-through;">`;
+  var spanPriceO = `<span style="line-height: 21px;float: right;">`;
   var body = `<!DOCTYPE html><html><head> <meta charset="utf-8"> <meta http-equiv="x-ua-compatible" content="ie=edge"> <title>Email Receipt</title> <meta name="viewport" content="width=device-width, initial-scale=1"> <style type="text/css"> body, table, td, a { -ms-text-size-adjust: 100%; /* 1 */ -webkit-text-size-adjust: 100%; /* 2 */ } table, td { mso-table-rspace: 0pt; mso-table-lspace: 0pt; } img { -ms-interpolation-mode: bicubic; } a[x-apple-data-detectors] { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; color: inherit !important; text-decoration: none !important; } div[style*="margin: 16px 0;"] { margin: 0 !important; } body { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; } table { border-collapse: collapse !important; } a { color: #1a82e2; } img { height: auto; line-height: 100%; text-decoration: none; border: 0; outline: none; } </style></head><body style="background-color: ${color}"> <div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;"> </div> <table border="0" cellpadding="0" cellspacing="0" width="100%"> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${color};"> <tr> <td align="center" valign="top" style="padding: 36px 24px;"><a href=${logoLink}> <img src=${logo} alt="Logo" border="0" width="200" style="display: block; width: 200px; max-width: 200px; min-width: 48px;"></a> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 10% 5% 0%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; border-top: 3px solid #d4dadf;"> <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">${header}</h1> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 5% 10% 10%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <p style="margin: 0;">${detail}</p> </td> </tr> <tr> <td align="left" bgcolor="#ffffff" style="padding: 2% 5% 10%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <div style=" border: 1px solid #C8C1BF;padding: 3%;"> <h3>TOTAL</h3> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
   var flag = false;
   var item;
   var itemPrice = 0;
   var variations = "";
 
-  body += `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U${totalToPay.toFixed(2)}</strong><br><br></td> </tr>`;
+  body += `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$${totalToPay.toFixed(2)}</strong><br><br></td> </tr>`;
 
   body += `</table></div></td><tr><td align="left" bgcolor="#ffffff" style="padding: 2% 5% 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
 
@@ -605,14 +608,19 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
         //this is done first because I need to discount the price from the subtotal, since its already added beforehand and I need the original number.
         if (orders[i].items[j].options != null) {
           for (var h = 0; h < item.options.length; h++) {
-            variations += tableCol12 + ` -` + item.options[h].name + tableCol2 + ` $U` + item.options[h].price + `</td></tr>`;
-            itemPrice -= item.options[h].price;
+
+            if (item.options[h].price > 0) {
+              variations += tableCol12 + getQuantityOption(item.options[h]) + item.options[h].name + tableCol21 + ` $` + (item.options[h].price * item.quantity).toFixed(2) + `</td></tr>`;
+            } else {
+              variations += tableCol12 + getQuantityOption(item.options[h]) + item.options[h].name + tableCol2 + `</td></tr>`;
+            }
+
           }
         } else {
           variations = "";
         }
         //adds the rows to body, now with the price updated!
-        body += tableCol1 + item.name + ` x` + item.quantity + tableCol2 + ` $U` + itemPrice + `</td></tr>`;
+        body += tableCol1 + item.quantity + `x ` + item.name + tableCol2 + getDiscountItem(item) + `${spanPriceO} $` + recalculateTotal(item).toFixed(2) + `<span/></td></tr>`;
         body += variations;
       }
     }
@@ -622,7 +630,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   if (extras != null) {
     for (var i = 0; i < extras.length; i++) {
       if (extras[i].price > 0) {
-        extrasString += tableCol1 + extras[i].name + tableCol2 + ` $U` + extras[i].price + `</td></tr>`;
+        extrasString += tableCol1 + extras[i].name + tableCol2 + ` $` + extras[i].price.toFixed(2) + `</td></tr>`;
       }
     }
   }
@@ -633,55 +641,49 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   if (flag) {
     const coupon = getDiscount(taOrTo, original);
     if (coupon) {
-      body += tableCol1 + `Cupón ` + coupon.code + `: ` + tableCol2 + ` -$U` + (coupon.amount) + `</td></tr>`;
+      body += tableCol1 + `Cupón ` + coupon.code + `: ` + tableCol2 + ` -$` + (coupon.amount.toFixed(2)) + `</td></tr>`;
     }
 
     var customerQuant;
     customerQuant = taOrTo.culteryPriceAmount;
 
     if (customerQuant && customerQuant > 0) {
-      body += tableCol1 + `Costo por cubiertos ` + customerQuant + ` unidades: ` + tableCol2 + ` $U` + (taOrTo.cutleryPriceTotal) + `</td></tr>`;
+      body += tableCol1 + `Costo por cubiertos ` + customerQuant + ` unidades: ` + tableCol2 + ` $` + (taOrTo.cutleryPriceTotal.toFixed(2)) + `</td></tr>`;
     }
 
     if (taOrTo.artisticCutleryNumber && taOrTo.artisticCutleryNumber > 0) {
-      body += tableCol1 + `Costo por cubierto artístico ` + taOrTo.artisticCutleryNumber + ` unidades: ` + tableCol2 + ` $U` + (taOrTo.artisticCutleryTotal) + `</td></tr>`;
+      body += tableCol1 + `Costo por cubierto artístico ` + taOrTo.artisticCutleryNumber + ` unidades: ` + tableCol2 + ` $` + (taOrTo.artisticCutleryTotal.toFixed(2)) + `</td></tr>`;
     }
 
     if (original.tableOpening != undefined && original.tableOpening.propina != null && original.tableOpening.propina > 0) {
-      body += tableCol1 + `Propina:` + tableCol2 + ` $U` + original.tableOpening.propina + `</td></tr>`;
+      body += tableCol1 + `Propina:` + tableCol2 + ` $` + original.tableOpening.propina.toFixed(2) + `</td></tr>`;
     }
 
     if (original.surcharge && original.surcharge > 0) {
-      body += tableCol1 + `Adicional por servicio: ${tableCol2}$U${original.surcharge}</td></tr>`;
+      body += tableCol1 + `Adicional por servicio: ${tableCol2}$${original.surcharge.toFixed(2)}</td></tr>`;
     }
 
     if (original.discounts && original.discounts.length > 0) {
       for (let i = 0; i < original.discounts.length; i++) {
         const discount = original.discounts[i];
-        body += tableCol1 + `${discount.name}: ${tableCol2}-$U${discount.amount}</td></tr>`;
+        body += tableCol1 + `${discount.name}: ${tableCol21}-$${discount.amount.toFixed(2)}</td></tr>`;
       }
     }
 
     body += `<hr color="#C8C1BF" align="left" width="100%" size="2">`;
 
-    if (original.provider == GEOPAY) {
-      body += `${tableCol1}<div style='font-size:8px;font-style: italic'>* ${restaurant}: $U${original.restoAmount}</div>`;
-      body += `<div style='font-size:8px;font-style: italic'>* Menoo: $U${original.menooAmount}</div>`;
-    }
-
-    body += tableCol1 + `<b>TOTAL:</b>` + tableCol2 + `<span style="color:#F55330;"><b> $U${totalToPay.toFixed(2)}</b></span></td></tr>`;
+    body += tableCol1 + `<b>TOTAL:</b>` + tableCol21 + `<span style="color:#F55330; float: right"><b> $${totalToPay.toFixed(2)}</b></span></td></tr>`;
 
     var payMethodText;
     if (original.paymentType === CASH) {
       payMethodText = original.paymentType;
     } else if (original.paymentType === CREDIT_CARD) {
-      payMethodText = original.payMethod.toUpperCase() + " terminada en " + original.lastFourDigits;
+      payMethodText = 'Pago Online';
     }
 
     if (payMethodText) {
-      body += tableCol1 + `Método de pago:` + tableCol2 + `<span>` + payMethodText + `</span></td></tr>`;
+      body += tableCol1 + `Método de pago:` + tableCol21 + `<span>` + payMethodText + `</span></td></tr>`;
     }
-
 
     const mailOptions = {
       from: `${APP_NAME} <noreply@menoo.com.uy>`,
@@ -699,6 +701,12 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
   return null;
 
+  /**
+   * Get order discounts
+   * @param {*} tOpening 
+   * @param {*} payment 
+   * @returns 
+   */
   function getDiscount(tOpening, payment) {
     if (tOpening.offerCupon && tOpening.discountAmmount) {
       return {
@@ -712,6 +720,47 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       }
     }
     return null;
+  }
+  /**
+   * Calculate the total of the product without the options
+   * @param {*} item 
+   * @returns 
+   */
+  function recalculateTotal(item) {
+    var extraAmount = 0;
+    if (!item.options) {
+      return item.total;
+    } else {
+      if (item.options.length > 0) {
+        item.options.map(extra => extraAmount += extra.price * item.quantity);
+      }
+    }
+    return item.total - extraAmount;
+  }
+  /**
+   * Format the quantity in optional
+   * @param {*} option 
+   * @returns 
+   */
+  function getQuantityOption(option) {
+    if (option.qty <= 1) {
+      return 'Opción ';
+    }
+    return option.qty + 'x ';
+  }
+  /**
+   * Get the base price without discount
+   * @param {*} item 
+   * @returns 
+   */
+  function getDiscountItem(item) {
+    if (item.itemIsTA && (item.priceTA * item.quantity) != recalculateTotal(item)) {
+      return `${spanPriceBase} ${item.priceTA.toFixed(2)} </span>`;
+    }
+    if (!item.itemIsTA && (item.price * item.quantity) != recalculateTotal(item)) {
+      return `${spanPriceBase} ${item.price.toFixed(2)} </span>`;
+    }
+    return '';
   }
 });
 
@@ -769,3 +818,25 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
   }
 });
 
+//insert formatted date (formattedDate)
+exports.calculateAccuracy = functions.firestore.document('payments/{paymentsId}').onUpdate((snap, context) => {
+
+  const original = snap.data();
+
+  //check if it's a tableOpening or a TakeAwayOpening
+  const paymentDate = new Date(original.paymentDate);
+  const time = `${paymentDate.getDate()}/${paymentDate.getMonth() + 1}/${paymentDate.getFullYear()}`;
+
+  const newValue = snap.after.data();
+  const previousValue = snap.before.data();
+
+  if ((newValue.attempts !== previousValue.attempts) || (newValue.successes !== previousValue.successes)) {
+    return snap.after.ref.update({
+      formattedDate: time
+    });
+
+  } else {
+    return null;
+  }
+
+});

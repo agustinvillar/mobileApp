@@ -1,27 +1,46 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore } from "angularfire2/firestore";
-import firebase from 'firebase/app';
-import 'firebase/firestore';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { GeneralProvider } from '../API/general/general';
+import { API_URL } from '../constants';
 import * as Enums from '../enums';
+
+/**
+ * Define endpoint
+ */
+ const URL_PRINT = `${API_URL}api/print/send`;
 
 @Injectable()
 export class PrintProvider {
 
-    constructor(public afs: AngularFirestore) {
-    }
+    constructor(
+        public http: HttpClient,
+        public generalProvider: GeneralProvider,
+    ) { }
 
-    addPrintingEvent(
-        printEvent: Enums.PrintEvents,
-        entityId?: string, 
-        entityIdArray?: Array<string>,
-        tableOpId?: string,
-        read: boolean = false) {
-        return firebase.firestore().collection('printEvent').add({
-            event: printEvent,
-            entityId: entityId ? entityId : null,
-            entityIdArray: entityIdArray ? entityIdArray : null,
-            tableOpId: tableOpId ? tableOpId : null,
-            read: read,
+    /**
+     * Send printer event
+     * @param Event 
+     * @param EntityId 
+     * @param EntityIdArray 
+     */
+    async addPrintingEvent(
+        Event: Enums.PrintEvents,
+        EntityId?: string,
+        EntityIdArray?: Array<string>) {
+        this.generalProvider.getJsonWebToken().then(token => {
+            this.http.post(URL_PRINT, {
+                Event,
+                EntityId,
+                EntityIdArray
+            }, {
+                headers: new HttpHeaders().append('Content-Type', 'application/json')
+                .append('Authorization', token)
+            }).toPromise().then(() => {
+                return true;
+            }).catch(() => {
+                return false;
+            });
         });
     }
+
 }

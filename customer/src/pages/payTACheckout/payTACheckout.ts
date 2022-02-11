@@ -54,6 +54,7 @@ import { PricesProvider } from '../../providers/prices/prices';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 import { UserCreditsProvider } from '../../providers/userCredits/userCredits';
 import { StorageProvider } from '../../providers/storage/storage';
+import { DEFAULT_TIP } from './../../providers/constants';
 
 
 @Component({
@@ -108,6 +109,14 @@ export class PayTACheckoutPage {
     alreadyAskedForNumber ? : boolean;
     cardsSub: Subscription;
     public loadingCards: boolean = true;
+
+    tabTip: string='0';
+    tiposPropina = Enums.tipType;
+    propina: any;
+    propinaCustom: any = '';
+    tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
+    hideTip: boolean = true;
+
     constructor(
         public nav: NavController,
         public navParams: NavParams,
@@ -225,6 +234,9 @@ export class PayTACheckoutPage {
                 this.checkIfItsEditing(restoExist);
             }
         });
+        if(this.store.acceptsTips && this.store.isMarket){
+            this.setTip(DEFAULT_TIP, this.tipoPropina);
+        }
     }
     ngOnInit() {
         this.generateFingerPrint();
@@ -448,8 +460,9 @@ export class PayTACheckoutPage {
             if (this.icgSoftProvider.isIcgSoft(this.store)) {
                 this.icgSoftProvider.sendOrderToIcg({
                     OrderId: this.entityId,
-                    Status: "PRONTO",
+                    Status: Enums.IntegrationICG.PRONTO,
                     StoreAuxId: this.store.id,
+                    cardType: this.selectedCard.PaymentMethod.Name
                 });
             }
             this.user.didTakeAway = true;
@@ -702,6 +715,8 @@ export class PayTACheckoutPage {
         this.callAddCardModal();
     }
     calculateTotalToPay() {
+
+        this.resetTip();
         this.takeAwayProvider.calculateTotalToPay(
             this.takeAwayOpening,
             this.surcharge
@@ -713,6 +728,7 @@ export class PayTACheckoutPage {
                 this.getCardDiscounts()
             ).toFixed(2)
         );
+
     }
     checkTime() {
         return new Promise < any > (async (resolve, reject) => {
@@ -901,5 +917,60 @@ export class PayTACheckoutPage {
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
+    }
+
+    showCustomTip() {
+        this.hideTip = false;
+        this.customTip();
+    }
+    fixedTip(tip: number) {
+        this.hideTip = true;
+        this.setTip(tip, Enums.tipType.PERCENT);
+    }
+    customTip() {
+        setTimeout(() => {
+            this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
+        }, 500);
+    }
+    async setTip(tip: number, tipType: Enums.tipType) {
+        if (!tip) {
+            tip = 0;
+        }
+        if (this.hideTip) {
+            this.tabTip = String(tip);
+        } else {
+            this.tabTip = 'none';
+        }
+        if (this.propina !== tip || this.tipoPropina !== tipType) {
+            this.propina = tip;
+            this.tipoPropina = tipType;
+            await this.calculateTotalToPay();
+        }
+    }
+
+    validateNum() {
+        if (this.propinaCustom) {
+            let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom);
+            if (!regexResult) {
+                this.propinaCustom = 0;
+                this.swalProvider.showInfo(error.INVALID_TIP, 'error');
+                return false;
+            } else {
+                this.propinaCustom = Math.abs(this.propinaCustom);
+            }
+            this.customTip();
+        }
+        return true;
+    }
+
+    resetTip() {
+        if (this.tipoPropina === Enums.tipType.PERCENT) {
+            this.takeAwayOpening.tipAmount = null;
+            this.takeAwayOpening.tipPercentage = this.propina;
+        } else {
+            this.takeAwayOpening.tipPercentage = null;
+            this.takeAwayOpening.tipAmount =
+                this.commonCodeProvider.roundNumberTwoDecimals(Number(this.propina));
+        }
     }
 }

@@ -26,4 +26,7 @@ export class TakeAwayOpening {
   storeLogoImage?: string;
   paymentId?:string;
   culteryPrice?:number;
+  propina?:number;
+  tipAmount?:number;
+  tipPercentage?:number;
 }

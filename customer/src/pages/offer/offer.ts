@@ -28,121 +28,132 @@ import { SUCCESS_DISCOUNT } from '../../providers/messages';
 })
 export class OfferPage {
   user: User;
-  storesCoupons: Array<OfferCupon> = [];
-  userCoupons: Array<OfferCupon> = [];
+  storesCoupons: Array<OfferCupon>= [];
+  userCoupons: Array<OfferCupon>= [];
   fromCheckout: boolean = false;
   fromTA: boolean = false;
   storeId: string;
-  private subscriptions: Array<Subscription> = [];
-
+  private subscriptions: Array<Subscription>= [];
+  public menuToogle: boolean = false;
   constructor(
-    public userProvider: UserProvider,
-    private swalProvider: SwalProvider,
-    public platform: Platform,
-    public offerCuponProvider: OfferCuponProvider,
-    public viewCtrl: ViewController,
-    public navParams: NavParams,
-    public menuCtrl: MenuController,
-    public nav: NavController,
-    public loadingProvider: LoadingProvider,
-    public modalCtrl: ModalController,
-    public analyticsProvider: AnalyticsProvider
+      public userProvider: UserProvider,
+      private swalProvider: SwalProvider,
+      public platform: Platform,
+      public offerCuponProvider: OfferCuponProvider,
+      public viewCtrl: ViewController,
+      public navParams: NavParams,
+      public menuCtrl: MenuController,
+      public nav: NavController,
+      public loadingProvider: LoadingProvider,
+      public modalCtrl: ModalController,
+      public analyticsProvider: AnalyticsProvider
   ) {
-    this.analyticsProvider.trackPage(Views.COUPON);
-    this.menuCtrl.enable(false);
+      this.analyticsProvider.trackPage(Views.COUPON);
+      if (this.navParams.get('menuToogle')) {
+          this.menuToogle = true;
+      } else {
+          this.menuCtrl.enable(false);
+      }
   }
+    async ionViewWillEnter() {
+        this.fromCheckout = this.navParams.get('fromCheckout');
+        this.fromTA = this.navParams.get('fromTA');
+        this.storeId = this.navParams.get('storeId');
+        this.platform.registerBackButtonAction(() => {
+            this.dismiss();
+        });
+        this.getCoupons();
+    }
 
-  async ionViewWillEnter() {
-    this.fromCheckout = this.navParams.get('fromCheckout');
-    this.fromTA = this.navParams.get('fromTA');
-    this.storeId = this.navParams.get('storeId');
+    async getCoupons() {
+        const couponsSub = this.offerCuponProvider
+            .getCouponsSubject()
+            .subscribe((coupons) => {
+                this.loadingProvider.present();
+                this.storesCoupons = coupons;
+                this.user = this.userProvider.getCurrentUser();
+                this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(
+                    this.user.offerCupons
+                );
+                this.loadingProvider.dismiss();
+            });
+        this.subscriptions.push(couponsSub);
+        this.userCoupons = this.fromTA ?
+            this.userCoupons.filter((coupon) => {
+                return coupon.type && coupon.type.includes(couponType.TAKEAWAY);
+            }) :
+            this.userCoupons.filter((coupon) => {
+                return coupon.type && coupon.type.includes(couponType.TABLE);
+            });
+    }
 
-    this.platform.registerBackButtonAction(() => {
-      this.dismiss();
-    });
-
-    const couponsSub = this.offerCuponProvider
-      .getCouponsSubject()
-      .subscribe((coupons) => {
-        this.loadingProvider.present();
-        this.storesCoupons = coupons;
-        this.user = this.userProvider.getCurrentUser();
-        this.userCoupons = this.offerCuponProvider.getUserActiveCoupons(
-          this.user.offerCupons
-        );
-        this.loadingProvider.dismiss();
-      });
-    this.subscriptions.push(couponsSub);
-
-    this.userCoupons = this.fromTA
-      ? this.userCoupons.filter((coupon) => {
-        return coupon.type && coupon.type.includes(couponType.TAKEAWAY);
-      })
-      : this.userCoupons.filter((coupon) => {
-        return coupon.type && coupon.type.includes(couponType.TABLE);
-      });
-  }
 
   couponInfo(coupon: OfferCupon) {
-    this.swalProvider.showCouponDescription(coupon);
+      this.swalProvider.showCouponDescription(coupon);
   }
-
   // apply and hide modal
-  selectCoupon(coupon: OfferCupon) {
-    if (this.fromCheckout) {
-      if (this.offerCuponProvider.isGeneric(coupon)) {
-        this.viewCtrl.dismiss(coupon);
-        this.analyticsProvider.logEvent(LogEvents.SELECT_COUPON);
+  async selectCoupon(coupon: OfferCupon) {
+      if (this.fromCheckout) {
+          if (this.offerCuponProvider.isGeneric(coupon)) {
+              this.viewCtrl.dismiss(coupon);
+              this.analyticsProvider.logEvent(LogEvents.SELECT_COUPON);
+              return this.swalProvider.showInfo(
+                  SUCCESS_DISCOUNT,
+                  'success',
+                  2000,
+                  false
+              );
+          }
+          for (let index = 0; index<coupon.stores.length; index++) {
+              if (coupon.stores[index].storeId === this.storeId) {
+                  this.viewCtrl.dismiss(coupon);
+                  this.analyticsProvider.logEvent(LogEvents.SELECT_COUPON);
+                  return this.swalProvider.showInfo(
+                      SUCCESS_DISCOUNT,
+                      'success',
+                      2000,
+                      false
+                  );
+              }
+          }
+          return this.swalProvider.showInfo(ERROR_WRONG_STORE_COUPON, 'error');
+      }else{
+        this.getCoupons();
         return this.swalProvider.showInfo(
-          SUCCESS_DISCOUNT,
-          'success',
-          2000,
-          false
-        );
-      }
-      for (let index = 0; index < coupon.stores.length; index++) {
-        if (coupon.stores[index].storeId === this.storeId) {
-          this.viewCtrl.dismiss(coupon);
-          this.analyticsProvider.logEvent(LogEvents.SELECT_COUPON);
-          return this.swalProvider.showInfo(
             SUCCESS_DISCOUNT,
             'success',
             2000,
             false
-          );
-        }
+        );
       }
-      return this.swalProvider.showInfo(ERROR_WRONG_STORE_COUPON, 'error');
-    }
+     
   }
-
   addCoupon() {
-    const modal = this.modalCtrl.create(AddCouponPage, {
-      type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE,
-    });
-    modal.onDidDismiss((userCoupon: OfferCuponUser) => {
-      if (!userCoupon) return;
-
-      this.analyticsProvider.logEvent(LogEvents.ADD_COUPON);
-
-      const coupon: OfferCupon =
-        this.offerCuponProvider.isUserActive(userCoupon);
-      if (coupon) this.selectCoupon(coupon);
-    });
-    modal.present();
+      const modal = this.modalCtrl.create(AddCouponPage, {
+          type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE,
+          menuToogle: this.menuToogle
+      });
+      modal.onDidDismiss((userCoupon: OfferCuponUser) => {
+          if (!userCoupon) return;
+          this.analyticsProvider.logEvent(LogEvents.ADD_COUPON);
+          const coupon: OfferCupon =
+              this.offerCuponProvider.isUserActive(userCoupon);
+          if (coupon) this.selectCoupon(coupon);
+      });
+      modal.present();
   }
-
   goToFAQ() {
-    this.nav.push(HelpPage);
+      this.nav.push(HelpPage);
   }
-
   dismiss() {
-    this.viewCtrl.dismiss();
+      this.viewCtrl.dismiss();
   }
-
   ionViewDidLeave() {
-    this.subscriptions.forEach((sub) => {
-      if (sub) sub.unsubscribe();
-    });
+      this.subscriptions.forEach((sub) => {
+          if (sub) sub.unsubscribe();
+      });
+      if(this.menuToogle){
+      this.menuCtrl.enable(true);
+      }
   }
 }

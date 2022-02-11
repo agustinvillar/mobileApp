@@ -4,13 +4,14 @@ import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import moment from 'moment';
 import * as Enums from '../enums';
 import { Cart } from '../../models/cart';
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
   private userId: string;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
-  constructor(public afs: AngularFirestore) { }
+  constructor(public afs: AngularFirestore,  public commonCodeProvider: CommonCodeProvider) { }
 
   /**
    * initi provider
@@ -101,11 +102,14 @@ export class TakeAwayOpeningProvider {
     takeAway.subTotal = totalToPay;
     if (takeAway.offerCupon || takeAway.discountByCreditAmount) {
       takeAway.discountAmmount = this.getDiscountByCoupon(takeAway, surcharge) + this.getDiscountByCredit(takeAway);
-      totalToPay = totalToPay - takeAway.discountAmmount;
+      totalToPay = totalToPay -  takeAway.discountAmmount;
     } else {
       takeAway.paySurcharge = true;
       takeAway.discountAmmount = 0;
     }
+
+    totalToPay += this.getTip(takeAway, totalToPay);
+
     takeAway.totalToPay = totalToPay > 0 ? totalToPay: 0;
   }
   /**
@@ -160,4 +164,19 @@ export class TakeAwayOpeningProvider {
     }
     return 0;
   }
+  /**
+   * Get tip amount
+   * @param takeAway 
+   * @param totalToPay 
+   * @returns 
+   */
+   getTip(takeAway: TakeAwayOpening, totalToPay: number): number {
+    takeAway.propina = 0;
+    if (takeAway.tipAmount) {
+        takeAway.propina = this.commonCodeProvider.roundNumberTwoDecimals(Number(takeAway.tipAmount));
+    } else if (this.commonCodeProvider.isValidPercentage(takeAway.tipPercentage)) {
+        takeAway.propina = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay * takeAway.tipPercentage / 100);
+    }
+    return takeAway.propina;
+}
 }

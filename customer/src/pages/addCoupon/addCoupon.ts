@@ -28,66 +28,68 @@ export class AddCouponPage {
   userCupons: Array<OfferCuponUser>;
   code: string;
   type: string;
-  private subscriptions: Array<Subscription> = [];
-
+  private subscriptions: Array<Subscription>= [];
+  public menuToogle: boolean = false;
   constructor(
-    public userProvider: UserProvider,
-    private swalProvider: SwalProvider,
-    public platform: Platform,
-    public offerCuponProvider: OfferCuponProvider,
-    public menuCtrl: MenuController,
-    public loadingProvider: LoadingProvider,
-    public generalProvider: GeneralProvider,
-    public navParams: NavParams,
-    private analyticsProvider: AnalyticsProvider,
-    public viewCtrl: ViewController
+      public userProvider: UserProvider,
+      private swalProvider: SwalProvider,
+      public platform: Platform,
+      public offerCuponProvider: OfferCuponProvider,
+      public menuCtrl: MenuController,
+      public loadingProvider: LoadingProvider,
+      public generalProvider: GeneralProvider,
+      public navParams: NavParams,
+      private analyticsProvider: AnalyticsProvider,
+      public viewCtrl: ViewController
   ) {
-    this.type = navParams.get('type');
-    this.user = userProvider.getCurrentUser();
-    const couponsSub = this.offerCuponProvider
-      .getCouponsSubject()
-      .subscribe((coupons) => (this.offerCupons = coupons));
-    this.subscriptions.push(couponsSub);
-    menuCtrl.enable(false);
-    this.analyticsProvider.trackPage(Views.ADD_COUPON);
-  }
-
-  async addCupon() {
-    try {
-      this.loadingProvider.present();
-      const validCoupon = this.offerCuponProvider.checkCoupon(
-        this.code,
-        this.user.offerCupons,
-        null,
-        this.type
-      );
-      if (!validCoupon) {
-        throw ERROR_TRY_AGAIN;
+      this.type = navParams.get('type');
+      this.user = userProvider.getCurrentUser();
+      const couponsSub = this.offerCuponProvider
+          .getCouponsSubject()
+          .subscribe((coupons) => (this.offerCupons = coupons));
+      this.subscriptions.push(couponsSub);
+      if (!this.navParams.get('menuToogle')) {
+          menuCtrl.enable(false);
+      }else{
+        this.menuToogle= true;
       }
-
-      const userCoupon: OfferCuponUser = {
-        couponId: validCoupon.id,
-        applied: false,
-        type: validCoupon.type,
-      };
-      await this.userProvider.addOfferCupon(userCoupon);
-
-      this.loadingProvider.dismiss();
-      this.viewCtrl.dismiss(userCoupon);
-    } catch (error) {
-      this.analyticsProvider.logEvent(LogEvents.ERROR_ADD_COUPON);
-      this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error, 'error');
-    }
+      this.analyticsProvider.trackPage(Views.ADD_COUPON);
   }
-
+  async addCupon() {
+      try {
+          this.loadingProvider.present();
+          const validCoupon = this.offerCuponProvider.checkCoupon(
+              this.code,
+              this.user.offerCupons,
+              null,
+              this.type
+          );
+          if (!validCoupon) {
+              throw ERROR_TRY_AGAIN;
+          }
+          const userCoupon: OfferCuponUser = {
+              couponId: validCoupon.id,
+              applied: false,
+              type: validCoupon.type,
+          };
+          await this.userProvider.addOfferCupon(userCoupon);
+          this.loadingProvider.dismiss();
+          this.viewCtrl.dismiss(userCoupon);
+      } catch (error) {
+          this.analyticsProvider.logEvent(LogEvents.ERROR_ADD_COUPON);
+          this.loadingProvider.dismiss();
+          this.swalProvider.showInfo(error, 'error');
+      }
+  }
   dismiss() {
-    this.viewCtrl.dismiss();
+      this.viewCtrl.dismiss();
   }
-
   ionViewDidLeave() {
-    this.subscriptions.forEach((sub) => {
-      if (sub) sub.unsubscribe();
-    });
+      this.subscriptions.forEach((sub) => {
+          if (sub) sub.unsubscribe();
+      });
+      if (this.menuToogle) {
+          this.menuCtrl.enable(true);
+      }
   }
 }
