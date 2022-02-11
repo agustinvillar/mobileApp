@@ -26,10 +26,10 @@ import { ViewTypes } from '../user/user';
 export class StoreProvider {
     public storeInUse: any;
     public currentStore: Store;
-    public stores: Array < Store > ;
+    public stores: Array<Store>;
     public firstLoad: boolean = true;
-    public storesSubject: BehaviorSubject < Array < Store >> = new BehaviorSubject < Array < Store >> ([]);
-    public allStores: Array < Store > ;
+    public storesSubject: BehaviorSubject<Array<Store >> = new BehaviorSubject<Array<Store >> ([]);
+    public allStores: Array<Store>;
     private storesSubscription: Subscription;
     constructor(
         public afs: AngularFirestore,
@@ -38,7 +38,7 @@ export class StoreProvider {
         public settingsProvider: SettingsProvider,
         public offerCuponProvider: OfferCuponProvider
     ) {
-        this.storesSubject = new BehaviorSubject < Array < Store >> ([]);
+        this.storesSubject = new BehaviorSubject<Array<Store >> ([]);
         this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
             this.stores = stores;
             this.storesSubject.next(this.stores);
@@ -84,7 +84,7 @@ export class StoreProvider {
         this.allStores = stores;
     }
     getStores() {
-        return this.afs.collection < Store > ('stores').snapshotChanges().map(actions => {
+        return this.afs.collection<Store>('stores').snapshotChanges().map(actions => {
             return actions.map(a => {
                 const data = a.payload.doc.data() as Store;
                 data.isLoaded = false;
@@ -95,6 +95,21 @@ export class StoreProvider {
                 };
             });
         });
+    }
+
+    async getAllStores() {
+        return firebase.firestore().collection('stores').get()
+            .then(querySnapshot => {
+                return querySnapshot.docs.map(doc => {
+                    const data = doc.data() as Store;
+                    data.isLoaded = false;
+                    const id = doc.id;
+                    return {
+                        id,
+                        ...data
+                    };
+                });
+            });
     }
     filterStores(stores) {
         this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.daysSchedule && s.daysSchedule.length >= 7);
@@ -115,7 +130,7 @@ export class StoreProvider {
     }
     getFreeTables(store: Store) {
         let tables = [];
-        for (let i = 0; i < store.tables.length; i++) {
+        for (let i = 0; i<store.tables.length; i++) {
             if (!store.tables[i].isBusy) {
                 tables.push(store.tables[i].numberId);
             }
@@ -124,7 +139,7 @@ export class StoreProvider {
     }
     getFreeTablesComplete(store: Store) {
         let tables = [];
-        for (let i = 0; i < store.tables.length; i++) {
+        for (let i = 0; i<store.tables.length; i++) {
             if (!store.tables[i].isBusy) {
                 tables.push(store.tables[i]);
             }
@@ -160,7 +175,7 @@ export class StoreProvider {
         });
     }
     listenToPreLoadedMenus() {
-        return this.afs.collection < RestoMenu > ('restoMenu')
+        return this.afs.collection<RestoMenu>('restoMenu')
             .snapshotChanges().map(actions => {
                 return actions.map(a => {
                     const data = a.payload.doc.data() as any;
@@ -173,7 +188,7 @@ export class StoreProvider {
             });
     }
     listenToRestoMenus() {
-        return this.afs.collection < PreLoadedMenu > ('preLoadedMenus')
+        return this.afs.collection<PreLoadedMenu>('preLoadedMenus')
             .snapshotChanges().map(actions => {
                 return actions.map(a => {
                     const data = a.payload.doc.data() as any;
@@ -212,7 +227,7 @@ export class StoreProvider {
         let menus;
         const db = firebase.firestore();
         const doc = db.collection('restoMenu').doc(storeId);
-        return new Promise < RestoMenu > ((resolve, reject) => {
+        return new Promise<RestoMenu>((resolve, reject) => {
             doc.get().then(doc => {
                 if (doc.data()) {
                     menus = doc.data().restoMenu;
@@ -253,7 +268,7 @@ export class StoreProvider {
     }
     setStoreAvailabilityFromTable(store: Store) {
         let hasAvailability = false;
-        for (let i = 0; i < store.tables.length; i++) {
+        for (let i = 0; i<store.tables.length; i++) {
             if (!store.tables[i].isBusy) {
                 hasAvailability = true;
             }
@@ -263,7 +278,7 @@ export class StoreProvider {
         });
     }
     get(id: string) {
-        return this.afs.doc < Store > ('stores/' + id).valueChanges();
+        return this.afs.doc<Store>('stores/' + id).valueChanges();
     }
     getStore(id: string) {
         this.afs.collection("stores")
@@ -312,7 +327,7 @@ export class StoreProvider {
         });
     }
     updateTableNotification(store: Store, tableNum: number) {
-        const documentReference = this.afs.doc < Store > ('stores/' + store.id);
+        const documentReference = this.afs.doc<Store>('stores/' + store.id);
         // running the transaction
         return firebase.firestore().runTransaction(t => {
             return t.get(documentReference.ref)
@@ -352,7 +367,7 @@ export class StoreProvider {
         });
     }
     createBookingTransaction(date, guestQuantity, store) {
-        const documentReference = this.afs.doc < Interval > ('intervals/' + store.id);
+        const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
         // running the transaction
         return firebase.firestore().runTransaction(t => {
             return t.get(documentReference.ref)
@@ -412,7 +427,7 @@ export class StoreProvider {
         })
     }
     cancelBookingTransaction(date, guestQuantity, store) {
-        const documentReference = this.afs.doc < Interval > ('intervals/' + store.id);
+        const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
         // running the transaction
         return firebase.firestore().runTransaction(t => {
             return t.get(documentReference.ref)
@@ -466,10 +481,10 @@ export class StoreProvider {
         } else {
             storeBookingGuestQty = Number(store.bookingGuestQty);
         }
-        for (let i = 0; i < length; i++) {
-            if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
+        for (let i = 0; i<length; i++) {
+            if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour<hourEnd && hourEnd>hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd<hourStart)) {
                 startInterval = true;
-                if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
+                if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length>0) {
                     if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
                         return false;
                     }
@@ -485,7 +500,7 @@ export class StoreProvider {
                     }
                 }
                 //if the for loop continues but already checked all my hours and found them, return array
-            } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
+            } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd>hourStart) {
                 return intervalsArray;
             }
         }
@@ -498,8 +513,8 @@ export class StoreProvider {
     }
     getCancelIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
         for (let int of intervalsArray) {
-            if (int.hour >= hourStart && int.hour < hourEnd) {
-                if (int.dateBooks && int.dateBooks.length > 0) {
+            if (int.hour >= hourStart && int.hour<hourEnd) {
+                if (int.dateBooks && int.dateBooks.length>0) {
                     this.addToDateBooks(int.dateBooks, dateToCheck, store, qty);
                 } else {
                     int.dateBooks = [];
@@ -516,13 +531,13 @@ export class StoreProvider {
         let momentChecking;
         let momentCheckingNextInInterval;
         let momentCheckingNextInSequence;
-        for (let i = 0; i < length; i++) {
+        for (let i = 0; i<length; i++) {
             momentChecking = moment(dateToCheck + " " + intervalsArray[i].hour);
-            if (momentChecking >= hourStart || timesLooped > 0) {
+            if (momentChecking >= hourStart || timesLooped>0) {
                 if (intervalsArray[i + 1]) {
                     momentCheckingNextInSequence = moment(dateToCheck + " " + intervalsArray[i].hour).add(INTERVAL_MINUTES, 'minutes');
                     momentCheckingNextInInterval = moment(dateToCheck + " " + intervalsArray[i + 1].hour);
-                    if (momentCheckingNextInInterval < momentChecking) {
+                    if (momentCheckingNextInInterval<momentChecking) {
                         momentCheckingNextInInterval.add(1, 'days');
                     }
                     momentCheckingNextInInterval = momentCheckingNextInInterval.format('YYYY-MM-DD HH:mm');
@@ -535,10 +550,10 @@ export class StoreProvider {
                         return false;
                     }
                     timesLooped++;
-                    if (timesLooped > 0 && timesLooped >= amountOfIntervals) {
+                    if (timesLooped>0 && timesLooped >= amountOfIntervals) {
                         return true;
                     }
-                } else if (timesLooped > 0 && timesLooped < amountOfIntervals) {
+                } else if (timesLooped>0 && timesLooped<amountOfIntervals) {
                     return false;
                 }
             }
@@ -547,7 +562,7 @@ export class StoreProvider {
         return timesLooped >= amountOfIntervals;
     }
     addToDateBooks(date, dateToCheck, store, qty) {
-        for (let i = 0; i < date.length; i++) {
+        for (let i = 0; i<date.length; i++) {
             if (date[i].date == dateToCheck) {
                 date[i].qty = date[i].qty + Number(qty);
                 return true;
@@ -560,11 +575,11 @@ export class StoreProvider {
         return true;
     }
     checkDatesOfDateBooks(storeBookingGuestQty, date, dateToCheck, qty) {
-        for (let i = 0; i < date.length; i++) {
+        for (let i = 0; i<date.length; i++) {
             if (date[i].date == dateToCheck) {
                 date[i].qty = date[i].qty - qty;
                 return date[i].qty >= 0;
-            } else if (date[i].date > dateToCheck) {
+            } else if (date[i].date>dateToCheck) {
                 date.splice(i, 0, {
                     date: dateToCheck,
                     qty: Number(storeBookingGuestQty) - qty
@@ -579,10 +594,10 @@ export class StoreProvider {
         return true;
     }
     checkDatesOfDateBooksNoAdd(date, dateToCheck, qty) {
-        for (let i = 0; i < date.length; i++) {
+        for (let i = 0; i<date.length; i++) {
             if (date[i].date == dateToCheck) {
                 return (date[i].qty - qty) >= 0;
-            } else if (date[i].date > dateToCheck) {
+            } else if (date[i].date>dateToCheck) {
                 return true;
             }
         }
@@ -614,7 +629,7 @@ export class StoreProvider {
             }
             openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
             closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
-            if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+            if (nowFormatWithHour>openFormatted && nowFormatWithHour<closesFormatted) {
                 return {
                     open: openFormatted,
                     closes: closesFormatted
@@ -629,12 +644,12 @@ export class StoreProvider {
         }
         openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
         closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
-        if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+        if (nowFormatWithHour>openFormatted && nowFormatWithHour<closesFormatted) {
             return {
                 open: openFormatted,
                 closes: closesFormatted
             }
-        } else if (nowFormatWithHour > zeroHourFormatted && nowFormatWithHour < closesFormatted) {
+        } else if (nowFormatWithHour>zeroHourFormatted && nowFormatWithHour<closesFormatted) {
             return {
                 open: zeroHourFormatted,
                 closes: closesFormatted
@@ -685,7 +700,7 @@ export class StoreProvider {
      * @returns 
      */
     checkIsPromo(store: Store) {
-        if ((store.highestDiscount && store.highestDiscount.discountPercent > 0) ||
+        if ((store.highestDiscount && store.highestDiscount.discountPercent>0) ||
             ((store.activeCoupon && store.activeCoupon.showApp) || store.activePromotion)) {
             return true;
         }
@@ -697,7 +712,7 @@ export class StoreProvider {
      * @returns 
      */
     checkTwoDiscounts(store: Store) {
-        if ((store.highestDiscount && store.highestDiscount.discountPercent > 0) &&
+        if ((store.highestDiscount && store.highestDiscount.discountPercent>0) &&
             ((store.activeCoupon && store.activeCoupon.showApp) || store.activePromotion)) {
             return true;
         }
@@ -730,7 +745,7 @@ export class StoreProvider {
         let allMenus: RestoMenu[] = [];
         let allPreloadedMenus: PreLoadedMenu[] = [];
         this.getAllRestoMenus().then((res: RestoMenu[]) => {
-            if (res && res.length > 0) allMenus = res;
+            if (res && res.length>0) allMenus = res;
         })
         this.getAllPreLoadedMenusOnce().then((res: PreLoadedMenu[]) => {
             allPreloadedMenus = res;
@@ -738,7 +753,7 @@ export class StoreProvider {
         let storeMenu: RestoMenu;
         let storePreloadedMenu: PreLoadedMenu;
         if (filteredStore) {
-            for (let i = 0; i < filteredStore.length; i++) {
+            for (let i = 0; i<filteredStore.length; i++) {
                 let storePushed = false;
                 const store: Store = filteredStore[i];
                 store.activePromotion = null;
@@ -766,12 +781,12 @@ export class StoreProvider {
                             continue;
                         }
                         let categories = [];
-                        for (let l = 0; l < storePreloadedMenu.categories.length; l++) {
+                        for (let l = 0; l<storePreloadedMenu.categories.length; l++) {
                             const cats = storePreloadedMenu.categories[l];
                             if (cats.promotions && cats.promotions.storeId == store.id) {
                                 categories.push(cats);
                             }
-                            for (let z = 0; z < cats.items.length; z++) {
+                            for (let z = 0; z<cats.items.length; z++) {
                                 const item = cats.items[z];
                                 let itemFound = itemList.find(i => i.id == item.id);
                                 if (itemFound && itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
@@ -786,7 +801,7 @@ export class StoreProvider {
                             if (storePushed) break;
                         }
                         if (categories && !storePushed) {
-                            for (let n = 0; n < categories.length; n++) {
+                            for (let n = 0; n<categories.length; n++) {
                                 const cat = categories[n];
                                 if (cat.promotions && cat.promotions.activated && this.hasPromo(cat.promotions, navigation)) {
                                     storePushed = true;
@@ -808,7 +823,7 @@ export class StoreProvider {
                         return i.storeId == store.id
                     });
                     if (!storePushed) {
-                        for (let i = 0; i < items.length; i++) {
+                        for (let i = 0; i<items.length; i++) {
                             const item = items[i];
                             if (item.promotions && item.promotions.activated && item.isActive && this.hasPromo(item.promotions, navigation)) {
                                 storePushed = true;
@@ -818,7 +833,7 @@ export class StoreProvider {
                             }
                         }
                     }
-                    for (let i = 0; i < store.categoryStore.length; i++) {
+                    for (let i = 0; i<store.categoryStore.length; i++) {
                         const category = store.categoryStore[i];
                         if (category.promotions && category.promotions.activated && category.isActive && this.hasPromo(category.promotions, navigation)) {
                             storePushed = true;
@@ -845,7 +860,7 @@ export class StoreProvider {
     isNewStore(store: Store) {
         const now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
         const newStoreDate = moment(store.inProductionAt || store.createdAt, 'YYYY-MM-DD');
-        return NEW_STORE_LABEL_DAYS > moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
+        return NEW_STORE_LABEL_DAYS>moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
     }
     getIfOpen(store) {
         let time = this.generalProvider.getCalculatedTime();
