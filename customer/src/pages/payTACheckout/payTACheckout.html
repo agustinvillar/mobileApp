@@ -333,7 +333,7 @@
                   <ion-col class="unset-grow nowrap">-{{ discount.Amount | currency:'USD':'symbol':'1.0' }}</ion-col>
                </ion-row>
             </div>
-            <ion-row *ngIf="takeAwayOpening.propina && takeAwayOpening.propina>0 && tabTip!=0">
+            <ion-row *ngIf="takeAwayOpening.propina && takeAwayOpening.propina>0 && tabTip!='0'">
                <ion-col>Propina</ion-col>
                <ion-col class="unset-grow">{{ takeAwayOpening.propina | currency:'USD':'symbol':'1.0'}}</ion-col>
             </ion-row>

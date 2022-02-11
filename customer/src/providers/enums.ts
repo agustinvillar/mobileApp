@@ -98,6 +98,9 @@ export enum StoreIntegration {
     ICG = "ICG",
 }
 
+export enum IntegrationICG {
+    PRONTO = "PRONTO"
+  }
 
 export enum PrintEvents {
     TABLE_OPENED = 'TABLE_OPENED',
