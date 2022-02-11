@@ -443,7 +443,6 @@ export class MyApp {
                               this.firstLoad = false;
                               this.categoryProvider.init();
                               this.userProvider.registerCurrentSession();
-                              this.paymentProvider.getCards(); // preload MP cards
                               if (await this.commonCodeProvider.isLocationAuthorized()) {
                                   if (!user.currentCity || !user.currentDepartment) {
                                       await this.setUserLocationData(user);

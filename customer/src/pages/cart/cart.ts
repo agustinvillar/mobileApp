@@ -129,9 +129,6 @@ export class CartPage {
               }
           }
       });
-      if (this.store) {
-          this.getCards();
-      }
       menuCtrl.enable(false);
       this.showCurrentTotal = this.cart.total;
   }
@@ -317,12 +314,5 @@ export class CartPage {
   }
   hideLoader() {
       this.loadingProvider.dismiss();
-  }
-  /**
-   * get credit cards user and save local storage
-   */
-  async getCards() {
-      let cards = await this.paymentProvider.getCards(this.store) || [];
-      this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(cards));
   }
 }

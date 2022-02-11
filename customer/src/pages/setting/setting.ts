@@ -85,8 +85,6 @@ export class SettingPage {
       menu.swipeEnable(true);
     });
 
-    this.getCards();
-
     this.userSub = this.userProvider.getCurrent().subscribe((user) => {
       this.user = user;
       this.user.photoIsLoaded = false;
@@ -143,10 +141,6 @@ export class SettingPage {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
     if (this.userSub) this.userSub.unsubscribe();
-  }
-
-  async getCards() {
-    this.cards = await this.paymentProvider.getCards();
   }
 
   resetPassword() {
@@ -289,21 +283,7 @@ export class SettingPage {
     this.loadingProvider.dismiss();
   }
 
-  callAddCardModal() {
-    const modal = this.paymentProvider.getAddCardModal();
-    modal.onDidDismiss(() => {
-        this.getCards();
-    });
-    return modal.present();
-  }
-
-  async addCard() {
-    this.analyticsProvider.logEvent(LogEvents.ADD_CREDIT_CARD);
-    if (!this.cards || !this.cards.length) {
-      await this.swalProvider.showCardAddInfo();
-    }
-    this.callAddCardModal();
-  }
+ 
 
   removePhoto(user) {
     user.photoUrl = DEFAULT_AVATAR;
