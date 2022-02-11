@@ -3,7 +3,7 @@ import { Diagnostic } from 'ionic-native';
 import { Platform } from 'ionic-angular';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, ALPHA_NUMERIC_ALPHABET, KOMMUNICATE_APP_ID, BUILD_TYPE, KOMMUNICATE_API_KEY } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE, RESIZED_IMG_FOLDER, ALPHA_NUMERIC_ALPHABET, KOMMUNICATE_APP_ID, BUILD_TYPE, KOMMUNICATE_API_KEY, EXCLUDE_IMG, EMPTY } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 import firebase from 'firebase/app';
 import 'firebase/firestore';
@@ -461,6 +461,7 @@ export class CommonCodeProvider {
     }
     async getResizedImg(imgUrl, size) {
         try {
+
             if (imgUrl.startsWith("data:") || !firebase.auth().currentUser) {
                 return imgUrl;
             }
@@ -470,9 +471,13 @@ export class CommonCodeProvider {
             const directory = imageRef.substring(0, imageRef.lastIndexOf('/'));
             const ext = '.' + imageRef.split('.').pop();
             let filename = imageRef.split("/").pop().replace(ext, '');
-            const resizedImageUrl = directory + '/' + RESIZED_IMG_FOLDER + '/' + filename + '_' + fileSize + ext;
-            let storageRef = firebase.storage().ref(resizedImageUrl);
-            return await storageRef.getDownloadURL();
+            if (!EMPTY.test(filename) && !EXCLUDE_IMG.includes(filename) ) {
+                const resizedImageUrl = directory + '/' + RESIZED_IMG_FOLDER + '/' + filename + '_' + fileSize + ext;
+                let storageRef = firebase.storage().ref(resizedImageUrl);
+                return await storageRef.getDownloadURL();
+            } else {
+                return Promise.resolve(imgUrl);
+            }
         } catch (e) {
             return Promise.resolve(imgUrl);
         }
