@@ -30,19 +30,17 @@ export class HorizontalListComponent {
       public nav: NavController,
       public storeProvider: StoreProvider
   ) {}
-  async ngOnInit() {
-      if (this.list == 0) {
-          this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
-              this.storesInList = stores;
-              this.loader = true;
-          });
-          this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction ? item : false);
-          this.setStoreExtraData();
-          await this.getStoresPromos();
-      } else {
-          this.loader = true;
-      }
-  }
+    async ngOnInit() {
+        if (this.list == 0) { // search stores (recommended)
+            this.storesInList = await this.storeProvider.getAllStores();
+            this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction ? item : false);
+            this.setStoreExtraData();
+            await this.getStoresPromos();
+            this.loader = true;
+        } else {
+            this.loader = true;
+        }
+    }
   emitClick(clicked: HomeListItem | HomeListStore) {
       this.clickAction.emit(clicked);
   }

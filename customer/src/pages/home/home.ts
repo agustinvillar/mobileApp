@@ -294,10 +294,9 @@ export class HomePage {
             this.guestCityData = await this.userProvider.getGuestCityData();
             this.itemProvider.init();
         }
-        this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
-            this.storesInList = stores;
-            await this.initStores();
-        });
+        this.storesInList = await this.storeProvider.getAllStores();
+        await this.initStores();
+
         this.events.subscribe("userUpdated", async () => {
             this.user = this.userProvider.getCurrentUser();
             if (this.user) {
@@ -469,22 +468,6 @@ export class HomePage {
             }
             return false;
         });
-    }
-    sign(precio: number) {
-        precio = precio ? precio : 0;
-        var sign: string;
-        if (precio <= 350) {
-            sign = "$";
-        } else if (precio <= 500) {
-            sign = "$$";
-        } else if (precio <= 750) {
-            sign = "$$$";
-        } else if (precio <= 1200) {
-            sign = "$$$$";
-        } else {
-            sign = "$$$$$";
-        }
-        return sign;
     }
     filterStoresByType() {
         let newStoreArray = [];
