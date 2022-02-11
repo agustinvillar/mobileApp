@@ -2,12 +2,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { ListType, HomeListItem, HomeListStore } from '../../../../models/homeList';
 import { User } from '../../../../models/user';
-import { PROMO_BANNER_IMG_HOME, PROMO_TEXT_IMG_HOME, PROMO_BUTTON_IMG  } from '../../../../providers/constants';
-import { UserProvider } from '../../../../providers/user/user';
+import { PROMO_BANNER_IMG_HOME, PROMO_TEXT_IMG_HOME, PROMO_BUTTON_IMG, NAVIGATION_TA, VIEW_TYPE  } from '../../../../providers/constants';
 import { Store } from '../../../../models/store';
 import { StoreProvider } from '../../../../providers/store/store';
 import { PromoStoresPage } from '../../../../pages/promoStores/promoStores';
-import { ViewTypes } from '../../../../providers/user/user';
 
 
 @Component({
@@ -22,49 +20,65 @@ export class HorizontalListComponent {
   public user: User;
   public storesInList: Store[];
   public promoStores: Store[];
-  public viewType: ViewTypes;
-  navigation: number = 0;
+  public loader: boolean = false;
   @Input('title') title: string;
   @Input('type') type: ListType;
   @Input('list') list: number;
   @Input('listItems') listItems: HomeListItem[] | HomeListStore[];
-  @Output() clickAction = new EventEmitter<HomeListItem | HomeListStore>();
+  @Output() clickAction = new EventEmitter < HomeListItem | HomeListStore > ();
   constructor(
       public nav: NavController,
-      public userProvider: UserProvider,
       public storeProvider: StoreProvider
   ) {}
-
   async ngOnInit() {
-      this.user = this.userProvider.getCurrentUser();
-      this.viewType = this.userProvider.getNavigation();
-      this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
-          this.storesInList = stores;
-      });
-      this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction? item : false);
-      await this.getStoresPromos();
+      if (this.list == 0) {
+          this.storeProvider.storesSubject.take(1).subscribe(async (stores: Store[]) => {
+              this.storesInList = stores;
+              this.loader = true;
+          });
+          this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction ? item : false);
+          this.setStoreExtraData();
+          await this.getStoresPromos();
+      } else {
+          this.loader = true;
+      }
   }
-
   emitClick(clicked: HomeListItem | HomeListStore) {
       this.clickAction.emit(clicked);
   }
-  
   /**
    * Get restaurants with active promotions
    */
   async getStoresPromos() {
-    this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, this.viewType, this.navigation);
-    return this.promoStores;
+      this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA);
+      return this.promoStores;
   }
   /**
    * Show Store Promos
    */
   showPromos() {
       this.nav.push(PromoStoresPage, {
-          navigation: 4,
+          navigation: NAVIGATION_TA,
+          fromRecommended: true,
+          viewType: VIEW_TYPE,
           user: this.user,
           market: 0,
           stores: this.promoStores
+      });
+  }
+  setStoreExtraData() {
+      return this.storesInList.forEach((value, key) => {
+          // TODO limit by 6 cats
+          this.storeProvider.loadValuesForStore(this.storesInList[key]);
+          if (this.user && this.user.favorites && this.user.favorites.length > 0) {
+              this.storesInList[key].isFav = this.user.favorites.includes(value.id);
+          }
+          this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
+          this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
+              this.storesInList[key].activeCoupon = coupon
+          });
+          this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
+          this.storesInList[key].isNew = this.storeProvider.isNewStore(this.storesInList[key]);
       });
   }
 }

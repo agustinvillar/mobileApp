@@ -1,8 +1,34 @@
 <div (click)="emit()" class="store-card-content">
-  <div class="store-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
-    <resizableImage [src]="store.imageUrl" [size]="800" (load)="onImageLoad($event)"></resizableImage>
-  </div>
-  <p class="store-details">{{ store.address | upperCaseFirstPipe }}</p>
-  <p class="store-name">{{ store.storeName | upperCaseFirstPipe }}</p>  
-  <div class="store-subdetails">{{ store.speciality }}</div>
+   <div class="store-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+      <resizableImage [src]="store.imageUrl" [size]="800" (load)="onImageLoad($event)"></resizableImage>
+   </div>
+   <p class="store-details">{{ store.address | upperCaseFirstPipe }}</p>
+   <p class="store-name">{{ store.storeName | upperCaseFirstPipe }}</p>
+   <div class="store-description" *ngIf="list==0">
+      <div [ngClass]="!storeProvider.checkTwoDiscounts(storeFilter) ? 'store-discount-1':' store-discount-2'">
+         <div *ngIf="storeFilter.activeCoupon && storeFilter.activeCoupon.showApp && !storeFilter.activePromotion">
+            <span *ngIf="storeFilter.activeCoupon.discountPercent">
+               Cupón {{ storeFilter.activeCoupon.discountPercent }}% descuento
+            </span>
+            <span *ngIf="storeFilter.activeCoupon.discountNumber">
+               Cupón ${{ storeFilter.activeCoupon.discountNumber }} descuento
+            </span>
+         </div>
+         <div>
+            <span *ngIf="storeFilter.activePromotion">
+               {{ storeFilter.activePromotion.discount }} OFF
+            </span>
+         </div>
+         <div *ngIf="storeFilter.highestDiscount && storeFilter.highestDiscount.discountPercent > 0"
+            class="cards-promos-row">
+            <span>
+               <span *ngIf="storeProvider.checkTwoDiscounts(storeFilter)">+</span>
+               {{ storeFilter.showDifferentCardDiscount ?
+               storeFilter.changedCardDiscountPercent :
+               storeFilter.highestDiscount.discountPercent }}% {{ storeFilter.highestDiscount.issuer }}
+            </span>
+         </div>
+      </div>
+   </div>
+   <div class="store-subdetails">{{ store.speciality }}</div>
 </div>

@@ -1,6 +1,6 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'TESTING';
+export let BUILD_TYPE = 'PRODUCTION';
 
 //VERSIONS CHANGES
 export const APP_VERSION = '1.7.5';
@@ -8,6 +8,8 @@ export const APP_VERSION = '1.7.5';
 export const IMGS_FOLDER = 'assets/img';
 
 export const MENOO_SOUND: string ='/assets/raw/sound.mp3';
+
+export const UNDEFINED_PHOTO='https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577';
 
 export let DEFAULT_AVATAR = `${IMGS_FOLDER}/profile_image.svg`;
 export let DEFAULT_STORE_LOGO = `${IMGS_FOLDER}/ionic.png`;
@@ -49,7 +51,6 @@ export const NEW_STORE_LABEL_DAYS = 15;
 export const TWENTY_FOUR = '24:00';
 export const INTERVAL_MINUTES = 15;
 export const INTERVAL_GEOLOCATION = 5000;
-export const TIMEOUT_LOADING_STORE = 2000;
 export const TIMEOUT_SESION_EXPIRED = 2000;
 export const INTERVAL_ERROR_CONNECTION  = 1000;
 export const SIXTY_MINUTES = 60;
@@ -71,27 +72,23 @@ export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
 export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
 export const ALPHA_NUMERIC_ALPHABET ='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
 export const CITY_DEFAULT = 'Montevideo';
 export const DEPARMENT_DEFAULT='Montevideo';
-
 export const  DEFAULT_TIP = 10;
-
 export const INTERVAL_SUSCRIBE_TABLE=1000;
-
+export const NAVIGATION_TA=2;
+export const VIEW_TYPE =3;
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export const BOOKING_PROXIMITY_MIN_LIMIT = 15;
 export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
 export const TERMS_AND_CONDITIONS_URL ='https://help.menoo.com.uy/article/Terminos-y-Condiciones';
 export const PRIVACY_POLICY_URL ='https://help.menoo.com.uy/article/Pol%C3%ADtica-de-Privacidad';
-
 export const WHITE ="#ffffff";
 export const ORANGE ='#ffa07a';
-
 /**
  * API url
  */
-export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
+export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://api.menooservices.com/';
 
 /**
  * Mercado pago config

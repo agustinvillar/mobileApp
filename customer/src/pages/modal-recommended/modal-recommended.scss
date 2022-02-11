@@ -1,12 +1,12 @@
 page-modal-recommended {
-    height: 94% !important;
+    height: 96% !important;
     top: unset !important;
     bottom: 0;
     box-shadow: 0px -2px 20px $box-shadow-light;
     border-radius: 3rem 3rem 0px 0px;
     .header {
         position: relative;
-        margin-bottom: 10px;
+        margin-bottom: 5px;
         h2 {
             font-family: 'Poppins-SemiBold';
             font-size: 15px;
@@ -27,6 +27,7 @@ page-modal-recommended {
         h3 {
             font-family: 'Poppins-SemiBold';
             font-size: 15px;
+            margin-top: 0px;
             line-height: 22.5px;
         }
         .address {
@@ -58,7 +59,7 @@ page-modal-recommended {
         }
     }
     .scroll-content {
-        padding: 6vw 7vw 1vw 7vw;
+        padding: 5vw 7vw 1vw 7vw;
     }
     ion-grid {
         .button {
@@ -73,7 +74,7 @@ page-modal-recommended {
         background-size: cover;
         margin-bottom: 4vw;
         border-radius: 0.5rem;
-        height: 50vw;
+        height: 49vw;
     }
     .bg-default {
         background-position: center;
@@ -81,7 +82,7 @@ page-modal-recommended {
         width: 100%;
         margin-bottom: 4vw;
         border-radius: 0.5rem;
-        height: 50vw;
+        height: 49vw;
     }
     .sect-button {
         .button {
@@ -91,43 +92,57 @@ page-modal-recommended {
         }
     }
     .top-buttons {
-        margin-top: 2vw;
+        margin-top: 1vw;
     }
-    .store-discount-1 {
-        padding-left: 1.25vw;
-        font-size: 14px;
-        font-weight: 600;
-        display: flex;
-        color: color($colors, primary);
-        margin-bottom: 0.6rem;
-    }
-    .store-discount-2 {
-        padding: 1px 10px 0px 10px;
-        font-size: 14px;
-        font-weight: 600;
-        display: flex;
-        background-color: color($colors, yellow);
-        border-radius: 3rem;
-        color: color($colors, primary);
-        text-align: center;
-        width: fit-content;
-    }
-    .cards-promos-row {
-        flex-wrap: wrap;
-        margin-left: 1.25vw;
-        .bank-promo-col {
-            flex-grow: unset;
-            margin-top: 0.4rem;
+    .store-promo {
+        font-family: 'Poppins-Regular';
+        font-size: 1.3rem;
+        font-weight: normal;
+        .store-discount-1 {
+            padding-left: 1.25vw;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            color: color($colors, primary);
+            margin-bottom: 0.6rem;
         }
-        .cards-col {
-            margin-top: 0.4rem;
-            padding: 0;
-            img {
-                display: inline-block;
-                margin-left: 0.3rem;
-                width: auto;
-                height: 1rem;
-                vertical-align: middle;
+        .store-discount-2 {
+            padding: 1px 10px 0px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            background-color: color($colors, yellow);
+            border-radius: 3rem;
+            color: color($colors, primary);
+            text-align: center;
+            width: fit-content;
+        }
+        .row {
+            margin-bottom: 0.3rem;
+            .img-col {
+                flex-grow: 0.1;
+                img {
+                    margin: auto;
+                }
+            }
+        }
+        .cards-promos-row {
+            flex-wrap: wrap;
+            margin-left: 1.25vw;
+            .bank-promo-col {
+                flex-grow: unset;
+                margin-top: 0.4rem;
+            }
+            .cards-col {
+                margin-top: 0.4rem;
+                padding: 0;
+                img {
+                    display: inline-block;
+                    margin-left: 0.3rem;
+                    width: auto;
+                    height: 1rem;
+                    vertical-align: middle;
+                }
             }
         }
     }

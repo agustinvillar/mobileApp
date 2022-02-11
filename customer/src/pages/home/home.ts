@@ -35,7 +35,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DEFAULT_IMG_PLACEHOLDER, NEW_STORE_LABEL_DAYS, INTERVAL_GEOLOCATION, TIMEOUT_LOADING_STORE, WHITE, ORANGE } from "../../providers/constants";
+import { DEFAULT_IMG_PLACEHOLDER, INTERVAL_GEOLOCATION, WHITE, ORANGE } from "../../providers/constants";
 import { Market } from '../../models/market';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PromoStoresPage } from '../promoStores/promoStores';
@@ -78,7 +78,7 @@ export class HomePage {
         "assets/img/slider/sushi2.jpg",
         "assets/img/slider/entree3.jpg"
     ];
-    photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
+
     filtered: string = "";
     rest: Store;
     filteredNames: string = "";
@@ -276,8 +276,8 @@ export class HomePage {
         return true;
     }
     async ionViewWillEnter() {
-        this.loader = false;
         this.checkBook();
+        this.menuCtrl.enable(true);
         this.loadingProvider.present();
         this.filterByIMMAutho = await this.settingsProvider.getIMMAuthorization();
         this.today = moment(moment.now()).format("DD [de] MMM");
@@ -364,11 +364,7 @@ export class HomePage {
         if (!swal.value) return;
         this.navCtrl.pop();
     }
-    isNewStore(store: Store) {
-        const now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
-        const newStoreDate = moment(store.inProductionAt || store.createdAt, 'YYYY-MM-DD');
-        return NEW_STORE_LABEL_DAYS > moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
-    }
+    
     async seeDetails(store) {
         if (this.navigation === 0)
             this.analyticsProvider.logEvent(LogEvents.OPEN_RESTO_LIST_BOOKING);
@@ -538,6 +534,7 @@ export class HomePage {
         await this.getStoresPromos();
         this.nav.push(PromoStoresPage, {
             navigation: this.navigation,
+            viewType: this.viewType,
             user: this.user,
             market: this.marketPlace,
             stores: this.promoStores
@@ -545,19 +542,13 @@ export class HomePage {
     }
     async initStores() {
         this.loader = false;
-        this.platform.ready().then(() => {
-            this.applyViewToRestosList();
-            this.setStoreExtraData();
-            this.checkUserPositionAndApplyView().then(() => { });
-            this.applyFilters().then(() => { });
-            this.getStoresPromos().then(() => {
-                let timeout = setTimeout(() => {
-                    this.loader = true;
-                    this.loadingProvider.dismiss();
-                    clearTimeout(timeout);
-                }, TIMEOUT_LOADING_STORE);
-            });
-        });
+        await this.applyViewToRestosList();
+        await this.setStoreExtraData();
+        await this.checkUserPositionAndApplyView()
+        await this.applyFilters();
+        await this.getStoresPromos()
+        await this.loadingProvider.dismiss();
+        this.loader = true;
     }
     checkEmptyList() {
         this.noStoresInList = this.filteredStoreList == undefined || this.filteredStoreList.length == 0;
@@ -565,16 +556,16 @@ export class HomePage {
     setStoreExtraData() {
         return this.storesInList.forEach((value, key) => {
             // TODO limit by 6 cats
-            this.loadValuesForStore(this.storesInList[key]);
+            this.storeProvider.loadValuesForStore(this.storesInList[key]);
             if (this.user && this.user.favorites && this.user.favorites.length > 0) {
                 this.storesInList[key].isFav = this.user.favorites.includes(value.id);
             }
-            this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
+            this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
             this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
                 this.storesInList[key].activeCoupon = coupon
             });
             this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
-            this.storesInList[key].isNew = this.isNewStore(this.storesInList[key]);
+            this.storesInList[key].isNew = this.storeProvider.isNewStore(this.storesInList[key]);
         });
     }
     userInBlacklist(storeId: String) {
@@ -640,13 +631,6 @@ export class HomePage {
                 });
                 break;
             }
-        }
-    }
-    loadValuesForStore(store) {
-        store.costPerPersonSign = this.sign(store.costPerPerson)
-        //check photo
-        if (store.photo == undefined) {
-            store.photo = this.photoUndefined;
         }
     }
     orderByName() {
@@ -832,12 +816,8 @@ export class HomePage {
         this.OpenfilterButtonColor = WHITE;
         this.OpenfilterButtonTextColor = ORANGE;
         this.filteredStoreList = this.filteredStoreList.filter((store) => {
-            return (this.getIfOpen(store));
+            return (this.storeProvider.getIfOpen(store));
         });
-    }
-    getIfOpen(store) {
-        let time = this.generalProvider.getCalculatedTime();
-        return this.commonCodeProvider.storeIsOpen(store, time).status != false;
     }
     filterByCardDiscounts() {
         this.filteredStoreList = this.filteredStoreList.filter((store: Store) => {
@@ -857,7 +837,7 @@ export class HomePage {
         this.AvailablefilterButtonColor = WHITE;
         this.AvailablefilterButtonTextColor = ORANGE;
         this.filteredStoreList = this.filteredStoreList.filter((store) => {
-            return this.getIfOpen(store);
+            return this.storeProvider.getIfOpen(store);
         });
     }
     onlyTakeAway() {
@@ -1130,19 +1110,6 @@ export class HomePage {
         try {
             let userLocation = await this.geolocation.getCurrentPosition();
             if (userLocation) {
-
-                /*if (!this.user || (this.user && !this.user.menooUser)) {
-                    /**
-                     * Filter restaurants by kilometers of distance
-                     */
-                    /*this.filteredStoreList = this.filteredStoreList.filter((item) => {
-                        if (Number(this.commonCodeProvider.getKilometros(userLocation.coords.latitude, userLocation.coords.longitude, item.lat, item.long)) < NOT_SHOW_STORE_BEYOND) {
-                            return item;
-                        } else {
-                            return false;
-                        }
-                    });
-                }*/
                 /**
                  * order restaurants by kilometers of distance
                  */

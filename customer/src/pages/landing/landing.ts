@@ -53,6 +53,7 @@ export class LandingPage {
     public tableProvider: TableProvider, private storeProvider: StoreProvider,
     private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider, public storage: StorageProvider
   ) {
+    menuCtrl.enable(true);
     this.analyticsProvider.trackPage(Views.LANDING);
     if (this.userProvider.isLoggedIn()) {
       this.userProvider.getCurrent().take(1).subscribe(usu => {

@@ -30,8 +30,11 @@ export class PromoStoresPage {
   user: User;
   marketPlace: Market;
   stores: Store[];
+  viewType: number;
 
+ 
   public showModal: boolean = false;
+  public fromRecommended: boolean = false;
   public recommendedModal: Modal;
 
   constructor(
@@ -48,14 +51,27 @@ export class PromoStoresPage {
       this.user = this.navParams.get('user');
       this.marketPlace = this.navParams.get('market');
       this.navigation = this.navParams.get('navigation');
+      this.viewType = this.navParams.get('viewType');
       this.stores = this.navParams.get('stores');
+      if(this.navParams.get('fromRecommended')){
+        this.fromRecommended=true;
+      }
+      this.filterPromos();
       this.analyticsProvider.trackPage(Views.PROMOTION_STORE);
+      this.loadingProvider.dismiss();
+  }
+  
+  /**
+   * Filter Promos
+   */
+  filterPromos(){
+    this.stores = this.stores.filter((store: Store) => this.storeProvider.checkIsPromo(store) ? store : false)
   }
 
   async seeDetails(store: Store) {
     this.analyticsProvider.logEvent(LogEvents.OPEN_RESTO_LIST);
     await this.loadingProvider.present();
-    if (this.navigation == 4) {
+    if (this.fromRecommended) {
       await this.openModalStore(store);
     } else {
       if (await this.cartProvider.proceedToStore(store.id, this.navigation === 2)) {
