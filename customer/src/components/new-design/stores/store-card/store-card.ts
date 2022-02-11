@@ -51,10 +51,11 @@ export class StoreCardComponent {
         const cd = this.storeFilter.cardDiscounts[n];
         highestDiscount.issuer = cd.issuer;
         highestDiscount.discountPercent = cd.discountPercent;
-        highestDiscount.acquirers.push(cd.acquirer);
+        if (!highestDiscount.acquirers.find(hd => { return hd == cd.acquirer }))
+          highestDiscount.acquirers.push(cd.acquirer);
         highestDiscount.number = cd.number;
-        this.storeFilter.highestDiscount = highestDiscount;
       }
+      this.storeFilter.highestDiscount = highestDiscount;
     }
   }
 }

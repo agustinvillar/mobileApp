@@ -2,7 +2,7 @@
    <ion-navbar color="white" hideBackButton mode="ios">
       <button ion-button menuToggle>
          <img src="assets/icon/menu_icon.svg">
-       </button>
+      </button>
       <ion-title>{{pageTitle}}</ion-title>
       <ion-buttons end *ngIf="navigation != 3" class="header-buttons">
          <button ion-button (tap)="showFilters()">
@@ -22,14 +22,14 @@
             (ionInput)="triggerInput($event)" (ionFocus)="logFocus()" (keyup.enter)="closeKeyboard()"
             (ionClear)="onCancelSearch()" margin-bottom>
          </ion-searchbar>
-         <div *ngIf="loader">
-         <recommendedItems *ngIf="processedStoreList && processedStoreList.length>0" [stores]="processedStoreList"
-            [quantity]="RECOMMENDED_QUANTITY" [options]="recommendedOptions">
-         </recommendedItems>
+         <div>
+            <recommendedItems *ngIf="processedStoreList && processedStoreList.length>0" [stores]="processedStoreList"
+               [quantity]="RECOMMENDED_QUANTITY" [options]="recommendedOptions">
+            </recommendedItems>
          </div>
       </ion-card>
       <ion-card class="container-card stores-card">
-         <ion-row class="promos-div" *ngIf="loader && processedStoreList && processedStoreList.length>0">
+         <ion-row class="promos-div" *ngIf="processedStoreList && processedStoreList.length>0">
             <ion-col>
                <promosBanner (tap)="showPromos()"></promosBanner>
             </ion-col>
@@ -47,10 +47,9 @@
                </ion-col>
             </ion-row>
          </div>
-         <div *ngIf="loader">
-            <storesList *ngIf="processedStoreList" [stores]="processedStoreList" [title]="'Locales cercanos'"
-               [navigation]="navigation" [viewType]="viewType" (storeClicked)="seeDetails($event)"></storesList>
-         </div>
+         <storesList *ngIf="processedStoreList" [stores]="processedStoreList" [title]="'Locales cercanos'"
+            [navigation]="navigation" [loader]="loader" [viewType]="viewType" (storeClicked)="seeDetails($event)">
+         </storesList>
       </ion-card>
    </div>
 </ion-content>

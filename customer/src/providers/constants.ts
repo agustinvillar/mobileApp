@@ -9,6 +9,8 @@ export const IMGS_FOLDER = 'assets/img';
 
 export const MENOO_SOUND: string ='/assets/raw/sound.mp3';
 
+export const UNDEFINED_PHOTO='https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577';
+
 export let DEFAULT_AVATAR = `${IMGS_FOLDER}/profile_image.svg`;
 export let DEFAULT_STORE_LOGO = `${IMGS_FOLDER}/ionic.png`;
 export let DEFAULT_ITEM_THUMB = `${IMGS_FOLDER}/default-thumbnail.jpg`;
@@ -49,7 +51,6 @@ export const NEW_STORE_LABEL_DAYS = 15;
 export const TWENTY_FOUR = '24:00';
 export const INTERVAL_MINUTES = 15;
 export const INTERVAL_GEOLOCATION = 5000;
-export const TIMEOUT_LOADING_STORE = 2000;
 export const TIMEOUT_SESION_EXPIRED = 2000;
 export const INTERVAL_ERROR_CONNECTION  = 1000;
 export const SIXTY_MINUTES = 60;
@@ -87,7 +88,7 @@ export const ORANGE ='#ffa07a';
 /**
  * API url
  */
-export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
+export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://api.menooservices.com/';
 
 /**
  * Mercado pago config

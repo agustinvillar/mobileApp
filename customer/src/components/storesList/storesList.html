@@ -1,5 +1,5 @@
 <!-- NO STORES -->
-<emptyListImg *ngIf="!stores.length" [message]="'Aún no contamos con locales en esta zona.'">
+<emptyListImg *ngIf="!stores.length && loader" [message]="'Aún no contamos con locales en esta zona.'">
 </emptyListImg>
 <!-- STORES LIST -->
 <ion-list *ngIf="stores.length" no-lines class="cards-container">

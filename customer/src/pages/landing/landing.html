@@ -27,19 +27,7 @@
       </ion-row>
     </ion-card>
     <div *ngIf="lists.length==0" class="loader-section">
-      <div class="carrousel-div">
-        <skeletonBox [height]="'15vh'" [borderRadius]="'8px'"></skeletonBox>
-        <skeletonBox [width]="'60%'" [margin]="'0.8rem 0'"></skeletonBox>
-        <skeletonBox [margin]="'0.8rem 0'"></skeletonBox>
-        <skeletonBox [width]="'30%'" [margin]="'0.8rem 0'"></skeletonBox>
-      </div>
-      <div class="carrousel-div">
-        <skeletonBox [height]="'15vh'" [borderRadius]="'8px'"></skeletonBox>
-        <skeletonBox [width]="'60%'" [margin]="'0.8rem 0'"></skeletonBox>
-        <skeletonBox [margin]="'0.8rem 0'"></skeletonBox>
-        <skeletonBox [width]="'30%'" [margin]="'0.8rem 0'"></skeletonBox>
-      </div>
-      <div class="carrousel-div">
+      <div class="carrousel-div" *ngFor="let i of [].constructor(3)">
         <skeletonBox [height]="'15vh'" [borderRadius]="'8px'"></skeletonBox>
         <skeletonBox [width]="'60%'" [margin]="'0.8rem 0'"></skeletonBox>
         <skeletonBox [margin]="'0.8rem 0'"></skeletonBox>

@@ -17,6 +17,7 @@ export class StoresListComponent {
   @Input('title') title: string = LOCALS;
   @Input('navigation') navigation: number;
   @Input('viewType') viewType: any;
+  @Input('loader') loader: any;
   @Output() storeClicked = new EventEmitter<Store>();
   readonly promoCards = Object.values(PromoCards);
   user: User;
