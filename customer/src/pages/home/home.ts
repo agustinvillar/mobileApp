@@ -295,18 +295,16 @@ export class HomePage {
             this.itemProvider.init();
         }
         this.storesInList = await this.storeProvider.getAllStores();
+
+        this.storesInList = await this.storeProvider.setBankDiscounts(this.storesInList);
+
         await this.initStores();
 
-        this.events.subscribe("userUpdated", async () => {
-            this.user = this.userProvider.getCurrentUser();
-            if (this.user) {
-                await this.initStores();
-            }
-        });
         if (!this.categoriesFiltered) {
             this.categoriesFiltered = new Array<NewCategory>();
         }
         this.initButtonFilters();
+
         this.platform.registerBackButtonAction(() => {
             if (this.navCtrl.canGoBack()) {
                 if (this.navigation == 3) {
@@ -317,30 +315,6 @@ export class HomePage {
             } else {
                 this.navCtrl.setRoot(LandingPage)
             }
-        });
-        this.events.subscribe('menu:closed', () => {
-            this.platform.registerBackButtonAction(() => {
-                if (this.navCtrl.canGoBack()) {
-                    if (this.navigation == 3) {
-                        this.marketBackButtonSwal();
-                    } else {
-                        this.navCtrl.pop();
-                    }
-                } else {
-                    this.navCtrl.setRoot(LandingPage)
-                }
-            });
-            let menu = this.menuCtrl.get('myMenu')
-            menu.swipeEnable(true);
-            this.menuCtrl.enable(true);
-        });
-        this.events.subscribe('menu:opened', () => {
-            this.platform.registerBackButtonAction(() => {
-                this.menuCtrl.close();
-            });
-            let menu = this.menuCtrl.get('myMenu')
-            menu.swipeEnable(true);
-            this.menuCtrl.enable(true);
         });
     }
     ionViewDidEnter() {
@@ -1069,16 +1043,18 @@ export class HomePage {
         /**
          * filter zones when location changes
          */
-
-        interval = setInterval(async () => {
-            if (!this.filterApplied) {
-                this.getStoresFilter();
-                await this.sortStoresByDistance();
-                this.processedStoreList = this.filteredStoreList;
-            } else {
-                clearInterval(interval);
-            }
-        }, INTERVAL_GEOLOCATION);
+        new Promise((resolve) => {
+            interval = setInterval(async () => {
+                if (!this.filterApplied) {
+                    this.getStoresFilter();
+                    await this.sortStoresByDistance();
+                    this.processedStoreList = this.filteredStoreList;
+                } else {
+                    clearInterval(interval);
+                }
+                resolve(true);
+            }, INTERVAL_GEOLOCATION);
+        });
     }
     /**
      * Hide Testing Stores
@@ -1093,6 +1069,12 @@ export class HomePage {
         try {
             let userLocation = await this.geolocation.getCurrentPosition();
             if (userLocation) {
+
+                this.filteredStoreList.forEach(store => {
+                    let distanceCalulated = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, store.lat, store.long);
+                    store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
+                });
+
                 /**
                  * order restaurants by kilometers of distance
                  */

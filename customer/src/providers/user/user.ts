@@ -24,7 +24,7 @@ import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import firebase from 'firebase/app';
-import 'firebase/auth'; 
+import 'firebase/auth';
 import 'rxjs/add/operator/take';
 import { Events, Platform, AlertController } from 'ionic-angular';
 import { Observable } from 'rxjs';
@@ -134,34 +134,40 @@ export class UserProvider {
         this.events.subscribe('LogoutDotNet', () => {
             this.storage.ready().then(() => {
                 this.storage.get("token").then((token) => {
-                    if(token){
-                    
+                    if (token) {
+
                         this.logout().then(() => {
                             if (!this.isRegistering) {
                                 this.swalProvider.showInfo(EXPIRED_SESSION, 'error');
-                                let timeout = setTimeout(() => {
-                                    this.events.publish('user:logout');
-                                    clearTimeout(timeout);
-                                }, TIMEOUT_SESION_EXPIRED);
+                                new Promise((resolve) => {
+                                    let timeout = setTimeout(() => {
+                                        this.events.publish('user:logout');
+                                        clearTimeout(timeout);
+                                        resolve(true)
+                                    }, TIMEOUT_SESION_EXPIRED);
+                                });
                             }
                             this.hideLoader();
                         });
 
-                    }else{
+                    } else {
                         this.events.publish('user:logout');
                     }
                 });
             });
         });
     }
-    calculateDistanceEveryFiveMinutes() {
-        this.commonCodeProvider.setInterval(() => {
-            if (this.currentUser) {
-                this.updateUserPosition().then(res => {
-                    this.storeProvider.calculateDistance(this.currentUser.lat, this.currentUser.long);
-                });
-            }
-        }, 1000 * 60);
+    async calculateDistanceEveryFiveMinutes() {
+        new Promise((resolve) => {
+            this.commonCodeProvider.setInterval(() => {
+                if (this.currentUser) {
+                    this.updateUserPosition().then(res => {
+                        this.storeProvider.calculateDistance(this.currentUser.lat, this.currentUser.long);
+                    });
+                }
+                resolve(true)
+            }, 1000 * 60);
+        });
     }
     getNavigation() {
         return this.navigation;
@@ -529,7 +535,7 @@ export class UserProvider {
                     let bookDateSubstracted = moment(booking.bookingDate).subtract(BOOKING_PROXIMITY_MIN_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
                     let bookDateAdded = moment(booking.bookingDate).add(BOOKING_PROXIMITY_MAX_LIMIT, 'minutes').format("YYYY-MM-DD HH:mm");
 
-                    if (bookDateAdded!=ERROR_INVALID_DATE) {
+                    if (bookDateAdded != ERROR_INVALID_DATE) {
 
                         if (now.isAfter(bookDateAdded)) {
                             store = this.storeProvider.findStoreById(booking.store.id);
@@ -539,7 +545,7 @@ export class UserProvider {
                                 this.addNotAssistedBooking();
                             });
                         }
-                        
+
                         booking.canCancel = bookDate.diff(now, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT;
                         if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
                             booking.bookingDisabled = true;

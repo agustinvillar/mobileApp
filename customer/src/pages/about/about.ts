@@ -324,7 +324,6 @@ export class AboutPage {
           }
       });
       await this.getResizedPhotos();
-      this.menuCtrl.enable(false);
   }
   showSegment() {
       if (this.infoFilter === this.filters.menu) {
@@ -898,10 +897,13 @@ export class AboutPage {
   collpase(category) {
       category.collapsed = !category.collapsed;
       if (!category.collapsed) {
+        new Promise((resolve) => {
           setTimeout(() => {
               let y = document.getElementById(category.id);
               if (y) y.scrollIntoView();
+              resolve(true);
           }, 100);
+        });
       }
   }
   calculatePriceIfDiscount(items, promotion) {

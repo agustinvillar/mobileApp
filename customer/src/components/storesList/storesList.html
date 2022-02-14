@@ -14,8 +14,7 @@
             <ion-item>
                <ion-thumbnail item-start>
                   <ion-row *ngIf="store.logoImage">
-                     <resizableImage [src]="store.logoImage" [size]="200">
-                     </resizableImage>
+                     <resizableImage [src]="store.logoImage" [size]="200"></resizableImage>
                   </ion-row>
                   <ion-row *ngIf="!store.logoImage">
                      <img src="assets/img/ionic.png" />
@@ -80,33 +79,33 @@
                         </ion-col>
                         <ion-col> {{ store.address }} </ion-col>
                      </ion-row>
-                     <ion-row *ngIf="navigation=='2'">
+                     <ion-row>
                         <ion-col class="img-col">
                            <img src="assets/icon/gps_description_icon_dark.svg" />
                         </ion-col>
                         <ion-col *ngIf="!(store.distanceFromUser < 1) && !store.city.name">
-                           <span *ngIf="user && user.locationProvided !== false">
+                           <span>
                               a {{ store.distanceFromUser | number:'1.1-1'}} km,
                            </span>
                            {{ store.neighborhood ? store.neighborhood.name : store.city
                            }}
                         </ion-col>
                         <ion-col *ngIf="!(store.distanceFromUser < 1) && store.city.name">
-                           <span *ngIf="user && user.locationProvided !== false">
+                           <span>
                               a {{ store.distanceFromUser | number:'1.1-1'}} km,
                            </span>
                            {{ store.neighborhood ? store.neighborhood.name :
                            store.city.name }}
                         </ion-col>
                         <ion-col *ngIf="store.distanceFromUser < 1 && !store.city.name">
-                           <span *ngIf="user && user.locationProvided !== false">
+                           <span>
                               a {{store.distanceFromUser * 1000}} m,
                            </span>
                            , {{ store.neighborhood ? store.neighborhood.name : store.city
                            }}
                         </ion-col>
                         <ion-col *ngIf="store.distanceFromUser < 1 && store.city.name">
-                           <span *ngIf="user && user.locationProvided !== false">
+                           <span>
                               a {{store.distanceFromUser * 1000}} m,
                            </span>
                            {{ store.neighborhood ? store.neighborhood.name :

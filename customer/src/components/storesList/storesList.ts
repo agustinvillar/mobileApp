@@ -21,26 +21,22 @@ export class StoresListComponent {
   @Output() storeClicked = new EventEmitter<Store>();
   readonly promoCards = Object.values(PromoCards);
   user: User;
-
   constructor(
     private userProvider: UserProvider,
     public analyticsProvider: AnalyticsProvider,
     public storeProvider: StoreProvider
   ) {
     this.user = this.userProvider.getCurrentUser();
-
   }
-
   async ngAfterViewInit() {
-    this.getStoreHighestDiscount();
     this.stores.map((item) => {
       this.storeProvider.getActiveCoupon(item).then((coupon) => {
         item.activeCoupon = coupon
       });
     })
     this.stores = await this.storeProvider.getStoresPromos(this.stores, this.viewType || VIEW_TYPE, this.navigation);
+    this.stores = await this.storeProvider.setBankDiscounts(this.stores);
   }
-
   emit(store: Store) {
     if (store.isTakeAway) {
       this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TA);
@@ -49,30 +45,5 @@ export class StoresListComponent {
     }
     this.storeClicked.emit(store);
   }
-
-  getStoreHighestDiscount() {
-    for (let i = 0; i < this.stores.length; i++) {
-      const store = this.stores[i];
-      let highestDiscount = {
-        acquirers: [],
-        discountPercent: 0,
-        issuer: "",
-        number: "",
-      };
-      if (store.cardDiscounts) {
-        for (let n = 0; n < store.cardDiscounts.length; n++) {
-          const cd = store.cardDiscounts[n];
-          if (Number(cd.discountPercent) >= Number(highestDiscount.discountPercent)) {
-            highestDiscount.issuer = cd.issuer;
-            highestDiscount.discountPercent = cd.discountPercent;
-            if (!highestDiscount.acquirers.find(hd => { return hd == cd.acquirer }))
-              highestDiscount.acquirers.push(cd.acquirer);
-            highestDiscount.number = cd.number;
-          }
-        }
-        store.highestDiscount = highestDiscount;
-      }
-    }
-  }
-
+ 
 }

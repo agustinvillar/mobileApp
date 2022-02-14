@@ -319,7 +319,8 @@ export enum LogEvents {
  */
 export enum Locals {
     CREDIT_CARDS = 'card_credits',
-    SWAL_CUTLERY = 'swal_charge_cutlery'
+    SWAL_CUTLERY = 'swal_charge_cutlery',
+    IMAGES='images'
 }
 /**
  * Name of payment methods

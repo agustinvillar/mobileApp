@@ -45,14 +45,11 @@ export class RecommendedItemsComponent {
   ) { }
 
 
-  ngOnInit() {
+  async ngOnInit() {
     this.user = this.userProvider.getCurrentUser();
     if (this.stores.length > 0) {
-      let interval = setTimeout(async () => {
         await this.loadRecommended();
         this.loader = true;
-        clearTimeout(interval);
-      }, 500);
     }else{
       this.loader = true;
     }

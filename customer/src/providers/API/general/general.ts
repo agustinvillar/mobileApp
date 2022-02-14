@@ -9,7 +9,7 @@ import { CommonCodeProvider } from "../../commonCode/commonCode";
 
 const UPDATE_TIME_INTERVAL_SEC = 30;
 @Injectable()
-export class GeneralProvider {  
+export class GeneralProvider {
   private dontShowServerDate = false;
   public serverTime: string;
 
@@ -24,17 +24,19 @@ export class GeneralProvider {
 
   async initServerTimeInterval() {
     this.serverTime = await this.getServerTime();
-
-    this.commonProvider.setInterval(async () => {
-      this.serverTime = moment(this.serverTime)
-        .add(UPDATE_TIME_INTERVAL_SEC, 'seconds')
-        .format("YYYY-MM-DD HH:mm:ss");
-    }, UPDATE_TIME_INTERVAL_SEC * 1000);
+    new Promise((resolve) => {
+      this.commonProvider.setInterval(async () => {
+        this.serverTime = moment(this.serverTime)
+          .add(UPDATE_TIME_INTERVAL_SEC, 'seconds')
+          .format("YYYY-MM-DD HH:mm:ss");
+        resolve(true);
+      }, UPDATE_TIME_INTERVAL_SEC * 1000);
+    });
   }
 
   getCalculatedTime() {
-    return this.serverTime ? 
-      moment(this.serverTime, "YYYY-MM-DD HH:mm:ss") : 
+    return this.serverTime ?
+      moment(this.serverTime, "YYYY-MM-DD HH:mm:ss") :
       null;
   }
 
@@ -58,31 +60,31 @@ export class GeneralProvider {
   }
 
   getJsonWebToken(proccedence?) {
-    if(!proccedence) proccedence = 'not specified';
+    if (!proccedence) proccedence = 'not specified';
     return new Promise<string>((resolve, reject) => {
       this.storage.ready().then(() => {
         this.storage.get("token").then(token => {
-          if (!token) return reject(this.events.publish("LogoutDotNet", proccedence+' line 66'));
+          if (!token) return reject(this.events.publish("LogoutDotNet", proccedence + ' line 66'));
 
           const jwt = JSON.parse(token) as JsonWebToken;
-          if (!jwt) return reject(this.events.publish("LogoutDotNet",  proccedence+' line 69'));
-            const url = API_URL + "api/Login/RefreshToken";
-            const body = {
-              RefreshToken: jwt.RefreshToken,
-              AccessToken: jwt.AccessToken
-            };
-            const options = {
-              headers: new HttpHeaders({ "Content-Type": "application/json" })
-            };
-            this.http.post<JsonWebToken>(url, body, options).subscribe(
-              response => {
-                this.storage.set("token", JSON.stringify(response));
-                return resolve(response.AccessToken);
-              },
-              error => {
-                return reject(this.events.publish("LogoutDotNet",  proccedence+' line 90'));
-              }
-            );
+          if (!jwt) return reject(this.events.publish("LogoutDotNet", proccedence + ' line 69'));
+          const url = API_URL + "api/Login/RefreshToken";
+          const body = {
+            RefreshToken: jwt.RefreshToken,
+            AccessToken: jwt.AccessToken
+          };
+          const options = {
+            headers: new HttpHeaders({ "Content-Type": "application/json" })
+          };
+          this.http.post<JsonWebToken>(url, body, options).subscribe(
+            response => {
+              this.storage.set("token", JSON.stringify(response));
+              return resolve(response.AccessToken);
+            },
+            error => {
+              return reject(this.events.publish("LogoutDotNet", proccedence + ' line 90'));
+            }
+          );
         });
       });
     });
@@ -103,7 +105,7 @@ export class GeneralProvider {
 
   async getServerIncrementalAndDate(): Promise<any> {
     const token = await this.getJsonWebToken('getServerIncrementalAndDate');
-    
+
     const options = {
       headers: new HttpHeaders()
         .append("Content-Type", "application/json")
@@ -129,7 +131,7 @@ export class GeneralProvider {
       const url = API_URL + "api/Login/ChangePassword";
       const options = {
         headers: new HttpHeaders().append("Content-Type", "application/json")
-        .append('Authorization', token)
+          .append('Authorization', token)
       };
       const body = { CurrentPassword: currentpassword, NewPassword: newpassword };
       return this.http.post(url, body, options).toPromise();
@@ -143,7 +145,7 @@ export class GeneralProvider {
         Email: email,
         SistemaOperativo: ""
       };
-      return this.http.post( API_URL + "api/Login/SendPhoneAuthentication", body,
+      return this.http.post(API_URL + "api/Login/SendPhoneAuthentication", body,
         { headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json') }).toPromise();
     });
   }
@@ -158,6 +160,6 @@ export class GeneralProvider {
       .set("city", data.city)
       .set("department", data.department);
 
-    return this.http.get(url, { headers, params }).toPromise();    
+    return this.http.get(url, { headers, params }).toPromise();
   }
 }

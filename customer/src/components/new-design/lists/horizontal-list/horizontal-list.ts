@@ -49,6 +49,7 @@ export class HorizontalListComponent {
    */
   async getStoresPromos() {
       this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA);
+      this.promoStores = await this.storeProvider.setLocationStores(this.promoStores);
       return this.promoStores;
   }
   /**

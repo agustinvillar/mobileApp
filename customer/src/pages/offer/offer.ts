@@ -51,8 +51,6 @@ export class OfferPage {
       this.analyticsProvider.trackPage(Views.COUPON);
       if (this.navParams.get('menuToogle')) {
           this.menuToogle = true;
-      } else {
-          this.menuCtrl.enable(false);
       }
   }
     async ionViewWillEnter() {

@@ -64,14 +64,17 @@ export class ErrorNetworkPage {
       /**
        * get current user and redirect 
        */
-      this.interval = setInterval(() => {
-          this.userProvider.getCurrent().subscribe(async (user) => {
-              if (user) {
-                  this.checkTableOpeningFamily();
-                  clearInterval(this.interval);
-              }
-          });
-      }, INTERVAL_ERROR_CONNECTION);
+      new Promise((resolve) => {
+          this.interval = setInterval(() => {
+              this.userProvider.getCurrent().subscribe(async (user) => {
+                  if (user) {
+                      this.checkTableOpeningFamily();
+                      clearInterval(this.interval);
+                  }
+                  resolve(true);
+              });
+          }, INTERVAL_ERROR_CONNECTION);
+      });
 
       this.analyticsProvider.trackPage(Views.ERROR_NETWORK);
   }

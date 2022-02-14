@@ -73,11 +73,7 @@ export class SelectBookingPage {
     this.stores = this.storeProvider.getStoresFromMemory();
   }
 
-  ionViewDidEnter() {
-    this.menuCtrl.enable(true);
-    let menu = this.menuCtrl.get('myMenu')
-    menu.swipeEnable(true);
-  }
+  ionViewDidEnter() { }
 
   ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
@@ -87,20 +83,6 @@ export class SelectBookingPage {
 
   ionViewWillEnter() {
     this.userProvider.bookingChecks(false);
-    this.events.subscribe('menu:closed', () => {
-      this.platform.registerBackButtonAction(() => {
-        this.navCtrl.pop();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-    this.events.subscribe('menu:opened', () => {
-      this.platform.registerBackButtonAction(() => {
-        this.menuCtrl.close();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
     this.user = this.userProvider.getCurrentUser();
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
       this.userProvider.bookingChecks(false);
