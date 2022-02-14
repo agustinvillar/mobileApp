@@ -29,58 +29,35 @@ horizontal-list {
         }
     }
     .promos-banner {
-        background-color: #ffd500;
-        height: 8.75rem;
-        border-radius: 0.5rem;
+        background-color: $yellow;
+        height: 23vw;
+        border-radius: 0.7rem;
         position: relative;
         padding-top: 0;
         padding-bottom: 0;
-        min-width: 60vw;
+        margin: 0rem 0.5rem 1rem 0.5rem;
         .main-img-col {
             height: 100%;
             width: 100%;
-            margin: 0;
-            min-height: 1px;
-            background-size: cover;
-            background-position: -0.5vw 0px;
-            border-radius: 0.5rem 0 0 0.5rem;
+            border-radius: 0.7rem;
+            height: 23vw;
+            background-size: 100%;
+            background-position: center left;
             background-repeat: no-repeat;
         }
-        .text-col {
-            position: absolute;
-            top: 2.3rem;
-            right: 4rem;
-            width: 55%;
-            float: right;
-        }
-        .button-col {
-            flex-grow: 0.175;
-            height: auto;
-            position: absolute;
-            top: 3.8rem;
-            float: right;
-            right: 10px;
-            img {
-                vertical-align: sub;
-                height: 1.6rem;
-            }
-        }
     }
-    @media(min-width: 540px) {
-        .promos-banner .text-col {
-            top: 2rem;
-            right: -1rem;
-        }
-        .texto {
-            width: 75% !important;
-        }
-        .promos-banner .button-col {
-            top: 3rem
+    @media(min-width: 510px){
+        .promos-banner {
+            height: 15vw;
+            .main-img-col {
+                height: 15vw;
+                background-size: 76%;
+            }
         }
     }
     .loader-section {
         padding: 0px;
-        background: #ffff;
+        background: color($colors, white);
         display: block;
         width: 100%;
         .skeleton-box {

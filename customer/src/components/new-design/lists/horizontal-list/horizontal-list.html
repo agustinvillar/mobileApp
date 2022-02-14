@@ -1,48 +1,27 @@
 <div *ngIf="listItems && listItems.length > 0 && loader" class="horizontal-list-content margin-sm-bottom">
-   <ion-row *ngIf="title" class="margin-md-bottom">
+   <ion-row *ngIf="list!=0 && title" class="margin-md-bottom">
       <ion-col no-padding>
          <p class="list-title no-margin">{{ title }}</p>
       </ion-col>
    </ion-row>
+   <ion-row class="promos-banner" (tap)="showPromos()" *ngIf="list==0">
+      <div class="main-img-col" [ngStyle]="{ 'background-image': 'url(' + PROMO_BANNER_IMG + ')' }"></div>
+   </ion-row>
    <ion-row [ngClass]="listItems.length == 1 ? 'justify-center' : ''" class="item-row">
       <ion-col *ngFor="let listItem of listItems">
          <item-card *ngIf="type === dataTypes.Items" [item]="listItem" (itemClicked)="emitClick($event)"></item-card>
-         <store-card *ngIf="type === dataTypes.Stores" [store]="listItem" [list] ="list" [storesLists]="storesInList" (storeClicked)="emitClick($event)"></store-card>
+         <store-card *ngIf="type === dataTypes.Stores" [store]="listItem" [list]="list" [storesLists]="storesInList"
+            (storeClicked)="emitClick($event)"></store-card>
       </ion-col>
-      <ion-row class="promos-banner" (tap)="showPromos()" *ngIf="list==0">
-      <div
-         class="main-img-col"
-         [ngStyle]="{ 'background-image': 'url(' + PROMO_BANNER_IMG + ')' }"
-         >
-      </div>
-      <div class="text-col">
-         <img src="{{ PROMO_TEXT_IMG }}" class="texto">
-      </div>
-      <div class="button-col">
-         <img src="{{ PROMO_BUTTON_IMG }}">
-      </div>
-   </ion-row>
    </ion-row>
 </div>
-<div *ngIf="!loader" >
+<div *ngIf="!loader">
    <div class="loader-section">
-      <div 
-      class="skeleton-box" 
-      [style.width]="'100%'" 
-      [style.height]="'15vh'"
-      [style.border-radius]="'8px'"
-      ></div>
-      <div 
-      class="skeleton-box" 
-      [style.width]="'60%'" 
-      [style.height]="'0.6rem'"
-      [style.margin]="'0.8rem 0'"
-      ></div>
-      <div 
-      class="skeleton-box" 
-      [style.width]="'100%'" 
-      [style.height]="'0.6rem'"
-      [style.margin]="'0.8rem 0'"
-      ></div>
+      <div class="skeleton-box" [style.width]="'100%'" [style.height]="'15vh'" [style.border-radius]="'8px'">
+      </div>
+      <div class="skeleton-box" [style.width]="'60%'" [style.height]="'0.6rem'" [style.margin]="'0.8rem 0'">
+      </div>
+      <div class="skeleton-box" [style.width]="'100%'" [style.height]="'0.6rem'" [style.margin]="'0.8rem 0'"></div>
+      <div class="skeleton-box" [style.width]="'100%'" [style.height]="'0.6rem'" [style.margin]="'0.8rem 0'"></div>
    </div>
 </div>
