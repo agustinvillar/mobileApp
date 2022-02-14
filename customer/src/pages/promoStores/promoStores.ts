@@ -53,6 +53,9 @@ export class PromoStoresPage {
       this.navigation = this.navParams.get('navigation');
       this.viewType = this.navParams.get('viewType');
       this.stores = this.navParams.get('stores');
+      this.stores.sort(function (a, b) {
+        return a.distanceFromUser - b.distanceFromUser;
+    });
       if(this.navParams.get('fromRecommended')){
         this.fromRecommended=true;
       }

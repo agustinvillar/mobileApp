@@ -599,10 +599,13 @@ export class CloseTableCheckoutPage {
         this.hideTip = true;
         this.setTip(tip, Enums.tipType.PERCENT);
     }
-    customTip() {
-        setTimeout(() => {
-            this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
-        }, 500);
+    async customTip() {
+        new Promise((resolve) => {
+            setTimeout(() => {
+                this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
+                resolve(true)
+            }, 500);
+        });
     }
     async setTip(tip: number, tipType: Enums.tipType) {
         if (!tip) {

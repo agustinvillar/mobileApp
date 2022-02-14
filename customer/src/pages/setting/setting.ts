@@ -76,15 +76,6 @@ export class SettingPage {
 
     this.analyticsProvider.trackPage(Views.SETTINGS);
 
-    this.events.subscribe('menu:closed', () => {
-      let menu = this.menuCtrl.get('myMenu');
-      menu.swipeEnable(true);
-    });
-    this.events.subscribe('menu:opened', () => {
-      let menu = this.menuCtrl.get('myMenu');
-      menu.swipeEnable(true);
-    });
-
     this.userSub = this.userProvider.getCurrent().subscribe((user) => {
       this.user = user;
       this.user.photoIsLoaded = false;
@@ -131,9 +122,6 @@ export class SettingPage {
   }
 
   ionViewDidEnter() {
-    this.menuCtrl.enable(true);
-    let menu = this.menuCtrl.get('myMenu');
-    menu.swipeEnable(true);
     this.checkIfUploadedPhoto();
   }
 

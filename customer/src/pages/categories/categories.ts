@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import {
   NavController,
   NavParams,
-  MenuController,
   Platform,
   Events,
   ModalController,
@@ -101,7 +100,6 @@ export class CategoriesPage {
       public navParams: NavParams,
       public itemProvider: ItemProvider,
       public tableProvider: TableProvider,
-      public menuCtrl: MenuController,
       public platform: Platform,
       public cartProvider: CartProvider,
       public storeProvider: StoreProvider,
@@ -133,7 +131,6 @@ export class CategoriesPage {
       this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
       this.bookingRef = this.navParams.get('bookingRef');
       this.storeIdForDemo = 1;
-      menuCtrl.enable(false);
       this.itemSubscription = this.itemProvider
           .subToStoreItems(this.store.id)
           .subscribe(async (res) => {
@@ -627,13 +624,15 @@ export class CategoriesPage {
   onImageLoad(e) {
       e.target.className = 'background-secondary';
   }
-  collpase(category) {
+  async collpase(category) {
       category.collapsed = !category.collapsed;
       if (!category.collapsed) {
+        new Promise(() => {
           setTimeout(() => {
               let y = document.getElementById(category.id);
               if (y) y.scrollIntoView();
           }, 100);
+        });
       }
   }
   calculatePriceIfDiscount(items, promotion) {

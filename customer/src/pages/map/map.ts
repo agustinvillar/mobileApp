@@ -46,7 +46,6 @@ export class MapPage {
         this.stores.push(this.store);
         this.fromBooking = true;
       }
-      this.menuCtrl.enable(false);
       this.stores = this.stores.filter(s => s.inProduction && s.inProduction == true);
     }
     

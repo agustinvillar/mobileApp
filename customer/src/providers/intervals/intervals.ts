@@ -4,7 +4,7 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 const MINUTE = 1000;
 const SIXTY = 60;
 const MINUTE_INTERVAL = MINUTE * SIXTY;
-const HOUR_INTERVAL = MINUTE * SIXTY * SIXTY ;
+const HOUR_INTERVAL = MINUTE * SIXTY * SIXTY;
 
 
 @Injectable()
@@ -19,15 +19,22 @@ export class IntervalsProvider {
     // this.hourInterval();
   }
 
-  minuteInterval() {
-    this.commonCodeProvider.setInterval(() => {
-      this.events.publish("IntervalOneMinute");
-    },  MINUTE_INTERVAL);
+  async minuteInterval() {
+    new Promise((resolve) => {
+      this.commonCodeProvider.setInterval(() => {
+        this.events.publish("IntervalOneMinute");
+        resolve(true);
+      }, MINUTE_INTERVAL);
+    });
   }
 
-  hourInterval() {
-    this.commonCodeProvider.setInterval(() => {
-      this.events.publish("IntervalOneHour");
-    },  HOUR_INTERVAL);
+  async hourInterval() {
+    new Promise((resolve) => {
+      this.commonCodeProvider.setInterval(() => {
+        this.events.publish("IntervalOneHour");
+        resolve(true);
+      }, HOUR_INTERVAL);
+    });
   }
+
 }

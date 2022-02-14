@@ -29,31 +29,38 @@ export class SplashPage {
     }
   }
 
-  ionViewDidEnter() {
+  async ionViewDidEnter() {
     if (this.platform.is('cordova')) {
       this.splashScreen.hide();
     }
     this.$target = document.getElementById('iso-animation');
     this.$target.classList.add('animate', 'scale-down');
-
-    setTimeout(() => {
-      this.animationPlayed = true;
-      this.hideAnimation();
-    }, this.ANIMATION_MIN_TIME);
+    new Promise((resolve) => {
+      setTimeout(() => {
+        this.animationPlayed = true;
+        this.hideAnimation();
+        resolve(true)
+      }, this.ANIMATION_MIN_TIME);
+    })
 
     //previene que no se oculte la animacion si falla evento appLoadFinished
-    setTimeout(() => {
-      this.appLoaded = true;
-      this.hideAnimation();
-    }, this.ANIMATION_MAX_TIME);
+    new Promise((resolve) => {
+      setTimeout(() => {
+        this.appLoaded = true;
+        this.hideAnimation();
+        resolve(true)
+      }, this.ANIMATION_MAX_TIME);
+    });
   }
 
   hideAnimation() {
     if (this.appLoaded && this.animationPlayed) {
-      setTimeout(() => {
-        this.viewCtrl.dismiss(null, null, { animate: false });
-      }, this.ANIMATION_FADE_OUT_TIME);
-
+      new Promise((resolve) => {
+        setTimeout(() => {
+          this.viewCtrl.dismiss(null, null, { animate: false });
+          resolve(true)
+        }, this.ANIMATION_FADE_OUT_TIME);
+      });
       if (this.$target) this.$target.classList.add('fade-out');
     }
   }

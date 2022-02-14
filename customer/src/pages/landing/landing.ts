@@ -69,21 +69,30 @@ export class LandingPage {
     this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
       this.lists = lists;
     });
-
-    let interval = setInterval(async () => {
-      this.tableProvider.stopSubscriptionToTableFamily();
-      this.userProvider.getCurrent().take(1).subscribe(usu => {
-        this.user = usu;
-        if (this.user.currentFamilyOpened) {
-          this.storage.clearItem(Locals.SWAL_CUTLERY);
-          clearInterval(interval);
-          this.tableProvider.InitializeSubscriptionToTableOpeningFamily(
-            this.user.currentFamilyOpened
-          );
-        }
-      });
-    }, INTERVAL_SUSCRIBE_TABLE)
+    await this.checkOpenTaBle();
   }
+  /**
+   * check if the table is open
+   */
+  checkOpenTaBle = async () => {
+    new Promise((resolve) => {
+      let interval = setInterval(async () => {
+        this.tableProvider.stopSubscriptionToTableFamily();
+        this.userProvider.getCurrent().take(1).subscribe(usu => {
+          this.user = usu;
+          if (this.user.currentFamilyOpened) {
+            this.storage.clearItem(Locals.SWAL_CUTLERY);
+            this.tableProvider.InitializeSubscriptionToTableOpeningFamily(
+              this.user.currentFamilyOpened
+            );
+            clearInterval(interval);
+            resolve(true);
+          }
+        });
+      }, INTERVAL_SUSCRIBE_TABLE)
+    })
+  }
+
   /**
    * OptionsCarrousel 
    * @param listItem 
@@ -183,11 +192,6 @@ export class LandingPage {
           this.navCtrl.pop();
         }
       });
-    });
-    menu.swipeEnable(true);
-    this.events.subscribe('menu:closed', () => {
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
     });
     this.events.subscribe("bookingIsClose", book => {
       let component = this.app.getActiveNavs()[0].getActive().component

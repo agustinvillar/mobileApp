@@ -40,7 +40,7 @@ export class ModalRecommendedPage {
     public modalCtrl: ModalController) {
     this.store = this.navParams.get('store');
     this.user = this.userProvider.getCurrentUser();
-    this.getStoreHighestDiscount();
+    this.store = storeProvider.setDiscounts(this.store);
     this.analyticsProvider.trackPage(Views.MODAL_RECOMMENDED);
     if (this.store.generalPromotion && this.store.generalPromotion.activated && storeProvider.hasPromo(this.store.generalPromotion, 2)) {
       this.store.activePromotion = this.store.generalPromotion;
@@ -115,23 +115,4 @@ export class ModalRecommendedPage {
     return false;
   }
 
-  getStoreHighestDiscount() {
-      let highestDiscount = {
-        acquirers: [],
-        discountPercent: 0,
-        issuer: "",
-        number: "",
-      };
-      if (this.store.cardDiscounts) {
-        for (let n = 0; n < this.store.cardDiscounts.length; n++) {
-        const cd = this.store.cardDiscounts[n];
-        highestDiscount.issuer = cd.issuer;
-        highestDiscount.discountPercent = cd.discountPercent;
-        if (!highestDiscount.acquirers.find(hd => { return hd == cd.acquirer }))
-              highestDiscount.acquirers.push(cd.acquirer);
-        highestDiscount.number = cd.number;
-        }
-        this.store.highestDiscount = highestDiscount;
-      }
-  }
 }

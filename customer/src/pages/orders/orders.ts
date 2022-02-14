@@ -134,9 +134,12 @@ export class OrdersPage {
     });
 
     //DO CLEAR ON VIEW LEAVE
-    this.canCancelInterval = setInterval(() => {
-      this.canCancel();
-    }, 10000);
+    new Promise((resolve) => {
+      this.canCancelInterval = setInterval(() => {
+        this.canCancel();
+        resolve(true);
+      }, 10000);
+    });
 
   }
 
@@ -169,15 +172,6 @@ export class OrdersPage {
           this.nav.setRoot(LandingPage)
         }
       });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-    this.events.subscribe('menu:opened', () => {
-      this.platform.registerBackButtonAction(() => {
-        this.menuCtrl.close();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
     });
   }
 
@@ -205,11 +199,7 @@ export class OrdersPage {
 
 
 
-  ionViewDidEnter() {
-    this.menuCtrl.enable(true);
-    let menu = this.menuCtrl.get('myMenu')
-    menu.swipeEnable(true);
-  }
+  ionViewDidEnter() { }
 
   goBack() {
     this.navCtrl.pop();

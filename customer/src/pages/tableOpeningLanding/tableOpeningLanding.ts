@@ -122,7 +122,6 @@ export class TableOpeningLandingPage {
             }
         }
         try {
-            this.menuCtrl.enable(false);
             this.user = this.userProvider.getCurrentUser();
             this.host = false;
             let storeSub = this.storeProvider.storesSubject.subscribe((res) => {

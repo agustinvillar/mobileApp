@@ -1,13 +1,13 @@
 <img 
   *ngIf="!imageViewer"
-  [src]="imageSrc" 
+  [src]="src" 
   (error)="handleImgError($event)" 
   class="{{ class }}" 
   alt="{{ alt }}" 
 >
 <img 
   *ngIf="imageViewer"
-  [src]="imageSrc" 
+  [src]="src" 
   (error)="handleImgError($event)" 
   class="{{ class }}" 
   alt="{{ alt }}" 

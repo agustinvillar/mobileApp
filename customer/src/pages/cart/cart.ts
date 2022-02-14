@@ -31,7 +31,6 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Extra } from '../../models/extra';
 import { ExtrasPage } from '../extras/extras';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { PaymentProvider } from '../../providers/payment/payment';
 import { PricesProvider } from '../../providers/prices/prices';
 import { StorageProvider } from '../../providers/storage/storage';
 
@@ -84,7 +83,6 @@ export class CartPage {
       public srIntegrationProvider: SRIntegrationProvider,
       private analyticsProvider: AnalyticsProvider,
       public commonCodeProvider: CommonCodeProvider,
-      private paymentProvider: PaymentProvider,
       public priceServ: PricesProvider,
       public storage: StorageProvider
   ) {
@@ -129,7 +127,6 @@ export class CartPage {
               }
           }
       });
-      menuCtrl.enable(false);
       this.showCurrentTotal = this.cart.total;
   }
   checkIfItsEditing(store) {
