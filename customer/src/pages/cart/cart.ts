@@ -143,11 +143,17 @@ export class CartPage {
   ionViewWillEnter() {
       this.platform.registerBackButtonAction(() => {
           if (this.nav.canGoBack()) {
+            if (this.isTakeAway) {
+                this.analyticsProvider.logEvent(Enums.LogEvents.BACK_TA);
+              }
               this.nav.pop();
           }
       })
   }
   goBack() {
+    if (this.isTakeAway) {
+        this.analyticsProvider.logEvent(Enums.LogEvents.BACK_TA);
+      }
       this.nav.pop();
   }
   // minus quantity
@@ -169,6 +175,7 @@ export class CartPage {
       try {
           this.analyticsProvider.logEvent(Enums.LogEvents.FINISH_ORDER);
           if (this.isTakeAway || this.isBooking || this.marketPlace || this.immediateTA) {
+              this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_ORDER_TA);
               this.confirmTA();
           } else {
               this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_ORDER_TA);

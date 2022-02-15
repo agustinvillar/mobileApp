@@ -231,6 +231,7 @@ export class LandingPage {
           }).then(swal => {
             if (swal.value) {
               let component = this.app.getActiveNavs()[0].getActive().component;
+              this.analyticsProvider.logEvent(LogEvents.OPEN_TABLE);
               if (component == ModalCmp) component = this.app.getActiveNavs()[0].getActive().data.component;
               if (!this.tableProvider.getCurrentTableOpening() && component !== ModalJoinTablePage && component !== QrScannerPage) {
                 this.navCtrl.push(ModalJoinTablePage, { storeId: book.store.id, booking: book });

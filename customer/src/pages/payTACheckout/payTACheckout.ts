@@ -378,6 +378,7 @@ export class PayTACheckoutPage {
         if (ev) {
             this.platform.registerBackButtonAction(() => {
                 if (this.nav.canGoBack()) {
+                    this.analyticsProvider.logEvent(Enums.LogEvents.BACK_TA);
                     this.nav.pop();
                 }
             });
