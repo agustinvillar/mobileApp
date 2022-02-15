@@ -457,7 +457,7 @@ export class PayTACheckoutPage {
                     storeId: this.store.id,
                 });
             }
-            if (this.icgSoftProvider.isIcgSoft(this.store)) {
+            if (this.icgSoftProvider.isIcgSoft(this.store) && this.selectedCard) {
                 this.icgSoftProvider.sendOrderToIcg({
                     OrderId: this.entityId,
                     Status: Enums.IntegrationICG.PRONTO,
