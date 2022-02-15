@@ -78,6 +78,7 @@ export class PayGeoPayPage extends PayPage {
           this.approved(paymentId);
         })
         .catch((e) => {
+          this.processing = false;
           this.analyticsProvider.logEvent(LogEvents.REJECTED_PAYMENT);
           let error = {
             error: JSON.stringify(e),
@@ -88,6 +89,7 @@ export class PayGeoPayPage extends PayPage {
           this.rejected(ERROR_PAYMENT);
         });
     } catch (err) {
+      this.processing = false;
       this.analyticsProvider.logEvent(LogEvents.ERROR_PAYMENT_GEOPAY);
       console.error('payment error', err);
       let error = {
