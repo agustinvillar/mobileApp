@@ -1,6 +1,6 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'TESTING';
+export let BUILD_TYPE = 'PRODUCTION';
 
 //VERSIONS CHANGES
 export const APP_VERSION = '1.7.5';
@@ -88,7 +88,7 @@ export const ORANGE ='#ffa07a';
 /**
  * API url
  */
-export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://api.menooservices.com/';
+export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
 
 /**
  * Mercado pago config
