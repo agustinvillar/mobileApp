@@ -163,6 +163,7 @@ import { ModalSelectDatePage } from '../pages/modal-select-date/modal-select-dat
 import { StorageProvider } from '../providers/storage/storage';
 import { ErrorNetworkPage } from '../pages/error-network/error-network';
 import { ModalRecommendedPage } from '../pages/modal-recommended/modal-recommended';
+import { SearchPage } from '../pages/search/search';
 
 
 @NgModule({
@@ -242,7 +243,8 @@ import { ModalRecommendedPage } from '../pages/modal-recommended/modal-recommend
     PaymentResultPage,
     CreditPage,
     ErrorNetworkPage,
-    ModalRecommendedPage
+    ModalRecommendedPage,
+    SearchPage
   ],
   imports: [
     HttpModule,
@@ -352,7 +354,8 @@ import { ModalRecommendedPage } from '../pages/modal-recommended/modal-recommend
     PaymentResultPage,
     CreditPage,
     ErrorNetworkPage,
-    ModalRecommendedPage
+    ModalRecommendedPage,
+    SearchPage
   ],
   providers: [
     LocationAccuracy,

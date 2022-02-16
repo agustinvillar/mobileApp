@@ -337,7 +337,7 @@ export class HomePage {
         if (!swal.value) return;
         this.navCtrl.pop();
     }
-    
+
     async seeDetails(store) {
         if (this.navigation === 0)
             this.analyticsProvider.logEvent(LogEvents.OPEN_RESTO_LIST_BOOKING);
@@ -518,7 +518,9 @@ export class HomePage {
             }
             this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
             this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
-                this.storesInList[key].activeCoupon = coupon
+                if (coupon) {
+                    this.storesInList[key].activeCoupon = coupon
+                }
             });
             this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
             this.storesInList[key].isNew = this.storeProvider.isNewStore(this.storesInList[key]);
@@ -787,7 +789,7 @@ export class HomePage {
         }
     }
     async getStoresPromos() {
-      this.promoStores = await this.storeProvider.getStoresPromos(this.filteredStoreList, this.viewType, this.navigation);
+        this.promoStores = await this.storeProvider.getStoresPromos(this.filteredStoreList, this.viewType, this.navigation);
     }
     onlyAvailable() {
         this.AvailablefilterButtonColor = WHITE;
@@ -1078,7 +1080,7 @@ export class HomePage {
                  * order restaurants by kilometers of distance
                  */
                 this.filteredStoreList = this.filteredStoreList.sort((a, b) => {
-  
+
                     let distanceA = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, a.lat, a.long);
                     let distanceb = this.commonCodeProvider.distance(userLocation.coords.latitude, userLocation.coords.longitude, b.lat, b.long);
                     if (distanceA < distanceb) return -1;
