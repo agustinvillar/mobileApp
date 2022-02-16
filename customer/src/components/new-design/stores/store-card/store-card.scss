@@ -32,22 +32,27 @@ store-card {
       }
   }
   .store-discount-1 {
-      font-size: 9.4px;
+    font-size: 10.5px;
       font-weight: 600;
+      letter-spacing: 0.4px;
       display: flex;
       color: color($colors, primary);
       margin-bottom: 0.5rem;
   }
   .store-discount-2 {
-      padding: 1px 10px 1px 10px;
-      font-size: 9.4px;
-      font-weight: 600;
-      display: flex;
-      background-color: color($colors, yellow);
-      border-radius: 3rem;
-      color: color($colors, primary);
-      text-align: center;
-      width: fit-content;
-      margin-bottom: 0.5rem;
+    padding: 0px 2px 0px 1.5vw;
+    width: 100%;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-align: center;
+    background-color: #ffd500;
+    border-radius: 3rem;
+    display: flex;
+    color: #ff580a;
+    margin-bottom: 0.5rem;
+}
+  .m3left{
+    margin-left: 3px;
   }
 }

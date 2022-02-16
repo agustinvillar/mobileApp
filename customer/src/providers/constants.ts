@@ -88,7 +88,7 @@ export const ORANGE ='#ffa07a';
 /**
  * API url
  */
-export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://api.menooservices.com/';
+export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
 
 /**
  * Mercado pago config

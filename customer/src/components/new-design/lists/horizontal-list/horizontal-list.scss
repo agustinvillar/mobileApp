@@ -13,7 +13,8 @@ horizontal-list {
             ion-col {
                 flex-grow: 0.5;
                 min-width: 51%;
-                padding: 0 1rem;
+                width: 51%;
+                padding: 0 0.8rem;
             }
             ion-col:first-child {
                 margin-left: -0.5rem;
@@ -35,7 +36,7 @@ horizontal-list {
         position: relative;
         padding-top: 0;
         padding-bottom: 0;
-        margin: 0rem 0.5rem 1rem 0.5rem;
+        margin: 0rem 0.5rem 1rem 0.2rem;
         .main-img-col {
             height: 100%;
             width: 100%;

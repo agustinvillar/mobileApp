@@ -33,7 +33,7 @@
             class="cards-promos-row"
             >
             <span>
-            <span *ngIf="storeProvider.checkTwoDiscounts(store)">+</span>
+            <span *ngIf="storeProvider.checkTwoDiscounts(store)" class="m3left"> + </span>
             {{ store.showDifferentCardDiscount ?
             store.changedCardDiscountPercent :
             store.highestDiscount.discountPercent }}% {{ store.highestDiscount.issuer }}
