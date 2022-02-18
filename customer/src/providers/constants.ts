@@ -3,7 +3,7 @@
 export let BUILD_TYPE = 'PRODUCTION';
 
 //VERSIONS CHANGES
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.8.1';
 
 export const IMGS_FOLDER = 'assets/img';
 
@@ -88,7 +88,7 @@ export const ORANGE ='#ffa07a';
 /**
  * API url
  */
-export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://api.menooservices.com/';
+export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
 
 /**
  * Mercado pago config
@@ -139,6 +139,7 @@ export const firebaseConfig = BUILD_TYPE =='TESTING' ? {
 
 
 export const ID_MARKET_GOOGLE='com.menoouy.menoouy';
+export const ID_MARKET_IOS='com.ionicframework.morfiCustomer0ce86dae';
 export const NAME_MARKET_GOOGLE='1483860480';
 
 export const EXCLUDE_IMG = [
