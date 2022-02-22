@@ -64,7 +64,7 @@ import {
     RETRY_ACCOUNT_VERIFICATION,
     MOBILE_PAGE_TITLES,
     HTTP_RESPONSE_401,
-    NAME_MARKET_GOOGLE,
+    ID_MARKET_IOS,
     ID_MARKET_GOOGLE,
     CITY_DEFAULT,
     DEPARMENT_DEFAULT
@@ -629,8 +629,8 @@ export class MyApp {
                 type: 'warning',
             });
             this.platform.is('android') ?
-                this.market.open(NAME_MARKET_GOOGLE) :
-                this.market.open(ID_MARKET_GOOGLE);
+                this.market.open(ID_MARKET_GOOGLE) :
+                this.market.open(ID_MARKET_IOS);
         }
     }
     checkNews(userId) {

@@ -22,7 +22,7 @@
          <div *ngIf="storeFilter.highestDiscount && storeFilter.highestDiscount.discountPercent > 0"
             class="cards-promos-row">
             <span>
-               <span *ngIf="storeProvider.checkTwoDiscounts(storeFilter)" class="m3left"> + </span>
+               <span *ngIf="storeProvider.checkTwoDiscounts(storeFilter)" class="mm4">+</span>
                {{ storeFilter.showDifferentCardDiscount ?
                storeFilter.changedCardDiscountPercent :
                storeFilter.highestDiscount.discountPercent }}% {{ storeFilter.highestDiscount.issuer }}

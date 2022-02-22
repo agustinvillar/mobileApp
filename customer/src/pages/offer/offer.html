@@ -25,7 +25,7 @@
         <ion-card *ngFor="let coupon of userCoupons">
            <ion-item>
               <ion-row>
-                 <ion-col (tap)="selectCoupon(coupon)" tappable>
+                 <ion-col (tap)="!menuToogle ? selectCoupon(coupon) : false" tappable>
                     <ion-row class="item-title">
                        <ion-col *ngIf="coupon.code" class="unset-grow nowrap">
                           <span>{{ coupon.code }} : </span>
