@@ -459,11 +459,12 @@ export class PayTACheckoutPage {
             }
             if (this.icgSoftProvider.isIcgSoft(this.store)) {
                 this.icgSoftProvider.sendOrderToIcg({
-                    OrderId: this.entityId,
-                    Status: Enums.IntegrationICG.PRONTO,
-                    StoreAuxId: this.store.id,
-                    cardType: this.selectedCard.PaymentMethod.Name
-                });
+                  OrderId: this.entityId,
+                  Status: Enums.IntegrationICG.PRONTO,
+                  StoreAuxId: this.store.id,
+                  cardType: this.selectedCard ? this.selectedCard.PaymentMethod.Name : Enums.IntegrationICG.MENOO,
+                  orderNumber: orderNum
+              });
             }
             this.user.didTakeAway = true;
             const coupons = this.userProvider.getCurrentUser().offerCupons;

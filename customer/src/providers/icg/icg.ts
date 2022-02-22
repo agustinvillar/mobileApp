@@ -27,16 +27,19 @@ export class IcgSoftProvider {
         OrderId: any,
         Status: any,
         StoreAuxId: any,
-        cardType: any
+        cardType: any,
+        orderNumber: any
     }) {
         try {
+            console.log(data)
             const token = await this.generalProvider.getJsonWebToken();
             const url = API_URL + 'api/Integrations/OrdersICG';
             const body = {
                 OrderId: data.OrderId,
                 Status: data.Status,
                 StoreAuxId: data.StoreAuxId,
-                cardType: data.cardType
+                cardType: data.cardType,
+                orderNumber: data.orderNumber
             };
             const options = {
                 headers: new HttpHeaders()
