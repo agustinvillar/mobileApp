@@ -8,7 +8,7 @@ $ionic-padding: 5px;
 
   .main-div {
     ion-card:first-child {
-      margin-top: 0;
+      margin-top: -1.5vw;
     }
     ion-card:last-child {
       margin-bottom: 0;
@@ -79,7 +79,7 @@ $ionic-padding: 5px;
       border-radius: 0;
       width: 100%;
       margin: 0.6rem 0;
-      padding: 1.25rem 3.5vw;
+      padding: 1rem 3.5vw;
 
       h1 {
         font-family: Poppins-Regular;

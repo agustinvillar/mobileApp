@@ -17,6 +17,9 @@
 </div>
 <div *ngIf="!loader">
    <div class="loader-section">
+      <div class="skeleton-box" [style.width]="'100%'" [style.height]="'10vh'" [style.border-radius]="'8px'">
+      </div>
+
       <div class="skeleton-box" [style.width]="'100%'" [style.height]="'15vh'" [style.border-radius]="'8px'">
       </div>
       <div class="skeleton-box" [style.width]="'60%'" [style.height]="'0.6rem'" [style.margin]="'0.8rem 0'">
