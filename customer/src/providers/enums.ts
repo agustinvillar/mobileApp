@@ -99,7 +99,8 @@ export enum StoreIntegration {
 }
 
 export enum IntegrationICG {
-    PRONTO = "PRONTO"
+    PRONTO = "PRONTO",
+    MENOO = "MenooOnline"
   }
 
 export enum PrintEvents {
