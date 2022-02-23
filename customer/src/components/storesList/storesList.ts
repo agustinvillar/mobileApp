@@ -31,7 +31,9 @@ export class StoresListComponent {
   async ngAfterViewInit() {
     this.stores.map((item) => {
       this.storeProvider.getActiveCoupon(item).then((coupon) => {
-        item.activeCoupon = coupon
+        if(coupon){
+          item.activeCoupon = coupon
+        }
       });
     })
     this.stores = await this.storeProvider.getStoresPromos(this.stores, this.viewType || VIEW_TYPE, this.navigation);

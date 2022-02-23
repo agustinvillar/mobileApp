@@ -674,7 +674,7 @@ export class StoreProvider {
             this.offerCuponProvider.getStoreCoupons(store).then((coupons: OfferCupon[]) => {
                 if (coupons.length) {
                     for (const coupon of coupons) {
-                        if (this.offerCuponProvider.isActive(coupon) && !coupon.genericCoupon) resolve(coupon);
+                        if (this.offerCuponProvider.isActive(coupon) && coupon.genericCoupon) resolve(coupon);
                     }
                 }
                 return resolve(null);
