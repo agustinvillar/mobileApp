@@ -146,12 +146,4 @@ export class OfferPage {
   dismiss() {
       this.viewCtrl.dismiss();
   }
-  ionViewDidLeave() {
-      this.subscriptions.forEach((sub) => {
-          if (sub) sub.unsubscribe();
-      });
-      if(this.menuToogle){
-      this.menuCtrl.enable(true);
-      }
-  }
 }

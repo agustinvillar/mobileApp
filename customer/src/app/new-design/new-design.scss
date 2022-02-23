@@ -3,7 +3,7 @@
 $ionic-padding: 5px;
 
 .new-design-content {
-  background-color: $background-alt;
+  background-color: #ffff;
   font-family: Poppins-Regular;
 
   .main-div {
@@ -80,6 +80,7 @@ $ionic-padding: 5px;
       width: 100%;
       margin: 0.6rem 0;
       padding: 1rem 3.5vw;
+      border-top: 6px solid #f6f6f6!important;
 
       h1 {
         font-family: Poppins-Regular;
