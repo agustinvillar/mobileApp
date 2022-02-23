@@ -94,7 +94,9 @@ export class PromoStoresPage {
             }
             this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
             this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
-                this.storesInList[key].activeCoupon = coupon
+                if (coupon) {
+                    this.storesInList[key].activeCoupon = coupon
+                }
             });
             this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
             this.storesInList[key].isNew = this.storeProvider.isNewStore(this.storesInList[key]);

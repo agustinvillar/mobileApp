@@ -9,8 +9,8 @@ import { PromoStoresPage } from '../../../../pages/promoStores/promoStores';
 
 
 @Component({
-  selector: 'horizontal-list',
-  templateUrl: 'horizontal-list.html'
+    selector: 'horizontal-list',
+    templateUrl: 'horizontal-list.html'
 })
 export class HorizontalListComponent {
   readonly dataTypes = ListType;
@@ -39,42 +39,44 @@ export class HorizontalListComponent {
             this.loader = true;
         }
     }
-  emitClick(clicked: HomeListItem | HomeListStore) {
-      this.clickAction.emit(clicked);
-  }
-  /**
-   * Get restaurants with active promotions
-   */
-  async getStoresPromos() {
-      this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA);
-      this.promoStores = await this.storeProvider.setLocationStores(this.promoStores);
-      return this.promoStores;
-  }
-  /**
-   * Show Store Promos
-   */
-  showPromos() {
-      this.nav.push(PromoStoresPage, {
-          navigation: NAVIGATION_TA,
-          fromRecommended: true,
-          viewType: VIEW_TYPE,
-          user: this.user,
-          market: 0
-      });
-  }
-  setStoreExtraData() {
-      return this.storesInList.forEach((value, key) => {
-          // TODO limit by 6 cats
-          this.storeProvider.loadValuesForStore(this.storesInList[key]);
-          if (this.user && this.user.favorites && this.user.favorites.length > 0) {
-              this.storesInList[key].isFav = this.user.favorites.includes(value.id);
-          }
-          this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
-          this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
-              this.storesInList[key].activeCoupon = coupon
-          });
-          this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
-          this.storesInList[key].isNew = this.storeProvider.isNewStore(this.storesInList[key]);
-      });
-  }
+    emitClick(clicked: HomeListItem | HomeListStore) {
+        this.clickAction.emit(clicked);
+    }
+    /**
+     * Get restaurants with active promotions
+     */
+    async getStoresPromos() {
+        this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA);
+        this.promoStores = await this.storeProvider.setLocationStores(this.promoStores);
+        return this.promoStores;
+    }
+    /**
+     * Show Store Promos
+     */
+    showPromos() {
+        this.nav.push(PromoStoresPage, {
+            navigation: NAVIGATION_TA,
+            fromRecommended: true,
+            viewType: VIEW_TYPE,
+            user: this.user,
+            market: 0
+        });
+    }
+    setStoreExtraData() {
+        return this.storesInList.forEach((value, key) => {
+            // TODO limit by 6 cats
+            this.storeProvider.loadValuesForStore(this.storesInList[key]);
+            if (this.user && this.user.favorites && this.user.favorites.length > 0) {
+                this.storesInList[key].isFav = this.user.favorites.includes(value.id);
+            }
+            this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
+            this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
+                if (coupon) {
+                    this.storesInList[key].activeCoupon = coupon
+                }
+            });
+            this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
+            this.storesInList[key].isNew = this.storeProvider.isNewStore(this.storesInList[key]);
+        });
+    }
 }

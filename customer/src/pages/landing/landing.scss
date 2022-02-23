@@ -1,16 +1,63 @@
 page-landing {
   .new-design-content {
-    .main-div {
-      .main-buttons {
-        padding-top: 0.8rem;
+      background-color: color($colors, white)!important;
+      .main-div {
+          .main-buttons {
+              padding-top: 0.8rem;
+          }
       }
-    }
   }
-  .loader-section{
-    background: #ffff;
-    width: 100%;
-    .carrousel-div{
-      padding: 2vw 5vw 0px 5vw;
-    }
+  .loader-section {
+      background: color($colors, white)!important;
+      width: 100%;
+      .carrousel-div {
+          padding: 2vw 5vw 0px 5vw;
+      }
+  }
+  ion-searchbar {
+      background-color: color($colors, secondary) !important;
+      border: none !important;
+      border-radius: 35px;
+      width: 93%;
+      height: 6.75vh;
+      min-height: 6.75vh !important;
+      margin: 0.3rem 0 0rem;
+      font-family: 'Poppins-Regular';
+      color: color($colors, secundaryGray);
+      input {
+          background-color: color($colors, secondary) !important;
+          padding-left: 10vw !important;
+          color: color($colors, secundaryGray)!important;
+      }
+      input::-webkit-input-placeholder {
+          color: color($colors, secundaryGray)!important;
+      }
+      input:-ms-input-placeholder {
+          color: color($colors, secundaryGray)!important;
+      }
+      input::placeholder {
+          color: color($colors, secundaryGray)!important;
+      }
+      .searchbar-search-icon {
+          background-image: url('../assets/icon/search_icon.svg') !important;
+          background-size: 2.95vh !important;
+          height: 2.95vh !important;
+          width: 2.95vh !important;
+          top: 20% !important;
+          left: 2% !important;
+      }
+      .searchbar-clear-icon {
+          background-image: url('../assets/icon/close_icon.svg') !important;
+          background-size: 1.5vh !important;
+      }
+  }
+  .toolbar {
+      border-bottom: 1px solid #e1e1e1!important;
+  }
+  .toolbar .searchbar-ios {
+      margin-bottom: 4px !important;
+  }
+  .bar-button-menutoggle {
+      margin-top: 2vw;
   }
 }
