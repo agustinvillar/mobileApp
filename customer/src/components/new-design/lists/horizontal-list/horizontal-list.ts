@@ -59,8 +59,7 @@ export class HorizontalListComponent {
           fromRecommended: true,
           viewType: VIEW_TYPE,
           user: this.user,
-          market: 0,
-          stores: this.promoStores
+          market: 0
       });
   }
   setStoreExtraData() {

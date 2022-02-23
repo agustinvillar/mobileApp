@@ -494,7 +494,6 @@ export class HomePage {
             viewType: this.viewType,
             user: this.user,
             market: this.marketPlace,
-            stores: this.promoStores
         });
     }
     async initStores() {
