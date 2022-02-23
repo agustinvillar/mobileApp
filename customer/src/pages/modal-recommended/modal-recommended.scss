@@ -103,6 +103,7 @@ page-modal-recommended {
             font-size: 12px;
             font-weight: 600;
             display: flex;
+            letter-spacing: 0.4px;
             color: color($colors, primary);
             margin-bottom: 0.6rem;
         }
@@ -113,10 +114,14 @@ page-modal-recommended {
             display: flex;
             background-color: color($colors, yellow);
             border-radius: 3rem;
+            letter-spacing: 0.4px;
             color: color($colors, primary);
             text-align: center;
             width: fit-content;
         }
+        .m3left{
+            margin: 0px 3px;
+          }
         .row {
             margin-bottom: 0.3rem;
             .img-col {

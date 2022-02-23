@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { ListType, HomeListItem, HomeListStore } from '../../../../models/homeList';
 import { User } from '../../../../models/user';
-import { PROMO_BANNER_IMG_HOME, PROMO_TEXT_IMG_HOME, PROMO_BUTTON_IMG, NAVIGATION_TA, VIEW_TYPE } from '../../../../providers/constants';
+import { PROMO_BANNER_IMG_HOME, NAVIGATION_TA, VIEW_TYPE  } from '../../../../providers/constants';
 import { Store } from '../../../../models/store';
 import { StoreProvider } from '../../../../providers/store/store';
 import { PromoStoresPage } from '../../../../pages/promoStores/promoStores';
@@ -13,23 +13,21 @@ import { PromoStoresPage } from '../../../../pages/promoStores/promoStores';
     templateUrl: 'horizontal-list.html'
 })
 export class HorizontalListComponent {
-    readonly dataTypes = ListType;
-    readonly PROMO_BANNER_IMG = PROMO_BANNER_IMG_HOME;
-    readonly PROMO_TEXT_IMG = PROMO_TEXT_IMG_HOME;
-    readonly PROMO_BUTTON_IMG = PROMO_BUTTON_IMG;
-    public user: User;
-    public storesInList: Store[];
-    public promoStores: Store[];
-    public loader: boolean = false;
-    @Input('title') title: string;
-    @Input('type') type: ListType;
-    @Input('list') list: number;
-    @Input('listItems') listItems: HomeListItem[] | HomeListStore[];
-    @Output() clickAction = new EventEmitter<HomeListItem | HomeListStore>();
-    constructor(
-        public nav: NavController,
-        public storeProvider: StoreProvider
-    ) { }
+  readonly dataTypes = ListType;
+  readonly PROMO_BANNER_IMG = PROMO_BANNER_IMG_HOME;
+  public user: User;
+  public storesInList: Store[];
+  public promoStores: Store[];
+  public loader: boolean = false;
+  @Input('title') title: string;
+  @Input('type') type: ListType;
+  @Input('list') list: number;
+  @Input('listItems') listItems: HomeListItem[] | HomeListStore[];
+  @Output() clickAction = new EventEmitter < HomeListItem | HomeListStore > ();
+  constructor(
+      public nav: NavController,
+      public storeProvider: StoreProvider
+  ) {}
     async ngOnInit() {
         if (this.list == 0) { // search stores (recommended)
             this.storesInList = await this.storeProvider.getAllStores();
