@@ -2,34 +2,34 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { ListType, HomeListItem, HomeListStore } from '../../../../models/homeList';
 import { User } from '../../../../models/user';
-import { PROMO_BANNER_IMG_HOME, PROMO_TEXT_IMG_HOME, PROMO_BUTTON_IMG, NAVIGATION_TA, VIEW_TYPE  } from '../../../../providers/constants';
+import { PROMO_BANNER_IMG_HOME, PROMO_TEXT_IMG_HOME, PROMO_BUTTON_IMG, NAVIGATION_TA, VIEW_TYPE } from '../../../../providers/constants';
 import { Store } from '../../../../models/store';
 import { StoreProvider } from '../../../../providers/store/store';
 import { PromoStoresPage } from '../../../../pages/promoStores/promoStores';
 
 
 @Component({
-  selector: 'horizontal-list',
-  templateUrl: 'horizontal-list.html'
+    selector: 'horizontal-list',
+    templateUrl: 'horizontal-list.html'
 })
 export class HorizontalListComponent {
-  readonly dataTypes = ListType;
-  readonly PROMO_BANNER_IMG = PROMO_BANNER_IMG_HOME;
-  readonly PROMO_TEXT_IMG = PROMO_TEXT_IMG_HOME;
-  readonly PROMO_BUTTON_IMG = PROMO_BUTTON_IMG;
-  public user: User;
-  public storesInList: Store[];
-  public promoStores: Store[];
-  public loader: boolean = false;
-  @Input('title') title: string;
-  @Input('type') type: ListType;
-  @Input('list') list: number;
-  @Input('listItems') listItems: HomeListItem[] | HomeListStore[];
-  @Output() clickAction = new EventEmitter < HomeListItem | HomeListStore > ();
-  constructor(
-      public nav: NavController,
-      public storeProvider: StoreProvider
-  ) {}
+    readonly dataTypes = ListType;
+    readonly PROMO_BANNER_IMG = PROMO_BANNER_IMG_HOME;
+    readonly PROMO_TEXT_IMG = PROMO_TEXT_IMG_HOME;
+    readonly PROMO_BUTTON_IMG = PROMO_BUTTON_IMG;
+    public user: User;
+    public storesInList: Store[];
+    public promoStores: Store[];
+    public loader: boolean = false;
+    @Input('title') title: string;
+    @Input('type') type: ListType;
+    @Input('list') list: number;
+    @Input('listItems') listItems: HomeListItem[] | HomeListStore[];
+    @Output() clickAction = new EventEmitter<HomeListItem | HomeListStore>();
+    constructor(
+        public nav: NavController,
+        public storeProvider: StoreProvider
+    ) { }
     async ngOnInit() {
         if (this.list == 0) { // search stores (recommended)
             this.storesInList = await this.storeProvider.getAllStores();
@@ -41,42 +41,44 @@ export class HorizontalListComponent {
             this.loader = true;
         }
     }
-  emitClick(clicked: HomeListItem | HomeListStore) {
-      this.clickAction.emit(clicked);
-  }
-  /**
-   * Get restaurants with active promotions
-   */
-  async getStoresPromos() {
-      this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA);
-      this.promoStores = await this.storeProvider.setLocationStores(this.promoStores);
-      return this.promoStores;
-  }
-  /**
-   * Show Store Promos
-   */
-  showPromos() {
-      this.nav.push(PromoStoresPage, {
-          navigation: NAVIGATION_TA,
-          fromRecommended: true,
-          viewType: VIEW_TYPE,
-          user: this.user,
-          market: 0
-      });
-  }
-  setStoreExtraData() {
-      return this.storesInList.forEach((value, key) => {
-          // TODO limit by 6 cats
-          this.storeProvider.loadValuesForStore(this.storesInList[key]);
-          if (this.user && this.user.favorites && this.user.favorites.length > 0) {
-              this.storesInList[key].isFav = this.user.favorites.includes(value.id);
-          }
-          this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
-          this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
-              this.storesInList[key].activeCoupon = coupon
-          });
-          this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
-          this.storesInList[key].isNew = this.storeProvider.isNewStore(this.storesInList[key]);
-      });
-  }
+    emitClick(clicked: HomeListItem | HomeListStore) {
+        this.clickAction.emit(clicked);
+    }
+    /**
+     * Get restaurants with active promotions
+     */
+    async getStoresPromos() {
+        this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA);
+        this.promoStores = await this.storeProvider.setLocationStores(this.promoStores);
+        return this.promoStores;
+    }
+    /**
+     * Show Store Promos
+     */
+    showPromos() {
+        this.nav.push(PromoStoresPage, {
+            navigation: NAVIGATION_TA,
+            fromRecommended: true,
+            viewType: VIEW_TYPE,
+            user: this.user,
+            market: 0
+        });
+    }
+    setStoreExtraData() {
+        return this.storesInList.forEach((value, key) => {
+            // TODO limit by 6 cats
+            this.storeProvider.loadValuesForStore(this.storesInList[key]);
+            if (this.user && this.user.favorites && this.user.favorites.length > 0) {
+                this.storesInList[key].isFav = this.user.favorites.includes(value.id);
+            }
+            this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
+            this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
+                if (coupon) {
+                    this.storesInList[key].activeCoupon = coupon
+                }
+            });
+            this.storesInList[key].activeGift = this.storeProvider.hasActiveValidGifts(this.storesInList[key]);
+            this.storesInList[key].isNew = this.storeProvider.isNewStore(this.storesInList[key]);
+        });
+    }
 }

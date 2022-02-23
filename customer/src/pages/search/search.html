@@ -1,0 +1,11 @@
+<ion-header no-border>
+  <ion-navbar color="white" mode="ios">
+    <ion-title>resultados de la búsqueda</ion-title>
+  </ion-navbar>
+</ion-header>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid>
+    <storesList [stores]="stores" [loader]="loader" [viewType]="viewType" [navigation]="navigation"
+      (storeClicked)="openModalStore($event)"></storesList>
+  </ion-grid>
+</ion-content>

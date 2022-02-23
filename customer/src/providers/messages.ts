@@ -19,6 +19,7 @@ export const TAKE_AWAY='take away';
 export const BOOKINGS='reservas';
 export const OUR_RECOMMENDATIONS='Nuestras recomendaciones';
 export const SEARCH_PLACEHORDER='chivito, mandala, bar, celíacos';
+export const SEARCH_PLACEHORDER_HOME='Buscar en menoo';
 export const QUESTION_EXIT_MARKET='¿Está seguro que desea salir del mercado?';
 export const TEXT_EXIT_MARKET='Para volver a ingresar al mismo deberá escanear el codigo QR nuevamente.';
 export const TO_ACCEPT='Aceptar';
