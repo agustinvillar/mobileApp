@@ -111,6 +111,7 @@ export let MOBILE_PAGE_TITLES = {
   SELECT_BOOKING_TITLE: 'Mis Reservas',
   ORDERS_TITLE: 'Historial de órdenes',
   OFFER_TITLE: 'Mis Cupones',
+  DISCOUNTS: 'Descuentos',
   CREDIT_TITLE: 'Créditos menoo',
   HELP_TITLE: 'Preguntas frecuentes',
   CONTACT_TITLE: 'Contáctanos',
