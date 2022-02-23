@@ -561,7 +561,7 @@ export class SRIntegrationProvider {
               orderId: order.id,
               name: option.name,
               price: option.price,
-              quantity: item.quantity,
+              quantity: option.qty,
               notes: item.guestComment || ''
             };
             srItemOptions.push(itemSoftRestaurantOption);
