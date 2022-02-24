@@ -952,12 +952,9 @@ export class CloseTableCheckoutPage {
             }
         });
         try {
-            await this.paymentProvider.deleteCardConfirm(
-                card,
-                this.store
-            );
             this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
             this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
+            await this.paymentProvider.deleteCardConfirm(card,this.store);
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);
         }
