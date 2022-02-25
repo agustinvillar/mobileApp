@@ -283,7 +283,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
   // Define messages push by status 
   const message = {
     NEW: {
-      TITLE: 'Nuevo pedido en %s',
+      TITLE: 'Nueva orden en %s',
       BODY: 'La orden de %s fue enviada al local.'
     },
     ACCEPTED: {
