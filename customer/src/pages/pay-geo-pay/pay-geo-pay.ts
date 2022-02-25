@@ -52,7 +52,6 @@ export class PayGeoPayPage extends PayPage {
   async checkout() {
       try {
           this.processing = true;
-          this.loadingProvider.present();
           this.geopay
               .pay(
                   this.card.SessionToken,
@@ -71,7 +70,6 @@ export class PayGeoPayPage extends PayPage {
               )
               .then((paymentId) => {
                   this.analyticsProvider.logEvent(LogEvents.SUCCESS_PURCHASE);
-                  this.loadingProvider.dismiss();
                   this.approved(paymentId);
               })
               .catch((e) => {
