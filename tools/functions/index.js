@@ -277,12 +277,26 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
   const status = {
     ACCEPTED: "aceptado"
   }
+  // Define user for creation notifications
+  const monitorUser = 'ithdU3FXE6PExpLvU2G5GDowzL93';
+
   // Define messages push by status 
   const message = {
+    NEW: {
+      TITLE: 'Nueva pedido en %s',
+      BODY: 'La orden de %s fue enviada al local.'
+    },
     ACCEPTED: {
       TITLE: 'Orden aceptada',
       BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
     }
+  }
+  // Define order type
+  const orderType = {
+    TAKE: "TakeAway",
+    BOOKING: "Reserva",
+    TABLE: "Mesas",
+    MARKET: 'Mercado',
   }
   /**
    * Get the first item of the order and check if there is more than one item
@@ -295,10 +309,11 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
    * @param {*} msg 
    * @param {*} userId 
    * @param {*} items 
+   * @param {*} store
    */
-  var newPush = (msg, userId, items) => {
+  var newPush = (msg, userId, items, store) => {
     admin.firestore().collection(pushCollection).add({
-      title: msg.TITLE,
+      title: msg.TITLE.replace('%s', store),
       content: msg.BODY.replace('%s', getItems(items)),
       userId: userId,
       createAt: Date.now()
@@ -323,9 +338,15 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
         });
       }
     });
-    if (original.status == status.ACCEPTED) {
-      newPush(message.ACCEPTED, original.userId, original.items);
+
+    if (original.orderType == orderType.TAKE) {
+      newPush(message.NEW, monitorUser, original.items, original.store.name);
     }
+
+    if (original.status == status.ACCEPTED) {
+      newPush(message.ACCEPTED, original.userId, original.items, original.store.name);
+    }
+
   });
   // send notifications to store
   admin.firestore().collection(notyCollection).doc(original.store.id).collection(orderCollection).add({
