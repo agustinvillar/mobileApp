@@ -42,6 +42,7 @@ export class Order {
   loadDiscounts?:Array<any>;
   isMarket?:boolean;
   surcharge?:number;
+  tip?:any;
   totalWithCardDiscounts?: number;
   discountsTotal?: number;
 }

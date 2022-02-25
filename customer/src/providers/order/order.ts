@@ -330,7 +330,8 @@ export class OrderProvider {
     orderNum: string,
     tableNumber?: string,
     isMarket?,
-    discountsTotal: number
+    discountsTotal: number,
+    tip?: any
   }) {
     let order = data.takeAwayOpening.orders[0];
     order.id = data.orderId;
@@ -359,6 +360,7 @@ export class OrderProvider {
       updatedAt: data.incremental,
       orderDate: orderDate,
       orderNumber: data.orderNum,
+      tip: data.tip,
       status: data.orderType === Enums.orderType.TakeAway ? Enums.orderStatus.Pendiente : Enums.orderStatus.Preparando,
       isReviewed: false,
       store: {

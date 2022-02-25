@@ -414,6 +414,7 @@ export class PayTACheckoutPage {
                 orderNum: orderNum as string,
                 tableNumber: this.tableNumber,
                 isMarket: this.marketPlace,
+                tip: this.propina,
                 discountsTotal: this.getTotalDiscounts(),
             });
             await this.orderProvider.addOrderFamily({
