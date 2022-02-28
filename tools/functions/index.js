@@ -278,7 +278,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
     ACCEPTED: "aceptado"
   }
   // Define user for creation notifications
-  const monitorUser = 'ithdU3FXE6PExpLvU2G5GDowzL93';
+  const monitorUser = 'I4v49x2iNTM5B1Op07REoKE0J212';
 
   // Define messages push by status 
   const message = {
