@@ -277,26 +277,12 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
   const status = {
     ACCEPTED: "aceptado"
   }
-  // Define user for creation notifications
-  const monitorUser = 'I4v49x2iNTM5B1Op07REoKE0J212';
-
   // Define messages push by status 
   const message = {
-    NEW: {
-      TITLE: 'Nueva orden en %s',
-      BODY: 'La orden de %s fue enviada al local.'
-    },
     ACCEPTED: {
       TITLE: 'Orden aceptada',
       BODY: 'Tu orden de %s fue aceptada. Esperamos que disfrute su comida!'
     }
-  }
-  // Define order type
-  const orderType = {
-    TAKE: "TakeAway",
-    BOOKING: "Reserva",
-    TABLE: "Mesas",
-    MARKET: 'Mercado',
   }
   /**
    * Get the first item of the order and check if there is more than one item
@@ -309,11 +295,10 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
    * @param {*} msg 
    * @param {*} userId 
    * @param {*} items 
-   * @param {*} store
    */
-  var newPush = (msg, userId, items, store) => {
+  var newPush = (msg, userId, items) => {
     admin.firestore().collection(pushCollection).add({
-      title: msg.TITLE.replace('%s', store),
+      title: msg.TITLE,
       content: msg.BODY.replace('%s', getItems(items)),
       userId: userId,
       createAt: Date.now()
@@ -338,15 +323,9 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
         });
       }
     });
-
-    if (original.orderType == orderType.TAKE) {
-      newPush(message.NEW, monitorUser, original.items, original.store.name);
-    }
-
     if (original.status == status.ACCEPTED) {
-      newPush(message.ACCEPTED, original.userId, original.items, original.store.name);
+      newPush(message.ACCEPTED, original.userId, original.items);
     }
-
   });
   // send notifications to store
   admin.firestore().collection(notyCollection).doc(original.store.id).collection(orderCollection).add({
@@ -585,8 +564,51 @@ exports.sendNewPendingItemEmail = functions.firestore.document('pendingItems/{pe
 });
 
 exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate((snap, context) => {
+
+
   // Grab the current value of what was written to the Realtime Database
   const original = snap.data();
+
+  // Push Collections
+  const pushCollection = 'pushNotifications';
+
+  // Define user for creation notifications
+  const monitorUser = 'I4v49x2iNTM5B1Op07REoKE0J212';
+
+  // Define messages push by status 
+  const message = {
+    NEW: {
+      TITLE: 'Nueva orden en %s',
+      BODY: 'La orden de %s fue enviada al local.'
+    }
+  }
+  // Define order type
+  const paymentType = {
+    TAKE: "takeAway",
+  }
+
+  /**
+   * Get the first item of the order and check if there is more than one item
+   * @param {*} items 
+   * @returns 
+   */
+  var getItems = (items) => items[0].name + (items.length > 1 ? ` y ${items.length - 1} item(s) más` : ``);
+
+
+  /**
+   * Add the notification to the collection
+   * @param {*} msg 
+   * @param {*} userId 
+   * @param {*} items 
+   */
+  var newPush = (msg, userId, items) => {
+    admin.firestore().collection(pushCollection).add({
+      title: msg.TITLE,
+      content: msg.BODY.replace('%s', getItems(items)),
+      userId: userId,
+      createAt: Date.now()
+    });
+  }
 
   //check if it's a tableOpening or a TakeAwayOpening
   const taOrTo = original.tableOpening ? original.tableOpening : original.taOpening;
@@ -596,6 +618,14 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const orders = taOrTo.orders;
   const restaurant = orders[0].store.name;
   const paymentDate = new Date(original.paymentDate);
+
+
+  // send push 
+  if (original.type == paymentType.TAKE) {
+    newPush(message.NEW, monitorUser, orders[0].items, restaurant);
+  }
+
+
   const time = `${paymentDate.getDate()}/${paymentDate.getMonth() + 1}/${paymentDate.getFullYear()}`;
   const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=f4abbe26-25b2-4bf8-b020-75d7da35ec2c";
   const logoLink = "https://www.menoo.com.uy/"
