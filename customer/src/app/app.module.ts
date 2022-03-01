@@ -164,6 +164,7 @@ import { StorageProvider } from '../providers/storage/storage';
 import { ErrorNetworkPage } from '../pages/error-network/error-network';
 import { ModalRecommendedPage } from '../pages/modal-recommended/modal-recommended';
 import { SearchPage } from '../pages/search/search';
+import { MyCardsPage } from '../pages/my-cards/my-cards';
 
 
 @NgModule({
@@ -244,7 +245,8 @@ import { SearchPage } from '../pages/search/search';
     CreditPage,
     ErrorNetworkPage,
     ModalRecommendedPage,
-    SearchPage
+    SearchPage,
+    MyCardsPage,
   ],
   imports: [
     HttpModule,
@@ -355,7 +357,8 @@ import { SearchPage } from '../pages/search/search';
     CreditPage,
     ErrorNetworkPage,
     ModalRecommendedPage,
-    SearchPage
+    SearchPage,
+    MyCardsPage,
   ],
   providers: [
     LocationAccuracy,

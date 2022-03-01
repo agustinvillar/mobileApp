@@ -1,6 +1,6 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 //VERSIONS CHANGES
 export const APP_VERSION = '1.8.1';
@@ -108,6 +108,7 @@ export let phonePattern: RegExp = /^[0-9]+$/;
 export let MOBILE_PAGE_TITLES = {
   HOME_SELECTOR_TITLE: 'Inicio',
   SETTING_TITLE: 'Perfil y ajustes',
+  MY_CREDIT_CARDS: 'Mis Tarjetas',
   SELECT_BOOKING_TITLE: 'Mis Reservas',
   ORDERS_TITLE: 'Historial de órdenes',
   OFFER_TITLE: 'Mis Cupones',

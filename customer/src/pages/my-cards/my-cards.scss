@@ -1,0 +1,94 @@
+page-my-cards {
+    .description {
+        border-bottom: 6px solid #F7F7F7;
+    }
+    .text {
+        font-family: 'Poppins-Regular';
+        font-size: 1.3rem;
+        font-style: normal;
+        line-height: 18px;
+        letter-spacing: 0px;
+        text-align: left;
+        padding-right: 15px;
+        color: color($colors, secundaryGray);
+    }
+    .text>b {
+        font-weight: 600;
+        color: #656565
+    }
+    .icon-credit {
+        width: 60%;
+        margin-top: 5%;
+    }
+    h6 {
+        font-family: 'Poppins-Regular';
+        font-size: 14px;
+        color: color($colors, grayFour);
+        font-style: normal;
+        font-weight: normal;
+        margin-top: 0px;
+        margin-bottom: 0px;
+        line-height: normal;
+        margin-left: 1vw;
+    }
+    .text-small{
+        font-family: 'Poppins-Regular';
+        font-size: 10.5px!important;
+        color: color($colors, grayFour);
+        font-style: normal;
+        font-weight: normal;
+        margin-bottom: 0px;
+        line-height: normal;
+    }
+    .panel-cards {
+        padding: 3vw 3vw 0 3vw;
+        h3 {
+            font-family: 'Poppins-Regular';
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 600;
+            line-height: 20px;
+            letter-spacing: 0px;
+            text-align: left;
+        }
+        h4 {
+            font-family: 'Poppins-Regular';
+            font-size: 14px;
+            font-style: normal;
+            line-height: 20px;
+            letter-spacing: 0px;
+            text-align: left;
+        }
+        h4>b {
+            font-family: 'Poppins-SemiBold';
+            margin-right: 7px;
+        }
+        ion-item {
+            min-height: unset;
+            ion-label {
+                margin: 0;
+            }
+            .radio {
+                margin-right: 0;
+            }
+        }
+        ion-spinner {
+            width: 1.6rem;
+            height: 1.6rem;
+            margin-left: 1rem;
+        }
+    }
+    page-my-cards .panel-cards ion-item {
+        min-height: unset;
+        margin: 0px;
+        padding: 0px;
+    }
+    .loader{
+        .col{
+            font-family: 'Poppins-Regular';
+            font-size: 14px!important;
+            color: color($colors, grayFour);
+            margin-bottom: 30px;
+        }
+    }
+}
