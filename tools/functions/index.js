@@ -600,10 +600,11 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
    * @param {*} msg 
    * @param {*} userId 
    * @param {*} items 
+   * @param {*} store 
    */
-  var newPush = (msg, userId, items) => {
+  var newPush = (msg, userId, items, store) => {
     admin.firestore().collection(pushCollection).add({
-      title: msg.TITLE,
+      title: msg.TITLE.replace('%s', store),
       content: msg.BODY.replace('%s', getItems(items)),
       userId: userId,
       createAt: Date.now()
