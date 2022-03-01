@@ -573,7 +573,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const pushCollection = 'pushNotifications';
 
   // Define user for creation notifications
-  const monitorUser = 'I4v49x2iNTM5B1Op07REoKE0J212';
+  const monitorUser = 'mWYMoVBYu0hprAgr0pyX4LWHDWL2';
 
   // Define messages push by status 
   const message = {
