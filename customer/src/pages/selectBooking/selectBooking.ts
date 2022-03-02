@@ -30,6 +30,7 @@ import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { NotificationProvider } from '../../providers/notification/notification';
 import { BOOKING_JOIN_SUCCESS, REFUND_ERROR, SWAL_GIVE_BOOKING_AWAY, SWAL_BOOKING_JOIN, SWAL_BOOKING_CANCEL_ERROR } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { PrintProvider } from '../../providers/print/print';
 
 declare var cordova: any;
 
@@ -61,6 +62,7 @@ export class SelectBookingPage {
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
     public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
+    private printProvider: PrintProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider,
     public notificationProvider: NotificationProvider, private analyticsProvider: AnalyticsProvider
@@ -224,6 +226,8 @@ export class SelectBookingPage {
 
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
             this.notificationProvider.addSoundNotification(store.id, Enums.SoundNotificationType.CANCELED_BOOKING, null, null);
+
+            this.printProvider.addPrintingEvent(Enums.PrintEvents.CANCELED_BOOKING, booking.id, null);
 
             this.modalCtrl.create(ModalCancelledPage, { type: 'booking' }).present();
           } catch (e) {
