@@ -750,7 +750,12 @@ export class AboutPage {
               });
           this.loadingProvider.present();
           if (this.auxSubscription) this.auxSubscription.unsubscribe();
-          this.analyticsProvider.logEvent(LogEvents.SELECT_PRODUCT);
+          
+          this.analyticsProvider.logEvent(
+              this.navigation == 2 ? LogEvents.SELECT_PRODUCT_TA :
+                  LogEvents.SELECT_PRODUCT
+          );
+          
           this.nav.push(ItemPage, {
               item: item,
               store: this.store,
