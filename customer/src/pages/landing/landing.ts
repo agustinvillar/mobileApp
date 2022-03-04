@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, Events, MenuController, Platform, ModalController, ModalCmp, Modal } from 'ionic-angular';
+import { NavController, Events, MenuController, Platform, ModalController, ModalCmp, Modal, Keyboard } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -13,6 +13,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { TableProvider } from '../../providers/table/table';
 import { QrScannerPage } from '../qrScanner/qrScanner';
+import { SearchPage } from '../search/search';
 import { AboutPage } from '../about/about';
 import { App } from 'ionic-angular';
 import { Item } from '../../models/item';
@@ -23,35 +24,50 @@ import { HomeList, HomeListStore, HomeListItem, ListAction } from '../../models/
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogEvents, Views } from '../../providers/enums';
-import { GO_BACK, OPEN_TABLE, TEXT_OPEN_TABLE, TITLE_OPEN_TABLE } from '../../providers/messages';
+import { GO_BACK, OPEN_TABLE, SEARCH_PLACEHORDER_HOME, TEXT_OPEN_TABLE, TITLE_OPEN_TABLE } from '../../providers/messages';
 import { Locals } from '../../providers/enums';
 import { ModalRecommendedPage } from '../modal-recommended/modal-recommended';
 import { INTERVAL_SUSCRIBE_TABLE } from '../../providers/constants';
 import { StorageProvider } from '../../providers/storage/storage';
+
+
 @Component({
   selector: 'page-landing',
   templateUrl: 'landing.html',
 })
 export class LandingPage {
-  user: User;
-  blockBook: boolean;
-  swalInprogress: boolean = false;
-  takeAwayItems: Item[];
-  stores: Store[] = [];
-  recommendedItems: Item[];
-  lists: HomeList[] = [];
-  listSubs: Subscription;
-  showModal: boolean = false;
-  recommendedModal: Modal;
 
-
+  public user: User;
+  public blockBook: boolean;
+  public swalInprogress: boolean = false;
+  public takeAwayItems: Item[];
+  public stores: Store[] = [];
+  public recommendedItems: Item[];
+  public lists: HomeList[] = [];
+  public listSubs: Subscription;
+  public showModal: boolean = false;
+  public recommendedModal: Modal;
+  public searchTerm: String = '';
+  readonly searchPlaceholder = SEARCH_PLACEHORDER_HOME;
   constructor(
-    public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
-    public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
-    public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private analyticsProvider: AnalyticsProvider, private app: App,
-    public tableProvider: TableProvider, private storeProvider: StoreProvider,
-    private settingsProvider: SettingsProvider, private commonCodeProvider: CommonCodeProvider, public storage: StorageProvider
+    public navCtrl: NavController,
+    public userProvider: UserProvider,
+    public events: Events,
+    public bookingProvider: BookingProvider,
+    public menuCtrl: MenuController,
+    public platform: Platform,
+    public modalCtrl: ModalController,
+    private swalProvider: SwalProvider,
+    public cartProvider: CartProvider,
+    public loadingProvider: LoadingProvider,
+    private analyticsProvider: AnalyticsProvider,
+    private app: App,
+    public tableProvider: TableProvider,
+    private storeProvider: StoreProvider,
+    private settingsProvider: SettingsProvider,
+    private commonCodeProvider: CommonCodeProvider,
+    public storage: StorageProvider,
+    private keyboard: Keyboard
   ) {
     menuCtrl.enable(true);
     this.analyticsProvider.trackPage(Views.LANDING);
@@ -325,6 +341,20 @@ export class LandingPage {
     this.analyticsProvider.logEvent(LogEvents.EAT_RESTAURANT_SELECTED);
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
+  }
+  /**
+   * Close Keyboard search
+   */
+  search() {
+    this.analyticsProvider.logEvent(LogEvents.SEARCH);
+    this.keyboard.close();
+    if(this.searchTerm){
+      this.navCtrl.push(SearchPage, { searchTerm: this.searchTerm });
+    }
+  }
+
+  logFocus() {
+    this.analyticsProvider.logEvent(LogEvents.SEARCH);
   }
 
 }

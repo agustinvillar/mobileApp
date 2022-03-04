@@ -1,12 +1,13 @@
 <ion-header no-border>
   <ion-navbar color="white" mode="ios" hideBackButton>
-    <ion-title>menoo</ion-title>
+    <ion-searchbar mode="ios" [placeholder]="searchPlaceholder" [(ngModel)]="searchTerm" (keyup.enter)="search()"
+      margin-bottom>
+    </ion-searchbar>
     <button ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg" />
     </button>
   </ion-navbar>
 </ion-header>
-
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false" class="new-design-content">
   <div class="main-div">
     <ion-card class="container-card main-buttons">

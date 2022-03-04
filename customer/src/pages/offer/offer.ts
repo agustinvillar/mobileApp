@@ -95,7 +95,6 @@ export class OfferPage {
             if (this.offerCuponProvider.isGeneric(coupon)) {
                 this.viewCtrl.dismiss(coupon);
                 this.analyticsProvider.logEvent(this.fromTA ? LogEvents.SELECT_COUPON_TA : LogEvents.SELECT_COUPON);
-
                 return this.swalProvider.showInfo(
                     SUCCESS_DISCOUNT,
                     'success',
@@ -128,9 +127,7 @@ export class OfferPage {
 
     }
     addCoupon() {
-
         this.analyticsProvider.logEvent(this.fromTA ? LogEvents.ADD_COUPON_TA : LogEvents.ADD_COUPON);
-    
         const modal = this.modalCtrl.create(AddCouponPage, {
             type: this.fromTA ? couponType.TAKEAWAY : couponType.TABLE,
             menuToogle: this.menuToogle
@@ -139,11 +136,10 @@ export class OfferPage {
             if (!userCoupon) return;
             this.analyticsProvider.logEvent(LogEvents.ADD_COUPON);
             const coupon: OfferCupon = this.offerCuponProvider.isUserActive(userCoupon);
-
-            if (coupon){
+            if (coupon) {
                 this.analyticsProvider.logEvent(this.fromTA ? LogEvents.SUCCESS_COUPON_TA : LogEvents.SUCCESS_COUPON);
                 this.selectCoupon(coupon);
-            } 
+            }
         });
         modal.present();
     }
@@ -152,13 +148,5 @@ export class OfferPage {
     }
     dismiss() {
         this.viewCtrl.dismiss();
-    }
-    ionViewDidLeave() {
-        this.subscriptions.forEach((sub) => {
-            if (sub) sub.unsubscribe();
-        });
-        if (this.menuToogle) {
-            this.menuCtrl.enable(true);
-        }
     }
 }

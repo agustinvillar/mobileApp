@@ -99,18 +99,18 @@ export class PayTACheckoutPage {
     selectedCard: Card;
     entityId: string;
     fingerPrintSessionId: string;
-    immediateTA ? : boolean;
+    immediateTA?: boolean;
     marketPlace: Market;
     surcharge: number;
     surchargeEnabled: boolean;
     discounts: Discount[];
     loadingDiscounts: boolean;
-    tableNumber ? : string;
-    alreadyAskedForNumber ? : boolean;
+    tableNumber?: string;
+    alreadyAskedForNumber?: boolean;
     cardsSub: Subscription;
     public loadingCards: boolean = true;
 
-    tabTip: string='0';
+    tabTip: string = '0';
     tiposPropina = Enums.tipType;
     propina: any;
     propinaCustom: any = '';
@@ -199,8 +199,8 @@ export class PayTACheckoutPage {
                 this.orderHour = '';
                 this.orderHour = Number(this.store.takeAwayMargin) ?
                     moment()
-                    .add(Number(this.store.takeAwayMargin), 'minutes')
-                    .format('HH:mm') :
+                        .add(Number(this.store.takeAwayMargin), 'minutes')
+                        .format('HH:mm') :
                     moment().add(30, 'minutes').format('HH:mm');
                 this.orderHour = moment(this.orderHour, 'HH:mm')
                     .add(1, 'minutes')
@@ -234,7 +234,7 @@ export class PayTACheckoutPage {
                 this.checkIfItsEditing(restoExist);
             }
         });
-        if(this.store.acceptsTips && this.store.isMarket){
+        if (this.store.acceptsTips && this.store.isMarket) {
             this.setTip(DEFAULT_TIP, this.tipoPropina);
         }
     }
@@ -257,14 +257,14 @@ export class PayTACheckoutPage {
             this.swalProvider.showIsEditingError();
             this.cartProvider.emptyCart();
             this.nav.setPages([{
-                    page: HomeSelectorPage
-                },
-                {
-                    page: HomePage,
-                    params: {
-                        market: this.marketPlace
-                    }
-                },
+                page: HomeSelectorPage
+            },
+            {
+                page: HomePage,
+                params: {
+                    market: this.marketPlace
+                }
+            },
             ]);
         }
     }
@@ -281,8 +281,8 @@ export class PayTACheckoutPage {
         await this.checkCouponUse();
         try {
             this.isBooking ?
-            this.analyticsProvider.logEvent(Enums.LogEvents.FINISH_PAYMENT_COUPON_BK) :
-            this.analyticsProvider.logEvent(Enums.LogEvents.FINISH_PAYMENT_COUPON_TA);
+                this.analyticsProvider.logEvent(Enums.LogEvents.FINISH_PAYMENT_COUPON_BK) :
+                this.analyticsProvider.logEvent(Enums.LogEvents.FINISH_PAYMENT_COUPON_TA);
             if (this.takeAwayOpening.discountByCouponAmount) {
                 const paymentId: number = await this.paymentProvider.payWithCoupon({
                     storeId: this.store.id,
@@ -292,7 +292,7 @@ export class PayTACheckoutPage {
                     discountAmount: this.takeAwayOpening.discountByCouponAmount,
                 });
                 this.isBooking ?
-                this.analyticsProvider.logEvent(Enums.LogEvents.SUCCESS_PAY_COUPON_BK):
+                    this.analyticsProvider.logEvent(Enums.LogEvents.SUCCESS_PAY_COUPON_BK) :
                     this.analyticsProvider.logEvent(Enums.LogEvents.SUCCESS_PAY_COUPON_TA);
                 this.completeTakeAway(paymentId);
             } else {
@@ -303,8 +303,8 @@ export class PayTACheckoutPage {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_PAY_COUPON);
             this.revertPayment(error.ERROR_PAYMENT);
             this.isBooking ?
-            this.analyticsProvider.logEvent(Enums.LogEvents.DECLINE_COUPON_BK):
-            this.analyticsProvider.logEvent(Enums.LogEvents.DECLINE_COUPON_TA);
+                this.analyticsProvider.logEvent(Enums.LogEvents.DECLINE_COUPON_BK) :
+                this.analyticsProvider.logEvent(Enums.LogEvents.DECLINE_COUPON_TA);
         }
     }
     /**
@@ -326,20 +326,20 @@ export class PayTACheckoutPage {
         await this.checkCouponUse();
         let total =
             this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
-            this.takeAwayOpening.totalToPay :
-            this.takeAwayOpening.totalToPay + this.surcharge;
+                this.takeAwayOpening.totalToPay :
+                this.takeAwayOpening.totalToPay + this.surcharge;
         total = this.takeAwayOpening.paySurcharge ? total : 0;
         const modal = this.paymentProvider.getPaymentModal({
-                amount: total,
-                type: this.isBooking ?
-                    PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
-                entityId: this.entityId,
-                store: this.store,
-                card: this.selectedCard,
-                fingerPrint: this.fingerPrintSessionId,
-                offerCupons: [this.takeAwayOpening.offerCupon || null],
-                discountAmount: this.takeAwayOpening.discountAmmount,
-            },
+            amount: total,
+            type: this.isBooking ?
+                PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
+            entityId: this.entityId,
+            store: this.store,
+            card: this.selectedCard,
+            fingerPrint: this.fingerPrintSessionId,
+            offerCupons: [this.takeAwayOpening.offerCupon || null],
+            discountAmount: this.takeAwayOpening.discountAmmount,
+        },
             (paymentId) => {
                 this.loadingProvider.present();
                 this.completeTakeAway(paymentId);
@@ -453,8 +453,8 @@ export class PayTACheckoutPage {
                     orderId: this.entityId,
                     type: !this.isBooking ?
                         this.marketPlace ?
-                        Enums.orderType.Mercado :
-                        Enums.orderType.TakeAway : Enums.orderType.Reserva,
+                            Enums.orderType.Mercado :
+                            Enums.orderType.TakeAway : Enums.orderType.Reserva,
                     storeId: this.store.id,
                 });
             }
@@ -463,7 +463,8 @@ export class PayTACheckoutPage {
                     OrderId: this.entityId,
                     Status: Enums.IntegrationICG.PRONTO,
                     StoreAuxId: this.store.id,
-                    cardType: this.selectedCard.PaymentMethod.Name
+                    cardType: this.selectedCard ? this.selectedCard.PaymentMethod.Name : Enums.IntegrationICG.MENOO,
+                    orderNumber: orderNum
                 });
             }
             this.user.didTakeAway = true;
@@ -559,8 +560,8 @@ export class PayTACheckoutPage {
             this.isBooking ?
                 this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PREORDER) :
                 this.marketPlace ?
-                this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_MARKET) :
-                this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_TA);
+                    this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_MARKET) :
+                    this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_TA);
             if (this.isBooking || this.immediateTA || (this.orderHour && this.orderHour != '' && checkTime)) {
                 this.takeAwayOpening.takeAwayHour = this.orderHour;
                 this.takeAwayOpening.userName = this.user.name;
@@ -590,10 +591,6 @@ export class PayTACheckoutPage {
         if (!this.user.didPromptRate) {
             this.appRateProvider.promptRate();
         }
-    }
-    public handleRefusalToSetEmail(dismissMethod: string): void {
-        // dismissMethod can be 'cancel', 'overlay', 'close', and 'timer'
-        // ... do something
     }
     /**
      * Get total available credit
@@ -698,7 +695,7 @@ export class PayTACheckoutPage {
     async callAddCardModal() {
         const modal = this.paymentProvider.getAddCardModal(this.store);
         modal.onDidDismiss(() => {
-            this.paymentProvider.getCards(this.store).then((cards)=>{
+            this.paymentProvider.getCards(this.store).then((cards) => {
                 this.cards = cards || [];
                 this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
             });
@@ -732,7 +729,7 @@ export class PayTACheckoutPage {
 
     }
     checkTime() {
-        return new Promise < any > (async (resolve, reject) => {
+        return new Promise<any>(async (resolve, reject) => {
             if (this.isBooking) {
                 return resolve(true);
             }
@@ -797,12 +794,9 @@ export class PayTACheckoutPage {
             }
         });
         try {
-            await this.paymentProvider.deleteCardConfirm(
-                card,
-                this.store
-            );
             this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
-            this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD_TA);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD_TA);
+            await this.paymentProvider.deleteCardConfirm(card, this.store);
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD_TA);
         }
@@ -812,13 +806,13 @@ export class PayTACheckoutPage {
         try {
             this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_CREDIT_CARD_TA);
             this.loadingProvider.present();
-            this.discounts = [];
             this.loadingDiscounts = true;
             this.discounts = await this.paymentProvider.getDiscounts(
                 this.takeAwayOpening.totalToPay,
                 this.selectedCard.FirstSixDigits,
                 this.store.id
             );
+
         } catch (error) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_GET_DISCOUNTS_TA);
             const errorLog: ErrorLog = {

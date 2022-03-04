@@ -1,53 +1,58 @@
 store-card {
-  .store-card-content {
-      .store-img-div {
-          background-position: center;
-          background-size: cover;
-          margin-bottom: 0.4rem;
-          border-radius: 5px;
-          height: 8.75rem;
-          img {
-              height: 100%;
-              width: 100%;
-              object-fit: cover;
-              border-radius: 5px;
-          }
-      }
-      .store-details {
-          @extend .text-ellipsis;
-          padding: 0;
-          font-size: 11px;
-      }
-      .store-name {
-          @extend .text-ellipsis;
-          font-family: 'Poppins-SemiBold';
-          padding: 0;
-          font-weight: 600;
-          font-size: 1.3rem;
-      }
-      .store-subdetails {
-          @extend .text-ellipsis;
-          color: color($colors,secundaryGray);
-          font-size: 11px;
-      }
-  }
-  .store-discount-1 {
-      font-size: 9.4px;
-      font-weight: 600;
-      display: flex;
-      color: color($colors, primary);
-      margin-bottom: 0.5rem;
-  }
-  .store-discount-2 {
-      padding: 1px 10px 1px 10px;
-      font-size: 9.4px;
-      font-weight: 600;
-      display: flex;
-      background-color: color($colors, yellow);
-      border-radius: 3rem;
-      color: color($colors, primary);
-      text-align: center;
-      width: fit-content;
-      margin-bottom: 0.5rem;
-  }
+    .store-card-content {
+        .store-img-div {
+            background-position: center;
+            background-size: cover;
+            margin-bottom: 0.4rem;
+            border-radius: 5px;
+            height: 8.75rem;
+            img {
+                height: 100%;
+                width: 100%;
+                object-fit: cover;
+                border-radius: 5px;
+            }
+        }
+        .store-details {
+            @extend .text-ellipsis;
+            padding: 0;
+            font-size: 11px;
+        }
+        .store-name {
+            @extend .text-ellipsis;
+            font-family: 'Poppins-SemiBold';
+            padding: 0;
+            font-weight: 600;
+            font-size: 1.3rem;
+        }
+        .store-subdetails {
+            @extend .text-ellipsis;
+            color: color($colors, secundaryGray);
+            font-size: 11px;
+        }
+    }
+    .store-discount-1 {
+        font-size: 3vw;
+        letter-spacing: 0.1vw;
+        line-height: 5.5vw;
+        font-weight: 600;
+        display: flex;
+        color: color($colors, primary);
+        margin-bottom: 0.5rem;
+    }
+    .store-discount-2 {
+        padding: 1vw 1.5vw 0.5vw 2vw;
+        letter-spacing: 0.1vw;
+        font-size: 2.8vw;
+        font-weight: 600;
+        display: flex;
+        background-color: color($colors, yellow);
+        border-radius: 3rem;
+        color: color($colors, primary);
+        text-align: center;
+        margin-bottom: 0.5rem;
+    }
+    .mm4 {
+        margin: 0px 0.5vw 0px 1vw;
+    }
 }

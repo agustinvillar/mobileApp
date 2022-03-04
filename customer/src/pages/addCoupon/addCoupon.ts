@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import {
-  MenuController,
   Platform,
   NavParams,
   ViewController,
@@ -35,7 +34,6 @@ export class AddCouponPage {
       private swalProvider: SwalProvider,
       public platform: Platform,
       public offerCuponProvider: OfferCuponProvider,
-      public menuCtrl: MenuController,
       public loadingProvider: LoadingProvider,
       public generalProvider: GeneralProvider,
       public navParams: NavParams,
@@ -48,11 +46,6 @@ export class AddCouponPage {
           .getCouponsSubject()
           .subscribe((coupons) => (this.offerCupons = coupons));
       this.subscriptions.push(couponsSub);
-      if (!this.navParams.get('menuToogle')) {
-          menuCtrl.enable(false);
-      }else{
-        this.menuToogle= true;
-      }
       this.analyticsProvider.trackPage(Views.ADD_COUPON);
   }
   async addCupon() {
@@ -83,13 +76,5 @@ export class AddCouponPage {
   }
   dismiss() {
       this.viewCtrl.dismiss();
-  }
-  ionViewDidLeave() {
-      this.subscriptions.forEach((sub) => {
-          if (sub) sub.unsubscribe();
-      });
-      if (this.menuToogle) {
-          this.menuCtrl.enable(true);
-      }
   }
 }
