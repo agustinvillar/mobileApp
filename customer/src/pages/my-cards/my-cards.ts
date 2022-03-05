@@ -15,61 +15,129 @@ import { SwalProvider } from '../../providers/swal/swal';
 })
 export class MyCardsPage {
 
-
-  public cards: Card[];
-
+  /**
+   * Define cards Mercado pago
+   */
+  public cardsMp: Card[] = [];
+  /**
+   *  Define Loading cards
+   **/ 
   public loadingCards: boolean = true;
+  /**
+   * Define cards GeoPay
+   */
+   public cardsGeo: Card[] = [];
+
 
   constructor(
-    public navCtrl: NavController, 
+    public navCtrl: NavController,
     public navParams: NavParams,
     private analyticsProvider: AnalyticsProvider,
     public swalProvider: SwalProvider,
     public loadingProvider: LoadingProvider,
     public paymentProvider: PaymentProvider,
     public creditCard: CreditCardProvider,
-    ) {
+  ) {
   }
 
   async ionViewDidLoad() {
-    this.getCards();
+    await this.getCardsMp();
+    await this.getCardsGeo();
+    this.loadingCards = false;
   }
 
-  async getCards() {
+  /**
+   * get all cards (Mercado pago)
+   */
+  async getCardsMp() {
     this.loadingProvider.present();
-    this.cards = await this.paymentProvider.getCards();
-    this.loadingCards = false;
+    this.cardsMp = await this.paymentProvider.getCards();
     this.loadingProvider.dismiss();
   }
-
-  async addCard() {
-    if (!this.cards || !this.cards.length) {
-      await this.swalProvider.showCardAddInfo();
-    }
+  /**
+   * Add new card (Mercado pago)
+   */
+  async addCardMp() {
     this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD);
-    this.callAddCardModal();
+    this.callAddCardModalMp();
   }
-
-  async deleteCard(card: Card) {
+  /**
+   * Remove card (Mercado pago)
+   * @param card 
+   */
+  async deleteCardMp(card: Card) {
     try {
-      const cards = await this.paymentProvider.deleteCardConfirm(card);
+      this.cardsMp = this.cardsMp.filter((item) => {
+        if (item.Id != card.Id) {
+          return item;
+        }
+      });
+      await this.paymentProvider.deleteCardConfirm(card);
       this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
-      this.getCards();
     } catch (e) {
       this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);
     }
-   
+
   }
 
-
-  callAddCardModal() {
+  /**
+   * Mostrar Modal Mercado pago
+   * @returns 
+   */
+  callAddCardModalMp() {
     const modal = this.paymentProvider.getAddCardModal();
     modal.onDidDismiss(() => {
-        this.getCards();
+      this.getCardsMp();
     });
     return modal.present();
   }
 
+
+  /**
+   * get all cards (GeoPay)
+   */
+  async getCardsGeo() {
+    this.loadingProvider.present();
+    this.cardsGeo = await this.paymentProvider.getCards();
+    this.loadingProvider.dismiss();
+  }
+  /**
+   * Add new card (GeoPay)
+   */
+  async addCardGeo() {
+    this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD);
+    this.callAddCardModalGeo();
+  }
+  /**
+   * Remove card (GeoPay)
+   * @param card 
+   */
+  async deleteCardGeo(card: Card) {
+    try {
+      this.cardsGeo = this.cardsGeo.filter((item) => {
+        if (item.Id != card.Id) {
+          return item;
+        }
+      });
+      await this.paymentProvider.deleteCardConfirm(card);
+      this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
+    } catch (e) {
+      this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);
+    }
+
+  }
+
+  /**
+   * Mostrar Modal GeoPay
+   * @returns 
+   */
+  callAddCardModalGeo() {
+    const modal = this.paymentProvider.getAddCardModal();
+    modal.onDidDismiss(() => {
+      this.getCardsGeo();
+    });
+    return modal.present();
+  }
 
 
 }

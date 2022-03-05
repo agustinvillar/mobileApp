@@ -495,6 +495,38 @@ export class PaymentProvider {
             return [];
         }
     }
+
+
+    /**
+     * get credit 
+     * @param store 
+     * @returns 
+     */
+    async getCardsGeoPay(store?: Store): Promise<Card[]> {
+        try {
+            // reset cards if store changes
+            if (!this.checkIfCurrentStore(store)) {
+                this.userCardsSubject.next(null);
+            }
+            let cards;
+            this.currentStoreId = store.id;
+            this.currentProvider = PAYMENT_PROVIDER.GEOPAY;
+            cards = await this.geopay.getCards(store);
+            return this.setCards(cards, store);
+        } catch (error) {
+            // prevent race errors
+            if (this.checkIfCurrentStore(store)) {
+                this.userCardsSubject.next([]);
+                if (
+                    !this.mpCards &&
+                    (!store || store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO)
+                ) {
+                    this.mpCards = [];
+                }
+            }
+            return [];
+        }
+    }
     /**
      * set credit cards
      * @param cards 

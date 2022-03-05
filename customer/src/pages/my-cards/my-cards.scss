@@ -25,7 +25,7 @@ page-my-cards {
         font-size: 14px;
         color: color($colors, grayFour);
         font-style: normal;
-        font-weight: normal;
+        font-weight: 500;
         margin-top: 0px;
         margin-bottom: 0px;
         line-height: normal;
@@ -90,5 +90,14 @@ page-my-cards {
             color: color($colors, grayFour);
             margin-bottom: 30px;
         }
+    }
+    .not-result{
+        padding: 4vw 0px;
+    text-align: center;
+    color: #656565;
+    font-family: 'Poppins-Regular';
+    }
+    .mtop{
+        margin-top: 4vw;
     }
 }

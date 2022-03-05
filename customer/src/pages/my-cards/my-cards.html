@@ -1,60 +1,90 @@
 <ion-header no-border>
-  <ion-navbar color="white" hideBackButton mode="ios">
-     <button ion-button menuToggle>
-     <img src="assets/icon/menu_icon.svg">
-     </button>
-     <ion-title>mis tarjetas</ion-title>
-  </ion-navbar>
+   <ion-navbar color="white" hideBackButton mode="ios">
+      <button ion-button menuToggle>
+      <img src="assets/icon/menu_icon.svg">
+      </button>
+      <ion-title>mis tarjetas</ion-title>
+   </ion-navbar>
 </ion-header>
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
-  <ion-row class="description">
-     <ion-col col-5 text-center>
-        <img src="assets/icon/my_credits_card_grey.svg" class="icon-credit">
-     </ion-col>
-     <ion-col col-7>
-        <p class="text"><b>En menoo contamos con dos modelos de pago.</b>
-           Depende del local el modelo que acepte, de cualquier modo es seguro y confiable.
-        </p>
-     </ion-col>
-  </ion-row>
-  <div class="panel-cards">
-     <div *ngIf="!this.loadingCards" class="w44">
-        <h6 *ngIf="this.cards && this.cards.length > 0" >Tarjetas de Mercado Pago</h6>
-        <ion-row  *ngIf="this.cards && this.cards.length > 0" class="list-no-border">
-        <ion-col class="n-pleft">
-           <div *ngFor="let card of this.cards">
-              <ion-item>
-                 <ion-avatar item-start>
-                    <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
-                 </ion-avatar>
-                 <ion-label>
-                    <h4><b>Crédito </b> ****{{card.LastFourDigits}}</h4>
-                    <p class="text-small">VTO {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
-                 </ion-label>
-                 <img src="assets/icon/svg_delete_gray.svg" class="fixed" item-end tappable (tap)="deleteCard(card)"/>
-              </ion-item>
-           </div>
-        </ion-col>
-        </ion-row>
-     </div>
-     <div class="content-margin" *ngIf="this.loadingCards">
-      <ion-row padding-left class="loader">
-         <ion-col class="text-center">
-            cargando tarjetas ...<ion-spinner name="crescent" color="primary"></ion-spinner>
+   <ion-row class="description">
+      <ion-col col-5 text-center>
+         <img src="assets/icon/my_credits_card_grey.svg" class="icon-credit">
+      </ion-col>
+      <ion-col col-7>
+         <p class="text"><b>En menoo contamos con dos modelos de pago.</b>
+            Depende del local el modelo que acepte, de cualquier modo es seguro y confiable.
+         </p>
+      </ion-col>
+   </ion-row>
+   <div class="panel-cards" *ngIf="!this.loadingCards">
+      <div class="w44">
+         <h6>Mis Tarjetas</h6>
+      </div>
+      <div class="w44">
+         <ion-row *ngIf="this.cardsGeo && this.cardsGeo.length > 0" class="list-no-border">
+            <ion-col class="n-pleft">
+               <div *ngFor="let card of this.cardsGeo">
+                  <ion-item>
+                     <ion-avatar item-start>
+                        <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
+                     </ion-avatar>
+                     <ion-label>
+                        <h4><b>Crédito </b> ****{{card.LastFourDigits}}</h4>
+                        <p class="text-small">VTO {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+                     </ion-label>
+                     <img src="assets/icon/svg_delete_gray.svg" class="fixed" item-end tappable
+                        (tap)="deleteCardGeo(card)" />
+                  </ion-item>
+               </div>
+            </ion-col>
+         </ion-row>
+      </div>
+      <div class="content-margin not-result" *ngIf="this.cardsGeo && this.cardsGeo.length == 0">
+         <ion-row>
+            <ion-col>Aún no tienes tarjetas agregadas</ion-col>
+         </ion-row>
+      </div>
+      <ion-row>
+         <ion-col col-12 text-center>
+            <button ion-button outline (click)="addCardGeo()">
+            agregar nueva tarjeta
+            </button>
+         </ion-col>
+      </ion-row>
+      <div class="w44 mtop">
+         <h6>Tarjetas de Mercado Pago</h6>
+      </div>
+      <div class="w44">
+         <ion-row *ngIf="this.cardsMp && this.cardsMp.length > 0" class="list-no-border">
+            <ion-col class="n-pleft">
+               <div *ngFor="let card of this.cardsMp">
+                  <ion-item>
+                     <ion-avatar item-start>
+                        <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
+                     </ion-avatar>
+                     <ion-label>
+                        <h4><b>Crédito </b> ****{{card.LastFourDigits}}</h4>
+                        <p class="text-small">VTO {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+                     </ion-label>
+                     <img src="assets/icon/svg_delete_gray.svg" class="fixed" item-end tappable
+                        (tap)="deleteCardMp(card)" />
+                  </ion-item>
+               </div>
+            </ion-col>
+         </ion-row>
+      </div>
+      <div class="content-margin not-result" *ngIf="this.cardsMp && this.cardsMp.length == 0">
+         <ion-row>
+            <ion-col>Aún no tienes tarjetas agregadas</ion-col>
+         </ion-row>
+      </div>
+      <ion-row>
+         <ion-col col-12 text-center>
+            <button ion-button outline (click)="addCardMp()">
+            agregar nueva tarjeta
+            </button>
          </ion-col>
       </ion-row>
    </div>
-     <div class="content-margin" *ngIf="this.cards && this.cards.length == 0 && !this.loadingCards">
-        <ion-row>
-           <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
-        </ion-row>
-     </div>
-  </div>
-  <ion-row>
-     <ion-col col-12 text-center>
-        <button ion-button outline (click)="addCard()">
-        agregar nueva tarjeta
-        </button>
-     </ion-col>
-  </ion-row>
 </ion-content>
