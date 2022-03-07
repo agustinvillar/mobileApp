@@ -9,6 +9,7 @@ import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 import { SwalProvider } from '../../providers/swal/swal';
 import { StoreProvider } from '../../providers/store/store';
 import { MENOO_MERCHANT_ID } from '../../providers/constants';
+import { StorageProvider } from '../../providers/storage/storage';
 
 
 @Component({
@@ -23,20 +24,20 @@ export class MyCardsPage {
   public cardsMp: Card[] = [];
   /**
    *  Define Loading cards
-   **/ 
+   **/
   public loadingCards: boolean = true;
   /**
    * Define cards GeoPay
    */
-   public cardsGeo: Card[] = [];
+  public cardsGeo: Card[] = [];
 
-   /**
-    * Define menoo store
-    */
-   public menooStore = {
+  /**
+   * Define menoo store
+   */
+  public menooStore = {
     "paymentProvider": 2,
     "merchantId": MENOO_MERCHANT_ID,
-   };
+  };
 
   /**
    * init page 
@@ -57,7 +58,8 @@ export class MyCardsPage {
     public loadingProvider: LoadingProvider,
     public paymentProvider: PaymentProvider,
     public creditCard: CreditCardProvider,
-    public storeProvider: StoreProvider
+    public storeProvider: StoreProvider,
+    public storage: StorageProvider
   ) {
     this.analyticsProvider.trackPage(Enums.Views.MY_CARD_PAGE);
   }
@@ -74,7 +76,12 @@ export class MyCardsPage {
    * get all cards (Mercado pago)
    */
   async getCardsMp() {
-    this.cardsMp = await this.paymentProvider.getCards();
+    if (this.storage.get(Enums.Locals.CREDIT_CARDS_MP)) {
+      this.cardsMp = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_MP));
+    } else {
+      this.cardsMp = await this.paymentProvider.getCards();
+      this.storage.set(Enums.Locals.CREDIT_CARDS_MP, JSON.stringify(this.cardsMp || []))
+    }
   }
   /**
    * Add new card (Mercado pago)
@@ -94,6 +101,7 @@ export class MyCardsPage {
           return item;
         }
       });
+      this.storage.set(Enums.Locals.CREDIT_CARDS_MP, JSON.stringify(this.cardsMp || []))
       await this.paymentProvider.deleteCardConfirm(card);
       this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
     } catch (e) {
@@ -109,6 +117,7 @@ export class MyCardsPage {
   callAddCardModalMp() {
     const modal = this.paymentProvider.getAddCardModal();
     modal.onDidDismiss(() => {
+      this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
       this.getCardsMp();
     });
     return modal.present();
@@ -119,8 +128,12 @@ export class MyCardsPage {
    * get all cards (GeoPay)
    */
   async getCardsGeo() {
-    console.log(this.menooStore);
-    this.cardsGeo = await this.paymentProvider.getCards(this.menooStore);
+    if (this.storage.get(Enums.Locals.CREDIT_CARDS_GEO)) {
+      this.cardsGeo = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_GEO));
+    } else {
+      this.cardsGeo = await this.paymentProvider.getCards(this.menooStore);
+      this.storage.set(Enums.Locals.CREDIT_CARDS_GEO, JSON.stringify(this.cardsGeo || []))
+    }
   }
   /**
    * Add new card (GeoPay)
@@ -140,6 +153,7 @@ export class MyCardsPage {
           return item;
         }
       });
+      this.storage.set(Enums.Locals.CREDIT_CARDS_GEO, JSON.stringify(this.cardsGeo || []))
       await this.paymentProvider.deleteCardConfirm(card, this.menooStore);
       this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
     } catch (e) {
@@ -154,6 +168,7 @@ export class MyCardsPage {
   callAddCardModalGeo() {
     const modal = this.paymentProvider.getAddCardModal(this.menooStore);
     modal.onDidDismiss(() => {
+      this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
       this.getCardsGeo();
     });
     modal.present();
