@@ -176,6 +176,7 @@ export enum Views {
     SEND_CODE = 'SendCodePhonePage',
     MODAL_RECOMMENDED='ModalRecommendedPage',
     ERROR_NETWORK ='ErrorNetworkPage',
+    MY_CARD_PAGE='MyCardsPage'
 
 }
 /**

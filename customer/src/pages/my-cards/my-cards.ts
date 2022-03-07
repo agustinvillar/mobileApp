@@ -7,6 +7,9 @@ import * as Enums from '../../providers/enums';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 import { SwalProvider } from '../../providers/swal/swal';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
+import { MENOO_STORE_ID } from '../../providers/constants';
 
 
 @Component({
@@ -28,7 +31,22 @@ export class MyCardsPage {
    */
    public cardsGeo: Card[] = [];
 
+   /**
+    * Define menoo store
+    */
+   public menooStore: Store;
 
+  /**
+   * init page 
+   * @param navCtrl 
+   * @param navParams 
+   * @param analyticsProvider 
+   * @param swalProvider 
+   * @param loadingProvider 
+   * @param paymentProvider 
+   * @param creditCard 
+   * @param storeProvider 
+   */
   constructor(
     public navCtrl: NavController,
     public navParams: NavParams,
@@ -37,12 +55,17 @@ export class MyCardsPage {
     public loadingProvider: LoadingProvider,
     public paymentProvider: PaymentProvider,
     public creditCard: CreditCardProvider,
+    public storeProvider: StoreProvider
   ) {
+    this.analyticsProvider.trackPage(Enums.Views.MY_CARD_PAGE);
   }
 
   async ionViewDidLoad() {
+    this.loadingProvider.present();
+    this.menooStore = await this.storeProvider.getStoreById(MENOO_STORE_ID);
     await this.getCardsMp();
     await this.getCardsGeo();
+    this.loadingProvider.dismiss();
     this.loadingCards = false;
   }
 
@@ -50,9 +73,7 @@ export class MyCardsPage {
    * get all cards (Mercado pago)
    */
   async getCardsMp() {
-    this.loadingProvider.present();
     this.cardsMp = await this.paymentProvider.getCards();
-    this.loadingProvider.dismiss();
   }
   /**
    * Add new card (Mercado pago)
@@ -97,9 +118,7 @@ export class MyCardsPage {
    * get all cards (GeoPay)
    */
   async getCardsGeo() {
-    this.loadingProvider.present();
-    this.cardsGeo = await this.paymentProvider.getCards();
-    this.loadingProvider.dismiss();
+    this.cardsGeo = await this.paymentProvider.getCards(this.menooStore);
   }
   /**
    * Add new card (GeoPay)
@@ -119,12 +138,11 @@ export class MyCardsPage {
           return item;
         }
       });
-      await this.paymentProvider.deleteCardConfirm(card);
+      await this.paymentProvider.deleteCardConfirm(card, this.menooStore);
       this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
     } catch (e) {
       this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);
     }
-
   }
 
   /**
@@ -132,7 +150,7 @@ export class MyCardsPage {
    * @returns 
    */
   callAddCardModalGeo() {
-    const modal = this.paymentProvider.getAddCardModal();
+    const modal = this.paymentProvider.getAddCardModal(this.menooStore);
     modal.onDidDismiss(() => {
       this.getCardsGeo();
     });

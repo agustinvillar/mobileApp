@@ -156,3 +156,7 @@ export const EXCLUDE_IMG = [
 ]
 
 export const EMPTY = /\s/;
+
+
+
+export const MENOO_STORE_ID = BUILD_TYPE =='TESTING' ? 'diw04L9WWobTOk7WUCuN':'zX08O1yujkMLa4e3ghXb';
