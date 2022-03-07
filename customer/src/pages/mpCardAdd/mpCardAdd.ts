@@ -276,6 +276,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         }, 4000);
       }).catch(e => {
         this.storage.clearItem(Locals.ADD_CARD);
+        this.storage.clearItem(Locals.CREDIT_CARDS_MP);
         this.analyticsProvider.logEvent(LogEvents.ERROR_ADD_CREDIT_CARD_MP);
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -301,6 +302,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         window.addEventListener('message', this.eventListener);
       }).catch(() => {
         this.storage.clearItem(Locals.ADD_CARD);
+        this.storage.clearItem(Locals.CREDIT_CARDS_MP);
         this.dispose();
         this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
       });      

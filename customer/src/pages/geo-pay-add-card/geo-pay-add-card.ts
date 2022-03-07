@@ -64,6 +64,7 @@ export class GeoPayAddCardPage extends AddCardPage {
       });
     }).catch(() => {
       this.storage.clearItem(Locals.ADD_CARD);
+      this.storage.clearItem(Locals.CREDIT_CARDS_GEO);
       this.analyticsProvider.logEvent(LogEvents.ERROR_GET_CARDS_GEOPAY);
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
       this.dispose();
