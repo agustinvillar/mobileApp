@@ -7,9 +7,8 @@ import * as Enums from '../../providers/enums';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 import { SwalProvider } from '../../providers/swal/swal';
-import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
-import { MENOO_STORE_ID } from '../../providers/constants';
+import { MENOO_MERCHANT_ID } from '../../providers/constants';
 
 
 @Component({
@@ -34,7 +33,10 @@ export class MyCardsPage {
    /**
     * Define menoo store
     */
-   public menooStore: Store;
+   public menooStore = {
+    "paymentProvider": 2,
+    "merchantId": MENOO_MERCHANT_ID,
+   };
 
   /**
    * init page 
@@ -62,7 +64,6 @@ export class MyCardsPage {
 
   async ionViewDidLoad() {
     this.loadingProvider.present();
-    this.menooStore = await this.storeProvider.getStoreById(MENOO_STORE_ID);
     await this.getCardsMp();
     await this.getCardsGeo();
     this.loadingProvider.dismiss();
@@ -118,6 +119,7 @@ export class MyCardsPage {
    * get all cards (GeoPay)
    */
   async getCardsGeo() {
+    console.log(this.menooStore);
     this.cardsGeo = await this.paymentProvider.getCards(this.menooStore);
   }
   /**
@@ -154,7 +156,7 @@ export class MyCardsPage {
     modal.onDidDismiss(() => {
       this.getCardsGeo();
     });
-    return modal.present();
+    modal.present();
   }
 
 
