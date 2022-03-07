@@ -694,9 +694,11 @@ export class PayTACheckoutPage {
     async callAddCardModal() {
         const modal = this.paymentProvider.getAddCardModal(this.store);
         modal.onDidDismiss(() => {
+            this.loadingProvider.present();
             this.paymentProvider.getCards(this.store).then((cards) => {
                 this.cards = cards || [];
                 this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
+                this.loadingProvider.dismiss();
             });
             this.selectedCard = undefined;
             this.paymentProvider.setCards(this.cards, this.store);

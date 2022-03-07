@@ -118,7 +118,10 @@ export class MyCardsPage {
     const modal = this.paymentProvider.getAddCardModal();
     modal.onDidDismiss(() => {
       this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
-      this.getCardsMp();
+      this.loadingProvider.present();
+      this.getCardsMp().then(() => {
+        this.loadingProvider.dismiss();
+      });
     });
     return modal.present();
   }
@@ -165,11 +168,14 @@ export class MyCardsPage {
    * Mostrar Modal GeoPay
    * @returns 
    */
-  callAddCardModalGeo() {
+  async callAddCardModalGeo() {
     const modal = this.paymentProvider.getAddCardModal(this.menooStore);
     modal.onDidDismiss(() => {
       this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
-      this.getCardsGeo();
+      this.loadingProvider.present();
+      this.getCardsGeo().then(() => {
+        this.loadingProvider.dismiss();
+      });
     });
     modal.present();
   }
