@@ -694,17 +694,20 @@ export class PayTACheckoutPage {
     async callAddCardModal() {
         const modal = this.paymentProvider.getAddCardModal(this.store);
         modal.onDidDismiss(() => {
-            this.loadingProvider.present();
-            this.paymentProvider.getCards(this.store).then((cards) => {
-                this.cards = cards || [];
-                this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
-                this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
-                this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
-                this.loadingProvider.dismiss();
-            });
-            this.selectedCard = undefined;
-            this.paymentProvider.setCards(this.cards, this.store);
-            this.commonCodeProvider.buttonClickedFalse();
+            if (this.storage.get(Enums.Locals.ADD_CARD)) {
+                this.loadingProvider.present();
+                this.paymentProvider.getCards(this.store).then((cards) => {
+                    this.cards = cards || [];
+                    this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
+                    this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
+                    this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
+                    this.loadingProvider.dismiss();
+                    this.storage.clearItem(Enums.Locals.ADD_CARD)
+                });
+                this.selectedCard = undefined;
+                this.paymentProvider.setCards(this.cards, this.store);
+                this.commonCodeProvider.buttonClickedFalse();
+            }
         });
         modal.present();
     }

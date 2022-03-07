@@ -10,6 +10,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { StoreProvider } from '../../providers/store/store';
 import { MENOO_MERCHANT_ID } from '../../providers/constants';
 import { StorageProvider } from '../../providers/storage/storage';
+import { CREDIT_CARD_SAVE } from '../../providers/messages';
 
 
 @Component({
@@ -82,6 +83,7 @@ export class MyCardsPage {
       this.cardsMp = await this.paymentProvider.getCards();
       this.storage.set(Enums.Locals.CREDIT_CARDS_MP, JSON.stringify(this.cardsMp || []))
     }
+    this.cardsMp;
   }
   /**
    * Add new card (Mercado pago)
@@ -117,11 +119,15 @@ export class MyCardsPage {
   callAddCardModalMp() {
     const modal = this.paymentProvider.getAddCardModal();
     modal.onDidDismiss(() => {
-      this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
-      this.loadingProvider.present();
-      this.getCardsMp().then(() => {
-        this.loadingProvider.dismiss();
-      });
+      if (this.storage.get(Enums.Locals.ADD_CARD)) {
+        this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
+        this.loadingProvider.present();
+        this.getCardsMp().then(() => {
+          this.swalProvider.showInfo(CREDIT_CARD_SAVE, 'success');
+          this.loadingProvider.dismiss();
+          this.storage.clearItem(Enums.Locals.ADD_CARD)
+        });
+      }
     });
     return modal.present();
   }
@@ -137,6 +143,7 @@ export class MyCardsPage {
       this.cardsGeo = await this.paymentProvider.getCards(this.menooStore);
       this.storage.set(Enums.Locals.CREDIT_CARDS_GEO, JSON.stringify(this.cardsGeo || []))
     }
+    return this.cardsGeo;
   }
   /**
    * Add new card (GeoPay)
@@ -171,11 +178,15 @@ export class MyCardsPage {
   async callAddCardModalGeo() {
     const modal = this.paymentProvider.getAddCardModal(this.menooStore);
     modal.onDidDismiss(() => {
-      this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
-      this.loadingProvider.present();
-      this.getCardsGeo().then(() => {
-        this.loadingProvider.dismiss();
-      });
+      if (this.storage.get(Enums.Locals.ADD_CARD)) {
+        this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
+        this.loadingProvider.present();
+        this.getCardsGeo().then(() => {
+          this.swalProvider.showInfo(CREDIT_CARD_SAVE, 'success');
+          this.loadingProvider.dismiss();
+          this.storage.clearItem(Enums.Locals.ADD_CARD)
+        });
+      }
     });
     modal.present();
   }

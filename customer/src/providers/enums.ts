@@ -324,6 +324,7 @@ export enum Locals {
     CREDIT_CARDS_MP = 'card_credits_MP',
     CREDIT_CARDS_GEO = 'card_credits_GEO',
     SWAL_CUTLERY = 'swal_charge_cutlery',
+    ADD_CARD='add_card',
     IMAGES='images'
 }
 /**
