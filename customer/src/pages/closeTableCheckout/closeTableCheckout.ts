@@ -1029,6 +1029,8 @@ export class CloseTableCheckoutPage {
             this.loadingProvider.present();
             this.paymentProvider.getCards(this.store).then((cards) => {
                 this.cards = cards || [];
+                this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
+                this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
                 this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
                 this.loadingProvider.dismiss();
             });
