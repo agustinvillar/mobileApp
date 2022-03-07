@@ -341,8 +341,6 @@ export class TableOpeningLandingPage {
     }
     async presentNoConsumptionSwal() {
         this.closeTableWithOutOrders();
-
-        this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_CLOSED, this.tableOpened.tableFamilyId, null);
     }
     presentCloseTableConfirmation() {
         let toast = this.toastCtrl.create({
@@ -389,6 +387,9 @@ export class TableOpeningLandingPage {
             this.tableOpeningFamily.storeId
         );
         this.tableProvider.closedTablePush(this.tableOpened, true);
+
+        this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_CLOSED, this.tableOpened.tableFamilyId, null);
+        
         if (this.srIntegrationProvider.isSRStore(this.store)) {
             this.srIntegrationProvider.closeTable(
                 this.store,
