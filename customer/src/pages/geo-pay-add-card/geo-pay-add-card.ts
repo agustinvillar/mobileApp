@@ -8,7 +8,7 @@ import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
 import { Store } from '../../models/store';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
-import { ERROR_TRY_AGAIN, ERROR_CARD_ADD } from '../../providers/errors';
+import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { Locals, LogEvents, Views } from '../../providers/enums';
 import { StorageProvider } from '../../providers/storage/storage';
@@ -51,10 +51,6 @@ export class GeoPayAddCardPage extends AddCardPage {
 
         this.geopay.listenAddCardReference(code).subscribe(doc => {
           if (doc.status != undefined) {
-
-            if (doc.status !== true) {
-              this.swalProvider.showInfo(ERROR_CARD_ADD, 'error');
-            }
             this.storage.set(Locals.ADD_CARD, 1);
             subExit.unsubscribe();
             browser.close();
