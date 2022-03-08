@@ -31,7 +31,7 @@ page-my-cards {
         line-height: normal;
         margin-left: 1vw;
     }
-    .text-small{
+    .text-small {
         font-family: 'Poppins-Regular';
         font-size: 10.5px!important;
         color: color($colors, grayFour);
@@ -83,21 +83,25 @@ page-my-cards {
         margin: 0px;
         padding: 0px;
     }
-    .loader{
-        .col{
+    .loader {
+        .col {
             font-family: 'Poppins-Regular';
             font-size: 14px!important;
             color: color($colors, grayFour);
             margin-bottom: 30px;
         }
     }
-    .not-result{
+    .not-result {
         padding: 4vw 0px;
-    text-align: center;
-    color: #656565;
-    font-family: 'Poppins-Regular';
+        text-align: center;
+        color: #656565;
+        font-family: 'Poppins-Regular';
     }
-    .mtop{
+    .mtop {
         margin-top: 4vw;
+    }
+    .item-md ion-avatar ion-img,
+    .item-md ion-avatar img {
+        border-radius: 0px!important;
     }
 }

@@ -37,7 +37,8 @@ page-payTACheckout {
     .card {
         border-radius: 0px!important;
     }
-    .item-md, .item-ios {
+    .item-md,
+    .item-ios {
         padding: 0px !important;
         background-color: transparent!important;
         border-radius: 0px !important;
@@ -120,7 +121,7 @@ page-payTACheckout {
         overflow: hidden;
         height: auto;
         word-wrap: break-word;
-        color: color($colors,tertiaryGray);
+        color: color($colors, tertiaryGray);
     }
     .quantity {
         font-family: 'Poppins-Regular';
@@ -151,7 +152,7 @@ page-payTACheckout {
         letter-spacing: 0px;
         text-align: right;
         margin-right: 4px;
-        color: color($colors,tertiaryGray);
+        color: color($colors, tertiaryGray);
         text-decoration: line-through;
     }
     .p-left {
@@ -174,7 +175,7 @@ page-payTACheckout {
         padding-bottom: 6px!important;
     }
     .btop {
-        border-top: 1.5px solid color($colors,primaryWhite)!important
+        border-top: 1.5px solid color($colors, primaryWhite)!important
     }
     .detail ion-icon {
         display: inline-block;
@@ -263,7 +264,7 @@ page-payTACheckout {
         margin-right: 0px;
         color: color($colors, primary);
     }
-    .m10{
+    .m10 {
         margin-left: 10px!important;
     }
     .w44 {
@@ -272,7 +273,7 @@ page-payTACheckout {
     .w55 {
         width: 102%;
     }
-    .text-small{
+    .text-small {
         font-family: 'Poppins-Regular';
         font-size: 10.5px!important;
         color: color($colors, grayFour);
@@ -281,11 +282,11 @@ page-payTACheckout {
         margin-bottom: 0px;
         line-height: normal;
     }
-    .m-3{
+    .m-3 {
         margin-right: 3.5vw !important;
         margin-left: 0px!important;
     }
-    .fixed{
+    .fixed {
         z-index: 9999!important;
     }
     .btn-tip {
@@ -308,14 +309,18 @@ page-payTACheckout {
     .segment-ios .segment-button.segment-activated {
         border: 1.5px solid color($colors, primary)!important;
         background-color: color($colors, primary)!important;
-        color: color($colors,white)!important;
+        color: color($colors, white)!important;
     }
-    .div-input-tip{
+    .div-input-tip {
         margin-top: -5vw;
         padding-bottom: 0px;
         margin-bottom: 0px;
         .text-input {
             margin-bottom: 0px!important;
         }
+    }
+    .item-md ion-avatar ion-img,
+    .item-md ion-avatar img {
+        border-radius: 0px!important;
     }
 }
