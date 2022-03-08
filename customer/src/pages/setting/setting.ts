@@ -312,6 +312,8 @@ export class SettingPage {
     this.loadingProvider.present();
     this.userProvider.logout();
     this.storage.clearItem(Locals.CREDIT_CARDS);
+    this.storage.clearItem(Locals.CREDIT_CARDS_MP);
+    this.storage.clearItem(Locals.CREDIT_CARDS_GEO);
     this.events.publish('user:logout');
   }
 
