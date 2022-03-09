@@ -1,6 +1,6 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 //VERSIONS CHANGES
 export const APP_VERSION = '1.8.1';
@@ -155,3 +155,5 @@ export const EXCLUDE_IMG = [
 ]
 
 export const EMPTY = /\s/;
+
+export const TIME_ZONE='America/Montevideo';
