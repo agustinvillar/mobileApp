@@ -1,8 +1,8 @@
-import { DiscountType } from './../../providers/API/model/PaymentForEmail';
-import { API_URL } from './../../providers/constants';
-import { PaymentType, PaymentOrderType } from './../../providers/enums';
-import { Card } from './../../models/card';
-import { LoadingProvider } from './../../providers/loading/loading';
+import { DiscountType } from '../../providers/API/model/PaymentForEmail';
+import { API_URL, TIME_ZONE } from '../../providers/constants';
+import { PaymentType, PaymentOrderType } from '../../providers/enums';
+import { Card } from '../../models/card';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import {
     NavController,
@@ -31,6 +31,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import moment from 'moment';
+import 'moment-timezone';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
@@ -54,7 +55,7 @@ import { PricesProvider } from '../../providers/prices/prices';
 import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 import { UserCreditsProvider } from '../../providers/userCredits/userCredits';
 import { StorageProvider } from '../../providers/storage/storage';
-import { DEFAULT_TIP } from './../../providers/constants';
+import { DEFAULT_TIP } from '../../providers/constants';
 
 
 @Component({
@@ -109,7 +110,7 @@ export class PayTACheckoutPage {
     alreadyAskedForNumber?: boolean;
     cardsSub: Subscription;
     public loadingCards: boolean = true;
-
+    public date = moment().tz(TIME_ZONE).format('YYYY-MM-DD');
     tabTip: string = '0';
     tiposPropina = Enums.tipType;
     propina: any;
@@ -174,7 +175,7 @@ export class PayTACheckoutPage {
                 this.bookingDate = moment(
                     booking.bookingDate,
                     'YYYY-MM-DD HH:mm'
-                ).toString();
+                ).tz(TIME_ZONE).toString();
                 this.generateHourValues(this.orderHour);
                 this.calculateTotalToPay();
                 this.bookingSubscription =
@@ -193,20 +194,7 @@ export class PayTACheckoutPage {
                     });
             });
         } else {
-            if (this.immediateTA) {
-                this.orderHour = moment().add(1, 'minutes').format('HH:mm');
-            } else {
-                this.orderHour = '';
-                this.orderHour = Number(this.store.takeAwayMargin) ?
-                    moment()
-                        .add(Number(this.store.takeAwayMargin), 'minutes')
-                        .format('HH:mm') :
-                    moment().add(30, 'minutes').format('HH:mm');
-                this.orderHour = moment(this.orderHour, 'HH:mm')
-                    .add(1, 'minutes')
-                    .format('HH:mm');
-                this.generateHourValues(this.orderHour);
-            }
+            this.setTakeAwayHour();
         }
         this.subscription = this.storeProvider.storesSubject.subscribe((res) => {
             let restoExist = res.find((sto) => {
@@ -244,6 +232,33 @@ export class PayTACheckoutPage {
     async getCards() {
         this.cards = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS));
         this.loadingCards = false;
+    }
+
+    setTakeAwayHour() {
+        if (this.immediateTA) {
+            this.orderHour = moment().tz(TIME_ZONE).add(1, 'minutes').format('HH:mm');
+        } else {
+            this.orderHour = '';
+            this.orderHour = this.getHour();
+            this.generateHourValues(this.orderHour);
+        }
+    }
+
+    recalculateHours() {
+        let validHour = moment().tz(TIME_ZONE).add(1, 'minutes').format('HH:mm');
+        if (!this.immediateTA) {
+            validHour = this.getHour();
+        }
+        if (moment(`${this.date} ${this.orderHour}`).tz(TIME_ZONE).unix() < moment(`${this.date} ${validHour}`).tz(TIME_ZONE).unix()) {
+            this.setTakeAwayHour();
+        }
+    }
+
+    getHour() {
+        let Hour = Number(this.store.takeAwayMargin) ? moment().tz(TIME_ZONE).add(Number(this.store.takeAwayMargin), 'minutes').format('HH:mm') :
+            moment().tz(TIME_ZONE).add(30, 'minutes').format('HH:mm');
+        return moment(Hour, 'HH:mm').add(1, 'minutes').format('HH:mm');
+
     }
     generateFingerPrint() {
         this.fingerPrintSessionId = Date.now() + '';
@@ -555,6 +570,7 @@ export class PayTACheckoutPage {
                     return this.swalProvider.showInfo(error.ERROR_SELECT_CARD, 'error');
                 }
             }
+            this.recalculateHours();
             const checkTime = await this.checkTime();
             this.isBooking ?
                 this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PREORDER) :
@@ -755,7 +771,7 @@ export class PayTACheckoutPage {
     generateHourValues(startTime) {
         let getHourNum = Number(startTime.split(':')[0]);
         this.hourValues = [];
-        let i = moment().day();
+        let i = moment().tz(TIME_ZONE).day();
         let date = this.store.daysSchedule[i];
         let closes = this.CONSTANT_MIDNIGHT;
         if (date.secondShift && date.secondCloses) {

@@ -315,7 +315,7 @@ export class BookingCreationPage {
               hourStart = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm');
               hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes');
               if (this.storeProvider.checkIfItFits(intervalToCheck, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
-                if(int.hour.split(":")[1] == this.store.stay){
+                if(int.hour.split(":")[1] == (this.store.stay >=60 ? '00' : this.store.stay)){
                 this.bookingHours.push(int.hour);
                }
               }

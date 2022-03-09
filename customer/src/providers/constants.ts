@@ -157,6 +157,5 @@ export const EXCLUDE_IMG = [
 
 export const EMPTY = /\s/;
 
-
-
 export const MENOO_MERCHANT_ID = BUILD_TYPE =='TESTING' ? 'MENOO_REST1_TEST':'MENOO_COMISIONES';
+export const TIME_ZONE='America/Montevideo';
