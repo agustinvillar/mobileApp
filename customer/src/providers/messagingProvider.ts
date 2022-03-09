@@ -5,6 +5,9 @@ import { UserProvider } from './user/user';
 import { GeneralProvider } from './API/general/general';
 import { User } from '../models/user';
 import { MENOO_SOUND } from './constants';
+import { AnalyticsProvider } from './analytics/analytics';
+import { LogEvents } from './enums';
+import { TITLE_ORDER_CANCEL } from './messages';
 
 @Injectable()
 export class MessagingProvider {
@@ -29,7 +32,8 @@ export class MessagingProvider {
         public logProvider: LogProvider,
         public userProvider: UserProvider,
         public toastCtrl: ToastController,
-        public generalProvider: GeneralProvider) {
+        public generalProvider: GeneralProvider,
+        public analyticsProvider: AnalyticsProvider) {
         this.platform.ready().then(() => {
             this.firebase = (<any>window).FirebasePlugin;
         });
@@ -76,6 +80,9 @@ export class MessagingProvider {
     subscribeToPushNotifications() {
         this.firebase.onMessageReceived((response) => {
             this.playSpeechSound(MENOO_SOUND);
+            if(response.title == TITLE_ORDER_CANCEL){
+                this.analyticsProvider.logEvent(LogEvents.PUSH_CANCEL);
+            }
             let toast = this.toastCtrl.create({
                 message: response.body,
                 duration: 3000,

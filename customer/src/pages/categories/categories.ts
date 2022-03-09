@@ -373,7 +373,10 @@ export class CategoriesPage {
   viewItem(item) {
       this.loadingProvider.present();
       if (this.auxSubscription) this.auxSubscription.unsubscribe();
-      this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_PRODUCT);
+      this.analyticsProvider.logEvent(
+          this.isTakeAway ? Enums.LogEvents.SELECT_PRODUCT_TA :
+              Enums.LogEvents.SELECT_PRODUCT
+      );
       this.nav.push(ItemPage, {
           item: item,
           store: this.store,

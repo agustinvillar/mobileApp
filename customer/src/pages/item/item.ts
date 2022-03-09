@@ -69,12 +69,6 @@ export class ItemPage {
     public photoViewer: PhotoViewer,
     private analyticsProvider: AnalyticsProvider
   ) {
-    this.platform.registerBackButtonAction(() => {
-      if (this.nav.canGoBack()) {
-        this.nav.pop();
-      }
-    });
-
 
     this.store = this.navParams.get('store');
     this.item = this.navParams.get('item');
@@ -84,6 +78,15 @@ export class ItemPage {
     this.marketPlace = this.navParams.get('market');
     this.isTable = this.navParams.get('tableOpeningFamily');
     this.isTakeAway = this.navParams.get('isTakeAway');
+
+
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.BACK_TA : Enums.LogEvents.BACK);
+        this.nav.pop();
+      }
+    });
+
 
     this.recommendedOptions['isTA'] = this.isTakeAway;
     this.hasImage = this.itemProvider.hasImage(this.item);
@@ -181,7 +184,7 @@ export class ItemPage {
         false,
         'swal-auto-width'
       );
-      this.analyticsProvider.logEvent(Enums.LogEvents.ADD_DISH);
+      this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.ADD_DISH_TA : Enums.LogEvents.ADD_DISH);
       this.goToCart();
     } catch (error) {
       this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_ITEM);

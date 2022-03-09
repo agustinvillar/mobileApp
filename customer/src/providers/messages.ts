@@ -57,3 +57,5 @@ export const TITLE_MODAL_RECOMMENDED='¿Qué servicio te ofrecemos?';
 
 
 export const LOADING_LOCAL='Cargando Locales...';
+
+export const TITLE_ORDER_CANCEL ='Su orden fue cancelada';

@@ -393,6 +393,7 @@ export class PayTACheckoutPage {
         if (ev) {
             this.platform.registerBackButtonAction(() => {
                 if (this.nav.canGoBack()) {
+                    this.analyticsProvider.logEvent(Enums.LogEvents.BACK_TA);
                     this.nav.pop();
                 }
             });
@@ -633,7 +634,7 @@ export class PayTACheckoutPage {
             this.calculateTotalToPay();
             if (this.selectedCard) this.selectCreditCard();
             this.loadingProvider.dismiss();
-            this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_TA);
         } catch (error) {
             this.loadingProvider.dismiss();
             this.swalProvider.showInfo(error, 'error');
@@ -649,7 +650,7 @@ export class PayTACheckoutPage {
             this.calculateTotalToPay();
             if (this.selectedCard) this.selectCreditCard();
             this.loadingProvider.dismiss();
-            this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_CREDIT);
+            this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_CREDIT_TA);
         } catch (error) {
             this.loadingProvider.dismiss();
             this.swalProvider.showInfo(error, 'error');
@@ -680,9 +681,9 @@ export class PayTACheckoutPage {
             this.calculateTotalToPay();
             if (this.selectedCard) this.selectCreditCard();
             this.loadingProvider.dismiss();
-            this.analyticsProvider.logEvent(Enums.LogEvents.ADD_COUPON);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ADD_COUPON_TA);
         } catch (error) {
-            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_COUPON);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_COUPON_TA);
             this.loadingProvider.dismiss();
             this.swalProvider.showInfo(error, 'error');
         }
@@ -697,9 +698,9 @@ export class PayTACheckoutPage {
             this.calculateTotalToPay();
             if (this.selectedCard) this.selectCreditCard();
             this.loadingProvider.dismiss();
-            this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_COUPON);
+            this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_COUPON_TA);
         } catch (error) {
-            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_REMOVE_COUPON);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_REMOVE_COUPON_TA);
             this.loadingProvider.dismiss();
             this.swalProvider.showInfo(error, 'error');
         }
@@ -721,7 +722,7 @@ export class PayTACheckoutPage {
         modal.present();
     }
     async addCard() {
-        this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD);
+        this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD_TA);
         if (!this.cards || !this.cards.length) {
             await this.swalProvider.showCardAddInfo();
         }
@@ -810,15 +811,16 @@ export class PayTACheckoutPage {
         });
         try {
             this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
-            this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD_TA);
             await this.paymentProvider.deleteCardConfirm(card, this.store);
         } catch (e) {
-            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD_TA);
         }
         this.loadingProvider.dismiss();
     }
     async selectCreditCard() {
         try {
+            this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_CREDIT_CARD_TA);
             this.loadingProvider.present();
             this.loadingDiscounts = true;
             this.discounts = await this.paymentProvider.getDiscounts(
@@ -828,7 +830,7 @@ export class PayTACheckoutPage {
             );
 
         } catch (error) {
-            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_GET_DISCOUNTS);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_GET_DISCOUNTS_TA);
             const errorLog: ErrorLog = {
                 error: JSON.stringify(error),
                 userId: this.user.email,
@@ -871,7 +873,7 @@ export class PayTACheckoutPage {
                 takeAwayOpening: this.takeAwayOpening,
             });
         } catch (e) {
-            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CHECK_USED_COUPON);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_CHECK_USED_COUPON_TA);
             this.logError('checkCouponUse', e);
             this.takeAwayOpening.offerCupon = null;
             return this.calculateTotalToPay();
@@ -887,7 +889,7 @@ export class PayTACheckoutPage {
                 takeAwayOpening: this.takeAwayOpening,
             });
         } catch (e) {
-            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_REVERT_USED_COUPON);
+            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_REVERT_USED_COUPON_TA);
             this.logError('revertUsedCoupon', e);
         }
     }

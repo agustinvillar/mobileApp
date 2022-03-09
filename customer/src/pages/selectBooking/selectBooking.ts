@@ -164,6 +164,7 @@ export class SelectBookingPage {
   }
 
   confirmBookingOrStay(store, booking) {
+    this.analyticsProvider.logEvent(Enums.LogEvents.OPEN_TABLE);
     this.nav.push(ModalJoinTablePage, { storeId: store.id, booking: booking });
   }
 

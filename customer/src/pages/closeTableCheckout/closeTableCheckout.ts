@@ -965,6 +965,17 @@ export class CloseTableCheckoutPage {
      */
     showPaymentSuccess() {
         this.events.publish('closeCashSwal');
+       
+        if (this.payMethod == Enums.PaymentType.EFECTIVO) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.CLOSED_CASH);
+        }
+        if (this.payMethod == Enums.PaymentType.POS) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.CLOSED_POS);
+        }
+        if (this.payMethod == Enums.PaymentType.TARJETA) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.CLOSED_ONLINE);
+        }
+
         this.nav.setRoot(PaymentResultPage, {
             paymentAccepted: true,
             cash: this.payMethod !== this.payMethods.TARJETA,
@@ -1064,6 +1075,7 @@ export class CloseTableCheckoutPage {
         this.onChangePaymentMethod();
     }
     selectCreditCard() {
+        this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_CREDIT_CARD);
         this.payMethod = PaymentType.TARJETA;
         this.onChangePaymentMethod();
     }

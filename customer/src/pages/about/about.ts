@@ -315,9 +315,12 @@ export class AboutPage {
       );
       this.platform.registerBackButtonAction(() => {
           let view = this.nav.getActive();
-          if (view.component.name == 'AboutPage') {
+          if (view.component.name == Views.ABOUT) {
               if (this.navCtrl.canGoBack()) {
-                  this.cart.total>0 ? this.confirmLeaving() : this.nav.pop();
+                  if (this.navigation === 2) {
+                      this.analyticsProvider.logEvent(LogEvents.BACK_TA);
+                  }
+                  this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
               } else {
                   this.nav.setRoot(HomePage);
               }
@@ -747,7 +750,12 @@ export class AboutPage {
               });
           this.loadingProvider.present();
           if (this.auxSubscription) this.auxSubscription.unsubscribe();
-          this.analyticsProvider.logEvent(LogEvents.SELECT_PRODUCT);
+          
+          this.analyticsProvider.logEvent(
+              this.navigation == 2 ? LogEvents.SELECT_PRODUCT_TA :
+                  LogEvents.SELECT_PRODUCT
+          );
+          
           this.nav.push(ItemPage, {
               item: item,
               store: this.store,

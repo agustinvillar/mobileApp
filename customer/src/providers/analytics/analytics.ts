@@ -23,7 +23,7 @@ export class AnalyticsProvider {
      * @param action 
      */
     logEvent(action) {
-        if (this.platform.is('cordova') && BUILD_TYPE=='PRODUCTION') {
+        if (this.platform.is('cordova')) {
             this.firebase.logEvent(action, {
                 content_type: "page_view",
                 item_id: this.getCurrentComponent()
@@ -35,7 +35,7 @@ export class AnalyticsProvider {
      * @param page 
      */
     trackPage(page: string = '') {
-        if (this.platform.is('cordova') && BUILD_TYPE=='PRODUCTION') {
+        if (this.platform.is('cordova')) {
                 this.firebase.setScreenName(page)
         }
     }

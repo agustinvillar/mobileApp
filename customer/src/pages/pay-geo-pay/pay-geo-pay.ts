@@ -51,6 +51,12 @@ export class PayGeoPayPage extends PayPage {
   }
   async checkout() {
       try {
+        
+          this.analyticsProvider.logEvent(LogEvents.PAY);
+          if (this.card.RequiresCVV) {
+              this.analyticsProvider.logEvent(LogEvents.ENTER_CVV);
+          }
+
           this.processing = true;
           this.geopay
               .pay(
