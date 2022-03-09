@@ -107,6 +107,7 @@ export class TableOpeningLandingPage {
         this.analyticsProvider.trackPage(Enums.Views.TABLE_OPENING);
     }
     async ionViewWillEnter() {
+        this.menuCtrl.swipeEnable(false);
         this.platform.registerBackButtonAction(() => {
             if (this.nav.canGoBack()) {
                 this.nav.pop();

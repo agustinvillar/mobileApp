@@ -11,6 +11,7 @@ import {
     Platform,
     Select,
     Modal,
+    MenuController,
     Events,
 } from 'ionic-angular';
 import { HomePage } from '../home/home';
@@ -131,6 +132,7 @@ export class CloseTableCheckoutPage {
         public userProvider: UserProvider,
         public tableProvider: TableProvider,
         public cartProvider: CartProvider,
+        public menuCtrl: MenuController,
         public toastCtrl: ToastController,
         public modalCtrl: ModalController,
         public orderProvider: OrderProvider,
@@ -163,6 +165,7 @@ export class CloseTableCheckoutPage {
         this.analyticsProvider.trackPage(Enums.Views.CHECKOUT_TABLE);
     }
     async ionViewDidEnter() {
+        this.menuCtrl.swipeEnable(false);
         this.canLeave = false;
         await this.loadingProvider.present();
         let storeId;
