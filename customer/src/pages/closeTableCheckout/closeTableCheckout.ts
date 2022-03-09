@@ -68,7 +68,7 @@ import { DEFAULT_TIP } from '../../providers/constants';
 })
 export class CloseTableCheckoutPage {
     readonly DEFAULT_TIP: number = DEFAULT_TIP;
-    
+
     get paymentProviderEnum() {
         return PAYMENT_PROVIDER;
     }
@@ -109,7 +109,7 @@ export class CloseTableCheckoutPage {
     allOtherOrders: Array<Order>;
     surcharge: number;
     surchargeEnabled: boolean;
-    payAllOrders ? : Array<Order>= [];
+    payAllOrders?: Array<Order> = [];
     canPayForAll: boolean = false;
     prevFamily: TableOpeningFamily;
     totalToPay: number = 0;
@@ -214,7 +214,7 @@ export class CloseTableCheckoutPage {
                         if (
                             this.store &&
                             this.store.cutlery &&
-                            this.store.culteryPrice>0
+                            this.store.culteryPrice > 0
                         ) {
                             this.culteryPrice = Number(this.store.culteryPrice);
                             this.tableFamily.culteryPricePerHead = this.culteryPrice;
@@ -374,8 +374,8 @@ export class CloseTableCheckoutPage {
         for (let to of this.tableFamily.tableOpenings) {
             if (to.id != this.tableOpening.id)
                 this.canPayForAll =
-                this.canPayForAll ||
-                (!to.closed && !to.confirmationCash && !to.isPayingFlow);
+                    this.canPayForAll ||
+                    (!to.closed && !to.confirmationCash && !to.isPayingFlow);
         }
         if (this.tableOpening.payingForAll && !this.canPayForAll) {
             this.tableProvider.transactionPayAll(this.tableOpening, false);
@@ -444,8 +444,8 @@ export class CloseTableCheckoutPage {
             await this.paymentFlowStart();
             let paymentId;
             if ((this.tableOpening.offerCupon ||
-                    this.tableOpening.discountByCreditAmount) &&
-                this.tableOpening.discountAmmount>0) {
+                this.tableOpening.discountByCreditAmount) &&
+                this.tableOpening.discountAmmount > 0) {
                 if (this.tableOpening.discountByCouponAmount) {
                     paymentId = await this.paymentProvider.payWithCoupon({
                         storeId: this.store.id,
@@ -500,17 +500,17 @@ export class CloseTableCheckoutPage {
         await this.paymentFlowStart();
         this.analyticsProvider.logEvent(Enums.LogEvents.FINISH_PAYMENT_CARD_TABLE);
         const modal = this.paymentProvider.getPaymentModal({
-                amount: this.payAmount(),
-                type: PaymentOrderType.TABLE_OPENING,
-                entityId: this.tableOpening.id,
-                store: this.store,
-                card: this.selectedCard,
-                service: this.tableOpening.propina,
-                fingerPrint: this.fingerPrintSessionId,
-                offerCupons: this.paymentCoupons,
-                discountCreditAmount: 0,
-                discountAmount: this.getTotalDiscountOrder(),
-            },
+            amount: this.payAmount(),
+            type: PaymentOrderType.TABLE_OPENING,
+            entityId: this.tableOpening.id,
+            store: this.store,
+            card: this.selectedCard,
+            service: this.tableOpening.propina,
+            fingerPrint: this.fingerPrintSessionId,
+            offerCupons: this.paymentCoupons,
+            discountCreditAmount: 0,
+            discountAmount: this.getTotalDiscountOrder(),
+        },
             (paymentId) => {
                 this.loadingProvider.present();
                 this.paymentApproved(paymentId);
@@ -526,7 +526,7 @@ export class CloseTableCheckoutPage {
      * Pay with cash or pos
      * @param isPOS 
      */
-    async payWithCash(isPOS ? : boolean) {
+    async payWithCash(isPOS?: boolean) {
         this.disableBackButton = true;
         this.stopListeningToSubscription();
         await this.tableProvider.transactionConfirmationCash(
@@ -544,8 +544,8 @@ export class CloseTableCheckoutPage {
     async executeCloseTableTransaction(paymentId) {
         this.orderProvider.batchSendPendingToServed(
             this.tableOpening.payingForAll ?
-            this.payAllOrders :
-            this.tableOpening.orders
+                this.payAllOrders :
+                this.tableOpening.orders
         );
         try {
             const tableFamily = await this.tableProvider.transactionCloseTableOpening(
@@ -734,7 +734,7 @@ export class CloseTableCheckoutPage {
                 return false;
             }
             this.loadingProvider.present();
-            if (this.totalToPay>= this.totalAvailableCredit) {
+            if (this.totalToPay >= this.totalAvailableCredit) {
                 this.tableOpening.discountByCreditAmount = this.totalAvailableCredit;
             } else {
                 this.tableOpening.discountByCreditAmount = this.totalToPay;
@@ -954,7 +954,7 @@ export class CloseTableCheckoutPage {
         try {
             this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
             this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD);
-            await this.paymentProvider.deleteCardConfirm(card,this.store);
+            await this.paymentProvider.deleteCardConfirm(card, this.store);
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD);
         }
@@ -1037,13 +1037,20 @@ export class CloseTableCheckoutPage {
     callAddCardModal() {
         const modal = this.paymentProvider.getAddCardModal(this.store);
         modal.onDidDismiss(() => {
-            this.paymentProvider.getCards(this.store).then((cards)=>{
-                this.cards = cards || [];
-                this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
-            });
-            this.selectedCard = undefined;
-            this.paymentProvider.setCards(this.cards, this.store);
-            this.commonCodeProvider.buttonClickedFalse();
+            if (this.storage.get(Enums.Locals.ADD_CARD)) {
+                this.loadingProvider.present();
+                this.paymentProvider.getCards(this.store).then((cards) => {
+                    this.cards = cards || [];
+                    this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
+                    this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
+                    this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
+                    this.loadingProvider.dismiss();
+                    this.storage.clearItem(Enums.Locals.ADD_CARD)
+                });
+                this.selectedCard = undefined;
+                this.paymentProvider.setCards(this.cards, this.store);
+                this.commonCodeProvider.buttonClickedFalse();
+            }
         });
         modal.present();
     }

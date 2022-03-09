@@ -108,6 +108,7 @@ export let phonePattern: RegExp = /^[0-9]+$/;
 export let MOBILE_PAGE_TITLES = {
   HOME_SELECTOR_TITLE: 'Inicio',
   SETTING_TITLE: 'Perfil y ajustes',
+  MY_CREDIT_CARDS: 'Mis Tarjetas',
   SELECT_BOOKING_TITLE: 'Mis Reservas',
   ORDERS_TITLE: 'Historial de órdenes',
   OFFER_TITLE: 'Mis Cupones',
@@ -156,4 +157,5 @@ export const EXCLUDE_IMG = [
 
 export const EMPTY = /\s/;
 
+export const MENOO_MERCHANT_ID = BUILD_TYPE =='TESTING' ? 'MENOO_REST1_TEST':'MENOO_COMISIONES';
 export const TIME_ZONE='America/Montevideo';

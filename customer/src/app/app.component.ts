@@ -103,6 +103,7 @@ import { EMAIL_SUBMIT, NOT_AVAILABLE_MENOO, RESEND_EMAIL, UNVERIFIED_USER, WANT_
 import { LogEvents } from '../providers/enums';
 import { ErrorNetworkPage } from '../pages/error-network/error-network';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
+import { MyCardsPage } from '../pages/my-cards/my-cards';
 
 // end import pages
 
@@ -146,6 +147,12 @@ export class MyApp {
             icon: 'profile_icon.svg',
             count: 0,
             component: SettingPage,
+        },
+        {
+            title: MOBILE_PAGE_TITLES.MY_CREDIT_CARDS,
+            icon: 'icon_tdc.svg',
+            count: 0,
+            component: MyCardsPage,
             role: 'end-group',
         },
         {

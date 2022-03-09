@@ -18,8 +18,9 @@ import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentProvider } from '../../providers/payment/payment';
-import { CREDIT_CARD_ERROR, CREDIT_CARD_SAVE } from '../../providers/messages';
-import { LogEvents, Views } from '../../providers/enums';
+import { CREDIT_CARD_ERROR } from '../../providers/messages';
+import { Locals, LogEvents, Views } from '../../providers/enums';
+import { StorageProvider } from '../../providers/storage/storage';
 declare var Mercadopago: any;
 
 @Component({
@@ -48,7 +49,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   eventListener: EventListener;
 
   constructor(
-    public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
+    public storage: StorageProvider, public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
     public formBuilder: FormBuilder, private swalProvider: SwalProvider, protected viewCtrl: ViewController, public http: HttpClient,
     public mercadoPagoProvider: MercadoPagoProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public platform: Platform, protected analyticsProvider: AnalyticsProvider, private paymentProvider: PaymentProvider
@@ -268,12 +269,14 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     window.removeEventListener('message', this.eventListener);
     if (status == HTTP_RESPONSE_200) {
       this.mercadoPagoProvider.saveCard(response.id).then(() => {
+        this.storage.set(Locals.ADD_CARD, 1);
         const timeout = setTimeout(() => {
           this.finish();
-          this.swalProvider.showInfo(CREDIT_CARD_SAVE, 'success');
           clearTimeout(timeout);
         }, 4000);
       }).catch(e => {
+        this.storage.clearItem(Locals.ADD_CARD);
+        this.storage.clearItem(Locals.CREDIT_CARDS_MP);
         this.analyticsProvider.logEvent(LogEvents.ERROR_ADD_CREDIT_CARD_MP);
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -298,6 +301,8 @@ export class MercadoPagoAddCardPage extends AddCardPage {
         this.eventListener = this.callback.bind(this);
         window.addEventListener('message', this.eventListener);
       }).catch(() => {
+        this.storage.clearItem(Locals.ADD_CARD);
+        this.storage.clearItem(Locals.CREDIT_CARDS_MP);
         this.dispose();
         this.swalProvider.showInfo(CREDIT_CARD_ERROR,'error');
       });      

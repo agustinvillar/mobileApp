@@ -8,9 +8,10 @@ import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
 import { Store } from '../../models/store';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
-import { ERROR_TRY_AGAIN, ERROR_CARD_ADD } from '../../providers/errors';
+import { ERROR_TRY_AGAIN } from '../../providers/errors';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents, Views } from '../../providers/enums';
+import { Locals, LogEvents, Views } from '../../providers/enums';
+import { StorageProvider } from '../../providers/storage/storage';
 
 @Component({
   selector: 'page-geo-pay-add-card',
@@ -20,7 +21,7 @@ export class GeoPayAddCardPage extends AddCardPage {
 
   store: Store;
 
-  constructor(protected navCtrl: NavController, protected navParams: NavParams, protected viewCtrl: ViewController,
+  constructor(public storage: StorageProvider,protected navCtrl: NavController, protected navParams: NavParams, protected viewCtrl: ViewController,
     protected loadingProvider: LoadingProvider, private geopay: GeoPayProvider, private swalProvider: SwalProvider,
     private iab: InAppBrowser, protected analyticsProvider: AnalyticsProvider) {
     super(viewCtrl, loadingProvider, analyticsProvider);
@@ -44,14 +45,13 @@ export class GeoPayAddCardPage extends AddCardPage {
         const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
         const browser = this.iab.create(url, '_blank', options);
         const subExit = browser.on('exit').subscribe(() => { this.finish(); });
-        browser.on('loadstop').subscribe(() => { setTimeout(() => { this.loadingProvider.dismiss(); }, 200); });
+        browser.on('loadstop').subscribe(() => {
+          
+        });
 
         this.geopay.listenAddCardReference(code).subscribe(doc => {
           if (doc.status != undefined) {
-            doc.status === true ?
-              this.swalProvider.showInfo('La tarjeta ha sido agregada correctamente', 'success') :
-              this.swalProvider.showInfo(ERROR_CARD_ADD, 'error');
-            this.loading.dismiss();
+            this.storage.set(Locals.ADD_CARD, 1);
             subExit.unsubscribe();
             browser.close();
             this.finish();
@@ -59,6 +59,8 @@ export class GeoPayAddCardPage extends AddCardPage {
         });
       });
     }).catch(() => {
+      this.storage.clearItem(Locals.ADD_CARD);
+      this.storage.clearItem(Locals.CREDIT_CARDS_GEO);
       this.analyticsProvider.logEvent(LogEvents.ERROR_GET_CARDS_GEOPAY);
       this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
       this.dispose();
