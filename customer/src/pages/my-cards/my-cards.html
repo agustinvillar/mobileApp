@@ -17,14 +17,14 @@
          </p>
       </ion-col>
    </ion-row>
-   <div class="panel-cards" *ngIf="!this.loadingCards">
+   <div class="panel-cards" *ngIf="!loadingCards">
       <div class="w44">
          <h6>Mis Tarjetas</h6>
       </div>
       <div class="w44">
-         <ion-row *ngIf="this.cardsGeo && this.cardsGeo.length > 0" class="list-no-border">
+         <ion-row *ngIf="cardsGeo && cardsGeo.length > 0" class="list-no-border">
             <ion-col class="n-pleft">
-               <div *ngFor="let card of this.cardsGeo">
+               <div *ngFor="let card of cardsGeo">
                   <ion-item>
                      <ion-avatar item-start>
                         <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
@@ -40,7 +40,7 @@
             </ion-col>
          </ion-row>
       </div>
-      <div class="content-margin not-result" *ngIf="this.cardsGeo && this.cardsGeo.length == 0">
+      <div class="content-margin not-result" *ngIf="cardsGeo && cardsGeo.length == 0">
          <ion-row>
             <ion-col>Aún no tienes tarjetas agregadas</ion-col>
          </ion-row>
@@ -56,9 +56,9 @@
          <h6>Tarjetas de Mercado Pago</h6>
       </div>
       <div class="w44">
-         <ion-row *ngIf="this.cardsMp && this.cardsMp.length > 0" class="list-no-border">
+         <ion-row *ngIf="cardsMp && cardsMp.length > 0" class="list-no-border">
             <ion-col class="n-pleft">
-               <div *ngFor="let card of this.cardsMp">
+               <div *ngFor="let card of cardsMp">
                   <ion-item>
                      <ion-avatar item-start>
                         <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
@@ -74,7 +74,7 @@
             </ion-col>
          </ion-row>
       </div>
-      <div class="content-margin not-result" *ngIf="this.cardsMp && this.cardsMp.length == 0">
+      <div class="content-margin not-result" *ngIf="cardsMp && cardsMp.length == 0">
          <ion-row>
             <ion-col>Aún no tienes tarjetas agregadas</ion-col>
          </ion-row>
