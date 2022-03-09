@@ -78,12 +78,12 @@ export class MyCardsPage {
    */
   async getCardsMp() {
     if (this.storage.get(Enums.Locals.CREDIT_CARDS_MP)) {
-      this.cardsMp = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_MP));
+      this.cardsMp = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_MP)) || [];
     } else {
       this.cardsMp = await this.paymentProvider.getCards();
       this.storage.set(Enums.Locals.CREDIT_CARDS_MP, JSON.stringify(this.cardsMp || []))
     }
-    this.cardsMp;
+    return this.cardsMp;
   }
   /**
    * Add new card (Mercado pago)
@@ -138,11 +138,13 @@ export class MyCardsPage {
    */
   async getCardsGeo() {
     if (this.storage.get(Enums.Locals.CREDIT_CARDS_GEO)) {
-      this.cardsGeo = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_GEO));
+      this.cardsGeo = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_GEO)) || [];
     } else {
       this.cardsGeo = await this.paymentProvider.getCards(this.menooStore);
       this.storage.set(Enums.Locals.CREDIT_CARDS_GEO, JSON.stringify(this.cardsGeo || []))
     }
+    console.log(this.cardsGeo);
+
     return this.cardsGeo;
   }
   /**

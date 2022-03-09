@@ -4,6 +4,7 @@ import {
   NavParams,
   Platform,
   Events,
+  MenuController,
   ModalController,
 } from 'ionic-angular';
 import { TableProvider } from '../../providers/table/table';
@@ -103,6 +104,7 @@ export class CategoriesPage {
       public platform: Platform,
       public cartProvider: CartProvider,
       public storeProvider: StoreProvider,
+      public menuCtrl: MenuController,
       public loadingProvider: LoadingProvider,
       private swalProvider: SwalProvider,
       public commonCodeProvider: CommonCodeProvider,
@@ -388,6 +390,7 @@ export class CategoriesPage {
       });
   }
   ionViewDidEnter() {
+    this.menuCtrl.swipeEnable(false);
       this.platform.registerBackButtonAction(() => {
           let view = this.nav.getActive();
           if (view.component.name == 'CategoriesPage') {

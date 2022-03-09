@@ -342,8 +342,7 @@
    </ion-grid>
 </ion-content>
 <ion-footer>
-   <button [disabled]="!this.cards && this.payMethod == this.payMethods.TARJETA && totalToPay>0"
-      (click)="finishTA()" ion-button block>
+   <button  (click)="finishTA()" ion-button block>
       confirmar 
       <span *ngIf="totalToPay > 0" class="button-total">
          ({{ totalToPay | currency:'USD':'symbol':'1.0' }})

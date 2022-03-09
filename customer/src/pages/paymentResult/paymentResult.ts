@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController } from 'ionic-angular';
+import { NavController, ViewController, MenuController } from 'ionic-angular';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
@@ -35,6 +35,7 @@ export class PaymentResultPage {
     private nav: NavController,
     private navParams: NavParams,
     private viewCtrl: ViewController,
+    public menuCtrl: MenuController,
     private tableProvider: TableProvider,
     private userProvider: UserProvider,
     private analyticsProvider: AnalyticsProvider
@@ -79,6 +80,7 @@ export class PaymentResultPage {
   }
 
   goHome() {
+    this.menuCtrl.swipeEnable(false);
     this.analyticsProvider.logEvent(LogEvents.BACK_HOME);
     if (this.table) this.closeTable();
     this.nav.setRoot(LandingPage);
