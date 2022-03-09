@@ -46,6 +46,7 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { StorageProvider } from '../../providers/storage/storage';
+import { PrintProvider } from '../../providers/print/print';
 
 @Component({
   selector: 'page-tableOpeningLanding',
@@ -94,6 +95,7 @@ export class TableOpeningLandingPage {
         public loadingProvider: LoadingProvider,
         public generalProvider: GeneralProvider,
         public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+        private printProvider: PrintProvider,
         public commonCodeProvider: CommonCodeProvider,
         public srIntegrationProvider: SRIntegrationProvider,
         public offerCuponProvider: OfferCuponProvider,
@@ -385,6 +387,9 @@ export class TableOpeningLandingPage {
             this.tableOpeningFamily.storeId
         );
         this.tableProvider.closedTablePush(this.tableOpened, true);
+
+        this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_CLOSED, this.tableOpened.tableFamilyId, null);
+        
         if (this.srIntegrationProvider.isSRStore(this.store)) {
             this.srIntegrationProvider.closeTable(
                 this.store,
