@@ -31,7 +31,6 @@ export class IcgSoftProvider {
         orderNumber: any
     }) {
         try {
-            console.log(data)
             const token = await this.generalProvider.getJsonWebToken();
             const url = API_URL + 'api/Integrations/OrdersICG';
             const body = {

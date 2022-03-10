@@ -143,8 +143,6 @@ export class MyCardsPage {
       this.cardsGeo = await this.paymentProvider.getCards(this.menooStore);
       this.storage.set(Enums.Locals.CREDIT_CARDS_GEO, JSON.stringify(this.cardsGeo || []))
     }
-    console.log(this.cardsGeo);
-
     return this.cardsGeo;
   }
   /**
