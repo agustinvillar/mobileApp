@@ -19,6 +19,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { ModalRecommendedPage } from '../modal-recommended/modal-recommended';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { LoginPage } from '../login/login';
+import { ItemProvider } from '../../providers/item/item';
 
 @Component({
     selector: 'page-promoStores',
@@ -37,6 +38,7 @@ export class PromoStoresPage {
     public recommendedModal: Modal;
     public loader: boolean = false;
     public menuToogle: boolean = false;
+    itemList: any = []; 
     constructor(
         private nav: NavController,
         private navParams: NavParams,
@@ -46,7 +48,8 @@ export class PromoStoresPage {
         public storeProvider: StoreProvider,
         public swalProvider: SwalProvider,
         public userProvider: UserProvider,
-        public modalCtrl: ModalController
+        public modalCtrl: ModalController,
+        public itemProvider: ItemProvider
     ) {
         this.marketPlace = this.navParams.get('market');
         this.navigation = this.navParams.get('navigation');
@@ -62,6 +65,7 @@ export class PromoStoresPage {
     async ionViewWillEnter() {
         this.user = this.userProvider.getCurrentUser();
         this.loadingProvider.present();
+        this.itemList = await this.storeProvider.getStoreItems();
         this.storesInList = await this.storeProvider.getAllStores();
         this.storesInList = await this.storeProvider.setLocationStores(this.storesInList);
         this.storesInList = this.storesInList.filter(item => !item.isBlocked && !item.isEditing && item.inProduction ? item : false);
@@ -76,7 +80,7 @@ export class PromoStoresPage {
      */
     async getStoresPromo() {
         this.stores = [];
-        this.stores = await this.storeProvider.getStoresPromos(this.storesInList, this.viewType, this.navigation);
+        this.stores = await this.storeProvider.getStoresPromos(this.storesInList, this.viewType, this.navigation, this.itemList);
         this.stores = await this.storeProvider.setBankDiscounts(this.stores);
         if (!this.user || (this.user && !this.user.menooUser)) {
             this.stores = this.stores.filter(item => item.testingStore ? false : item)

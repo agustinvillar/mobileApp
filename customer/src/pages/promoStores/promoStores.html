@@ -18,6 +18,6 @@
 </ion-header>
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-     <storesList [stores]="stores" [loader]="loader" [viewType]="viewType" [navigation]="navigation" (storeClicked)="seeDetails($event)"></storesList>
+     <storesList [stores]="stores" [loader]="loader" [items]="itemList" [viewType]="viewType" [navigation]="navigation" (storeClicked)="seeDetails($event)"></storesList>
   </ion-grid>
 </ion-content>

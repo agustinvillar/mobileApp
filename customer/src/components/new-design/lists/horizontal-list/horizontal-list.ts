@@ -6,6 +6,7 @@ import { PROMO_BANNER_IMG_HOME, NAVIGATION_TA, VIEW_TYPE  } from '../../../../pr
 import { Store } from '../../../../models/store';
 import { StoreProvider } from '../../../../providers/store/store';
 import { PromoStoresPage } from '../../../../pages/promoStores/promoStores';
+import { ItemProvider } from '../../../../providers/item/item';
 
 
 @Component({
@@ -24,12 +25,15 @@ export class HorizontalListComponent {
   @Input('list') list: number;
   @Input('listItems') listItems: HomeListItem[] | HomeListStore[];
   @Output() clickAction = new EventEmitter < HomeListItem | HomeListStore > ();
+  itemList: any = []; 
   constructor(
       public nav: NavController,
-      public storeProvider: StoreProvider
+      public storeProvider: StoreProvider,
+      public itemProvider: ItemProvider
   ) {}
     async ngOnInit() {
         if (this.list == 0) { // search stores (recommended)
+            this.itemList = await this.itemProvider.getAllItems();
             this.storesInList = await this.storeProvider.getAllStores();
             this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction ? item : false);
             this.setStoreExtraData();
@@ -46,7 +50,7 @@ export class HorizontalListComponent {
      * Get restaurants with active promotions
      */
     async getStoresPromos() {
-        this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA);
+        this.promoStores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA, this.itemList);
         this.promoStores = await this.storeProvider.setLocationStores(this.promoStores);
         return this.promoStores;
     }

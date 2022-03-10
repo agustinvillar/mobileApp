@@ -22,6 +22,7 @@ import { RestoMenu } from '../../models/restoMenu';
 import { CategoryPromotions } from '../../models/categoryPromotions';
 import { NEW_STORE_LABEL_DAYS } from './../../providers/constants';
 import { ViewTypes } from '../user/user';
+import { Item } from '../../models/item';
 
 @Injectable()
 export class StoreProvider {
@@ -741,9 +742,8 @@ export class StoreProvider {
      * @param navigation 
      * @returns 
      */
-    async getStoresPromos(filteredStore, viewType, navigation) {
+    async getStoresPromos(filteredStore, viewType, navigation, itemList) {
         let promos: Store[] = [];
-        let itemList: any = [];
         let allMenus: RestoMenu[] = [];
         let allPreloadedMenus: PreLoadedMenu[] = [];
         this.getAllRestoMenus().then((res: RestoMenu[]) => {
@@ -791,13 +791,13 @@ export class StoreProvider {
                             for (let z = 0; z < cats.items.length; z++) {
                                 const item = cats.items[z];
                                 let itemFound = itemList.find(i => i.id == item.id);
+
                                 if (itemFound && itemFound.promotions && itemFound.promotions.activated && itemFound.isActive) {
-                                    if (this.hasPromo(itemFound.promotions, navigation)) {
-                                        storePushed = true;
-                                        promos.push(store);
-                                        store.activePromotion = itemFound.promotions;
-                                        break;
-                                    }
+                                    storePushed = true;
+                                    promos.push(store);
+                                    store.activePromotion = itemFound.promotions;
+                                    break;
+
                                 }
                             }
                             if (storePushed) break;
@@ -905,7 +905,8 @@ export class StoreProvider {
                 highestDiscount.issuer = cd.issuer;
                 highestDiscount.discountPercent = cd.discountPercent;
                 if (!highestDiscount.acquirers.find(hd => {
-                    return hd == cd.acquirer})) {
+                    return hd == cd.acquirer
+                })) {
                     highestDiscount.acquirers.push(cd.acquirer);
                 }
                 highestDiscount.number = cd.number;
@@ -930,7 +931,8 @@ export class StoreProvider {
                         highestDiscount.issuer = cd.issuer;
                         highestDiscount.discountPercent = cd.discountPercent;
                         if (!highestDiscount.acquirers.find(hd => {
-                            return hd == cd.acquirer})) {
+                            return hd == cd.acquirer
+                        })) {
                             highestDiscount.acquirers.push(cd.acquirer);
                         }
                         highestDiscount.number = cd.number;
@@ -951,5 +953,22 @@ export class StoreProvider {
             });
         }
         return stores;
+    }
+
+    async getStoreItems(): Promise<Item[]> {
+        let item: Item;
+        let items: Item[] = [];
+        const db = firebase.firestore();
+        const collection = db.collection('items').where('isActive', '==', true);
+        return new Promise((resolve) => {
+            collection.get().then(snapshot => {
+                snapshot.forEach(doc => {
+                    item = doc.data() as Item;
+                    item.id = doc.id;
+                    items.push(item);
+                });
+                resolve(items);
+            });
+        });
     }
 }
