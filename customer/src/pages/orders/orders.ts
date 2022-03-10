@@ -259,12 +259,14 @@ export class OrdersPage {
       });
       this.filteredTakeAwayOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType == this.orderTypes.TakeAway && !order.isMarket && !order.deleted;
       });
+
       this.filteredTableOrders = this.orders.filter(order => {
         this.getImageLogos(order, stores);
-        return order.orderType != this.orderTypes.TakeAway && !order.deleted;
+        return (order.orderType != this.orderTypes.TakeAway || order.isMarket) && !order.deleted;
       });
+
     }
   }
 
@@ -324,10 +326,11 @@ export class OrdersPage {
         this.checkTime(order);
       });
       this.filteredTakeAwayOrders = this.orders.filter(order => {
-        return order.orderType == this.orderTypes.TakeAway && !order.deleted;
+        return order.orderType == this.orderTypes.TakeAway && !order.isMarket && !order.deleted;
       });
+
       this.filteredTableOrders = this.orders.filter(order => {
-        return order.orderType != this.orderTypes.TakeAway && !order.deleted;
+        return (order.orderType != this.orderTypes.TakeAway || order.isMarket) && !order.deleted;
       });
     }
   }
