@@ -84,8 +84,6 @@ export class ItemProvider {
             alll.push(ee);
           }
         }
-
-        console.log(alll)
       });
       this.subsToStoreItem.push(newSub);
       return newSub.subject;
@@ -402,10 +400,8 @@ export class ItemProvider {
         itemCat = store.categoryStore.find(cat => {
           return cat.id == item.categoryId;
         });
-        let exists = itemsToAdd.find(it => {
-          return it.id == item.id;
-        })
-        if ((!preventRpeatedItems || !exists) && item.isActive && (!itemCat || (itemCat.isActive == undefined || itemCat.isActive == true))) itemsToAdd.push(item);
+        let exists = itemsToAdd.find(it => {return it.id == item.id;})
+        if ((!preventRpeatedItems || !exists) && item.isActive && (!itemCat && itemCat.isActive != false)) itemsToAdd.push(item);
       }
     }
     return itemsToAdd;
