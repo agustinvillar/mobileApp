@@ -76,14 +76,6 @@ export class ItemProvider {
         this.items = res;
         newSub.subject.next(res);
         newSub.subscription = sub;
-        
-        let alll = [];
-
-        for(let ee of this.items){
-          if(ee.category == 'Postres'){
-            alll.push(ee);
-          }
-        }
       });
       this.subsToStoreItem.push(newSub);
       return newSub.subject;
