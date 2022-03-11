@@ -519,7 +519,7 @@ export class CloseTableCheckoutPage {
                 this.paymentApproved(paymentId);
             },
             (err) => {
-                this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT);
+                this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT_TABLE);
                 this.paymentDeclined(err);
             }
         );
@@ -540,7 +540,7 @@ export class CloseTableCheckoutPage {
         this.commonCodeProvider.buttonClickedFalse();
         if (!this.tableOpening.confirmationCash) {
             this.resumeListeningToSubscription();
-            this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT);
+            this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT_TABLE);
         } else
             this.analyticsProvider.logEvent(Enums.LogEvents.SUCCESS_PURCHASE);
     }
@@ -599,10 +599,20 @@ export class CloseTableCheckoutPage {
         this.customTip();
     }
     fixedTip(tip: number) {
+        if (tip == 0) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.NOT_TIP);
+        }
+        if (tip == 5) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.FIVE_TIP);
+        }
+        if (tip == 10) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.TEN_TIP);
+        }
         this.hideTip = true;
         this.setTip(tip, Enums.tipType.PERCENT);
     }
     async customTip() {
+        this.analyticsProvider.logEvent(Enums.LogEvents.AMOUNT_TIP);
         new Promise((resolve) => {
             setTimeout(() => {
                 this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
@@ -646,7 +656,7 @@ export class CloseTableCheckoutPage {
         return true;
     }
     async closeTable() {
-        this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT);
+        this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_TABLE);
         this.commonCodeProvider.clickButtonCall(async () => {
             try {
                 if (!this.validate()) throw 'VALIDATION_FAILED';
@@ -884,6 +894,7 @@ export class CloseTableCheckoutPage {
     }
     async payForAll() {
         if (!this.tableOpening.payingForAll) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.PAY_FORL_ALL);
             let modal = this.modalCtrl.create(ModalPayForAllPage, {
                 tableOpeningFamily: this.tableFamily,
                 tableOpening: this.tableOpening,
@@ -1058,7 +1069,7 @@ export class CloseTableCheckoutPage {
         modal.present();
     }
     async addCard() {
-        this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD);
+        this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD_TABLE);
         if (!this.cards || !this.cards.length) {
             await this.swalProvider.showCardAddInfo();
         }
@@ -1066,6 +1077,15 @@ export class CloseTableCheckoutPage {
     }
     async onChangePaymentMethod() {
         this.loadingProvider.present();
+        if (this.payMethod == PaymentType.TARJETA) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_PAY_ONLINE);
+        }
+        if (this.payMethod == PaymentType.EFECTIVO) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_PAY_CASH);
+        }
+        if (this.payMethod == PaymentType.POS) {
+            this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_PAY_POS);
+        }
         if (this.payMethod == PaymentType.TARJETA) {
             if (this.payWithCard) {
                 await this.setTip(this.propina, this.tipoPropina);

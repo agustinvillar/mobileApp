@@ -360,7 +360,7 @@ export class PayTACheckoutPage {
                 this.completeTakeAway(paymentId);
             },
             (e) => {
-                this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT);
+                this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT_TA);
                 this.revertPayment(e);
             }
         );

@@ -91,7 +91,7 @@ export class MyCardsPage {
    * Add new card (Mercado pago)
    */
   async addCardMp() {
-    this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD);
+    this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD_TABLE);
     this.callAddCardModalMp();
   }
   /**
@@ -153,7 +153,7 @@ export class MyCardsPage {
    * Add new card (GeoPay)
    */
   async addCardGeo() {
-    this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD);
+    this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD_TABLE);
     this.callAddCardModalGeo();
   }
   /**

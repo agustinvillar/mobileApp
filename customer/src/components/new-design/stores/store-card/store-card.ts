@@ -3,6 +3,8 @@ import { DEFAULT_IMG_PLACEHOLDER } from '../../../../providers/constants';
 import { HomeListStore } from '../../../../models/homeList';
 import { StoreProvider } from '../../../../providers/store/store';
 import { Store } from '../../../../models/store';
+import { AnalyticsProvider } from '../../../../providers/analytics/analytics';
+import { LogEvents } from '../../../../providers/enums';
 
 @Component({
   selector: 'store-card',
@@ -20,24 +22,32 @@ export class StoreCardComponent {
   public storeFilter: Store;
 
   constructor(
-    public storeProvider: StoreProvider
-  ) {
-
-  }
+    public storeProvider: StoreProvider,
+    public analyticsProvider: AnalyticsProvider
+  ) { }
 
   onImageLoad(e) {
     e.target.className = "background-secondary";
   }
 
   emit() {
+    if (this.list == 0) {
+      this.analyticsProvider.logEvent(LogEvents.SELECT_STORE_HOME);
+    }
+    if (this.list == 1) {
+      this.analyticsProvider.logEvent(LogEvents.SELECT_STORE_TA_HOME);
+    }
+    if (this.list == 1) {
+      this.analyticsProvider.logEvent(LogEvents.SELECT_STORE_GO);
+    }
     this.storeClicked.emit(this.store);
   }
 
   async ngOnInit() {
-    if(this.list == 0){
+    if (this.list == 0) {
       this.storeFilter = this.storesLists.filter((item) => item.id == this.store.storeId)[0];
-      this.storeFilter=this.storeProvider.setDiscounts(this.storeFilter);
+      this.storeFilter = this.storeProvider.setDiscounts(this.storeFilter);
     }
   }
-  
+
 }

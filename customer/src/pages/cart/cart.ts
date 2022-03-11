@@ -143,13 +143,13 @@ export class CartPage {
     ionViewWillEnter() {
         this.platform.registerBackButtonAction(() => {
             if (this.nav.canGoBack()) {
-                this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.BACK_TA : Enums.LogEvents.BACK);
+                this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.BACK_TA : Enums.LogEvents.BACK_TABLE);
                 this.nav.pop();
             }
         })
     }
     goBack() {
-        this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.ADD_NEW_PRODUCT_TA : Enums.LogEvents.ADD_NEW_PRODUCT);
+        this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.ADD_NEW_PRODUCT_TA : Enums.LogEvents.ADD_NEW_PRODUCT_TABLE);
         this.nav.pop();
     }
     // minus quantity
@@ -174,7 +174,7 @@ export class CartPage {
                 this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_ORDER_TA);
                 this.confirmTA();
             } else {
-                this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_ORDER_TA);
+                this.analyticsProvider.logEvent(Enums.LogEvents.ORDER_DISH_TABLE);
                 await this.cartProvider.confirmTableOrder(this.currentTableOpening, this.currentTableFamily);
                 if (!this.currentTableOpening.closed) {
                     this.nav.setRoot(

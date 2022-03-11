@@ -82,7 +82,7 @@ export class ItemPage {
 
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
-        this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.BACK_TA : Enums.LogEvents.BACK);
+        this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.BACK_TA : Enums.LogEvents.BACK_TABLE);
         this.nav.pop();
       }
     });
@@ -184,7 +184,7 @@ export class ItemPage {
         false,
         'swal-auto-width'
       );
-      this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.ADD_DISH_TA : Enums.LogEvents.ADD_DISH);
+      this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.ADD_DISH_TA : Enums.LogEvents.ADD_DISH_TABLE);
       this.goToCart();
     } catch (error) {
       this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_ITEM);

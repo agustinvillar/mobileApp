@@ -261,6 +261,7 @@ export class TableOpeningLandingPage {
         this.loadingProvider.dismiss();
     }
     shareTableQR() {
+        this.analyticsProvider.logEvent(Enums.LogEvents.SHARE_TABLE);
         this.nav.push(ShareTablePage, {
             store: this.store,
             tableOpeningFamily: this.tableOpeningFamily,
@@ -283,7 +284,7 @@ export class TableOpeningLandingPage {
         });
     }
     editOrder() {
-        this.analyticsProvider.logEvent(Enums.LogEvents.NEW_ORDER);
+        this.analyticsProvider.logEvent(Enums.LogEvents.ORDER_TABLE);
         if (this.store == undefined || this.store == null) {
             this.store = this.storeProvider.getStoreInUse();
         }
@@ -294,6 +295,7 @@ export class TableOpeningLandingPage {
         });
     }
     viewTableOrders() {
+        this.analyticsProvider.logEvent(Enums.LogEvents.VIEW_ORDER_TABLE);
         if (this.store == undefined || this.store == null) {
             this.store = this.storeProvider.getStoreInUse();
         }
@@ -303,7 +305,7 @@ export class TableOpeningLandingPage {
         });
     }
     async closeTable() {
-        this.analyticsProvider.logEvent(Enums.LogEvents.PAYMENT_TABLE);
+        this.analyticsProvider.logEvent(Enums.LogEvents.PAY_MY_ACCOUNT);
         this.loadingProvider.present();
         this.countPreparing = 0;
         this.countsPending = 0;

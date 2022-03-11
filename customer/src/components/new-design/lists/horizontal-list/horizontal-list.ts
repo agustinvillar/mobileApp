@@ -6,6 +6,8 @@ import { PROMO_BANNER_IMG_HOME, NAVIGATION_TA, VIEW_TYPE  } from '../../../../pr
 import { Store } from '../../../../models/store';
 import { StoreProvider } from '../../../../providers/store/store';
 import { PromoStoresPage } from '../../../../pages/promoStores/promoStores';
+import { AnalyticsProvider } from '../../../../providers/analytics/analytics';
+import { LogEvents } from '../../../../providers/enums';
 
 
 @Component({
@@ -26,7 +28,8 @@ export class HorizontalListComponent {
   @Output() clickAction = new EventEmitter < HomeListItem | HomeListStore > ();
   constructor(
       public nav: NavController,
-      public storeProvider: StoreProvider
+      public storeProvider: StoreProvider,
+      public analyticsProvider: AnalyticsProvider
   ) {}
     async ngOnInit() {
         if (this.list == 0) { // search stores (recommended)
@@ -54,6 +57,7 @@ export class HorizontalListComponent {
      * Show Store Promos
      */
     showPromos() {
+        this.analyticsProvider.logEvent(LogEvents.SELECT_PROMO_BANNER);
         this.nav.push(PromoStoresPage, {
             navigation: NAVIGATION_TA,
             fromRecommended: true,
