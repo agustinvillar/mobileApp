@@ -77,7 +77,9 @@ export class MyCardsPage {
    * get all cards (Mercado pago)
    */
   async getCardsMp() {
-    if (this.storage.get(Enums.Locals.CREDIT_CARDS_MP)) {
+    if (this.storage.get(Enums.Locals.CREDIT_CARDS_MP) &&
+      JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_MP)).length > 0
+    ) {
       this.cardsMp = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_MP)) || [];
     } else {
       this.cardsMp = await this.paymentProvider.getCards();
@@ -137,7 +139,9 @@ export class MyCardsPage {
    * get all cards (GeoPay)
    */
   async getCardsGeo() {
-    if (this.storage.get(Enums.Locals.CREDIT_CARDS_GEO)) {
+    if (this.storage.get(Enums.Locals.CREDIT_CARDS_GEO) &&
+      JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_GEO)).length > 0
+    ) {
       this.cardsGeo = JSON.parse(this.storage.get(Enums.Locals.CREDIT_CARDS_GEO)) || [];
     } else {
       this.cardsGeo = await this.paymentProvider.getCards(this.menooStore);
