@@ -54,6 +54,9 @@ export class SearchPage {
     async ionViewWillEnter() {
         this.user = this.userProvider.getCurrentUser();
         this.loadingProvider.present();
+        if(this.itemList.length==0){
+            this.itemList = await this.itemProvider.getAllItems();
+        }
         this.storesInList = await this.storeProvider.getAllStores();
         this.storesInList = await this.storeProvider.setLocationStores(this.storesInList);
         this.storesInList = this.storesInList.filter(item => !item.isBlocked && !item.isEditing && item.inProduction ? item : false);
@@ -69,7 +72,7 @@ export class SearchPage {
      */
     async getStoresPromo() {
         this.stores = [];
-        this.stores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA);
+        this.stores = await this.storeProvider.getStoresPromos(this.storesInList, VIEW_TYPE, NAVIGATION_TA, this.itemList);
         this.stores = await this.storeProvider.setBankDiscounts(this.stores);
         if (!this.user || (this.user && !this.user.menooUser)) {
             this.stores = this.stores.filter(item => item.testingStore ? false : item)
@@ -150,13 +153,6 @@ export class SearchPage {
             loginNeeded: true
         });
     }
-
-    async getAllItems() {
-      if (!this.itemList) {
-          this.loadingProvider.present();
-          this.itemList = await this.itemProvider.getAllItems();
-      }
-  }
 
     searchByWord() {
       if (this.searchTerm && this.searchTerm.trim() != '') {

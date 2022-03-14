@@ -7,6 +7,7 @@ import { LogEvents, PromoCards } from '../../providers/enums';
 import { StoreProvider } from '../../providers/store/store';
 import { LOCALS } from '../../providers/messages';
 import { VIEW_TYPE } from '../../providers/constants';
+import { Item } from '../../models/item';
 
 @Component({
   selector: 'storesList',
@@ -14,6 +15,7 @@ import { VIEW_TYPE } from '../../providers/constants';
 })
 export class StoresListComponent {
   @Input('stores') stores: Store[] = [];
+  @Input('items') items: Item[] = [];
   @Input('title') title: string = LOCALS;
   @Input('navigation') navigation: number;
   @Input('viewType') viewType: any;
@@ -29,14 +31,6 @@ export class StoresListComponent {
     this.user = this.userProvider.getCurrentUser();
   }
   async ngAfterViewInit() {
-    this.stores.map((item) => {
-      this.storeProvider.getActiveCoupon(item).then((coupon) => {
-        if(coupon){
-          item.activeCoupon = coupon
-        }
-      });
-    })
-    this.stores = await this.storeProvider.getStoresPromos(this.stores, this.viewType || VIEW_TYPE, this.navigation);
     this.stores = await this.storeProvider.setBankDiscounts(this.stores);
   }
   emit(store: Store) {

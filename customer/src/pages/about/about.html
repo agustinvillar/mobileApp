@@ -634,6 +634,12 @@
                           >
                     </ion-chip>
                  </ion-col>
+
+                 <ion-col  *ngIf="category.discountByItem">
+                    <ion-chip color="primary" outline="true">
+                       <ion-label>{{category.discountByItem}}</ion-label>
+                    </ion-chip>
+                 </ion-col>
               </div>
            </div>
            <div
