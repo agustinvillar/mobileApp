@@ -8,6 +8,8 @@ import { OrdersPage } from '../../pages/orders/orders';
 import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { AnalyticsProvider } from '../../providers/analytics/analytics';
+import { LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'notificationUserAlert',
@@ -20,8 +22,9 @@ export class NotificationUserAlert {
     private notificationUserProvider: NotificationUserProvider,
     public appCtrl: App,
     public swalProvider: SwalProvider,
-    public commonCodeProvider: CommonCodeProvider
-  ) {}
+    public commonCodeProvider: CommonCodeProvider,
+    public analyticsProvider: AnalyticsProvider
+  ) { }
 
   ngOnInit() {
     this.notSubscription = this.notificationUserProvider
@@ -47,7 +50,7 @@ export class NotificationUserAlert {
   getConfirmButton(notification: NotificationUser) {
     let btn: NotificationConfirmButton = {
       btnLabel: 'OK',
-      btnAction: () => {},
+      btnAction: () => { },
     };
     switch (notification.redirectTo) {
       case 'orders': {
@@ -72,8 +75,13 @@ export class NotificationUserAlert {
     notification: NotificationUser,
     confirmButton: NotificationConfirmButton
   ) {
+
+    if (notification.msg.includes('Tu pedido ha sido cancelado')) {
+      this.analyticsProvider.logEvent(LogEvents.PUSH_CANCEL);
+    }
+
     const swal = await this.swalProvider.showNotification(
-      notification.msg,
+      notification.msg.replace('restaurante', 'local'),
       notification.type || 'info',
       {
         confirmButtonText: confirmButton.btnLabel,
