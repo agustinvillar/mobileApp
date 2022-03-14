@@ -141,8 +141,7 @@ export const firebaseConfig = BUILD_TYPE =='TESTING' ? {
 
 
 export const ID_MARKET_GOOGLE='com.menoouy.menoouy';
-export const ID_MARKET_IOS='com.ionicframework.morfiCustomer0ce86dae';
-export const NAME_MARKET_GOOGLE='1483860480';
+export const ID_MARKET_IOS='1483860480';
 
 export const EXCLUDE_IMG = [
   '1595976926158-parpadelle',
