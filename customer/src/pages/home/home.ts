@@ -783,7 +783,9 @@ export class HomePage {
         });
     }
     async getStoresPromos() {
-        this.itemList = await this.storeProvider.getStoreItems();
+        if(this.itemList.length==0){
+            this.itemList = await this.itemProvider.getAllItems();
+        }
         this.promoStores = await this.storeProvider.getStoresPromos(this.filteredStoreList, this.viewType, this.navigation, this.itemList );
     }
     onlyAvailable() {

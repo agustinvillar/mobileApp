@@ -31,16 +31,6 @@ export class StoresListComponent {
     this.user = this.userProvider.getCurrentUser();
   }
   async ngAfterViewInit() {
-
-
-    this.stores.map((item) => {
-      this.storeProvider.getActiveCoupon(item).then((coupon) => {
-        if(coupon){
-          item.activeCoupon = coupon
-        }
-      });
-    })
-    this.stores = await this.storeProvider.getStoresPromos(this.stores, this.viewType || VIEW_TYPE, this.navigation, this.items);
     this.stores = await this.storeProvider.setBankDiscounts(this.stores);
   }
   emit(store: Store) {

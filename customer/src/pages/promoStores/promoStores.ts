@@ -65,7 +65,9 @@ export class PromoStoresPage {
     async ionViewWillEnter() {
         this.user = this.userProvider.getCurrentUser();
         this.loadingProvider.present();
-        this.itemList = await this.storeProvider.getStoreItems();
+        if(this.itemList.length==0){
+            this.itemList = await this.itemProvider.getAllItems();
+        }
         this.storesInList = await this.storeProvider.getAllStores();
         this.storesInList = await this.storeProvider.setLocationStores(this.storesInList);
         this.storesInList = this.storesInList.filter(item => !item.isBlocked && !item.isEditing && item.inProduction ? item : false);

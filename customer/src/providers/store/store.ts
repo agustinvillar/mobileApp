@@ -955,20 +955,4 @@ export class StoreProvider {
         return stores;
     }
 
-    async getStoreItems(): Promise<Item[]> {
-        let item: Item;
-        let items: Item[] = [];
-        const db = firebase.firestore();
-        const collection = db.collection('items').where('isActive', '==', true);
-        return new Promise((resolve) => {
-            collection.get().then(snapshot => {
-                snapshot.forEach(doc => {
-                    item = doc.data() as Item;
-                    item.id = doc.id;
-                    items.push(item);
-                });
-                resolve(items);
-            });
-        });
-    }
 }
