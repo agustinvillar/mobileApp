@@ -18,6 +18,7 @@ import { LogProvider } from '../../providers/log/log';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ERROR_PAYMENT } from '../../providers/errors';
 import { LogEvents, Views, PaymentOrderType } from '../../providers/enums';
+import { Store } from '../../models/store';
 
 @Component({
     selector: 'page-pay-geo-pay.html',
@@ -29,6 +30,7 @@ export class PayGeoPayPage extends PayPage {
     processing: boolean = false;
     fingerPrint: string;
     type: any = 0;
+    store: Store;
     constructor(
         public loadingProvider: LoadingProvider,
         public viewCtrl: ViewController,
@@ -45,6 +47,7 @@ export class PayGeoPayPage extends PayPage {
         this.processing = false;
         this.card = this.navParams.get('card');
         this.type = this.navParams.get('type');
+        this.store = this.navParams.get('store');
         this.fingerPrint = this.navParams.get('fingerPrint');
         this.form = this.formBuilder.group({
             cvv: new FormControl('', Validators.compose([this.cvvValid()])),
@@ -53,14 +56,19 @@ export class PayGeoPayPage extends PayPage {
     }
     async checkout() {
         try {
-            this.type = PaymentOrderType.TAKE_AWAY ?
-                this.analyticsProvider.logEvent(LogEvents.PAY_TA) :
-                this.analyticsProvider.logEvent(LogEvents.PAY_TABLE);
-                
-            if (this.card.RequiresCVV) {
+            this.store.isMarket ?
+                this.analyticsProvider.logEvent(LogEvents.PAY_MARKET) :
                 this.type = PaymentOrderType.TAKE_AWAY ?
-                    this.analyticsProvider.logEvent(LogEvents.ENTER_CVV_TA) :
-                    this.analyticsProvider.logEvent(LogEvents.ENTER_CVV_TABLE);
+                    this.analyticsProvider.logEvent(LogEvents.PAY_TA) :
+                    this.analyticsProvider.logEvent(LogEvents.PAY_TABLE);
+
+            if (this.card.RequiresCVV) {
+
+                this.store.isMarket ?
+                    this.analyticsProvider.logEvent(LogEvents.ENTER_CVV_MARKET) :
+                    this.type = PaymentOrderType.TAKE_AWAY ?
+                        this.analyticsProvider.logEvent(LogEvents.ENTER_CVV_TA) :
+                        this.analyticsProvider.logEvent(LogEvents.ENTER_CVV_TABLE);
             }
 
             this.processing = true;

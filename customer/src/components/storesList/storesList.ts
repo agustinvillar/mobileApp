@@ -34,12 +34,16 @@ export class StoresListComponent {
     this.stores = await this.storeProvider.setBankDiscounts(this.stores);
   }
   emit(store: Store) {
-    if (store.isTakeAway) {
-      this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TA);
+    if (store.isMarket) {
+      this.analyticsProvider.logEvent(LogEvents.OPEN_MARKET_PAGE);
     } else {
-      this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TABLE);
+      if (store.isTakeAway) {
+        this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TA);
+      } else {
+        this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TABLE);
+      }
     }
     this.storeClicked.emit(store);
   }
- 
+
 }

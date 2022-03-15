@@ -149,7 +149,9 @@ export class CartPage {
         })
     }
     goBack() {
-        this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.ADD_NEW_PRODUCT_TA : Enums.LogEvents.ADD_NEW_PRODUCT_TABLE);
+        this.store.isMarket ?
+            this.analyticsProvider.logEvent(Enums.LogEvents.ADD_NEW_PRODUCT_MARKET) :
+            this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.ADD_NEW_PRODUCT_TA : Enums.LogEvents.ADD_NEW_PRODUCT_TABLE);
         this.nav.pop();
     }
     // minus quantity

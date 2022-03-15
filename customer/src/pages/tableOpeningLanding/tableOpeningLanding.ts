@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import {
-  NavController,
-  NavParams,
-  Events,
-  MenuController,
-  Platform,
+    NavController,
+    NavParams,
+    Events,
+    MenuController,
+    Platform,
 } from 'ionic-angular';
 import { CartPage } from '../cart/cart';
 import { CategoriesPage } from '../categories/categories';
@@ -32,8 +32,8 @@ import { Store } from '../../models/store';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import {
-  ERROR_REDIRECTION_FAILED,
-  ERROR_TRY_AGAIN,
+    ERROR_REDIRECTION_FAILED,
+    ERROR_TRY_AGAIN,
 } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
@@ -49,8 +49,8 @@ import { StorageProvider } from '../../providers/storage/storage';
 import { PrintProvider } from '../../providers/print/print';
 
 @Component({
-  selector: 'page-tableOpeningLanding',
-  templateUrl: 'tableOpeningLanding.html',
+    selector: 'page-tableOpeningLanding',
+    templateUrl: 'tableOpeningLanding.html',
 })
 export class TableOpeningLandingPage {
     cart: Cart;
@@ -76,8 +76,8 @@ export class TableOpeningLandingPage {
     showCouponSwal: boolean = true;
     storeActiveCoupon: OfferCupon;
     storeCouponUsed: boolean = false;
-    private subscriptions: Array<Subscription >= [];
-    extrasAvailable: Array<Extra >= [];
+    private subscriptions: Array<Subscription> = [];
+    extrasAvailable: Array<Extra> = [];
     constructor(
         public nav: NavController,
         public navParams: NavParams,
@@ -143,7 +143,7 @@ export class TableOpeningLandingPage {
                         // this.checkStoreCoupons();
                         if (this.tableOpeningFamily)
                             this.tableOpeningFamily.culteryPricePerHead =
-                            this.store.culteryPrice;
+                                this.store.culteryPrice;
                         if (this.store.extras) {
                             this.extrasAvailable = this.store.extras.filter(
                                 (extra) => extra.type === Enums.extraType.Mesa
@@ -163,7 +163,7 @@ export class TableOpeningLandingPage {
                         this.tableOpeningFamily = res;
                         if (this.store)
                             this.tableOpeningFamily.culteryPricePerHead =
-                            this.store.culteryPrice;
+                                this.store.culteryPrice;
                         if (this.tableOpeningFamily) {
                             this.tableOpened = this.tableProvider.getCurrentTableOpening();
                             if (
@@ -248,9 +248,14 @@ export class TableOpeningLandingPage {
                 this.storage.set(Enums.Locals.SWAL_CUTLERY, '1');
             });
         }
-        if(this.store){
+        if (this.store) {
+            if (this.store.isMarket) {
+                this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_RESTO_MARKET)
+            }
             this.getCards();
         }
+
+
     }
     ionViewWillLeave() {
         this.subscriptions.forEach((sub) => {
@@ -321,11 +326,11 @@ export class TableOpeningLandingPage {
         this.tableProvider.calculateFamilyCutlery(this.tableOpeningFamily);
         this.hideLoader();
         (await this.tableProvider.hasConsumption(this.tableOpened)) ?
-        this.presentCloseTableQuestionSwal(): this.presentNoConsumptionSwal();
+            this.presentCloseTableQuestionSwal() : this.presentNoConsumptionSwal();
     }
     checkIfPendingOrders(tableOpening: TableOpening) {
-        if (tableOpening.orders && tableOpening.orders.length>0) {
-            for (let i = 0; i<tableOpening.orders.length; i++) {
+        if (tableOpening.orders && tableOpening.orders.length > 0) {
+            for (let i = 0; i < tableOpening.orders.length; i++) {
                 if (tableOpening.orders[i].status != Enums.orderStatus.Cancelado) {
                     if (tableOpening.orders[i].status == Enums.orderStatus.Preparando) {
                         this.countPreparing++;
@@ -392,7 +397,7 @@ export class TableOpeningLandingPage {
         this.tableProvider.closedTablePush(this.tableOpened, true);
 
         this.printProvider.addPrintingEvent(Enums.PrintEvents.TABLE_CLOSED, this.tableOpened.tableFamilyId, null);
-        
+
         if (this.srIntegrationProvider.isSRStore(this.store)) {
             this.srIntegrationProvider.closeTable(
                 this.store,
@@ -441,9 +446,9 @@ export class TableOpeningLandingPage {
             this.user.offerCupons &&
             this.user.offerCupons.find(
                 (userCoupon) =>
-                userCoupon.couponId === this.storeActiveCoupon.id &&
-                userCoupon.type &&
-                userCoupon.type.includes(Enums.couponType.TABLE)
+                    userCoupon.couponId === this.storeActiveCoupon.id &&
+                    userCoupon.type &&
+                    userCoupon.type.includes(Enums.couponType.TABLE)
             );
         if (userCoupon && userCoupon.applied) return (this.storeCouponUsed = true);
         userCoupon ? this.showUseCouponSwal() : this.showAddCouponSwal();

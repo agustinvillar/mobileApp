@@ -5,7 +5,7 @@ import { UserProvider } from "../../providers/user/user";
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { RegisterPage } from "../register/register";
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { Views } from '../../providers/enums';
+import { Views, LogEvents } from '../../providers/enums';
 
 @Component({
   selector: 'page-login',
@@ -38,10 +38,12 @@ export class LoginPage {
   }
 
   register() {
+    this.analyticsProvider.logEvent(LogEvents.REGISTER)
     this.nav.push(RegisterPage);
   }
 
   loginWithMail() {
+    this.analyticsProvider.logEvent(LogEvents.LOGIN)
     this.nav.push(LoginWithMailPage);
   }
 
@@ -54,14 +56,17 @@ export class LoginPage {
   }
 
   loginWithFacebook() {
+    this.analyticsProvider.logEvent(LogEvents.LOGIN_FB);
     this.userProvider.loginWithFacebook();
   }
 
   loginWithGoogle() {
+    this.analyticsProvider.logEvent(LogEvents.LOGIN_GOOGLE);
     this.userProvider.loginWithGoogle();
   }
 
   loginWithApple() {
+    this.analyticsProvider.logEvent(LogEvents.LOGIN_APPLE);
     this.userProvider.loginWithApple();
   }
 }

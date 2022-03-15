@@ -184,7 +184,8 @@ export class ItemPage {
         false,
         'swal-auto-width'
       );
-      this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.ADD_DISH_TA : Enums.LogEvents.ADD_DISH_TABLE);
+      this.store.isMarket ? this.analyticsProvider.logEvent(Enums.LogEvents.ADD_DISH_MARKET) :
+        this.analyticsProvider.logEvent(this.isTakeAway ? Enums.LogEvents.ADD_DISH_TA : Enums.LogEvents.ADD_DISH_TABLE);
       this.goToCart();
     } catch (error) {
       this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_ITEM);

@@ -152,7 +152,7 @@ export class LoginWithMailPage {
       this.validateForm();
       this.loadingProvider.present();
       this.userProvider.login(this.email, this.password).subscribe(() => {
-        this.analyticsProvider.logEvent(LogEvents.LOGIN);
+        this.analyticsProvider.logEvent(LogEvents.CONTINUE_LOGIN);
         this.storage.clearItem(Locals.CREDIT_CARDS);
         this.storage.clearItem(Locals.CREDIT_CARDS_MP);
         this.storage.clearItem(Locals.CREDIT_CARDS_GEO);
@@ -176,7 +176,7 @@ export class LoginWithMailPage {
         this.loadingProvider.present();
         this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).
           subscribe(() => {
-            this.analyticsProvider.logEvent(LogEvents.LOGIN);
+            this.analyticsProvider.logEvent(LogEvents.CONTINUE_LOGIN);
             this.storage.clearItem(Locals.CREDIT_CARDS);
             this.storage.clearItem(Locals.CREDIT_CARDS_MP);
             this.storage.clearItem(Locals.CREDIT_CARDS_GEO);
