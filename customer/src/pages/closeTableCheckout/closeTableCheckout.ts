@@ -564,13 +564,6 @@ export class CloseTableCheckoutPage {
             }
             if (this.tableOpening.payingForAll)
                 this.tableOpening.orders = this.payAllOrders;
-            this.paymentProvider.add({
-                user: this.user,
-                tableOpening: this.tableOpening,
-                tableOpeningFamily: tableFamily,
-                rut: this.rut,
-                paymentId: paymentId,
-            });
             this.srIntegrationProvider.checkSoftRestCCPayment({
                 store: this.store,
                 tableOpening: this.tableOpening,
@@ -968,7 +961,7 @@ export class CloseTableCheckoutPage {
      */
     showPaymentSuccess() {
         this.events.publish('closeCashSwal');
-       
+
         if (this.payMethod == Enums.PaymentType.EFECTIVO) {
             this.analyticsProvider.logEvent(Enums.LogEvents.CLOSED_CASH);
         }
