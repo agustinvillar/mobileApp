@@ -443,11 +443,6 @@ export class PayTACheckoutPage {
                 userName: this.takeAwayOpening.userName,
             });
             this.cartProvider.emptyCart();
-            await this.paymentProvider.addTA(
-                this.user,
-                this.takeAwayOpening,
-                paymentId
-            );
             if (!this.isBooking && this.srIntegrationProvider.isSRStore(this.store)) {
                 let discountPercent = 0;
                 if (this.discounts) {
