@@ -81,8 +81,8 @@ export const VIEW_TYPE =3;
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export const BOOKING_PROXIMITY_MIN_LIMIT = 15;
 export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
-export const TERMS_AND_CONDITIONS_URL ='https://help.menoo.com.uy/article/Terminos-y-Condiciones';
-export const PRIVACY_POLICY_URL ='https://help.menoo.com.uy/article/Pol%C3%ADtica-de-Privacidad';
+export const TERMS_AND_CONDITIONS_URL ='https://menoo.com.uy/terminos';
+export const PRIVACY_POLICY_URL ='https://menoo.com.uy/politicas';
 export const WHITE ="#ffffff";
 export const ORANGE ='#ffa07a';
 /**
