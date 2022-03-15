@@ -782,14 +782,11 @@ export class HomePage {
             return store.cardDiscounts && store.cardDiscounts.length > 0;
         });
     }
-    async getAllItems() {
-        if (!this.itemList) {
-            this.loadingProvider.present();
+    async getStoresPromos() {
+        if(this.itemList.length==0){
             this.itemList = await this.itemProvider.getAllItems();
         }
-    }
-    async getStoresPromos() {
-        this.promoStores = await this.storeProvider.getStoresPromos(this.filteredStoreList, this.viewType, this.navigation);
+        this.promoStores = await this.storeProvider.getStoresPromos(this.filteredStoreList, this.viewType, this.navigation, this.itemList );
     }
     onlyAvailable() {
         this.AvailablefilterButtonColor = WHITE;

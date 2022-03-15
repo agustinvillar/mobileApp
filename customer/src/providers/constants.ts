@@ -1,6 +1,6 @@
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 //VERSIONS CHANGES
 export const APP_VERSION = '1.8.1';
@@ -81,8 +81,8 @@ export const VIEW_TYPE =3;
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export const BOOKING_PROXIMITY_MIN_LIMIT = 15;
 export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
-export const TERMS_AND_CONDITIONS_URL ='https://help.menoo.com.uy/article/Terminos-y-Condiciones';
-export const PRIVACY_POLICY_URL ='https://help.menoo.com.uy/article/Pol%C3%ADtica-de-Privacidad';
+export const TERMS_AND_CONDITIONS_URL ='https://menoo.com.uy/terminos';
+export const PRIVACY_POLICY_URL ='https://menoo.com.uy/politicas';
 export const WHITE ="#ffffff";
 export const ORANGE ='#ffa07a';
 /**
@@ -141,8 +141,7 @@ export const firebaseConfig = BUILD_TYPE =='TESTING' ? {
 
 
 export const ID_MARKET_GOOGLE='com.menoouy.menoouy';
-export const ID_MARKET_IOS='com.ionicframework.morfiCustomer0ce86dae';
-export const NAME_MARKET_GOOGLE='1483860480';
+export const ID_MARKET_IOS='1483860480';
 
 export const EXCLUDE_IMG = [
   '1595976926158-parpadelle',

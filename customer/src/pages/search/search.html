@@ -5,7 +5,7 @@
 </ion-header>
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <storesList [stores]="stores" [loader]="loader" [viewType]="viewType" [navigation]="navigation"
+    <storesList [stores]="stores" [loader]="loader" [viewType]="viewType" [items]="itemList" [navigation]="navigation"
       (storeClicked)="openModalStore($event)"></storesList>
   </ion-grid>
 </ion-content>

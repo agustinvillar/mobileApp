@@ -47,7 +47,7 @@
                </ion-col>
             </ion-row>
          </div>
-         <storesList *ngIf="processedStoreList" [stores]="processedStoreList" [title]="'Locales cercanos'"
+         <storesList *ngIf="processedStoreList" [stores]="processedStoreList" [items]="itemList" [title]="'Locales cercanos'"
             [navigation]="navigation" [loader]="loader" [viewType]="viewType" (storeClicked)="seeDetails($event)">
          </storesList>
       </ion-card>

@@ -332,6 +332,7 @@ export class OrderProvider {
     isMarket?,
     discountsTotal: number
   }) {
+    let comments = data.guestComment;
     let order = data.takeAwayOpening.orders[0];
     order.id = data.orderId;
     if (!order || !order.items) throw "no order error";
@@ -344,6 +345,10 @@ export class OrderProvider {
       nowStringHours.format("YYYY-MM-DD HH:mm") :
       moment(data.bookingDate).format("YYYY-MM-DD HH:mm");
 
+     if(data.tableNumber){
+      comments += '\n Servir en mesa ' + data.tableNumber;
+     }
+
     await this.afs.doc<Order>('orders/' + data.orderId).set({
       id: order.id,
       userId: this.userId,
@@ -351,7 +356,7 @@ export class OrderProvider {
       orderType: data.orderType,
       takeAwayHour: data.takeAwayOpening.takeAwayHour,
       items: order.items,
-      guestComment: data.tableNumber ? 'Servir en mesa ' + data.tableNumber : null,
+      guestComment: comments,
       bookingId: data.bookingId || 0,
       madeAt: nowFormatted,
       userName: data.takeAwayOpening.userName,
