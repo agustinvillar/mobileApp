@@ -14,6 +14,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { LoadingProvider } from '../loading/loading';
 import { User } from '../../models/user';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { storeIsOpen } from '../../models/storeIsOpen';
 declare var kommunicate: any;
 
 @Injectable()
@@ -45,32 +46,36 @@ export class CommonCodeProvider {
         }
         return true;
     }
-    storeIsOpen(store, time) {
-        const date = moment(time, 'YYYY-MM-DD HH:mm');
-        const day = date.day();
-        if (
-            !store.availability ||
-            (store.daysSchedule && store.daysSchedule[day] && !store.daysSchedule[day].open)
-        ) {
-            return {
-                text: 'Cerrado hoy',
-                status: false
-            };
-        }
-        const checkDate = this.checkCalendar(store, date);
-        if (!checkDate.status) return checkDate;
-        if (!store.daysSchedule || !store.daysSchedule[day]) {
-            return {
-                text: 'Sin horarios',
-                status: false
-            };
-        }
-        const shift = this.checkShift(store, date, false);
-        return {
-            text: this.buildTimeText(shift),
-            closes: shift.currentCloses,
-            status: shift.currentOpen != null
-        };
+    async storeIsOpen(store, time) {
+        return new Promise<storeIsOpen>((resolve) => {
+            const date = moment(time, 'YYYY-MM-DD HH:mm');
+            const day = date.day();
+            if (
+                !store.availability ||
+                (store.daysSchedule && store.daysSchedule[day] && !store.daysSchedule[day].open)
+            ) {
+                return resolve({
+                    text: 'Cerrado hoy',
+                    status: false
+                });
+            }
+            const checkDate = this.checkCalendar(store, date);
+            if (!checkDate.status) {
+                return resolve(checkDate);
+            }
+            if (!store.daysSchedule || !store.daysSchedule[day]) {
+                return resolve({
+                    text: 'Sin horarios',
+                    status: false
+                });
+            }
+            const shift = this.checkShift(store, date, false);
+            return resolve({
+                text: this.buildTimeText(shift),
+                closes: shift.currentCloses,
+                status: shift.currentOpen != null
+            });
+        });
     }
     checkTaTime(time, store: Store, orderHour) {
         let todayFormatted = moment(time).format('YYYY-MM-DD');
@@ -471,7 +476,7 @@ export class CommonCodeProvider {
             const directory = imageRef.substring(0, imageRef.lastIndexOf('/'));
             const ext = '.' + imageRef.split('.').pop();
             let filename = imageRef.split("/").pop().replace(ext, '');
-            if (!EMPTY.test(filename) && !EXCLUDE_IMG.includes(filename) ) {
+            if (!EMPTY.test(filename) && !EXCLUDE_IMG.includes(filename)) {
                 const resizedImageUrl = directory + '/' + RESIZED_IMG_FOLDER + '/' + filename + '_' + fileSize + ext;
                 let storageRef = firebase.storage().ref(resizedImageUrl);
                 return await storageRef.getDownloadURL();

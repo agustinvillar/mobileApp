@@ -114,7 +114,9 @@ export class MapPage {
           this.selectedStore = this.stores[i];
 
           const time = this.generalProvider.serverTime;
-          let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
+          const storeOpen  = await this.commonCodeProvider.storeIsOpen(this.selectedStore, time);
+          let openText = storeOpen.text || '';
+
           const swal = await this.swalProvider.showStoreInfo(this.selectedStore, openText);
           if (swal.value) this.nav.push(AboutPage, { store: this.selectedStore });
           else if (swal.dismiss.toString() == "cancel") {

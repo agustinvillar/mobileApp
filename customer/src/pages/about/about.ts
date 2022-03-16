@@ -284,7 +284,7 @@ export class AboutPage {
                     this.restoMenu = aux;
                     aux = await this.storeProvider.getPreLoadedMenusOnce(this.store.id);
                     this.allMenus = aux ? aux.menu : null;
-                    this.storeChecks();
+                    await this.storeChecks();
                     this.checkIfItsEditing(this.store);
                     if (this.itemSubscription) this.itemSubscription.unsubscribe();
                     this.itemSubscription = null;
@@ -435,7 +435,6 @@ export class AboutPage {
                         await this.loadTraditionalMenu() :
                         this.loadingProvider.dismiss();
                     this.prevMenu = this.filteredMenu;
-                    console.log(this.filteredMenu);
                 } catch (err) {
                     this.analyticsProvider.logEvent(LogEvents.ERROR_LOAD_CUSTOM_MENU)
                     await this.loadTraditionalMenu();
@@ -562,11 +561,11 @@ export class AboutPage {
         this.cartProvider.refreshCart();
         this.loadingProvider.dismiss();
     }
-    storeChecks() {
+    async storeChecks() {
         let time = this.generalProvider.getCalculatedTime();
-        let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-        this.isOpen = result.status != false;
-        this.openText = result.text;
+        const storeOpen = await this.commonCodeProvider.storeIsOpen(this.store, time);
+        this.isOpen = storeOpen.status != false;
+        this.openText = storeOpen.text || '';
         this.store.hasAvailability = this.checkStoreHasAvailability();
         this.isCloseDayCalendar =
             this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time);
@@ -764,15 +763,13 @@ export class AboutPage {
             return;
         }
     }
-    goToCart() {
+    async goToCart() {
+        const storeOpen = await this.commonCodeProvider.storeIsOpen(
+            this.store,
+            this.generalProvider.getCalculatedTime())
         if (
             (this.isTakeAwayOpen && this.navigation == 2 && !this.immediateTA) ||
-            ((this.immediateTA || this.navigation == 3) &&
-                this.commonCodeProvider.storeIsOpen(
-                    this.store,
-                    this.generalProvider.getCalculatedTime()
-                ).status)
-        ) {
+            ((this.immediateTA || this.navigation == 3) && storeOpen.status)) {
             this.user = this.userProvider.getCurrentUser();
             this.user ?
                 this.nav.push(CartPage, {

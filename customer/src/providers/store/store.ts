@@ -864,9 +864,10 @@ export class StoreProvider {
         const newStoreDate = moment(store.inProductionAt || store.createdAt, 'YYYY-MM-DD');
         return NEW_STORE_LABEL_DAYS > moment.duration(moment(now, 'YYYY-MM-DD').diff(newStoreDate)).asDays();
     }
-    getIfOpen(store) {
-        let time = this.generalProvider.getCalculatedTime();
-        return this.commonCodeProvider.storeIsOpen(store, time).status != false;
+    async getIfOpen(store) {
+        const time = this.generalProvider.getCalculatedTime();
+        const storeOpen = await this.commonCodeProvider.storeIsOpen(store, time);
+        return  storeOpen.status != false;
     }
     loadValuesForStore(store) {
         store.costPerPersonSign = this.sign(store.costPerPerson)
