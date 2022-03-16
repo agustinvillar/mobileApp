@@ -41,7 +41,7 @@ export class HorizontalListComponent {
             }
             this.storesInList = await this.storeProvider.getAllStores();
             this.storesInList = this.storesInList.filter(item => !item.testingStore && !item.isBlocked && !item.isEditing && item.inProduction ? item : false);
-            this.setStoreExtraData();
+            await this.setStoreExtraData();
             await this.getStoresPromos();
             this.loader = true;
         } else {
@@ -72,14 +72,16 @@ export class HorizontalListComponent {
             market: 0
         });
     }
-    setStoreExtraData() {
+    async setStoreExtraData() {
         return this.storesInList.forEach((value, key) => {
             // TODO limit by 6 cats
             this.storeProvider.loadValuesForStore(this.storesInList[key]);
             if (this.user && this.user.favorites && this.user.favorites.length > 0) {
                 this.storesInList[key].isFav = this.user.favorites.includes(value.id);
             }
-            this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
+            this.storeProvider.getIfOpen(this.storesInList[key]).then((data)=>{
+                this.storesInList[key].canIopen = data;
+            })
             this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
                 if (coupon) {
                     this.storesInList[key].activeCoupon = coupon

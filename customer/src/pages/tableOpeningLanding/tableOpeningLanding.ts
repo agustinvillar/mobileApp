@@ -249,9 +249,6 @@ export class TableOpeningLandingPage {
             });
         }
         if (this.store) {
-            if (this.store.isMarket) {
-                this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_RESTO_MARKET)
-            }
             this.getCards();
         }
 
