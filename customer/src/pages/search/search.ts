@@ -60,7 +60,7 @@ export class SearchPage {
         this.storesInList = await this.storeProvider.getAllStores();
         this.storesInList = await this.storeProvider.setLocationStores(this.storesInList);
         this.storesInList = this.storesInList.filter(item => !item.isBlocked && !item.isEditing && item.inProduction ? item : false);
-        this.setStoreExtraData();
+        await this.setStoreExtraData();
         this.searchByWord();
         await this.getStoresPromo();
         this.loadingProvider.dismiss();
@@ -80,14 +80,16 @@ export class SearchPage {
         await this.stores.sort(function (a, b) { return a.distanceFromUser - b.distanceFromUser });
         return this.stores;
     }
-    setStoreExtraData() {
+    async setStoreExtraData() {
         return this.storesInList.forEach((value, key) => {
             // TODO limit by 6 cats
             this.storeProvider.loadValuesForStore(this.storesInList[key]);
             if (this.user && this.user.favorites && this.user.favorites.length > 0) {
                 this.storesInList[key].isFav = this.user.favorites.includes(value.id);
             }
-            this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
+            this.storeProvider.getIfOpen(this.storesInList[key]).then((data) => {
+                this.storesInList[key].canIopen = data;
+            });
             this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
                if(coupon){
                 this.storesInList[key].activeCoupon = coupon

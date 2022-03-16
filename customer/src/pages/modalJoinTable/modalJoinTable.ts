@@ -241,9 +241,9 @@ export class ModalJoinTablePage {
      * @param time 
      * @returns 
      */
-    getIfOpen(store: Store, time) {
-        let result = this.commonCodeProvider.storeIsOpen(store, time);
-        return result && result.closes && result.closes.isAfter(time)
+    async getIfOpen(store: Store, time) {
+        const storeOpen = await  this.commonCodeProvider.storeIsOpen(store, time);
+        return storeOpen && storeOpen.closes && storeOpen.closes.isAfter(time)
     }
     distance(lat1, lon1, lat2, lon2) {
         let p = 0.017453292519943295; // Math.PI / 180

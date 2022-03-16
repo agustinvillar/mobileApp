@@ -509,14 +509,16 @@ export class HomePage {
     checkEmptyList() {
         this.noStoresInList = this.filteredStoreList == undefined || this.filteredStoreList.length == 0;
     }
-    setStoreExtraData() {
+    async setStoreExtraData() {
         return this.storesInList.forEach((value, key) => {
             // TODO limit by 6 cats
             this.storeProvider.loadValuesForStore(this.storesInList[key]);
             if (this.user && this.user.favorites && this.user.favorites.length > 0) {
                 this.storesInList[key].isFav = this.user.favorites.includes(value.id);
             }
-            this.storesInList[key].canIopen = this.storeProvider.getIfOpen(this.storesInList[key]);
+            this.storeProvider.getIfOpen(this.storesInList[key]).then((data) => {
+                this.storesInList[key].canIopen = data;
+            });
             this.storeProvider.getActiveCoupon(this.storesInList[key]).then((coupon) => {
                 if (coupon) {
                     this.storesInList[key].activeCoupon = coupon
@@ -783,10 +785,10 @@ export class HomePage {
         });
     }
     async getStoresPromos() {
-        if(this.itemList.length==0){
+        if (this.itemList.length == 0) {
             this.itemList = await this.itemProvider.getAllItems();
         }
-        this.promoStores = await this.storeProvider.getStoresPromos(this.filteredStoreList, this.viewType, this.navigation, this.itemList );
+        this.promoStores = await this.storeProvider.getStoresPromos(this.filteredStoreList, this.viewType, this.navigation, this.itemList);
     }
     onlyAvailable() {
         this.AvailablefilterButtonColor = WHITE;
