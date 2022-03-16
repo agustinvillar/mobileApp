@@ -109,7 +109,7 @@ export class PromoStoresPage {
         });
     }
     async seeDetails(store: Store) {
-        this.analyticsProvider.logEvent(LogEvents.OPEN_RESTO_LIST);
+        this.analyticsProvider.logEvent(LogEvents.SELECT_STORE_LISTS);
         await this.loadingProvider.present();
         if (this.fromRecommended) {
             await this.openModalStore(store);
@@ -143,6 +143,7 @@ export class PromoStoresPage {
             this.recommendedModal = this.modalCtrl.create(
                 ModalRecommendedPage, {
                 store: store,
+                promotion : 1
             }, {
                 cssClass: 'modal-recommended'
             }

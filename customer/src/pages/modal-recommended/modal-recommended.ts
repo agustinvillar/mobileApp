@@ -4,7 +4,7 @@ import { Store } from '../../models/store';
 import { DEFAULT_IMG_PLACEHOLDER } from '../../providers/constants';
 import { TITLE_MODAL_RECOMMENDED } from '../../providers/messages';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
-import { LogEvents, Views, PromoCards  } from '../../providers/enums';
+import { LogEvents, Views, PromoCards } from '../../providers/enums';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { StoreProvider } from '../../providers/store/store';
@@ -44,7 +44,7 @@ export class ModalRecommendedPage {
     this.analyticsProvider.trackPage(Views.MODAL_RECOMMENDED);
     if (this.store.generalPromotion && this.store.generalPromotion.activated && storeProvider.hasPromo(this.store.generalPromotion, 2)) {
       this.store.activePromotion = this.store.generalPromotion;
-  }
+    }
   }
   /**
    * get background images
@@ -52,7 +52,7 @@ export class ModalRecommendedPage {
    * @returns 
    */
   getBackground(store: Store) {
-    
+
     if (store.photos && store.photos.length > 0) {
       return {
         'background-image': `url(${store.photos[0]})`
@@ -67,7 +67,7 @@ export class ModalRecommendedPage {
    * Default Img
    * @returns 
    */
-  getImgDefault(){
+  getImgDefault() {
     return {
       'background-image': `url(${DEFAULT_IMG_PLACEHOLDER})`
     };
@@ -82,7 +82,9 @@ export class ModalRecommendedPage {
    * Go to detail Store (Reserve)
    */
   reserve() {
-    this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TABLE);
+    this.navParams.get('promotion') ?
+      this.analyticsProvider.logEvent(LogEvents.RECOMENDED_OPT_TABLE) :
+      this.analyticsProvider.logEvent(LogEvents.RECOMENDED_OPT_TABLE_HOME)
     this.userProvider.setNavigation(ViewTypes.BOOKING);
     this.viewCtrl.dismiss(ViewTypes.BOOKING);
   }
@@ -90,7 +92,9 @@ export class ModalRecommendedPage {
    * Go to detail Store (Take Away)
    */
   takeAway() {
-    this.analyticsProvider.logEvent(LogEvents.OPEN_LIST_TA);
+    this.navParams.get('promotion') ?
+      this.analyticsProvider.logEvent(LogEvents.RECOMENDED_OPT_TA) :
+      this.analyticsProvider.logEvent(LogEvents.RECOMENDED_OPT_TA_HOME)
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
     this.viewCtrl.dismiss(ViewTypes.TAKE_AWAY);
   }
@@ -98,7 +102,9 @@ export class ModalRecommendedPage {
    * Join Table by Qr
    */
   joinTable() {
-    this.analyticsProvider.logEvent(LogEvents.EAT_RESTAURANT_SELECTED);
+    this.navParams.get('promotion') ?
+      this.analyticsProvider.logEvent(LogEvents.RECOMENDED_OPT_TABLE) :
+      this.analyticsProvider.logEvent(LogEvents.RECOMENDED_OPT_TABLE_HOME)
     this.viewCtrl.dismiss(ViewTypes.JOIN_TABLE);
   }
 
@@ -107,11 +113,11 @@ export class ModalRecommendedPage {
    * @param store 
    * @returns 
    */
-   checkTwoDiscounts(store: Store){
-    if( (store.highestDiscount && store.highestDiscount.discountPercent > 0) &&
-      ( (store.activeCoupon && store.activeCoupon.showApp) || store.activePromotion )){
-        return true;
-      }
+  checkTwoDiscounts(store: Store) {
+    if ((store.highestDiscount && store.highestDiscount.discountPercent > 0) &&
+      ((store.activeCoupon && store.activeCoupon.showApp) || store.activePromotion)) {
+      return true;
+    }
     return false;
   }
 

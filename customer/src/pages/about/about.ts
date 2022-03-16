@@ -750,7 +750,7 @@ export class AboutPage {
 
             this.analyticsProvider.logEvent(
                 this.navigation == 2 ? LogEvents.SELECT_PRODUCT_TA :
-                    LogEvents.SELECT_PRODUCT
+                    LogEvents.SELECT_PRODUCT_TABLE
             );
 
             this.nav.push(ItemPage, {

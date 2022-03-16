@@ -11,7 +11,7 @@ import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
 import { PayPage } from '../abstracts/payment';
 import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { ERROR_PAYMENT } from '../../providers/errors';
-import { LogEvents, Views } from '../../providers/enums';
+import { LogEvents, Views, PaymentOrderType } from '../../providers/enums';
 
 @Component({
   selector: 'page-pay-mercado-pago',
@@ -21,9 +21,10 @@ export class PayMercadoPagoPage extends PayPage {
 
   cards: any;
   customerId: string;
-  paymentError: string ='';
+  paymentError: string = '';
   cardsId: string;
   html: any;
+  type: any = 0;
 
   constructor(protected loadingProvider: LoadingProvider, protected viewCtrl: ViewController,
     protected navParams: NavParams, private iab: InAppBrowser, private generalProvider: GeneralProvider,
@@ -31,16 +32,17 @@ export class PayMercadoPagoPage extends PayPage {
     super(loadingProvider, viewCtrl, navParams);
     this.checkout();
     this.analyticsProvider.trackPage(Views.MERCADO_PAGO);
+    this.type = this.navParams.get('type');
   }
 
-  ionViewDidLoad(){
+  ionViewDidLoad() {
     this.analyticsProvider.logEvent(LogEvents.OPEN_MERCADOPAGO);
   }
   /**
    * Checkout Mercado Pago
    */
   async checkout() {
-   
+
     this.loadingProvider.present();
     this.mercadoPagoProvider.getCards().then(cards => {
       this.cards = cards;
@@ -53,8 +55,8 @@ export class PayMercadoPagoPage extends PayPage {
 
       this.mercadoPagoProvider.createPaymentReference().then(reference => {
         this.generalProvider.getJsonWebToken().then(token => {
-         this.loadingProvider.dismiss();
-          const offerCuponIds = this.offerCuponIds ? '&offerCupons='+this.offerCuponIds.join(',') : '';
+          this.loadingProvider.dismiss();
+          const offerCuponIds = this.offerCuponIds ? '&offerCupons=' + this.offerCuponIds.join(',') : '';
 
           const url = API_URL + `MercadoPago/NewPayment?cards=${this.cardsId}&` +
             `jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&` +
@@ -79,7 +81,7 @@ export class PayMercadoPagoPage extends PayPage {
           });
 
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
-           
+
             if (pay.status == PaymentStatus.APPROVED) {
               this.analyticsProvider.logEvent(LogEvents.PAYMENT_MERCADOPAGO);
               subs.unsubscribe();
@@ -87,20 +89,22 @@ export class PayMercadoPagoPage extends PayPage {
               this.approved(pay.paymentId);
             }
             else if (pay.status == PaymentStatus.REJECTED) {
-              if(this.paymentError=='' && pay.message){
-                this.paymentError=pay.message;
+              if (this.paymentError == '' && pay.message) {
+                this.paymentError = pay.message;
               }
               subs.unsubscribe();
               browser.close();
               this.rejected(this.paymentError);
             }
 
-            return; 
+            return;
           });
         });
 
       }).catch(e => {
-        this.analyticsProvider.logEvent(LogEvents.REJECTED_PAYMENT);
+        this.type = PaymentOrderType.TAKE_AWAY ?
+          this.analyticsProvider.logEvent(LogEvents.REJECTED_PAYMENT_TA) :
+          this.analyticsProvider.logEvent(LogEvents.REJECTED_PAYMENT_TABLE);
         const error: ErrorLog = {
           error: JSON.stringify(e),
           page: "PayPage",

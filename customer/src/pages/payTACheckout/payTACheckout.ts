@@ -298,6 +298,7 @@ export class PayTACheckoutPage {
             this.isBooking ?
                 this.analyticsProvider.logEvent(Enums.LogEvents.FINISH_PAYMENT_COUPON_BK) :
                 this.analyticsProvider.logEvent(Enums.LogEvents.FINISH_PAYMENT_COUPON_TA);
+
             if (this.takeAwayOpening.discountByCouponAmount) {
                 const paymentId: number = await this.paymentProvider.payWithCoupon({
                     storeId: this.store.id,
@@ -360,7 +361,9 @@ export class PayTACheckoutPage {
                 this.completeTakeAway(paymentId);
             },
             (e) => {
-                this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT);
+                this.store.isMarket ?
+                    this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT_MARKET) :
+                    this.analyticsProvider.logEvent(Enums.LogEvents.REJECTED_PAYMENT_TA);
                 this.revertPayment(e);
             }
         );
@@ -393,7 +396,9 @@ export class PayTACheckoutPage {
         if (ev) {
             this.platform.registerBackButtonAction(() => {
                 if (this.nav.canGoBack()) {
-                    this.analyticsProvider.logEvent(Enums.LogEvents.BACK_TA);
+                    this.store.isMarket ?
+                        this.analyticsProvider.logEvent(Enums.LogEvents.BACK_MARKET) :
+                        this.analyticsProvider.logEvent(Enums.LogEvents.BACK_TA);
                     this.nav.pop();
                 }
             });
@@ -443,6 +448,11 @@ export class PayTACheckoutPage {
                 userName: this.takeAwayOpening.userName,
             });
             this.cartProvider.emptyCart();
+
+            this.store.isMarket ?
+                this.analyticsProvider.logEvent(Enums.LogEvents.PURCHASE_SUCCESS_MARKET) :
+                this.analyticsProvider.logEvent(Enums.LogEvents.PURCHASE_SUCCESS_TA);
+
             await this.paymentProvider.addTA(
                 this.user,
                 this.takeAwayOpening,
@@ -498,8 +508,9 @@ export class PayTACheckoutPage {
         }
     }
     async finishTA() {
-
-        this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_TA);
+        this.store.isMarket ?
+            this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_MARKET) :
+            this.analyticsProvider.logEvent(Enums.LogEvents.CONFIRM_PAYMENT_TA);
         // fix temporal para no controlar teléfono en TA
         //REEMPLAZAR EN IF THIS.USER.PHONE POR THIS.USER.phoneVerified
         if (this.user.phone || this.immediateTA || this.marketPlace) {
@@ -634,7 +645,9 @@ export class PayTACheckoutPage {
             this.calculateTotalToPay();
             if (this.selectedCard) this.selectCreditCard();
             this.loadingProvider.dismiss();
-            this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_TA);
+            this.store.isMarket ?
+                this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_MARKET) :
+                this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_TA);
         } catch (error) {
             this.loadingProvider.dismiss();
             this.swalProvider.showInfo(error, 'error');
@@ -650,7 +663,9 @@ export class PayTACheckoutPage {
             this.calculateTotalToPay();
             if (this.selectedCard) this.selectCreditCard();
             this.loadingProvider.dismiss();
-            this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_CREDIT_TA);
+            this.store.isMarket ?
+                this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_CREDIT_MARKET) :
+                this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_CREDIT_TA);
         } catch (error) {
             this.loadingProvider.dismiss();
             this.swalProvider.showInfo(error, 'error');
@@ -681,7 +696,9 @@ export class PayTACheckoutPage {
             this.calculateTotalToPay();
             if (this.selectedCard) this.selectCreditCard();
             this.loadingProvider.dismiss();
-            this.analyticsProvider.logEvent(Enums.LogEvents.ADD_COUPON_TA);
+            this.store.isMarket ?
+                this.analyticsProvider.logEvent(Enums.LogEvents.ADD_COUPON_MARKET) :
+                this.analyticsProvider.logEvent(Enums.LogEvents.ADD_COUPON_TA);
         } catch (error) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_ADD_COUPON_TA);
             this.loadingProvider.dismiss();
@@ -698,7 +715,9 @@ export class PayTACheckoutPage {
             this.calculateTotalToPay();
             if (this.selectedCard) this.selectCreditCard();
             this.loadingProvider.dismiss();
-            this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_COUPON_TA);
+            this.store.isMarket ?
+                this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_COUPON_MARKET) :
+                this.analyticsProvider.logEvent(Enums.LogEvents.REMOVE_COUPON_TA);
         } catch (error) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_REMOVE_COUPON_TA);
             this.loadingProvider.dismiss();
@@ -729,7 +748,9 @@ export class PayTACheckoutPage {
         modal.present();
     }
     async addCard() {
-        this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD_TA);
+        this.store.isMarket ?
+            this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD_MARKET) :
+            this.analyticsProvider.logEvent(Enums.LogEvents.ADD_CREDIT_CARD_TA);
         if (!this.cards || !this.cards.length) {
             await this.swalProvider.showCardAddInfo();
         }
@@ -818,7 +839,11 @@ export class PayTACheckoutPage {
         });
         try {
             this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
-            this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD_TA);
+
+            this.store.isMarket ?
+                this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD_MARKET) :
+                this.analyticsProvider.logEvent(Enums.LogEvents.DELETE_CREDIT_CARD_TA);
+
             await this.paymentProvider.deleteCardConfirm(card, this.store);
         } catch (e) {
             this.analyticsProvider.logEvent(Enums.LogEvents.ERROR_DELETE_CREDIT_CARD_TA);
@@ -827,7 +852,9 @@ export class PayTACheckoutPage {
     }
     async selectCreditCard() {
         try {
-            this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_CREDIT_CARD_TA);
+            this.store.isMarket ?
+                this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_CREDIT_CARD_MARKET) :
+                this.analyticsProvider.logEvent(Enums.LogEvents.SELECT_CREDIT_CARD_TA);
             this.loadingProvider.present();
             this.loadingDiscounts = true;
             this.discounts = await this.paymentProvider.getDiscounts(

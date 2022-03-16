@@ -373,7 +373,7 @@ export class CategoriesPage {
         if (this.auxSubscription) this.auxSubscription.unsubscribe();
         this.analyticsProvider.logEvent(
             this.isTakeAway ? Enums.LogEvents.SELECT_PRODUCT_TA :
-                Enums.LogEvents.SELECT_PRODUCT
+                Enums.LogEvents.SELECT_PRODUCT_TABLE
         );
         this.nav.push(ItemPage, {
             item: item,

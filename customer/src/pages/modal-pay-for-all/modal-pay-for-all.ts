@@ -120,6 +120,7 @@ export class ModalPayForAllPage {
     if (swal.value) {
       try {
         this.loadingProvider.present();
+        this.analyticsProvider.logEvent(Enums.LogEvents.OK_PAY_FORL_ALL);
         await this.tableProvider.transactionPayAll(this.tableOpening, true);
         this.viewCtrl.dismiss({ accepted: true, tableFamily: this.tableOpeningFamily });
       } catch (error) {

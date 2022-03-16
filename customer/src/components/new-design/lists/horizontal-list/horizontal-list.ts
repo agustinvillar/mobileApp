@@ -7,6 +7,8 @@ import { Store } from '../../../../models/store';
 import { StoreProvider } from '../../../../providers/store/store';
 import { PromoStoresPage } from '../../../../pages/promoStores/promoStores';
 import { ItemProvider } from '../../../../providers/item/item';
+import { AnalyticsProvider } from '../../../../providers/analytics/analytics';
+import { LogEvents } from '../../../../providers/enums';
 
 
 @Component({
@@ -29,7 +31,8 @@ export class HorizontalListComponent {
     constructor(
         public nav: NavController,
         public storeProvider: StoreProvider,
-        public itemProvider: ItemProvider
+        public itemProvider: ItemProvider,
+        public analyticsProvider: AnalyticsProvider
     ) { }
     async ngOnInit() {
         if (this.list == 0) { // search stores (recommended)
@@ -60,6 +63,7 @@ export class HorizontalListComponent {
      * Show Store Promos
      */
     showPromos() {
+        this.analyticsProvider.logEvent(LogEvents.SELECT_PROMO_BANNER);
         this.nav.push(PromoStoresPage, {
             navigation: NAVIGATION_TA,
             fromRecommended: true,

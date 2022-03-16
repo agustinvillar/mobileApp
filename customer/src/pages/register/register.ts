@@ -174,7 +174,7 @@ export class RegisterPage {
             this.userProvider.isRegistering = true;
             this.userProvider.registerDotNet(this.name, this.email, this.password).then(() => {
                 this.userProvider.login(this.email, this.password).subscribe(() => {
-                    this.analyticsProvider.logEvent(LogEvents.LOGIN);
+                    this.analyticsProvider.logEvent(LogEvents.CONTINUE_LOGIN);
                     this.storage.clearItem(Locals.CREDIT_CARDS);
                     this.storage.clearItem(Locals.CREDIT_CARDS_MP);
                     this.storage.clearItem(Locals.CREDIT_CARDS_GEO);
@@ -199,7 +199,7 @@ export class RegisterPage {
             this.userProvider.isRegistering = true;
             this.userProvider.registerDotNetPhone(this.phone, this.emailPhone, this.passwordPhone).then(() => {
                 this.userProvider.loginPhone(this.phone, this.passwordPhone, this.recaptchaVerifier).subscribe(() => {
-                    this.analyticsProvider.logEvent(LogEvents.LOGIN);
+                    this.analyticsProvider.logEvent(LogEvents.CONTINUE_LOGIN);
                     this.storage.clearItem(Locals.CREDIT_CARDS);
                     this.storage.clearItem(Locals.CREDIT_CARDS_MP);
                     this.storage.clearItem(Locals.CREDIT_CARDS_GEO);
