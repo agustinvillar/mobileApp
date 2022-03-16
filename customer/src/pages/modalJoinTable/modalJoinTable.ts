@@ -214,7 +214,7 @@ export class ModalJoinTablePage {
         let currentTime = this.generalProvider.getCalculatedTime();
         let openingDayOfWeek = currentTime.day();
         let currentTimeFormat = currentTime.format('HH:mm');
-        let waiters: Array<User>= await this.userProvider.getWaitersOnce(store.id);
+        let waiters: Array<User> = await this.userProvider.getWaitersOnce(store.id);
         if (waiters && waiters.length) {
             for (let waiter of waiters) {
                 if (waiter.waiterShiftsDays && waiter.waiterShiftsDays.length) {
@@ -222,7 +222,7 @@ export class ModalJoinTablePage {
                         if (dayOfWeek.day == openingDayOfWeek) {
                             for (let shift of dayOfWeek.shifts) {
                                 if (shift.tables && shift.tables.length &&
-                                    shift.timeStart <= currentTimeFormat && shift.timeEnd>currentTimeFormat) {
+                                    shift.timeStart <= currentTimeFormat && shift.timeEnd > currentTimeFormat) {
                                     for (let table of shift.tables) {
                                         if (table.numberId == tableOpening.tableNumber) return waiter;
                                     }
@@ -242,7 +242,7 @@ export class ModalJoinTablePage {
      * @returns 
      */
     async getIfOpen(store: Store, time) {
-        const storeOpen = await  this.commonCodeProvider.storeIsOpen(store, time);
+        const storeOpen = await this.commonCodeProvider.storeIsOpen(store, time);
         return storeOpen && storeOpen.closes && storeOpen.closes.isAfter(time)
     }
     distance(lat1, lon1, lat2, lon2) {
@@ -357,9 +357,10 @@ export class ModalJoinTablePage {
                     }
                     case QR_ACTION_MARKET_PLACE: {
                         let result = this.storeProvider.getStoresByMarketQR(codeAction[1]);
-                        if (result && result.length>0) {
+                        if (result && result.length > 0) {
                             if (this.validateMarket(result)) {
                                 this.userProvider.setNavigation(ViewTypes.MARKET_PLACE);
+                                this.analyticsProvider.logEvent(LogEvents.SELECT_RESTO_MARKET)
                                 this.dismiss();
                                 this.appCtrl.getRootNav().push(HomePage, {
                                     market: result[0].market
@@ -396,7 +397,7 @@ export class ModalJoinTablePage {
      * @returns 
      */
     private validateMarket(result: Store[]) {
-        for (let i = 0; i<result.length; i++) {
+        for (let i = 0; i < result.length; i++) {
             if (result[i].availability && result[i].categoryStore.find(c => c.isActive || c.isActive == null || c.isActive == undefined))
                 return true;
             return false;
