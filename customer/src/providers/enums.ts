@@ -398,7 +398,9 @@ export enum methodName {
     ONLINE = 'Pago Online'
 }
 
-
+/**
+ * Define type card
+ */
 export enum typeCard {
     CREDIT = 'credit',
     DEBIT = 'debit'
