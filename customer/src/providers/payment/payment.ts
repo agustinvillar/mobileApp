@@ -51,7 +51,7 @@ export class PaymentProvider {
     private currentProvider: PAYMENT_PROVIDER;
     public mpCards: Card[] = null;
     public userCardsSubject = new BehaviorSubject<Card[]>(null);
-    bines: Bines[] = [];
+    public bines: Bines[] = [];
     constructor(
         public afs: AngularFirestore,
         public http: HttpClient,
@@ -591,9 +591,12 @@ export class PaymentProvider {
         });
     }
 
+    /**
+     * get type card
+     * @param code 
+     * @returns 
+     */
+    getTypeCard = async (code: string) => await this.binesProv.getType(this.bines, code);
 
-    async getTypeCard(code: string) {
-        return await this.binesProv.getType(this.bines, code);
-    }
 
 }
