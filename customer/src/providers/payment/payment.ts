@@ -35,6 +35,9 @@ import { SwalProvider } from '../swal/swal';
 import { LoadingProvider } from '../loading/loading';
 import { BehaviorSubject } from 'rxjs';
 import { Events } from 'ionic-angular';
+import { BinesProvider } from '../bines/bines';
+import { Bines } from '../../models/bines';
+import { CREDIT_CARD } from '../messages';
 
 @Injectable()
 export class PaymentProvider {
@@ -48,6 +51,7 @@ export class PaymentProvider {
     private currentProvider: PAYMENT_PROVIDER;
     public mpCards: Card[] = null;
     public userCardsSubject = new BehaviorSubject<Card[]>(null);
+    bines: Bines[] = [];
     constructor(
         public afs: AngularFirestore,
         public http: HttpClient,
@@ -60,6 +64,7 @@ export class PaymentProvider {
         public swalProvider: SwalProvider,
         public loadingProvider: LoadingProvider,
         public events: Events,
+        public binesProv: BinesProvider
     ) { }
     init(userId) {
         this.userId = userId;
@@ -340,8 +345,8 @@ export class PaymentProvider {
     /**
      * Pay by user credit
      */
-    
-     async payWithCredit(data: {
+
+    async payWithCredit(data: {
         customerEmail: string,
         storeId: string;
         type: PaymentOrderType;
@@ -358,7 +363,7 @@ export class PaymentProvider {
         const body = data;
         return this.http.post<any>(url, body, options).toPromise();
     }
-    
+
     async payExtraZeroOrder(
         tableFamilyId: string,
         tableOpeningId: string
@@ -461,6 +466,9 @@ export class PaymentProvider {
                 this.userCardsSubject.next(null);
             }
             let cards;
+
+            this.bines = await this.binesProv.getBines();
+
             if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY) {
                 this.currentStoreId = store.id;
                 this.currentProvider = PAYMENT_PROVIDER.GEOPAY;
@@ -480,7 +488,13 @@ export class PaymentProvider {
                     }
                 });
             }
+
+            cards.map(async (item) => {
+                item.Type = await this.getTypeCard(item.FirstSixDigits) || CREDIT_CARD;
+            });
+            
             return this.setCards(cards, store);
+
         } catch (error) {
             // prevent race errors
             if (this.checkIfCurrentStore(store)) {
@@ -575,6 +589,11 @@ export class PaymentProvider {
             };
             return this.http.post<any>(url, codes, options).toPromise();
         });
+    }
+
+
+    async getTypeCard(code: string) {
+        return await this.binesProv.getType(this.bines, code);
     }
 
 }

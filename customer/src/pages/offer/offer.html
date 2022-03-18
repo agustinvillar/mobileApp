@@ -3,7 +3,7 @@
      <button ion-button menuToggle>
      <img src="assets/icon/menu_icon.svg">
      </button>
-     <ion-title>cupones</ion-title>
+     <ion-title>mis cupones</ion-title>
   </ion-navbar>
 </ion-header>
 <ion-header no-border class="no-border-header" *ngIf="!menuToogle">
@@ -40,9 +40,6 @@
                     <ion-row>
                        <ion-col class="text-small">Válido hasta {{ coupon.validUntil | datePipe: 'DD/MM/YYYY' }}</ion-col>
                     </ion-row>
-                 </ion-col>
-                 <ion-col class="img-col" no-padding>
-                    <img src="assets/icon/info_primary_icon.svg" (tap)="couponInfo(coupon)" tappable>  
                  </ion-col>
               </ion-row>
            </ion-item>
