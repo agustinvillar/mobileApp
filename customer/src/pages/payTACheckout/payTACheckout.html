@@ -161,7 +161,7 @@
                </ion-col>
             </ion-row>
          </ion-row>
-         <div [hidden]="totalToPay==0 || !store.acceptsTips || !store.isMarket" class="tip-buttons-container" margin-bottom>
+         <div [hidden]="totalToPay==0 || !store.acceptsTips || !this.marketPlace" class="tip-buttons-container" margin-bottom>
             <div class="divider"></div>
             <ion-row>
                <ion-col>
