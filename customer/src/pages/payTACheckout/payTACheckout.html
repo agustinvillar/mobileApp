@@ -57,7 +57,7 @@
                            <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
                         </ion-avatar>
                         <ion-label>
-                           <h4><b>Crédito </b> ****{{card.LastFourDigits}}</h4>
+                           <h4><b>{{card.Type}} </b> ****{{card.LastFourDigits}}</h4>
                            <p class="text-small">VTO {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
                         </ion-label>
                         <img src="assets/icon/svg_delete.svg" item-end tappable (tap)="deleteCard(card)"/>
@@ -77,7 +77,7 @@
                            <img [src]="creditCard.getIconCard(card.PaymentMethod.Name)">
                         </ion-avatar>
                         <ion-label>
-                           <h4><b>Crédito </b> ****{{card.LastFourDigits}}</h4>
+                           <h4><b>{{card.Type ? card.Type : CREDIT_CARD }} </b> ****{{card.LastFourDigits}}</h4>
                            <p class="text-small">VTO {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
                         </ion-label>
                         <img src="assets/icon/svg_delete.svg" class="fixed" item-end tappable (tap)="deleteCard(card)"/>

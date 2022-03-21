@@ -85,6 +85,7 @@ export const TERMS_AND_CONDITIONS_URL ='https://menoo.com.uy/terminos';
 export const PRIVACY_POLICY_URL ='https://menoo.com.uy/politicas';
 export const WHITE ="#ffffff";
 export const ORANGE ='#ffa07a';
+export const TIMEOUT_LOADER_CARD = 500;
 /**
  * API url
  */
@@ -158,3 +159,8 @@ export const EMPTY = /\s/;
 
 export const MENOO_MERCHANT_ID = BUILD_TYPE =='TESTING' ? 'MENOO_REST1_TEST':'MENOO_COMISIONES';
 export const TIME_ZONE='America/Montevideo';
+
+/**
+ * Define url service BIN
+ */
+export const URL_API_BIN='https://lookup.binlist.net/';

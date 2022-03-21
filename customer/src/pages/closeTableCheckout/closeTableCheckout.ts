@@ -61,7 +61,8 @@ import { CreditCardProvider } from '../../providers/creditCards/creditCards';
 import { PricesProvider } from '../../providers/prices/prices';
 import { UserCreditsProvider } from '../../providers/userCredits/userCredits';
 import { StorageProvider } from '../../providers/storage/storage';
-import { DEFAULT_TIP } from '../../providers/constants';
+import { DEFAULT_TIP, TIMEOUT_LOADER_CARD } from '../../providers/constants';
+import { CREDIT_CARD } from '../../providers/messages';
 
 @Component({
     selector: 'page-closeTableCheckout',
@@ -126,6 +127,9 @@ export class CloseTableCheckoutPage {
     tabTip: string = '0';
     payWithCard: boolean = false;
     public loadingCards: boolean = true;
+
+    readonly CREDIT_CARD = CREDIT_CARD;
+
     constructor(
         public nav: NavController,
         public navParasm: NavParams,
@@ -979,7 +983,7 @@ export class CloseTableCheckoutPage {
      */
     showPaymentSuccess() {
         this.events.publish('closeCashSwal');
-       
+
         if (this.payMethod == Enums.PaymentType.EFECTIVO) {
             this.analyticsProvider.logEvent(Enums.LogEvents.CLOSED_CASH);
         }
@@ -1057,7 +1061,9 @@ export class CloseTableCheckoutPage {
                     this.cards = cards || [];
                     this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
                     this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
-                    this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
+                    setTimeout(() => {
+                        this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
+                    }, TIMEOUT_LOADER_CARD);
                     this.loadingProvider.dismiss();
                     this.storage.clearItem(Enums.Locals.ADD_CARD)
                 });

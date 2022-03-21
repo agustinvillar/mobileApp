@@ -100,10 +100,11 @@ import { Device } from '@ionic-native/device';
 import { ItemProvider } from '../providers/item/item';
 import { PaymentProvider } from '../providers/payment/payment';
 import { EMAIL_SUBMIT, NOT_AVAILABLE_MENOO, RESEND_EMAIL, UNVERIFIED_USER, WANT_TO_CHECK_USER } from '../providers/messages';
-import { LogEvents } from '../providers/enums';
+import { Locals, LogEvents } from '../providers/enums';
 import { ErrorNetworkPage } from '../pages/error-network/error-network';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
 import { MyCardsPage } from '../pages/my-cards/my-cards';
+import { StorageProvider } from '../providers/storage/storage';
 
 // end import pages
 
@@ -231,6 +232,7 @@ export class MyApp {
         public device: Device,
         public itemProvider: ItemProvider,
         public paymentProvider: PaymentProvider,
+        public stProvider: StorageProvider,
         public storage: Storage
     ) {
         this.platform.ready().then(() => {
@@ -240,8 +242,13 @@ export class MyApp {
     }
     async initApp() {
         await this.platform.ready();
+
         if (this.platform.is('cordova')) {
+
             this.analyticsProvider.logEvent(LogEvents.LOADED);
+            this.stProvider.clearItem(Locals.CREDIT_CARDS_GEO);
+            this.stProvider.clearItem(Locals.CREDIT_CARDS_MP);
+
             if (this.mobileAccessibility) {
                 this.mobileAccessibility.usePreferredTextZoom(false);
             }
