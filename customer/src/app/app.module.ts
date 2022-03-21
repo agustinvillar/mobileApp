@@ -165,6 +165,7 @@ import { ErrorNetworkPage } from '../pages/error-network/error-network';
 import { ModalRecommendedPage } from '../pages/modal-recommended/modal-recommended';
 import { SearchPage } from '../pages/search/search';
 import { MyCardsPage } from '../pages/my-cards/my-cards';
+import { BinesProvider } from '../providers/bines/bines';
 
 
 @NgModule({
@@ -425,7 +426,8 @@ import { MyCardsPage } from '../pages/my-cards/my-cards';
     PricesProvider,
     CreditCardProvider,
     UserCreditsProvider,
-    StorageProvider
+    StorageProvider,
+    BinesProvider,
     /* import services */
   ],
 })

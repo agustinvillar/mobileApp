@@ -43,19 +43,14 @@ export const NOT_AVAILABLE_MENOO ='Menoo no disponible';
 export const TITLE_ERROR_SERVER='Oops!';
 export const TEXT_ERROR_SERVER='No se ha podido establecer conexión con el servidor, intente más tarde.';
 export const TEXT_EXIT_APP='Cerrar';
-
 export const LOCALS='Locales';
-
-
 export const TITLE_OPEN_TABLE='Reserva próxima';
 export const TEXT_OPEN_TABLE = '¿deseas abrir una mesa?'
 export const OPEN_TABLE ='Abrir mesa';
 export const TEXT_TA = 'Tienes un Take Away para retirar a la hora:';
 export const INTO ='en';
-
 export const TITLE_MODAL_RECOMMENDED='¿Qué servicio te ofrecemos?';
-
-
 export const LOADING_LOCAL='Cargando Locales...';
-
 export const TITLE_ORDER_CANCEL ='Su orden fue cancelada';
+export const CREDIT_CARD = 'Crédito';
+export const DEBIT_CARD ='Débito'

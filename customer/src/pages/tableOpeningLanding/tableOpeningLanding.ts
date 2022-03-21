@@ -47,6 +47,7 @@ import { PaymentResultPage } from '../paymentResult/paymentResult';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { StorageProvider } from '../../providers/storage/storage';
 import { PrintProvider } from '../../providers/print/print';
+import { TIMEOUT_LOADER_CARD } from '../../providers/constants';
 
 @Component({
     selector: 'page-tableOpeningLanding',
@@ -249,7 +250,7 @@ export class TableOpeningLandingPage {
             });
         }
         if (this.store) {
-            this.getCards();
+            await this.getCards();
         }
 
 
@@ -537,7 +538,9 @@ export class TableOpeningLandingPage {
      */
     async getCards() {
         let cards = await this.paymentProvider.getCards(this.store) || [];
-        this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(cards));
+        setTimeout(() => {
+            this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(cards));
+        }, TIMEOUT_LOADER_CARD);
     }
     /**
      * validate if the restaurant charges cutlery

@@ -1,5 +1,5 @@
 import { DiscountType } from '../../providers/API/model/PaymentForEmail';
-import { API_URL, TIME_ZONE } from '../../providers/constants';
+import { API_URL, TIMEOUT_LOADER_CARD, TIME_ZONE } from '../../providers/constants';
 import { PaymentType, PaymentOrderType } from '../../providers/enums';
 import { Card } from '../../models/card';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -117,6 +117,8 @@ export class PayTACheckoutPage {
     propinaCustom: any = '';
     tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
     hideTip: boolean = true;
+
+    readonly CREDIT_CARD = msg.CREDIT_CARD;
 
     constructor(
         public nav: NavController,
@@ -736,7 +738,9 @@ export class PayTACheckoutPage {
                     this.cards = cards || [];
                     this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
                     this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
-                    this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
+                    setTimeout(() => {
+                        this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
+                    }, TIMEOUT_LOADER_CARD);
                     this.loadingProvider.dismiss();
                     this.storage.clearItem(Enums.Locals.ADD_CARD)
                 });

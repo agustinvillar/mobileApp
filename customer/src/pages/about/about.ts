@@ -30,6 +30,7 @@ import {
     DEFAULT_ITEM_THUMB,
     ITEM_DESCRIPTION_LENGTH,
     DEFAULT_CUSTOM_CAT_IMG,
+    TIMEOUT_LOADER_CARD,
 } from '../../providers/constants';
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
@@ -196,7 +197,7 @@ export class AboutPage {
             Keyboard.disableScroll(false);
         }
         if (this.store) {
-            this.getCards();
+            await this.getCards();
         }
     }
     ionViewDidEnter() {
@@ -425,8 +426,8 @@ export class AboutPage {
                         }
                     }
                     this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
-                    this.filteredMenu.map((item)=>{
-                        this.FilterDiscountByItems(item, this.navigation).then((data)=>{
+                    this.filteredMenu.map((item) => {
+                        this.FilterDiscountByItems(item, this.navigation).then((data) => {
                             item.discountByItem = data
                         })
                     })
@@ -553,8 +554,8 @@ export class AboutPage {
         }
         this.prevMenu = this.filteredMenu;
         this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
-        this.filteredMenu.map((item)=>{
-            this.FilterDiscountByItems(item, this.navigation).then((data)=>{
+        this.filteredMenu.map((item) => {
+            this.FilterDiscountByItems(item, this.navigation).then((data) => {
                 item.discountByItem = data
             })
         })
@@ -806,8 +807,8 @@ export class AboutPage {
         let val = ev.target.value;
         this.searchTerm = val;
         this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
-        this.filteredMenu.map((item)=>{
-            this.FilterDiscountByItems(item, this.navigation).then((data)=>{
+        this.filteredMenu.map((item) => {
+            this.FilterDiscountByItems(item, this.navigation).then((data) => {
                 item.discountByItem = data
             })
         })
@@ -830,8 +831,8 @@ export class AboutPage {
         this.searchTerm = '';
         if (this.subscription) this.subscription.unsubscribe();
         this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
-        this.filteredMenu.map((item)=>{
-            this.FilterDiscountByItems(item, this.navigation).then((data)=>{
+        this.filteredMenu.map((item) => {
+            this.FilterDiscountByItems(item, this.navigation).then((data) => {
                 item.discountByItem = data
             })
         })
@@ -1009,7 +1010,9 @@ export class AboutPage {
      */
     async getCards() {
         let cards = await this.paymentProvider.getCards(this.store) || [];
-        this.storage.set(Locals.CREDIT_CARDS, JSON.stringify(cards));
+        setTimeout(() => {
+            this.storage.set(Locals.CREDIT_CARDS, JSON.stringify(cards));
+        }, TIMEOUT_LOADER_CARD);
     }
     async FilterDiscountByItems(category: FilterMenu, navigation) {
 
@@ -1019,13 +1022,13 @@ export class AboutPage {
                 if (item.promotions.discount) {
                     if (item.promotions.activated) {
                         if ((navigation == 1 || navigation == 0) && item.promotions.table) {
-                            text = item.promotions.discount + ' OFF '+item.promotions.name;
+                            text = item.promotions.discount + ' OFF ' + item.promotions.name;
                         }
                         if (navigation == 2 && item.promotions.takeAway) {
-                            text = item.promotions.discount + ' OFF '+item.promotions.name;
+                            text = item.promotions.discount + ' OFF ' + item.promotions.name;
                         }
                         if (navigation == 3 && item.promotions.market) {
-                            text = item.promotions.discount + ' OFF '+item.promotions.name;
+                            text = item.promotions.discount + ' OFF ' + item.promotions.name;
                         }
                     }
                 }
