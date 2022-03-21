@@ -558,40 +558,7 @@ export class CommonCodeProvider {
      * Go live service kommunicate
      * @param user 
      */
-    goToLiveService(user: User) {
-        if (user) {
-            if (this.platform.is('android')) {
-                const type = BUILD_TYPE === 'TESTING' ? 0 : 1
-                const kmUser = {
-                    'applicationId': KOMMUNICATE_APP_ID,
-                    'userId': user.id,
-                    'email': user.email || "",
-                    'phone': user.phone || "",
-                    'displayName': user.name || "cliente",
-                    'authenticationTypeId': 1,
-                    'deviceApnsType': type
-                }
-                const conversationObject = {
-                    appId: KOMMUNICATE_APP_ID,
-                    kmUser: JSON.stringify(kmUser),
-                    isUnique: true,
-                    withPreChat: true,
-                };
-                kommunicate.login(kmUser, () => {
-                    kommunicate.isLoggedIn(() => {
-                        kommunicate.conversationBuilder(
-                            conversationObject, () => this.updateKommunicateUserInfo(user)
-                        );
-                    });
-                });
-            } else {
-                this.initConversation();
-            }
-        } else {
-            this.initConversation();
-        }
-    }
-    initConversation() {
+    goToLiveService() {
         const conversationObject = {
             appId: KOMMUNICATE_APP_ID,
             isUnique: true,
