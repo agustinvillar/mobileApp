@@ -1052,18 +1052,20 @@ export class CloseTableCheckoutPage {
     /**
      * show modal add card
      */
-    callAddCardModal() {
+    async callAddCardModal() {
         const modal = this.paymentProvider.getAddCardModal(this.store);
         modal.onDidDismiss(() => {
             if (this.storage.get(Enums.Locals.ADD_CARD)) {
                 this.loadingProvider.present();
-                this.paymentProvider.getCards(this.store).then((cards) => {
+                this.paymentProvider.getCards(this.store).then(async(cards) => {
                     this.cards = cards || [];
                     this.storage.clearItem(Enums.Locals.CREDIT_CARDS_GEO);
                     this.storage.clearItem(Enums.Locals.CREDIT_CARDS_MP);
-                    setTimeout(() => {
-                        this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
-                    }, TIMEOUT_LOADER_CARD);
+                    await new Promise(() => {
+                        setTimeout(() => {
+                            this.storage.set(Enums.Locals.CREDIT_CARDS, JSON.stringify(this.cards));
+                        }, TIMEOUT_LOADER_CARD);
+                    });
                     this.loadingProvider.dismiss();
                     this.storage.clearItem(Enums.Locals.ADD_CARD)
                 });

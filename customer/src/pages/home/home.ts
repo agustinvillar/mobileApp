@@ -1192,7 +1192,7 @@ export class HomePage {
     }
     async checkBook() {
         let book = this.bookingProvider.bookingCloseToNow;
-        new Promise<null>(resolve => {
+        await new Promise<null>(resolve => {
             if (
                 book &&
                 !this.tableProvider.getCurrentTableOpening() &&
@@ -1210,6 +1210,7 @@ export class HomePage {
                             'confirmButtonText': OPEN_TABLE,
                             'cancelButtonText': GO_BACK
                         }
+                 
                     }).then(swal => {
                         if (swal.value) {
                             let component = this.app.getActiveNav().getActive().component;

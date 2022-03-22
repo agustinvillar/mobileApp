@@ -35,8 +35,8 @@ export class SplashPage {
     }
     this.$target = document.getElementById('iso-animation');
     this.$target.classList.add('animate', 'scale-down');
-    new Promise((resolve) => {
-      setTimeout(() => {
+    await new Promise((resolve) => {
+      setTimeout(async () => {
         this.animationPlayed = true;
         this.hideAnimation();
         resolve(true)
@@ -44,8 +44,8 @@ export class SplashPage {
     })
 
     //previene que no se oculte la animacion si falla evento appLoadFinished
-    new Promise((resolve) => {
-      setTimeout(() => {
+    await new Promise((resolve) => {
+      setTimeout(async () => {
         this.appLoaded = true;
         this.hideAnimation();
         resolve(true)
@@ -53,10 +53,10 @@ export class SplashPage {
     });
   }
 
-  hideAnimation() {
+  async hideAnimation() {
     if (this.appLoaded && this.animationPlayed) {
-      new Promise((resolve) => {
-        setTimeout(() => {
+      await new Promise((resolve) => {
+        setTimeout(async () => {
           this.viewCtrl.dismiss(null, null, { animate: false });
           resolve(true)
         }, this.ANIMATION_FADE_OUT_TIME);
