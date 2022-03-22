@@ -233,6 +233,7 @@ export class CategoriesPage {
                         }
                     }
                     this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
+                    this.filteredMenu = this.itemProvider.filterUniqueCategories(this.filteredMenu);
                     this.filteredMenu.map((item) => {
                         this.FilterDiscountByItems(item, 0).then((data) => {
                             item.discountByItem = data
@@ -329,6 +330,7 @@ export class CategoriesPage {
             }
         }
         this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
+        this.filteredMenu = this.itemProvider.filterUniqueCategories(this.filteredMenu);
         this.filteredMenu.map((item) => {
             this.FilterDiscountByItems(item, 0).then((data) => {
                 item.discountByItem = data
@@ -533,6 +535,7 @@ export class CategoriesPage {
         let val = ev.target.value;
         this.searchTerm = val;
         this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
+        this.filteredMenu = this.itemProvider.filterUniqueCategories(this.filteredMenu);
         this.filteredMenu.map((item) => {
             this.FilterDiscountByItems(item, 0).then((data) => {
                 item.discountByItem = data
@@ -557,6 +560,7 @@ export class CategoriesPage {
         this.searchTerm = '';
         if (this.subscription) this.subscription.unsubscribe();
         this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
+        this.filteredMenu = this.itemProvider.filterUniqueCategories(this.filteredMenu);
         this.filteredMenu.map((item) => {
             this.FilterDiscountByItems(item, 0).then((data) => {
                 item.discountByItem = data

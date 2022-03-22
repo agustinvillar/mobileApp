@@ -215,13 +215,14 @@ export class ItemProvider {
   async getFilteredItemList(store, view) {
     let menu;
     let items = [];
+    let categories = []
     try {
       menu = await this.evaluateRestoMenu(store.id, view);
       if (menu) {
         for (let cat of menu.categories) {
           items = this.loadAllItems(items, cat.items, this.allRecommendedItems[store.id], store, true);
         }
-        return items;
+        return categories;
       }
     } catch (err) {
       return store ? this.filterInactiveCatItems(store) : [];
@@ -252,10 +253,10 @@ export class ItemProvider {
       const url = API_URL + 'api/Store/HomeNavigation';
       const headers = new HttpHeaders().append('Content-Type', 'application/json');
       const params = new HttpParams()
-      .set("navigation", view)
-      .set("menooUser", menooUser.toString());
+        .set("navigation", view)
+        .set("menooUser", menooUser.toString());
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise() || [];
-    } catch(err) {
+    } catch (err) {
       this.analyticsProvider.logEvent(LogEvents.ERROR_HOME_RECOMMENDATED);
       const error: ErrorLog = {
         error: JSON.stringify(err),
@@ -275,10 +276,10 @@ export class ItemProvider {
       const url = API_URL + 'api/Store/HomeNavigation';
       const headers = new HttpHeaders().append('Content-Type', 'application/json');
       const params = new HttpParams()
-      .set("navigation", view)
-      .set("storeId", store.id);
+        .set("navigation", view)
+        .set("storeId", store.id);
       return this.http.get<Array<Item>>(url, { headers, params }).toPromise() || [];
-    } catch(err) {
+    } catch (err) {
       this.analyticsProvider.logEvent(LogEvents.ERROR_STORE_RECOMMENDATED);;
       const error: ErrorLog = {
         error: JSON.stringify(err),
@@ -392,11 +393,25 @@ export class ItemProvider {
         itemCat = store.categoryStore.find(cat => {
           return cat.id == item.categoryId;
         });
-        let exists = itemsToAdd.find(it => {return it.id == item.id;})
+        let exists = itemsToAdd.find(it => { return it.id == item.id; })
         if ((!preventRpeatedItems || !exists) && item.isActive && (!itemCat && itemCat.isActive != false)) itemsToAdd.push(item);
       }
     }
     return itemsToAdd;
+  }
+  /**
+   * Filter unique categories
+   * @param items 
+   * @returns 
+   */
+  filterUniqueCategories(items) {
+    let categories = []
+    items.forEach((item) => {
+      if (!categories.filter((c) => c.id == item.id ? item : false)[0]) {
+        categories.push(item);
+      }
+    })
+    return categories;
   }
 
 }

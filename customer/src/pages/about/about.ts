@@ -426,6 +426,7 @@ export class AboutPage {
                         }
                     }
                     this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
+                    this.filteredMenu = this.itemProvider.filterUniqueCategories(this.filteredMenu);
                     this.filteredMenu.map((item) => {
                         this.FilterDiscountByItems(item, this.navigation).then((data) => {
                             item.discountByItem = data
@@ -554,6 +555,7 @@ export class AboutPage {
         }
         this.prevMenu = this.filteredMenu;
         this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
+        this.filteredMenu = this.itemProvider.filterUniqueCategories(this.filteredMenu);
         this.filteredMenu.map((item) => {
             this.FilterDiscountByItems(item, this.navigation).then((data) => {
                 item.discountByItem = data
@@ -807,6 +809,7 @@ export class AboutPage {
         let val = ev.target.value;
         this.searchTerm = val;
         this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
+        this.filteredMenu = this.itemProvider.filterUniqueCategories(this.filteredMenu);
         this.filteredMenu.map((item) => {
             this.FilterDiscountByItems(item, this.navigation).then((data) => {
                 item.discountByItem = data
@@ -831,6 +834,7 @@ export class AboutPage {
         this.searchTerm = '';
         if (this.subscription) this.subscription.unsubscribe();
         this.filteredMenu = this.commonCodeProvider.cloneArray(this.menu);
+        this.filteredMenu = this.itemProvider.filterUniqueCategories(this.filteredMenu);
         this.filteredMenu.map((item) => {
             this.FilterDiscountByItems(item, this.navigation).then((data) => {
                 item.discountByItem = data
@@ -1010,9 +1014,11 @@ export class AboutPage {
      */
     async getCards() {
         let cards = await this.paymentProvider.getCards(this.store) || [];
-        setTimeout(() => {
-            this.storage.set(Locals.CREDIT_CARDS, JSON.stringify(cards));
-        }, TIMEOUT_LOADER_CARD);
+        new Promise(() => {
+            setTimeout(() => {
+                this.storage.set(Locals.CREDIT_CARDS, JSON.stringify(cards));
+            }, TIMEOUT_LOADER_CARD);
+        });
     }
     async FilterDiscountByItems(category: FilterMenu, navigation) {
 
