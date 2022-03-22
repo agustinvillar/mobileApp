@@ -545,11 +545,11 @@ export class CommonCodeProvider {
         const body = {
             "metadata": {
                 "Phone": user.phone ? user.phone : "",
-                "FirebaseId": user.id,
-                "CurrentCity": user.currentCity,
-                "CurrentDepartment": user.currentDepartment,
-                "PhoneManufacturer": user.currentManufacturer,
-                "PhoneModel": user.currentModel,
+                "FirebaseId": user.id ? user.id : "",
+                "CurrentCity": user.currentCity ? user.currentCity : "",
+                "CurrentDepartment": user.currentDepartment ? user.currentDepartment : "",
+                "PhoneManufacturer": user.currentManufacturer ? user.currentManufacturer : "",
+                "PhoneModel": user.currentModel ? user.currentModel : "",
             }
         }
         return this.http.post(url, body, options).toPromise();
@@ -561,29 +561,33 @@ export class CommonCodeProvider {
     goToLiveService(user: User) {
         if (user) {
             if (this.platform.is('android')) {
-                const type = BUILD_TYPE === 'TESTING' ? 0 : 1
-                const kmUser = {
-                    'applicationId': KOMMUNICATE_APP_ID,
-                    'userId': user.id,
-                    'email': user.email || "",
-                    'phone': user.phone || "",
-                    'displayName': user.name || "cliente",
-                    'authenticationTypeId': 1,
-                    'deviceApnsType': type
-                }
-                const conversationObject = {
-                    appId: KOMMUNICATE_APP_ID,
-                    kmUser: JSON.stringify(kmUser),
-                    isUnique: true,
-                    withPreChat: true,
-                };
-                kommunicate.login(kmUser, () => {
-                    kommunicate.isLoggedIn(() => {
-                        kommunicate.conversationBuilder(
-                            conversationObject, () => this.updateKommunicateUserInfo(user)
-                        );
+                if (!user.id || !user.email) {
+                    this.initConversation();
+                } else {
+                    const type = BUILD_TYPE === 'TESTING' ? 0 : 1
+                    const kmUser = {
+                        'applicationId': KOMMUNICATE_APP_ID,
+                        'userId': user.id ? user.id : '',
+                        'email': user.email ? user.email : '',
+                        'phone': user.phone ? user.phone : '',
+                        'displayName': user.name ? user.name : "cliente",
+                        'authenticationTypeId': 1,
+                        'deviceApnsType': type
+                    }
+                    const conversationObject = {
+                        appId: KOMMUNICATE_APP_ID,
+                        kmUser: JSON.stringify(kmUser),
+                        isUnique: true,
+                        withPreChat: true,
+                    };
+                    kommunicate.login(kmUser, () => {
+                        kommunicate.isLoggedIn(() => {
+                            kommunicate.conversationBuilder(
+                                conversationObject, () => this.updateKommunicateUserInfo(user)
+                            );
+                        });
                     });
-                });
+                }
             } else {
                 this.initConversation();
             }

@@ -85,7 +85,9 @@ export class LandingPage {
     this.listSubs = this.settingsProvider.homeListsSubject.subscribe((lists: HomeList[]) => {
       this.lists = lists;
     });
-    await this.checkOpenTaBle();
+    if(this.userProvider.getCurrentUser()){
+      await this.checkOpenTaBle();
+    }
   }
   /**
    * check if the table is open
