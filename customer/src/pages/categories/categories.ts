@@ -643,7 +643,7 @@ export class CategoriesPage {
     async collpase(category) {
         category.collapsed = !category.collapsed;
         if (!category.collapsed) {
-            new Promise(() => {
+            await new Promise(() => {
                 setTimeout(() => {
                     let y = document.getElementById(category.id);
                     if (y) y.scrollIntoView();

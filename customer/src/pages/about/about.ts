@@ -911,10 +911,10 @@ export class AboutPage {
             this.itemsFound = false;
         }
     }
-    collpase(category) {
+    async collpase(category) {
         category.collapsed = !category.collapsed;
         if (!category.collapsed) {
-            new Promise((resolve) => {
+            await new Promise((resolve) => {
                 setTimeout(() => {
                     let y = document.getElementById(category.id);
                     if (y) y.scrollIntoView();
@@ -1014,7 +1014,7 @@ export class AboutPage {
      */
     async getCards() {
         let cards = await this.paymentProvider.getCards(this.store) || [];
-        new Promise(() => {
+        await new Promise(() => {
             setTimeout(() => {
                 this.storage.set(Locals.CREDIT_CARDS, JSON.stringify(cards));
             }, TIMEOUT_LOADER_CARD);
