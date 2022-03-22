@@ -206,7 +206,7 @@ export class CartPage {
     async confirmTA() {
         await this.loadingProvider.present('Creando el pedido...');
         let takeAwayOpening = new TakeAwayOpening();
-        takeAwayOpening.userId = this.user.id;
+        takeAwayOpening.userId = this.userProvider.getUid();
         takeAwayOpening.storeId = this.store.id;
         takeAwayOpening.userName = this.user.name;
         takeAwayOpening.userPhone = this.user.phone || null;

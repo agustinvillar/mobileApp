@@ -279,7 +279,7 @@ export class SettingPage {
   }
 
   checkIfUploadedPhoto() {
-    this.user.photoIsLoaded = this.user.photoUrl !== DEFAULT_AVATAR;
+    this.user.photoIsLoaded = this.user.photoUrl ? this.user.photoUrl !== DEFAULT_AVATAR : true;
   }
 
   changePhone() {
