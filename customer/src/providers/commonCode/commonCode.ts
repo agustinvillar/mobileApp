@@ -23,9 +23,9 @@ export class CommonCodeProvider {
     hoursInAday = 24;
     sundayArrayPosition = 0
     saturdayArrayPosition = 6;
-    zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
-    midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
-    quarterToMidnight = this.buildDateFromMoment(moment(), TWENTY_THREE_FORTY_FIVE);
+    zeroMoment = this.buildDateFromMoment(moment().tz(TIME_ZONE), ZERO_HOURS);
+    midnightMoment = this.buildDateFromMoment(moment().tz(TIME_ZONE), TWENTY_FOUR);
+    quarterToMidnight = this.buildDateFromMoment(moment().tz(TIME_ZONE), TWENTY_THREE_FORTY_FIVE);
     buttonClicked: boolean = false;
     showTutorial: boolean = true;
     constructor(
@@ -116,7 +116,7 @@ export class CommonCodeProvider {
     }
     getTaShiftResult(todayFormatted, closes, store, time) {
         let storeCloseWithCloseMargin = this.substractIfMargin(closes, store.takeAwayBeforeClose);
-        let differenceFromMidnightToClosing = storeCloseWithCloseMargin.diff(this.midnightMoment, 'm');
+        let differenceFromMidnightToClosing = storeCloseWithCloseMargin.tz(TIME_ZONE).diff(this.midnightMoment, 'm');
         if (differenceFromMidnightToClosing>0) {
             let differenceFromMidnightToMargin = differenceFromMidnightToClosing - Number(store.takeAwayBeforeClose);
             if (differenceFromMidnightToMargin>0) {
