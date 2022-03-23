@@ -84,10 +84,8 @@ export class CommonCodeProvider {
         let message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
         let result = false;
         let shiftWithMargins;
-        console.log(shift);
         if (shift.currentOpen) {
             shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.currentCloses, store, takeAwayHour.format('YYYY-MM-DD HH:mm:ss'));
-            console.log(shiftWithMargins);
             if (this.evaluateShiftMargins(shiftWithMargins)) {
                 result = true;
             } else {
