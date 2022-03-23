@@ -86,7 +86,7 @@ export class CommonCodeProvider {
         let shiftWithMargins;
         if (shift.currentOpen) {
             shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.currentCloses, store, takeAwayHour.format('YYYY-MM-DD HH:mm:ss'));
-            if (!this.evaluateShiftMargins(shiftWithMargins)) {
+            if (this.evaluateShiftMargins(shiftWithMargins)) {
                 result = true;
             } else {
                 result = moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm')<takeAwayHour && moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm')>takeAwayHour;
@@ -111,7 +111,7 @@ export class CommonCodeProvider {
         };
     }
     evaluateShiftMargins(shiftWithMargins) {
-        return moment(moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm')).isAfter(shiftWithMargins.storeCloseWithCloseMargin)
+        return moment(moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm')).isBefore(shiftWithMargins.storeCloseWithCloseMargin)
     }
     getTaShiftResult(todayFormatted, closes, store, time) {
         let storeCloseWithCloseMargin = this.substractIfMargin(closes, store.takeAwayBeforeClose);
