@@ -530,7 +530,6 @@ export class PayTACheckoutPage {
                         inputPlaceholder: 'Mesa',
                         showCancelButton: true,
                         confirmButtonText: 'confirmar',
-                        cancelButtonText: 'retiro en barra',
                         allowOutsideClick: false,
                         allowEscapeKey: false,
                     },
