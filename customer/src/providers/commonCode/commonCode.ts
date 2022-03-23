@@ -86,22 +86,23 @@ export class CommonCodeProvider {
         let shiftWithMargins;
         if (shift.currentOpen) {
             shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.currentCloses, store, takeAwayHour.format('YYYY-MM-DD HH:mm:ss'));
+            console.log(shiftWithMargins);
             if (this.evaluateShiftMargins(shiftWithMargins)) {
                 result = true;
             } else {
                 result = moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm')<takeAwayHour && moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm')>takeAwayHour;
-                message = "Solo puedes programar take away entre las " + moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').add(1, "m").format('HH:mm') + " y las " + moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').subtract(1, "m").format('HH:mm');
+                message = "Solo puedes programar take away entre las " + moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
             }
         } else if (shift.open>moment()) {
             shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.closes, store, shift.open);
-            message = "Solo puedes programar take away entre las " + moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').add(1, "m").format('HH:mm') + " y las " + moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').subtract(1, "m").format('HH:mm');
+            message = "Solo puedes programar take away entre las " + moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
             if (shift.secondOpen) {
                 let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
-                message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').subtract(1, "m").format('HH:mm');
+                message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
             }
         } else if (shift.secondOpen>moment()) {
             let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
-            message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').subtract(1, "m").format('HH:mm');
+            message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
         } else {
             message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
         }
