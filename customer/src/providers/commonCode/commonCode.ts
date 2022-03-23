@@ -78,30 +78,32 @@ export class CommonCodeProvider {
         });
     }
     checkTaTime(time, store: Store, orderHour) {
-        let todayFormatted = moment(time).format('YYYY-MM-DD');
+        const todayFormatted = moment(time).format('YYYY-MM-DD');
+        const takeAwayHour = moment(todayFormatted + " " + orderHour, "YYYY-MM-DD HH:mm");
         let message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
-        let result = false;
+        let result = true;
         let shiftWithMargins;
-        let takeAwayHour = moment(todayFormatted + " " + orderHour, "YYYY-MM-DD HH:mm");
         let shift = this.checkShift(store, takeAwayHour, true);
         if (shift.currentOpen) {
-            shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.currentCloses, store, time);
+            shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.currentCloses, store, takeAwayHour.format('YYYY-MM-DD HH:mm:ss'));
+            console.log(shiftWithMargins);
+            console.log(this.evaluateShiftMargins(shiftWithMargins));
             if (this.evaluateShiftMargins(shiftWithMargins)) {
-                result = false;
+                result = true;
             } else {
-                result = shiftWithMargins.nowPlusLimit < takeAwayHour && shiftWithMargins.storeCloseWithCloseMargin > takeAwayHour;
-                message = "Solo puedes programar take away entre las " + shiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
+                result = moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm') < takeAwayHour && moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm') > takeAwayHour;
+                message = "Solo puedes programar take away entre las " + moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').add(1, "m").format('HH:mm') + " y las " + moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').subtract(1, "m").format('HH:mm');
             }
         } else if (shift.open > moment()) {
             shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.closes, store, shift.open);
-            message = "Solo puedes programar take away entre las " + shiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
+            message = "Solo puedes programar take away entre las " + moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').add(1, "m").format('HH:mm') + " y las " + moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').subtract(1, "m").format('HH:mm');
             if (shift.secondOpen) {
                 let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
-                message += " o entre las " + secondShiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
+                message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').subtract(1, "m").format('HH:mm');
             }
         } else if (shift.secondOpen > moment()) {
             let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
-            message += " o entre las " + secondShiftWithMargins.nowPlusLimit.add(1, "minutes").format('HH:mm') + " y las " + secondShiftWithMargins.storeCloseWithCloseMargin.subtract(1, "minutes").format('HH:mm');
+            message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').subtract(1, "m").format('HH:mm');
         } else {
             message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
         }
@@ -111,28 +113,40 @@ export class CommonCodeProvider {
         };
     }
     evaluateShiftMargins(shiftWithMargins) {
-        return shiftWithMargins.nowPlusLimit > shiftWithMargins.storeCloseWithCloseMargin
+        return moment(moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm')).isAfter(shiftWithMargins.storeCloseWithCloseMargin)
     }
     getTaShiftResult(todayFormatted, closes, store, time) {
+        console.log(closes)
+        console.log(closes.format('YYYY-MM-DD HH:mm'))
         let storeCloseWithCloseMargin = this.substractIfMargin(closes, store.takeAwayBeforeClose);
-        let differenceFromMidnightToClosing = storeCloseWithCloseMargin.diff(this.midnightMoment, 'minutes');
+        console.log(storeCloseWithCloseMargin.format('YYYY-MM-DD HH:mm'));
+        let differenceFromMidnightToClosing =storeCloseWithCloseMargin.diff(this.midnightMoment, 'm');
+        
+        console.log('diferencia closing' + differenceFromMidnightToClosing);
+
         if (differenceFromMidnightToClosing > 0) {
             let differenceFromMidnightToMargin = differenceFromMidnightToClosing - Number(store.takeAwayBeforeClose);
+
+            console.log('diferencia' + differenceFromMidnightToMargin);
+
             if (differenceFromMidnightToMargin > 0) {
-                storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR);
+                //storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR);
             } else {
-                storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR).subtract(Math.abs(differenceFromMidnightToMargin), 'minutes');
+                //storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR).subtract(Math.abs(differenceFromMidnightToMargin), 'm');
             }
         }
-        let nowPlusLimit = store.takeAwayMargin ? moment(time).add(store.takeAwayMargin, 'minutes') : moment().add(30, 'minutes');
+        let nowPlusLimit = store.takeAwayMargin ? moment(time).add(store.takeAwayMargin, 'm') : moment(time).add(30, 'm');
         return {
-            nowPlusLimit: nowPlusLimit,
+            nowPlusLimit: nowPlusLimit.format('YYYY-MM-DD HH:mm'),
             storeCloseWithCloseMargin: storeCloseWithCloseMargin
         }
     }
-    substractIfMargin(date, margin) {
-        return margin = moment(date, "YYYY-MM-DD HH:mm").subtract(margin, 'minutes');
+    substractIfMargin = (date, margin) => {
+        const close = date.format('YYYY-MM-DD HH:mm');
+        console.log(close);
+        return moment(close).subtract(margin, 'm');
     }
+
     checkCalendar(store, date) {
         if (store.closedDaysCalendar) {
             let isDayInClosedDays = store.closedDaysCalendar.find(time => {
@@ -151,7 +165,7 @@ export class CommonCodeProvider {
     concatIntervalArray(array1, array2, amountOfIntervals, today) {
         let i = 0;
         while (i < array2.length && i <= amountOfIntervals &&
-            (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm'), 'minutes')) == INTERVAL_MINUTES)) {
+            (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm'), 'm')) == INTERVAL_MINUTES)) {
             array1.push(array2[i]);
             i++;
         }
@@ -365,7 +379,7 @@ export class CommonCodeProvider {
                         secondOpen: secondOpen,
                         secondCloses: secondCloses,
                         currentOpen: secondOpen,
-                        currentCloses: store.openTableMargin ? moment(secondCloses).subtract(store.openTableMargin, 'minutes') : secondCloses
+                        currentCloses: store.openTableMargin ? moment(secondCloses).subtract(store.openTableMargin, 'm') : secondCloses
                     }
                 }
                 if (now < closes && now > open) {
@@ -375,7 +389,7 @@ export class CommonCodeProvider {
                         secondOpen: secondOpen,
                         secondCloses: secondCloses,
                         currentOpen: open,
-                        currentCloses: store.openTableMargin ? moment(closes).subtract(store.openTableMargin, 'minutes') : closes
+                        currentCloses: store.openTableMargin ? moment(closes).subtract(store.openTableMargin, 'm') : closes
                     }
                 } else {
                     return {
@@ -398,7 +412,7 @@ export class CommonCodeProvider {
                     secondOpen: null,
                     secondCloses: null,
                     currentOpen: open,
-                    currentCloses: store.openTableMargin ? moment(closes).subtract(store.openTableMargin, 'minutes') : closes
+                    currentCloses: store.openTableMargin ? moment(closes).subtract(store.openTableMargin, 'm') : closes
                 }
             } else {
                 return {
@@ -466,7 +480,6 @@ export class CommonCodeProvider {
     }
     async getResizedImg(imgUrl, size) {
         try {
-
             if (imgUrl.startsWith("data:") || !firebase.auth().currentUser) {
                 return imgUrl;
             }
