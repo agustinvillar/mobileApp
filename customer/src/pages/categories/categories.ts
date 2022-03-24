@@ -664,6 +664,7 @@ export class CategoriesPage {
                     (Number(item.promotions.discount.replace('%', '')) * item.price) / 100
                 ).toFixed(2);
                 item.priceWithDiscountTA = item.priceTA;
+                item = this.itemProvider.setDiscountsOptions(item,item.promotions.discount.replace('%', ''));
             } else if (
                 (this.isTakeAway || this.immediateTA) &&
                 !this.isBooking &&
@@ -677,6 +678,7 @@ export class CategoriesPage {
                     (Number(item.promotions.discount.replace('%', '')) * item.priceTA) /
                     100
                 ).toFixed(2);
+                item = this.itemProvider.setDiscountsOptions(item,item.promotions.discount.replace('%', ''));
             } else if (promotion) {
                 if (
                     (this.isBooking || this.tableOpeningFamily) &&
@@ -688,6 +690,7 @@ export class CategoriesPage {
                         (Number(promotion.discount.replace('%', '')) * item.price) / 100
                     ).toFixed(2);
                     item.priceWithDiscountTA = item.priceTA;
+                    item = this.itemProvider.setDiscountsOptions(item, promotion.discount.replace('%', ''));
                 } else if (
                     (this.isTakeAway || this.immediateTA) &&
                     !this.isBooking &&
@@ -699,10 +702,12 @@ export class CategoriesPage {
                         item.priceTA -
                         (Number(promotion.discount.replace('%', '')) * item.priceTA) / 100
                     ).toFixed(2);
+                    item = this.itemProvider.setDiscountsOptions(item, promotion.discount.replace('%', ''));
                 }
             } else {
                 item.priceWithDiscount = item.price;
                 item.priceWithDiscountTA = item.priceTA;
+                item = this.itemProvider.setDiscountsOptions(item, '0');
             }
         }
     }

@@ -923,9 +923,9 @@ export class AboutPage {
             });
         }
     }
-    calculatePriceIfDiscount(items, promotion) {
+    calculatePriceIfDiscount(items: Item[], promotion) {
         for (let i = 0; i < items.length; i++) {
-            const item = items[i];
+            let item = items[i];
             if (
                 item.promotions &&
                 item.promotions.activated &&
@@ -941,6 +941,8 @@ export class AboutPage {
                 );
                 item.priceWithDiscountTA = item.priceTA;
                 item.priceWithDiscountMarket = item.priceTA;
+                item = this.itemProvider.setDiscountsOptions(item,item.promotions.discount.replace('%', ''));
+
             } else if (
                 item.promotions &&
                 item.promotions.activated &&
@@ -956,6 +958,7 @@ export class AboutPage {
                     ).toFixed(2)
                 );
                 item.priceWithDiscountMarket = item.priceTA;
+                item = this.itemProvider.setDiscountsOptions(item,item.promotions.discount.replace('%', ''));
             } else if (
                 item.promotions &&
                 item.promotions.activated &&
@@ -971,6 +974,8 @@ export class AboutPage {
                         100
                     ).toFixed(2)
                 );
+                item = this.itemProvider.setDiscountsOptions(item,item.promotions.discount.replace('%', ''));
+
             } else if (
                 promotion &&
                 promotion.table &&
@@ -984,6 +989,7 @@ export class AboutPage {
                 );
                 item.priceWithDiscountTA = item.priceTA;
                 item.priceWithDiscountMarket = item.priceTA;
+                item = this.itemProvider.setDiscountsOptions(item,promotion.discount.replace('%', ''));
             } else if (promotion && promotion.takeAway && this.navigation == 2) {
                 item.priceWithDiscount = item.price;
                 item.priceWithDiscountTA = Number(
@@ -993,6 +999,7 @@ export class AboutPage {
                     ).toFixed(2)
                 );
                 item.priceWithDiscountMarket = item.priceTA;
+                item = this.itemProvider.setDiscountsOptions(item,promotion.discount.replace('%', ''));
             } else if (promotion && promotion.market && this.navigation == 3) {
                 item.priceWithDiscount = item.price;
                 item.priceWithDiscountTA = item.priceTA;
@@ -1002,10 +1009,12 @@ export class AboutPage {
                         (Number(promotion.discount.replace('%', '')) * item.priceTA) / 100
                     ).toFixed(2)
                 );
+                item = this.itemProvider.setDiscountsOptions(item,promotion.discount.replace('%', ''));
             } else {
                 item.priceWithDiscount = item.price;
                 item.priceWithDiscountTA = item.priceTA;
                 item.priceWithDiscountMarket = item.priceTA;
+                item = this.itemProvider.setDiscountsOptions(item, '0')
             }
         }
     }
@@ -1042,4 +1051,6 @@ export class AboutPage {
         }
         return text;
     }
+
+     
 }
