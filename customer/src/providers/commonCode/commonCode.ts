@@ -113,6 +113,9 @@ export class CommonCodeProvider {
         return moment(moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE)).isBefore(shiftWithMargins.storeCloseWithCloseMargin)
     }
     getTaShiftResult(todayFormatted, closes, store, time) {
+        if (moment(closes._i).format('HH:mm') == ZERO_HOURS) {
+            closes = moment(todayFormatted + " " + TWENTY_FOUR);
+        }
         let storeCloseWithCloseMargin = this.substractIfMargin(closes, store.takeAwayBeforeClose);
         const date_close = todayFormatted + " " + TWENTY_FOUR;
         if (moment(date_close).tz(TIME_ZONE).isBefore(closes._i)) {
@@ -336,7 +339,7 @@ export class CommonCodeProvider {
                 if (tomorrow.open) {
                     if (tomorrow.open24Hours) {
                         auxCloses = moment(this.midnightMoment).tz(TIME_ZONE).add(1, 'day');
-                    } else if (tomorrow.firstOpen == "00:00") {
+                    } else if (tomorrow.firstOpen == ZERO_HOURS) {
                         auxCloses = this.buildDateFromMoment(moment(now).tz(TIME_ZONE).add(1, 'day'), tomorrow.firstCloses);
                     }
                 }
