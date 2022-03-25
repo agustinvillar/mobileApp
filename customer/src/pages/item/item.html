@@ -22,7 +22,7 @@
               *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)">
               <span class="price">{{ item.price | currency:'USD':'symbol':'1.0' }}</span>
             </div>
-            <div class="text-right" 
+            <div class="text-right"
               *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price > item.priceWithDiscount)">
               <span class="original-price">
                 {{ item.price | currency:'USD':'symbol':'1.0' }}
@@ -131,7 +131,7 @@
                         {{opt.description}}
                       </p>
                     </ion-col>
-                    <ion-col class="secondary-info">
+                    <ion-col class="secondary-info" *ngIf="opt.price != 0">
                       <span *ngIf="opt.priceWithoutDiscount != opt.price" class="original-opt-price">
                         {{ opt.priceWithoutDiscount | currency:'USD':'symbol':'1.0' }}
                       </span>

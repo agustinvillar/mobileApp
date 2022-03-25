@@ -31,7 +31,7 @@ export class CommonCodeProvider {
     constructor(
         public loadingProvider: LoadingProvider, public afs: AngularFirestore, public platform: Platform,
         public http: HttpClient,
-    ) {}
+    ) { }
     capitalize(string) {
         return string.charAt(0).toUpperCase() + string.slice(1);
     }
@@ -89,16 +89,16 @@ export class CommonCodeProvider {
             if (this.evaluateShiftMargins(shiftWithMargins)) {
                 result = true;
             } else {
-                result = moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm')<takeAwayHour && moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm')>takeAwayHour;
+                result = moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm') < takeAwayHour && moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm') > takeAwayHour;
             }
-        } else if (shift.open>moment()) {
+        } else if (shift.open > moment()) {
             shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.closes, store, shift.open);
             message = "Solo puedes programar take away entre las " + moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
             if (shift.secondOpen) {
                 let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
                 message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
             }
-        } else if (shift.secondOpen>moment()) {
+        } else if (shift.secondOpen > moment()) {
             let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
             message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
         } else {
@@ -114,23 +114,26 @@ export class CommonCodeProvider {
     }
     getTaShiftResult(todayFormatted, closes, store, time) {
         let storeCloseWithCloseMargin = this.substractIfMargin(closes, store.takeAwayBeforeClose);
-        let differenceFromMidnightToClosing = storeCloseWithCloseMargin.tz(TIME_ZONE).diff(this.midnightMoment, 'm');
-        if (differenceFromMidnightToClosing>0) {
-            let differenceFromMidnightToMargin = differenceFromMidnightToClosing - Number(store.takeAwayBeforeClose);
-            if (differenceFromMidnightToMargin>0) {
-                storeCloseWithCloseMargin = moment(closes).tz(TIME_ZONE);
-            } else {
-                storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR).tz(TIME_ZONE).subtract(Math.abs(differenceFromMidnightToMargin), 'm');
+        if (moment(todayFormatted + " " + TWENTY_FOUR).isBefore(closes)) {
+            storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR).tz(TIME_ZONE);
+        } else {
+            let differenceFromMidnightToClosing = storeCloseWithCloseMargin.tz(TIME_ZONE).diff(this.midnightMoment, 'm');
+            if (differenceFromMidnightToClosing > 0) {
+                let differenceFromMidnightToMargin = differenceFromMidnightToClosing - Number(store.takeAwayBeforeClose);
+                if (differenceFromMidnightToMargin > 0) {
+                    storeCloseWithCloseMargin = moment(closes).tz(TIME_ZONE);
+                } else {
+                    storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR).tz(TIME_ZONE).subtract(Math.abs(differenceFromMidnightToMargin), 'm');
+                }
             }
         }
-        
         return {
             nowPlusLimit: time,
             storeCloseWithCloseMargin: storeCloseWithCloseMargin.format('YYYY-MM-DD HH:mm')
         }
     }
     substractIfMargin = (date, margin) => moment(date._i, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(Number(margin), 'm');
-    
+
     checkCalendar(store, date) {
         if (store.closedDaysCalendar) {
             let isDayInClosedDays = store.closedDaysCalendar.find(time => {
@@ -148,7 +151,7 @@ export class CommonCodeProvider {
     }
     concatIntervalArray(array1, array2, amountOfIntervals, today) {
         let i = 0;
-        while (i<array2.length && i <= amountOfIntervals &&
+        while (i < array2.length && i <= amountOfIntervals &&
             (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm'), 'm')) == INTERVAL_MINUTES)) {
             array1.push(array2[i]);
             i++;
@@ -220,20 +223,20 @@ export class CommonCodeProvider {
         return num - 1;
     }
     checkIfIneedToAddOneDay(open, closes) {
-        return open>closes;
+        return open > closes;
     }
     setInterval(callback, delay) {
         var dateNow = Date.now,
             requestAnimation = window.requestAnimationFrame,
             start = dateNow(),
             stop,
-            intervalFunc = function() {
-                dateNow() - start<delay || (start += delay, callback());
+            intervalFunc = function () {
+                dateNow() - start < delay || (start += delay, callback());
                 stop || requestAnimation(intervalFunc)
             }
         requestAnimation(intervalFunc);
         return {
-            clear: function() {
+            clear: function () {
                 stop = 1
             }
         }
@@ -243,12 +246,12 @@ export class CommonCodeProvider {
             requestAnimation = window.requestAnimationFrame,
             start = dateNow(),
             stop,
-            timeoutFunc = function() {
-                dateNow() - start<delay ? stop || requestAnimation(timeoutFunc) : callback()
+            timeoutFunc = function () {
+                dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
             };
         requestAnimation(timeoutFunc);
         return {
-            clear: function() {
+            clear: function () {
                 stop = 1
             }
         }
@@ -281,7 +284,7 @@ export class CommonCodeProvider {
         return moment(date.format('YYYY-MM-DD HH:mm'));
     }
     addDayIfNeccesary(date1, date2) {
-        if (date2.format('HH:mm')<date1.format('HH:mm')) {
+        if (date2.format('HH:mm') < date1.format('HH:mm')) {
             return date2.add(1, 'days');
         }
         return date2;
@@ -356,7 +359,7 @@ export class CommonCodeProvider {
                 if (!ta) {
                     secondCloses = this.checkIfContinuesTomorrow(secondCloses, tomorrow, buildDate);
                 }
-                if (now<secondCloses && secondOpen<now) {
+                if (now < secondCloses && secondOpen < now) {
                     return {
                         open: open,
                         closes: closes,
@@ -366,7 +369,7 @@ export class CommonCodeProvider {
                         currentCloses: store.openTableMargin ? moment(secondCloses).subtract(store.openTableMargin, 'm') : secondCloses
                     }
                 }
-                if (now<closes && now>open) {
+                if (now < closes && now > open) {
                     return {
                         open: open,
                         closes: closes,
@@ -389,7 +392,7 @@ export class CommonCodeProvider {
             if (!ta) {
                 closes = this.checkIfContinuesTomorrow(closes, tomorrow, now);
             }
-            if (now<closes && now>open) {
+            if (now < closes && now > open) {
                 return {
                     open: open,
                     closes: closes,
@@ -446,7 +449,7 @@ export class CommonCodeProvider {
     }
     getRandomItems(arr: Array<any>, n: number) {
         let len = arr.length;
-        n = n>len ? len : n;
+        n = n > len ? len : n;
         let result = new Array(n);
         let taken = new Array(len);
         while (n--) {
@@ -490,10 +493,10 @@ export class CommonCodeProvider {
             return this.saveNewAlphaNumericCode(code).then(res => {
                 resolve(code);
             }, err => {
-                if (stack>10) {
+                if (stack > 10) {
                     length++;
                 }
-                if (stack>20) {
+                if (stack > 20) {
                     reject();
                 } else {
                     resolve(this.returnCode(length, stack + 1));
@@ -522,7 +525,7 @@ export class CommonCodeProvider {
     }
     randomString(length, chars) {
         var result = '';
-        for (var i = length; i>0; --i) result += chars[Math.floor(Math.random() * chars.length)];
+        for (var i = length; i > 0; --i) result += chars[Math.floor(Math.random() * chars.length)];
         return result;
     }
     checkIfCodeExists(code, codes) {
@@ -621,7 +624,7 @@ export class CommonCodeProvider {
         return true;
     }
     isValidPercentage(value: number) {
-        return value && value>0 && value<100;
+        return value && value > 0 && value < 100;
     }
     async isLocationAuthorized() {
         return (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) ?
