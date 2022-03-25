@@ -84,6 +84,7 @@ export class CommonCodeProvider {
         let message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
         let result = false;
         let shiftWithMargins;
+        console.log(shift);
         if (shift.currentOpen) {
             shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.currentCloses, store, takeAwayHour.format('YYYY-MM-DD HH:mm:ss'));
             if (this.evaluateShiftMargins(shiftWithMargins)) {
@@ -113,10 +114,23 @@ export class CommonCodeProvider {
         return moment(moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm')).isBefore(shiftWithMargins.storeCloseWithCloseMargin)
     }
     getTaShiftResult(todayFormatted, closes, store, time) {
+
+        console.log(todayFormatted);
+
         let storeCloseWithCloseMargin = this.substractIfMargin(closes, store.takeAwayBeforeClose);
-        if (moment(todayFormatted + " " + TWENTY_FOUR).isBefore(closes)) {
-            storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR).tz(TIME_ZONE);
+
+        const date_close = todayFormatted + " " + TWENTY_FOUR;
+        const store_close = closes.format('YYYY-MM-DD HH:mm');
+
+        console.log(store_close);
+        console.log(date_close)
+
+
+        if (moment(date_close).isBefore(closes._i)) {
+            console.log(1);
+            storeCloseWithCloseMargin = moment(date_close).tz(TIME_ZONE).subtract(Number(store.takeAwayBeforeClose), 'm');
         } else {
+            console.log(2)
             let differenceFromMidnightToClosing = storeCloseWithCloseMargin.tz(TIME_ZONE).diff(this.midnightMoment, 'm');
             if (differenceFromMidnightToClosing > 0) {
                 let differenceFromMidnightToMargin = differenceFromMidnightToClosing - Number(store.takeAwayBeforeClose);
