@@ -135,7 +135,6 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
-import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { NewsProvider } from '../providers/news/news';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
@@ -233,7 +232,6 @@ import { BinesProvider } from '../providers/bines/bines';
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
     ModalSelectDatePage,
-    PageDebtCheckoutPage,
     TermsAndConditions,
     RecommendedItemsComponent,
     PromosBannerComponent,
@@ -345,7 +343,6 @@ import { BinesProvider } from '../providers/bines/bines';
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
     ModalPayForAllPage,
-    PageDebtCheckoutPage,
     TermsAndConditions,
     RecommendedItemsComponent,
     PromosBannerComponent,

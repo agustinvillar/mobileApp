@@ -91,7 +91,6 @@ import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
 import { NewsmodalPage } from '../pages/newsmodal/newsmodal';
 import { NewsProvider } from '../providers/news/news';
-import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 import 'rxjs/add/operator/map';
 import { take } from 'rxjs/operators';
 import { AnalyticsProvider } from '../providers/analytics/analytics';
@@ -136,65 +135,65 @@ export class MyApp {
     isOAuthLogin: boolean = false;
     cityRepeat: number = 1;
     public pages = [{
-            title: MOBILE_PAGE_TITLES.HOME_SELECTOR_TITLE,
-            icon: 'home_icon.svg',
-            count: 0,
-            component: HomeSelectorPage,
-            role: 'title',
-            noAuth: true,
-        },
-        {
-            title: MOBILE_PAGE_TITLES.SETTING_TITLE,
-            icon: 'profile_icon.svg',
-            count: 0,
-            component: SettingPage,
-        },
-        {
-            title: MOBILE_PAGE_TITLES.MY_CREDIT_CARDS,
-            icon: 'icon_tdc.svg',
-            count: 0,
-            component: MyCardsPage,
-            role: 'end-group',
-        },
-        {
-            title: MOBILE_PAGE_TITLES.SELECT_BOOKING_TITLE,
-            icon: 'bookings_icon.svg',
-            count: 0,
-            component: SelectBookingPage,
-        },
-        {
-            title: MOBILE_PAGE_TITLES.ORDERS_TITLE,
-            icon: 'history_icon.svg',
-            count: 0,
-            component: OrdersPage,
-            role: 'end-group',
-        },
-        {
-            title: MOBILE_PAGE_TITLES.DISCOUNTS,
-            icon: 'ico_descuento.svg',
-            count: 0,
-            component: PromoStoresPage,
-        },
-        {
-            title: MOBILE_PAGE_TITLES.OFFER_TITLE,
-            icon: 'coupons_icon.svg',
-            count: 0,
-            component: OfferPage,
-        },
-        {
-            title: MOBILE_PAGE_TITLES.HELP_TITLE,
-            icon: 'info_icon.svg',
-            count: 0,
-            component: HelpPage,
-            noAuth: true,
-        },
-        {
-            title: MOBILE_PAGE_TITLES.CONTACT_TITLE,
-            icon: 'contact_us_icon.svg',
-            count: 0,
-            role: 'end-group',
-            noAuth: true,
-        },
+        title: MOBILE_PAGE_TITLES.HOME_SELECTOR_TITLE,
+        icon: 'home_icon.svg',
+        count: 0,
+        component: HomeSelectorPage,
+        role: 'title',
+        noAuth: true,
+    },
+    {
+        title: MOBILE_PAGE_TITLES.SETTING_TITLE,
+        icon: 'profile_icon.svg',
+        count: 0,
+        component: SettingPage,
+    },
+    {
+        title: MOBILE_PAGE_TITLES.MY_CREDIT_CARDS,
+        icon: 'icon_tdc.svg',
+        count: 0,
+        component: MyCardsPage,
+        role: 'end-group',
+    },
+    {
+        title: MOBILE_PAGE_TITLES.SELECT_BOOKING_TITLE,
+        icon: 'bookings_icon.svg',
+        count: 0,
+        component: SelectBookingPage,
+    },
+    {
+        title: MOBILE_PAGE_TITLES.ORDERS_TITLE,
+        icon: 'history_icon.svg',
+        count: 0,
+        component: OrdersPage,
+        role: 'end-group',
+    },
+    {
+        title: MOBILE_PAGE_TITLES.DISCOUNTS,
+        icon: 'ico_descuento.svg',
+        count: 0,
+        component: PromoStoresPage,
+    },
+    {
+        title: MOBILE_PAGE_TITLES.OFFER_TITLE,
+        icon: 'coupons_icon.svg',
+        count: 0,
+        component: OfferPage,
+    },
+    {
+        title: MOBILE_PAGE_TITLES.HELP_TITLE,
+        icon: 'info_icon.svg',
+        count: 0,
+        component: HelpPage,
+        noAuth: true,
+    },
+    {
+        title: MOBILE_PAGE_TITLES.CONTACT_TITLE,
+        icon: 'contact_us_icon.svg',
+        count: 0,
+        role: 'end-group',
+        noAuth: true,
+    },
     ];
     readonly locationDeniedStatus = [DENIED, DENIED_ONCE, DENIED_ALWAYS];
     constructor(
@@ -510,22 +509,20 @@ export class MyApp {
                         }
                         this.hideSplashAnimation();
                     } else {
-                        if (!this.isMorose(user)) {
-                            this.user = user;
-                            this.checkNews(authData.uid);
-                            user.emailVerified = true;
-                            // this.userProvider.update(user);
-                            this.userProvider.verifyEmailDotNet().catch((e) => {
-                                if (e.status == HTTP_RESPONSE_401) {
-                                    this.events.publish('user:logout');
-                                };
-                            });
-                            this.userProvider.setLoggedIn();
-                            if (this.firstLoadCheck || this.checkMorose) {
-                                this.checkTableOpeningFamily();
-                            }
-                            this.checkMorose = false;
+                        this.user = user;
+                        this.checkNews(authData.uid);
+                        user.emailVerified = true;
+                        // this.userProvider.update(user);
+                        this.userProvider.verifyEmailDotNet().catch((e) => {
+                            if (e.status == HTTP_RESPONSE_401) {
+                                this.events.publish('user:logout');
+                            };
+                        });
+                        this.userProvider.setLoggedIn();
+                        if (this.firstLoadCheck || this.checkMorose) {
+                            this.checkTableOpeningFamily();
                         }
+                        this.checkMorose = false;
                         this.firstLoadCheck = false;
                     }
                 }
@@ -577,33 +574,6 @@ export class MyApp {
         if (!authData) {
             this.logout();
         }
-    }
-    isMorose(user: User) {
-        if (!user.morose && (!user.bookingDebt || user.bookingDebt.length == 0))
-            return false;
-        if (!this.checkMorose) {
-            this.checkMorose = true;
-            if (user.morose) {
-                this.nav.setRoot(PageDebtCheckoutPage, {
-                    morose: user.debt
-                });
-            } else {
-                this.nav.setRoot(PageDebtCheckoutPage, {
-                    bookDebt: user.bookingDebt
-                });
-            }
-            this.user = user;
-            user.emailVerified = true;
-            // this.userProvider.update(user);
-            this.userProvider.verifyEmailDotNet().catch((e) => {
-                if (e.status == HTTP_RESPONSE_401) {
-                    this.events.publish('user:logout');
-                };
-            });
-            this.userProvider.setLoggedIn();
-        }
-        this.loadingProvider.dismiss();
-        return true;
     }
     async getCurrentCity(user: User) {
         let time = 1000 * 60 * 5;
@@ -676,11 +646,11 @@ export class MyApp {
             ) {
                 let newsModal = this.modalCtrl.create(
                     NewsmodalPage, {
-                        news: n,
-                        nav: this.navCtrl
-                    }, {
-                        cssClass: 'newsModal'
-                    }
+                    news: n,
+                    nav: this.navCtrl
+                }, {
+                    cssClass: 'newsModal'
+                }
                 );
                 this.newsProvider.updateSended(n);
                 newsModal.present();
@@ -852,100 +822,100 @@ export class MyApp {
                     this.tableProvider.getTableOpeningFromFamily();
                 this.storeProvider.getStoreById(tableFamily.storeId).then(
                     async (st) => {
-                            let store = st;
-                            if (tableFamily && openedTable) {
-                                if (tableFamily.pending && !openedTable.paymentId) {
-                                    this.tableProvider.stopSubscriptionToTableFamily();
-                                    this.nav.setRoot(HomeSelectorPage);
-                                    this.swalProvider.cancelCash();
-                                    this.loadingProvider.dismiss();
-                                    return;
-                                } else if (
-                                    openedTable.payingForAll &&
-                                    !openedTable.closed &&
-                                    (!this.navCtrl.getActive() ||
-                                        this.navCtrl.getActive().component !== CloseTableCheckoutPage)
+                        let store = st;
+                        if (tableFamily && openedTable) {
+                            if (tableFamily.pending && !openedTable.paymentId) {
+                                this.tableProvider.stopSubscriptionToTableFamily();
+                                this.nav.setRoot(HomeSelectorPage);
+                                this.swalProvider.cancelCash();
+                                this.loadingProvider.dismiss();
+                                return;
+                            } else if (
+                                openedTable.payingForAll &&
+                                !openedTable.closed &&
+                                (!this.navCtrl.getActive() ||
+                                    this.navCtrl.getActive().component !== CloseTableCheckoutPage)
+                            ) {
+                                this.loadingProvider.present();
+                                this.nav.insertPages(0, [{
+                                    page: TableOpeningLandingPage,
+                                    params: {
+                                        storeId: tableFamily.storeId
+                                    },
+                                },
+                                {
+                                    page: CloseTableCheckoutPage,
+                                    params: {
+                                        store: store
+                                    }
+                                },
+                                ]);
+                            } else if (openedTable.paidByOther && !openedTable.closed) {
+                                await this.loadingProvider.dismiss();
+                                this.nav.setRoot(TableOpeningLandingPage, {
+                                    storeId: tableFamily.storeId,
+                                });
+                            } else if (
+                                openedTable.cashPaymentConfirmed ||
+                                tableFamily.closed ||
+                                openedTable.closed
+                            ) {
+                                if (
+                                    !this.navCtrl.getActive() ||
+                                    this.navCtrl.getActive().component !== PaymentResultPage
                                 ) {
-                                    this.loadingProvider.present();
+                                    const consumption =
+                                        openedTable &&
+                                        (openedTable.discountAmmount > 0 ||
+                                            openedTable.totalToPay > 0);
+                                    this.events.publish('closeCashSwal');
+                                    this.nav.setRoot(PaymentResultPage, {
+                                        store: store,
+                                        noConsumption: !consumption,
+                                        paymentAccepted: true,
+                                        cash: openedTable.cashPaymentConfirmed,
+                                    });
+                                    this.loadingProvider.dismiss();
+                                }
+                            } else if (this.tableProvider.getFirstTimeHeard()) {
+                                if (
+                                    openedTable.confirmationCash &&
+                                    !openedTable.cashPaymentConfirmed &&
+                                    (!this.navCtrl.getActive() ||
+                                        this.navCtrl.getActive().component !==
+                                        CloseTableCheckoutPage)
+                                ) {
                                     this.nav.insertPages(0, [{
-                                            page: TableOpeningLandingPage,
-                                            params: {
-                                                storeId: tableFamily.storeId
-                                            },
+                                        page: TableOpeningLandingPage,
+                                        params: {
+                                            storeId: tableFamily.storeId
                                         },
-                                        {
-                                            page: CloseTableCheckoutPage,
-                                            params: {
-                                                store: store
-                                            }
-                                        },
+                                    },
+                                    {
+                                        page: CloseTableCheckoutPage,
+                                        params: {
+                                            store: store
+                                        }
+                                    },
                                     ]);
-                                } else if (openedTable.paidByOther && !openedTable.closed) {
-                                    await this.loadingProvider.dismiss();
+                                } else {
+                                    if (openedTable.isPayingFlow) {
+                                        this.tableProvider.transactionIsOnPayPage(
+                                            openedTable,
+                                            false
+                                        );
+                                    }
                                     this.nav.setRoot(TableOpeningLandingPage, {
                                         storeId: tableFamily.storeId,
                                     });
-                                } else if (
-                                    openedTable.cashPaymentConfirmed ||
-                                    tableFamily.closed ||
-                                    openedTable.closed
-                                ) {
-                                    if (
-                                        !this.navCtrl.getActive() ||
-                                        this.navCtrl.getActive().component !== PaymentResultPage
-                                    ) {
-                                        const consumption =
-                                            openedTable &&
-                                            (openedTable.discountAmmount > 0 ||
-                                                openedTable.totalToPay > 0);
-                                        this.events.publish('closeCashSwal');
-                                        this.nav.setRoot(PaymentResultPage, {
-                                            store: store,
-                                            noConsumption: !consumption,
-                                            paymentAccepted: true,
-                                            cash: openedTable.cashPaymentConfirmed,
-                                        });
-                                        this.loadingProvider.dismiss();
-                                    }
-                                } else if (this.tableProvider.getFirstTimeHeard()) {
-                                    if (
-                                        openedTable.confirmationCash &&
-                                        !openedTable.cashPaymentConfirmed &&
-                                        (!this.navCtrl.getActive() ||
-                                            this.navCtrl.getActive().component !==
-                                            CloseTableCheckoutPage)
-                                    ) {
-                                        this.nav.insertPages(0, [{
-                                                page: TableOpeningLandingPage,
-                                                params: {
-                                                    storeId: tableFamily.storeId
-                                                },
-                                            },
-                                            {
-                                                page: CloseTableCheckoutPage,
-                                                params: {
-                                                    store: store
-                                                }
-                                            },
-                                        ]);
-                                    } else {
-                                        if (openedTable.isPayingFlow) {
-                                            this.tableProvider.transactionIsOnPayPage(
-                                                openedTable,
-                                                false
-                                            );
-                                        }
-                                        this.nav.setRoot(TableOpeningLandingPage, {
-                                            storeId: tableFamily.storeId,
-                                        });
-                                    }
                                 }
-                                this.tableProvider.setFirsTimeHeard(false);
                             }
-                        },
-                        (err) => {
-                            this.swalProvider.showInfo(err, 'error');
+                            this.tableProvider.setFirsTimeHeard(false);
                         }
+                    },
+                    (err) => {
+                        this.swalProvider.showInfo(err, 'error');
+                    }
                 );
             }
         });
