@@ -14,46 +14,50 @@
       <!-- main info -->
       <div class="info-container">
         <ion-row>
-          <ion-col>
+          <ion-col col-7>
             <h1>{{ item.name }}</h1>
           </ion-col>
-          <ion-col *ngIf="!item.discountCalculated" class="item-price unset-grow">
-            <span
+          <ion-col col-5 *ngIf="!item.discountCalculated" class="item-price unset-grow">
+            <div class="text-right"
               *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price == item.priceWithDiscount)">
-              {{ item.price | currency:'USD':'symbol':'1.0'  }}
-            </span>
-            <span
+              <span class="price">{{ item.price | currency:'USD':'symbol':'1.0' }}</span>
+            </div>
+            <div class="text-right"
               *ngIf="((!isTakeAway && !marketPlace) || isBooking || !item.priceTA || item.priceTA<=0) && (item.price > item.priceWithDiscount)">
               <span class="original-price">
-                {{ item.price | currency:'USD':'symbol':'1.0'  }}
+                {{ item.price | currency:'USD':'symbol':'1.0' }}
               </span>
-              {{ item.priceWithDiscount | currency:'USD':'symbol':'1.0'  }}
-            </span>
-            <span
+              <span class="price">
+                {{ item.priceWithDiscount | currency:'USD':'symbol':'1.0' }}
+              </span>
+            </div>
+            <div class="text-right"
               *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA == item.priceWithDiscountTA)">
-              {{ item.priceTA | currency:'USD':'symbol':'1.0'  }}
-            </span>
-            <span
+              <span class="price">{{ item.priceTA | currency:'USD':'symbol':'1.0' }}</span>
+            </div>
+            <div class="text-right"
               *ngIf="(isTakeAway && !isBooking && !marketPlace && item.priceTA && item.priceTA>0) && (item.priceTA > item.priceWithDiscountTA)">
               <span class="original-price">
-                {{ item.priceTA | currency:'USD':'symbol':'1.0'  }}
+                {{ item.priceTA | currency:'USD':'symbol':'1.0' }}
               </span>
-              {{ item.priceWithDiscountTA | currency:'USD':'symbol':'1.0'  }}
-            </span>
-            <span
+              <span class="price">
+                {{ item.priceWithDiscountTA | currency:'USD':'symbol':'1.0' }}
+              </span>
+            </div>
+            <div class="text-right"
               *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA == item.priceWithDiscountMarket)">
-              {{ item.priceTA | currency:'USD':'symbol':'1.0'  }}
-            </span>
-            <span
+              <span class="price"> {{ item.priceTA | currency:'USD':'symbol':'1.0' }} </span>
+            </div>
+            <div class="text-right"
               *ngIf="(marketPlace && item.priceTA && item.priceTA > 0) && (item.priceTA > item.priceWithDiscountMarket)">
               <span class="original-price">
-                {{ item.priceTA | currency:'USD':'symbol':'1.0'  }}
+                {{ item.priceTA | currency:'USD':'symbol':'1.0' }}
               </span>
-              {{ item.priceWithDiscountMarket }}
-            </span>
+              <span class="price"> {{ item.priceWithDiscountMarket }} </span>
+            </div>
           </ion-col>
           <ion-col *ngIf="item.discountCalculated" class="item-price unset-grow">
-            <span> {{ item.price | currency:'USD':'symbol':'1.0'  }} </span>
+            <span class="price"> {{ item.price | currency:'USD':'symbol':'1.0' }} </span>
           </ion-col>
         </ion-row>
         <ion-row>
@@ -108,12 +112,14 @@
                           </p>
                         </ion-col>
                         <ion-col *ngIf="opt.price != 0" class="secondary-info">
-                          {{ opt.price | currency:'USD':'symbol':'1.0'  }}
+                          <span *ngIf="opt.priceWithoutDiscount != opt.price" class="original-opt-price">
+                            {{ opt.priceWithoutDiscount | currency:'USD':'symbol':'1.0' }}
+                          </span>
+                          <span class="price"> {{ opt.price | currency:'USD':'symbol':'1.0' }} </span>
                         </ion-col>
                       </ion-row>
                     </ion-label>
-                    <ion-radio [value]="{ name:opt.name, price:opt.price, softId:opt.softId }"
-                      (ionSelect)="updatePriceTotal()">
+                    <ion-radio [value]="opt" (ionSelect)="updatePriceTotal()">
                     </ion-radio>
                   </ion-item>
                   <!-- options quantity -->
@@ -125,10 +131,11 @@
                         {{opt.description}}
                       </p>
                     </ion-col>
-                    <ion-col class="secondary-info">
-                      <p *ngIf="opt.price != 0">
-                        {{ opt.price | currency:'USD':'symbol':'1.0'  }}
-                      </p>
+                    <ion-col class="secondary-info" *ngIf="opt.price != 0">
+                      <span *ngIf="opt.priceWithoutDiscount != opt.price" class="original-opt-price">
+                        {{ opt.priceWithoutDiscount | currency:'USD':'symbol':'1.0' }}
+                      </span>
+                      <span class="price"> {{ opt.price | currency:'USD':'symbol':'1.0' }} </span>
                     </ion-col>
                     <ion-col *ngIf="quantityButtonType" class="option-quantity">
                       <quantity-button [type]="quantityButtonType.minus" [disabled]="opt.qty === 0"
@@ -151,7 +158,10 @@
                           </p>
                         </ion-col>
                         <ion-col *ngIf="opt.price != 0" class="secondary-info">
-                          {{ opt.price | currency:'USD':'symbol':'1.0'  }}
+                          <span *ngIf="opt.priceWithoutDiscount != opt.price" class="original-opt-price">
+                            {{ opt.priceWithoutDiscount | currency:'USD':'symbol':'1.0' }}
+                          </span>
+                          <span class="price"> {{ opt.price | currency:'USD':'symbol':'1.0' }} </span>
                         </ion-col>
                       </ion-row>
                     </ion-label>

@@ -1,96 +1,120 @@
 page-item {
-  overflow-y: scroll;
-  -webkit-overflow-scrolling: touch;
-  .new-design-content {
-      .main-div {
-          .main-img-container {
-              background-position: center;
-              background-size: cover;
-              height: 30vh;
-              .img-row {
-                  height: 30vh;
-                  background-position: center;
-                  background-size: cover;
-              }
-          }
-          .container-card {
-              h1 {
-                  font-family: 'Poppins-SemiBold';
-                  font-size: 1.8rem;
-              }
-              h3 {
-                  font-family: 'Poppins-SemiBold';
-                  font-size: 1.6rem;
-                  font-weight: 600;
-              }
-              p {
-                  color: inherit;
-                  font-size: 1.4rem;
-                  margin: 0;
-                  padding: 0;
-                  white-space: normal;
-                  &.description-text {
-                      font-size: 1.2rem;
-                      color: $dark-gray;
-                  }
-              }
-              .info-container {
-                  .item-price {
-                      font-size: 15px;
-                      color: color($colors, primary);
-                  }
-              }
-              .quantity {
-                  display: inline-block;
-                  width: 2.4rem;
-                  text-align: center;
-                  vertical-align: text-top;
-                  font-size: 1.6rem;
-                  white-space: nowrap;
-              }
-              .option-quantity {
-                  flex-grow: 0.55;
-                  text-align: end;
-                  align-self: center;
-                  @media (max-width: 360px) {
-                      flex-grow: 0.7;
-                  }
-              }
-              .main-info {
-                  flex: 1;
-                  white-space: normal;
-                  margin-right: 2rem;
-                  padding-left: 0;
-              }
-              .secondary-info {
-                  flex-grow: unset;
-                  margin-left: 1.4rem;
-                  align-self: center;
-                  text-align: end;
-              }
-              .item {
-                  font-size: 1.4rem;
-                  &.item-checkbox-checked {
-                      .secondary-info {
-                          color: color($colors, primary);
-                      }
-                  }
-              }
-              .options-container:last-child {
-                  margin-bottom: 0;
-              }
-              .options-container {
-                  margin-bottom: 2rem;
-              }
-          }
-      }
-  }
-  .original-price {
-      color: color($colors, secundaryGray);
-      text-align: right;
-      width: 100%;
-      font-size: 15px;
-      float: right;
-      text-decoration: line-through;
-  }
+    overflow-y: scroll;
+    -webkit-overflow-scrolling: touch;
+    .new-design-content {
+        .main-div {
+            .main-img-container {
+                background-position: center;
+                background-size: cover;
+                height: 30vh;
+                .img-row {
+                    height: 30vh;
+                    background-position: center;
+                    background-size: cover;
+                }
+            }
+            .container-card {
+                h1 {
+                    font-family: 'Poppins-SemiBold';
+                    font-size: 1.8rem;
+                }
+                h3 {
+                    font-family: 'Poppins-SemiBold';
+                    font-size: 1.6rem;
+                    font-weight: 600;
+                }
+                p {
+                    color: inherit;
+                    font-size: 1.4rem;
+                    margin: 0;
+                    padding: 0;
+                    white-space: normal;
+                    &.description-text {
+                        font-size: 1.2rem;
+                        color: $dark-gray;
+                    }
+                }
+                .info-container {
+                    .item-price {
+                        font-size: 15px;
+                        color: color($colors, primary);
+                    }
+                }
+                .quantity {
+                    display: inline-block;
+                    width: 2.4rem;
+                    text-align: center;
+                    vertical-align: text-top;
+                    font-size: 1.6rem;
+                    white-space: nowrap;
+                }
+                .option-quantity {
+                    flex-grow: 0.55;
+                    text-align: end;
+                    align-self: center;
+                    @media (max-width: 360px) {
+                        flex-grow: 0.7;
+                    }
+                }
+                .main-info {
+                    flex: 1;
+                    white-space: normal;
+                    margin-right: 2rem;
+                    padding-left: 0;
+                }
+                .secondary-info {
+                    flex-grow: unset;
+                    margin-left: 1.4rem;
+                    align-self: center;
+                    text-align: end;
+                }
+                .item {
+                    font-size: 1.4rem;
+                    &.item-checkbox-checked {
+                        .secondary-info {
+                            color: color($colors, primary);
+                        }
+                    }
+                }
+                .options-container:last-child {
+                    margin-bottom: 0;
+                }
+                .options-container {
+                    margin-bottom: 2rem;
+                }
+            }
+        }
+    }
+    .original-price {
+        color: color($colors, secundaryGray);
+        text-align: right;
+        font-size: 15px;
+        text-decoration: line-through;
+        margin-right: 4px;
+    }
+    .original-opt-price {
+        font-family: 'Poppins-Regular';
+        font-size: 15px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+        margin-right: 4px;
+        color: color($colors, secundaryGray);
+        text-decoration: line-through;
+    }
+    .price {
+        font-family: 'Poppins-Regular';
+        color: color($colors, primary);
+        font-size: 15px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+    }
+    .text-right{
+        text-align: right
+    }
 }

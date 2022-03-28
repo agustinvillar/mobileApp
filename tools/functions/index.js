@@ -662,7 +662,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
           for (var h = 0; h < item.options.length; h++) {
 
             if (item.options[h].price > 0) {
-              variations += tableCol12 + getQuantityOption(item.options[h]) + item.options[h].name + tableCol21 + ` $` + (item.options[h].price * item.quantity).toFixed(2) + `</td></tr>`;
+              variations += tableCol12 + getQuantityOption(item.options[h]) + item.options[h].name + tableCol21  + getDiscountOption(item.options[h]) + ` $` + (item.options[h].price * item.quantity).toFixed(2) + `</td></tr>`;
             } else {
               variations += tableCol12 + getQuantityOption(item.options[h]) + item.options[h].name + tableCol2 + `</td></tr>`;
             }
@@ -814,6 +814,18 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
     return '';
   }
+
+   /**
+   * Get the base price without discount
+   * @param {*} option
+   * @returns 
+   */
+    function getDiscountOption(option) {
+      if (option.priceWithoutDiscount && option.priceWithoutDiscount != option.price) {
+        return `${spanPriceBase} ${option.priceWithoutDiscount.toFixed(2)} </span>`;
+      }
+      return '';
+    }
 });
 
 exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{resetPasswordId}').onCreate((snap, context) => {

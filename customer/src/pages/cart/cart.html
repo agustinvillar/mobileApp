@@ -45,6 +45,9 @@
                               <div class="subtitle-item" *ngIf="option.qty==1">Opción {{ option.name }} </div>
                            </ion-col>
                            <ion-col col-4 text-right class="npbtom">
+                              <span class="original-price" *ngIf="option.priceWithoutDiscount != option.price"> 
+                                 {{option.priceWithoutDiscount | currency:'USD':'symbol':'1.0' }}
+                              </span>
                               <span class="price"> {{option.price*item.quantity | currency:'USD':'symbol':'1.0' }}</span>
                            </ion-col>
                         </ion-row>

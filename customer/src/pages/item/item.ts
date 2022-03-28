@@ -347,6 +347,7 @@ export class ItemPage {
       this.optionsToSave.push({
         name: options.selectedUnique.name,
         price: Number(options.selectedUnique.price),
+        priceWithoutDiscount: Number(options.selectedUnique.priceWithoutDiscount),
         softId: options.selectedUnique.softId || '',
         qty: 1,
       });
@@ -356,6 +357,7 @@ export class ItemPage {
           this.optionsToSave.push({
             name: option.name,
             price: Number(option.price),
+            priceWithoutDiscount: Number(option.priceWithoutDiscount),
             softId: option.softId || '',
             qty: option.qty,
           });

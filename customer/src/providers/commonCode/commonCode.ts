@@ -31,15 +31,15 @@ export class CommonCodeProvider {
     constructor(
         public loadingProvider: LoadingProvider, public afs: AngularFirestore, public platform: Platform,
         public http: HttpClient,
-    ) {}
+    ) { }
     capitalize(string) {
         return string.charAt(0).toUpperCase() + string.slice(1);
     }
     checkIfTodayIsClosedDayCalendar(store, time) {
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        let now = moment(time, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE);
         if (store.closedDays && store.closedDays.length != 0) {
             for (let mom of store.closedDays) {
-                if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
+                if (now.format("YYYY-MM-DD") == moment(mom.day).tz(TIME_ZONE).format("YYYY-MM-DD")) {
                     return false;
                 }
             }
@@ -48,7 +48,7 @@ export class CommonCodeProvider {
     }
     async storeIsOpen(store, time) {
         return new Promise<storeIsOpen>((resolve) => {
-            const date = moment(time, 'YYYY-MM-DD HH:mm');
+            const date = moment(time, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE);
             const day = date.day();
             if (
                 !store.availability ||
@@ -78,8 +78,8 @@ export class CommonCodeProvider {
         });
     }
     checkTaTime(time, store: Store, orderHour) {
-        const todayFormatted = moment(time).format('YYYY-MM-DD');
-        const takeAwayHour = moment(todayFormatted + " " + orderHour, "YYYY-MM-DD HH:mm");
+        const todayFormatted = moment(time).tz(TIME_ZONE).format('YYYY-MM-DD');
+        const takeAwayHour = moment(todayFormatted + " " + orderHour, "YYYY-MM-DD HH:mm").tz(TIME_ZONE);
         const shift = this.checkShift(store, takeAwayHour, true);
         let message = ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY;
         let result = false;
@@ -89,16 +89,16 @@ export class CommonCodeProvider {
             if (this.evaluateShiftMargins(shiftWithMargins)) {
                 result = true;
             } else {
-                result = moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm')<takeAwayHour && moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm')>takeAwayHour;
+                result = moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE) < takeAwayHour && moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE) > takeAwayHour;
             }
-        } else if (shift.open>moment()) {
+        } else if (shift.open > moment().tz(TIME_ZONE)) {
             shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.closes, store, shift.open);
             message = "Solo puedes programar take away entre las " + moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(shiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
             if (shift.secondOpen) {
                 let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
                 message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
             }
-        } else if (shift.secondOpen>moment()) {
+        } else if (shift.secondOpen > moment().tz(TIME_ZONE)) {
             let secondShiftWithMargins = this.getTaShiftResult(todayFormatted, shift.secondCloses, store, shift.secondOpen);
             message += " o entre las " + moment(secondShiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).add(1, "m").format('HH:mm') + " y las " + moment(secondShiftWithMargins.storeCloseWithCloseMargin, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(1, "m").format('HH:mm');
         } else {
@@ -110,31 +110,41 @@ export class CommonCodeProvider {
         };
     }
     evaluateShiftMargins(shiftWithMargins) {
-        return moment(moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm')).isBefore(shiftWithMargins.storeCloseWithCloseMargin)
+        return moment(moment(shiftWithMargins.nowPlusLimit, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE)).isBefore(shiftWithMargins.storeCloseWithCloseMargin)
     }
     getTaShiftResult(todayFormatted, closes, store, time) {
+        if (moment(closes._i).format('HH:mm') == ZERO_HOURS) {
+            closes = moment(todayFormatted + " " + TWENTY_FOUR);
+        }
         let storeCloseWithCloseMargin = this.substractIfMargin(closes, store.takeAwayBeforeClose);
-        let differenceFromMidnightToClosing = storeCloseWithCloseMargin.tz(TIME_ZONE).diff(this.midnightMoment, 'm');
-        if (differenceFromMidnightToClosing>0) {
-            let differenceFromMidnightToMargin = differenceFromMidnightToClosing - Number(store.takeAwayBeforeClose);
-            if (differenceFromMidnightToMargin>0) {
-                storeCloseWithCloseMargin = moment(closes).tz(TIME_ZONE);
-            } else {
-                storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR).tz(TIME_ZONE).subtract(Math.abs(differenceFromMidnightToMargin), 'm');
+        const date_close = todayFormatted + " " + TWENTY_FOUR;
+        if (moment(date_close).tz(TIME_ZONE).isBefore(closes._i)) {
+            storeCloseWithCloseMargin = moment(date_close).tz(TIME_ZONE).subtract(Number(store.takeAwayBeforeClose), 'm');
+        } else {
+            let differenceFromMidnightToClosing = storeCloseWithCloseMargin.tz(TIME_ZONE).diff(this.midnightMoment, 'm');
+            if (differenceFromMidnightToClosing > 0) {
+                let differenceFromMidnightToMargin = differenceFromMidnightToClosing - Number(store.takeAwayBeforeClose);
+                if (differenceFromMidnightToMargin > 0) {
+                    storeCloseWithCloseMargin = moment(closes).tz(TIME_ZONE);
+                } else {
+                    storeCloseWithCloseMargin = moment(date_close).tz(TIME_ZONE).subtract(Number(store.takeAwayBeforeClose), 'm');;
+                }
             }
         }
-        
+        if (!storeCloseWithCloseMargin.isValid()) {
+            storeCloseWithCloseMargin = moment(date_close).tz(TIME_ZONE).subtract(Number(store.takeAwayBeforeClose), 'm');
+        }
         return {
             nowPlusLimit: time,
             storeCloseWithCloseMargin: storeCloseWithCloseMargin.format('YYYY-MM-DD HH:mm')
         }
     }
     substractIfMargin = (date, margin) => moment(date._i, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).subtract(Number(margin), 'm');
-    
+
     checkCalendar(store, date) {
         if (store.closedDaysCalendar) {
             let isDayInClosedDays = store.closedDaysCalendar.find(time => {
-                return moment(time).format('YYYY-MM-DD') == date.format('YYYY-MM-DD');
+                return moment(time).tz(TIME_ZONE).format('YYYY-MM-DD') == date.format('YYYY-MM-DD');
             });
             if (isDayInClosedDays) return {
                 text: 'Cerrado por el día',
@@ -148,8 +158,8 @@ export class CommonCodeProvider {
     }
     concatIntervalArray(array1, array2, amountOfIntervals, today) {
         let i = 0;
-        while (i<array2.length && i <= amountOfIntervals &&
-            (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm'), 'm')) == INTERVAL_MINUTES)) {
+        while (i < array2.length && i <= amountOfIntervals &&
+            (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE), 'm')) == INTERVAL_MINUTES)) {
             array1.push(array2[i]);
             i++;
         }
@@ -220,20 +230,20 @@ export class CommonCodeProvider {
         return num - 1;
     }
     checkIfIneedToAddOneDay(open, closes) {
-        return open>closes;
+        return open > closes;
     }
     setInterval(callback, delay) {
         var dateNow = Date.now,
             requestAnimation = window.requestAnimationFrame,
             start = dateNow(),
             stop,
-            intervalFunc = function() {
-                dateNow() - start<delay || (start += delay, callback());
+            intervalFunc = function () {
+                dateNow() - start < delay || (start += delay, callback());
                 stop || requestAnimation(intervalFunc)
             }
         requestAnimation(intervalFunc);
         return {
-            clear: function() {
+            clear: function () {
                 stop = 1
             }
         }
@@ -243,12 +253,12 @@ export class CommonCodeProvider {
             requestAnimation = window.requestAnimationFrame,
             start = dateNow(),
             stop,
-            timeoutFunc = function() {
-                dateNow() - start<delay ? stop || requestAnimation(timeoutFunc) : callback()
+            timeoutFunc = function () {
+                dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
             };
         requestAnimation(timeoutFunc);
         return {
-            clear: function() {
+            clear: function () {
                 stop = 1
             }
         }
@@ -256,32 +266,32 @@ export class CommonCodeProvider {
     //Moment management
     //moment builders
     buildDate(yearMonthDay, hour) {
-        return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm');
+        return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE);
     }
     buildDateFromMoment(yearMonthDay, hour) {
-        return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm');
+        return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE);
     }
     buildDateFormatted(yearMonthDay, hour) {
-        return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+        return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).format('YYYY-MM-DD HH:mm');
     }
     buildDateFormattedFromMoment(yearMonthDay, hour) {
-        return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+        return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm').tz(TIME_ZONE).format('YYYY-MM-DD HH:mm');
     }
     //moment formatters 
     formatDateYYYYMMDD(date) {
-        return moment(date).format('YYYY-MM-DD HH:mm');
+        return moment(date).tz(TIME_ZONE).format('YYYY-MM-DD HH:mm');
     }
     formatDateYYYYMMDDHHmm(date) {
-        return moment(date).format('YYYY-MM-DD HH:mm');
+        return moment(date).tz(TIME_ZONE).format('YYYY-MM-DD HH:mm');
     }
     formatDateHmm(date) {
-        return moment(date).format('HH:mm');
+        return moment(date).tz(TIME_ZONE).format('HH:mm');
     }
     resetDate(date) {
-        return moment(date.format('YYYY-MM-DD HH:mm'));
+        return moment(date.format('YYYY-MM-DD HH:mm')).tz(TIME_ZONE);
     }
     addDayIfNeccesary(date1, date2) {
-        if (date2.format('HH:mm')<date1.format('HH:mm')) {
+        if (date2.format('HH:mm') < date1.format('HH:mm')) {
             return date2.add(1, 'days');
         }
         return date2;
@@ -304,7 +314,7 @@ export class CommonCodeProvider {
     evaluateIfPreviousDay(store, now) {
         let yesterday = store.daysSchedule[this.getYesterday(now.day())];
         let yesterDayCloses;
-        let yesterDayTime = moment(now).subtract(1, 'day')
+        let yesterDayTime = moment(now).tz(TIME_ZONE).subtract(1, 'day')
         if (yesterday && yesterday.open && !yesterday.open24Hours) {
             if (yesterday.secondCloses)
                 yesterDayCloses = this.addDayIfNeccesary(this.buildDateFromMoment(yesterDayTime, yesterday.secondOpen), this.buildDateFromMoment(yesterDayTime, yesterday.secondCloses));
@@ -328,9 +338,9 @@ export class CommonCodeProvider {
                 auxCloses = this.midnightMoment;
                 if (tomorrow.open) {
                     if (tomorrow.open24Hours) {
-                        auxCloses = moment(this.midnightMoment).add(1, 'day');
-                    } else if (tomorrow.firstOpen == "00:00") {
-                        auxCloses = this.buildDateFromMoment(moment(now).add(1, 'day'), tomorrow.firstCloses);
+                        auxCloses = moment(this.midnightMoment).tz(TIME_ZONE).add(1, 'day');
+                    } else if (tomorrow.firstOpen == ZERO_HOURS) {
+                        auxCloses = this.buildDateFromMoment(moment(now).tz(TIME_ZONE).add(1, 'day'), tomorrow.firstCloses);
                     }
                 }
                 return {
@@ -338,15 +348,15 @@ export class CommonCodeProvider {
                     closes: auxCloses,
                     secondOpen: null,
                     secondCloses: null,
-                    currentOpen: moment().subtract(12, 'hours'),
-                    currentCloses: moment().add(12, 'hours')
+                    currentOpen: moment().tz(TIME_ZONE).subtract(12, 'hours'),
+                    currentCloses: moment().tz(TIME_ZONE).add(12, 'hours')
                 }
             }
             let useYesterday = this.evaluateIfPreviousDay(store, now);
             if (useYesterday) {
                 tomorrow = daySchedule;
                 daySchedule = useYesterday;
-                buildDate = moment(now).subtract(1, 'day')
+                buildDate = moment(now).tz(TIME_ZONE).subtract(1, 'day')
             }
             let open = this.buildDateFromMoment(buildDate, daySchedule.firstOpen);
             let closes = this.addDayIfNeccesary(open, this.buildDateFromMoment(buildDate, daySchedule.firstCloses));
@@ -356,24 +366,24 @@ export class CommonCodeProvider {
                 if (!ta) {
                     secondCloses = this.checkIfContinuesTomorrow(secondCloses, tomorrow, buildDate);
                 }
-                if (now<secondCloses && secondOpen<now) {
+                if (now < secondCloses && secondOpen < now) {
                     return {
                         open: open,
                         closes: closes,
                         secondOpen: secondOpen,
                         secondCloses: secondCloses,
                         currentOpen: secondOpen,
-                        currentCloses: store.openTableMargin ? moment(secondCloses).subtract(store.openTableMargin, 'm') : secondCloses
+                        currentCloses: store.openTableMargin ? moment(secondCloses).tz(TIME_ZONE).subtract(store.openTableMargin, 'm') : secondCloses
                     }
                 }
-                if (now<closes && now>open) {
+                if (now < closes && now > open) {
                     return {
                         open: open,
                         closes: closes,
                         secondOpen: secondOpen,
                         secondCloses: secondCloses,
                         currentOpen: open,
-                        currentCloses: store.openTableMargin ? moment(closes).subtract(store.openTableMargin, 'm') : closes
+                        currentCloses: store.openTableMargin ? moment(closes).tz(TIME_ZONE).subtract(store.openTableMargin, 'm') : closes
                     }
                 } else {
                     return {
@@ -389,14 +399,14 @@ export class CommonCodeProvider {
             if (!ta) {
                 closes = this.checkIfContinuesTomorrow(closes, tomorrow, now);
             }
-            if (now<closes && now>open) {
+            if (now < closes && now > open) {
                 return {
                     open: open,
                     closes: closes,
                     secondOpen: null,
                     secondCloses: null,
                     currentOpen: open,
-                    currentCloses: store.openTableMargin ? moment(closes).subtract(store.openTableMargin, 'm') : closes
+                    currentCloses: store.openTableMargin ? moment(closes).tz(TIME_ZONE).subtract(store.openTableMargin, 'm') : closes
                 }
             } else {
                 return {
@@ -422,9 +432,9 @@ export class CommonCodeProvider {
     checkIfContinuesTomorrow(closes, tomorrow, now) {
         if (this.formatDateYYYYMMDDHHmm(closes) == this.formatDateYYYYMMDDHHmm(this.quarterToMidnight) && tomorrow.open) {
             if (tomorrow.open24Hours) {
-                closes = this.buildDateFromMoment(moment(now).add(1, 'day'), TWENTY_FOUR);
+                closes = this.buildDateFromMoment(moment(now).tz(TIME_ZONE).add(1, 'day'), TWENTY_FOUR);
             } else if (this.buildDateFromMoment(now, tomorrow.firstOpen) == this.zeroMoment) {
-                closes = this.buildDateFromMoment(moment(now).add(1, 'day'), tomorrow.firstCloses);
+                closes = this.buildDateFromMoment(moment(now).tz(TIME_ZONE).add(1, 'day'), tomorrow.firstCloses);
             }
         }
         return closes
@@ -446,7 +456,7 @@ export class CommonCodeProvider {
     }
     getRandomItems(arr: Array<any>, n: number) {
         let len = arr.length;
-        n = n>len ? len : n;
+        n = n > len ? len : n;
         let result = new Array(n);
         let taken = new Array(len);
         while (n--) {
@@ -490,10 +500,10 @@ export class CommonCodeProvider {
             return this.saveNewAlphaNumericCode(code).then(res => {
                 resolve(code);
             }, err => {
-                if (stack>10) {
+                if (stack > 10) {
                     length++;
                 }
-                if (stack>20) {
+                if (stack > 20) {
                     reject();
                 } else {
                     resolve(this.returnCode(length, stack + 1));
@@ -522,7 +532,7 @@ export class CommonCodeProvider {
     }
     randomString(length, chars) {
         var result = '';
-        for (var i = length; i>0; --i) result += chars[Math.floor(Math.random() * chars.length)];
+        for (var i = length; i > 0; --i) result += chars[Math.floor(Math.random() * chars.length)];
         return result;
     }
     checkIfCodeExists(code, codes) {
@@ -621,7 +631,7 @@ export class CommonCodeProvider {
         return true;
     }
     isValidPercentage(value: number) {
-        return value && value>0 && value<100;
+        return value && value > 0 && value < 100;
     }
     async isLocationAuthorized() {
         return (this.platform.is('cordova') && (this.platform.is('android') || this.platform.is('ios'))) ?
