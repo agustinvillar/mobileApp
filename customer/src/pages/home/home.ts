@@ -1034,10 +1034,10 @@ export class HomePage {
             this.filterApplied = true;
         }
 
-        this.removeTestingStores();
         this.checkEmptyList();
 
         await this.sortStoresByDistance();
+        await this.removeTestingStores();
         this.processedStoreList = this.filteredStoreList;
 
         /**
@@ -1048,6 +1048,7 @@ export class HomePage {
                 if (!this.filterApplied) {
                     this.getStoresFilter();
                     await this.sortStoresByDistance();
+                    await this.removeTestingStores();
                     this.processedStoreList = this.filteredStoreList;
                 } else {
                     clearInterval(interval);
@@ -1059,9 +1060,9 @@ export class HomePage {
     /**
      * Hide Testing Stores
      */
-    removeTestingStores() {
+    async removeTestingStores() {
         if (!this.user || (this.user && !this.user.menooUser)) {
-            this.filteredStoreList = this.filteredStoreList.filter(item => item.testingStore ? false : item)
+            this.filteredStoreList = this.filteredStoreList.filter((item) => item.testingStore ? false : item)
         }
 
     }
