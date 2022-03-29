@@ -1,12 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, MenuController, Platform, NavParams, ModalController } from 'ionic-angular';
-import { ShareAppPage } from "../shareApp/shareApp";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
-import { HelpTakeAwayPage } from '../helpTakeAway/helpTakeAway';
-import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
-import { HelpBooking } from '../helpBooking/helpBooking';
-import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TermsAndConditions } from '../termsAndConditions/termsAndConditions';
@@ -67,25 +62,6 @@ export class HelpPage {
     this.showDescription= (this.showDescription !== id) ? id : 0;
   }
 
-  goToShare(){
-    this.nav.push(ShareAppPage);
-  }
-
-  goToHelpTakeAway(){
-    this.nav.push(HelpTakeAwayPage);
-  }
-
-  goToHelpOpenTable(){
-    this.nav.push(HelpOpenTable);
-  }
-
-  goToHelpBooking(){
-    this.nav.push(HelpBooking);
-  }
-
-  goToHelpEatOnArrival(){
-    this.nav.push(HelpEatOnArrival);
-  }
 
   goToTermAndConditions(){
     const modal = this.modalController.create(TermsAndConditions);
