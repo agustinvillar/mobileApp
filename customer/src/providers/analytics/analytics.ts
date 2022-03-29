@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Platform, App } from 'ionic-angular';
-import { BUILD_TYPE } from '../constants';
 
 
 @Injectable()

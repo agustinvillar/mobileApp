@@ -6,7 +6,6 @@ import { AnalyticsProvider } from '../../providers/analytics/analytics';
 import { LogEvents, PromoCards } from '../../providers/enums';
 import { StoreProvider } from '../../providers/store/store';
 import { LOCALS } from '../../providers/messages';
-import { VIEW_TYPE } from '../../providers/constants';
 import { Item } from '../../models/item';
 
 @Component({

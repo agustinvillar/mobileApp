@@ -71,13 +71,10 @@ import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
-import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
-import { ChatsPage } from '../pages/chats/chats';
 import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
 import { HelpPage } from '../pages/help/help';
-import { HelpTakeAwayPage } from '../pages/helpTakeAway/helpTakeAway';
 import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { ItemPage } from '../pages/item/item';
 import { LoginPage } from '../pages/login/login';
@@ -86,14 +83,10 @@ import { OfferPage } from '../pages/offer/offer';
 import { RegisterPage } from '../pages/register/register';
 import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
-import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { ShareTablePage } from '../pages/shareTable/shareTable';
 import { SplashPage } from '../pages/splash/splash';
 import { OrdersPage } from '../pages/orders/orders';
 import { FilterByCategoryPage } from '../pages/filterByCategory/filterByCategory';
-import { HelpBooking } from '../pages/helpBooking/helpBooking';
-import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
-import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
 import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
 import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
 import { SettingsProvider } from '../providers/settings/settings';
@@ -103,7 +96,6 @@ import { NetworkunavailablePage } from '../pages/networkunavailable/networkunava
 import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { LogProvider } from '../providers/log/log';
-import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { QrScannerPage } from '../pages/qrScanner/qrScanner';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
@@ -113,7 +105,6 @@ import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { PromoStoresPage } from '../pages/promoStores/promoStores';
-import { SelectLocationPage } from '../pages/selectLocation/selectLocation';
 import { PaymentResultPage } from '../pages/paymentResult/paymentResult';
 // end import pages
 
@@ -183,8 +174,6 @@ import { BinesProvider } from '../providers/bines/bines';
     StoreMapPage,
     CategoriesPage,
     PayTACheckoutPage,
-    ChatDetailPage,
-    ChatsPage,
     ResetpasswordPage,
     FiltersPage,
     MapPage,
@@ -193,10 +182,7 @@ import { BinesProvider } from '../providers/bines/bines';
     PromotionmodalPage,
     PrivacyPolicyPage,
     LocationerrorPage,
-    IoslocationerrorPage,
-    HelpTakeAwayPage,
     ModalShareReceiptPage,
-    HelpEatOnArrival,
     HomeSelectorPage,
     ItemPage,
     LoginPage,
@@ -205,12 +191,9 @@ import { BinesProvider } from '../providers/bines/bines';
     RegisterPage,
     ReviewStorePage,
     SettingPage,
-    ShareAppPage,
     ShareTablePage,
     SplashPage,
-    HelpBooking,
     PhotosmodalPage,
-    HelpOpenTable,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     OrdersPage,
@@ -239,7 +222,6 @@ import { BinesProvider } from '../providers/bines/bines';
     StoresListComponent,
     SkeletonBoxComponent,
     PromoStoresPage,
-    SelectLocationPage,
     PaymentResultPage,
     CreditPage,
     ErrorNetworkPage,
@@ -299,11 +281,8 @@ import { BinesProvider } from '../providers/bines/bines';
     PayTACheckoutPage,
     FiltersPage,
     CloseTableCheckoutPage,
-    ChatDetailPage,
-    ChatsPage,
     MapPage,
     HelpPage,
-    HelpTakeAwayPage,
     HomePage,
     HomeSelectorPage,
     ItemPage,
@@ -316,12 +295,8 @@ import { BinesProvider } from '../providers/bines/bines';
     PhotosmodalPage,
     ModalShareReceiptPage,
     PrivacyPolicyPage,
-    ShareAppPage,
     ShareTablePage,
     SplashPage,
-    HelpBooking,
-    HelpEatOnArrival,
-    HelpOpenTable,
     OrdersPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
@@ -330,7 +305,6 @@ import { BinesProvider } from '../providers/bines/bines';
     ModalGuestsPage,
     ModalSelectDatePage,
     LandingPage,
-    IoslocationerrorPage,
     LocationerrorPage,
     CardsPage,
     HoursModalPage,
@@ -350,7 +324,6 @@ import { BinesProvider } from '../providers/bines/bines';
     StoresListComponent,
     SkeletonBoxComponent,
     PromoStoresPage,
-    SelectLocationPage,
     PaymentResultPage,
     CreditPage,
     ErrorNetworkPage,

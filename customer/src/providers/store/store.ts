@@ -22,7 +22,6 @@ import { RestoMenu } from '../../models/restoMenu';
 import { CategoryPromotions } from '../../models/categoryPromotions';
 import { NEW_STORE_LABEL_DAYS } from './../../providers/constants';
 import { ViewTypes } from '../user/user';
-import { Item } from '../../models/item';
 
 @Injectable()
 export class StoreProvider {

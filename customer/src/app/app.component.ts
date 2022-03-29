@@ -49,7 +49,6 @@ import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
 import { Market } from '@ionic-native/market';
 import { LogProvider } from '../providers/log/log';
-import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
 import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
@@ -730,7 +729,7 @@ export class MyApp {
         this.enteredSwal = true;
         const swal = await this.swalProvider.showActivateLocation();
         if (swal.value) {
-            return this.nav.push(IoslocationerrorPage);
+            return this.nav.push(LocationerrorPage);
         } else if (navPop) {
             this.nav.pop();
         }
