@@ -252,7 +252,7 @@ export class TableOpeningLandingPage {
         if (this.store) {
             await this.getCards();
         }
-        await this.checkIfExternal();
+        await this.srIntegrationProvider.checkIfExternal(this.store, this.tableOpened);
     }
     ionViewWillLeave() {
         this.subscriptions.forEach((sub) => {
@@ -553,16 +553,5 @@ export class TableOpeningLandingPage {
             };
         }
         return true;
-    }
-    /**
-     * Check if the document has been saved in externalTableOpening
-     */
-    async checkIfExternal(){
-        if (this.srIntegrationProvider.isSRStore(this.store)) {
-            let external = await this.srIntegrationProvider.getExternalTableOpening(this.tableOpened.tableFamilyId);
-            if (!external.exists) {
-                await this.srIntegrationProvider.openTable(this.store, this.tableOpened);
-            }
-        }
     }
 }
