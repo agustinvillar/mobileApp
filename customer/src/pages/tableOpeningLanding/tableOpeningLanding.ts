@@ -252,8 +252,7 @@ export class TableOpeningLandingPage {
         if (this.store) {
             await this.getCards();
         }
-
-
+        await this.srIntegrationProvider.checkIfExternal(this.store, this.tableOpened);
     }
     ionViewWillLeave() {
         this.subscriptions.forEach((sub) => {

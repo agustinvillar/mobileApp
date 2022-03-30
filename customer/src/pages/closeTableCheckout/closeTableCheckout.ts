@@ -575,6 +575,7 @@ export class CloseTableCheckoutPage {
                 rut: this.rut,
                 paymentId: paymentId,
             });
+            await this.srIntegrationProvider.checkIfExternal(this.store, this.tableOpening);
             this.srIntegrationProvider.checkSoftRestCCPayment({
                 store: this.store,
                 tableOpening: this.tableOpening,
@@ -1146,4 +1147,5 @@ export class CloseTableCheckoutPage {
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
     }
+
 }
