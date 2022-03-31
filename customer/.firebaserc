@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "comemosya"
+  },
+  "targets": {
+    "comemosya": {
+      "hosting": {
+        "customer": [
+          "comemosya"
+        ],
+        "staging": [
+          "customerstagingmenoo"
+        ]
+      }
+    }
   }
 }
