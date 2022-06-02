@@ -118,7 +118,7 @@
     "ngx-qrcode2": "0.0.9",
     "ngx-qrcode3": "^0.3.0",
     "nodemailer": "^5.1.1",
-    "npm": "^7.21.0",
+    "npm": "^8.11.0",
     "phonegap-plugin-mobile-accessibility": "^1.0.5",
     "phonegap-plugin-multidex": "^1.0.0",
     "prod": "1.0.1",
