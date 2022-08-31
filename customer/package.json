@@ -112,7 +112,7 @@
     "ionic-toast": "^0.4.1",
     "ionicons": "3.0.0",
     "moment": "^2.24.0",
-    "moment-timezone": "^0.5.34",
+    "moment-timezone": "^0.5.35",
     "ng2-dragula": "^2.1.1",
     "ngx-card": "^0.2.4",
     "ngx-qrcode2": "0.0.9",
