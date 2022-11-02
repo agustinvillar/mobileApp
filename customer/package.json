@@ -85,7 +85,7 @@
     "cordova-plugin-googleplus": "^8.5.0",
     "cordova-plugin-inappbrowser": "^3.2.0",
     "cordova-plugin-ionic-webview": "^4.2.1",
-    "cordova-plugin-localization-strings": "3.2.1",
+    "cordova-plugin-localization-strings": "4.2.0",
     "cordova-plugin-market": "^1.2.0",
     "cordova-plugin-network-information": "2.0.2",
     "cordova-plugin-request-location-accuracy": "^2.3.0",
