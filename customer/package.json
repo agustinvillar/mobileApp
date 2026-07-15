@@ -60,7 +60,7 @@
     "com-sarriaroman-photoviewer": "^1.2.5",
     "com.darktalker.cordova.screenshot": "^0.1.6",
     "compare-func": "^2.0.0",
-    "cordova": "10.0.0",
+    "cordova": "13.0.0",
     "cordova-android": "9.0.0",
     "cordova-browser": "6.0.0",
     "cordova-ios": "6.0.0",
